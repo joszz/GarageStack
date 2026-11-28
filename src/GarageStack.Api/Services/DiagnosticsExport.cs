@@ -92,7 +92,7 @@ internal sealed class DiagnosticsExport(
                 ["cars/car-{n}/telemetry.csv"] = $"Every telemetry row of the last {Window.TotalDays:0} days, oldest first, without the position, elevation, speed and heading",
                 ["logs.txt"] = $"Warnings and errors of the API and the Worker from the last {Window.TotalDays:0} days, oldest first",
             },
-            removed = "VINs (each car is car-1, car-2, ...), licence plates, the MG account, email and IP addresses, the host and query of URLs, host names before a port, the name and groups of a single sign-in, the account name in file paths and anything that looks like a coordinate. Trips, places, notifications and settings are not included.",
+            removed = "VINs (each car is car-1, car-2, ...), licence plates, the MG account, email and IP addresses, the host and query of URLs, host names before a port, the name and groups of a single sign-in, the account name in file paths, anything that looks like a coordinate and the map tiles the logs name. Trips, places, notifications and settings are not included.",
         }, ct);
 
         for (var i = 0; i < cars.Count; i++)

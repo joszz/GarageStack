@@ -148,6 +148,22 @@ public class DiagnosticsRedactionTests
         Assert.Equal("Parked at [coord], [coord]", Redaction.Scrub("Parked at 52.3702157, -4.8951679"));
     }
 
+    // Each tile is half a degree, and the ones fetched lie along where the car drives.
+    [Theory]
+    [InlineData(
+        "Failed to pre-cache Overpass service_area tile (82,-18) for car-1",
+        "Failed to pre-cache Overpass service_area tile [tile] for car-1")]
+    [InlineData(
+        "On-demand Overpass fetch failed for speed_camera (-83,180)",
+        "On-demand Overpass fetch failed for speed_camera [tile]")]
+    [InlineData(
+        "OCM backing off until 2026-11-27T19:00:00.0000000Z; charging tile (104, 9) left for later",
+        "OCM backing off until 2026-11-27T19:00:00.0000000Z; charging tile [tile] left for later")]
+    public void Scrub_ReplacesMapTiles(string text, string expected)
+    {
+        Assert.Equal(expected, Redaction.Scrub(text));
+    }
+
     // What a bug report is about stays readable: times, versions, ordinary numbers.
     [Theory]
     [InlineData("Gateway quiet since 10:30:38, retrying in 00:05:00")]
@@ -156,6 +172,7 @@ public class DiagnosticsRedactionTests
     [InlineData("GarageStack 0.19.1 on .NET 10.0.14")]
     [InlineData("HTTP GET /api/settings responded 500 in 1.0346 ms")]
     [InlineData(@"at GarageStack.Api.Services.PoiService.GetAsync() in /src/PoiService.cs:line 31")]
+    [InlineData("Column \"Cost\" has type numeric(10,2)")]
     public void Scrub_LeavesTextWithoutIdentifiersAlone(string text)
     {
         Assert.Equal(text, Redaction.Scrub(text));
