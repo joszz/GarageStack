@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
+import CountBadge from './CountBadge.vue'
 
 /**
  * A view-header button that opens a modal of settings rows. Defaults to the filters button every
@@ -48,9 +49,7 @@ const buttonLabel = computed(() =>
       @click="isOpen = true"
     >
       <font-awesome-icon :icon="iconName" />
-      <span v-if="activeCount > 0" class="toolbar-panel__count" aria-hidden="true">
-        {{ activeCount }}
-      </span>
+      <CountBadge :count="activeCount" corner class="toolbar-panel__count" />
     </button>
     <button
       v-else
@@ -60,9 +59,7 @@ const buttonLabel = computed(() =>
       @click="isOpen = true"
     >
       <font-awesome-icon :icon="iconName" /><span class="btn__label">{{ label }}</span>
-      <span v-if="activeCount > 0" class="toolbar-panel__count" aria-hidden="true">
-        {{ activeCount }}
-      </span>
+      <CountBadge :count="activeCount" corner class="toolbar-panel__count" />
     </button>
     <!-- Tabs for a panel with too many settings for one list, such as the map's layers; each of
          its panels is a list of its own. Two modals rather than a navigation slot behind a v-if:
@@ -81,31 +78,3 @@ const buttonLabel = computed(() =>
     </DetailModal>
   </div>
 </template>
-
-<style scoped>
-.toolbar-panel__btn {
-  position: relative;
-}
-
-/* Sits over the button's top-right corner rather than inside it, so a count appearing never
-   changes the button's width and nudges the rest of the header along. */
-.toolbar-panel__count {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.05rem;
-  height: 1.05rem;
-  padding: 0 0.2rem;
-  transform: translate(35%, -35%);
-  border: 2px solid var(--color-bg);
-  border-radius: 999px;
-  background: var(--color-primary);
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1;
-}
-</style>

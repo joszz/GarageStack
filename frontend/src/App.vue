@@ -11,6 +11,7 @@ import AppMeta from '@/components/AppMeta.vue'
 import SettingsButton from '@/components/SettingsButton.vue'
 import SidebarStatus from '@/components/SidebarStatus.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
+import CountBadge from '@/components/CountBadge.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
 import VehicleSwitcher from '@/components/VehicleSwitcher.vue'
@@ -220,9 +221,7 @@ watch(
         <div id="mobile-topbar-page-actions" class="mobile-topbar__slot" />
         <button class="notif-bell" :aria-label="notificationsLabel" @click="togglePanel">
           <font-awesome-icon icon="bell" />
-          <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
-            unreadCount
-          }}</span>
+          <CountBadge :count="unreadCount" alert corner />
         </button>
       </div>
     </header>
@@ -334,9 +333,7 @@ watch(
           >
             <font-awesome-icon icon="bell" />
             <span>{{ t('notifications.title') }}</span>
-            <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
-              unreadCount
-            }}</span>
+            <CountBadge :count="unreadCount" alert />
           </button>
 
           <SettingsButton />

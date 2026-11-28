@@ -33,7 +33,7 @@ To work against the full stack (real or self-provided credentials):
 - Keep changes focused -- one feature or fix per pull request.
 - Run what CI runs before opening a PR:
   - Backend, from the repository root: `dotnet test --project src/GarageStack.Tests` and `dotnet format GarageStack.slnx --verify-no-changes`
-  - Frontend, inside `frontend/`: `pnpm check`. It runs the linters (with `--fix`), the type check, the format check and the unit tests. `pnpm test:unit` on its own starts the tests in watch mode.
+  - Frontend, inside `frontend/`: `pnpm check`. It runs the linters (with `--fix`), the type check, the format check, the screenshot gallery check and the unit tests. `pnpm test:unit` on its own starts the tests in watch mode.
 - The backend tests in `src/GarageStack.Tests/Postgres` run against a real PostgreSQL, for what the in-memory database cannot show (indexes, concurrency tokens, bulk updates, the SQL a query becomes). Without one they are skipped; CI always runs them. To run them, start a server and say where it is:
 
   ```bash

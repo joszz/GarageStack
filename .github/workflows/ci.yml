@@ -109,6 +109,13 @@ jobs:
         working-directory: frontend
         run: pnpm run format:check
 
+      # Every shot in scripts/screenshots/shots.mjs has its files, and the gallery's README and the
+      # website show them all. Here rather than in a code job, so a documentation-only change that
+      # adds or drops a screenshot is checked too.
+      - name: Screenshot gallery
+        working-directory: frontend
+        run: pnpm run screenshots:check
+
       # The website in site/ (published by pages.yml) is held to the frontend's own rules.
       - name: Website lint
         working-directory: frontend

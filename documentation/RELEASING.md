@@ -91,6 +91,7 @@ A release is cut by hand: tag a commit on `main`, then publish a GitHub release 
 ### Before tagging
 
 - **CI is green on the commit you release.** `gh run list --branch main --limit 5` shows the latest runs.
+- **The screenshots show the release.** When the release changes how a page, a dialog or the menu looks, retake the gallery from the release's commit (`pnpm screenshots` in `frontend/`, see [Taking new ones](screenshots/README.md#taking-new-ones)) and merge that pull request first, then tag its merge commit. The README, the website and the install screenshots in the app's manifest all come from that gallery. `pnpm screenshots:check` in CI already guarantees every shot exists and is shown; only a retake keeps them current.
 - **Pick the version.** A release that carries upgrade notes, new configuration options or database migrations is a minor bump (`0.x.0`), even when every commit in it is a fix or a refactor. A patch (`0.x.y`) is for fix-only releases that drop in without anyone doing anything. `1.0.0` is for the first public release.
 
 ### Tag and publish
