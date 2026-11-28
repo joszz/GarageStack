@@ -166,9 +166,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<PoiItem>(e =>
         {
             e.HasKey(p => p.Id);
-            e.HasIndex(p => new { p.Source, p.ExternalId })
+            // One row per layer: an OSM element tagged both amenity=fuel and highway=services is
+            // a fuel station and a service area, and each layer keeps its own row for it.
+            e.HasIndex(p => new { p.Source, p.PoiType, p.ExternalId })
              .IsUnique()
-             .HasDatabaseName("IX_PoiItems_Source_ExternalId");
+             .HasDatabaseName("IX_PoiItems_Source_PoiType_ExternalId");
             e.HasIndex(p => new { p.Source, p.PoiType, p.CellLat, p.CellLng })
              .HasDatabaseName("IX_PoiItems_Source_PoiType_CellLatLng");
             // Backs GetPoisInBoundsAsync's lat/lng range query - without this, that query can
