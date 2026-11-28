@@ -94,6 +94,10 @@
   --card-padding: 1.25rem;
   --demo-banner-height: 2.2rem;
 
+  /* How much of the top of the page fixed bars cover (the phone's top bar, see the phone rules).
+     None on a larger screen, where the sidebar holds what the top bar does. */
+  --chrome-top: 0px;
+
   /* Stacking layers, lowest first. Every map is its own layer (see .leaflet-container), so
      Leaflet's panes and controls (up to 1000) stay inside it, and whatever sits on a map only needs
      --z-map-overlay to clear them. */
@@ -148,6 +152,10 @@
   --glass-bg: color-mix(in srgb, var(--color-surface) 60%, transparent);
   --glass-blur: blur(12px) saturate(1.4);
 
+  /* The phone's top bar, with the page scrolling on under it: the same frosted glass, with more of
+     the surface in it, as the bar's buttons and title lie on it rather than on cards. */
+  --topbar-bg: color-mix(in srgb, var(--color-surface) 75%, transparent);
+
   /* The car's contour: its own paint at a lightness set per theme, lighter than anything dark
      theme puts behind it and darker than anything light theme does, so a black car on the dark
      card and a white one on the light card both keep an edge. --car-primary and --car-secondary
@@ -160,6 +168,7 @@
     --overlay-blur: none;
     --glass-bg: var(--color-surface);
     --glass-blur: none;
+    --topbar-bg: var(--color-surface);
   }
 }
 
@@ -1014,14 +1023,6 @@ body,
     white-space: nowrap;
   }
 
-  /* A filter count sits on the icon's corner, as the bell's count does. */
-  .mobile-topbar .toolbar-panel__btn .toolbar-panel__count {
-    top: 2px;
-    right: 2px;
-    transform: none;
-    border-color: var(--color-surface);
-  }
-
   /* The dashboard's refresh spinner floats beside the actions, which in the top bar would put it
      on the title; Refresh in the menu spins instead. */
   .mobile-topbar .refresh-indicator {
@@ -1034,12 +1035,7 @@ body,
     display: none;
   }
 
-  /* Push body below fixed topbar on mobile */
-  .app-body {
-    margin-top: var(--topbar-height);
-  }
-
-  /* When demo banner is present, fix it below the topbar and extend the body offset */
+  /* When demo banner is present, fix it below the topbar and count it in the page's offset */
   .demo-banner {
     position: fixed;
     top: var(--topbar-height);
@@ -1048,8 +1044,8 @@ body,
     z-index: var(--z-demo-banner);
   }
 
-  .has-demo-banner .app-body {
-    margin-top: calc(var(--topbar-height) + var(--demo-banner-height));
+  .has-demo-banner {
+    --chrome-top: calc(var(--topbar-height) + var(--demo-banner-height));
   }
 
   .sidebar-backdrop {
@@ -1085,6 +1081,11 @@ body,
     /* A step more than the gutter rather than nearly twice it, so a card's content keeps the
        width of a narrow screen. */
     --card-padding: 1rem;
+
+    /* The fixed bars over the top of the page: the top bar, and the demo banner under it. The
+       page scrolls on under them (see .main-content), so the top bar's frosted surface has
+       something to show. */
+    --chrome-top: var(--topbar-height);
   }
 
   .main-content {

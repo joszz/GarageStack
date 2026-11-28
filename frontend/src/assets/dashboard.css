@@ -195,7 +195,7 @@
    stays in its spot however far the page is scrolled. */
 .map-backdrop {
   position: absolute;
-  inset: calc(-1 * var(--title-top)) calc(-1 * var(--content-padding))
+  inset: calc(-1 * (var(--chrome-top) + var(--title-top))) calc(-1 * var(--content-padding))
     calc(-1 * var(--content-padding));
   z-index: -1;
   overflow: hidden;
@@ -230,7 +230,7 @@
    full strength where the cards begin. Further at the top, where the page title and its buttons lie on
    the map too. */
 .map-backdrop__fade {
-  --fade-top: calc(var(--title-top) + var(--page-title-height) + 1.5rem);
+  --fade-top: calc(var(--chrome-top) + var(--title-top) + var(--page-title-height) + 1.5rem);
   --fade-side: var(--content-padding);
 
   position: absolute;

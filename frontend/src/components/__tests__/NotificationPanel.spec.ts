@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -12,6 +12,27 @@ import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+
+// jsdom has no IntersectionObserver: this one reports the sentinel in view when a test says so.
+const observers: IntersectionObserverCallback[] = []
+class FakeIntersectionObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    observers.push(callback)
+  }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+
+async function scrollToTheEnd() {
+  for (const callback of observers)
+    callback(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as unknown as IntersectionObserver,
+    )
+  await flushPromises()
+}
 
 const notification: AppNotification = {
   id: 1,
@@ -115,6 +136,92 @@ describe('NotificationPanel', () => {
   })
 })
 
+describe('NotificationPanel tabs and bulk actions', () => {
+  const archived: AppNotification = {
+    ...notification,
+    id: 2,
+    title: 'Charging complete',
+    isArchived: true,
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  function footerButton(wrapper: ReturnType<typeof mountPanel>, text: string) {
+    return wrapper
+      .find('.detail-modal__footer')
+      .findAll('button')
+      .find((b) => b.text() === text)
+  }
+
+  it('shows the active notifications first and the archived ones on their own tab', async () => {
+    const wrapper = mountPanel({ notifications: [notification, archived] })
+    const tabs = wrapper.findAll('[role=tab]')
+
+    expect(tabs.map((tab) => tab.attributes('aria-label'))).toEqual([
+      en.notifications.active,
+      en.notifications.archived,
+    ])
+    expect(wrapper.findAll('.notif-item__title').map((n) => n.text())).toEqual([notification.title])
+
+    await tabs[1]!.trigger('click')
+
+    expect(wrapper.findAll('.notif-item__title').map((n) => n.text())).toEqual([archived.title])
+    expect(wrapper.get('[role=tabpanel]').attributes('aria-labelledby')).toBe(
+      tabs[1]!.attributes('id'),
+    )
+    wrapper.unmount()
+  })
+
+  it('shows a tab a page at a time, and the next page as the list scrolls to its end', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...notification, id: i + 10 }))
+    const wrapper = mountPanel({ notifications: many })
+    await flushPromises()
+
+    expect(wrapper.findAll('.notif-item')).toHaveLength(10)
+    await scrollToTheEnd()
+    expect(wrapper.findAll('.notif-item')).toHaveLength(12)
+    wrapper.unmount()
+  })
+
+  it('asks in the footer before deleting them all, and deletes on Confirm', async () => {
+    const wrapper = mountPanel({ notifications: [notification] })
+
+    await footerButton(wrapper, en.notifications.deleteAll)!.trigger('click')
+    expect(wrapper.text()).toContain(en.notifications.confirmDeleteAll)
+    expect(wrapper.emitted('deleteAll')).toBeUndefined()
+
+    await footerButton(wrapper, en.common.confirm)!.trigger('click')
+    expect(wrapper.emitted('deleteAll')).toHaveLength(1)
+    expect(wrapper.text()).not.toContain(en.notifications.confirmDeleteAll)
+    wrapper.unmount()
+  })
+
+  it('archives nothing when the question is cancelled', async () => {
+    const wrapper = mountPanel({ notifications: [notification] })
+
+    await footerButton(wrapper, en.notifications.archiveAll)!.trigger('click')
+    await footerButton(wrapper, en.common.cancel)!.trigger('click')
+
+    expect(wrapper.emitted('archiveAll')).toBeUndefined()
+    expect(footerButton(wrapper, en.notifications.archiveAll)).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('offers no Archive all on the archived tab, and drops a question asked on the other tab', async () => {
+    const wrapper = mountPanel({ notifications: [notification, archived] })
+
+    await footerButton(wrapper, en.notifications.archiveAll)!.trigger('click')
+    await wrapper.findAll('[role=tab]')[1]!.trigger('click')
+
+    expect(wrapper.text()).not.toContain(en.notifications.confirmArchiveAll)
+    expect(footerButton(wrapper, en.notifications.archiveAll)).toBeUndefined()
+    expect(footerButton(wrapper, en.notifications.deleteAll)).toBeDefined()
+    wrapper.unmount()
+  })
+})
+
 describe('NotificationPanel without the server', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -130,7 +237,7 @@ describe('NotificationPanel without the server', () => {
 
     expect(wrapper.text()).toContain(notification.title)
     expect(wrapper.find('.notif-item__actions').exists()).toBe(false)
-    expect(wrapper.find('.notif-panel__footer').exists()).toBe(false)
+    expect(wrapper.find('.detail-modal__footer').findAll('button')).toHaveLength(0)
     wrapper.unmount()
   })
 })

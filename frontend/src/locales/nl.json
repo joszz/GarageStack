@@ -529,6 +529,7 @@
     "empty": "Geen meldingen",
     "active": "Actief",
     "archived": "Gearchiveerd",
+    "listsLabel": "Meldingenlijsten",
     "archive": "Archiveren",
     "archiveAll": "Alles archiveren",
     "delete": "Verwijderen",

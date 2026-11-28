@@ -19,13 +19,15 @@
 
 /* ── Mobile topbar ────────────────────────────────────────── */
 
-/* The top bar's icon buttons: one size, one icon size, one gap. The first and last reach past the
-   gutter by the room around their icon, so the menu icon starts on the cards' left edge and the
-   bell ends on their right edge. */
+/* The top bar's icon buttons: one size, one icon size, one gap. The menu button reaches past the
+   gutter by the room around its icon, so the icon starts on the cards' left edge; the bell stops
+   short by its count's inset (see .mobile-topbar__actions). Frosted glass over the page that
+   scrolls under it. */
 .mobile-topbar {
   --topbar-gap: 0.25rem;
   --topbar-icon-size: 1.15rem;
   --topbar-icon-inset: calc((var(--touch-target) - var(--topbar-icon-size)) / 2);
+  --topbar-badge-inset: 2px;
 
   display: none;
   position: fixed;
@@ -33,7 +35,8 @@
   left: 0;
   right: 0;
   height: var(--topbar-height);
-  background: var(--color-surface);
+  background: var(--topbar-bg);
+  backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--color-border);
   align-items: center;
   gap: 0.5rem;
@@ -59,12 +62,24 @@
   flex-shrink: 0;
 }
 
-/* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. */
+/* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. The bell's
+   count is the furthest right anything goes: it ends on the cards' right edge, as the menu icon
+   starts on their left one. */
 .mobile-topbar__actions {
   display: flex;
   align-items: center;
   gap: var(--topbar-gap);
-  margin-right: calc(-1 * var(--topbar-icon-inset));
+  margin-right: calc(-1 * var(--topbar-badge-inset));
+}
+
+/* A count on one of the bar's buttons sits on its icon's corner, inside the button, in a ring of
+   the bar's own colour. */
+.mobile-topbar .count-badge--corner {
+  --count-badge-ring: var(--color-surface);
+
+  top: var(--topbar-badge-inset);
+  right: var(--topbar-badge-inset);
+  transform: none;
 }
 
 /* Only a place for the teleported buttons to land: they join the group's own row. */
@@ -212,10 +227,14 @@
 
 /* ── Main content ─────────────────────────────────────────── */
 
+/* Starts under the fixed bars over the top of a phone's screen (--chrome-top), so the page
+   scrolls on under them rather than stopping at their edge. Whatever is scrolled to stops below
+   them too. */
 .main-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--title-top) var(--content-padding) var(--content-padding);
+  padding: calc(var(--chrome-top) + var(--title-top)) var(--content-padding) var(--content-padding);
+  scroll-padding-top: var(--chrome-top);
   min-width: 0;
 }
 

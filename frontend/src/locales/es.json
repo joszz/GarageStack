@@ -529,6 +529,7 @@
     "empty": "Sin notificaciones",
     "active": "Activa",
     "archived": "Archivado",
+    "listsLabel": "Listas de notificaciones",
     "archive": "Archivo",
     "archiveAll": "Archivar todo",
     "delete": "Eliminar",

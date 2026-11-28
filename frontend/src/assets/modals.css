@@ -102,7 +102,7 @@
   font-weight: 600;
 }
 
-/* The X in a dialog's header: the detail dialog and the notification panel. */
+/* The X in a dialog's header. */
 .dialog-close {
   background: none;
   border: none;
@@ -134,6 +134,11 @@
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-border);
+}
+
+/* A footer whose dialog has nothing to offer right now (no server to save to, say) takes no room. */
+.detail-modal__footer:empty {
+  display: none;
 }
 
 .detail-modal__section + .detail-modal__section {

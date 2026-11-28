@@ -1,0 +1,415 @@
+// What the screenshot gallery holds: the devices it is taken on and every shot, with the steps that
+// bring the app into the state the shot shows. Read by the script that takes them
+// (scripts/screenshots.mjs) and by the check that keeps the gallery, its README and the website in
+// step with this list (scripts/screenshots-check.mjs), so this module opens no browser itself.
+//
+// Adding a shot: add it to SHOTS below, take it with `pnpm screenshots <base URL> <file>`, and
+// describe it in documentation/screenshots/README.md and site/screenshots.html. `pnpm
+// screenshots:check` (part of `pnpm check` and CI) says what is still missing.
+
+/** @typedef {import('@playwright/test').Page} Page */
+
+/**
+ * The windows the shots are taken in. `prefix` starts each file's name, so one shot gives a
+ * `desktop-` and a `mobile-` file.
+ */
+export const DEVICES = {
+  desktop: {
+    prefix: 'desktop-',
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 1,
+  },
+  mobile: {
+    prefix: 'mobile-',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  },
+  // Close-ups of the menu's status area at twice the density, so a small part stays sharp. The
+  // window is taller than the desktop's so the page links end well above the area cropped.
+  closeUp: {
+    prefix: '',
+    viewport: { width: 1280, height: 1000 },
+    deviceScaleFactor: 2,
+  },
+}
+
+/** How much of the menu a close-up shows: its full width and the bottom of the window. */
+const CLOSE_UP = { width: 220, height: 340 }
+
+/**
+ * One shot of the gallery.
+ *
+ * @typedef {object} Shot
+ * @property {string} file The file's name without the device prefix and `.webp`.
+ * @property {string} path Where the shot starts, before `prepare`.
+ * @property {(keyof typeof DEVICES)[]} [devices] Where it is taken; desktop and mobile when left out.
+ * @property {'dark' | 'light'} [theme] Dark when left out.
+ * @property {boolean} [signedOut] Taken before signing in.
+ * @property {number} [hoursLater] Moves the browser's clock this far ahead, so the car's data has
+ *   aged that long by the time the page opens. The shot gets a browser context of its own, since a
+ *   clock is the context's.
+ * @property {boolean} [fakeClock] Gives the page a clock the steps can run ahead
+ *   (page.clock.fastForward), past a wait the app makes. Implied by `hoursLater`.
+ * @property {boolean} [noLiveUpdates] Refuses the live updates hub, as when a proxy drops it.
+ * @property {(page: Page) => Promise<void>} [prepare] Brings the page into the state the shot shows.
+ * @property {(page: Page) => Promise<void>} [after] Undoes what `prepare` saved on the server.
+ * @property {boolean} [scrolled] Keeps the page where `prepare` scrolled it, not at its top.
+ * @property {boolean} [closeUp] Crops to the menu's status area (CLOSE_UP). A close-up is always a
+ *   detail shot.
+ * @property {boolean} [detail] One of the finer points: the website folds these away under its
+ *   galleries (in the <details> of site/screenshots.html), so the page leads with the main pages.
+ *   The gallery's README shows every shot.
+ */
+
+/** @type {Shot[]} */
+export const SHOTS = [
+  { file: 'login', path: '/login', signedOut: true },
+  { file: 'dashboard', path: '/' },
+  { file: 'dashboard-light', path: '/', theme: 'light' },
+  {
+    file: 'dashboard-map-backdrop',
+    path: '/',
+    // Only a window wide enough for it shows the map behind the dashboard.
+    devices: ['desktop'],
+    prepare: showMapBackdrop,
+    after: hideMapBackdrop,
+  },
+  { file: 'dashboard-edit', path: '/', prepare: editLayout },
+  { file: 'dashboard-offline', path: '/', prepare: goOffline, after: goOnline },
+  { file: 'hv-battery', path: '/', prepare: openHvBattery },
+  { file: 'map', path: '/map' },
+  { file: 'map-trip', path: '/map', prepare: selectTrip },
+  { file: 'statistics', path: '/statistics' },
+  { file: 'statistics-energy', path: '/statistics', prepare: scrollToEnergy, scrolled: true },
+  { file: 'trip-log', path: '/trip-log' },
+  { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
+  { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
+  { file: 'maintenance', path: '/maintenance' },
+  { file: 'climate-schedules', path: '/climate-schedules' },
+  { file: 'settings', path: '/', prepare: openSettings },
+  { file: 'settings-vehicle', path: '/', prepare: openVehicleSettings },
+  { file: 'logs', path: '/logs', prepare: showWorkerLog },
+  // A desktop has the menu beside every page already; a phone opens it from the top bar.
+  { file: 'menu', path: '/', devices: ['mobile'], prepare: openMenu },
+  { file: 'notifications', path: '/', prepare: openNotifications },
+  { file: 'connection', path: '/', detail: true, prepare: openConnection },
+  { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
+
+  // The menu's status area in each state it can be in.
+  { file: 'status-online', path: '/', devices: ['closeUp'], closeUp: true },
+  {
+    file: 'status-refreshing',
+    path: '/',
+    devices: ['closeUp'],
+    closeUp: true,
+    prepare: startRefresh,
+  },
+  {
+    file: 'status-car-offline',
+    path: '/',
+    devices: ['closeUp'],
+    closeUp: true,
+    fakeClock: true,
+    prepare: carOffline,
+    after: carOnline,
+  },
+  {
+    file: 'status-signed-out',
+    path: '/',
+    devices: ['closeUp'],
+    closeUp: true,
+    prepare: gatewaySignedOut,
+    after: gatewaySignedIn,
+  },
+  { file: 'status-data-aging', path: '/', devices: ['closeUp'], closeUp: true, hoursLater: 30 },
+  { file: 'status-data-stale', path: '/', devices: ['closeUp'], closeUp: true, hoursLater: 50 },
+  {
+    file: 'status-live-paused',
+    path: '/',
+    devices: ['closeUp'],
+    closeUp: true,
+    noLiveUpdates: true,
+    prepare: liveUpdatesPaused,
+  },
+  {
+    file: 'status-no-server',
+    path: '/',
+    devices: ['closeUp'],
+    closeUp: true,
+    prepare: goOffline,
+    after: goOnline,
+  },
+]
+
+/** The install screenshots in the app's manifest (vite.config.ts), copied from these shots. */
+export const MANIFEST = { dashboard: 'home', map: 'map', statistics: 'statistics' }
+
+/** Whether the website folds the shot away with the other finer points (see Shot.detail). */
+export function isDetail(shot) {
+  return Boolean(shot.detail || shot.closeUp)
+}
+
+/** Every file a shot gives, by name, with the device it is taken on. */
+export function shotFiles(shot) {
+  return (shot.devices ?? ['desktop', 'mobile']).map((device) => ({
+    device,
+    name: `${DEVICES[device].prefix}${shot.file}.webp`,
+  }))
+}
+
+/** The part of the window a close-up keeps: the bottom of the menu, at its full width. */
+export function closeUpClip(device) {
+  const { height } = DEVICES[device].viewport
+  return { x: 0, y: height - CLOSE_UP.height, ...CLOSE_UP }
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────────────────────────────
+// Each finds the controls by their accessible names or the classes the app's own tests use, so a
+// change of layout does not break them; a control that is gone fails the run within 30 seconds.
+
+/** Loaded, skeletons gone, and a moment for the maps' tiles and the charts' animations. */
+export async function settled(page) {
+  await page.waitForLoadState('networkidle').catch(() => {})
+  await page
+    .waitForFunction(() => !document.querySelector('.skeleton'), null, { timeout: 20_000 })
+    .catch(() => {})
+  await page.waitForTimeout(3000)
+}
+
+/** Saves a section of the demo account's settings, as the settings dialog does. */
+export async function saveSettings(page, section, changes) {
+  await post(page, `/api/settings/${section}`, changes, 'PATCH')
+}
+
+async function post(page, url, body, method = 'POST') {
+  const status = await page.evaluate(
+    async ({ url, body, method }) => {
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(body),
+      })
+      return response.status
+    },
+    { url, body, method },
+  )
+  if (status >= 300) throw new Error(`${method} ${url} answered ${status}`)
+}
+
+/** The VIN of the car the account opens on, for the demo endpoints that act on one car. */
+async function firstVin(page) {
+  return page.evaluate(async () => {
+    const response = await fetch('/api/vehicles', { credentials: 'include' })
+    const [car] = await response.json()
+    return car.vin
+  })
+}
+
+// The car's map across the whole dashboard, the cards over it (Settings > General).
+async function showMapBackdrop(page) {
+  await saveSettings(page, 'dashboard', { mapBackdrop: true })
+  await page.reload()
+  await settled(page)
+}
+
+async function hideMapBackdrop(page) {
+  await saveSettings(page, 'dashboard', { mapBackdrop: false })
+}
+
+// The layout editor: with a mouse from the header's button, with Reset beside Done; on a phone
+// from a long press on a card, with the bar floating at the bottom.
+async function editLayout(page) {
+  if (page.viewportSize().width >= 768) {
+    await page.getByRole('button', { name: 'Edit layout' }).click()
+  } else {
+    // The car at the top: the cards below it start under the fold of a phone.
+    await longPress(page, page.locator('.overview-row.long-press-cards > *').first())
+  }
+  await page
+    .getByRole('toolbar')
+    .or(page.getByRole('button', { name: 'Done' }))
+    .first()
+    .waitFor()
+  // Caught mid-wiggle, the way it looks.
+  await page.waitForTimeout(800)
+}
+
+// A touch that rests on the element, as a finger does: the pointer events say "touch". The element
+// has to be inside the window.
+async function longPress(page, locator) {
+  const box = await locator.boundingBox()
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await page.waitForTimeout(800)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+}
+
+// The car as last loaded, once the connection to GarageStack is gone.
+async function goOffline(page) {
+  await page.context().setOffline(true)
+  await page.getByText('No connection to GarageStack').first().waitFor({ timeout: 30_000 })
+  await page.waitForTimeout(500)
+}
+
+async function goOnline(page) {
+  await page.context().setOffline(false)
+}
+
+// The high-voltage battery's details, with the charge limit and target an electric car can set.
+async function openHvBattery(page) {
+  await page
+    .getByRole('button', { name: /HV battery/i })
+    .first()
+    .click()
+  await page.getByRole('dialog').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// The energy and efficiency charts further down the statistics.
+async function scrollToEnergy(page) {
+  await page
+    .getByText(/Energy used per day/i)
+    .first()
+    .evaluate((title) => {
+      const main = document.querySelector('.main-content')
+      const chart = title.closest('.card') ?? title
+      // The phone's top bar lies over the top of the column, so the chart stops under it.
+      const top = parseFloat(getComputedStyle(main).scrollPaddingTop) || 0
+      const offset = chart.getBoundingClientRect().top - main.getBoundingClientRect().top
+      main.scrollBy({ top: offset - top - 16 })
+    })
+  await page.waitForTimeout(1500)
+}
+
+// One trip, snapped to the roads and coloured against the speed limits, as the gallery shows it.
+async function selectTrip(page) {
+  const trips = page.locator('.trip-list__button')
+  // A drive down the motorway to The Hague, near the top of the list, so the speed limits have
+  // a long road to colour. Check this shot after a change to the demo's trips: without that trip
+  // it falls back to the newest one.
+  const toTheHague = trips.filter({ hasText: /Amsterdam\s*The Hague/ }).first()
+  await ((await toTheHague.count()) > 0 ? toTheHague : trips.first()).click()
+  await settled(page)
+}
+
+// The route editor for the newest trip, opened the way a driver opens it: from the trip's details.
+async function openTripEditor(page) {
+  await page.locator('.list-row__select').first().click()
+  await page.getByRole('link', { name: 'Edit route' }).first().click()
+  await page.waitForURL(/\/trips\/\d+\/edit$/)
+  await settled(page)
+  // The map is new here, so its vector basemap starts from nothing: give its tiles time to draw.
+  await page.waitForTimeout(5000)
+}
+
+// On a desktop the newest charge session shows beside the list, with where it charged and its
+// power curve; a phone has no room for both that and the list, so it shows the list.
+async function openChargeSession(page) {
+  if (page.viewportSize().width < 768) return
+  await page.locator('.list-detail__panel .charge-history-detail').waitFor()
+  await settled(page)
+  // The session's map is new, so give its tiles time to draw.
+  await page.waitForTimeout(5000)
+}
+
+// The menu, from the top bar's button on a phone. On a desktop it is always there.
+async function openMenu(page) {
+  if (page.viewportSize().width >= 768) return
+  await page.locator('.hamburger').click()
+  await page.locator('.sidebar--open').waitFor()
+  // The drawer slides in.
+  await page.waitForTimeout(600)
+}
+
+// The settings dialog on its first tab, from the menu.
+async function openSettings(page) {
+  await openMenu(page)
+  await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+  await page.getByRole('tablist').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// The Vehicle tab: the car's type, its own battery, tyre and alert levels.
+async function openVehicleSettings(page) {
+  await openSettings(page)
+  await page.getByRole('tab', { name: 'Vehicle' }).click()
+  await page.waitForTimeout(500)
+}
+
+// The Worker's entries: the newest of all are the requests this script itself just made.
+async function showWorkerLog(page) {
+  await page.getByRole('button', { name: 'Worker', exact: true }).click()
+  await settled(page)
+}
+
+// The notifications on their Active tab: the bell in a phone's top bar, the menu's button on a
+// desktop. Both are named for the unread count, so they are found by how the name starts.
+async function openNotifications(page) {
+  await page
+    .getByRole('button', { name: /^Notifications/ })
+    .first()
+    .click()
+  await page.getByRole('tab', { name: 'Active' }).waitFor()
+  await page.waitForTimeout(500)
+}
+
+// What is known about the car's connection, from the menu's connection button.
+async function openConnection(page) {
+  await openMenu(page)
+  await page.locator('.sidebar-connection-btn').click()
+  await page.getByRole('dialog').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// When the data was fetched and reported, from the menu's info button, here with the car's last
+// report a day and more old (hoursLater), so the dialog says it should have reported by now.
+async function openDataDetails(page) {
+  await openMenu(page)
+  await page.locator('.sidebar-data-btn').click()
+  await page.getByRole('dialog').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// Refresh caught turning: it turns for at least two seconds after the press.
+async function startRefresh(page) {
+  await page.locator('.sidebar-refresh-btn').click()
+  await page.waitForTimeout(300)
+}
+
+// The car out of reach. The app waits two minutes before calling a car offline that went offline
+// while it watched (useSettledAvailability), so the page opens again on a car offline already;
+// should it still have opened on the car as this browser saved it, the shot's own clock
+// (fakeClock) then runs past that wait.
+async function carOffline(page) {
+  await post(page, `/api/demo/status/${await firstVin(page)}`, { isAvailable: false })
+  await page.reload()
+  await settled(page)
+  await page.clock.fastForward('03:00')
+  await page.locator('.sidebar-connection-btn--offline').waitFor()
+}
+
+async function carOnline(page) {
+  await post(page, `/api/demo/status/${await firstVin(page)}`, { isAvailable: true })
+}
+
+// The gateway unable to sign in to the MG account, which the menu puts before the car's state.
+async function gatewaySignedOut(page) {
+  await post(page, '/api/demo/gateway', { signedIn: false })
+  await page.reload()
+  await settled(page)
+  await page.locator('.sidebar-connection-btn--signedOut').waitFor()
+}
+
+async function gatewaySignedIn(page) {
+  await post(page, '/api/demo/gateway', { signedIn: true })
+}
+
+// The live updates refused (noLiveUpdates), so the menu says they are paused.
+async function liveUpdatesPaused(page) {
+  await page.getByText('Live updates paused').waitFor()
+}
