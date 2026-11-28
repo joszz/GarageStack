@@ -156,7 +156,7 @@ internal sealed class TelemetryNotificationService(
         {
             using var scope = scopeFactory.CreateScope();
             var repo = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
-            var snapshot = await repo.GetMergedLatestAsync(vehicleId, ct);
+            var snapshot = await repo.GetCurrentStateAsync(vehicleId, ct);
             if (snapshot is null) return;
 
             // Shaped as /status answers it, so the page shows the same either way.

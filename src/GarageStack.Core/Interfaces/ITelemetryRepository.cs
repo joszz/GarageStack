@@ -25,10 +25,19 @@ public interface ITelemetryRepository
     /// <summary>
     /// Builds a single "current state" snapshot by merging the most recent rows for
     /// <paramref name="vehicleId"/> field-by-field (first non-null value per field wins,
-    /// newest row first) - this is what the dashboard, widget endpoint, and SignalR live
-    /// updates all read, since no single MQTT message carries every field at once.
+    /// newest row first), since no single MQTT message carries every field at once. Only what
+    /// the readings say: <see cref="GetCurrentStateAsync"/> is what a screen shows.
     /// </summary>
     Task<TelemetrySnapshot?> GetMergedLatestAsync(int vehicleId, CancellationToken ct = default);
+
+    /// <summary>
+    /// The merged state as the dashboard, the widget endpoint and the SignalR live updates show
+    /// it: <see cref="GetMergedLatestAsync"/>, with the distance since the last charge worked out
+    /// from the odometer for a plug-in car that does not report it
+    /// (<see cref="TelemetrySnapshot.MileageSinceLastChargeCalculated"/>). Nothing else needs that
+    /// figure, so the Worker reads the merged state and never pays for the lookup.
+    /// </summary>
+    Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);
 
     /// <summary>The newest GPS fix of <paramref name="vehicleId"/>, however long ago; null when it never sent one.</summary>
     Task<PositionFix?> GetLatestPositionAsync(int vehicleId, CancellationToken ct = default);

@@ -41,6 +41,11 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         lock (_lock) { return Task.FromResult<TelemetrySnapshot?>(Current(vehicleId).Clone()); }
     }
 
+    // The demo's current state already carries the distance since the last charge, worked out or not
+    // as each car's profile says (DemoCar.ReportsDistanceSinceCharge).
+    public Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default) =>
+        GetMergedLatestAsync(vehicleId, ct);
+
     public Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {
@@ -455,6 +460,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             LastVehicleStateAt = DateTime.UtcNow,
             LastChargeStateAt = DateTime.UtcNow.AddHours(-8),
             MileageSinceLastCharge = Math.Round(history.SinceChargeKm + drivingKm, 1),
+            MileageSinceLastChargeCalculated = !car.ReportsDistanceSinceCharge,
             MileageOfTheDay = Math.Round(history.DayKm + drivingKm, 1),
             PowerUsageOfDay = Math.Round(history.DayKwh + drivingKwh, 2),
             PowerUsageSinceLastCharge = Math.Round(history.SinceChargeKwh + drivingKwh, 2),
