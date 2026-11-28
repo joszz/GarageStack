@@ -27,6 +27,15 @@ public sealed class GatewaySignInMonitor(IHubContext<TelemetryHub> hub, ILogger<
 
     public GatewayStatus Status => new(SignedIn);
 
+    /// <summary>
+    /// What the gateway is taken to say before any browser listens, without telling anyone: the
+    /// demo gateway starts signed in, as the Demo Controls show it.
+    /// </summary>
+    public void Assume(bool? signedIn)
+    {
+        lock (_lock) _signedIn = signedIn;
+    }
+
     /// <summary>Records what the gateway says now. A change goes out to every browser; the same answer again does not.</summary>
     public async Task UpdateAsync(bool? signedIn, CancellationToken ct)
     {

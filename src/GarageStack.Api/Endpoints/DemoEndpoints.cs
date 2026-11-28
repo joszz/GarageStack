@@ -33,6 +33,9 @@ public static class DemoEndpoints
             .WithSummary("Override one demo car's status fields, as the Demo Controls panel does; the other car keeps its own");
 
         var gatewaySignIn = app.ServiceProvider.GetRequiredService<GatewaySignInMonitor>();
+        // The demo has no Worker heartbeat to say so: its gateway is signed in until the controls
+        // say otherwise, so the connection details do not call it unknown.
+        gatewaySignIn.Assume(true);
         group.MapPost("/gateway", async (DemoGatewayDto dto, CancellationToken ct) =>
             {
                 await gatewaySignIn.UpdateAsync(dto.SignedIn, ct);
