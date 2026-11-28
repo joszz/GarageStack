@@ -37,8 +37,9 @@ public class DailyStatsBuilderTests
 
     private static TelemetryHistoryPoint Reading(
         DateTime utc, double? soc = null, double? volts = null, double? counter = null, double? distance = null,
-        double? outside = null) =>
-        new(utc, null, soc, counter, volts, null, null, null, null, null, null, distance, null, null, null, null, outside);
+        double? outside = null, double? odometer = null) =>
+        new(utc, null, soc, counter, volts, null, null, null, null, null, null, distance, null, null, null, null, outside,
+            odometer);
 
     [Fact]
     public void AReadingBelongsToItsLocalDay()
@@ -132,6 +133,95 @@ public class DailyStatsBuilderTests
         Assert.Equal([0.0, 30.0, 5.0], builder.Build().Select(s => s.DistanceKm));
     }
 
+    // Issue #570: a 2026 MG HS plug-in hybrid keeps its distance since delivery in the day counter
+    // (issue #573), so every day of the period added the whole odometer, 6106 mi in a month on a
+    // car with 746 mi on it. The odometer's gain stands in for a counter beyond it.
+    [Fact]
+    public void ADistanceCounterBeyondTheOdometer_GivesWayToTheOdometersGain()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-2), Today, Today);
+        var dayBefore = new DateTime(2026, 10, 9, 18, 0, 0, DateTimeKind.Utc);
+        var drove = new DateTime(2026, 10, 10, 8, 0, 0, DateTimeKind.Utc);
+        var parked = new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
+        var today = new DateTime(2026, 10, 12, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(dayBefore, distance: 1180.2, odometer: 1180.4));
+        builder.Add(Reading(drove, distance: 1180.2, odometer: 1180.4));
+        builder.Add(Reading(drove.AddHours(2), distance: 1201.0, odometer: 1201.1));
+        builder.Add(Reading(parked, distance: 1201.0, odometer: 1201.1));
+        builder.Add(Reading(today, distance: 1201.0, odometer: 1201.1));
+        builder.Add(Reading(today.AddHours(1), distance: 1208.5, odometer: 1208.6));
+
+        Assert.Equal([20.7, 0.0, 7.5], builder.Build().Select(s => s.DistanceKm));
+    }
+
+    [Fact]
+    public void ADistanceCounterWithinTheOdometersGain_IsKept()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var dayBefore = new DateTime(2026, 10, 10, 18, 0, 0, DateTimeKind.Utc);
+        var yesterday = new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(dayBefore, odometer: 24000));
+        builder.Add(Reading(yesterday, distance: 12, odometer: 24012.4));
+        builder.Add(Reading(yesterday.AddHours(8), distance: 30, odometer: 24031));
+
+        Assert.Equal(30.0, Assert.Single(builder.Build()).DistanceKm);
+    }
+
+    // A total the counter still held from the day before is that day's distance, counted there.
+    [Fact]
+    public void YesterdaysTotalLeftInTheCounter_IsNotCountedAgain()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-2), Today.AddDays(-1), Today);
+        var first = new DateTime(2026, 10, 10, 8, 0, 0, DateTimeKind.Utc);
+        var second = new DateTime(2026, 10, 10, 22, 10, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(first, distance: 0, odometer: 24000));
+        builder.Add(Reading(first.AddHours(8), distance: 30, odometer: 24030));
+        // 00:10 on the 11th in Amsterdam, before the car reset its counter.
+        builder.Add(Reading(second, distance: 30, odometer: 24030));
+        builder.Add(Reading(second.AddHours(10), distance: 5, odometer: 24035));
+
+        Assert.Equal([30.0, 5.0], builder.Build().Select(s => s.DistanceKm));
+    }
+
+    // A charging day polled for its charge status only has no odometer reading of its own.
+    [Fact]
+    public void ADayWithoutAnOdometerReading_IsCheckedAgainstTheLastOneBeforeIt()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+
+        builder.Add(Reading(new DateTime(2026, 10, 9, 18, 0, 0, DateTimeKind.Utc), odometer: 1201.1));
+        builder.Add(Reading(new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc), distance: 1201.0));
+
+        Assert.Equal(0.0, Assert.Single(builder.Build()).DistanceKm);
+    }
+
+    // A fresh install has no reading before its first day, so that day's first reading starts it.
+    [Fact]
+    public void WithoutAnOdometerBeforeTheDay_ItsFirstReadingStartsIt()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var yesterday = new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(yesterday, distance: 1180.2));
+        builder.Add(Reading(yesterday.AddHours(1), distance: 1180.2, odometer: 1180.4));
+        builder.Add(Reading(yesterday.AddHours(3), distance: 1192.0, odometer: 1192.1));
+
+        Assert.Equal(11.7, Assert.Single(builder.Build()).DistanceKm);
+    }
+
+    [Fact]
+    public void ACarWithoutOdometerReadings_KeepsItsDistanceCounter()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+
+        builder.Add(Reading(new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc), distance: 1201.0));
+
+        Assert.Equal(1201.0, Assert.Single(builder.Build()).DistanceKm);
+    }
+
     [Theory]
     [InlineData(new double[] { }, true, null)]
     [InlineData(new double[] { }, false, null)]
@@ -160,7 +250,7 @@ public class DailyEnergyCheckTests
     private static readonly DateOnly Today = new(2026, 11, 4);
 
     private static TelemetryHistoryPoint Reading(DateTime utc, double? counter, double? since, bool? charging = null) =>
-        new(utc, null, null, counter, null, null, charging, null, null, null, null, null, null, null, null, since, null);
+        new(utc, null, null, counter, null, null, charging, null, null, null, null, null, null, null, null, since, null, null);
 
     private static IReadOnlyList<DailyStat> Build(DateOnly from, DateOnly to, params TelemetryHistoryPoint[] readings)
     {
@@ -354,6 +444,37 @@ public class TelemetryRepositoryDailyStatsTests
 
         Assert.Equal(0.85, Assert.Single(alone).SinceChargeTotal);
         Assert.Equal(0.85, inSpan[1].SinceChargeTotal);
+    }
+
+    // The odometer a day's distance is checked from is the last reading before it, the same alone
+    // as inside a longer span. The rows before the day are status polls, with the 12 V reading the
+    // odometer comes with.
+    [Fact]
+    public async Task GetDailyStats_ChecksTheDistanceFromTheOdometerBeforeThePeriod()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options);
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        var morning = new DateTime(2026, 11, 3, 8, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = morning.AddDays(-2), BatteryVoltage = 12.4, OdometerKm = 1170.0 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = morning.AddDays(-1), BatteryVoltage = 12.4, OdometerKm = 1180.4 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = morning, MileageOfTheDay = 1180.2, OdometerKm = 1180.4 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = morning.AddHours(2), MileageOfTheDay = 1201.0, OdometerKm = 1201.1 });
+        await db.SaveChangesAsync(ct);
+        var repo = new TelemetryRepository(db);
+
+        var alone = await repo.GetDailyStatsAsync(
+            vehicle.Id, new DateOnly(2026, 11, 3), new DateOnly(2026, 11, 3), TimeZoneInfo.Utc, new DateOnly(2026, 11, 4), ct);
+        var inSpan = await repo.GetDailyStatsAsync(
+            vehicle.Id, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 3), TimeZoneInfo.Utc, new DateOnly(2026, 11, 4), ct);
+
+        Assert.Equal(20.7, Assert.Single(alone).DistanceKm);
+        Assert.Equal(20.7, inSpan[2].DistanceKm);
     }
 }
 
