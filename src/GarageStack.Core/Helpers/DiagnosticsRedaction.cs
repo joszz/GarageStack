@@ -8,8 +8,8 @@ namespace GarageStack.Core.Helpers;
 /// in the order given, both its full VIN and the shortened form the logs write
 /// (<see cref="LogRedaction.Vin"/>), so a reader can still tell which lines are about which car.
 /// Licence plates, email addresses, IP addresses, the host and query of URLs, a host name before a
-/// port, the account name in a home folder, the name and groups of a single sign-in and anything
-/// that looks like a coordinate are replaced too; loopback addresses and single-word host names
+/// port, the account name in a home folder, the name and groups of a single sign-in, anything
+/// that looks like a coordinate and the map tiles the logs name are replaced too; loopback addresses and single-word host names
 /// (the compose services: postgres, mosquitto) stay, as they identify nobody. It errs on the side
 /// of removing: a long decimal that was not a position is lost, a position that slipped through
 /// cannot be taken back.
@@ -70,7 +70,8 @@ public sealed partial class DiagnosticsRedaction
 
         scrubbed = IPv4().Replace(scrubbed, m => m.Value == "127.0.0.1" ? m.Value : "[ip]");
         scrubbed = IPv6Candidate().Replace(scrubbed, m => m.Value != "::1" && IsIPv6(m.Value) ? "[ip]" : m.Value);
-        return Coordinate().Replace(scrubbed, "[coord]");
+        scrubbed = Coordinate().Replace(scrubbed, "[coord]");
+        return MapTile().Replace(scrubbed, "[tile]");
     }
 
     // The shortened form only keeps the last four characters: two cars can share them, and then
@@ -136,4 +137,10 @@ public sealed partial class DiagnosticsRedaction
     // metres or finer. Not a duration in milliseconds: every request line ends with one.
     [GeneratedRegex(@"(?<![\w.])-?\d{1,3}\.\d{4,}(?![\w.])(?!\s?ms\b)")]
     private static partial Regex Coordinate();
+
+    // A map tile as the POI cache logs it, "(82,-18)": whole numbers, but each one half a degree
+    // of latitude and longitude, and the tiles fetched lie along where the car drives. Not a
+    // column type such as numeric(10,2).
+    [GeneratedRegex(@"(?<![\w.])\(-?\d{1,3},\s?-?\d{1,3}\)")]
+    private static partial Regex MapTile();
 }
