@@ -21,7 +21,6 @@ const vehicle = vi.hoisted(() => ({
   type: 'bev',
   active: null as { id: number } | null,
   status: null as { isAvailable: boolean | null } | null,
-  lastUpdated: null as Date | null,
 }))
 // What the routed page is keyed on, reactive so a test can play the list arriving or a switch.
 const live = vi.hoisted(() => ({
@@ -46,7 +45,6 @@ vi.mock('@/stores/vehicle', async () => {
       hasMultipleVehicles: false,
       effectiveVehicleType: vehicle.type,
       loading: false,
-      lastUpdated: vehicle.lastUpdated,
     }),
   }
 })
@@ -90,23 +88,6 @@ vi.mock('@/composables/useBrowserNotifications', () => ({
   useBrowserNotifications: () => ({ show: vi.fn<() => void>() }),
 }))
 
-const refreshing = vi.hoisted(() => ({
-  available: true,
-  refresh: vi.fn<() => void>(),
-}))
-
-vi.mock('@/composables/useRefresh', async () => {
-  const { computed } = await import('vue')
-  return {
-    useRefresh: () => ({
-      canRefresh: computed(() => refreshing.available),
-      refreshing: computed(() => false),
-      disabled: computed(() => false),
-      refresh: refreshing.refresh,
-    }),
-  }
-})
-
 vi.mock('@/composables/useFavicon', () => ({ useFavicon: vi.fn<() => void>() }))
 vi.mock('@/composables/useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn<() => void>() }))
 vi.mock('@/composables/usePhoneGpsRecorder', () => ({ usePhoneGpsRecorder: vi.fn<() => void>() }))
@@ -134,6 +115,7 @@ async function mountAt(path: string) {
         FontAwesomeIcon: true,
         AppMeta: true,
         SettingsButton: true,
+        SidebarRefresh: true,
         NotificationPanel: true,
         DemoBanner: true,
         PwaInstallModal: true,
@@ -213,48 +195,12 @@ describe('App menu buttons', () => {
 })
 
 describe('App fetched line', () => {
-  function screenIsPhone(phone: boolean) {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: phone && query === '(width <= 767px)',
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }))
-  }
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vehicle.lastUpdated = null
-    refreshing.available = true
-    refreshing.refresh.mockClear()
-  })
-
-  // The time it was fetched renews it, a button like log out, on a phone (where the footer and its
-  // Refresh button are hidden) and off one alike.
-  it.each([true, false])('refreshes from the fetched button (phone: %s)', async (phone) => {
-    screenIsPhone(phone)
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
+  // When the data was fetched and when the car reported it are one line in the menu.
+  it('shows the fetched and recorded times as one line', async () => {
     const wrapper = await mountAt('/')
 
-    const button = wrapper.get('.sidebar-refresh-btn')
-    expect(button.element.tagName).toBe('BUTTON')
-    expect(button.classes()).toContain('sidebar-action')
-    expect(button.attributes('aria-label')).toContain('control.refreshFetched')
-    expect(button.text()).toContain('common.fetched')
-
-    await button.trigger('click')
-    expect(refreshing.refresh).toHaveBeenCalledOnce()
-  })
-
-  // No command reaches the car without the server, so the line offers none meanwhile.
-  it('keeps the fetched line a plain line without the server', async () => {
-    screenIsPhone(true)
-    refreshing.available = false
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
-    const wrapper = await mountAt('/')
-
-    expect(wrapper.find('.sidebar-refresh-btn').exists()).toBe(false)
-    expect(wrapper.get('.sidebar-timestamp').text()).toContain('common.fetched')
+    expect(wrapper.findAll('sidebar-refresh-stub')).toHaveLength(1)
+    expect(wrapper.text()).not.toContain('common.recorded')
   })
 })
 
@@ -341,6 +287,7 @@ describe('App routed page', () => {
           FontAwesomeIcon: true,
           AppMeta: true,
           SettingsButton: true,
+          SidebarRefresh: true,
           NotificationPanel: true,
           DemoBanner: true,
           PwaInstallModal: true,

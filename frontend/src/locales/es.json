@@ -407,7 +407,7 @@
     "scheduleCarTime": "Las programaciones siguen la zona horaria configurada en el coche.",
     "saveSchedule": "Guardar programación",
     "refresh": "Actualizar",
-    "refreshFetched": "Actualizar (obtenido {time})",
+    "refreshDetails": "Actualizar ({details})",
     "pending": "Enviado - esperando auto...",
     "error": "Comando fallido",
     "rejected": "El auto no ejecutó el comando"
@@ -884,6 +884,7 @@
     "min": "min",
     "fetched": "Obtenido",
     "recorded": "Registrado",
+    "noReportFor": "El coche no ha informado en más de {hours} horas",
     "retry": "Inténtalo de nuevo",
     "hour": "Hora",
     "minute": "Minuto",

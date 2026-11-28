@@ -9,6 +9,7 @@ import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import AppMeta from '@/components/AppMeta.vue'
 import SettingsButton from '@/components/SettingsButton.vue'
+import SidebarRefresh from '@/components/SidebarRefresh.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
@@ -22,12 +23,10 @@ import { useGatewayStatus } from '@/composables/useGatewayStatus'
 import { useSettledAvailability } from '@/composables/useSettledAvailability'
 import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { useRefresh } from '@/composables/useRefresh'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
 import { useRelativeTime } from '@/composables/useRelativeTime'
 import { useEscapeKey } from '@/composables/useEscapeKey'
-import { formatDateTime, formatTime } from '@/utils/format'
 import { mayPlugIn } from '@/utils/vehicleType'
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
@@ -177,26 +176,6 @@ watch(
 )
 
 const isInitialLoading = computed(() => vehicleStore.loading && !vehicleStore.currentStatus)
-
-const lastFetched = computed(() => {
-  const d = vehicleStore.lastUpdated
-  if (!d) return null
-  return formatTime(d)
-})
-
-// The menu's "Fetched" button asks the car for fresh data.
-const { canRefresh, refreshing, disabled: refreshDisabled, refresh } = useRefresh()
-
-const lastRecorded = computed(() => {
-  const ts = vehicleStore.currentStatus?.recordedAt
-  if (!ts) return null
-  return formatDateTime(ts, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-})
 
 const menuOpen = ref(false)
 const isLoginRoute = computed(() => route.name === 'login')
@@ -382,38 +361,9 @@ watch(
             <span class="skeleton skeleton--icon" />
             <span class="skeleton skeleton--text skeleton--text-sm" />
           </div>
-          <!-- The fetched time is also the way to renew it, a button like the ones below. Without
-               the server no command reaches the car, so it is a plain line meanwhile. -->
-          <button
-            v-else-if="lastFetched && canRefresh"
-            type="button"
-            class="sidebar-action sidebar-refresh-btn"
-            :disabled="refreshDisabled"
-            :title="t('control.refresh')"
-            :aria-label="t('control.refreshFetched', { time: lastFetched })"
-            @click="refresh"
-          >
-            <font-awesome-icon icon="rotate" :spin="refreshing" aria-hidden="true" />
-            <span class="sidebar-footer__text">{{ t('common.fetched') }} {{ lastFetched }}</span>
-          </button>
-          <div v-else-if="lastFetched" class="sidebar-timestamp">
-            <font-awesome-icon icon="rotate" aria-hidden="true" />
-            <span class="sidebar-footer__text" :title="`${t('common.fetched')} ${lastFetched}`"
-              >{{ t('common.fetched') }} {{ lastFetched }}</span
-            >
-          </div>
-          <div v-if="isInitialLoading || lastRecorded" class="sidebar-timestamp">
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-lg" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="clock" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="`${t('common.recorded')} ${lastRecorded}`"
-                >{{ t('common.recorded') }} {{ lastRecorded }}</span
-              >
-            </template>
-          </div>
+          <!-- When the data was fetched and when the car reported it, coloured as it ages; the
+               button that asks the car for fresh data. -->
+          <SidebarRefresh v-else />
           <div class="sidebar-user">
             <font-awesome-icon icon="user" aria-hidden="true" />
             <span class="sidebar-user__email" :title="auth.username">{{ auth.username }}</span>

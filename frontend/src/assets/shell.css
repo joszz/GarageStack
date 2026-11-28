@@ -400,6 +400,32 @@
   color: var(--color-text);
 }
 
+/* The fetched time above when the car reported (SidebarRefresh): the first line as prominent as
+   the other buttons' words, the second smaller. A button while the server can be reached, else a
+   plain line. */
+.sidebar-refresh__lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.sidebar-refresh__fetched,
+.sidebar-refresh__recorded {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-refresh__recorded {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-refresh-btn {
+  padding-block: 0.35rem;
+}
+
 .sidebar-refresh-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
   border-color: var(--color-primary);
@@ -409,6 +435,38 @@
 /* While a refresh runs the icon turns; the button waits rather than greying out. */
 .sidebar-refresh-btn:disabled {
   cursor: progress;
+}
+
+/* The car has not reported for a day (aging) or for as long as the stale-data alert waits
+   (stale): the icon and the report time take the warning or danger colour, and the button its
+   border, under a press too. */
+.sidebar-refresh--aging {
+  --refresh-age-color: var(--color-warning);
+  --refresh-age-text: var(--color-warning-text);
+}
+
+.sidebar-refresh--stale {
+  --refresh-age-color: var(--color-danger);
+  --refresh-age-text: var(--color-danger-text);
+}
+
+.sidebar-refresh--aging .sidebar-refresh__icon,
+.sidebar-refresh--aging .sidebar-refresh__recorded,
+.sidebar-refresh--stale .sidebar-refresh__icon,
+.sidebar-refresh--stale .sidebar-refresh__recorded {
+  color: var(--refresh-age-text);
+}
+
+.sidebar-refresh-btn.sidebar-refresh--aging,
+.sidebar-refresh-btn.sidebar-refresh--stale,
+.sidebar-refresh-btn.sidebar-refresh--aging:hover:not(:disabled),
+.sidebar-refresh-btn.sidebar-refresh--stale:hover:not(:disabled) {
+  border-color: var(--refresh-age-color);
+}
+
+.sidebar-refresh-btn.sidebar-refresh--aging:hover:not(:disabled),
+.sidebar-refresh-btn.sidebar-refresh--stale:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--refresh-age-color) 12%, var(--field-bg));
 }
 
 .sidebar-settings-btn:hover {

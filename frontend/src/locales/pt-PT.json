@@ -407,7 +407,7 @@
     "scheduleCarTime": "As horas seguem o fuso horário do próprio carro.",
     "saveSchedule": "Guardar agendamento",
     "refresh": "Atualizar",
-    "refreshFetched": "Atualizar (obtido {time})",
+    "refreshDetails": "Atualizar ({details})",
     "pending": "Enviado - a aguardar o carro...",
     "error": "Falha no comando",
     "rejected": "O carro não executou o comando"
@@ -884,6 +884,7 @@
     "min": "min",
     "fetched": "Obtido",
     "recorded": "Registado",
+    "noReportFor": "O carro não envia dados há mais de {hours} horas",
     "retry": "Tentar novamente",
     "hour": "Hora",
     "minute": "Minuto",

@@ -407,7 +407,7 @@
     "scheduleCarTime": "Tijden gelden in de tijdzone van de auto.",
     "saveSchedule": "Schema opslaan",
     "refresh": "Vernieuwen",
-    "refreshFetched": "Vernieuwen (opgehaald {time})",
+    "refreshDetails": "Vernieuwen ({details})",
     "pending": "Verstuurd - wachten op auto...",
     "error": "Commando mislukt",
     "rejected": "De auto heeft het commando niet uitgevoerd"
@@ -884,6 +884,7 @@
     "min": "min",
     "fetched": "Opgehaald",
     "recorded": "Geregistreerd",
+    "noReportFor": "Al meer dan {hours} uur geen melding van de auto",
     "retry": "Opnieuw proberen",
     "hour": "Uur",
     "minute": "Minuut",
