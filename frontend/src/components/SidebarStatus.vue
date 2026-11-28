@@ -65,31 +65,34 @@ const dataOpen = ref(false)
       <font-awesome-icon icon="wifi" aria-hidden="true" />
       <span class="sidebar-footer__text">{{ car.text }}</span>
     </button>
-    <!-- Without the server no command reaches the car, so Refresh is not offered meanwhile. -->
-    <button
-      v-if="canRefresh"
-      type="button"
-      class="sidebar-action sidebar-action--icon sidebar-refresh-btn"
-      :disabled="refreshDisabled"
-      :aria-label="t('control.refresh')"
-      :title="t('control.refresh')"
-      @click="refresh"
-    >
-      <font-awesome-icon icon="rotate" :spin="refreshing" aria-hidden="true" />
-    </button>
-    <button
-      type="button"
-      class="sidebar-action sidebar-action--icon sidebar-data-btn"
-      :class="`sidebar-data-btn--${freshness}`"
-      :aria-label="dataLabel"
-      :title="dataLabel"
-      @click="dataOpen = true"
-    >
-      <font-awesome-icon
-        :icon="freshness === 'fresh' ? 'circle-info' : 'triangle-exclamation'"
-        aria-hidden="true"
-      />
-    </button>
+    <!-- Refresh and the info button are both about the data, so they share one box. -->
+    <div class="sidebar-action-group">
+      <!-- Without the server no command reaches the car, so Refresh is not offered meanwhile. -->
+      <button
+        v-if="canRefresh"
+        type="button"
+        class="sidebar-action sidebar-action--icon sidebar-refresh-btn"
+        :disabled="refreshDisabled"
+        :aria-label="t('control.refresh')"
+        :title="t('control.refresh')"
+        @click="refresh"
+      >
+        <font-awesome-icon icon="rotate" :spin="refreshing" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="sidebar-action sidebar-action--icon sidebar-data-btn"
+        :class="`sidebar-data-btn--${freshness}`"
+        :aria-label="dataLabel"
+        :title="dataLabel"
+        @click="dataOpen = true"
+      >
+        <font-awesome-icon
+          :icon="freshness === 'fresh' ? 'circle-info' : 'triangle-exclamation'"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
   </div>
 
   <ConnectionModal

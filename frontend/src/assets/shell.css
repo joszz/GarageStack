@@ -308,9 +308,11 @@
   font-weight: 600;
 }
 
-/* With more than one car the name becomes a picker (VehicleSwitcher). */
+/* With more than one car the name becomes a picker (VehicleSwitcher). Its icon stays in the
+   column of the buttons' icons, and the picker runs to the right edge they end on. */
 .vehicle-switcher {
   padding-block: 0.25rem;
+  padding-right: 0;
 }
 
 .vehicle-switcher__select {
@@ -389,8 +391,8 @@
   color: var(--color-text);
 }
 
-/* The status row (SidebarStatus): the car's connection fills it, Refresh and the info button are
-   square icon buttons beside it. */
+/* The status row (SidebarStatus): the car's connection fills it, and Refresh and the info button
+   sit beside it as one group. */
 .sidebar-status {
   display: flex;
   gap: 0.5rem;
@@ -418,15 +420,41 @@
   color: var(--color-danger-text);
 }
 
-.sidebar-connection-btn:hover,
-.sidebar-refresh-btn:hover:not(:disabled),
-.sidebar-data-btn--fresh:hover {
+.sidebar-connection-btn:hover {
   background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
   border-color: var(--color-primary);
 }
 
+/* Refresh and the info button belong together, both about the data: one box, as tall as the
+   buttons beside it, with a thin grey line between the two, as a segmented field has. */
+.sidebar-action-group {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+}
+
+.sidebar-action-group > .sidebar-action {
+  min-height: calc(var(--control-height) - 2px);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sidebar-action-group > .sidebar-action + .sidebar-action {
+  border-left: 1px solid var(--color-border);
+}
+
+/* Inside the box, as its corners clip an outline drawn outside. */
+.sidebar-action-group > .sidebar-action:focus-visible {
+  outline-offset: -2px;
+}
+
 .sidebar-refresh-btn:hover:not(:disabled),
 .sidebar-data-btn--fresh:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
   color: var(--color-text);
 }
 
@@ -436,7 +464,8 @@
 }
 
 /* The car has not reported for a day (aging) or for as long as the stale-data alert waits
-   (stale): the info button becomes a warning in the warning or danger colour. */
+   (stale): the info half becomes a warning in the warning or danger colour, on a tint of it, while
+   Refresh beside it stays as it is. */
 .sidebar-data-btn--aging {
   --data-age-color: var(--color-warning);
   --data-age-text: var(--color-warning-text);
@@ -447,15 +476,15 @@
   --data-age-text: var(--color-danger-text);
 }
 
-.sidebar-data-btn--aging,
-.sidebar-data-btn--stale {
-  border-color: var(--data-age-color);
+.sidebar-action-group > .sidebar-data-btn--aging,
+.sidebar-action-group > .sidebar-data-btn--stale {
+  background: color-mix(in srgb, var(--data-age-color) 12%, var(--field-bg));
   color: var(--data-age-text);
 }
 
-.sidebar-data-btn--aging:hover,
-.sidebar-data-btn--stale:hover {
-  background: color-mix(in srgb, var(--data-age-color) 12%, var(--field-bg));
+.sidebar-action-group > .sidebar-data-btn--aging:hover,
+.sidebar-action-group > .sidebar-data-btn--stale:hover {
+  background: color-mix(in srgb, var(--data-age-color) 22%, var(--field-bg));
 }
 
 .sidebar-settings-btn:hover {

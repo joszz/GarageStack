@@ -74,16 +74,20 @@ afterEach(() => {
 })
 
 describe('SidebarStatus', () => {
-  // The connection fills the row; Refresh and the info button sit beside it, all menu buttons.
-  it('puts the connection, Refresh and the info button in one row', () => {
-    const buttons = mountRow().findAll('.sidebar-status > button')
+  // The connection fills the row; Refresh and the info button sit beside it in one group.
+  it('puts the connection beside Refresh and the info button, those two grouped', () => {
+    const wrapper = mountRow()
+    const buttons = wrapper.findAll('.sidebar-status button')
 
     expect(buttons).toHaveLength(3)
     expect(buttons.every((b) => b.classes().includes('sidebar-action'))).toBe(true)
     expect(buttons[0]!.classes()).toContain('sidebar-connection-btn--online')
     expect(buttons[0]!.text()).toBe('common.online')
-    expect(buttons[1]!.classes()).toEqual(expect.arrayContaining(['sidebar-refresh-btn']))
-    expect(buttons[2]!.classes()).toEqual(expect.arrayContaining(['sidebar-data-btn']))
+    const group = wrapper.get('.sidebar-status > .sidebar-action-group')
+    expect(group.findAll('button').map((b) => b.classes()[2])).toEqual([
+      'sidebar-refresh-btn',
+      'sidebar-data-btn',
+    ])
   })
 
   it.each<[RowProps, string, string]>([
