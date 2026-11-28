@@ -215,6 +215,20 @@ describe('StatisticsView', () => {
     expect(shownInsights(wrapper)[insights.electricShare]).toBe('75%')
   })
 
+  it('leaves out the electric share when the distance since the last charge was worked out', async () => {
+    vi.mocked(vehicleApi.list).mockResolvedValue([car('phev')])
+    vi.mocked(vehicleApi.status).mockResolvedValue({
+      ...parked,
+      mileageOfTheDay: 40,
+      mileageSinceLastCharge: 30,
+      mileageSinceLastChargeCalculated: true,
+    } as TelemetrySnapshot)
+
+    const wrapper = await mountView()
+
+    expect(shownInsights(wrapper)[insights.electricShare]).not.toBe('75%')
+  })
+
   // What the charges of the period say: the card values come off utils/chargeStatistics, which has
   // its own tests, so these look at what the page asks for and which cars it shows them to.
   describe("the insights from the period's charges", () => {

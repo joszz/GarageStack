@@ -41,6 +41,7 @@ file sealed class SlowFakeTelemetryRepository : ITelemetryRepository
     }
 
     public Task<TelemetrySnapshot?> GetMergedLatestAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<TripPoint>> GetGpsFixesAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<DateTime?> GetFirstGpsFixAtAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
