@@ -115,22 +115,28 @@ onUnmounted(() => {
 <template>
   <CardInfoWrap :title="t('vehicle.location')" :description="t('dashboard.cardDesc.location')">
     <div class="location-map-card">
-      <p class="card-title">
-        <font-awesome-icon icon="location-dot" />
-        {{ t('vehicle.location') }}
-      </p>
+      <!-- The address shares the title's row, so the map below gets the room a line of its own took. -->
+      <div class="location-map-card__header">
+        <p class="card-title">
+          <font-awesome-icon icon="location-dot" />
+          {{ t('vehicle.location') }}
+        </p>
 
-      <!-- Held to select and copy, so not a long press into the layout editor (useLongPress). -->
-      <p v-if="address" class="location-map-card__address long-press-exempt" :title="address">
-        {{ address }}
-      </p>
-      <p v-else-if="addressPending" class="location-map-card__address">
-        <span
-          class="skeleton skeleton--text skeleton--text-md"
-          role="status"
-          :aria-label="t('vehicle.locatingAddress')"
-        />
-      </p>
+        <!-- Held to select and copy, so not a long press into the layout editor (useLongPress). -->
+        <p v-if="address" class="location-map-card__address long-press-exempt" :title="address">
+          {{ address }}
+        </p>
+        <p
+          v-else-if="addressPending"
+          class="location-map-card__address location-map-card__address--pending"
+        >
+          <span
+            class="skeleton skeleton--text skeleton--text-md"
+            role="status"
+            :aria-label="t('vehicle.locatingAddress')"
+          />
+        </p>
+      </div>
 
       <div ref="mapWrapperRef" class="location-map-card__map" @click="openFullMap">
         <LMap

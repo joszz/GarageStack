@@ -68,15 +68,42 @@
   min-height: 0;
 }
 
-/* Where the car stands, in words, between the card title and the map. Truncated rather than
-   wrapped so the map keeps its height whatever the address turns out to be. */
+/* Where the car stands, in words, on the title's row at the right and smaller than the title. It
+   takes what the title leaves and is cut short with an ellipsis rather than wrapped, so the map
+   keeps its height whatever the address turns out to be; the full text is in its tooltip. */
+.location-map-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.location-map-card__header > .card-title {
+  flex: none;
+  margin-bottom: 0;
+}
+
 .location-map-card__address {
-  margin: -0.25rem 0 0.6rem;
-  font-size: 0.8rem;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The bar standing in for an address still being looked up, at the right like the address. */
+.location-map-card__address--pending {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Clear of the info button over the card's top right corner, as the status cards' labels are. */
+.card-info-wrap:has(> .card-info-btn) .location-map-card__address {
+  padding-right: 0.75rem;
 }
 
 .location-map-card__map {
@@ -86,6 +113,15 @@
   border-radius: var(--radius);
   overflow: hidden;
   cursor: pointer;
+}
+
+/* On a phone the card is as tall as what is in it, so the map takes the room the address's own
+   line used to: the card stays its old height, and more of it is map. Beside the car the card
+   stretches to the car's height, and the map gets that room by itself. */
+@media (width <= 767px) {
+  .location-map-card__map {
+    min-height: 204px;
+  }
 }
 
 .location-map-card__canvas {
