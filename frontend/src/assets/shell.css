@@ -1,5 +1,5 @@
-/* The app shell: the frame every page sits in, with its sidebar, the top bar on a phone, the
-   main column and the footer. main.ts loads this before main.css, whose phone and tablet rules
+/* The app shell: the frame every page sits in, with its sidebar, the top bar on a phone and the
+   main column. main.ts loads this before main.css, whose phone and tablet rules
    come after the rules they adjust. */
 
 /* ── App shell ────────────────────────────────────────────── */
@@ -10,7 +10,7 @@
   height: 100%;
 }
 
-/* Fills the space between the topbar (mobile) and footer */
+/* Fills the window below the topbar (mobile), sidebar and page side by side */
 .app-body {
   display: flex;
   flex: 1;
@@ -59,8 +59,7 @@
   flex-shrink: 0;
 }
 
-/* The page's own buttons (teleported in by ViewHeader), Settings (by AppFooter) and the bell, as
-   one group. */
+/* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. */
 .mobile-topbar__actions {
   display: flex;
   align-items: center;
@@ -288,84 +287,7 @@
   color: var(--color-text);
 }
 
-/* ── App footer ───────────────────────────────────────────── */
-
-.app-footer {
-  height: var(--footer-height);
-  flex-shrink: 0;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  /* The copyright starts in the sidebar's icon column (its padding and a nav link's), and the
-     buttons end on the content column's right edge. */
-  padding: 0 var(--content-padding) 0 1.25rem;
-  z-index: var(--z-footer);
-}
-
-.app-footer__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.app-footer__copyright {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-/* A newer release: the one footer link worth noticing, so it takes the accent colour. */
-.app-footer__update {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--color-primary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-footer__update:hover {
-  text-decoration: underline;
-}
-
-.app-footer__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.app-footer__btn {
-  background: var(--field-bg);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  cursor: pointer;
-  height: var(--control-height);
-  padding: 0 0.85rem;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-.app-footer__btn:hover {
-  background: var(--color-surface);
-  border-color: var(--color-primary);
-  color: var(--color-text);
-}
-
-.app-footer__btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── Sidebar footer (user + logout) ──────────────────────── */
+/* ── Sidebar footer (car, status, user and the app's buttons) */
 
 .sidebar-footer {
   margin-top: auto;
@@ -443,42 +365,14 @@
   white-space: nowrap;
 }
 
-/* On a phone the "Fetched" line is the Refresh button (App.vue). Its icon and words stay where the
-   lines around it have theirs; what marks it as something to press is its icon in the accent
-   colour and a soft rounded ground, as tall as a finger needs, that brightens under a press. */
-.sidebar-timestamp--refresh {
-  width: 100%;
-  min-height: var(--touch-target);
-  margin-block: 0.25rem;
-  border: none;
-  border-radius: 6px;
-  background: var(--field-bg);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sidebar-timestamp--refresh .sidebar-timestamp__icon {
-  color: var(--color-primary-light);
-}
-
-.sidebar-timestamp--refresh:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-/* While a refresh runs the icon turns; the line waits rather than greying out. */
-.sidebar-timestamp--refresh:disabled {
-  cursor: progress;
-}
-
 .sidebar-user__email {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* The sidebar footer's buttons: demo controls, notifications and log out. */
+/* The sidebar footer's buttons: refresh (the "Fetched" time), demo controls, notifications,
+   settings and log out. */
 .sidebar-action {
   display: flex;
   align-items: center;
@@ -506,8 +400,60 @@
   color: var(--color-text);
 }
 
+.sidebar-refresh-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* While a refresh runs the icon turns; the button waits rather than greying out. */
+.sidebar-refresh-btn:disabled {
+  cursor: progress;
+}
+
+.sidebar-settings-btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
 .sidebar-logout-btn:hover {
   background: color-mix(in srgb, var(--color-danger) 12%, var(--field-bg));
   border-color: var(--color-danger);
   color: var(--color-danger-text);
+}
+
+/* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Starts in
+   the column the buttons' icons start in, and wraps on a narrow drawer. */
+.app-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0.75rem 0;
+}
+
+.app-meta__copyright {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.app-meta__copyright:hover {
+  color: var(--color-text);
+}
+
+/* A newer release: the one link here worth noticing, so it takes the accent colour. */
+.app-meta__update {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-meta__update:hover {
+  text-decoration: underline;
 }

@@ -6,7 +6,7 @@ namespace GarageStack.Api.Services;
 /// <param name="CurrentVersion">The version this build was stamped with, or null when it has none.</param>
 public sealed record UpdateCheckOptions(bool Enabled, ReleaseVersion? CurrentVersion);
 
-/// <summary>What the footer shows: whether a newer release exists, and where to read about it.</summary>
+/// <summary>What the menu shows: whether a newer release exists, and where to read about it.</summary>
 public sealed record UpdateInfo(bool UpdateAvailable, string? LatestVersion, string? ReleaseUrl)
 {
     public static readonly UpdateInfo None = new(false, null, null);

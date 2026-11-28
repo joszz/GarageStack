@@ -28,7 +28,7 @@ Contents:
 
    > A build with a possible fix is ready to try. If you're not on the latest release yet, update to it first. Then switch your GarageStack image to `pr-123` as described in [this comment](link to the preview comment), use the car as usual for a day, and let me know what the dashboard shows. Afterwards switch back to the latest release. Step by step: [Testing a preview build](https://github.com/joszz/GarageStack/blob/main/documentation/PREVIEW_BUILDS.md#testing-a-preview-build).
 
-5. **Iterate.** Push more commits to the same branch. The `pr-123` tag follows the pull request, so the tester only has to pull again (Unraid: *Force update*; Compose: `docker compose pull` and `docker compose up -d` again). The version in the footer (on a phone, at the bottom of the menu) ends in `.pr.123`, and the comment shows which commit it is.
+5. **Iterate.** Push more commits to the same branch. The `pr-123` tag follows the pull request, so the tester only has to pull again (Unraid: *Force update*; Compose: `docker compose pull` and `docker compose up -d` again). The version at the bottom of the menu ends in `.pr.123`, and the comment shows which commit it is.
 6. **Finish.**
    - **It works:** merge. The images are deleted, the fix is on `edge` right away and reaches everyone on `latest` with the next release. Ask the tester to switch to `edge` until that release is out (or cut a patch release), then back to `latest`. Straight back to `latest` before the release is only safe when the preview had no database warning.
    - **It does not work:** close the pull request (or just remove the label while you rethink). The images are deleted and nothing else changed.
@@ -105,7 +105,7 @@ For a newer version of the same preview, run both commands again. If you build f
 
 ### Checking that it runs
 
-The version in the footer ends in `.pr.123` (for example `v0.13.2-preview.0.4.pr.123`).
+The version at the bottom of the menu ends in `.pr.123` (for example `v0.13.2-preview.0.4.pr.123`).
 
 ### Going back
 
@@ -170,7 +170,7 @@ Details worth knowing:
 - **Images per build.** All four: the all-in-one image and the three Compose services. A new push replaces `pr-<number>`; the older build keeps its `pr-<number>-<commit>` tag until the cleanup removes it. Only rebuilding the very same commit (label off and on) leaves the previous build untagged, which costs a little registry space and nothing else.
 - **Concurrency.** The build and the cleanup share the group `preview-<number>`: closing a pull request stops a build that is still pushing before the images are deleted. A newer push cancels the build of the previous one.
 - **Who can trigger it.** Only people who can label pull requests (triage access and up), and only for branches in this repository. A fork's pull request never gets the packages permission: only someone with write access can build it, by hand, for a commit they name (see [Pull requests from forks](#pull-requests-from-forks)).
-- **Update check.** A preview's version is a pre-release of the next patch, so the footer does not offer the current release as an update.
+- **Update check.** A preview's version is a pre-release of the next patch, so the menu does not offer the current release as an update.
 - **Trivy and the security workflow** do not scan previews; they scan `latest` after each publish as before.
 
 ---

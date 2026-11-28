@@ -7,7 +7,8 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
-import AppFooter from '@/components/AppFooter.vue'
+import AppMeta from '@/components/AppMeta.vue'
+import SettingsButton from '@/components/SettingsButton.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
@@ -22,8 +23,6 @@ import { useSettledAvailability } from '@/composables/useSettledAvailability'
 import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useRefresh } from '@/composables/useRefresh'
-import { useMediaQuery } from '@/composables/useMediaQuery'
-import { PHONE_MEDIA_QUERY } from '@/utils/viewport'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
 import { useRelativeTime } from '@/composables/useRelativeTime'
@@ -185,17 +184,8 @@ const lastFetched = computed(() => {
   return formatTime(d)
 })
 
-// On a phone, where the footer and its Refresh button are hidden, the menu's "Fetched" line asks
-// the car for fresh data itself, its turning icon in the place the other lines have theirs.
+// The menu's "Fetched" button asks the car for fresh data.
 const { canRefresh, refreshing, disabled: refreshDisabled, refresh } = useRefresh()
-const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
-const refreshFromMenu = computed(() => isPhone.value && canRefresh.value)
-const refreshLineAttrs = computed(() => ({
-  type: 'button',
-  disabled: refreshDisabled.value,
-  title: t('control.refresh'),
-  'aria-label': t('control.refreshFetched', { time: lastFetched.value }),
-}))
 
 const lastRecorded = computed(() => {
   const ts = vehicleStore.currentStatus?.recordedAt
@@ -275,9 +265,8 @@ watch(
       <!-- The page's heading, info button and caption, which ViewHeader moves here on a phone. -->
       <div id="mobile-topbar-title" class="mobile-topbar__title" />
       <div class="mobile-topbar__actions">
-        <!-- The page's own buttons (ViewHeader), then Settings (AppFooter), on a phone. -->
+        <!-- The page's own buttons, which ViewHeader moves here on a phone. -->
         <div id="mobile-topbar-page-actions" class="mobile-topbar__slot" />
-        <div id="mobile-topbar-actions" class="mobile-topbar__slot" />
         <button class="notif-bell" :aria-label="notificationsLabel" @click="togglePanel">
           <font-awesome-icon icon="bell" />
           <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
@@ -290,7 +279,7 @@ watch(
     <!-- Backdrop (mobile only) -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
 
-    <!-- Sidebar + main body (fills space between topbar and footer) -->
+    <!-- Sidebar + main body (fills the space below the topbar) -->
     <div class="app-body">
       <!-- Sidebar / drawer -->
       <nav
@@ -393,26 +382,26 @@ watch(
             <span class="skeleton skeleton--icon" />
             <span class="skeleton skeleton--text skeleton--text-sm" />
           </div>
-          <!-- On a phone the fetched time is also the way to renew it, as the footer and its
-               Refresh button are hidden there. -->
-          <component
-            :is="refreshFromMenu ? 'button' : 'div'"
-            v-else-if="lastFetched"
-            class="sidebar-timestamp"
-            :class="{ 'sidebar-timestamp--refresh': refreshFromMenu }"
-            v-bind="refreshFromMenu ? refreshLineAttrs : {}"
-            @click="refreshFromMenu && refresh()"
+          <!-- The fetched time is also the way to renew it, a button like the ones below. Without
+               the server no command reaches the car, so it is a plain line meanwhile. -->
+          <button
+            v-else-if="lastFetched && canRefresh"
+            type="button"
+            class="sidebar-action sidebar-refresh-btn"
+            :disabled="refreshDisabled"
+            :title="t('control.refresh')"
+            :aria-label="t('control.refreshFetched', { time: lastFetched })"
+            @click="refresh"
           >
-            <font-awesome-icon
-              icon="rotate"
-              class="sidebar-timestamp__icon"
-              :spin="refreshing"
-              aria-hidden="true"
-            />
+            <font-awesome-icon icon="rotate" :spin="refreshing" aria-hidden="true" />
+            <span class="sidebar-footer__text">{{ t('common.fetched') }} {{ lastFetched }}</span>
+          </button>
+          <div v-else-if="lastFetched" class="sidebar-timestamp">
+            <font-awesome-icon icon="rotate" aria-hidden="true" />
             <span class="sidebar-footer__text" :title="`${t('common.fetched')} ${lastFetched}`"
               >{{ t('common.fetched') }} {{ lastFetched }}</span
             >
-          </component>
+          </div>
           <div v-if="isInitialLoading || lastRecorded" class="sidebar-timestamp">
             <template v-if="isInitialLoading">
               <span class="skeleton skeleton--icon" />
@@ -450,12 +439,12 @@ watch(
             }}</span>
           </button>
 
+          <SettingsButton />
           <button class="sidebar-action sidebar-logout-btn" @click="logout">
             <font-awesome-icon icon="arrow-right-from-bracket" />
             <span>{{ t('auth.logout') }}</span>
           </button>
-          <!-- The copyright and the update notice, which AppFooter moves here on a phone. -->
-          <div id="sidebar-meta" class="sidebar-meta" />
+          <AppMeta />
         </div>
       </nav>
 
@@ -483,8 +472,6 @@ watch(
         </div>
       </Transition>
     </div>
-
-    <AppFooter />
 
     <NotificationPanel
       :open="panelOpen"

@@ -20,9 +20,9 @@
      panel to the bottom of the column the page scrolls in (--room-below, see useRoomBelow),
      less a margin as wide as the one above it. Content that does not fit scrolls in the panel,
      and scrolling the page up gives the panel more height. Until the page has measured, the
-     window less the footer and the demo banner stands in. */
+     window less the demo banner stands in. */
   .list-detail__panel {
-    --detail-chrome: var(--footer-height);
+    --detail-chrome: 0px;
 
     position: sticky;
     top: 1rem;
@@ -37,7 +37,7 @@
   }
 
   .has-demo-banner .list-detail__panel {
-    --detail-chrome: calc(var(--footer-height) + var(--demo-banner-height));
+    --detail-chrome: var(--demo-banner-height);
   }
 }
 

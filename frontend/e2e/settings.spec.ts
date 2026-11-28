@@ -60,7 +60,9 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await configureSettings(page)
     await open(page, '/')
-    const opener = page.locator('.app-footer__btn:has(svg[data-icon="gear"])')
+    // Settings is in the menu, which a phone opens from the top bar first.
+    if (viewport.width < 768) await page.locator('.hamburger').click()
+    const opener = page.locator('.sidebar-settings-btn')
     await opener.focus()
     await opener.press('Enter')
     const dialog = page.getByRole('dialog')

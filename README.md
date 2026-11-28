@@ -299,7 +299,7 @@ docker stop garagestack && docker rm garagestack
 # Re-run your original docker run command
 ```
 
-When a newer release is out, the footer (on a phone, the bottom of the menu) says so and links to its release notes. GarageStack asks GitHub once a day; set `UPDATE_CHECK_ENABLED=false` to stop it. An image built from source only knows its own version when you pass one (`APP_VERSION`, see [Building from source](documentation/CONFIGURATION.md#building-from-source)).
+When a newer release is out, the bottom of the menu says so and links to its release notes. GarageStack asks GitHub once a day; set `UPDATE_CHECK_ENABLED=false` to stop it. An image built from source only knows its own version when you pass one (`APP_VERSION`, see [Building from source](documentation/CONFIGURATION.md#building-from-source)).
 
 ### Monitoring
 

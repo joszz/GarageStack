@@ -132,7 +132,8 @@ async function mountAt(path: string) {
       plugins: [i18n, router],
       stubs: {
         FontAwesomeIcon: true,
-        AppFooter: true,
+        AppMeta: true,
+        SettingsButton: true,
         NotificationPanel: true,
         DemoBanner: true,
         PwaInstallModal: true,
@@ -175,16 +176,16 @@ describe('App mobile menu', () => {
 })
 
 describe('App top bar', () => {
-  // On a phone the page's own buttons and then Settings land in the slots; with the bell they form
-  // one evenly spaced group, the slots coming first so the bell stays at the far end.
+  // On a phone the page's own buttons land in the slot; with the bell they form one evenly spaced
+  // group, the slot coming first so the bell stays at the far end.
   it('keeps the bell in one group with the teleported buttons, after them', async () => {
     const wrapper = await mountAt('/')
 
     const group = wrapper.find('.mobile-topbar__actions')
     const children = group.element.children
+    expect(children).toHaveLength(2)
     expect(children[0]?.id).toBe('mobile-topbar-page-actions')
-    expect(children[1]?.id).toBe('mobile-topbar-actions')
-    expect(children[children.length - 1]?.classList.contains('notif-bell')).toBe(true)
+    expect(children[1]?.classList.contains('notif-bell')).toBe(true)
   })
 
   // The page's heading takes the room the app's car icon had: home is in the menu.
@@ -194,6 +195,20 @@ describe('App top bar', () => {
     const bar = wrapper.get('.mobile-topbar').element.children
     expect(bar[0]?.classList.contains('hamburger')).toBe(true)
     expect(bar[1]?.id).toBe('mobile-topbar-title')
+  })
+})
+
+describe('App menu buttons', () => {
+  // There is no footer: Settings sits with the menu's other buttons, before Log out, and the
+  // version closes the menu, on every screen size.
+  it('holds Settings before Log out and the version at the end', async () => {
+    const wrapper = await mountAt('/')
+
+    expect(wrapper.find('footer').exists()).toBe(false)
+    const menu = wrapper.get('.sidebar-footer').element
+    const settings = menu.querySelector('settings-button-stub')
+    expect(settings?.nextElementSibling?.classList.contains('sidebar-logout-btn')).toBe(true)
+    expect(menu.lastElementChild?.tagName.toLowerCase()).toBe('app-meta-stub')
   })
 })
 
@@ -214,28 +229,21 @@ describe('App fetched line', () => {
     refreshing.refresh.mockClear()
   })
 
-  // The footer and its Refresh button are hidden on a phone: the time it was fetched renews it.
-  it('refreshes from the fetched line on a phone, its icon in the place the others have', async () => {
-    screenIsPhone(true)
+  // The time it was fetched renews it, a button like log out, on a phone (where the footer and its
+  // Refresh button are hidden) and off one alike.
+  it.each([true, false])('refreshes from the fetched button (phone: %s)', async (phone) => {
+    screenIsPhone(phone)
     vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
     const wrapper = await mountAt('/')
 
-    const line = wrapper.get('.sidebar-timestamp--refresh')
-    expect(line.element.tagName).toBe('BUTTON')
-    expect(line.attributes('aria-label')).toContain('control.refreshFetched')
-    expect(line.element.firstElementChild?.classList.contains('sidebar-timestamp__icon')).toBe(true)
+    const button = wrapper.get('.sidebar-refresh-btn')
+    expect(button.element.tagName).toBe('BUTTON')
+    expect(button.classes()).toContain('sidebar-action')
+    expect(button.attributes('aria-label')).toContain('control.refreshFetched')
+    expect(button.text()).toContain('common.fetched')
 
-    await line.trigger('click')
+    await button.trigger('click')
     expect(refreshing.refresh).toHaveBeenCalledOnce()
-  })
-
-  it('keeps the fetched line a plain line off a phone, where the footer refreshes', async () => {
-    screenIsPhone(false)
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
-    const wrapper = await mountAt('/')
-
-    expect(wrapper.find('.sidebar-timestamp--refresh').exists()).toBe(false)
-    expect(wrapper.text()).toContain('common.fetched')
   })
 
   // No command reaches the car without the server, so the line offers none meanwhile.
@@ -245,7 +253,8 @@ describe('App fetched line', () => {
     vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
     const wrapper = await mountAt('/')
 
-    expect(wrapper.find('.sidebar-timestamp--refresh').exists()).toBe(false)
+    expect(wrapper.find('.sidebar-refresh-btn').exists()).toBe(false)
+    expect(wrapper.get('.sidebar-timestamp').text()).toContain('common.fetched')
   })
 })
 
@@ -330,7 +339,8 @@ describe('App routed page', () => {
         plugins: [i18n, router],
         stubs: {
           FontAwesomeIcon: true,
-          AppFooter: true,
+          AppMeta: true,
+          SettingsButton: true,
           NotificationPanel: true,
           DemoBanner: true,
           PwaInstallModal: true,

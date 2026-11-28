@@ -149,7 +149,7 @@ Each car can also have its own battery size, tyre pressures and warning levels, 
 | --- | --- | --- |
 | `RATE_LIMIT_GLOBAL_PER_MINUTE` | `120` | Requests per minute the API accepts from one address. Raise it when several people share one public address. Login and the widget keep their own, tighter limits. |
 | `API_REFERENCE_ENABLED` | `false` | `true` serves the API reference page at `/api/reference/` and links it under Settings, API tokens: every endpoint, tried out with your own session. It runs the Scalar library on GarageStack's own address, so it is off until you want it. Demo mode and `ASPNETCORE_ENVIRONMENT=Development` serve it unless this says `false`. The OpenAPI document at `/api/openapi/v1.json` is served either way. See [`API.md`](API.md). |
-| `UPDATE_CHECK_ENABLED` | `true` | Once a day the API asks GitHub for the latest release, and the footer links to it when it is newer than the running version. `false` keeps the API from contacting GitHub. A build without a version (from source without `APP_VERSION`) never asks. |
+| `UPDATE_CHECK_ENABLED` | `true` | Once a day the API asks GitHub for the latest release, and the menu links to it when it is newer than the running version. `false` keeps the API from contacting GitHub. A build without a version (from source without `APP_VERSION`) never asks. |
 | `WIDGET_API_KEY` | none | Key for the Homepage dashboard widget endpoint. Empty switches the endpoint off. See [`WIDGET.md`](WIDGET.md). |
 | `DEBUG_LOGS` | `false` | `true` turns on debug logging in the API and the Worker, including a line for every API request. Without it, only refused (4xx), failed (5xx) and slow (over a second) requests are logged. |
 | `LOG_RETAINED_FILES` | `30` | Log files each service keeps in its `logs` folder: one per day, and another whenever a day's file passes 100 MB. The oldest go first. |
@@ -174,7 +174,7 @@ The variables below are baked in when the images are built, so they need `--buil
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `APP_VERSION` | `0.0.0-local` | Version shown in the footer and used by the update notice. A build has no git history to read it from, so pass it as above; a leading `v` is fine. Published images carry their own. |
+| `APP_VERSION` | `0.0.0-local` | Version shown at the bottom of the menu and used by the update notice. A build has no git history to read it from, so pass it as above; a leading `v` is fine. Published images carry their own. |
 | `MAP_STYLE_DARK` / `MAP_STYLE_LIGHT` / `MAP_STYLE_COLORFUL` | OpenFreeMap's styles | MapLibre style URLs for your own basemap. Add the style's host to `connect-src` and `img-src` in `frontend/nginx-security-headers.conf` as well, or the browser refuses to load it. |
 | `VITE_API_URL` | same address as the page | Development only: where `pnpm dev` sends API requests when the API is not behind the Vite proxy. Set it in `frontend/.env.development.local`. |
 | `VITE_DEMO_MODE` | `false` | Shows the demo banner and the Demo Controls. The demo stack sets it. |
