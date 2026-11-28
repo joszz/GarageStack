@@ -56,7 +56,7 @@ public static class WidgetEndpoints
                 CancellationToken ct) =>
             {
                 var vehicle = httpContext.ResolvedVehicle();
-                var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
+                var snapshot = await telemetry.GetCurrentStateAsync(vehicle.Id, ct);
                 return snapshot is null
                     ? Results.NoContent()
                     : Results.Ok(WidgetStatusDto.FromSnapshot(

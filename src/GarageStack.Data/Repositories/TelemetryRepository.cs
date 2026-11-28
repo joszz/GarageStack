@@ -173,15 +173,6 @@ public class TelemetryRepository(
         if (merged.MileageOfTheDay is > 0 && merged.OdometerKm is { } odometer)
             merged.MileageOfTheDay = await CheckDayDistanceAsync(vehicleId, merged.MileageOfTheDay.Value, odometer, todayStart, ct);
 
-        // Not every car reports the distance since its last charge. For one that does not, it is the
-        // odometer now less the odometer where the last charge ended, which the readings hold.
-        if (merged.MileageSinceLastCharge is null && merged.OdometerKm is { } odometerNow)
-        {
-            merged.MileageSinceLastCharge = DistanceSinceCharge.Between(
-                odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct));
-            merged.MileageSinceLastChargeCalculated = merged.MileageSinceLastCharge is not null;
-        }
-
         // If the MG API still reports a journey distance but the engine is off,
         // the trip has ended and the firmware just hasn't cleared the field yet.
         // The 5-minute guard on speed handles the red-light case (speed=0 but
@@ -245,6 +236,23 @@ public class TelemetryRepository(
         return merged;
     }
 
+    public async Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default)
+    {
+        var merged = await GetMergedLatestAsync(vehicleId, ct);
+        if (merged is not { MileageSinceLastCharge: null, OdometerKm: { } odometerNow }) return merged;
+
+        // Not every car reports the distance since its last charge. For one that does not, it is the
+        // odometer now less the odometer where the last charge ended, which the readings hold. On a
+        // copy, so the merged state the cache holds stays what the readings say.
+        var distance = DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct));
+        if (distance is null) return merged;
+
+        var current = merged.Clone();
+        current.MileageSinceLastCharge = distance;
+        current.MileageSinceLastChargeCalculated = true;
+        return current;
+    }
+
     private static string OdometerAtChargeCacheKey(int vehicleId) => $"odometer-at-last-charge/{vehicleId}";
 
     // Kept apart from the odometer itself so that "no charge found" is remembered too: a car that
@@ -269,11 +277,12 @@ public class TelemetryRepository(
 
     private async Task<double?> ReadOdometerAtLastChargeAsync(int vehicleId, CancellationToken ct)
     {
-        // A plain hybrid never charges from a plug: what its battery does at a standstill (an engine
-        // topping it up at a red light) is not a charge, and there is none to count from.
+        // Only a car known to plug in. A plain hybrid never charges from a plug: what its battery does
+        // at a standstill (an engine topping it up at a red light) is not a charge, and there is none
+        // to count from. A car whose drivetrain is not known yet could be one, so it gets nothing either.
         var vehicle = await db.Vehicles.AsNoTracking().FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
-        if (vehicle is not null
-            && !ChargeSessionHistory.Applies(vehicle.Settings?.VehicleType ?? VehicleTypeHelper.GetVehicleType(vehicle)))
+        if (vehicle is null
+            || !VehicleTypeHelper.CanCharge(vehicle.Settings?.VehicleType ?? VehicleTypeHelper.GetVehicleType(vehicle)))
             return null;
 
         var now = UtcNow;
@@ -315,10 +324,9 @@ public class TelemetryRepository(
         // A charge the polls missed entirely: the gateway reads a parked car rarely, so a charge can
         // start and end between two reads. After the last charge there is evidence of (or, with none
         // known, within the lookback), a state of charge that climbed with the car standing still is
-        // one, and it is the later charge if it came after. Never read further back than the cap.
-        var riseFrom = endedAt ?? now - DistanceSinceCharge.SocRiseLookback;
-        var cap = now - DistanceSinceCharge.SocRiseMaxLookback;
-        if (riseFrom < cap) riseFrom = cap;
+        // one, and it is the later charge if it came after. Never read further back than the lookback.
+        var lookbackStart = now - DistanceSinceCharge.SocRiseLookback;
+        var riseFrom = endedAt is { } knownEnd && knownEnd > lookbackStart ? knownEnd : lookbackStart;
         var rise = DistanceSinceCharge.LastSocRiseCharge(await db.TelemetrySnapshots
             .AsNoTracking()
             .Where(s => s.VehicleId == vehicleId

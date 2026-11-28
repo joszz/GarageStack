@@ -13,9 +13,13 @@ public class TelemetryRepositoryPostgresTests
 {
     private static readonly DateTime Now = DateTime.UtcNow;
 
-    private static async Task<int> AddVehicleAsync(AppDbContext db, CancellationToken ct)
+    private static async Task<int> AddVehicleAsync(AppDbContext db, CancellationToken ct, string? vehicleType = null)
     {
-        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        var vehicle = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            Settings = vehicleType is null ? null : new VehicleSettings { VehicleType = vehicleType },
+        };
         db.Vehicles.Add(vehicle);
         await db.SaveChangesAsync(ct);
         return vehicle.Id;
@@ -179,7 +183,7 @@ public class TelemetryRepositoryPostgresTests
         var ct = TestContext.Current.CancellationToken;
         await using var database = await PostgresDatabase.CreateAsync(ct);
         await using var db = database.CreateContext();
-        var vehicleId = await AddVehicleAsync(db, ct);
+        var vehicleId = await AddVehicleAsync(db, ct, "bev");
         // The charge nine days ago is the one before the last, which the newest charging reading outranks.
         db.TelemetrySnapshots.AddRange(
             new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddDays(-3), OdometerKm = 2900 },
@@ -189,7 +193,7 @@ public class TelemetryRepositoryPostgresTests
             new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-1), OdometerKm = 2951 });
         await db.SaveChangesAsync(ct);
 
-        var merged = await new TelemetryRepository(db).GetMergedLatestAsync(vehicleId, ct);
+        var merged = await new TelemetryRepository(db).GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(51, merged!.MileageSinceLastCharge);
     }
@@ -200,14 +204,14 @@ public class TelemetryRepositoryPostgresTests
         var ct = TestContext.Current.CancellationToken;
         await using var database = await PostgresDatabase.CreateAsync(ct);
         await using var db = database.CreateContext();
-        var vehicleId = await AddVehicleAsync(db, ct);
+        var vehicleId = await AddVehicleAsync(db, ct, "bev");
         db.TelemetrySnapshots.AddRange(
             new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddDays(-2), EvSocPercent = 83.3, OdometerKm = 2858 },
             new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddDays(-1), EvSocPercent = 90 },
             new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-1), OdometerKm = 2900 });
         await db.SaveChangesAsync(ct);
 
-        var merged = await new TelemetryRepository(db).GetMergedLatestAsync(vehicleId, ct);
+        var merged = await new TelemetryRepository(db).GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(42, merged!.MileageSinceLastCharge);
         Assert.True(merged.MileageSinceLastChargeCalculated);

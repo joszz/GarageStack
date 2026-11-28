@@ -41,6 +41,11 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         lock (_lock) { return Task.FromResult<TelemetrySnapshot?>(Current(vehicleId).Clone()); }
     }
 
+    // The demo's current state already carries the distance since the last charge, worked out or not
+    // as each car's profile says (DemoCar.ReportsDistanceSinceCharge).
+    public Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default) =>
+        GetMergedLatestAsync(vehicleId, ct);
+
     public Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {

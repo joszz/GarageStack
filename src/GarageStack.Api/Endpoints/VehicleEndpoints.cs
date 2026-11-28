@@ -84,14 +84,14 @@ public static class VehicleEndpoints
         vehicleGroup.MapGet("/status", async (HttpContext httpContext, ITelemetryRepository telemetry, CancellationToken ct) =>
         {
             var vehicle = httpContext.ResolvedVehicle();
-            var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
+            var snapshot = await telemetry.GetCurrentStateAsync(vehicle.Id, ct);
             return snapshot is null
                 ? Results.NoContent()
                 : Results.Ok(VehicleEquipment.WithoutMissingEquipment(snapshot, vehicle));
         })
         .Produces<TelemetrySnapshot>()
         .Produces(StatusCodes.Status204NoContent)
-        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A car that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded");
+        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded");
 
         // A plain hybrid gets none: see ChargeSessionHistory.Applies.
         vehicleGroup.MapGet("/charge-sessions", async (

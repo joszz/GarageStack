@@ -33,9 +33,11 @@ public static class DistanceSinceCharge
 
     /// <summary>
     /// The furthest back readings are read for a charge that shows only as the state of charge
-    /// going up, however long ago the last known charge was.
+    /// going up: from the last known charge, or from this far back when there is none or it is
+    /// older. 90 days is as long as telemetry is always kept in full detail
+    /// (<c>TELEMETRY_FULL_DETAIL_DAYS</c> is never below it).
     /// </summary>
-    public static readonly TimeSpan SocRiseMaxLookback = TimeSpan.FromDays(90);
+    public static readonly TimeSpan SocRiseLookback = TimeSpan.FromDays(90);
 
     /// <summary>How many of the newest readings that show the car charging are compared, to find the latest charge.</summary>
     public const int ChargingReadingsCompared = 20;
@@ -86,9 +88,6 @@ public static class DistanceSinceCharge
 
     /// <summary>The smallest climb to a full battery that is taken for a charge.</summary>
     public const double MinimumRiseToFullPercent = 1;
-
-    /// <summary>How far back a rise in the state of charge is looked for when no charge is known to start from.</summary>
-    public static readonly TimeSpan SocRiseLookback = TimeSpan.FromDays(60);
 
     /// <summary>A reading's state of charge and odometer, either of which a row may leave out.</summary>
     public sealed record SocReading(DateTime RecordedAt, double? OdometerKm, double? EvSocPercent);

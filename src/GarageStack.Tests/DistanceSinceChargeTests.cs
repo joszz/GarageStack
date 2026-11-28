@@ -188,7 +188,7 @@ public class DistanceSinceChargeTests
 
     private static Task<(AppDbContext Db, TelemetryRepository Repo, int VehicleId)> SetupAsync(
         IMemoryCache? cache = null, params TelemetrySnapshot[] rows) =>
-        SetupCarAsync(null, cache, rows);
+        SetupCarAsync("bev", cache, rows);
 
     private static async Task<(AppDbContext Db, TelemetryRepository Repo, int VehicleId)> SetupCarAsync(
         string? vehicleType, IMemoryCache? cache, params TelemetrySnapshot[] rows)
@@ -215,7 +215,7 @@ public class DistanceSinceChargeTests
         new() { RecordedAt = at, IsCharging = charging, LastChargeStateAt = stateAt };
 
     [Fact]
-    public async Task GetMergedLatest_CarThatReportsTheCounter_KeepsItsOwnValue()
+    public async Task GetCurrentState_CarThatReportsTheCounter_KeepsItsOwnValue()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -224,14 +224,14 @@ public class DistanceSinceChargeTests
             new TelemetrySnapshot { RecordedAt = T0.AddMinutes(-5), OdometerKm = 1080, MileageSinceLastCharge = 77 });
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(77, result!.MileageSinceLastCharge);
         Assert.False(result.MileageSinceLastChargeCalculated);
     }
 
     [Fact]
-    public async Task GetMergedLatest_CarWithoutTheCounter_DrivenSinceItsLastSeenCharge_IsTheOdometerGain()
+    public async Task GetCurrentState_CarWithoutTheCounter_DrivenSinceItsLastSeenCharge_IsTheOdometerGain()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -244,14 +244,14 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(42, result!.MileageSinceLastCharge);
         Assert.True(result.MileageSinceLastChargeCalculated);
     }
 
     [Fact]
-    public async Task GetMergedLatest_WhileCharging_IsZero()
+    public async Task GetCurrentState_WhileCharging_IsZero()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -263,13 +263,13 @@ public class DistanceSinceChargeTests
             Charging(T0.AddMinutes(-5), true));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(0, result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_ChargeTooShortToBeSeen_UsesTheEndTimeTheCarReported()
+    public async Task GetCurrentState_ChargeTooShortToBeSeen_UsesTheEndTimeTheCarReported()
     {
         // No reading ever showed the car charging, but it says when its last charge ended.
         var ct = TestContext.Current.CancellationToken;
@@ -279,13 +279,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2945));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(18, result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_WithNoChargeInTheReadings_HasNoDistance()
+    public async Task GetCurrentState_WithNoChargeInTheReadings_HasNoDistance()
     {
         // A car's first charge after GarageStack began recording has not happened: nothing to count from.
         var ct = TestContext.Current.CancellationToken;
@@ -295,14 +295,14 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2858));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
         Assert.False(result.MileageSinceLastChargeCalculated);
     }
 
     [Fact]
-    public async Task GetMergedLatest_AnOldChargeStateInANewRow_DoesNotMoveTheEndOfTheLastCharge()
+    public async Task GetCurrentState_AnOldChargeStateInANewRow_DoesNotMoveTheEndOfTheLastCharge()
     {
         // The gateway sent its retained topics again when it started: a row from now that says
         // "charging", with the stamp of a poll from days ago. The charge is the old one.
@@ -315,13 +315,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1075));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(75, result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_ChargeFurtherBackThanTheLookback_IsNotUsed()
+    public async Task GetCurrentState_ChargeFurtherBackThanTheLookback_IsNotUsed()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -330,13 +330,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 9000));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_WithoutAnOdometer_HasNoDistance()
+    public async Task GetCurrentState_WithoutAnOdometer_HasNoDistance()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -344,13 +344,13 @@ public class DistanceSinceChargeTests
             new TelemetrySnapshot { RecordedAt = T0.AddMinutes(-5), EvSocPercent = 60 });
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_RemembersTheOdometerAtTheLastCharge_ForAMinute()
+    public async Task GetCurrentState_RemembersTheOdometerAtTheLastCharge_ForAMinute()
     {
         var ct = TestContext.Current.CancellationToken;
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -360,7 +360,7 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        Assert.Equal(42, (await repo.GetMergedLatestAsync(vehicleId, ct))!.MileageSinceLastCharge);
+        Assert.Equal(42, (await repo.GetCurrentStateAsync(vehicleId, ct))!.MileageSinceLastCharge);
 
         // A charge that is seen after the first read does not change the odometer remembered for the
         // last one, however the merged snapshot is built again, until the minute is up.
@@ -369,18 +369,18 @@ public class DistanceSinceChargeTests
         await db.SaveChangesAsync(ct);
         cache.Remove($"telemetry-latest/{vehicleId}");
 
-        Assert.Equal(42, (await repo.GetMergedLatestAsync(vehicleId, ct))!.MileageSinceLastCharge);
+        Assert.Equal(42, (await repo.GetCurrentStateAsync(vehicleId, ct))!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_RemembersThatThereWasNoCharge_TooSoThatItIsNotSearchedForOnEveryRead()
+    public async Task GetCurrentState_RemembersThatThereWasNoCharge_TooSoThatItIsNotSearchedForOnEveryRead()
     {
         var ct = TestContext.Current.CancellationToken;
         using var cache = new MemoryCache(new MemoryCacheOptions());
         var (db, repo, vehicleId) = await SetupAsync(cache, Odometer(T0.AddMinutes(-5), 2858));
         await using var _ = db;
 
-        Assert.Null((await repo.GetMergedLatestAsync(vehicleId, ct))!.MileageSinceLastCharge);
+        Assert.Null((await repo.GetCurrentStateAsync(vehicleId, ct))!.MileageSinceLastCharge);
 
         db.TelemetrySnapshots.Add(new TelemetrySnapshot
         {
@@ -393,14 +393,14 @@ public class DistanceSinceChargeTests
         cache.Remove($"telemetry-latest/{vehicleId}");
 
         // Still the cached "no charge": the search is not run again within the minute.
-        Assert.Null((await repo.GetMergedLatestAsync(vehicleId, ct))!.MileageSinceLastCharge);
+        Assert.Null((await repo.GetCurrentStateAsync(vehicleId, ct))!.MileageSinceLastCharge);
     }
 
     private static TelemetrySnapshot Soc(DateTime at, double soc, double? odometer = null) =>
         new() { RecordedAt = at, EvSocPercent = soc, OdometerKm = odometer };
 
     [Fact]
-    public async Task GetMergedLatest_ChargeNoReadingCaught_StillCountsFromTheStateOfChargeGoingUp()
+    public async Task GetCurrentState_ChargeNoReadingCaught_StillCountsFromTheStateOfChargeGoingUp()
     {
         // The Urban was read at 83 %, unplugged, and next read at 90 % at the same odometer: a charge
         // happened between the two reads, and the distance counts from it.
@@ -411,14 +411,14 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2900));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(42, result!.MileageSinceLastCharge);
         Assert.True(result.MileageSinceLastChargeCalculated);
     }
 
     [Fact]
-    public async Task GetMergedLatest_AMissedChargeAfterASeenOne_IsTheLastCharge()
+    public async Task GetCurrentState_AMissedChargeAfterASeenOne_IsTheLastCharge()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -429,13 +429,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2900));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(50, result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_ASeenChargeAfterAClimbOfTheStateOfCharge_IsTheLastCharge()
+    public async Task GetCurrentState_ASeenChargeAfterAClimbOfTheStateOfCharge_IsTheLastCharge()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -446,13 +446,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2900));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(50, result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_AClimbOfLessThanTwoPoints_IsNoChargeToCountFrom()
+    public async Task GetCurrentState_AClimbOfLessThanTwoPoints_IsNoChargeToCountFrom()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -461,7 +461,7 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 2900));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
     }
@@ -469,7 +469,7 @@ public class DistanceSinceChargeTests
     // ── Which cars, how far back, and how much is read ──────────────────────────
 
     [Fact]
-    public async Task GetMergedLatest_APlainHybrid_HasNoDistanceFromACharge()
+    public async Task GetCurrentState_APlainHybrid_HasNoDistanceFromACharge()
     {
         // Its battery climbs at a standstill when the engine tops it up, and it never charges from a plug.
         var ct = TestContext.Current.CancellationToken;
@@ -480,16 +480,71 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
         Assert.False(result.MileageSinceLastChargeCalculated);
     }
 
+    [Fact]
+    public async Task GetCurrentState_ACarWhoseDrivetrainIsNotKnownYet_HasNoDistanceFromACharge()
+    {
+        // Neither configuration code nor an override says it plugs in: it could be a plain hybrid,
+        // whose battery climbs at a standstill too.
+        var ct = TestContext.Current.CancellationToken;
+        var (db, repo, vehicleId) = await SetupCarAsync(null, null,
+            Soc(T0.AddDays(-2), 60, 1000),
+            Soc(T0.AddDays(-2).AddMinutes(5), 64),
+            Charging(T0.AddDays(-1), true),
+            Odometer(T0.AddMinutes(-5), 1042));
+        await using var _ = db;
+
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Null(result!.MileageSinceLastCharge);
+        Assert.False(result.MileageSinceLastChargeCalculated);
+    }
+
+    [Fact]
+    public async Task GetMergedLatest_LeavesTheDistanceOut_AndKeepsTheCachedStateAsTheReadingsSayIt()
+    {
+        // The Worker reads the merged state and never needs the figure; the current state is worked
+        // out on a copy, so the cached merged state does not take it on either.
+        var ct = TestContext.Current.CancellationToken;
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var (db, repo, vehicleId) = await SetupAsync(cache,
+            Odometer(T0.AddDays(-2), 1000),
+            Charging(T0.AddDays(-2), true),
+            Odometer(T0.AddMinutes(-5), 1042));
+        await using var _ = db;
+
+        var current = await repo.GetCurrentStateAsync(vehicleId, ct);
+        var merged = await repo.GetMergedLatestAsync(vehicleId, ct);
+
+        Assert.Equal((42.0, true), (current!.MileageSinceLastCharge, current.MileageSinceLastChargeCalculated));
+        Assert.Equal((null, false), (merged!.MileageSinceLastCharge, merged.MileageSinceLastChargeCalculated));
+    }
+
+    [Fact]
+    public async Task GetCurrentState_WithNoKnownCharge_ReadsTheStateOfChargeAsFarBackAsTheLookback()
+    {
+        // No reading saw a charge; the climb 80 days ago is inside the 90 days read for one.
+        var ct = TestContext.Current.CancellationToken;
+        var (db, repo, vehicleId) = await SetupAsync(null,
+            Soc(T0.AddDays(-81), 60, 1500),
+            Soc(T0.AddDays(-80), 85),
+            Odometer(T0.AddMinutes(-5), 1600));
+        await using var _ = db;
+
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal(100, result!.MileageSinceLastCharge);
+    }
+
     [Theory]
     [InlineData("bev")]
     [InlineData("phev")]
-    public async Task GetMergedLatest_APlugInCar_HasItsDistanceFromACharge(string type)
+    public async Task GetCurrentState_APlugInCar_HasItsDistanceFromACharge(string type)
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupCarAsync(type, null,
@@ -498,7 +553,7 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(42, result!.MileageSinceLastCharge);
     }
@@ -507,7 +562,7 @@ public class DistanceSinceChargeTests
     [InlineData(40)]    // in the first span
     [InlineData(100)]   // in the third
     [InlineData(300)]   // in the last
-    public async Task GetMergedLatest_ALastChargeAtAnyDistanceInTheLookback_IsFound(int daysAgo)
+    public async Task GetCurrentState_ALastChargeAtAnyDistanceInTheLookback_IsFound(int daysAgo)
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicleId) = await SetupAsync(null,
@@ -516,7 +571,7 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(42, result!.MileageSinceLastCharge);
     }
@@ -524,7 +579,7 @@ public class DistanceSinceChargeTests
     [Theory]
     [InlineData(0)]
     [InlineData(-62135596800)]  // the year 1
-    public async Task GetMergedLatest_AnEndTimeThatIsAnEpoch_SaysNothingAboutACharge(long epochSeconds)
+    public async Task GetCurrentState_AnEndTimeThatIsAnEpoch_SaysNothingAboutACharge(long epochSeconds)
     {
         // A car that reports charging/lastEnd as zero has not said when a charge ended.
         var ct = TestContext.Current.CancellationToken;
@@ -538,13 +593,13 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1042));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Null(result!.MileageSinceLastCharge);
     }
 
     [Fact]
-    public async Task GetMergedLatest_AClimbOfTheStateOfChargeOlderThanTheCap_IsNotLookedFor()
+    public async Task GetCurrentState_AClimbOfTheStateOfChargeOlderThanTheCap_IsNotLookedFor()
     {
         // The last charge a reading saw is 200 days ago; a climb 100 days ago is further back than
         // readings are read for one, so the distance counts from the charge that was seen.
@@ -557,7 +612,7 @@ public class DistanceSinceChargeTests
             Odometer(T0.AddMinutes(-5), 1600));
         await using var _ = db;
 
-        var result = await repo.GetMergedLatestAsync(vehicleId, ct);
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(600, result!.MileageSinceLastCharge);
     }
