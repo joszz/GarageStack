@@ -21,6 +21,10 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
     // that counter includes what it rose by while the car slept since the day before.
     private double? _lastSinceCharge;
 
+    // The last odometer reading so far, across days, so a day's distance can be checked against
+    // what the odometer gained from the reading before it.
+    private double? _lastOdometer;
+
     private sealed class Mean
     {
         private double _sum;
@@ -42,6 +46,25 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
             RearLeft = new(), RearRight = new(), Voltage = new(), Outside = new();
         public readonly List<double> Counter = [], Distance = [];
         public readonly EnergyCheck Energy = new();
+
+        // The odometer before the day's first reading, and its last reading of the day.
+        public double? OdometerStart, OdometerEnd;
+
+        /// <summary>
+        /// The day's distance counter total, checked against the odometer as <see cref="DayDistance"/>
+        /// checks the dashboard's. A car that keeps its distance since delivery in that counter
+        /// (issue #573) otherwise adds its whole odometer to every day of the period (issue #570).
+        /// The window is the day itself rather than two: a total the counter still held from the day
+        /// before is that day's distance, counted there already. A day without an odometer reading
+        /// of its own (polled for its charge status only) is checked against the last one before
+        /// it, since a car that drove got its status polled.
+        /// </summary>
+        public double? CheckedDistance(double? counterKm)
+        {
+            if (counterKm is not { } counter || OdometerStart is not { } start) return counterKm;
+            var end = OdometerEnd ?? start;
+            return DayDistance.IsBeyondOdometer(counter, end, start) ? DayDistance.FromOdometer(end, start) : counter;
+        }
     }
 
     /// <summary>The UTC instants the local days from <paramref name="first"/> to <paramref name="last"/> span, end exclusive.</summary>
@@ -50,22 +73,29 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
 
     /// <summary>
     /// Folds one reading into its day. A reading from before the period only carries its
-    /// since-last-charge value forward, so the first day's share of that counter can start from it;
-    /// the repository passes the last one before the period for that.
+    /// since-last-charge and odometer values forward, so the first day's share of that counter and
+    /// its distance check can start from them; the repository passes the last of each before the
+    /// period for that.
     /// </summary>
     public void Add(TelemetryHistoryPoint reading)
     {
         var utc = DateTime.SpecifyKind(reading.RecordedAt, DateTimeKind.Utc);
         var date = ZoneTime.DateOf(utc, zone);
         var since = reading.PowerUsageSinceLastCharge is { } s && double.IsFinite(s) ? s : (double?)null;
+        var odometer = reading.OdometerKm is { } o && double.IsFinite(o) ? o : (double?)null;
         if (date < from)
         {
             _lastSinceCharge = since ?? _lastSinceCharge;
+            _lastOdometer = odometer ?? _lastOdometer;
             return;
         }
         if (date > to) return;
 
-        if (!_days.TryGetValue(date, out var day)) _days[date] = day = new Day();
+        if (!_days.TryGetValue(date, out var day)) _days[date] = day = new Day { OdometerStart = _lastOdometer };
+        // Without a reading before the day (a fresh install), its first one starts it.
+        day.OdometerStart ??= odometer;
+        if (odometer is not null) day.OdometerEnd = odometer;
+        _lastOdometer = odometer ?? _lastOdometer;
         day.Energy.Add(reading.PowerUsageOfDay is { } c && double.IsFinite(c) ? c : null, since, _lastSinceCharge,
             reading.IsCharging == true);
         _lastSinceCharge = since ?? _lastSinceCharge;
@@ -96,7 +126,7 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
             var counter = CounterTotal(day.Counter, date == today);
             // The distance counter resets with the energy counter, so it is read the same way. A
             // parked day reads 0 rather than null: its energy is standby use, part of the total.
-            var distance = DistanceTotal(day.Distance, date == today);
+            var distance = day.CheckedDistance(DistanceTotal(day.Distance, date == today));
             stats.Add(new DailyStat(date, day.EvSoc.Value, day.Fuel.Value, day.FrontLeft.Value, day.FrontRight.Value,
                 day.RearLeft.Value, day.RearRight.Value, day.Voltage.Value, counter,
                 day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value));

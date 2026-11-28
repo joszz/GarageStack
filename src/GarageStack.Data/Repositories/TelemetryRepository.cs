@@ -396,16 +396,14 @@ public class TelemetryRepository(
         var builder = new DailyStatsBuilder(zone, from, to, today);
         var (start, end) = DailyStatsBuilder.UtcRange(from, to < today ? to : today, zone);
 
-        // The since-last-charge reading the first day's share of that counter starts from. Always
-        // the last one before that day, whichever span is read, so a cached day and a day read
-        // inside a longer span come out the same.
-        var before = await db.TelemetrySnapshots
-            .AsNoTracking()
-            .Where(s => s.VehicleId == vehicleId && s.RecordedAt < start && s.PowerUsageSinceLastCharge != null)
-            .OrderByDescending(s => s.RecordedAt)
-            .Select(TelemetryHistoryPoint.Projection)
-            .FirstOrDefaultAsync(ct);
-        if (before is not null) builder.Add(before);
+        // The since-last-charge reading the first day's share of that counter starts from, and the
+        // odometer reading its distance is checked from. Always the last ones before that day,
+        // whichever span is read, so a cached day and a day read inside a longer span come out the
+        // same. Oldest first, as the builder reads them in arrival order.
+        var before = await LastBeforeAsync(vehicleId, start, s => s.PowerUsageSinceLastCharge != null, ct);
+        var odometerBefore = await LastBeforeAsync(vehicleId, start, s => s.OdometerKm != null, ct);
+        foreach (var reading in new[] { before, odometerBefore }.OfType<TelemetryHistoryPoint>().OrderBy(r => r.RecordedAt))
+            builder.Add(reading);
 
         // Streamed in arrival order rather than loaded: a year is a few hundred thousand rows, each
         // folded into its day as it arrives. Only the chart fields are read (TelemetryHistoryPoint),
@@ -423,6 +421,16 @@ public class TelemetryRepository(
 
         return builder.Build();
     }
+
+    private Task<TelemetryHistoryPoint?> LastBeforeAsync(
+        int vehicleId, DateTime before, Expression<Func<TelemetrySnapshot, bool>> carrying, CancellationToken ct) =>
+        db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt < before)
+            .Where(carrying)
+            .OrderByDescending(s => s.RecordedAt)
+            .Select(TelemetryHistoryPoint.Projection)
+            .FirstOrDefaultAsync(ct);
 
     public Task<PositionFix?> GetLatestPositionAsync(int vehicleId, CancellationToken ct = default) =>
         db.TelemetrySnapshots
