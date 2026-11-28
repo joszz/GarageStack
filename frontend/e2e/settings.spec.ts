@@ -220,6 +220,8 @@ test.describe('on a touch phone', () => {
     test.skip(browserName !== 'chromium', 'Touch gestures use Chrome DevTools Protocol')
     await configureSettings(page)
     await open(page, '/')
+    // Settings is in the menu, which the top bar's menu button opens.
+    await page.locator('.hamburger').tap()
     await page.getByRole('button', { name: 'Settings', exact: true }).tap()
     const dialog = page.getByRole('dialog', { name: 'Settings' })
     await expect(dialog).toHaveCSS('transform', 'none')
