@@ -216,7 +216,7 @@ services:
       MAPMATCHING__ENABLED: "${MAPMATCHING__ENABLED:-}"
       MAPMATCHING__BASEURL: "${MAPMATCHING__BASEURL:-}"
       RATE_LIMIT_GLOBAL_PER_MINUTE: "${RATE_LIMIT_GLOBAL_PER_MINUTE:-}"
-      # Asks GitHub once a day whether a newer release is out, for a notice in the footer. Set to
+      # Asks GitHub once a day whether a newer release is out, for a notice in the menu. Set to
       # false to keep the API from contacting GitHub. See .env.example.
       UPDATE_CHECK_ENABLED: "${UPDATE_CHECK_ENABLED:-}"
       # The API reference page at /api/reference/, off until true. See .env.example.

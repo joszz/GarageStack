@@ -10551,7 +10551,7 @@
             ]
           }
         },
-        "description": "What the footer shows: whether a newer release exists, and where to read about it."
+        "description": "What the menu shows: whether a newer release exists, and where to read about it."
       },
       "UpdateMaintenanceItemRequest": {
         "required": [

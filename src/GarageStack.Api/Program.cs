@@ -102,7 +102,7 @@ try
     builder.Services.AddSignalR();
     builder.Services.AddGarageStackHealthChecks(isDemoMode);
 
-    // Asks GitHub once a day for the latest release, for the footer's update notice.
+    // Asks GitHub once a day for the latest release, for the menu's update notice.
     builder.Services.AddHttpClient(GitHubReleaseClient.HttpClientName, client =>
     {
         client.DefaultRequestHeaders.UserAgent.ParseAdd(UpstreamHttp.UserAgent);

@@ -94,6 +94,7 @@ export {
   faRotateLeft,
   faRoute,
   faScrewdriverWrench,
+  faServer,
   faShareNodes,
   faShieldHalved,
   faSliders,

@@ -7,7 +7,7 @@ export interface UpdateNotice {
 }
 
 /**
- * The newer release to point at, asked once when the footer mounts. The API checks GitHub once a
+ * The newer release to point at, asked once when the menu mounts. The API checks GitHub once a
  * day, so asking again while the page stays open would only repeat its answer. Failing to ask
  * shows nothing: an update notice is never worth an error.
  */

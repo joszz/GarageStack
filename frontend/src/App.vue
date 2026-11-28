@@ -7,7 +7,9 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
-import AppFooter from '@/components/AppFooter.vue'
+import AppMeta from '@/components/AppMeta.vue'
+import SettingsButton from '@/components/SettingsButton.vue'
+import SidebarStatus from '@/components/SidebarStatus.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
@@ -21,14 +23,9 @@ import { useGatewayStatus } from '@/composables/useGatewayStatus'
 import { useSettledAvailability } from '@/composables/useSettledAvailability'
 import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { useRefresh } from '@/composables/useRefresh'
-import { useMediaQuery } from '@/composables/useMediaQuery'
-import { PHONE_MEDIA_QUERY } from '@/utils/viewport'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
-import { useRelativeTime } from '@/composables/useRelativeTime'
 import { useEscapeKey } from '@/composables/useEscapeKey'
-import { formatDateTime, formatTime } from '@/utils/format'
 import { mayPlugIn } from '@/utils/vehicleType'
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
@@ -56,33 +53,6 @@ const isAvailable = useSettledAvailability(
 const gateway = useGatewayStatus()
 const gatewaySignedOut = computed(() => gateway.signedIn.value === false)
 
-const onlineStatusText = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return t('vehicle.gatewaySignedOut')
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? t('common.online') : t('common.offline')
-})
-
-const onlineStatusTitle = computed(() =>
-  gatewaySignedOut.value ? t('vehicle.gatewaySignedOutHint') : onlineStatusText.value,
-)
-
-const onlineStatusVariant = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return 'offline'
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? 'online' : 'offline'
-})
-
-const { relativeTime } = useRelativeTime()
-
-// Left out beside a failed MG sign-in, which needs the room: the Recorded line below still says
-// how old the data is.
-const onlineStatusTime = computed(() => {
-  if (gatewaySignedOut.value) return undefined
-  const iso = vehicleStatus.value?.lastVehicleStateAt
-  return iso ? relativeTime(iso) : undefined
-})
 const {
   notifications,
   unreadCount,
@@ -179,35 +149,6 @@ watch(
 
 const isInitialLoading = computed(() => vehicleStore.loading && !vehicleStore.currentStatus)
 
-const lastFetched = computed(() => {
-  const d = vehicleStore.lastUpdated
-  if (!d) return null
-  return formatTime(d)
-})
-
-// On a phone, where the footer and its Refresh button are hidden, the menu's "Fetched" line asks
-// the car for fresh data itself, its turning icon in the place the other lines have theirs.
-const { canRefresh, refreshing, disabled: refreshDisabled, refresh } = useRefresh()
-const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
-const refreshFromMenu = computed(() => isPhone.value && canRefresh.value)
-const refreshLineAttrs = computed(() => ({
-  type: 'button',
-  disabled: refreshDisabled.value,
-  title: t('control.refresh'),
-  'aria-label': t('control.refreshFetched', { time: lastFetched.value }),
-}))
-
-const lastRecorded = computed(() => {
-  const ts = vehicleStore.currentStatus?.recordedAt
-  if (!ts) return null
-  return formatDateTime(ts, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-})
-
 const menuOpen = ref(false)
 const isLoginRoute = computed(() => route.name === 'login')
 const mainContent = ref<HTMLElement | null>(null)
@@ -275,9 +216,8 @@ watch(
       <!-- The page's heading, info button and caption, which ViewHeader moves here on a phone. -->
       <div id="mobile-topbar-title" class="mobile-topbar__title" />
       <div class="mobile-topbar__actions">
-        <!-- The page's own buttons (ViewHeader), then Settings (AppFooter), on a phone. -->
+        <!-- The page's own buttons, which ViewHeader moves here on a phone. -->
         <div id="mobile-topbar-page-actions" class="mobile-topbar__slot" />
-        <div id="mobile-topbar-actions" class="mobile-topbar__slot" />
         <button class="notif-bell" :aria-label="notificationsLabel" @click="togglePanel">
           <font-awesome-icon icon="bell" />
           <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
@@ -290,7 +230,7 @@ watch(
     <!-- Backdrop (mobile only) -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
 
-    <!-- Sidebar + main body (fills space between topbar and footer) -->
+    <!-- Sidebar + main body (fills the space below the topbar) -->
     <div class="app-body">
       <!-- Sidebar / drawer -->
       <nav
@@ -363,68 +303,17 @@ watch(
             <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
             <span class="sidebar-footer__text">{{ t('common.liveUpdatesPaused') }}</span>
           </div>
-          <div
-            v-if="isInitialLoading || onlineStatusText"
-            class="sidebar-online-status"
-            :class="
-              !isInitialLoading && onlineStatusVariant
-                ? `sidebar-online-status--${onlineStatusVariant}`
-                : ''
-            "
-          >
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-md" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="wifi" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="onlineStatusTitle ?? undefined">{{
-                onlineStatusText
-              }}</span>
-              <span
-                v-if="onlineStatusTime"
-                class="sidebar-online-status__time"
-                :title="onlineStatusTime"
-                >{{ onlineStatusTime }}</span
-              >
-            </template>
-          </div>
           <div v-if="isInitialLoading" class="sidebar-timestamp">
             <span class="skeleton skeleton--icon" />
-            <span class="skeleton skeleton--text skeleton--text-sm" />
+            <span class="skeleton skeleton--text skeleton--text-md" />
           </div>
-          <!-- On a phone the fetched time is also the way to renew it, as the footer and its
-               Refresh button are hidden there. -->
-          <component
-            :is="refreshFromMenu ? 'button' : 'div'"
-            v-else-if="lastFetched"
-            class="sidebar-timestamp"
-            :class="{ 'sidebar-timestamp--refresh': refreshFromMenu }"
-            v-bind="refreshFromMenu ? refreshLineAttrs : {}"
-            @click="refreshFromMenu && refresh()"
-          >
-            <font-awesome-icon
-              icon="rotate"
-              class="sidebar-timestamp__icon"
-              :spin="refreshing"
-              aria-hidden="true"
-            />
-            <span class="sidebar-footer__text" :title="`${t('common.fetched')} ${lastFetched}`"
-              >{{ t('common.fetched') }} {{ lastFetched }}</span
-            >
-          </component>
-          <div v-if="isInitialLoading || lastRecorded" class="sidebar-timestamp">
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-lg" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="clock" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="`${t('common.recorded')} ${lastRecorded}`"
-                >{{ t('common.recorded') }} {{ lastRecorded }}</span
-              >
-            </template>
-          </div>
+          <!-- The car's connection, Refresh and the data's age, each opening its details. -->
+          <SidebarStatus
+            v-else
+            :available="isAvailable"
+            :gateway-signed-out="gatewaySignedOut"
+            :live-updates="signalRAttempted ? signalRConnected : null"
+          />
           <div class="sidebar-user">
             <font-awesome-icon icon="user" aria-hidden="true" />
             <span class="sidebar-user__email" :title="auth.username">{{ auth.username }}</span>
@@ -450,12 +339,12 @@ watch(
             }}</span>
           </button>
 
+          <SettingsButton />
           <button class="sidebar-action sidebar-logout-btn" @click="logout">
             <font-awesome-icon icon="arrow-right-from-bracket" />
             <span>{{ t('auth.logout') }}</span>
           </button>
-          <!-- The copyright and the update notice, which AppFooter moves here on a phone. -->
-          <div id="sidebar-meta" class="sidebar-meta" />
+          <AppMeta />
         </div>
       </nav>
 
@@ -483,8 +372,6 @@ watch(
         </div>
       </Transition>
     </div>
-
-    <AppFooter />
 
     <NotificationPanel
       :open="panelOpen"

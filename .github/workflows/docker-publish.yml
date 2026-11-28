@@ -217,7 +217,7 @@ jobs:
             echo "MinVer produced an empty version" >&2
             exit 1
           fi
-          # A preview names its pull request in the version, so the footer shows which build runs.
+          # A preview names its pull request in the version, so the menu shows which build runs.
           if [ "${PR_NUMBER:-0}" -gt 0 ]; then
             case "$VERSION" in
               *-*) VERSION="$VERSION.pr.$PR_NUMBER" ;;

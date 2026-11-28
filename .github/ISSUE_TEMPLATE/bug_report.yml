@@ -77,7 +77,7 @@ body:
     id: version
     attributes:
       label: GarageStack version
-      description: Found in the footer or Docker image tag.
+      description: Found at the bottom of the menu or in the Docker image tag.
       placeholder: "e.g. v1.2.0 or latest"
     validations:
       required: true

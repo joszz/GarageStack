@@ -88,9 +88,6 @@
   --content-padding: 2rem;
   --title-top: 1rem;
   --page-title-height: 2rem;
-
-  /* Tall enough for a regular control with 8px above and below it. */
-  --footer-height: 52px;
   --radius: 10px;
 
   /* Inside a card, between its border and what it holds. */
@@ -101,7 +98,6 @@
      Leaflet's panes and controls (up to 1000) stay inside it, and whatever sits on a map only needs
      --z-map-overlay to clear them. */
   --z-map-overlay: 1;
-  --z-footer: 100;
   --z-demo-banner: 199;
   --z-topbar: 200;
   --z-edit-bar: 250;
@@ -117,9 +113,9 @@
   --shadow-card: none;
 
   /* Two control heights for the whole app. The regular one is every button, field, select and
-     segmented choice, the page header's actions and the footer's buttons alike, so whatever stands
-     side by side lines up. The small one is for a button inside a card or a list row. A touch
-     screen raises both to --touch-target. */
+     segmented choice and the page header's actions alike, so whatever stands side by side lines
+     up. The small one is for a button inside a card or a list row. A touch screen raises both to
+     --touch-target. */
   --control-height: 2.25rem;
   --control-height-sm: 1.75rem;
 
@@ -980,16 +976,9 @@ body,
     display: flex;
   }
 
-  /* The footer's row goes back to the page: AppFooter moves Settings into the top bar, and the
-     copyright and update notice into the menu, whose "Fetched" line refreshes. */
-  .app-footer {
-    display: none;
-  }
-
-  /* The top bar's buttons (the page's own from ViewHeader, then Settings) are drawn like the bell:
-     an icon in a touch-sized square, no box. A page button's words stay for screen readers and in
-     its tooltip. */
-  .mobile-topbar .app-footer__btn,
+  /* The top bar's buttons (the page's own, from ViewHeader) are drawn like the bell: an icon in a
+     touch-sized square, no box. A page button's words stay for screen readers and in its
+     tooltip. */
   .mobile-topbar .view-header__actions .btn {
     width: var(--touch-target);
     height: var(--touch-target);
@@ -1002,7 +991,6 @@ body,
     font-size: var(--topbar-icon-size);
   }
 
-  .mobile-topbar .app-footer__btn:hover,
   .mobile-topbar .view-header__actions .btn:hover {
     background: var(--color-surface-2);
     color: var(--color-text);
@@ -1015,10 +1003,6 @@ body,
 
   .mobile-topbar .view-header__actions .btn[aria-pressed='true'] {
     color: var(--color-success);
-  }
-
-  .mobile-topbar .app-footer__btn-label {
-    display: none;
   }
 
   .mobile-topbar .btn__label {
@@ -1048,12 +1032,6 @@ body,
      above the first card. */
   .view-header:not(:has(.view-header__caption, .view-header__actions > *)) {
     display: none;
-  }
-
-  .sidebar-meta .app-footer__meta {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
   }
 
   /* Push body below fixed topbar on mobile */
@@ -1098,9 +1076,8 @@ body,
     box-shadow: 4px 0 24px var(--shadow-pop);
   }
 
-  /* The same gutter as the topbar, so the page title and cards line up under the menu button and
-     the footer under both. The title starts a gutter below the topbar, and the drawer's logo opens
-     level with the topbar's. */
+  /* The same gutter as the topbar, so the page title and cards line up under the menu button. The
+     title starts a gutter below the topbar, and the drawer's logo opens level with the topbar's. */
   :root {
     --content-padding: 0.75rem;
     --title-top: 0.75rem;

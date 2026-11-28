@@ -21,7 +21,6 @@ const vehicle = vi.hoisted(() => ({
   type: 'bev',
   active: null as { id: number } | null,
   status: null as { isAvailable: boolean | null } | null,
-  lastUpdated: null as Date | null,
 }))
 // What the routed page is keyed on, reactive so a test can play the list arriving or a switch.
 const live = vi.hoisted(() => ({
@@ -46,7 +45,6 @@ vi.mock('@/stores/vehicle', async () => {
       hasMultipleVehicles: false,
       effectiveVehicleType: vehicle.type,
       loading: false,
-      lastUpdated: vehicle.lastUpdated,
     }),
   }
 })
@@ -90,23 +88,6 @@ vi.mock('@/composables/useBrowserNotifications', () => ({
   useBrowserNotifications: () => ({ show: vi.fn<() => void>() }),
 }))
 
-const refreshing = vi.hoisted(() => ({
-  available: true,
-  refresh: vi.fn<() => void>(),
-}))
-
-vi.mock('@/composables/useRefresh', async () => {
-  const { computed } = await import('vue')
-  return {
-    useRefresh: () => ({
-      canRefresh: computed(() => refreshing.available),
-      refreshing: computed(() => false),
-      disabled: computed(() => false),
-      refresh: refreshing.refresh,
-    }),
-  }
-})
-
 vi.mock('@/composables/useFavicon', () => ({ useFavicon: vi.fn<() => void>() }))
 vi.mock('@/composables/useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn<() => void>() }))
 vi.mock('@/composables/usePhoneGpsRecorder', () => ({ usePhoneGpsRecorder: vi.fn<() => void>() }))
@@ -132,7 +113,9 @@ async function mountAt(path: string) {
       plugins: [i18n, router],
       stubs: {
         FontAwesomeIcon: true,
-        AppFooter: true,
+        AppMeta: true,
+        SettingsButton: true,
+        SidebarStatus: true,
         NotificationPanel: true,
         DemoBanner: true,
         PwaInstallModal: true,
@@ -175,16 +158,16 @@ describe('App mobile menu', () => {
 })
 
 describe('App top bar', () => {
-  // On a phone the page's own buttons and then Settings land in the slots; with the bell they form
-  // one evenly spaced group, the slots coming first so the bell stays at the far end.
+  // On a phone the page's own buttons land in the slot; with the bell they form one evenly spaced
+  // group, the slot coming first so the bell stays at the far end.
   it('keeps the bell in one group with the teleported buttons, after them', async () => {
     const wrapper = await mountAt('/')
 
     const group = wrapper.find('.mobile-topbar__actions')
     const children = group.element.children
+    expect(children).toHaveLength(2)
     expect(children[0]?.id).toBe('mobile-topbar-page-actions')
-    expect(children[1]?.id).toBe('mobile-topbar-actions')
-    expect(children[children.length - 1]?.classList.contains('notif-bell')).toBe(true)
+    expect(children[1]?.classList.contains('notif-bell')).toBe(true)
   })
 
   // The page's heading takes the room the app's car icon had: home is in the menu.
@@ -197,55 +180,29 @@ describe('App top bar', () => {
   })
 })
 
-describe('App fetched line', () => {
-  function screenIsPhone(phone: boolean) {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: phone && query === '(width <= 767px)',
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }))
-  }
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vehicle.lastUpdated = null
-    refreshing.available = true
-    refreshing.refresh.mockClear()
-  })
-
-  // The footer and its Refresh button are hidden on a phone: the time it was fetched renews it.
-  it('refreshes from the fetched line on a phone, its icon in the place the others have', async () => {
-    screenIsPhone(true)
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
+describe('App menu buttons', () => {
+  // There is no footer: Settings sits with the menu's other buttons, before Log out, and the
+  // version closes the menu, on every screen size.
+  it('holds Settings before Log out and the version at the end', async () => {
     const wrapper = await mountAt('/')
 
-    const line = wrapper.get('.sidebar-timestamp--refresh')
-    expect(line.element.tagName).toBe('BUTTON')
-    expect(line.attributes('aria-label')).toContain('control.refreshFetched')
-    expect(line.element.firstElementChild?.classList.contains('sidebar-timestamp__icon')).toBe(true)
-
-    await line.trigger('click')
-    expect(refreshing.refresh).toHaveBeenCalledOnce()
+    expect(wrapper.find('footer').exists()).toBe(false)
+    const menu = wrapper.get('.sidebar-footer').element
+    const settings = menu.querySelector('settings-button-stub')
+    expect(settings?.nextElementSibling?.classList.contains('sidebar-logout-btn')).toBe(true)
+    expect(menu.lastElementChild?.tagName.toLowerCase()).toBe('app-meta-stub')
   })
+})
 
-  it('keeps the fetched line a plain line off a phone, where the footer refreshes', async () => {
-    screenIsPhone(false)
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
+describe('App status row', () => {
+  // The car's connection, Refresh and the data's age share one row in the menu, and the separate
+  // fetched and recorded lines are gone.
+  it('shows one status row instead of the separate lines', async () => {
     const wrapper = await mountAt('/')
 
-    expect(wrapper.find('.sidebar-timestamp--refresh').exists()).toBe(false)
-    expect(wrapper.text()).toContain('common.fetched')
-  })
-
-  // No command reaches the car without the server, so the line offers none meanwhile.
-  it('keeps the fetched line a plain line without the server', async () => {
-    screenIsPhone(true)
-    refreshing.available = false
-    vehicle.lastUpdated = new Date('2026-11-26T08:34:00')
-    const wrapper = await mountAt('/')
-
-    expect(wrapper.find('.sidebar-timestamp--refresh').exists()).toBe(false)
+    expect(wrapper.findAll('sidebar-status-stub')).toHaveLength(1)
+    expect(wrapper.text()).not.toContain('common.recorded')
+    expect(wrapper.text()).not.toContain('common.fetched')
   })
 })
 
@@ -330,7 +287,9 @@ describe('App routed page', () => {
         plugins: [i18n, router],
         stubs: {
           FontAwesomeIcon: true,
-          AppFooter: true,
+          AppMeta: true,
+          SettingsButton: true,
+          SidebarStatus: true,
           NotificationPanel: true,
           DemoBanner: true,
           PwaInstallModal: true,
@@ -372,27 +331,26 @@ describe('App car status', () => {
     gateway.signedIn = null
   })
 
-  async function statusText() {
+  async function statusProps() {
     session.authenticated = true
     vehicle.active = { id: 7 }
     const wrapper = await mountAt('/')
     await flushPromises()
-    // The last one: a "live updates paused" line above it shares the class.
-    return wrapper.findAll('.sidebar-online-status').slice(-1)[0]!.text()
+    return wrapper.findComponent({ name: 'SidebarStatus' }).props()
   }
 
   it('shows a car that is offline on opening as offline straight away', async () => {
     vehicle.status = { isAvailable: false }
     gateway.signedIn = true
 
-    expect(await statusText()).toContain('common.offline')
+    expect(await statusProps()).toMatchObject({ available: false, gatewaySignedOut: false })
   })
 
   // No car sends anything while the gateway cannot sign in, so that is what the app says.
-  it('says the MG sign-in failed rather than that the car is offline', async () => {
+  it('passes on that the MG sign-in failed', async () => {
     vehicle.status = { isAvailable: false }
     gateway.signedIn = false
 
-    expect(await statusText()).toContain('vehicle.gatewaySignedOut')
+    expect(await statusProps()).toMatchObject({ gatewaySignedOut: true })
   })
 })

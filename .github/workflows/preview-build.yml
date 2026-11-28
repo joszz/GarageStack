@@ -152,7 +152,7 @@ jobs:
             echo "$MARKER"
             echo "### Preview build \`pr-$PR\`"
             echo
-            echo "Images for this pull request are published, built from $SHORT (version \`$VERSION\`, shown in the footer)."
+            echo "Images for this pull request are published, built from $SHORT (version \`$VERSION\`, shown at the bottom of the menu)."
             if [ "$BY_HAND" = true ]; then
               echo "This pull request comes from a fork, so a maintainer builds it by hand after reading the changes: a push here does not rebuild the images by itself. Closing the pull request or removing the \`test-build\` label deletes them."
             else
