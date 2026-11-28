@@ -151,10 +151,11 @@ public sealed class OverpassApiClient(
     private static string BuildBbox(int cellLat, int cellLng) =>
         FormattableString.Invariant($"({cellLat / 2.0},{cellLng / 2.0},{(cellLat + 1) / 2.0},{(cellLng + 1) / 2.0})");
 
-    // The cache keeps one row per source and id, while one OSM element can belong to more than one
-    // layer: a fuel station with an air pump is in both. The layers added after the first three
-    // therefore key their rows by layer too. The first three keep the bare id their cached rows
-    // already have; none of their elements can be in another of them.
+    // One OSM element can belong to more than one layer: a fuel station with an air pump is in two,
+    // and so is a motorway services area mapped as one way tagged amenity=fuel and
+    // highway=services. The cache keeps one row per layer and id, so a bare id is enough. The
+    // layers added after the first three were built when the row was per id alone and still put
+    // the layer in front, which keeps the ids their cached rows already have.
     private static readonly HashSet<string> BareIdTypes =
         [PoiTypePolicy.Fuel, PoiTypePolicy.ServiceArea, PoiTypePolicy.SpeedCamera];
 
