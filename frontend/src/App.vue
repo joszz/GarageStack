@@ -9,7 +9,7 @@ import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import AppMeta from '@/components/AppMeta.vue'
 import SettingsButton from '@/components/SettingsButton.vue'
-import SidebarRefresh from '@/components/SidebarRefresh.vue'
+import SidebarStatus from '@/components/SidebarStatus.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
@@ -25,7 +25,6 @@ import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
-import { useRelativeTime } from '@/composables/useRelativeTime'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { mayPlugIn } from '@/utils/vehicleType'
 
@@ -54,33 +53,6 @@ const isAvailable = useSettledAvailability(
 const gateway = useGatewayStatus()
 const gatewaySignedOut = computed(() => gateway.signedIn.value === false)
 
-const onlineStatusText = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return t('vehicle.gatewaySignedOut')
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? t('common.online') : t('common.offline')
-})
-
-const onlineStatusTitle = computed(() =>
-  gatewaySignedOut.value ? t('vehicle.gatewaySignedOutHint') : onlineStatusText.value,
-)
-
-const onlineStatusVariant = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return 'offline'
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? 'online' : 'offline'
-})
-
-const { relativeTime } = useRelativeTime()
-
-// Left out beside a failed MG sign-in, which needs the room: the Recorded line below still says
-// how old the data is.
-const onlineStatusTime = computed(() => {
-  if (gatewaySignedOut.value) return undefined
-  const iso = vehicleStatus.value?.lastVehicleStateAt
-  return iso ? relativeTime(iso) : undefined
-})
 const {
   notifications,
   unreadCount,
@@ -331,39 +303,17 @@ watch(
             <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
             <span class="sidebar-footer__text">{{ t('common.liveUpdatesPaused') }}</span>
           </div>
-          <div
-            v-if="isInitialLoading || onlineStatusText"
-            class="sidebar-online-status"
-            :class="
-              !isInitialLoading && onlineStatusVariant
-                ? `sidebar-online-status--${onlineStatusVariant}`
-                : ''
-            "
-          >
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-md" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="wifi" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="onlineStatusTitle ?? undefined">{{
-                onlineStatusText
-              }}</span>
-              <span
-                v-if="onlineStatusTime"
-                class="sidebar-online-status__time"
-                :title="onlineStatusTime"
-                >{{ onlineStatusTime }}</span
-              >
-            </template>
-          </div>
           <div v-if="isInitialLoading" class="sidebar-timestamp">
             <span class="skeleton skeleton--icon" />
-            <span class="skeleton skeleton--text skeleton--text-sm" />
+            <span class="skeleton skeleton--text skeleton--text-md" />
           </div>
-          <!-- When the data was fetched and when the car reported it, coloured as it ages; the
-               button that asks the car for fresh data. -->
-          <SidebarRefresh v-else />
+          <!-- The car's connection, Refresh and the data's age, each opening its details. -->
+          <SidebarStatus
+            v-else
+            :available="isAvailable"
+            :gateway-signed-out="gatewaySignedOut"
+            :live-updates="signalRAttempted ? signalRConnected : null"
+          />
           <div class="sidebar-user">
             <font-awesome-icon icon="user" aria-hidden="true" />
             <span class="sidebar-user__email" :title="auth.username">{{ auth.username }}</span>

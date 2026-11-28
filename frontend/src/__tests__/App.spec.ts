@@ -115,7 +115,7 @@ async function mountAt(path: string) {
         FontAwesomeIcon: true,
         AppMeta: true,
         SettingsButton: true,
-        SidebarRefresh: true,
+        SidebarStatus: true,
         NotificationPanel: true,
         DemoBanner: true,
         PwaInstallModal: true,
@@ -194,13 +194,15 @@ describe('App menu buttons', () => {
   })
 })
 
-describe('App fetched line', () => {
-  // When the data was fetched and when the car reported it are one line in the menu.
-  it('shows the fetched and recorded times as one line', async () => {
+describe('App status row', () => {
+  // The car's connection, Refresh and the data's age share one row in the menu, and the separate
+  // fetched and recorded lines are gone.
+  it('shows one status row instead of the separate lines', async () => {
     const wrapper = await mountAt('/')
 
-    expect(wrapper.findAll('sidebar-refresh-stub')).toHaveLength(1)
+    expect(wrapper.findAll('sidebar-status-stub')).toHaveLength(1)
     expect(wrapper.text()).not.toContain('common.recorded')
+    expect(wrapper.text()).not.toContain('common.fetched')
   })
 })
 
@@ -287,7 +289,7 @@ describe('App routed page', () => {
           FontAwesomeIcon: true,
           AppMeta: true,
           SettingsButton: true,
-          SidebarRefresh: true,
+          SidebarStatus: true,
           NotificationPanel: true,
           DemoBanner: true,
           PwaInstallModal: true,
@@ -329,27 +331,26 @@ describe('App car status', () => {
     gateway.signedIn = null
   })
 
-  async function statusText() {
+  async function statusProps() {
     session.authenticated = true
     vehicle.active = { id: 7 }
     const wrapper = await mountAt('/')
     await flushPromises()
-    // The last one: a "live updates paused" line above it shares the class.
-    return wrapper.findAll('.sidebar-online-status').slice(-1)[0]!.text()
+    return wrapper.findComponent({ name: 'SidebarStatus' }).props()
   }
 
   it('shows a car that is offline on opening as offline straight away', async () => {
     vehicle.status = { isAvailable: false }
     gateway.signedIn = true
 
-    expect(await statusText()).toContain('common.offline')
+    expect(await statusProps()).toMatchObject({ available: false, gatewaySignedOut: false })
   })
 
   // No car sends anything while the gateway cannot sign in, so that is what the app says.
-  it('says the MG sign-in failed rather than that the car is offline', async () => {
+  it('passes on that the MG sign-in failed', async () => {
     vehicle.status = { isAvailable: false }
     gateway.signedIn = false
 
-    expect(await statusText()).toContain('vehicle.gatewaySignedOut')
+    expect(await statusProps()).toMatchObject({ gatewaySignedOut: true })
   })
 })

@@ -151,6 +151,22 @@
   margin-bottom: 0.5rem;
 }
 
+/* A sentence under a list that says what its rows mean, or why one is in warning colours. */
+.detail-modal__hint {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.detail-modal__hint--aging {
+  color: var(--color-warning-text);
+}
+
+.detail-modal__hint--stale {
+  color: var(--color-danger-text);
+}
+
 /* ── Detail list (used inside modals) ────────────────────────── */
 
 .detail-list {
