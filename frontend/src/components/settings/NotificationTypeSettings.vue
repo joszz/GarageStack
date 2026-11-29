@@ -49,6 +49,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'moved-parked': 'movedParked',
   'vehicle-message': 'vehicleMessage',
   'climate-schedule': 'climateSchedule',
+  'climate-run': 'climateRun',
   'low-12v': 'low12v',
   'low-fuel': 'lowFuel',
   'gateway-login': 'gatewayLogin',

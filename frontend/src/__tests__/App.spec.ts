@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
+import type { SignalRCallbacks } from '@/composables/useSignalR'
 
 const session = vi.hoisted(() => ({ authenticated: false }))
 
@@ -68,15 +69,25 @@ vi.mock('@/composables/useNotifications', () => ({
   }),
 }))
 
-const signalR = vi.hoisted(() => ({ start: vi.fn<(vehicleId: number) => void>() }))
+const signalR = vi.hoisted(() => ({
+  start: vi.fn<(vehicleId: number) => void>(),
+  callbacks: null as SignalRCallbacks | null,
+}))
 
 vi.mock('@/composables/useSignalR', () => ({
-  useSignalR: () => ({
-    connected: ref(false),
-    start: signalR.start,
-    stop: vi.fn<() => void>(),
-  }),
+  useSignalR: (callbacks: SignalRCallbacks) => {
+    signalR.callbacks = callbacks
+    return {
+      connected: ref(false),
+      start: signalR.start,
+      stop: vi.fn<() => void>(),
+    }
+  },
 }))
+
+const climateRun = vi.hoisted(() => ({ onChanged: vi.fn<(vehicleId: number) => void>() }))
+
+vi.mock('@/stores/climateRun', () => ({ useClimateRunStore: () => climateRun }))
 
 const gateway = vi.hoisted(() => ({ signedIn: null as boolean | null }))
 
@@ -260,6 +271,14 @@ describe('App live updates', () => {
     await mountAt('/')
 
     expect(signalR.start).not.toHaveBeenCalled()
+  })
+
+  it('hands a changed climate run on to the climate run store', async () => {
+    await mountAt('/')
+
+    signalR.callbacks?.onClimateRunChanged?.(7)
+
+    expect(climateRun.onChanged).toHaveBeenCalledWith(7)
   })
 })
 

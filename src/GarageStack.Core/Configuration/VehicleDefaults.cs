@@ -1,3 +1,5 @@
+using GarageStack.Core.Models;
+
 namespace GarageStack.Core.Configuration;
 
 /// <summary>
@@ -7,7 +9,12 @@ namespace GarageStack.Core.Configuration;
 /// <param name="Tyres">TYRE_PRESSURE_LOW_BAR, _GOOD_BAR, _HIGH_BAR and _DROP_BAR.</param>
 /// <param name="Alerts">AUX_BATTERY_LOW_VOLT, LOW_FUEL_PERCENT and LOW_EV_PERCENT, with the stale-data hours that stay deployment-wide.</param>
 /// <param name="Battery">HV_BATTERY_CAPACITY_KWH.</param>
-public record VehicleDefaults(TyrePressureThresholds Tyres, AlertThresholds Alerts, HvBatteryCapacity Battery)
+/// <param name="ClimateRunMinutes">CLIMATE_RUN_MINUTES: how long climate runs when started, unless chosen otherwise.</param>
+public record VehicleDefaults(
+    TyrePressureThresholds Tyres,
+    AlertThresholds Alerts,
+    HvBatteryCapacity Battery,
+    int ClimateRunMinutes = ClimateRunLimits.MinMinutes)
 {
     public static readonly VehicleDefaults Default = new(
         TyrePressureThresholds.Default, AlertThresholds.Default, HvBatteryCapacity.Unknown);

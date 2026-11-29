@@ -378,6 +378,15 @@
       "blowingonly": "Alleen ventilator",
       "front": "Voorruit ontdooien"
     },
+    "climateRun": {
+      "length": "Klimaatregeling aan houden",
+      "minutes": "{minutes} min",
+      "until": "Houdt de klimaatregeling aan tot {time}",
+      "untilShort": "tot {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "Klimaatregeling eerder gestopt: de auto wilde die niet opnieuw starten. {detail}",
+      "restartUnanswered": "Klimaatregeling misschien eerder gestopt: de auto reageerde niet toen die opnieuw moest starten."
+    },
     "findMyCar": "Zoek mijn auto",
     "findMyCarActivate": "Activeren",
     "findMyCarStop": "Stoppen",
@@ -563,6 +572,7 @@
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
       "climateSchedule": "Geplande klimaatregeling",
+      "climateRun": "Klimaatregeling langer aan",
       "maintenance": "Onderhoudsherinneringen",
       "rdw": "APK, terugroepacties en verzekering (RDW)",
       "low12v": "Lage 12V-accu",
@@ -702,7 +712,7 @@
     },
     "vehicleSettings": {
       "title": "Instellingen voor {car}",
-      "desc": "De eigen accucapaciteit, bandenspanningen en waarschuwingsniveaus van deze auto. Laat een veld leeg voor de standaard van de server, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
+      "desc": "De eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaard van de server, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
       "noDefault": "Niet ingesteld",
       "save": "Opslaan",
       "undo": "Wijzigingen ongedaan maken",
@@ -715,7 +725,8 @@
         "tyreDropBar": "Marge langzaam lek ({unit})",
         "auxBatteryLowVolt": "Lage 12V-accu (V)",
         "lowFuelPercent": "Weinig brandstof (%)",
-        "lowEvPercent": "Lage lading (%)"
+        "lowEvPercent": "Lage lading (%)",
+        "climateRunMinutes": "Klimaatregeling aan (minuten)"
       }
     },
     "licensePlate": {

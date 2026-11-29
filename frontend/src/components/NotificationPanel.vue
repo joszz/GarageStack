@@ -32,6 +32,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'moved-parked': ['fas', 'truck-pickup'],
   'vehicle-message': ['fas', 'message'],
   'climate-schedule': ['fas', 'calendar-days'],
+  'climate-run': ['fas', 'clock'],
   'low-12v': ['fas', 'car-battery'],
   'low-fuel': ['fas', 'gas-pump'],
   'gateway-login': ['fas', 'triangle-exclamation'],

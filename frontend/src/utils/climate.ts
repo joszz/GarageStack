@@ -27,6 +27,28 @@ export function climateModeOf(
   return status.climateMode ?? null
 }
 
+/**
+ * How long climate can be kept on, in minutes: whole numbers of the car's own 10-minute cycle, as
+ * ClimateRunLimits on the server.
+ */
+export const CLIMATE_RUN_MINUTES = [10, 20, 30, 40] as const
+export type ClimateRunMinutes = (typeof CLIMATE_RUN_MINUTES)[number]
+export const CLIMATE_RUN_STEP_MINUTES = 10
+export const CLIMATE_RUN_MAX_MINUTES = 40
+export const CLIMATE_RUN_DEFAULT_MINUTES: ClimateRunMinutes = 10
+
+/** `minutes` as one of the lengths a run takes, or the car's own 10 for anything else. */
+export function climateRunMinutesOf(minutes: number | null | undefined): ClimateRunMinutes {
+  return CLIMATE_RUN_MINUTES.find((m) => m === minutes) ?? CLIMATE_RUN_DEFAULT_MINUTES
+}
+
+/** The run lengths as chips, labelled with `label` (such as "20 min"). */
+export function climateRunOptions(
+  label: (minutes: number) => string,
+): ChipOption<ClimateRunMinutes>[] {
+  return CLIMATE_RUN_MINUTES.map((minutes) => ({ value: minutes, label: label(minutes) }))
+}
+
 /** The climate modes as chips, labelled from control.mode.*. */
 export function climateModeOptions(t: (key: string) => string): ChipOption<ClimateOnMode>[] {
   return CLIMATE_ON_MODES.map((mode) => ({

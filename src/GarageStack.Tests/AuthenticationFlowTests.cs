@@ -932,6 +932,58 @@ public partial class AuthenticationFlowTests
     }
 
     // The demo ZS EV, with no settings of its own and no deployment defaults configured: every
+    // A run's whole life: started at the car's default, extended, stopped by switching climate off,
+    // and then nothing left to extend.
+    [Fact]
+    public async Task ClimateRun_StartsAtTheCarsDefault_Extends_AndEndsWhenClimateGoesOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var runUrl = $"/api/vehicles/{DemoVin}/climate-run";
+        var settingsUrl = $"/api/vehicles/{DemoVin}/settings";
+
+        try
+        {
+            var settings = await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = 20 }, ct);
+            var notAStep = await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = 25 }, ct);
+            Assert.Equal(HttpStatusCode.OK, settings.StatusCode);
+            Assert.Equal(10, (await settings.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("defaults").GetProperty("climateRunMinutes").GetDouble());
+            Assert.Equal(VehicleSettingsRules.ClimateRunStepCode, await ProblemCodeAsync(notAStep, ct));
+
+            var started = await client.PutAsJsonAsync(runUrl, new { mode = "front" }, ct);
+            var run = await started.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+            Assert.Equal("front", run.GetProperty("mode").GetString());
+            Assert.True(run.GetProperty("active").GetBoolean());
+            var startedAt = run.GetProperty("startedAt").GetDateTime();
+            Assert.Equal(startedAt.AddMinutes(20), run.GetProperty("until").GetDateTime());
+            Assert.Equal(startedAt.AddMinutes(10).AddSeconds(15), run.GetProperty("nextRestartAt").GetDateTime());
+
+            var extended = await client.PostAsync($"{runUrl}/extend", null, ct);
+            Assert.Equal(startedAt.AddMinutes(30), (await extended.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("until").GetDateTime());
+
+            var off = await client.PostAsJsonAsync($"/api/vehicles/{DemoVin}/commands/climate", new { value = "off" }, ct);
+            var after = await client.GetFromJsonAsync<JsonElement>(runUrl, ct);
+            var tooLate = await client.PostAsync($"{runUrl}/extend", null, ct);
+            Assert.Equal(HttpStatusCode.OK, off.StatusCode);
+            Assert.False(after.GetProperty("active").GetBoolean());
+            Assert.Equal("stopped", after.GetProperty("endReason").GetString());
+            Assert.Equal(HttpStatusCode.Conflict, tooLate.StatusCode);
+            Assert.Equal(ClimateRunEndpoints.NoRunCode, await ProblemCodeAsync(tooLate, ct));
+
+            var badLength = await client.PutAsJsonAsync(runUrl, new { mode = "on", minutes = 15 }, ct);
+            Assert.Equal(ClimateRunEndpoints.MinutesInvalidCode, await ProblemCodeAsync(badLength, ct));
+            Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(runUrl, ct)).StatusCode);
+        }
+        finally
+        {
+            await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = (double?)null }, ct);
+            await client.DeleteAsync(runUrl, ct);
+        }
+    }
+
     // value is what the API answered before per-car settings existed.
     [Fact]
     public async Task VehicleSettings_EmptyGiveTodaysValues_AndAPerCarValueReachesTheApi()

@@ -12,6 +12,8 @@ export interface SignalRCallbacks {
   onCommandResult: (result: CommandResult) => void
   /** The gateway signed in to the MG account, or failed to. */
   onGatewayStatus?: (status: GatewayStatus) => void
+  /** A climate run of the car `vehicleId` started, was extended, started climate again or ended. */
+  onClimateRunChanged?: (vehicleId: number) => void
   /**
    * The connection is back after dropping. Whatever the server pushed in between is lost, so this
    * is the moment to read the live state again.
@@ -111,6 +113,10 @@ export function useSignalR(callbacks: SignalRCallbacks) {
 
     created.on('gatewayStatus', (status: GatewayStatus) => {
       callbacks.onGatewayStatus?.(status)
+    })
+
+    created.on('climateRunChanged', (vid: number) => {
+      callbacks.onClimateRunChanged?.(vid)
     })
 
     created.onreconnecting(() => {

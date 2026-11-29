@@ -58,6 +58,9 @@ try
         // Demo mode's gateway carries commands out on the demo car and answers them.
         builder.Services.AddSingleton<IMqttPublisher>(sp => ActivatorUtilities.CreateInstance<DemoCommandPublisher>(
             sp, (DemoTelemetryRepository)sp.GetRequiredService<ITelemetryRepository>()));
+        // Without a Worker, climate runs are kept going here.
+        builder.Services.AddHostedService(sp => ActivatorUtilities.CreateInstance<DemoClimateRunClock>(
+            sp, (DemoTelemetryRepository)sp.GetRequiredService<ITelemetryRepository>()));
     }
     else
     {
@@ -101,6 +104,7 @@ try
     builder.Services.AddScoped<VehicleFactsService>();
     builder.Services.AddSingleton<VehicleCommandGate>();
     builder.Services.AddSingleton<VehicleCommandSender>();
+    builder.Services.AddSingleton<ClimateRunBroadcaster>();
     builder.Services.AddSingleton<GatewaySignInMonitor>();
 
     builder.Services.AddSignalR();
@@ -183,6 +187,7 @@ try
     app.MapNotificationEndpoints();
     app.MapMaintenanceEndpoints();
     app.MapClimateScheduleEndpoints();
+    app.MapClimateRunEndpoints();
     app.MapCommutePlaceEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();

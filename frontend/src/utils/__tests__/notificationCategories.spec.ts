@@ -28,6 +28,11 @@ describe('notificationCategoryId', () => {
     expect(notificationCategoryId('rdw-uninsured')).toBe('rdw')
   })
 
+  it('groups the climate run categories under "climate-run"', () => {
+    expect(notificationCategoryId('climate-run-failed')).toBe('climate-run')
+    expect(notificationCategoryId('climate-schedule')).toBe('climate-schedule')
+  })
+
   it.each(NOTIFICATION_CATEGORY_IDS.filter((id) => id !== 'maintenance'))(
     'maps the fixed backend category "%s" to itself',
     (id) => {

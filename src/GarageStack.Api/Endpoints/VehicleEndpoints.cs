@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GarageStack.Api.Reference;
+using GarageStack.Api.Services;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
@@ -204,6 +205,9 @@ public static class VehicleEndpoints
             string command,
             JsonElement body,
             VehicleCommandSender sender,
+            IClimateRunRepository climateRuns,
+            ClimateRunBroadcaster climateRunBroadcaster,
+            TimeProvider clock,
             CancellationToken ct) =>
         {
             var vehicle = httpContext.ResolvedVehicle();
@@ -228,6 +232,11 @@ public static class VehicleEndpoints
             var outcome = await sender.SendAsync(vehicle, command, value, ct);
             if (outcome.Refusal is { } refusal)
                 return ApiProblems.BadRequest(refusal);
+
+            // Switched off here, climate is not to be started again by the run keeping it on.
+            if (command == ClimateSchedulePlan.ClimateCommand && value == "off"
+                && await ClimateRunEndpoints.StopAsync(vehicle.Id, climateRuns, clock, ct))
+                await climateRunBroadcaster.ChangedAsync(vehicle.Id, ct);
 
             return Results.Ok(new VehicleCommandSent(outcome.Topic!, value));
         })

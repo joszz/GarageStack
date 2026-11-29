@@ -378,6 +378,15 @@
       "blowingonly": "Solo ventilador",
       "front": "Descongelador frontal"
     },
+    "climateRun": {
+      "length": "Mantener el climatizador",
+      "minutes": "{minutes} min",
+      "until": "Mantiene el climatizador hasta las {time}",
+      "untilShort": "hasta las {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "El climatizador se ha parado antes: el coche no lo ha vuelto a activar. {detail}",
+      "restartUnanswered": "Puede que el climatizador se haya parado antes: el coche no ha respondido cuando debía volver a activarse."
+    },
     "findMyCar": "Encontrar mi auto",
     "findMyCarActivate": "Activar",
     "findMyCarStop": "Detener",
@@ -563,6 +572,7 @@
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
       "climateSchedule": "Clima programado",
+      "climateRun": "Climatizador durante más tiempo",
       "maintenance": "Recordatorios de mantenimiento",
       "rdw": "APK, llamadas a revisión y seguro (RDW)",
       "low12v": "Batería baja de 12 V",
@@ -702,7 +712,7 @@
     },
     "vehicleSettings": {
       "title": "Ajustes de {car}",
-      "desc": "La capacidad de batería, las presiones de neumáticos y los niveles de aviso propios de este coche. Deje un campo vacío para usar el valor predeterminado del servidor, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
+      "desc": "La capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado del servidor, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
       "noDefault": "Sin definir",
       "save": "Guardar",
       "undo": "Deshacer cambios",
@@ -715,7 +725,8 @@
         "tyreDropBar": "Margen de pinchazo lento ({unit})",
         "auxBatteryLowVolt": "Batería de 12 V baja (V)",
         "lowFuelPercent": "Combustible bajo (%)",
-        "lowEvPercent": "Carga baja (%)"
+        "lowEvPercent": "Carga baja (%)",
+        "climateRunMinutes": "Duración del climatizador (minutos)"
       }
     },
     "licensePlate": {

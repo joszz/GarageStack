@@ -19,6 +19,7 @@ internal sealed class TelemetryNotificationService(
     VehicleCommandRequestHandler commandRequests,
     WorkerHeartbeatMonitor workerHeartbeats,
     GatewaySignInMonitor gatewaySignIn,
+    ClimateRunBroadcaster climateRuns,
     ILogger<TelemetryNotificationService> logger) : BackgroundService
 {
     // Trailing-edge debounce per vehicle: coalesces rapid MQTT bursts (multiple
@@ -58,6 +59,10 @@ internal sealed class TelemetryNotificationService(
                     break;
                 case PgChannels.CommandResult:
                     _ = HandleCommandResultAsync(evt.Payload, stoppingToken);
+                    break;
+                case PgChannels.ClimateRunChanged:
+                    if (int.TryParse(evt.Payload, out var runVehicleId))
+                        _ = climateRuns.ChangedAsync(runVehicleId, stoppingToken);
                     break;
                 case PgChannels.VehicleCommandRequested:
                     // Detached like the rest: a request can wait up to its deadline for the

@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<ClimateSchedule> ClimateSchedules => Set<ClimateSchedule>();
+    public DbSet<ClimateRun> ClimateRuns => Set<ClimateRun>();
     public DbSet<CommutePlace> CommutePlaces => Set<CommutePlace>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<RdwVehicleInfo> RdwVehicleInfos => Set<RdwVehicleInfo>();
@@ -316,6 +317,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(s => s.Vehicle)
              .WithMany()
              .HasForeignKey(s => s.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ClimateRun>(e =>
+        {
+            e.HasKey(r => r.Id);
+            // One run per car: a new one replaces the last.
+            e.HasIndex(r => r.VehicleId).IsUnique();
+            e.Property(r => r.Mode).HasConversion<string>().HasMaxLength(16);
+            e.Property(r => r.EndReason).HasConversion<string>().HasMaxLength(24);
+            e.Property(r => r.EndDetail).HasMaxLength(ClimateRunLimits.DetailMaxLength);
+            e.Property(r => r.Version).IsConcurrencyToken();
+            e.Ignore(r => r.IsActive);
+            e.HasOne(r => r.Vehicle)
+             .WithMany()
+             .HasForeignKey(r => r.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
         });
     }

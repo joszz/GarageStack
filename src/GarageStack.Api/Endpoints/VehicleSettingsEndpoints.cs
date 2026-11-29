@@ -8,7 +8,7 @@ using Microsoft.OpenApi;
 namespace GarageStack.Api.Endpoints;
 
 /// <summary>
-/// One car's own settings: its battery size, tyre bands, alert levels and type override, each
+/// One car's own settings: its battery size, tyre bands, alert levels, climate run and type override, each
 /// falling back to the deployment's default while it is empty.
 /// </summary>
 public static class VehicleSettingsEndpoints
@@ -101,11 +101,11 @@ public static class VehicleSettingsEndpoints
         return new VehicleSettingsDto(
             new VehicleSettingsValues(
                 own.HvBatteryCapacityKwh, own.TyreLowBar, own.TyreGoodBar, own.TyreHighBar, own.TyreDropBar,
-                own.AuxBatteryLowVolt, own.LowFuelPercent, own.LowEvPercent, own.VehicleType),
+                own.AuxBatteryLowVolt, own.LowFuelPercent, own.LowEvPercent, own.ClimateRunMinutes, own.VehicleType),
             new VehicleSettingsValues(
                 defaults.Battery.Kwh, defaults.Tyres.LowBar, defaults.Tyres.GoodBar, defaults.Tyres.HighBar,
                 defaults.Tyres.DropBar, defaults.Alerts.AuxBatteryLowVolt, defaults.Alerts.LowFuelPercent,
-                defaults.Alerts.LowEvPercent, detected == "unknown" ? null : detected));
+                defaults.Alerts.LowEvPercent, defaults.ClimateRunMinutes, detected == "unknown" ? null : detected));
     }
 }
 
@@ -121,6 +121,7 @@ public static class VehicleSettingsEndpoints
 /// <param name="AuxBatteryLowVolt">12V battery voltage a parked car is warned below, 0 to 15 V; 0 switches the alert off.</param>
 /// <param name="LowFuelPercent">Fuel level warned below, 0 to 100 %; 0 switches the alert off.</param>
 /// <param name="LowEvPercent">Charge level a plug-in is warned below, 0 to 100 %; 0 switches the alert off.</param>
+/// <param name="ClimateRunMinutes">How long climate runs when started, 10 to 40 minutes in steps of 10.</param>
 /// <param name="VehicleType">The drivetrain: hev, phev or bev. As a default, the detected one, or null while none is.</param>
 public record VehicleSettingsValues(
     double? HvBatteryCapacityKwh,
@@ -131,6 +132,7 @@ public record VehicleSettingsValues(
     double? AuxBatteryLowVolt,
     double? LowFuelPercent,
     double? LowEvPercent,
+    double? ClimateRunMinutes,
     string? VehicleType);
 
 /// <summary>A car's own settings, and the deployment's default each empty one takes.</summary>

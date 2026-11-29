@@ -16,6 +16,8 @@ public class NotificationCategoriesTests
     [InlineData("rdw-apk-due-30-20261108", "rdw")]
     [InlineData("rdw-apk-expired-20261108", "rdw")]
     [InlineData("rdw-uninsured", "rdw")]
+    [InlineData("climate-run-failed", "climate-run")]
+    [InlineData("climate-schedule", "climate-schedule")]
     public void GroupOf_KnownCategory_IsTheTypeTheChecklistOffers(string category, string group)
     {
         Assert.Equal(group, NotificationCategories.GroupOf(category));

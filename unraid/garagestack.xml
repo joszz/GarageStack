@@ -725,6 +725,17 @@
     Mask="false">48</Config>
 
   <Config
+    Name="Climate Run (minutes)"
+    Target="CLIMATE_RUN_MINUTES"
+    Default="10"
+    Mode=""
+    Description="How long climate runs when started from GarageStack: 10, 20, 30 or 40 minutes. The car stops remote climate after 10 minutes by itself, so GarageStack starts it again each time until the run is over. Each start can pick another length, and each car can set its own."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">10</Config>
+
+  <Config
     Name="HV Battery Capacity (kWh)"
     Target="HV_BATTERY_CAPACITY_KWH"
     Default=""

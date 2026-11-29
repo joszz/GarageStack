@@ -13,12 +13,14 @@ namespace GarageStack.Core.Helpers;
 /// <param name="HvBatteryCapacityKwh">The usable battery size in kWh, or null when nobody has said.</param>
 /// <param name="Tyres">The tyre pressure bands and slow-puncture margin.</param>
 /// <param name="Alerts">The levels the alerts fire at.</param>
+/// <param name="ClimateRunMinutes">How long climate runs when started, unless chosen otherwise.</param>
 public sealed record EffectiveVehicleSettings(
     string VehicleType,
     string DetectedVehicleType,
     double? HvBatteryCapacityKwh,
     TyrePressureThresholds Tyres,
-    AlertThresholds Alerts);
+    AlertThresholds Alerts,
+    int ClimateRunMinutes);
 
 public static class VehicleSettingsResolver
 {
@@ -46,6 +48,7 @@ public static class VehicleSettingsResolver
                 AuxBatteryLowVolt = own?.AuxBatteryLowVolt ?? alerts.AuxBatteryLowVolt,
                 LowFuelPercent = own?.LowFuelPercent ?? alerts.LowFuelPercent,
                 LowEvPercent = own?.LowEvPercent ?? alerts.LowEvPercent,
-            });
+            },
+            (int?)own?.ClimateRunMinutes ?? defaults.ClimateRunMinutes);
     }
 }

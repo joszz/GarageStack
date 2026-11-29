@@ -198,6 +198,18 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>De auto reageerde niet op {0}.</value>
   </data>
+  <data name="ClimateRunFailedTitle" xml:space="preserve">
+    <value>Klimaatregeling eerder gestopt</value>
+  </data>
+  <data name="ClimateRunFailedBody" xml:space="preserve">
+    <value>De auto wilde de klimaatregeling niet opnieuw starten, dus die stopte na zijn 10 minuten.</value>
+  </data>
+  <data name="ClimateRunFailedBodyWithDetail" xml:space="preserve">
+    <value>De auto wilde de klimaatregeling niet opnieuw starten, dus die stopte na zijn 10 minuten: {0}</value>
+  </data>
+  <data name="ClimateRunNoAnswerBody" xml:space="preserve">
+    <value>De auto reageerde niet toen de klimaatregeling opnieuw moest starten, dus die is misschien gestopt.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>het instellen van de temperatuur</value>
   </data>

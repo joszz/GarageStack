@@ -22,6 +22,7 @@ const empty = {
   auxBatteryLowVolt: null,
   lowFuelPercent: null,
   lowEvPercent: null,
+  climateRunMinutes: null,
   vehicleType: null,
 }
 
@@ -36,6 +37,7 @@ const settings: VehicleSettings = {
     auxBatteryLowVolt: 12,
     lowFuelPercent: 15,
     lowEvPercent: 20,
+    climateRunMinutes: 10,
   },
 }
 
@@ -95,6 +97,18 @@ describe('VehicleSettingsForm', () => {
     expect(field(wrapper, 'hvBatteryCapacityKwh').attributes('placeholder')).toBe(
       en.settings.vehicleSettings.noDefault,
     )
+  })
+
+  it('takes the climate run in whole steps of ten minutes, up to forty', async () => {
+    setUp('bev')
+    const wrapper = await render()
+
+    const minutes = field(wrapper, 'climateRunMinutes')
+    expect(minutes.attributes('step')).toBe('10')
+    expect(minutes.attributes('min')).toBe('10')
+    expect(minutes.attributes('max')).toBe('40')
+    expect(minutes.attributes('placeholder')).toBe('10')
+    expect(field(wrapper, 'lowEvPercent').attributes('step')).toBe('any')
   })
 
   it('offers no battery field for a plain hybrid', async () => {

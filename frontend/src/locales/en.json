@@ -378,6 +378,15 @@
       "blowingonly": "Fan only",
       "front": "Front defrost"
     },
+    "climateRun": {
+      "length": "Keep climate on for",
+      "minutes": "{minutes} min",
+      "until": "Keeps climate on until {time}",
+      "untilShort": "until {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "Climate stopped early: the car would not start it again. {detail}",
+      "restartUnanswered": "Climate may have stopped early: the car did not answer when it was to start again."
+    },
     "findMyCar": "Find my car",
     "findMyCarActivate": "Activate",
     "findMyCarStop": "Stop",
@@ -563,6 +572,7 @@
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
       "climateSchedule": "Scheduled climate",
+      "climateRun": "Climate kept on longer",
       "maintenance": "Maintenance reminders",
       "rdw": "APK, recalls and insurance (RDW)",
       "low12v": "Low 12V battery",
@@ -702,7 +712,7 @@
     },
     "vehicleSettings": {
       "title": "Settings for {car}",
-      "desc": "This car's own battery size, tyre pressures and warning levels. Leave a field empty for the server's default, shown greyed out. The dashboard colours and the notifications follow them.",
+      "desc": "This car's own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the server's default, shown greyed out. The dashboard colours and the notifications follow them.",
       "noDefault": "Not set",
       "save": "Save",
       "undo": "Undo changes",
@@ -715,7 +725,8 @@
         "tyreDropBar": "Slow puncture margin ({unit})",
         "auxBatteryLowVolt": "Low 12V battery (V)",
         "lowFuelPercent": "Low fuel (%)",
-        "lowEvPercent": "Low charge (%)"
+        "lowEvPercent": "Low charge (%)",
+        "climateRunMinutes": "Climate run (minutes)"
       }
     },
     "licensePlate": {

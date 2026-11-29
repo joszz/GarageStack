@@ -378,6 +378,15 @@
       "blowingonly": "Somente ventilação",
       "front": "Desembaçar para-brisa"
     },
+    "climateRun": {
+      "length": "Manter a climatização ligada",
+      "minutes": "{minutes} min",
+      "until": "Mantém a climatização ligada até {time}",
+      "untilShort": "até {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "A climatização parou mais cedo: o carro não voltou a ligá-la. {detail}",
+      "restartUnanswered": "A climatização pode ter parado mais cedo: o carro não respondeu quando ela devia voltar a ligar."
+    },
     "findMyCar": "Encontrar meu carro",
     "findMyCarActivate": "Acionar",
     "findMyCarStop": "Parar",
@@ -563,6 +572,7 @@
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens do app MG",
       "climateSchedule": "Climatização agendada",
+      "climateRun": "Climatização por mais tempo",
       "maintenance": "Lembretes de manutenção",
       "rdw": "APK, recalls e seguro (RDW)",
       "low12v": "Bateria de 12 V baixa",
@@ -702,7 +712,7 @@
     },
     "vehicleSettings": {
       "title": "Configurações de {car}",
-      "desc": "A capacidade da bateria, as pressões dos pneus e os níveis de alerta próprios deste carro. Deixe um campo vazio para usar o padrão do servidor, mostrado em cinza. As cores do painel e as notificações seguem esses valores.",
+      "desc": "A capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o padrão do servidor, mostrado em cinza. As cores do painel e as notificações seguem esses valores.",
       "noDefault": "Não definido",
       "save": "Salvar",
       "undo": "Desfazer alterações",
@@ -715,7 +725,8 @@
         "tyreDropBar": "Margem de furo lento ({unit})",
         "auxBatteryLowVolt": "Bateria de 12 V baixa (V)",
         "lowFuelPercent": "Combustível baixo (%)",
-        "lowEvPercent": "Carga baixa (%)"
+        "lowEvPercent": "Carga baixa (%)",
+        "climateRunMinutes": "Duração da climatização (minutos)"
       }
     },
     "licensePlate": {

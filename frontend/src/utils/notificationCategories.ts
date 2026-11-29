@@ -15,6 +15,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'moved-parked',
   'vehicle-message',
   'climate-schedule',
+  'climate-run',
   'low-12v',
   'low-fuel',
   'gateway-login',
@@ -111,11 +112,13 @@ export function isCategoryShown(
 
 // Maintenance notifications carry a dynamic per-item suffix (maintenance-<id>) rather than a
 // single fixed string, so they're grouped under one "maintenance" id here. The RDW's carry the
-// recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw".
+// recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw", and
+// the climate run's say what happened (climate-run-failed) and group as "climate-run".
 export function notificationCategoryId(category: string | null): NotificationCategoryId | null {
   if (!category) return null
   if (category.startsWith('maintenance-')) return 'maintenance'
   if (category.startsWith('rdw-')) return 'rdw'
+  if (category.startsWith('climate-run-')) return 'climate-run'
   return (NOTIFICATION_CATEGORY_IDS as readonly string[]).includes(category)
     ? (category as NotificationCategoryId)
     : null

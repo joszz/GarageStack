@@ -115,6 +115,24 @@ public class HostingExtensionsTests
         Assert.Equal(1.83, defaults.Battery.Kwh);
     }
 
+    [Theory]
+    [InlineData(null, 10)]
+    [InlineData("", 10)]
+    [InlineData("30", 30)]
+    [InlineData("40", 40)]
+    [InlineData("25", 10)]
+    [InlineData("60", 10)]
+    [InlineData("soon", 10)]
+    public void ClimateRunMinutes_TakesOnlyWholeCyclesUpToForty(string? configured, int expected)
+    {
+        var defaults = new ServiceCollection()
+            .AddVehicleDefaults(Config(("Climate:RunMinutes", configured)))
+            .BuildServiceProvider()
+            .GetRequiredService<VehicleDefaults>();
+
+        Assert.Equal(expected, defaults.ClimateRunMinutes);
+    }
+
     private static HvBatteryCapacity ResolveCapacity(IConfiguration configuration) =>
         new ServiceCollection()
             .AddHvBatteryCapacity(configuration)

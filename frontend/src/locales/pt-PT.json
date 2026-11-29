@@ -378,6 +378,15 @@
       "blowingonly": "Somente ventilação",
       "front": "Desembaciar para-brisas"
     },
+    "climateRun": {
+      "length": "Manter a climatização ligada",
+      "minutes": "{minutes} min",
+      "until": "Mantém a climatização ligada até às {time}",
+      "untilShort": "até às {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "A climatização parou mais cedo: o carro não a voltou a ligar. {detail}",
+      "restartUnanswered": "A climatização pode ter parado mais cedo: o carro não respondeu quando devia voltar a ligar."
+    },
     "findMyCar": "Encontrar o meu carro",
     "findMyCarActivate": "Acionar",
     "findMyCarStop": "Parar",
@@ -563,6 +572,7 @@
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens da aplicação MG",
       "climateSchedule": "Climatização agendada",
+      "climateRun": "Climatização durante mais tempo",
       "maintenance": "Lembretes de manutenção",
       "rdw": "APK, recalls e seguro (RDW)",
       "low12v": "Bateria de 12 V baixa",
@@ -702,7 +712,7 @@
     },
     "vehicleSettings": {
       "title": "Definições de {car}",
-      "desc": "A capacidade da bateria, as pressões dos pneus e os níveis de alerta próprios deste carro. Deixe um campo vazio para usar o valor predefinido do servidor, mostrado a cinzento. As cores do painel e as notificações seguem estes valores.",
+      "desc": "A capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor predefinido do servidor, mostrado a cinzento. As cores do painel e as notificações seguem estes valores.",
       "noDefault": "Não definido",
       "save": "Guardar",
       "undo": "Anular alterações",
@@ -715,7 +725,8 @@
         "tyreDropBar": "Margem de furo lento ({unit})",
         "auxBatteryLowVolt": "Bateria de 12 V fraca (V)",
         "lowFuelPercent": "Combustível baixo (%)",
-        "lowEvPercent": "Carga baixa (%)"
+        "lowEvPercent": "Carga baixa (%)",
+        "climateRunMinutes": "Duração da climatização (minutos)"
       }
     },
     "licensePlate": {

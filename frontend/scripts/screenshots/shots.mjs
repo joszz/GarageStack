@@ -88,6 +88,15 @@ export const SHOTS = [
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
   { file: 'maintenance', path: '/maintenance' },
   { file: 'climate-schedules', path: '/climate-schedules' },
+  // Climate kept on longer than the car's own 10 minutes: choosing how long, and a run going on.
+  {
+    file: 'climate-run-length',
+    path: '/',
+    detail: true,
+    prepare: chooseClimateRun,
+    after: climateOff,
+  },
+  { file: 'climate-run', path: '/', detail: true, prepare: startClimateRun, after: climateOff },
   { file: 'settings', path: '/', prepare: openSettings },
   { file: 'settings-vehicle', path: '/', prepare: openVehicleSettings },
   { file: 'logs', path: '/logs', prepare: showWorkerLog },
@@ -315,6 +324,53 @@ async function openChargeSession(page) {
   await settled(page)
   // The session's map is new, so give its tiles time to draw.
   await page.waitForTimeout(5000)
+}
+
+// The climate dialog from its card, with the demo car's climate off to start from. The demo
+// carries the command out two seconds later and the page hears of it live: a reload instead
+// leaves the software-drawn map stalling the screenshot behind a dialog.
+async function openClimate(page) {
+  await climateOff(page)
+  await page.waitForTimeout(3000)
+  await page
+    .getByRole('button', { name: /^Climate control/ })
+    .first()
+    .click()
+  await page.getByRole('dialog').waitFor()
+}
+
+// Switching climate on, with how long to keep it on chosen.
+async function chooseClimateRun(page) {
+  await openClimate(page)
+  await page.getByRole('switch', { name: 'Climate control' }).check()
+  await page.getByRole('button', { name: '30 min', exact: true }).click()
+  // Pressing the chip scrolls a phone's dialog down to it; the shot shows the dialog from its title.
+  await page.getByRole('dialog').evaluate((dialog) => {
+    for (const element of [dialog, ...dialog.querySelectorAll('*')]) element.scrollTop = 0
+  })
+  await page.waitForTimeout(500)
+}
+
+// A run going on: when it ends, and the button that keeps climate on ten minutes more. Started
+// as the dialog's Apply does, through the API: a software-drawn page still busy with the Apply
+// takes longer than a shot may to give its screenshot.
+async function startClimateRun(page) {
+  const vin = await firstVin(page)
+  await post(page, `/api/vehicles/${vin}/commands/climate`, { value: 'on' })
+  await page.waitForTimeout(3000)
+  await post(page, `/api/vehicles/${vin}/climate-run`, { mode: 'on', minutes: 30 }, 'PUT')
+  await page
+    .getByRole('button', { name: /^Climate control/ })
+    .first()
+    .click()
+  await page.getByRole('dialog').waitFor()
+  await page.getByText(/Keeps climate on until/).waitFor()
+  await page.waitForTimeout(500)
+}
+
+// Switching climate off also ends the run.
+async function climateOff(page) {
+  await post(page, `/api/vehicles/${await firstVin(page)}/commands/climate`, { value: 'off' })
 }
 
 // The menu, from the top bar's button on a phone. On a desktop it is always there.

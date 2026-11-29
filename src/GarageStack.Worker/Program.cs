@@ -52,6 +52,8 @@ try
     builder.Services.AddSingleton<IVehicleCommandClient, VehicleCommandClient>();
     builder.Services.AddSingleton<ClimateScheduleRunner>();
     builder.Services.AddHostedService<ClimateScheduleService>();
+    // Climate kept on past the car's own 10 minutes, started again by the Worker as each runs out.
+    builder.Services.AddHostedService<ClimateRunService>();
 
     var retention = TelemetryRetentionOptions.From(builder.Configuration);
     if (retention.FullDetailDays is { } fullDetailDays)

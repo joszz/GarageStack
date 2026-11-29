@@ -15,7 +15,8 @@ public class VehicleSettingsTests
     private static readonly VehicleDefaults Configured = new(
         new TyrePressureThresholds(LowBar: 2.3, GoodBar: 2.5, HighBar: 3.0, DropBar: 0.2),
         AlertThresholds.Default with { AuxBatteryLowVolt = 11.8, LowFuelPercent = 10, LowEvPercent = 25 },
-        new HvBatteryCapacity(1.83));
+        new HvBatteryCapacity(1.83),
+        ClimateRunMinutes: 20);
 
     private static Vehicle Car(string config, VehicleSettings? settings = null) =>
         new() { Vin = "FAKEVN00000000001", ConfigJson = config, Settings = settings };
@@ -29,6 +30,33 @@ public class VehicleSettingsTests
         Assert.Equal(1.83, effective.HvBatteryCapacityKwh);
         Assert.Equal(Configured.Tyres, effective.Tyres);
         Assert.Equal(Configured.Alerts, effective.Alerts);
+        Assert.Equal(20, effective.ClimateRunMinutes);
+    }
+
+    [Fact]
+    public void Resolve_OwnClimateRun_WinsOverTheDeploymentsDefault()
+    {
+        var effective = VehicleSettingsResolver.Resolve(Car(ElectricConfig, new VehicleSettings { ClimateRunMinutes = 40 }), Configured);
+
+        Assert.Equal(40, effective.ClimateRunMinutes);
+    }
+
+    [Theory]
+    [InlineData(25)]
+    [InlineData(10.5)]
+    public void Check_ClimateRunBetweenSteps_IsRefused(double minutes)
+    {
+        var refusal = VehicleSettingsRules.Check(Car(ElectricConfig), new VehicleSettings { ClimateRunMinutes = minutes }, Configured);
+
+        Assert.Equal(VehicleSettingsRules.ClimateRunStepCode, refusal?.Code);
+    }
+
+    [Fact]
+    public void Check_ClimateRunPastTheLongest_IsOutOfRange()
+    {
+        var refusal = VehicleSettingsRules.Check(Car(ElectricConfig), new VehicleSettings { ClimateRunMinutes = 50 }, Configured);
+
+        Assert.Equal(VehicleSettingsRules.OutOfRangeCode, refusal?.Code);
     }
 
     [Fact]

@@ -73,6 +73,16 @@ Only the Api publishes commands, through the same `VehicleCommandSender` and gat
 
 The Api (edits) and the Worker (claims and outcomes) both write a schedule, so `ClimateSchedule.Version` is a concurrency token: an edit is applied again on top of a claim it raced with, and a claim on a schedule edited since it was read is left for the next look.
 
+### Climate runs
+
+The car switches remote climate off after 10 minutes, and the SAIC API takes no duration: the climate command sends only the fan speed, the temperature and A/C on or off. So climate kept on longer is climate started again. A `ClimateRun` (one row per car, the last one kept after it ends so the page can say why) holds the mode, when the run ends (`Until`), when the current cycle started and how many restarts there were.
+
+The climate card starts a run (`PUT /api/vehicles/{vin}/climate-run`) once its climate command went through, of the length chosen there; the card starts on `CLIMATE_RUN_MINUTES` or the car's own `VehicleSettings.ClimateRunMinutes`. `POST .../extend` adds ten minutes, never past 40 from now, and also takes up a run that finished less than one cycle ago. Switching climate off through the command endpoint ends the run.
+
+`ClimateRunService` in the Worker looks at every run going on every 15 seconds and asks `ClimateRunPlanner` (Core) what to do. A cycle is started again 15 seconds after its 10 minutes ran out, so the car has switched climate off and does not take the start for one already running, and only while at least a minute of the run is left. The run ends at `Until`, when the car reports a speed during the run (it is being driven), or when it reports climate off more than a minute after a cycle started and more than a minute before it would run out (switched off in the MG app or Home Assistant). A restart goes through `IVehicleCommandClient` like a schedule's commands, sent again when the car is busy (`BusyCarRetry`); one the car refuses or does not answer ends the run and sends a push in the `climate-run-failed` category. Each change raises `climate_run_changed`, which the Api passes on as a `climateRunChanged` SignalR event, and the page reads the run again. The Api and the Worker both write a run, so `ClimateRun.Version` is a concurrency token, and the Worker applies a restart or an end only to the run it read and only while that one goes on: a stop or a new start in between wins.
+
+Demo mode runs no Worker, so `DemoClimateRunClock` in the Api asks the same planner: a restart counts as done at once, and an end switches the demo car's climate off.
+
 ## Trips
 
 The gateway reports positions, not trips. `TripSegmenter` in Core cuts GPS fixes into trips. A trip ends when the car stands still for five minutes or no fix arrives for half an hour. A trip containing a jump faster than 250 km/h is thrown out as a positioning glitch, and one under 0.1 km never went anywhere. A trip that ends standing still ends at the first parked fix, which the car reports a poll after its last moving one, unless that fix is within 50 m (drift) or would mean a jump faster than 250 km/h. The Worker and the Api both use this one class, so they cannot disagree about where a trip starts and ends.

@@ -16,7 +16,7 @@ GarageStack is a free, open-source web app for **modern MG cars**, the ones buil
 - **Keep a trip log for the taxman.** Mark trips as business, commute or private, add notes, and export a month or a year as a spreadsheet.
 - **Review charge history.** See completed and ongoing sessions, duration, charging type and state-of-charge readings when the car reports them.
 - **Control it from anywhere.** Pre-condition the cabin, lock the car or flash its lights to find it, and see whether the car actually carried the command out.
-- **Have it warm when you leave.** Schedule climate for weekday mornings or a one-off trip, with seat heating, the defrosters, and a skip for mild days.
+- **Have it warm when you leave.** Schedule climate for weekday mornings or a one-off trip, with seat heating, the defrosters, and a skip for mild days. Keep it on for up to 40 minutes instead of the car's own 10.
 - **Hear about it when something is off.** Push notifications for low tyre pressure, a car left unlocked, a window left open, charging complete and more.
 - **Fit it into your homelab.** Home Assistant through MQTT discovery, a gethomepage.dev widget, and single sign-on through Authentik, Authelia, Keycloak or any other OpenID Connect provider.
 - **Keep it yours.** Everything runs in Docker on your own hardware, as one all-in-one container or a Compose stack. No subscription, and no account needed beyond your MG login.
@@ -39,7 +39,7 @@ And on a phone, with a single trip snapped to the roads and coloured against the
 
 <!-- markdownlint-enable MD033 -->
 
-The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, settings for each car, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
+The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
 
 **Want to try it?** Read [MG iSmart account and session limits](#mg-ismart-account-and-session-limits) first, because GarageStack and the MG app cannot be signed in to the same account at once, then pick an [installation option](#installation). A single `docker run` is enough to get going.
 
@@ -69,7 +69,8 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Maintenance** -- Keep the car's service items (oil, tyres, the yearly inspection, ...) with a distance interval, a time interval or both. GarageStack works out from the odometer and your service log when each one is due, shows the most urgent on the dashboard, and sends a notification when an item reaches 90 % of its interval. Log each service with its date, odometer reading and notes.
 - **Dutch registration (RDW)** -- For a car with a Dutch licence plate, a dashboard card with the date the APK runs out and the days left, open recalls with what can go wrong and what the dealer does about it, and whether the car is insured, from the [RDW's open data](https://opendata.rdw.nl). Notifications come for a new recall, the APK a month and a week ahead, and a car with no insurance on record. Off until `RDW_ENABLED=true`; the plate, entered under Settings, is the only thing sent. See [Dutch registration (RDW)](#dutch-registration-rdw).
 - **Energy statistics** -- Track daily energy consumption, efficiency (in your chosen unit on a plug-in car, L/100 km on a hybrid), fuel use, electric share, average driving speed, and more, for any period from a week to several years.
-- **Remote commands** -- Trigger climate pre-conditioning (normal climate, fan only or front defrost), lock or unlock the car, open the boot, and activate the horn and lights remotely from the dashboard. On a plug-in car also start or stop charging, lock or unlock the charging cable, switch battery heating on or off, set the charging and battery heating schedules, and set the charge current limit and, where the car takes one, the charge target. Opening the boot and unlocking the cable ask for a second tap. Each command reports whether the car carried it out, and if it refused, the reason the MG servers gave.
+- **Remote commands** -- Trigger climate pre-conditioning (normal climate, fan only or front defrost) for 10 to 40 minutes, lock or unlock the car, open the boot, and activate the horn and lights remotely from the dashboard. On a plug-in car also start or stop charging, lock or unlock the charging cable, switch battery heating on or off, set the charging and battery heating schedules, and set the charge current limit and, where the car takes one, the charge target. Opening the boot and unlocking the cable ask for a second tap. Each command reports whether the car carried it out, and if it refused, the reason the MG servers gave.
+- **Longer climate** -- The car stops remote climate after 10 minutes by itself. Switching climate on in GarageStack keeps it on for 10, 20, 30 or 40 minutes: the server starts it again each time the car's 10 minutes run out, and the climate card says until when and offers ten minutes more. See [Keeping climate on longer](#keeping-climate-on-longer).
 - **Climate schedules** -- Switch climate on at a set time on chosen weekdays, or once. A schedule sets the temperature or mode, seat heating and the rear defroster, and can skip mild days by the car's outside temperature. Schedules run on the server, so no browser needs to be open, and each run sends a push notification saying whether the car started climate.
 - **Push notifications** -- Browser and in-app alerts for key events: engine started, low or high tyre pressure, a slow puncture, low EV battery, low fuel, a weak 12V battery, car left unlocked, doors or windows left open, the car moving while parked, arriving at or leaving home or work, a charge that finished or stopped early, maintenance coming due, the APK running out or a recall on a Dutch plate, a climate schedule that ran, the messages the official MG app receives, and data that stopped arriving because the MG sign-in failed or the car went quiet. Each device chooses which ones it gets.
 - **Homepage widget** -- A read-only API endpoint for the [gethomepage.dev](https://gethomepage.dev) Custom API widget, exposing key vehicle stats at a glance, along with the APK days left, open recalls, the maintenance due next and the last trip.
@@ -403,6 +404,7 @@ GarageStack checks your vehicle's state every 5 minutes and sends both a browser
 | No insurance on record | The RDW has no WAM insurance on record for the car (repeated monthly while that lasts) |
 | MG app message | The official MG app receives a message, such as an alarm or a reminder (sent as it arrives, once per message) |
 | Scheduled climate | A climate schedule ran: climate started, the car refused, or it did not answer (nothing is sent for a run skipped because the car was in use or the day was mild) |
+| Climate kept on longer | Climate was to be kept on longer, but the car refused to start it again or did not answer, so it stopped after its 10 minutes |
 
 Two more are summaries rather than alerts, and are off until you switch them on:
 
@@ -491,6 +493,15 @@ Only trips the Worker has saved can be logged, so the trip being driven, and one
 - **What you hear.** Each run sends a notification saying whether the car started climate, refused, or did not answer. The schedule's card shows the last run and when it runs next, and the optional dashboard card the next start.
 
 Commands sent by hand at the same moment as a scheduled run share the car's one command at a time; see [`ARCHITECTURE.md`](documentation/ARCHITECTURE.md#climate-schedules) for how a run is carried out.
+
+### Keeping climate on longer
+
+MG cars switch remote climate off after 10 minutes, and the MG servers take no longer time. When you switch climate on from the climate card, it offers how long to keep it on: 10, 20, 30 or 40 minutes. GarageStack then starts climate again, in the same mode, each time the car's 10 minutes run out, until the time is up. This runs on the server, so the browser can be closed.
+
+- **The default.** The card starts on `CLIMATE_RUN_MINUTES` (10 unless set, see [`CONFIGURATION.md`](documentation/CONFIGURATION.md#the-car)), or the car's own setting under Settings > Vehicle.
+- **Ten minutes more.** While a run goes on, the card says until when, and **+10 min** adds ten minutes, up to 40 from now.
+- **When it stops early.** Switching climate off in GarageStack ends the run. So does the car reporting climate off well before its 10 minutes are up (switched off in the MG app, say), or the car being driven.
+- **When the car says no.** Some cars may take only a few remote starts in a row. A start the car refuses, or does not answer, ends the run with a notification, and the climate card says so for half an hour.
 
 ---
 

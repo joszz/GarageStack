@@ -198,6 +198,18 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>El coche no ha respondido a {0}.</value>
   </data>
+  <data name="ClimateRunFailedTitle" xml:space="preserve">
+    <value>El climatizador se ha parado antes</value>
+  </data>
+  <data name="ClimateRunFailedBody" xml:space="preserve">
+    <value>El coche no ha vuelto a activar el climatizador, así que se ha parado tras sus 10 minutos.</value>
+  </data>
+  <data name="ClimateRunFailedBodyWithDetail" xml:space="preserve">
+    <value>El coche no ha vuelto a activar el climatizador, así que se ha parado tras sus 10 minutos: {0}</value>
+  </data>
+  <data name="ClimateRunNoAnswerBody" xml:space="preserve">
+    <value>El coche no ha respondido cuando el climatizador debía volver a activarse, así que puede haberse parado.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar la temperatura</value>
   </data>

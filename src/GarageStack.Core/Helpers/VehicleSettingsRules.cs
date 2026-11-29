@@ -17,6 +17,7 @@ public static class VehicleSettingsRules
     public const string TyreOrderCode = "vehicleSettings.tyreOrder";
     public const string BatteryOnHybridCode = "vehicleSettings.batteryOnHybrid";
     public const string VehicleTypeUnknownCode = "vehicleSettings.vehicleTypeUnknown";
+    public const string ClimateRunStepCode = "vehicleSettings.climateRunStep";
 
     /// <summary>A number setting and the range it may take, inclusive.</summary>
     public sealed record NumberRule(
@@ -33,6 +34,8 @@ public static class VehicleSettingsRules
         new("auxBatteryLowVolt", 0, 15, s => s.AuxBatteryLowVolt, (s, v) => s.AuxBatteryLowVolt = v),
         new("lowFuelPercent", 0, 100, s => s.LowFuelPercent, (s, v) => s.LowFuelPercent = v),
         new("lowEvPercent", 0, 100, s => s.LowEvPercent, (s, v) => s.LowEvPercent = v),
+        new("climateRunMinutes", ClimateRunLimits.MinMinutes, ClimateRunLimits.MaxMinutes,
+            s => s.ClimateRunMinutes, (s, v) => s.ClimateRunMinutes = v),
     ];
 
     /// <summary>
@@ -48,6 +51,11 @@ public static class VehicleSettingsRules
                 return (OutOfRangeCode, string.Create(CultureInfo.InvariantCulture,
                     $"{rule.Name} must be from {rule.Min} to {rule.Max}"));
         }
+
+        // The car runs climate in 10-minute cycles, so a run is a whole number of them.
+        if (settings.ClimateRunMinutes is { } minutes && !ClimateRunLimits.IsValidMinutes(minutes))
+            return (ClimateRunStepCode, string.Create(CultureInfo.InvariantCulture,
+                $"climateRunMinutes must be a multiple of {ClimateRunLimits.StepMinutes}"));
 
         if (settings.VehicleType is { } type && !VehicleTypes.Contains(type))
             return (VehicleTypeUnknownCode, "vehicleType must be hev, phev or bev");
