@@ -72,6 +72,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMapMatchRepository, MapMatchRepository>();
         services.AddScoped<IUserSettingsRepository, UserSettingsRepository>();
         services.AddScoped<IClimateScheduleRepository, ClimateScheduleRepository>();
+        services.AddScoped<IClimateRunRepository, ClimateRunRepository>();
         services.AddScoped<ICommutePlaceRepository, CommutePlaceRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();

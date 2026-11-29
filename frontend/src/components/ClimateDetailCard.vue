@@ -14,18 +14,28 @@ import type { ClimateMode, TelemetrySnapshot } from '@/services/vehicleApi'
 import { useUnits } from '@/composables/useUnits'
 import { useClimateLabels } from '@/composables/useClimateLabels'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
+import { useClimateRunStore } from '@/stores/climateRun'
+import { useClimateRunLength } from '@/composables/useClimateRunLength'
+import { useNow } from '@/composables/useNow'
+import { formatNumber, formatTime } from '@/utils/format'
 import {
+  CLIMATE_RUN_MAX_MINUTES,
+  CLIMATE_RUN_STEP_MINUTES,
   CLIMATE_TEMPERATURE_MAX_C,
   CLIMATE_TEMPERATURE_MIN_C,
   SEAT_LEVEL_MAX,
   climateModeOf,
   type ClimateOnMode,
+  type ClimateRunMinutes,
 } from '@/utils/climate'
 
 const { t } = useI18n()
 const router = useRouter()
 const units = useUnits()
 const schedules = useClimateSchedulesStore()
+const climateRun = useClimateRunStore()
+const runLength = useClimateRunLength()
+const runOptions = runLength.options
 const { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions } = useClimateLabels()
 
 const props = defineProps<{
@@ -63,6 +73,56 @@ const sliderTemp = ref<number>(props.remoteTemperature ?? 22)
 const seatLeftLocal = ref<number>(props.heatedSeatFrontLeft ?? 0)
 const seatRightLocal = ref<number>(props.heatedSeatFrontRight ?? 0)
 
+// The car stops remote climate after 10 minutes by itself; a run keeps it on longer, the server
+// starting it again each time.
+const localRunMinutes = ref<ClimateRunMinutes>(runLength.defaultMinutes.value)
+
+async function prepareRunLength(vin: string) {
+  localRunMinutes.value = runLength.defaultMinutes.value
+  localRunMinutes.value = await runLength.loadDefault(vin)
+}
+
+// The run going on, while its end is still ahead: the server ends it within seconds of that.
+const now = useNow(30_000)
+const activeRun = computed(() => {
+  const run = climateRun.active
+  return run && Date.parse(run.until) > now.value ? run : null
+})
+const runUntil = computed(() => (activeRun.value ? formatTime(activeRun.value.until) : null))
+// One step more, which the server caps at the longest run from now: offered while that still adds
+// a minute or more. `now` moves on every 30 seconds, so a margin keeps a fresh run from missing it.
+const EXTEND_GAIN_MS = 60_000
+const canExtend = computed(
+  () =>
+    activeRun.value !== null &&
+    Date.parse(activeRun.value.until) - now.value <=
+      CLIMATE_RUN_MAX_MINUTES * 60_000 - EXTEND_GAIN_MS,
+)
+
+// A run the car cut short in the last half hour, said once on the card instead of only in a push.
+const RUN_FAILURE_SHOWN_MS = 30 * 60_000
+const runFailure = computed(() => {
+  const run = climateRun.run
+  if (!run || run.active || !run.endedAt) return null
+  if (run.endReason !== 'restartFailed' && run.endReason !== 'restartUnanswered') return null
+  if (now.value - Date.parse(run.endedAt) > RUN_FAILURE_SHOWN_MS) return null
+  return run.endReason === 'restartFailed'
+    ? t('control.climateRun.restartFailed', { detail: run.endDetail ?? '' })
+    : t('control.climateRun.restartUnanswered')
+})
+
+watch(
+  () => props.vin,
+  (vin) => {
+    if (vin) void climateRun.fetchRun(vin)
+  },
+  { immediate: true },
+)
+
+async function extendRun() {
+  if (props.vin) await climateRun.extend(props.vin)
+}
+
 watch(modalOpen, (open) => {
   if (open) {
     localClimateOn.value = props.climateOn
@@ -72,7 +132,10 @@ watch(modalOpen, (open) => {
     sliderTemp.value = props.remoteTemperature ?? 22
     seatLeftLocal.value = props.heatedSeatFrontLeft ?? 0
     seatRightLocal.value = props.heatedSeatFrontRight ?? 0
-    if (props.vin) schedules.fetchSchedules(props.vin)
+    if (props.vin) {
+      schedules.fetchSchedules(props.vin)
+      void prepareRunLength(props.vin)
+    }
   }
 })
 
@@ -87,6 +150,8 @@ const summaryValue = computed((): string | null => {
   if (mode === 'off') parts.push(t('vehicle.climateOff'))
   else if (mode === 'on') parts.push(t('vehicle.climateOn'))
   else if (mode !== null) parts.push(t(`control.mode.${mode}`))
+  if (mode !== 'off' && runUntil.value)
+    parts.push(t('control.climateRun.untilShort', { time: runUntil.value }))
   const interior = units.value.format('temperature', props.interiorTemperature)
   if (interior !== null) parts.push(interior)
   return parts.length ? parts.join(' · ') : null
@@ -117,6 +182,14 @@ const anyPending = computed(() => commandKeys.some((k) => isPending(k)))
 const isApplying = computed(() => anyPending.value || commandKeys.some((k) => sending.value === k))
 
 const temperatureApplies = computed(() => !localClimateOn.value || localMode.value === 'on')
+
+// Apply switches climate on, or to another mode: that starts a run, of the length chosen here.
+const startsClimate = computed(
+  () =>
+    props.climateOn !== null &&
+    localClimateOn.value === true &&
+    localMode.value !== currentMode.value,
+)
 
 interface ClimateChange {
   command: (typeof commandKeys)[number]
@@ -199,6 +272,9 @@ async function applyAll() {
       if (!sent) break
       await waitUntilSettled(change.command)
       if (lastResult.value?.ok === false) break
+      // Right after the car took it, so the run counts its cycles from when climate came on.
+      if (change.command === 'climate' && change.value !== 'off' && props.vin)
+        await climateRun.start(props.vin, change.value as ClimateOnMode, localRunMinutes.value)
     }
   } finally {
     applyInProgress.value = false
@@ -247,6 +323,41 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
           :disabled="controlsDisabled"
         />
       </div>
+
+      <div v-if="canSend && startsClimate" class="detail-list__item">
+        <font-awesome-icon icon="clock" class="detail-list__item-icon" />
+        <ChipGroup
+          v-model="localRunMinutes"
+          :options="runOptions"
+          :group-label="t('control.climateRun.length')"
+          :disabled="controlsDisabled"
+        />
+      </div>
+
+      <div
+        v-if="activeRun && climateOn && !startsClimate"
+        class="detail-list__item detail-list__item--control"
+      >
+        <font-awesome-icon icon="clock" class="detail-list__item-icon" />
+        <span class="detail-list__item-label">{{
+          t('control.climateRun.until', { time: runUntil })
+        }}</span>
+        <button
+          v-if="canSend && canExtend"
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          :disabled="climateRun.loading"
+          @click="extendRun"
+        >
+          <font-awesome-icon icon="plus" />
+          {{
+            t('control.climateRun.extend', { minutes: formatNumber(CLIMATE_RUN_STEP_MINUTES, 0) })
+          }}
+        </button>
+      </div>
+      <p v-if="runFailure" class="detail-list__feedback text-danger" role="status">
+        {{ runFailure }}
+      </p>
 
       <DetailListSwitch
         v-if="canSend && rearWindowDefroster !== null"

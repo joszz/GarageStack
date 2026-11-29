@@ -32,6 +32,24 @@ public class ClimateScheduleValidationTests
         Assert.Null(CodeFor(Valid() with { Days = null }));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(10)]
+    [InlineData(40)]
+    public void AWholeNumberOfCyclesUpToForty_OrNone_IsAValidDuration(int? minutes)
+    {
+        Assert.Null(CodeFor(Valid() with { DurationMinutes = minutes }));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    [InlineData(50)]
+    public void AnyOtherDuration_IsRefused(int minutes)
+    {
+        Assert.Equal("climateSchedule.durationInvalid", CodeFor(Valid() with { DurationMinutes = minutes }));
+    }
+
     [Fact]
     public void NoCondition_IsValid()
     {

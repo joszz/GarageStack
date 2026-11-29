@@ -1,5 +1,6 @@
 using System.Globalization;
 using GarageStack.Core.Helpers;
+using GarageStack.Core.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -116,7 +117,18 @@ public static class HostingExtensions
             : fallback;
 
     /// <summary>
-    /// Every deployment default a car's own settings fall back to (tyres, alerts, battery size),
+    /// How long a climate run lasts unless chosen otherwise: CLIMATE_RUN_MINUTES, taken only as a
+    /// whole number of the car's 10-minute cycles from 10 to 40, so a value the climate controls
+    /// cannot offer leaves the car's own 10 minutes.
+    /// </summary>
+    public static int ClimateRunMinutes(IConfiguration configuration)
+    {
+        var minutes = configuration.IntegerOrDefault("Climate:RunMinutes", ClimateRunLimits.MinMinutes);
+        return ClimateRunLimits.IsValidMinutes(minutes) ? minutes : ClimateRunLimits.MinMinutes;
+    }
+
+    /// <summary>
+    /// Every deployment default a car's own settings fall back to (tyres, alerts, battery size, climate run),
     /// registered one by one and together as <see cref="VehicleDefaults"/> for
     /// <see cref="Helpers.VehicleSettingsResolver"/>.
     /// </summary>
@@ -126,10 +138,12 @@ public static class HostingExtensions
         services.AddTyrePressureThresholds(configuration);
         services.AddAlertThresholds(configuration);
         services.AddHvBatteryCapacity(configuration);
+        var climateRunMinutes = ClimateRunMinutes(configuration);
         return services.AddSingleton(sp => new VehicleDefaults(
             sp.GetRequiredService<TyrePressureThresholds>(),
             sp.GetRequiredService<AlertThresholds>(),
-            sp.GetRequiredService<HvBatteryCapacity>()));
+            sp.GetRequiredService<HvBatteryCapacity>(),
+            climateRunMinutes));
     }
 
     /// <summary>

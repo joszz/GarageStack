@@ -29,6 +29,18 @@ public class PushPayloadTests
         Assert.False(json.TryGetProperty("maintenanceItemId", out _));
     }
 
+    [Fact]
+    public void ClimateEndingSoon_OffersTenMinutesMoreForTheCar()
+    {
+        var message = PushPayload.For("Climate stops soon", "In about 2 min.", NotificationCategories.ClimateRunEnding, 1, Vin, WorkerLocalizer.Notifications());
+
+        Assert.Equal(Vin, message.Vin);
+        var action = Assert.Single(message.Actions!);
+        Assert.Equal("climate-extend", action.Name);
+        Assert.Equal("+10 min", action.Title);
+        Assert.Equal("Climate kept on for 10 more minutes.", action.Sent);
+    }
+
     [Theory]
     [InlineData("maintenance-overdue-12")]
     [InlineData("maintenance-due-soon-12")]

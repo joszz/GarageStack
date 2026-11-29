@@ -1,7 +1,9 @@
+using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
+using GarageStack.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -26,18 +28,18 @@ public sealed class ClimateScheduleRunner(
     /// </summary>
     internal static readonly TimeSpan ExteriorReadingMaxAge = TimeSpan.FromHours(3);
 
+    /// <summary>How often a command the car refused as busy goes again (see <see cref="BusyCarRetry"/>).</summary>
+    internal const int BusyRetries = BusyCarRetry.Retries;
+
+    /// <summary>The wait before a busy car gets the command again.</summary>
+    internal TimeSpan BusyRetryDelay { get; init; } = BusyCarRetry.DefaultDelay;
+
     /// <summary>
-    /// How often a command the car refused as busy goes again. Woken after a night's sleep, the
-    /// car can still be busy with another command (such as the gateway's status refresh) when the
-    /// climate command arrives, and asks to try again later.
+    /// How a run went: its outcome, the command that failed or went unanswered, if any, and when
+    /// the car switched climate on, if it did.
     /// </summary>
-    internal const int BusyRetries = 3;
-
-    /// <summary>The wait before a busy car gets the command again: about as long as one command takes.</summary>
-    internal TimeSpan BusyRetryDelay { get; init; } = TimeSpan.FromSeconds(30);
-
-    /// <summary>How a run went: its outcome, and the command that failed or went unanswered, if any.</summary>
-    internal readonly record struct RunResult(ClimateScheduleOutcome Outcome, string? FailedCommand, string? Detail);
+    internal readonly record struct RunResult(
+        ClimateScheduleOutcome Outcome, string? FailedCommand, string? Detail, DateTime? ClimateStartedAt = null);
 
     /// <summary>Runs <paramref name="schedule"/>, as read when it was due, with its vehicle.</summary>
     public async Task RunAsync(ClimateSchedule schedule, CancellationToken ct)
@@ -53,7 +55,33 @@ public sealed class ClimateScheduleRunner(
         var result = await SendCommandsAsync(schedule, ct);
         logger.LogInformation("Climate schedule {ScheduleId} ran: {Outcome}", schedule.Id, result.Outcome);
         await RecordAsync(schedule, result, ct);
+        if (result.ClimateStartedAt is { } startedAt) await StartRunAsync(schedule, startedAt, ct);
         await NotifyAsync(schedule, result, ct);
+    }
+
+    // Kept on for the schedule's length from when the car switched climate on, by ClimateRunService
+    // from here on. A run that cannot be saved leaves the car's own 10 minutes, not a failed schedule.
+    private async Task StartRunAsync(ClimateSchedule schedule, DateTime startedAt, CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IClimateRunRepository>().StartAsync(new ClimateRun
+            {
+                VehicleId = schedule.VehicleId,
+                Mode = schedule.Mode,
+                StartedAt = startedAt,
+                CycleStartedAt = startedAt,
+                Until = startedAt.AddMinutes(schedule.DurationMinutes),
+            }, ct);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.NotifyAsync(PgChannels.ClimateRunChanged,
+                schedule.VehicleId.ToString(CultureInfo.InvariantCulture), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Climate schedule {ScheduleId} started climate but its run could not be saved", schedule.Id);
+        }
     }
 
     private async Task<(bool? EngineRunning, double? ExteriorC)> ReadConditionsAsync(int vehicleId, CancellationToken ct)
@@ -78,40 +106,35 @@ public sealed class ClimateScheduleRunner(
     // of reach takes none of the rest either. A car that is only busy gets the command again first.
     internal async Task<RunResult> SendCommandsAsync(ClimateSchedule schedule, CancellationToken ct)
     {
-        var started = false;
+        DateTime? startedAt = null;
         foreach (var step in ClimateSchedulePlan.For(schedule))
         {
             var answer = await SendStepAsync(schedule, step, ct);
             if (answer is { Answered: true, Success: true })
             {
-                started |= step.Command == ClimateSchedulePlan.ClimateCommand;
+                if (step.Command == ClimateSchedulePlan.ClimateCommand) startedAt = time.GetUtcNow().UtcDateTime;
                 continue;
             }
 
-            var outcome = started ? ClimateScheduleOutcome.Started
+            var outcome = startedAt is not null ? ClimateScheduleOutcome.Started
                 : answer.Answered ? ClimateScheduleOutcome.Failed
                 : ClimateScheduleOutcome.Unconfirmed;
-            return new RunResult(outcome, step.Command, answer.Detail);
+            return new RunResult(outcome, step.Command, answer.Detail, startedAt);
         }
 
-        return new RunResult(ClimateScheduleOutcome.Started, null, null);
+        return new RunResult(ClimateScheduleOutcome.Started, null, null, startedAt);
     }
 
-    private async Task<CommandAnswer> SendStepAsync(ClimateSchedule schedule, ScheduledCommand step, CancellationToken ct)
+    private Task<CommandAnswer> SendStepAsync(ClimateSchedule schedule, ScheduledCommand step, CancellationToken ct)
     {
         // Until the car's account is known, no command can be addressed to it.
-        if (schedule.Vehicle.SaicUser is null) return new CommandAnswer(true, false, null);
+        if (schedule.Vehicle.SaicUser is null) return Task.FromResult(new CommandAnswer(true, false, null));
 
-        for (var retry = 1; ; retry++)
-        {
-            var answer = await commands.SendAsync(schedule.Vehicle.Vin, step.Command, step.Value, ct);
-            if (!answer.CarBusy || retry > BusyRetries) return answer;
-
-            logger.LogInformation(
+        return commands.SendWhenFreeAsync(schedule.Vehicle.Vin, step.Command, step.Value, BusyRetryDelay, time,
+            retry => logger.LogInformation(
                 "Climate schedule {ScheduleId}: the car was busy, sending {Command} again in {Seconds}s ({Retry}/{Retries})",
-                schedule.Id, step.Command, BusyRetryDelay.TotalSeconds, retry, BusyRetries);
-            await Task.Delay(BusyRetryDelay, time, ct);
-        }
+                schedule.Id, step.Command, BusyRetryDelay.TotalSeconds, retry, BusyRetries),
+            ct);
     }
 
     private async Task RecordAsync(ClimateSchedule schedule, RunResult result, CancellationToken ct)

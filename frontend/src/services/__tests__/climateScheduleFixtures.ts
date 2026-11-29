@@ -19,6 +19,7 @@ export function schedule(overrides: Partial<ClimateSchedule> = {}): ClimateSched
     seatRightLevel: 0,
     onlyBelowC: null,
     onlyAboveC: null,
+    durationMinutes: 10,
     nextRunUtc: '2026-10-12T05:30:00Z',
     lastRunAt: null,
     lastRunOutcome: null,

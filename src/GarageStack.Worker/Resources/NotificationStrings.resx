@@ -198,6 +198,30 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>The car did not answer {0}.</value>
   </data>
+  <data name="ClimateRunFailedTitle" xml:space="preserve">
+    <value>Climate stopped early</value>
+  </data>
+  <data name="ClimateRunFailedBody" xml:space="preserve">
+    <value>The car would not start climate again, so it stopped after its 10 minutes.</value>
+  </data>
+  <data name="ClimateRunFailedBodyWithDetail" xml:space="preserve">
+    <value>The car would not start climate again, so it stopped after its 10 minutes: {0}</value>
+  </data>
+  <data name="ClimateRunNoAnswerBody" xml:space="preserve">
+    <value>The car did not answer when climate was to start again, so it may have stopped.</value>
+  </data>
+  <data name="ClimateRunEndingTitle" xml:space="preserve">
+    <value>Climate stops soon</value>
+  </data>
+  <data name="ClimateRunEndingBody" xml:space="preserve">
+    <value>Climate switches off in about {0} min. Extend it to keep the car warm or cool.</value>
+  </data>
+  <data name="ActionClimateExtendTitle" xml:space="preserve">
+    <value>+10 min</value>
+  </data>
+  <data name="ActionClimateExtendSent" xml:space="preserve">
+    <value>Climate kept on for 10 more minutes.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>setting the temperature</value>
   </data>

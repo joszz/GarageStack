@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128214038_PoiItemsUniquePerLayer";
+    public override string LastMigrationId => "20261129190523_AddClimateRunEndingNotice";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -115,6 +115,60 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AppNotifications");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CycleStartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("EndDetail")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("EndReason")
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
+                b.Property<DateTime?>("EndedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("EndingNotifiedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Mode")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<int>("Restarts")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("Until")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId")
+                    .IsUnique();
+
+                b.ToTable("ClimateRuns");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.ClimateSchedule", b =>
             {
                 var id = b.Property<int>("Id")
@@ -127,6 +181,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("Days")
+                    .HasColumnType("integer");
+
+                b.Property<int>("DurationMinutes")
                     .HasColumnType("integer");
 
                 b.Property<bool>("Enabled")
@@ -1229,6 +1286,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("VehiclePhoneTrackers");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.ClimateSchedule", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
@@ -1336,6 +1404,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
 
                         b1.Property<double?>("AuxBatteryLowVolt")
+                            .HasColumnType("double precision");
+
+                        b1.Property<double?>("ClimateRunMinutes")
                             .HasColumnType("double precision");
 
                         b1.Property<double?>("HvBatteryCapacityKwh")

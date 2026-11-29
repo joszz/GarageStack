@@ -297,6 +297,34 @@ describe('service worker', () => {
       expect(scope.clients.openWindow).not.toHaveBeenCalled()
     })
 
+    it('keeps climate on ten minutes more without opening the app', async () => {
+      const fetch = stubFetch(Response.json({ active: true }))
+      const scope = await loadWorker()
+      const extend = {
+        name: 'climate-extend',
+        title: '+10 min',
+        sent: 'Climate kept on for 10 more minutes.',
+      }
+
+      await dispatch(
+        scope,
+        'notificationclick',
+        clickEvent('climate-extend', { actions: [extend] }),
+      )
+
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/vehicles/${VIN}/climate-run/extend`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      expect(shown(scope)[1]).toMatchObject({
+        body: 'Climate kept on for 10 more minutes.',
+        silent: true,
+      })
+      expect(scope.clients.openWindow).not.toHaveBeenCalled()
+    })
+
     it.each([
       ['the server refuses', () => stubFetch(new Response(null, { status: 409 }))],
       [

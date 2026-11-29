@@ -88,6 +88,16 @@ public class CalendarFeedTests
     }
 
     [Fact]
+    public void ClimateRuns_LastAsLongAsTheSchedule_ButNoShorterThanAQuarterOfAnHour()
+    {
+        var longer = Weekdays(3);
+        longer.DurationMinutes = 40;
+
+        Assert.Contains("DTEND:20261119T071000Z", Build(schedules: [longer]));
+        Assert.Contains("DTEND:20261119T064500Z", Build(schedules: [Weekdays(4)]));
+    }
+
+    [Fact]
     public void ClimateRuns_FollowDaylightSavingTime()
     {
         var schedule = Weekdays();

@@ -33,6 +33,9 @@ public class VehicleSettings
     /// <summary>Charge level in percent a plug-in is warned below (LOW_EV_PERCENT).</summary>
     public double? LowEvPercent { get; set; }
 
+    /// <summary>How long climate runs when started, in minutes (CLIMATE_RUN_MINUTES): 10 to 40, in steps of 10.</summary>
+    public double? ClimateRunMinutes { get; set; }
+
     /// <summary>
     /// The drivetrain the user says the car has (hev, phev or bev), for when the one detected from
     /// what the gateway reports is wrong. Null follows the detected type.

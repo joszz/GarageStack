@@ -42,6 +42,9 @@ public static class EnvironmentAliases
         ["LOW_EV_PERCENT"] = "Alerts:LowEvPercent",
         ["STALE_DATA_HOURS"] = "Alerts:StaleDataHours",
 
+        // How long climate runs when started, unless chosen otherwise.
+        ["CLIMATE_RUN_MINUTES"] = "Climate:RunMinutes",
+
         // How much detail old telemetry keeps.
         ["TELEMETRY_FULL_DETAIL_DAYS"] = "TelemetryRetention:FullDetailDays",
         ["LOG_RETAINED_FILES"] = "LogFiles:Retained",

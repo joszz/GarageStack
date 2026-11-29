@@ -17,9 +17,13 @@ public static class NotificationActions
     /// </summary>
     public const string MaintenanceDone = "maintenance-done";
 
+    /// <summary>Keeps climate on ten minutes more, on "climate stops soon".</summary>
+    public const string ClimateExtend = "climate-extend";
+
     /// <summary>The actions a notification of <paramref name="category"/> offers, none for most.</summary>
     public static IReadOnlyList<string> For(string? category) =>
         category == NotificationCategories.UnlockedParked ? [Lock]
+        : category == NotificationCategories.ClimateRunEnding ? [ClimateExtend]
         : NotificationCategories.MaintenanceItemId(category) is not null ? [MaintenanceDone]
         : [];
 }

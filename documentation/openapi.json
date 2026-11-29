@@ -1416,6 +1416,7 @@
                   "auxBatteryLowVolt",
                   "lowFuelPercent",
                   "lowEvPercent",
+                  "climateRunMinutes",
                   "vehicleType"
                 ],
                 "type": "object",
@@ -1482,6 +1483,14 @@
                       "number"
                     ],
                     "description": "Charge level a plug-in is warned below, 0 to 100 %; 0 switches the alert off.",
+                    "format": "double"
+                  },
+                  "climateRunMinutes": {
+                    "type": [
+                      "null",
+                      "number"
+                    ],
+                    "description": "How long climate runs when started, 10 to 40 minutes in steps of 10.",
                     "format": "double"
                   },
                   "vehicleType": {
@@ -5366,6 +5375,318 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/climate-run": {
+      "get": {
+        "tags": [
+          "Climate runs"
+        ],
+        "summary": "Get the vehicle's climate run: the one going on, or the last one and why it ended",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateRunDto"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Climate runs"
+        ],
+        "summary": "Start a climate run once climate is on, in place of the vehicle's last one; minutes left out take the vehicle's default",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimateRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateRunDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Climate runs"
+        ],
+        "summary": "Stop keeping climate on: the current cycle still runs its course unless climate is switched off",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/climate-run/extend": {
+      "post": {
+        "tags": [
+          "Climate runs"
+        ],
+        "summary": "Keep climate on for another 10 minutes, up to 40 from now; also takes up a run that finished in the last 10",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateRunDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Sends to the car"
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/commute-places": {
       "get": {
         "tags": [
@@ -7253,6 +7574,113 @@
           }
         }
       },
+      "ClimateRunDto": {
+        "required": [
+          "mode",
+          "startedAt",
+          "until",
+          "active",
+          "restarts",
+          "nextRestartAt",
+          "endedAt",
+          "endReason",
+          "endDetail"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "The climate mode each restart sends.",
+            "$ref": "#/components/schemas/ClimateScheduleMode"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "When the run started.",
+            "format": "date-time"
+          },
+          "until": {
+            "type": "string",
+            "description": "When it ends, or ended at the latest.",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether it goes on."
+          },
+          "restarts": {
+            "type": "integer",
+            "description": "How many times climate was started again.",
+            "format": "int32"
+          },
+          "nextRestartAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When climate is started again next, or null when the run ends first or is over.",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it ended, or null while it goes on.",
+            "format": "date-time"
+          },
+          "endReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Why it ended: finished, stopped, switchedOff, driven, restartFailed or restartUnanswered.",
+                "$ref": "#/components/schemas/ClimateRunEnd"
+              }
+            ]
+          },
+          "endDetail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The car's reason when it refused to start climate again."
+          }
+        },
+        "description": "A vehicle's climate run."
+      },
+      "ClimateRunEnd": {
+        "enum": [
+          "finished",
+          "stopped",
+          "switchedOff",
+          "driven",
+          "restartFailed",
+          "restartUnanswered",
+          null
+        ]
+      },
+      "ClimateRunRequest": {
+        "required": [
+          "mode",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "The climate mode that is on, which each restart sends again: on, blowingonly or front.",
+            "$ref": "#/components/schemas/ClimateScheduleMode"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "How long to keep climate on: 10 to 40, in steps of 10. Left out, the vehicle's default (CLIMATE_RUN_MINUTES, or its own setting).",
+            "format": "int32"
+          }
+        },
+        "description": "A climate run to start."
+      },
       "ClimateScheduleDto": {
         "required": [
           "id",
@@ -7268,6 +7696,7 @@
           "seatRightLevel",
           "onlyBelowC",
           "onlyAboveC",
+          "durationMinutes",
           "nextRunUtc",
           "lastRunAt",
           "lastRunOutcome",
@@ -7333,6 +7762,10 @@
               "number"
             ],
             "format": "double"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
           },
           "nextRunUtc": {
             "type": [
@@ -7465,9 +7898,16 @@
               "number"
             ],
             "format": "double"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once."
+        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once. DurationMinutes is how long climate stays on: 10 to 40 in steps of 10, 10\nwhen left out."
       },
       "CommutePlaceChange": {
         "required": [
@@ -10887,6 +11327,14 @@
             "description": "Charge level in percent a plug-in is warned below (LOW_EV_PERCENT).",
             "format": "double"
           },
+          "climateRunMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "How long climate runs when started, in minutes (CLIMATE_RUN_MINUTES): 10 to 40, in steps of 10.",
+            "format": "double"
+          },
           "vehicleType": {
             "type": [
               "null",
@@ -10925,6 +11373,7 @@
           "auxBatteryLowVolt",
           "lowFuelPercent",
           "lowEvPercent",
+          "climateRunMinutes",
           "vehicleType"
         ],
         "type": "object",
@@ -10991,6 +11440,14 @@
               "number"
             ],
             "description": "Charge level a plug-in is warned below, 0 to 100 %; 0 switches the alert off.",
+            "format": "double"
+          },
+          "climateRunMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "How long climate runs when started, 10 to 40 minutes in steps of 10.",
             "format": "double"
           },
           "vehicleType": {
@@ -11635,8 +12092,12 @@
       "description": "A calendar feed (iCalendar) of the APK, maintenance due dates and climate schedules, opened by the token in its address. The link is made and stopped from a signed-in session."
     },
     {
+      "name": "Climate runs",
+      "description": "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out."
+    },
+    {
       "name": "Climate schedules",
-      "description": "Climate runs the Worker starts at set times on set days."
+      "description": "Climate the Worker switches on at set times on set days."
     },
     {
       "name": "Commute places",

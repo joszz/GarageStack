@@ -68,7 +68,12 @@ public sealed class PushSenderService : IPushSender, IDisposable
         return $"{label} · {title}";
     }
 
-    public async Task SendToAllAsync(string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null)
+    /// <summary>How long a push service holds a message for an offline device, unless the caller asks for less.</summary>
+    internal static readonly TimeSpan DefaultTimeToLive = TimeSpan.FromHours(1);
+
+    public async Task SendToAllAsync(
+        string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null,
+        TimeSpan? timeToLive = null)
     {
         int? unreadCount = null;
 
@@ -125,7 +130,7 @@ public sealed class PushSenderService : IPushSender, IDisposable
             : null;
         var pushTitle = TitleWithCar(title, vehicles, vehicleId);
         var webPushPayload = PushPayload.Serialize(PushPayload.For(pushTitle, body, category, unreadCount, vin, _strings));
-        var message = new PushMessage(webPushPayload) { TimeToLive = 3600 };
+        var message = new PushMessage(webPushPayload) { TimeToLive = (int)(timeToLive ?? DefaultTimeToLive).TotalSeconds };
         var dead = new ConcurrentBag<ModelPushSubscription>();
 
         // Deliver concurrently (bounded) so one slow/unreachable subscriber can't delay

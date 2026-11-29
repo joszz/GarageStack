@@ -27,6 +27,7 @@ const { noSettings } = vi.hoisted(() => ({
     auxBatteryLowVolt: null,
     lowFuelPercent: null,
     lowEvPercent: null,
+    climateRunMinutes: null,
     vehicleType: null,
   },
 }))

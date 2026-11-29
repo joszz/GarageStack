@@ -1,4 +1,5 @@
 import type { VehicleSettingsValues, VehicleType } from '@/services/vehicleApi'
+import { CLIMATE_RUN_MAX_MINUTES, CLIMATE_RUN_STEP_MINUTES } from '@/utils/climate'
 
 export type NumberField = Exclude<keyof VehicleSettingsValues, 'vehicleType'>
 
@@ -11,6 +12,8 @@ export interface NumberFieldDefinition {
   max: number
   /** Decimals of the default shown as the placeholder. */
   decimals: number
+  /** The steps the value takes; any number when left out. */
+  step?: number
   /** Whether the field is offered for a car of this type. */
   appliesTo: (type: VehicleType) => boolean
 }
@@ -30,4 +33,13 @@ export const numberFields: readonly NumberFieldDefinition[] = [
   { key: 'auxBatteryLowVolt', min: 0, max: 15, decimals: 1, appliesTo: always },
   { key: 'lowFuelPercent', min: 0, max: 100, decimals: 0, appliesTo: burnsFuel },
   { key: 'lowEvPercent', min: 0, max: 100, decimals: 0, appliesTo: plugsIn },
+  // Whole numbers of the car's own 10-minute climate cycle (ClimateRunLimits on the server).
+  {
+    key: 'climateRunMinutes',
+    min: CLIMATE_RUN_STEP_MINUTES,
+    max: CLIMATE_RUN_MAX_MINUTES,
+    step: CLIMATE_RUN_STEP_MINUTES,
+    decimals: 0,
+    appliesTo: always,
+  },
 ]

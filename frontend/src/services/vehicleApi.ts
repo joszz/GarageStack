@@ -276,6 +276,8 @@ export interface VehicleSettingsValues {
   auxBatteryLowVolt: number | null
   lowFuelPercent: number | null
   lowEvPercent: number | null
+  /** How long climate runs when started, in minutes: 10 to 40 in steps of 10. */
+  climateRunMinutes: number | null
   vehicleType: SettableVehicleType | null
 }
 

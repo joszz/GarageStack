@@ -16,11 +16,13 @@ public static class PgChannels
     public const string TripCompleted = "trip_completed";
     public const string CommandResult = "command_result";
     public const string VehicleCommandRequested = "vehicle_command_requested";
+    // A climate run started again or ended; the payload is the vehicle id.
+    public const string ClimateRunChanged = "climate_run_changed";
     // The Worker telling the API it is alive, for the API's health check.
     public const string WorkerHeartbeat = "worker_heartbeat";
 
     public static readonly IReadOnlyList<string> All =
-        [TelemetryUpdated, NotificationCreated, TripCompleted, CommandResult, VehicleCommandRequested, WorkerHeartbeat];
+        [TelemetryUpdated, NotificationCreated, TripCompleted, CommandResult, VehicleCommandRequested, WorkerHeartbeat, ClimateRunChanged];
 }
 
 public static class PgNotifyExtensions

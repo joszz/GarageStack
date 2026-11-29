@@ -15,7 +15,8 @@ internal static class CalendarFeed
     /// <summary>How far ahead climate schedule runs are listed; the app fetches again long before.</summary>
     internal static readonly TimeSpan ClimateHorizon = TimeSpan.FromDays(14);
 
-    private static readonly TimeSpan ClimateRunLength = TimeSpan.FromMinutes(15);
+    // A run shorter than this still shows as a block that can be read in a day view.
+    private static readonly TimeSpan ShortestClimateEvent = TimeSpan.FromMinutes(15);
 
     /// <summary>One car and what the feed reads of it.</summary>
     internal sealed record Car(
@@ -69,10 +70,12 @@ internal static class CalendarFeed
                 ? strings["Climate"].Value
                 : strings["ClimateNamed", schedule.Name].Value;
             var description = Describe(schedule, strings);
+            var length = TimeSpan.FromMinutes(schedule.DurationMinutes);
+            if (length < ShortestClimateEvent) length = ShortestClimateEvent;
             foreach (var run in Runs(schedule, zone, nowUtc, until))
             {
                 calendar.AddTimed(Uid("climate", schedule.Id, run.ToString("yyyyMMdd'T'HHmm", CultureInfo.InvariantCulture)),
-                    run, ClimateRunLength, summary, description);
+                    run, length, summary, description);
             }
         }
     }

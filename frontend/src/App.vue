@@ -21,6 +21,7 @@ import { useNotifications, prependNotification } from '@/composables/useNotifica
 import { useBrowserNotifications } from '@/composables/useBrowserNotifications'
 import { useSignalR } from '@/composables/useSignalR'
 import { useGatewayStatus } from '@/composables/useGatewayStatus'
+import { useClimateRunStore } from '@/stores/climateRun'
 import { useSettledAvailability } from '@/composables/useSettledAvailability'
 import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
@@ -52,6 +53,7 @@ const isAvailable = useSettledAvailability(
 )
 // A gateway that cannot sign in to MG gets nothing from any car: that, not the car, is the news.
 const gateway = useGatewayStatus()
+const climateRun = useClimateRunStore()
 const gatewaySignedOut = computed(() => gateway.signedIn.value === false)
 
 const {
@@ -117,9 +119,11 @@ const {
   onTripCompleted: () => vehicleStore.notifyTripCompleted(),
   onCommandResult: (result) => vehicleStore.applyCommandResult(result),
   onGatewayStatus: (status) => gateway.apply(status),
+  onClimateRunChanged: (id) => climateRun.onChanged(id),
   // Telemetry that arrived while the connection was down never reached this page.
   onReconnected: () => {
     if (vehicleStore.activeVin) void vehicleStore.fetchStatus(vehicleStore.activeVin)
+    if (vehicleStore.activeVehicle) climateRun.onChanged(vehicleStore.activeVehicle.id)
     void gateway.refresh()
   },
 })

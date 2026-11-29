@@ -231,6 +231,8 @@ services:
       # Left unset, a plug-in car keeps the gateway's figure and a hybrid shows charge as a
       # percentage only. See .env.example.
       HV_BATTERY_CAPACITY_KWH: "${HV_BATTERY_CAPACITY_KWH:-}"
+      # How long climate runs when started, in minutes (10 to 40). See .env.example.
+      CLIMATE_RUN_MINUTES: "${CLIMATE_RUN_MINUTES:-}"
       # The log viewer shows the Worker's log files too: its volume, mounted read-only below.
       WORKER_LOG_DIRECTORY: /app/worker-logs
     ports:

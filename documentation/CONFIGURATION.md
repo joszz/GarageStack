@@ -166,7 +166,7 @@ than one.
 
 ## The car
 
-Each car can also have its own battery size, tyre pressures and warning levels, under Settings > Vehicle (`/api/vehicles/{vin}/settings`). These variables are the defaults: a car takes them for every value its own settings leave empty, so an install that never opens those settings behaves as before. `STALE_DATA_HOURS` stays the same for every car. The vehicle type override is kept with the car there too.
+Each car can also have its own battery size, tyre pressures, warning levels and climate run length, under Settings > Vehicle (`/api/vehicles/{vin}/settings`). These variables are the defaults: a car takes them for every value its own settings leave empty, so an install that never opens those settings behaves as before. `STALE_DATA_HOURS` stays the same for every car. The vehicle type override is kept with the car there too.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -176,6 +176,7 @@ Each car can also have its own battery size, tyre pressures and warning levels, 
 | `LOW_FUEL_PERCENT` | `15` | Fuel level, in percent, a hybrid or plug-in hybrid is warned below. `0` switches the alert off. |
 | `LOW_EV_PERCENT` | `20` | Charge level, in percent, a plug-in car is warned below. `0` switches the alert off. |
 | `STALE_DATA_HOURS` | `48` | Hours without a report from the car before GarageStack warns that data has stopped arriving. Keep it above the gateway's poll of a sleeping car, once a day by default. `0` switches the alert off. |
+| `CLIMATE_RUN_MINUTES` | `10` | How long climate runs when started from GarageStack, in minutes: `10`, `20`, `30` or `40`. The car stops remote climate after 10 minutes by itself, so the Worker starts it again each time until the run is over. The climate controls start on this length, and each start can pick another. Any other value keeps `10`. Some cars may take only a few starts in a row; a start the car refuses ends the run and says so. |
 | `HV_BATTERY_CAPACITY_KWH` | none | Usable size of the traction battery in kWh. MG reports a nominal 72.5 kWh pack and the gateway only corrects that for the BEVs it knows, so the kWh figures are far too large on a hybrid (an MG HS Hybrid+ carries 1.83) and on a plug-in hybrid. The energy used (today, per day, since the last charge, and the efficiency from it) comes on the same nominal pack, so it is rescaled to this size too. Empty keeps the gateway's figures on a BEV; any other car then shows its charge as a percentage only and its energy used not at all. |
 
 ## Stored data

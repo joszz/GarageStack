@@ -23,6 +23,7 @@ export function toRequest(schedule: ClimateSchedule): ClimateScheduleRequest {
     seatRightLevel: schedule.seatRightLevel,
     onlyBelowC: schedule.onlyBelowC,
     onlyAboveC: schedule.onlyAboveC,
+    durationMinutes: schedule.durationMinutes,
   }
 }
 
