@@ -306,7 +306,8 @@
     },
     "climateDetail": {
       "seatLeft": "Bestuurdersstoel verwarming",
-      "seatRight": "Passagiersstoel verwarming"
+      "seatRight": "Passagiersstoel verwarming",
+      "seatNotRemote": "MG biedt voor deze auto geen stoelverwarming op afstand, dus die gaat alleen in de auto zelf aan."
     },
     "speed": "Snelheid",
     "topSpeed": "Topsnelheid (laatste rit)",
@@ -362,6 +363,7 @@
     "climate": "Klimaatbeheersing",
     "seat": {
       "off": "Uit",
+      "on": "Aan",
       "low": "Laag",
       "medium": "Middel",
       "high": "Hoog"

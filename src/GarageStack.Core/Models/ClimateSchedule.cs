@@ -183,7 +183,8 @@ public static class ClimateScheduleLimits
     public const int TimeZoneIdMaxLength = 64;
     public const int TemperatureMinC = 16;
     public const int TemperatureMaxC = 28;
-    public const int SeatLevelMax = 3;
+    // Any car's highest level: a schedule's level is held to the car's own when it runs (ClimateSchedulePlan).
+    public const int SeatLevelMax = Helpers.VehicleEquipment.SeatHeatingLevelMax;
     public const double ThresholdMinC = -40;
     public const double ThresholdMaxC = 50;
     public const int FailedCommandMaxLength = 32;

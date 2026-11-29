@@ -7,6 +7,8 @@ import en from '@/locales/en.json'
 import ClimateDetailCard from '../ClimateDetailCard.vue'
 import { DetailModalStub } from './stubs'
 import type { ClimateRun } from '@/services/climateRunApi'
+import type { Vehicle } from '@/services/vehicleApi'
+import { useVehicleStore } from '@/stores/vehicle'
 
 const send = vi.fn<(...args: unknown[]) => Promise<boolean>>().mockResolvedValue(true)
 const push = vi.fn<(to: unknown) => void>()
@@ -292,6 +294,55 @@ describe('ClimateDetailCard', () => {
     await open(wrapper)
 
     expect(wrapper.find('input[aria-label="Steering wheel heating"]').exists()).toBe(false)
+  })
+
+  describe('seat heating', () => {
+    const driverSeat = 'input[aria-label="Driver seat heat"]'
+
+    function carWithSeats(seatHeatingMaxLevel: number) {
+      useVehicleStore().vehicles = [{ vin: 'FAKEVN00000000001', seatHeatingMaxLevel } as Vehicle]
+    }
+
+    it('offers three levels before the car is known', async () => {
+      const wrapper = mountCard()
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).attributes('max')).toBe('3')
+    })
+
+    it('offers off and on for seats that only switch on and off', async () => {
+      carWithSeats(1)
+      const wrapper = mountCard()
+      await open(wrapper)
+
+      const seat = wrapper.find(driverSeat)
+      expect(seat.attributes('max')).toBe('1')
+      await seat.setValue('1')
+      expect(seat.attributes('aria-valuetext')).toBe('On')
+      await button(wrapper, 'Apply').trigger('click')
+      await flushPromises()
+
+      expect(send.mock.calls.map((c) => c.slice(1, 3))).toEqual([['seat-left', '1']])
+    })
+
+    it('reads an on/off seat reported at a higher level as on, without a change to send', async () => {
+      carWithSeats(1)
+      const wrapper = mountCard({ heatedSeatFrontLeft: 2 })
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).attributes('aria-valuetext')).toBe('On')
+      expect(button(wrapper, 'Apply').attributes('disabled')).toBeDefined()
+    })
+
+    it('shows the level the car reports, without a control, where MG offers no remote seat heating', async () => {
+      carWithSeats(0)
+      const wrapper = mountCard({ heatedSeatFrontLeft: 2 })
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).exists()).toBe(false)
+      expect(wrapper.text()).toContain('Medium')
+      expect(wrapper.text()).toContain(en.vehicle.climateDetail.seatNotRemote)
+    })
   })
 
   it('links to the schedules, with how many are switched on', async () => {

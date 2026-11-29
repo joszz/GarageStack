@@ -15,7 +15,10 @@ public static class ClimateSchedulePlan
     /// <summary>
     /// The temperature comes first: with climate off the gateway only stores it, without waking the
     /// car, and switching climate on then uses it. Fan only and front defrost take none. The extras
-    /// follow, and only when asked for.
+    /// follow, and only when asked for. A seat level is held to what the car takes remotely
+    /// (<see cref="VehicleEquipment.SeatHeatingMaxLevel(Vehicle)"/>): on for a car that only switches them on
+    /// and off, and left out for one that cannot switch them, so a schedule saved before the car's
+    /// codes were known still runs.
     /// </summary>
     public static IReadOnlyList<ScheduledCommand> For(ClimateSchedule schedule)
     {
@@ -25,10 +28,16 @@ public static class ClimateSchedulePlan
         commands.Add(new(ClimateCommand, schedule.Mode.ToGatewayValue()));
         if (schedule.RearDefroster)
             commands.Add(new("rear-defroster", "on"));
-        if (schedule.SeatLeftLevel > 0)
-            commands.Add(new("seat-left", schedule.SeatLeftLevel.ToString(CultureInfo.InvariantCulture)));
-        if (schedule.SeatRightLevel > 0)
-            commands.Add(new("seat-right", schedule.SeatRightLevel.ToString(CultureInfo.InvariantCulture)));
+        var seatMax = schedule.Vehicle is { } vehicle
+            ? VehicleEquipment.SeatHeatingMaxLevel(vehicle)
+            : VehicleEquipment.SeatHeatingLevelMax;
+        AddSeat(commands, "seat-left", Math.Min(schedule.SeatLeftLevel, seatMax));
+        AddSeat(commands, "seat-right", Math.Min(schedule.SeatRightLevel, seatMax));
         return commands;
+    }
+
+    private static void AddSeat(List<ScheduledCommand> commands, string command, int level)
+    {
+        if (level > 0) commands.Add(new(command, level.ToString(CultureInfo.InvariantCulture)));
     }
 }

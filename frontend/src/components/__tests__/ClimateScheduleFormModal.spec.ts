@@ -6,6 +6,8 @@ import en from '@/locales/en.json'
 import ClimateScheduleFormModal from '../ClimateScheduleFormModal.vue'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useVehicleStore } from '@/stores/vehicle'
+import type { Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { DetailModalStub } from './stubs'
 
@@ -167,6 +169,35 @@ describe('ClimateScheduleFormModal', () => {
 
     expect(climateScheduleApi.create).not.toHaveBeenCalled()
     expect(wrapper.find('[role="alert"]').text()).toBe('Enter at least one outside temperature.')
+  })
+
+  describe('seat heating', () => {
+    const driverSeat = 'input[aria-label="Driver seat heat"]'
+
+    function carWithSeats(seatHeatingMaxLevel: number) {
+      useVehicleStore().vehicles = [{ vin: 'FAKEVN00000000001', seatHeatingMaxLevel } as Vehicle]
+    }
+
+    it('offers off and on for seats that only switch on and off, and saves a level above as on', async () => {
+      carWithSeats(1)
+      const wrapper = await openForm(schedule({ id: 5, seatLeftLevel: 3, seatRightLevel: 0 }))
+
+      expect(wrapper.find(driverSeat).attributes('max')).toBe('1')
+      await save(wrapper)
+
+      expect(vi.mocked(climateScheduleApi.update).mock.calls[0]![2].seatLeftLevel).toBe(1)
+    })
+
+    it('offers no seat heating where MG offers none remotely, and clears the levels a schedule had', async () => {
+      carWithSeats(0)
+      const wrapper = await openForm(schedule({ id: 6, seatLeftLevel: 2, seatRightLevel: 2 }))
+
+      expect(wrapper.find(driverSeat).exists()).toBe(false)
+      await save(wrapper)
+
+      const [, , request] = vi.mocked(climateScheduleApi.update).mock.calls[0]!
+      expect([request.seatLeftLevel, request.seatRightLevel]).toEqual([0, 0])
+    })
   })
 
   it('asks before deleting a schedule', async () => {

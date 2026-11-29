@@ -75,6 +75,7 @@ describe('useTyrePressureThresholds', () => {
         hvBatteryCapacityKwh: null,
         supportsTargetSoc: false,
         hasPowerTailgate: false,
+        seatHeatingMaxLevel: 3,
       },
     ]
     store.vehiclesListed = true
@@ -110,6 +111,7 @@ describe('useTyrePressureThresholds', () => {
         hvBatteryCapacityKwh: null,
         supportsTargetSoc: false,
         hasPowerTailgate: false,
+        seatHeatingMaxLevel: 3,
       },
     ]
 

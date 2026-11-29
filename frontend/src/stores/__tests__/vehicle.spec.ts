@@ -64,6 +64,7 @@ function vehicle(vehicleType: Vehicle['vehicleType']): Vehicle {
     hvBatteryCapacityKwh: null,
     supportsTargetSoc: false,
     hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
   }
 }
 
@@ -304,6 +305,7 @@ describe('useVehicleStore - fetchVehicles', () => {
         hvBatteryCapacityKwh: null,
         supportsTargetSoc: false,
         hasPowerTailgate: false,
+        seatHeatingMaxLevel: 3,
       },
     ])
     const store = useVehicleStore()

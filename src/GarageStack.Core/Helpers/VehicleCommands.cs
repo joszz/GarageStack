@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Models;
 
 namespace GarageStack.Core.Helpers;
@@ -46,8 +47,12 @@ public static class VehicleCommands
                 : "'climate' value must be 'on', 'off', 'front' or 'blowingonly'"),
         ["climate-temperature"] = new("climate/remoteTemperature", value => IntegerBetween("climate-temperature", value, 16, 28)),
         ["rear-defroster"] = new("climate/rearWindowDefrosterHeating", value => OnOff("rear-defroster", value)),
-        ["seat-left"] = new("climate/heatedSeatsFrontLeftLevel", value => IntegerBetween("seat-left", value, 0, 3)),
-        ["seat-right"] = new("climate/heatedSeatsFrontRightLevel", value => IntegerBetween("seat-right", value, 0, 3)),
+        // The gateway drops a seat command on a car without remote seat heating, answering "Success"
+        // all the same, and fails a level above 1 on a car that only switches them on and off.
+        ["seat-left"] = new("climate/heatedSeatsFrontLeftLevel",
+            value => IntegerBetween("seat-left", value, 0, VehicleEquipment.SeatHeatingLevelMax), SeatLevelFits),
+        ["seat-right"] = new("climate/heatedSeatsFrontRightLevel",
+            value => IntegerBetween("seat-right", value, 0, VehicleEquipment.SeatHeatingLevelMax), SeatLevelFits),
         // On or off only: the gateway reads the car's heating level, but switches it with a boolean.
         ["steering-wheel-heating"] = new("climate/steeringWheelHeating", value => TrueFalse("steering-wheel-heating", value)),
         ["find-my-car"] = new("location/findMyCar", value =>
@@ -120,6 +125,13 @@ public static class VehicleCommands
         && IsTimeOfDay(fields.GetValueOrDefault("startTime"))
             ? null
             : "'battery-heating-schedule' value must be a JSON object with mode ('on' or 'off') and startTime (HH:mm)";
+
+    // Switching off counts as well: on a car without remote seat heating the gateway drops that too.
+    private static bool SeatLevelFits(Vehicle vehicle, string value)
+    {
+        var max = VehicleEquipment.SeatHeatingMaxLevel(vehicle);
+        return max > 0 && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var level) && level <= max;
+    }
 
     private static string? IntegerBetween(string command, string value, int min, int max) =>
         int.TryParse(value, out var number) && number >= min && number <= max

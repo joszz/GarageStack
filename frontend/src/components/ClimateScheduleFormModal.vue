@@ -21,11 +21,11 @@ import { useUnits } from '@/composables/useUnits'
 import { useStoreAction } from '@/composables/useStoreAction'
 import { useMeasureField } from '@/composables/useMeasureField'
 import { useClimateLabels } from '@/composables/useClimateLabels'
+import { useSeatHeating } from '@/composables/useSeatHeating'
 import { useClimateRunLength } from '@/composables/useClimateRunLength'
 import {
   CLIMATE_TEMPERATURE_MAX_C,
   CLIMATE_TEMPERATURE_MIN_C,
-  SEAT_LEVEL_MAX,
   climateRunMinutesOf,
   type ClimateOnMode,
   type ClimateRunMinutes,
@@ -52,7 +52,14 @@ const { t } = useI18n()
 const store = useClimateSchedulesStore()
 const vehicleStore = useVehicleStore()
 const units = useUnits()
-const { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions } = useClimateLabels()
+const { temperatureText, temperatureEdges, modeOptions } = useClimateLabels()
+const {
+  maxLevel: seatMax,
+  switchable: seatSwitchable,
+  labels: seatLabels,
+  text: seatText,
+  fit: fitSeat,
+} = useSeatHeating()
 const runLength = useClimateRunLength()
 
 // A new schedule warms to 21 °C unless the car is already set to something else.
@@ -93,12 +100,15 @@ const offersRearDefroster = computed(
     status.value.rearWindowDefroster !== null ||
     rearDefroster.value === true,
 )
+// Never on a car MG offers no remote seat heating for: the gateway would drop the command, and
+// saving such a schedule clears the levels it had.
 const offersSeatHeating = computed(
   () =>
-    status.value === null ||
-    status.value.heatedSeatFrontLeft !== null ||
-    seatLeft.value > 0 ||
-    seatRight.value > 0,
+    seatSwitchable.value &&
+    (status.value === null ||
+      status.value.heatedSeatFrontLeft !== null ||
+      seatLeft.value > 0 ||
+      seatRight.value > 0),
 )
 
 function startingTemperature(): number {
@@ -125,8 +135,8 @@ watch(
     mode.value = s?.mode ?? 'on'
     temperatureC.value = s?.temperatureC ?? startingTemperature()
     rearDefroster.value = s?.rearDefroster ?? false
-    seatLeft.value = s?.seatLeftLevel ?? 0
-    seatRight.value = s?.seatRightLevel ?? 0
+    seatLeft.value = fitSeat(s?.seatLeftLevel)
+    seatRight.value = fitSeat(s?.seatRightLevel)
     // A new schedule starts on the car's default length, an existing one on its own.
     if (s) durationMinutes.value = climateRunMinutesOf(s.durationMinutes)
     else {
@@ -330,7 +340,7 @@ async function confirmDelete() {
               :label="t('vehicle.climateDetail.seatLeft')"
               :value-text="seatText(seatLeft)"
               :min="0"
-              :max="SEAT_LEVEL_MAX"
+              :max="seatMax"
               :tick-labels="seatLabels"
             />
             <RangeControl
@@ -339,7 +349,7 @@ async function confirmDelete() {
               :label="t('vehicle.climateDetail.seatRight')"
               :value-text="seatText(seatRight)"
               :min="0"
-              :max="SEAT_LEVEL_MAX"
+              :max="seatMax"
               :tick-labels="seatLabels"
             />
           </template>

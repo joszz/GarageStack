@@ -9,7 +9,7 @@ import {
 
 /**
  * The labels the climate controls show, shared by the climate popup and the schedule form so
- * both read the same. The car takes whole degrees Celsius, so a temperature slider steps through
+ * both read the same (the seat heating ones are in useSeatHeating, which knows the car). The car takes whole degrees Celsius, so a temperature slider steps through
  * those whatever the display unit; in Fahrenheit each step is labelled with its rounded equivalent.
  */
 export function useClimateLabels() {
@@ -29,18 +29,7 @@ export function useClimateLabels() {
     `${wholeDegrees(CLIMATE_TEMPERATURE_MAX_C)}°`,
   ])
 
-  const seatLabels = computed(() => [
-    t('control.seat.off'),
-    t('control.seat.low'),
-    t('control.seat.medium'),
-    t('control.seat.high'),
-  ])
-
-  function seatText(level: number): string {
-    return seatLabels.value[level] ?? ''
-  }
-
   const modeOptions = computed(() => climateModeOptions(t))
 
-  return { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions }
+  return { temperatureText, temperatureEdges, modeOptions }
 }
