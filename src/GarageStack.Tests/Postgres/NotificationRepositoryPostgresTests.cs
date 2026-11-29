@@ -32,6 +32,33 @@ public class NotificationRepositoryPostgresTests
     }
 
     [Fact]
+    public async Task ArchiveAll_AndDeleteAll_ForOneCar_ChangeThatCarsAndTheAccountsOnly()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var first = new Vehicle { Vin = "FAKEVN00000000001" };
+        var second = new Vehicle { Vin = "FAKEVN00000000002" };
+        db.Vehicles.AddRange(first, second);
+        await db.SaveChangesAsync(ct);
+        db.AppNotifications.AddRange(
+            new AppNotification { Title = "First", VehicleId = first.Id },
+            new AppNotification { Title = "Second", VehicleId = second.Id },
+            new AppNotification { Title = "Account" });
+        await db.SaveChangesAsync(ct);
+        var repo = new NotificationRepository(db);
+
+        await repo.ArchiveAllAsync(ct, first.Id);
+        await repo.DeleteAllAsync(ct, first.Id);
+
+        await using var check = database.CreateContext();
+        var left = await new NotificationRepository(check).ListAsync(10, ct);
+        var only = Assert.Single(left);
+        Assert.Equal("Second", only.Title);
+        Assert.False(only.IsArchived);
+    }
+
+    [Fact]
     public async Task TheCooldownLookup_FindsASendForThatCarAndCategoryOnly()
     {
         var ct = TestContext.Current.CancellationToken;

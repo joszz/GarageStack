@@ -42,6 +42,11 @@ public static class DemoSeeder
                 await SeedWeeklySummaryAsync(db, DemoCars.For(vehicle.Id), ct);
         }
 
+        if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id)
+            && !await db.AppNotifications.AnyAsync(n => n.VehicleId == DemoVehicleRepository.SecondDemoVehicle.Id
+                && n.Category == NotificationCategories.ChargingComplete, ct))
+            await SeedHsPhevChargedAsync(db, ct);
+
         if (await db.MaintenanceItems.AnyAsync(ct))
             return;
 
@@ -207,6 +212,21 @@ public static class DemoSeeder
                 Category = NotificationCategories.RdwApkDue(ApkReminder.MonthNoticeDays, registration.ApkExpiresOn!.Value),
                 VehicleId = vehicle.Id,
             });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The second car charges at home every evening, so the bell has something of its own to show
+    // when it is filtered to that car. Only with the second car: one car's bell stays as it was.
+    private static async Task SeedHsPhevChargedAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Charging Complete",
+            Body = "Your car has finished charging (SOC: 100%)",
+            CreatedAt = DateTime.UtcNow.Date.AddHours(-2),
+            Category = NotificationCategories.ChargingComplete,
+            VehicleId = DemoVehicleRepository.SecondDemoVehicle.Id,
+        });
         await db.SaveChangesAsync(ct);
     }
 

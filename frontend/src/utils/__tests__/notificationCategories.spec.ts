@@ -5,6 +5,7 @@ import {
   notificationCategoryId,
   notificationCategoryIdsFor,
   NOTIFICATION_CATEGORY_IDS,
+  shownForCar,
   tidyVehicleExclusions,
   vehicleExclusionsOf,
 } from '@/utils/notificationCategories'
@@ -198,5 +199,15 @@ describe('tidyVehicleExclusions', () => {
       expect(isCategoryShown(id, tidied.exclusions, tidied.inclusions)).toBe(
         isCategoryShown(id, before.exclusions, before.inclusions, before.byVehicle['7']),
       )
+  })
+})
+
+describe('shownForCar', () => {
+  it("shows a car's own notifications and those about no car, and every one without a filter", () => {
+    expect(shownForCar({ vehicleId: 1 }, 1)).toBe(true)
+    expect(shownForCar({ vehicleId: null }, 1)).toBe(true)
+    expect(shownForCar({}, 1)).toBe(true)
+    expect(shownForCar({ vehicleId: 2 }, 1)).toBe(false)
+    expect(shownForCar({ vehicleId: 2 }, null)).toBe(true)
   })
 })

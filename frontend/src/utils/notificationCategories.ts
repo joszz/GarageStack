@@ -85,6 +85,19 @@ export function isOptIn(id: NotificationCategoryId): boolean {
  */
 export type VehicleExclusions = Readonly<Record<string, readonly string[]>>
 
+/**
+ * Whether the bell filtered to the car `vehicleId` lists a notification: that car's, and those
+ * about no car (the account, such as the MG sign-in failing). Null is no filter: every car.
+ */
+export function shownForCar(
+  notification: { vehicleId?: number | null },
+  vehicleId: number | null,
+): boolean {
+  return (
+    vehicleId === null || notification.vehicleId == null || notification.vehicleId === vehicleId
+  )
+}
+
 /** The types switched off for the car `vehicleId`; none for a notification that names no car. */
 export function vehicleExclusionsOf(
   byVehicle: VehicleExclusions,

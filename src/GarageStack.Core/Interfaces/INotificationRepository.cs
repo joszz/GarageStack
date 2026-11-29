@@ -23,9 +23,17 @@ public interface INotificationRepository
     /// <returns>false when there is no such notification.</returns>
     Task<bool> DeleteAsync(int id, CancellationToken ct = default);
 
-    Task ArchiveAllAsync(CancellationToken ct = default);
+    /// <summary>
+    /// Archives every notification not archived yet; with <paramref name="vehicleId"/>, only that
+    /// car's and the ones about no car, as the bell lists them for that car.
+    /// </summary>
+    Task ArchiveAllAsync(CancellationToken ct = default, int? vehicleId = null);
 
-    Task DeleteAllAsync(CancellationToken ct = default);
+    /// <summary>
+    /// Marks every notification deleted; with <paramref name="vehicleId"/>, only that car's and the
+    /// ones about no car, as the bell lists them for that car.
+    /// </summary>
+    Task DeleteAllAsync(CancellationToken ct = default, int? vehicleId = null);
 
     /// <summary>
     /// Whether a notification of <paramref name="category"/> about <paramref name="vehicleId"/>

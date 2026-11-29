@@ -157,4 +157,26 @@ public class NotificationRepositoryTests
         Assert.Equal(2, listedAfterArchive.Count);
         Assert.Empty(await repo.ListAsync(10, ct));
     }
+
+    // The bell filtered to one car shows that car's notifications and the account's own, and its
+    // "archive all" and "delete all" act on exactly those.
+    [Fact]
+    public async Task ArchiveAll_AndDeleteAll_ForOneCar_LeaveTheOtherCarsAlone()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        db.AppNotifications.AddRange(
+            new AppNotification { Title = "Car 1", VehicleId = 1 },
+            new AppNotification { Title = "Car 2", VehicleId = 2 },
+            new AppNotification { Title = "Account" });
+        await db.SaveChangesAsync(ct);
+        var repo = new NotificationRepository(db);
+
+        await repo.ArchiveAllAsync(ct, vehicleId: 1);
+        var archived = (await repo.ListAsync(10, ct)).Where(n => n.IsArchived).Select(n => n.Title).Order();
+        await repo.DeleteAllAsync(ct, vehicleId: 1);
+
+        Assert.Equal(["Account", "Car 1"], archived);
+        Assert.Equal(["Car 2"], (await repo.ListAsync(10, ct)).Select(n => n.Title));
+    }
 }

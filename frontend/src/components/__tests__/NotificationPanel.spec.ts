@@ -193,7 +193,7 @@ describe('NotificationPanel tabs and bulk actions', () => {
     expect(wrapper.emitted('deleteAll')).toBeUndefined()
 
     await footerButton(wrapper, en.common.confirm)!.trigger('click')
-    expect(wrapper.emitted('deleteAll')).toHaveLength(1)
+    expect(wrapper.emitted('deleteAll')).toEqual([[null]])
     expect(wrapper.text()).not.toContain(en.notifications.confirmDeleteAll)
     wrapper.unmount()
   })
@@ -218,6 +218,108 @@ describe('NotificationPanel tabs and bulk actions', () => {
     expect(wrapper.text()).not.toContain(en.notifications.confirmArchiveAll)
     expect(footerButton(wrapper, en.notifications.archiveAll)).toBeUndefined()
     expect(footerButton(wrapper, en.notifications.deleteAll)).toBeDefined()
+    wrapper.unmount()
+  })
+})
+
+describe('NotificationPanel car filter', () => {
+  const first = car(1, 'VIN00000000000001', 'MG HS')
+  const second = car(2, 'VIN00000000000002', 'MG4')
+  const hs = { ...notification, id: 11, title: 'HS tyre', vehicleId: 1 }
+  const mg4 = { ...notification, id: 12, title: 'MG4 tyre', vehicleId: 2 }
+  const account = { ...notification, id: 13, title: 'MG sign-in failed', vehicleId: null }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  const titles = (wrapper: ReturnType<typeof mountPanel>) =>
+    wrapper.findAll('.notif-item__title').map((n) => n.text())
+
+  function chip(wrapper: ReturnType<typeof mountPanel>, label: string) {
+    return wrapper.findAll('.toggle-chip').find((b) => b.text() === label)
+  }
+
+  async function confirmInFooter(wrapper: ReturnType<typeof mountPanel>, action: string) {
+    const footer = () => wrapper.find('.detail-modal__footer').findAll('button')
+    await footer()
+      .find((b) => b.text() === action)!
+      .trigger('click')
+    await footer()
+      .find((b) => b.text() === en.common.confirm)!
+      .trigger('click')
+  }
+
+  it('offers no filter with one car, and lists every notification', () => {
+    useVehicleStore().vehicles = [first]
+    const wrapper = mountPanel({ notifications: [hs, account] })
+
+    expect(wrapper.find('.notif-panel__cars').exists()).toBe(false)
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('archives and deletes everything with one car, as before the filter existed', async () => {
+    useVehicleStore().vehicles = [first]
+    const wrapper = mountPanel({ notifications: [hs, account] })
+
+    await confirmInFooter(wrapper, en.notifications.archiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll)
+
+    expect(wrapper.emitted('archiveAll')).toEqual([[null]])
+    expect(wrapper.emitted('deleteAll')).toEqual([[null]])
+    wrapper.unmount()
+  })
+
+  it("starts on all cars, and shows one car's notifications with the account's own", async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+
+    expect(chip(wrapper, en.notifications.scopeAll)!.attributes('aria-pressed')).toBe('true')
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
+
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    expect(titles(wrapper)).toEqual(['MG4 tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('archives and deletes only what it shows for the chosen car', async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+
+    await chip(wrapper, 'MG HS')!.trigger('click')
+    await confirmInFooter(wrapper, en.notifications.archiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll)
+
+    expect(wrapper.emitted('archiveAll')).toEqual([[1]])
+    expect(wrapper.emitted('deleteAll')).toEqual([[1]])
+    wrapper.unmount()
+  })
+
+  it('shows everything again once the account is down to one car, whatever was chosen', async () => {
+    const vehicles = useVehicleStore()
+    vehicles.vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    vehicles.vehicles = [first]
+    await flushPromises()
+
+    expect(wrapper.find('.notif-panel__cars').exists()).toBe(false)
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('opens on all cars again', async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4] })
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    await wrapper.setProps({ open: false })
+    await wrapper.setProps({ open: true })
+
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre'])
     wrapper.unmount()
   })
 })

@@ -31,21 +31,23 @@ public static class NotificationEndpoints
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Soft-delete a notification");
 
-        group.MapPatch("/archive-all", async (INotificationRepository notifications, CancellationToken ct) =>
+        // vehicleId: the bell filtered to one car acts on what it shows, that car's and the
+        // account's own; left out, on every notification.
+        group.MapPatch("/archive-all", async (INotificationRepository notifications, CancellationToken ct, int? vehicleId) =>
         {
-            await notifications.ArchiveAllAsync(ct);
+            await notifications.ArchiveAllAsync(ct, vehicleId);
             return Results.Ok();
         })
         .Produces(StatusCodes.Status200OK)
-        .WithSummary("Archive all non-archived notifications");
+        .WithSummary("Archive all non-archived notifications, or with vehicleId only that car's and those about no car");
 
-        group.MapDelete("/", async (INotificationRepository notifications, CancellationToken ct) =>
+        group.MapDelete("/", async (INotificationRepository notifications, CancellationToken ct, int? vehicleId) =>
         {
-            await notifications.DeleteAllAsync(ct);
+            await notifications.DeleteAllAsync(ct, vehicleId);
             return Results.Ok();
         })
         .Produces(StatusCodes.Status200OK)
-        .WithSummary("Soft-delete all notifications");
+        .WithSummary("Soft-delete all notifications, or with vehicleId only that car's and those about no car");
 
         return app;
     }

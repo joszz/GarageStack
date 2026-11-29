@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import SettingsTabs from './SettingsTabs.vue'
 import ConfirmFooter from './ConfirmFooter.vue'
+import ChipGroup from './ChipGroup.vue'
 import type { AppNotification } from '@/services/notificationsApi'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useRelativeTime } from '@/composables/useRelativeTime'
@@ -12,6 +13,9 @@ import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import { scrollParent } from '@/utils/viewport'
+import { vehicleLabels } from '@/utils/vehicleLabels'
+import { shownForCar } from '@/utils/notificationCategories'
+import type { ChipOption } from '@/utils/chips'
 
 const PAGE_SIZE = 10
 
@@ -62,8 +66,9 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'archive', id: number): void
   (e: 'delete', id: number): void
-  (e: 'archiveAll'): void
-  (e: 'deleteAll'): void
+  /** Every notification (null), or what the list shows for one car: its own and the account's. */
+  (e: 'archiveAll', vehicleId: number | null): void
+  (e: 'deleteAll', vehicleId: number | null): void
   (e: 'retry'): void
 }>()
 
@@ -90,19 +95,42 @@ const BULK_QUESTIONS: Record<BulkAction, string> = {
   deleteAll: 'notifications.confirmDeleteAll',
 }
 
-const hasUnarchived = computed(() => props.notifications.some((n) => !n.isArchived))
+// With two or more cars the list can show one car: its notifications and those about no car,
+// such as the MG sign-in failing. With one car there is nothing to choose, and none is in force
+// whatever was chosen before, so a one-car account always sees every notification.
+const ALL_CARS = 'all'
+const carChoice = ref<string>(ALL_CARS)
+const carOptions = computed((): ChipOption<string>[] => [
+  { value: ALL_CARS, label: t('notifications.scopeAll') },
+  ...vehicleLabels(vehicleStore.vehicles).map((car) => ({
+    value: String(car.id),
+    label: car.label,
+    icon: 'car',
+  })),
+])
+const carFilter = computed((): number | null =>
+  vehicleStore.hasMultipleVehicles &&
+  vehicleStore.vehicles.some((car) => String(car.id) === carChoice.value)
+    ? Number(carChoice.value)
+    : null,
+)
+const carNotifications = computed(() =>
+  props.notifications.filter((n) => shownForCar(n, carFilter.value)),
+)
+
+const hasUnarchived = computed(() => carNotifications.value.some((n) => !n.isArchived))
 const canChange = computed(
-  () => !props.loading && props.notifications.length > 0 && connection.reachable,
+  () => !props.loading && carNotifications.value.length > 0 && connection.reachable,
 )
 
 function confirmBulkAction() {
-  if (pendingAction.value === 'archiveAll') emit('archiveAll')
-  else if (pendingAction.value === 'deleteAll') emit('deleteAll')
+  if (pendingAction.value === 'archiveAll') emit('archiveAll', carFilter.value)
+  else if (pendingAction.value === 'deleteAll') emit('deleteAll', carFilter.value)
   pendingAction.value = null
 }
 
 const filteredNotifications = computed(() =>
-  props.notifications.filter((n) => n.isArchived === (activeTab.value === 'archived')),
+  carNotifications.value.filter((n) => n.isArchived === (activeTab.value === 'archived')),
 )
 
 const {
@@ -134,13 +162,14 @@ watch(
   (open) => {
     if (!open) return
     activeTab.value = 'active'
+    carChoice.value = ALL_CARS
     pendingAction.value = null
     reset()
   },
 )
 
-// A tab starts on its first page, and a question asked on the other tab no longer stands.
-watch(activeTab, async () => {
+// A tab or car starts on its first page, and a question asked for another list no longer stands.
+watch([activeTab, carFilter], async () => {
   pendingAction.value = null
   reset()
   await nextTick()
@@ -171,6 +200,14 @@ watch(activeTab, async () => {
         {{ t('common.retry') }}
       </button>
     </div>
+
+    <ChipGroup
+      v-if="vehicleStore.hasMultipleVehicles"
+      v-model="carChoice"
+      class="notif-panel__cars"
+      :options="carOptions"
+      :group-label="t('notifications.scope')"
+    />
 
     <!-- One panel, holding the chosen tab's list. -->
     <div

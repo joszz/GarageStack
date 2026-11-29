@@ -212,6 +212,9 @@ public class DemoCarsTests
         var summaries = await db.AppNotifications.Where(n => n.Category == NotificationCategories.WeeklySummary).ToListAsync(ct);
         Assert.All(summaries, s => Assert.Contains(s.VehicleId, new int?[] { Zs.Id, Hs.Id }));
         Assert.Equal(summaries.Count, summaries.Select(s => s.VehicleId).Distinct().Count());
+        // Something of its own in the bell, for the bell filtered to the second car.
+        Assert.Contains(await db.AppNotifications.ToListAsync(ct),
+            n => n.VehicleId == Hs.Id && n.Category == NotificationCategories.ChargingComplete);
     }
 
     [Fact]
@@ -226,5 +229,7 @@ public class DemoCarsTests
         Assert.Equal([Zs.Id], await db.Vehicles.Select(v => v.Id).ToListAsync(ct));
         Assert.DoesNotContain(await db.MaintenanceItems.ToListAsync(ct), m => m.VehicleId == Hs.Id);
         Assert.DoesNotContain(await db.ClimateSchedules.ToListAsync(ct), s => s.VehicleId == Hs.Id);
+        Assert.DoesNotContain(await db.AppNotifications.ToListAsync(ct),
+            n => n.Category == NotificationCategories.ChargingComplete);
     }
 }
