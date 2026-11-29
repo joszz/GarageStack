@@ -55,6 +55,24 @@ describe('useClimateRunStore', () => {
     expect(store.run).toBeNull()
   })
 
+  it('shows no error for the car switched away from when its read fails last', async () => {
+    let fail: (e: Error) => void = () => {}
+    vi.mocked(climateRunApi.get).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const vehicles = useVehicleStore()
+    vehicles.vehicles = [
+      { id: 7, vin: VIN } as Vehicle,
+      { id: 8, vin: 'FAKEVN00000000002' } as Vehicle,
+    ]
+    const store = useClimateRunStore()
+
+    const pending = store.fetchRun(VIN)
+    vehicles.selectVehicle('FAKEVN00000000002')
+    fail(new Error('timed out'))
+    await pending
+
+    expect(store.error).toBeNull()
+  })
+
   it('counts an ended run as nothing going on, but keeps why it ended', async () => {
     vi.mocked(climateRunApi.get).mockResolvedValue(run({ active: false, endReason: 'driven' }))
     const store = useClimateRunStore()

@@ -32,11 +32,15 @@ export const useMaintenanceStore = defineStore('maintenance', () => {
   )
 
   async function fetchItems(vin: string) {
-    await withLoading(itemsError, async () => {
-      const list = await maintenanceApi.list(vin)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = list
-    })
+    await withLoading(
+      itemsError,
+      async () => {
+        const list = await maintenanceApi.list(vin)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = list
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   // The costs only add up the history, so a failed read leaves the totals out rather than
@@ -52,65 +56,92 @@ export const useMaintenanceStore = defineStore('maintenance', () => {
   }
 
   async function createItem(vin: string, req: CreateMaintenanceItemRequest) {
-    await withLoading(actionError, async () => {
-      const created = await maintenanceApi.create(vin, req)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = [...items.value, created]
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        const created = await maintenanceApi.create(vin, req)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = [...items.value, created]
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   async function updateItem(vin: string, id: number, req: UpdateMaintenanceItemRequest) {
-    await withLoading(actionError, async () => {
-      const updated = await maintenanceApi.update(vin, id, req)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = items.value.map((i) => (i.id === id ? updated : i))
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        const updated = await maintenanceApi.update(vin, id, req)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = items.value.map((i) => (i.id === id ? updated : i))
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   async function deleteItem(vin: string, id: number) {
-    await withLoading(actionError, async () => {
-      await maintenanceApi.delete(vin, id)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = items.value.filter((i) => i.id !== id)
-      delete logEntries.value[id]
-      costs.value = costs.value.filter((c) => c.maintenanceItemId !== id)
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        await maintenanceApi.delete(vin, id)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = items.value.filter((i) => i.id !== id)
+        delete logEntries.value[id]
+        costs.value = costs.value.filter((c) => c.maintenanceItemId !== id)
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   async function fetchLog(vin: string, itemId: number) {
-    await withLoading(actionError, async () => {
-      const log = await maintenanceApi.listLog(vin, itemId)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      logEntries.value = { ...logEntries.value, [itemId]: log }
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        const log = await maintenanceApi.listLog(vin, itemId)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        logEntries.value = { ...logEntries.value, [itemId]: log }
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   async function logService(vin: string, itemId: number, req: LogMaintenanceServiceRequest) {
-    await withLoading(actionError, async () => {
-      const { item, logEntry } = await maintenanceApi.logService(vin, itemId, req)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = items.value.map((i) => (i.id === itemId ? item : i))
-      const existing = logEntries.value[itemId]
-      if (existing) logEntries.value = { ...logEntries.value, [itemId]: [logEntry, ...existing] }
-      if (logEntry.cost !== null) await fetchCosts(vin)
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        const { item, logEntry } = await maintenanceApi.logService(vin, itemId, req)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = items.value.map((i) => (i.id === itemId ? item : i))
+        const existing = logEntries.value[itemId]
+        if (existing) logEntries.value = { ...logEntries.value, [itemId]: [logEntry, ...existing] }
+        if (logEntry.cost !== null) await fetchCosts(vin)
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   async function deleteLogEntry(vin: string, itemId: number, logId: number) {
-    await withLoading(actionError, async () => {
-      await maintenanceApi.deleteLogEntry(vin, itemId, logId)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      const existing = logEntries.value[itemId]
-      if (existing) {
-        logEntries.value = { ...logEntries.value, [itemId]: existing.filter((l) => l.id !== logId) }
-      }
-      // Deleting a log entry can change the item's recomputed baseline/due status server-side,
-      // so re-fetch the affected item rather than leaving stale due-status data in the list.
-      const refreshed = await maintenanceApi.list(vin)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      items.value = refreshed
-      await fetchCosts(vin)
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        await maintenanceApi.deleteLogEntry(vin, itemId, logId)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        const existing = logEntries.value[itemId]
+        if (existing) {
+          logEntries.value = {
+            ...logEntries.value,
+            [itemId]: existing.filter((l) => l.id !== logId),
+          }
+        }
+        // Deleting a log entry can change the item's recomputed baseline/due status server-side,
+        // so re-fetch the affected item rather than leaving stale due-status data in the list.
+        const refreshed = await maintenanceApi.list(vin)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        items.value = refreshed
+        await fetchCosts(vin)
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   const overdueItems = computed(() => items.value.filter((i) => i.dueStatus === 'overdue'))

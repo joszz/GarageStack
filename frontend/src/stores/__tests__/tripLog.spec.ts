@@ -68,6 +68,22 @@ describe('useTripLogStore', () => {
     expect(store.entries.map((e) => e.id)).toEqual([10])
   })
 
+  it('shows no error for an older load that fails after the newest one answered', async () => {
+    let failSeptember: (e: Error) => void = () => {}
+    api.log
+      .mockReturnValueOnce(new Promise((_, reject) => (failSeptember = reject)))
+      .mockResolvedValueOnce([logEntry({ id: 10 })])
+    const store = useTripLogStore()
+
+    const september = store.fetchLog('VIN1', { year: 2026, month: 8 })
+    await store.fetchLog('VIN1', { year: 2026, month: 9 })
+    failSeptember(new Error('timed out'))
+    await september
+
+    expect(store.loadError).toBeNull()
+    expect(store.entries.map((e) => e.id)).toEqual([10])
+  })
+
   it('reports a failed load', async () => {
     api.log.mockRejectedValue(new Error('offline'))
     const store = useTripLogStore()

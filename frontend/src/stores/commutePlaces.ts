@@ -30,11 +30,15 @@ export const useCommutePlacesStore = defineStore('commutePlaces', () => {
   )
 
   async function fetchPlaces(vin: string) {
-    await withLoading(loadError, async () => {
-      const list = await commutePlacesApi.list(vin)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      places.value = list
-    })
+    await withLoading(
+      loadError,
+      async () => {
+        const list = await commutePlacesApi.list(vin)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        places.value = list
+      },
+      vehicleStore.whileCarShown(vin),
+    )
   }
 
   /**
@@ -47,28 +51,36 @@ export const useCommutePlacesStore = defineStore('commutePlaces', () => {
     id?: number,
   ): Promise<CommutePlaceChange | null> {
     let change: CommutePlaceChange | null = null
-    await withLoading(actionError, async () => {
-      change =
-        id === undefined
-          ? await commutePlacesApi.create(vin, input)
-          : await commutePlacesApi.update(vin, id, input)
-      revision.value++
-      // The list comes back in the API's order (home first), which a local splice would not keep.
-      const list = await commutePlacesApi.list(vin)
-      if (vehicleStore.isForAnotherCar(vin)) return
-      places.value = list
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        change =
+          id === undefined
+            ? await commutePlacesApi.create(vin, input)
+            : await commutePlacesApi.update(vin, id, input)
+        revision.value++
+        // The list comes back in the API's order (home first), which a local splice would not keep.
+        const list = await commutePlacesApi.list(vin)
+        if (vehicleStore.isForAnotherCar(vin)) return
+        places.value = list
+      },
+      vehicleStore.whileCarShown(vin),
+    )
     return change
   }
 
   async function removePlace(vin: string, id: number): Promise<CommutePlaceChange | null> {
     let change: CommutePlaceChange | null = null
-    await withLoading(actionError, async () => {
-      change = await commutePlacesApi.remove(vin, id)
-      revision.value++
-      if (vehicleStore.isForAnotherCar(vin)) return
-      places.value = places.value.filter((p) => p.id !== id)
-    })
+    await withLoading(
+      actionError,
+      async () => {
+        change = await commutePlacesApi.remove(vin, id)
+        revision.value++
+        if (vehicleStore.isForAnotherCar(vin)) return
+        places.value = places.value.filter((p) => p.id !== id)
+      },
+      vehicleStore.whileCarShown(vin),
+    )
     return change
   }
 

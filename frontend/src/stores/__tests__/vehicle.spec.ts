@@ -814,4 +814,49 @@ describe('useVehicleStore - choosing a car', () => {
     expect(store.trips).toEqual([])
     expect(store.tripSummaries).toEqual([])
   })
+
+  // A failure for the previous car is dropped as its answer is: the new car's page loaded fine.
+  it("shows no error for the previous car's request that fails last", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    const late: Array<() => void> = []
+    function failsSlowly(fn: (...args: never[]) => Promise<unknown>) {
+      vi.mocked(fn).mockImplementationOnce(
+        () => new Promise((_, reject) => late.push(() => reject(new Error('timed out')))),
+      )
+    }
+    failsSlowly(vehicleApi.status)
+    failsSlowly(vehicleApi.dailyStats)
+    failsSlowly(vehicleApi.trips)
+    failsSlowly(vehicleApi.latestTrip)
+    failsSlowly(vehicleApi.tripSummaries)
+
+    const pending = [
+      store.fetchStatus(first.vin),
+      store.fetchDailyStats(first.vin, '2026-11-21', '2026-11-21'),
+      store.fetchTrips(first.vin),
+      store.fetchLatestTrip(first.vin),
+      store.fetchTripSummaries(first.vin),
+    ]
+    store.selectVehicle(second.vin)
+    late.forEach((fail) => fail())
+    await Promise.all(pending)
+
+    expect(store.statusError).toBeNull()
+    expect(store.dailyStatsError).toBeNull()
+    expect(store.tripsError).toBeNull()
+    expect(store.latestTripError).toBeNull()
+    expect(store.tripSummariesError).toBeNull()
+  })
+
+  it("still shows the shown car's own failure", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    store.selectVehicle(second.vin)
+    vi.mocked(vehicleApi.dailyStats).mockRejectedValueOnce(new Error('timed out'))
+
+    await store.fetchDailyStats(second.vin, '2026-11-21', '2026-11-21')
+
+    expect(store.dailyStatsError?.message).toBe('timed out')
+  })
 })

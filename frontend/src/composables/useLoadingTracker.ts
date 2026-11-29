@@ -12,13 +12,22 @@ export function useLoadingTracker() {
   const loadingCount = ref(0)
   const loading = computed(() => loadingCount.value > 0)
 
-  async function withLoading(errorRef: Ref<Error | null>, fn: () => Promise<void>) {
+  /**
+   * Runs `fn`, keeping its failure in `errorRef`. `isWanted` says whether the answer still
+   * matters when it comes: a failure for a car switched away from, or for a request a newer one
+   * replaced, is dropped as its answer would be, so it never shows on the page that followed.
+   */
+  async function withLoading(
+    errorRef: Ref<Error | null>,
+    fn: () => Promise<void>,
+    isWanted: () => boolean = () => true,
+  ) {
     loadingCount.value++
     errorRef.value = null
     try {
       await fn()
     } catch (e) {
-      errorRef.value = asError(e)
+      if (isWanted()) errorRef.value = asError(e)
     } finally {
       loadingCount.value--
     }

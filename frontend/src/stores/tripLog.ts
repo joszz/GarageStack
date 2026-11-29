@@ -38,10 +38,14 @@ export const useTripLogStore = defineStore('tripLog', () => {
   async function fetchLog(vin: string, period: TripLogPeriod) {
     const load = ++latestLoad
     const { from, to } = periodRange(period)
-    await withLoading(loadError, async () => {
-      const loaded = await tripLogApi.log(vin, from.toISOString(), to.toISOString())
-      if (load === latestLoad) entries.value = loaded
-    })
+    await withLoading(
+      loadError,
+      async () => {
+        const loaded = await tripLogApi.log(vin, from.toISOString(), to.toISOString())
+        if (load === latestLoad) entries.value = loaded
+      },
+      () => load === latestLoad,
+    )
   }
 
   function markSaving(ids: readonly number[], on: boolean) {
