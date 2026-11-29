@@ -44,16 +44,18 @@ public class NotificationRepository(AppDbContext db) : INotificationRepository
         return true;
     }
 
-    public Task ArchiveAllAsync(CancellationToken ct = default) =>
+    public Task ArchiveAllAsync(CancellationToken ct = default, int? vehicleId = null) =>
         SetAllAsync(
-            n => !n.IsDeleted && !n.IsArchived,
+            n => !n.IsDeleted && !n.IsArchived
+                && (vehicleId == null || n.VehicleId == null || n.VehicleId == vehicleId),
             s => s.SetProperty(n => n.IsArchived, true),
             n => n.IsArchived = true,
             ct);
 
-    public Task DeleteAllAsync(CancellationToken ct = default) =>
+    public Task DeleteAllAsync(CancellationToken ct = default, int? vehicleId = null) =>
         SetAllAsync(
-            n => !n.IsDeleted,
+            n => !n.IsDeleted
+                && (vehicleId == null || n.VehicleId == null || n.VehicleId == vehicleId),
             s => s.SetProperty(n => n.IsDeleted, true),
             n => n.IsDeleted = true,
             ct);

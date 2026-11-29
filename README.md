@@ -417,9 +417,10 @@ Days are counted in the time zone the worker runs in (`TZ`), as the other alerts
 
 Push notifications require VAPID keys to be configured (`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`). Without them, alerts still appear in the in-app notification panel. While GarageStack is open in a browser that allowed notifications but is not subscribed to push, the same alerts show up as system notifications too; a subscribed browser gets them through push instead, so nothing arrives twice.
 
-Two alerts carry a button, on Android and in desktop Chrome and Edge (Safari on iOS shows no notification buttons, and tapping the notification opens the app as before):
+Three alerts carry a button, on Android and in desktop Chrome and Edge (Safari on iOS shows no notification buttons, and tapping the notification opens the app as before):
 
 - **Car left unlocked** has **Lock**, which locks the car without opening the app.
+- **Climate stops soon** has **+10 min**, which keeps climate on ten minutes more, as on the climate card.
 - **Maintenance due soon** and **overdue** have **Mark as done**, which logs the service today at the odometer the car reports at that moment, as **Log a service** on the Maintenance page would. A service logged by mistake can be removed from the item's history there.
 
 The notification then says the command was sent or the service logged. When it could not be done (no connection, signed out, the car busy with another command), the app opens instead. The button sends its request from your browser like the app's own buttons, so `CORS_ORIGIN` must match the address you use, as for every command.
@@ -427,6 +428,8 @@ The notification then says the command was sent or the service logged. When it c
 Settings > Notifications has a push switch for the device you are on and a per-type checklist for these alerts, which offers only the types the car's drivetrain can produce: the plug-in alerts (low EV battery, charging complete, charging interrupted) are left out for a plain hybrid, low fuel for a full electric car, and the RDW type (APK, recalls and insurance) wherever `RDW_ENABLED` is off. Both are kept per device: a type switched off on your phone still reaches your laptop, and still shows up in the notification panel. The weekly and monthly summaries are the other way round: a device gets them, in push and in its notification panel, only once it has switched them on, and **All on** and **All off** leave them as they are. Only the switch turns push on or off; the checklist never asks the browser for permission.
 
 With two or more cars on the account, a **Car** picker above the checklist chooses whether it is for all cars or for one. A type switched off for one car stays on for the others, and a type switched off for all cars stays off for every car, which a car's own list shows as locked. The list for all cars offers every type any of the cars can produce, and a car's own list the types that car can. Like the rest of the checklist, the choice is kept per device, so a phone can mute the doors of one car while a laptop hears about both. A notification that belongs to no car, such as a failed MG sign-in, follows the list for all cars. The summaries are asked for once, for the device, and can then be switched off for a single car. A car that leaves the account takes its own list with it, and once one car is left, the picker goes and that car's own list is merged into the checklist, so what the checklist shows is what applies.
+
+The notification panel (the bell) has a car filter too, with two or more cars: **All cars** or one car, starting on all cars each time it opens. One car shows that car's notifications and those about no car, such as a failed MG sign-in, and **Archive all** and **Delete all** then act on just those. The unread count on the bell keeps counting every car, so nothing goes unseen. With one car there is no filter and nothing changes.
 
 Notification texts are written by the background worker, which has no browser to take a language from, so their language is a deployment setting: `NOTIFICATION_LANGUAGE=en` (default), `nl`, `es` or `pt`. The web UI's language selection does not affect them.
 

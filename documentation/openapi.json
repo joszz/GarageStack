@@ -4077,7 +4077,17 @@
         "tags": [
           "Notifications"
         ],
-        "summary": "Soft-delete all notifications",
+        "summary": "Soft-delete all notifications, or with vehicleId only that car's and those about no car",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -4318,7 +4328,17 @@
         "tags": [
           "Notifications"
         ],
-        "summary": "Archive all non-archived notifications",
+        "summary": "Archive all non-archived notifications, or with vehicleId only that car's and those about no car",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
