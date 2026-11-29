@@ -1,7 +1,18 @@
 import { computed, watch } from 'vue'
 import { useUiSettingsStore } from '@/stores/settingsUi'
-import { usePush } from '@/composables/usePush'
+import { usePush, type UsePushOptions } from '@/composables/usePush'
 import type { VehicleExclusions } from '@/utils/notificationCategories'
+
+/** What this device tells the server about the notification types it wants, read as they are now. */
+export function notificationPushOptions(
+  settings: ReturnType<typeof useUiSettingsStore>,
+): UsePushOptions {
+  return {
+    excludedCategories: () => settings.notificationTypeExclusions,
+    includedCategories: () => settings.notificationTypeInclusions,
+    excludedCategoriesByVehicle: () => settings.notificationTypeExclusionsByVehicle,
+  }
+}
 
 // The types off for each car as one sorted string, whatever order they were switched in.
 function vehicleExclusionsKey(byVehicle: VehicleExclusions): string {
@@ -16,11 +27,9 @@ function vehicleExclusionsKey(byVehicle: VehicleExclusions): string {
 // so ticking a box never brings up a permission prompt or turns push back on.
 export function useNotificationPushSync() {
   const settings = useUiSettingsStore()
-  const { pushSupported, pushState, pushError, togglePush, syncExclusions } = usePush({
-    excludedCategories: () => settings.notificationTypeExclusions,
-    includedCategories: () => settings.notificationTypeInclusions,
-    excludedCategoriesByVehicle: () => settings.notificationTypeExclusionsByVehicle,
-  })
+  const { pushSupported, pushState, pushError, togglePush, syncExclusions } = usePush(
+    notificationPushOptions(settings),
+  )
 
   const showPermissionDeniedNotice = computed(() => pushSupported && pushState.value === 'denied')
   const showSubscribeFailedNotice = computed(() => pushSupported && pushError.value)

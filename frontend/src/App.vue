@@ -27,6 +27,7 @@ import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
+import { useVehicleNotificationTidy } from '@/composables/useVehicleNotificationTidy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { mayPlugIn } from '@/utils/vehicleType'
 
@@ -104,6 +105,8 @@ useFavicon()
 usePageTitle()
 useScreenWakeLock()
 usePhoneGpsRecorder()
+// Per-car notification types follow the cars on the account.
+useVehicleNotificationTidy()
 const browserNotifications = useBrowserNotifications()
 
 const {

@@ -22,27 +22,45 @@ export interface UsePushOptions {
   excludedCategoriesByVehicle?: () => VehicleExclusions
 }
 
+// Hands a browser subscription to the server, with the types this device switched off. The API
+// upserts on the endpoint, so sending one it already holds is a no-op and this can safely run on
+// every load.
+function registerWithServer(sub: PushSubscription, options: UsePushOptions): Promise<void> {
+  const json = sub.toJSON()
+  return pushApi.subscribe(
+    sub.endpoint,
+    json.keys?.['p256dh'] ?? '',
+    json.keys?.['auth'] ?? '',
+    options.excludedCategories?.(),
+    options.includedCategories?.(),
+    options.excludedCategoriesByVehicle?.(),
+  )
+}
+
+/**
+ * Tells the server this device's notification types again, when it has a push subscription, from
+ * anywhere in the app: the settings page is not the only place they change. Never subscribes or
+ * asks for permission, and says nothing on failure: the next registration catches up.
+ */
+export async function resyncPushSubscription(options: UsePushOptions): Promise<void> {
+  if (!('serviceWorker' in navigator && 'PushManager' in window)) return
+  if (Notification.permission !== 'granted') return
+  try {
+    // Not serviceWorker.ready, which never settles on a page without a service worker.
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = await reg?.pushManager.getSubscription()
+    if (sub) await registerWithServer(sub, options)
+  } catch {
+    // Offline or refused: the settings page registers again when it next opens.
+  }
+}
+
 export function usePush(options: UsePushOptions = {}) {
   const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window
   const pushState = ref<PushState>('unknown')
   // Set when an explicit subscribe attempt failed for any reason other than a refused permission.
   // Without it the UI would just show "off" again and give no hint that anything went wrong.
   const pushError = ref(false)
-
-  // Hands a browser subscription to the server, with the types this device switched off. The API
-  // upserts on the endpoint, so sending one it already holds is a no-op and this can safely run on
-  // every load.
-  function registerWithServer(sub: PushSubscription): Promise<void> {
-    const json = sub.toJSON()
-    return pushApi.subscribe(
-      sub.endpoint,
-      json.keys?.['p256dh'] ?? '',
-      json.keys?.['auth'] ?? '',
-      options.excludedCategories?.(),
-      options.includedCategories?.(),
-      options.excludedCategoriesByVehicle?.(),
-    )
-  }
 
   // Subscribes against the server's current VAPID key. A subscription left over from an earlier
   // key pair makes subscribe() reject with InvalidStateError, which would otherwise leave the
@@ -90,7 +108,7 @@ export function usePush(options: UsePushOptions = {}) {
       // Having a browser subscription is not proof the server still knows about it: the row can
       // have been lost with the database, or never have arrived because the subscribe call
       // failed. Re-send it rather than taking the browser's word for it.
-      await registerWithServer(sub)
+      await registerWithServer(sub, options)
       pushState.value = 'subscribed'
       pushError.value = false
     } catch {
@@ -122,7 +140,7 @@ export function usePush(options: UsePushOptions = {}) {
     let sub: PushSubscription | null = null
     try {
       sub = await subscribeInBrowser(reg)
-      await registerWithServer(sub)
+      await registerWithServer(sub, options)
       pushState.value = 'subscribed'
       pushError.value = false
     } catch {
@@ -142,7 +160,7 @@ export function usePush(options: UsePushOptions = {}) {
     if (!pushSupported || pushState.value !== 'subscribed') return
     const reg = await navigator.serviceWorker.ready
     const sub = await reg.pushManager.getSubscription()
-    if (sub) await registerWithServer(sub).catch(() => {})
+    if (sub) await registerWithServer(sub, options).catch(() => {})
   }
 
   onMounted(initPushState)
