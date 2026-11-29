@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { pushApi } from '@/services/pushApi'
-import { usePush, type UsePushOptions } from '@/composables/usePush'
+import { resyncPushSubscription, usePush, type UsePushOptions } from '@/composables/usePush'
 
 vi.mock('@/services/pushApi', () => ({
   pushApi: {
@@ -79,7 +79,11 @@ beforeEach(() => {
   vi.stubGlobal('PushManager', class PushManager {})
   Object.defineProperty(navigator, 'serviceWorker', {
     configurable: true,
-    value: { ready: Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration) },
+    value: {
+      ready: Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration),
+      getRegistration: () =>
+        Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration),
+    },
   })
 
   setPermission('default')
@@ -383,5 +387,49 @@ describe('usePush and the types this device switched off', () => {
     await api().syncExclusions()
 
     expect(subscribeMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('resyncPushSubscription', () => {
+  const options: UsePushOptions = {
+    excludedCategories: () => ['doors-open-parked'],
+    includedCategories: () => [],
+    excludedCategoriesByVehicle: () => ({}),
+  }
+
+  it("tells the server the device's types again, for a subscription it already has", async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+
+    await resyncPushSubscription(options)
+
+    expect(subscribeMock).toHaveBeenCalledExactlyOnceWith(
+      'https://push.example/abc',
+      'p256dh-key',
+      'auth-key',
+      ['doors-open-parked'],
+      [],
+      {},
+    )
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
+  })
+
+  it('never subscribes or asks: without a subscription, or a permission, nothing is sent', async () => {
+    setPermission('granted')
+    await resyncPushSubscription(options)
+    setPermission('default')
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    await resyncPushSubscription(options)
+
+    expect(subscribeMock).not.toHaveBeenCalled()
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
+  })
+
+  it('says nothing when the server cannot be reached', async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+    subscribeMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(resyncPushSubscription(options)).resolves.toBeUndefined()
   })
 })

@@ -5,6 +5,7 @@ import {
   notificationCategoryId,
   notificationCategoryIdsFor,
   NOTIFICATION_CATEGORY_IDS,
+  tidyVehicleExclusions,
   vehicleExclusionsOf,
 } from '@/utils/notificationCategories'
 
@@ -126,5 +127,76 @@ describe('vehicleExclusionsOf', () => {
   // A notification about no car (the MG sign-in failing) answers to the device's own list alone.
   it.each([null, undefined])('returns none for a notification without a car (%s)', (vehicleId) => {
     expect(vehicleExclusionsOf(byVehicle, vehicleId)).toEqual([])
+  })
+})
+
+describe('tidyVehicleExclusions', () => {
+  const none = { exclusions: [], inclusions: [], byVehicle: {} }
+
+  it("folds the last car's own list into the device's when the second car leaves", () => {
+    const tidied = tidyVehicleExclusions(
+      {
+        exclusions: ['low-tyre'],
+        inclusions: [],
+        byVehicle: { '1': ['doors-open-parked', 'low-tyre'], '2': ['engine-start'] },
+      },
+      [1],
+    )
+
+    expect(tidied).toEqual({
+      exclusions: ['low-tyre', 'doors-open-parked'],
+      inclusions: [],
+      byVehicle: {},
+    })
+  })
+
+  it('turns an opt-in type off for the last car into one no longer switched on', () => {
+    const tidied = tidyVehicleExclusions(
+      {
+        exclusions: [],
+        inclusions: ['weekly-summary', 'monthly-summary'],
+        byVehicle: { '1': ['weekly-summary'] },
+      },
+      [1],
+    )
+
+    expect(tidied).toEqual({ exclusions: [], inclusions: ['monthly-summary'], byVehicle: {} })
+  })
+
+  it('drops the per-car lists of a single car that has none of its own left', () => {
+    expect(tidyVehicleExclusions({ ...none, byVehicle: { '2': ['engine-start'] } }, [1])).toEqual(
+      none,
+    )
+  })
+
+  it('prunes the lists of cars no longer on the account while several are left', () => {
+    const tidied = tidyVehicleExclusions(
+      { ...none, byVehicle: { '1': ['low-tyre'], '2': ['engine-start'], '3': ['low-fuel'] } },
+      [1, 3],
+    )
+
+    expect(tidied).toEqual({ ...none, byVehicle: { '1': ['low-tyre'], '3': ['low-fuel'] } })
+  })
+
+  it('changes nothing when the lists already fit the cars, or before the cars are known', () => {
+    const fitting = { exclusions: ['low-tyre'], inclusions: [], byVehicle: { '1': ['low-fuel'] } }
+
+    expect(tidyVehicleExclusions(fitting, [1, 2])).toBeNull()
+    expect(tidyVehicleExclusions({ ...fitting, byVehicle: {} }, [1])).toBeNull()
+    expect(tidyVehicleExclusions(fitting, [])).toBeNull()
+  })
+
+  it('leaves a one-car account showing exactly what applies to its car', () => {
+    const before = {
+      exclusions: [],
+      inclusions: [],
+      byVehicle: { '7': ['doors-open-parked'] },
+    }
+    const tidied = tidyVehicleExclusions(before, [7])!
+
+    for (const id of NOTIFICATION_CATEGORY_IDS)
+      expect(isCategoryShown(id, tidied.exclusions, tidied.inclusions)).toBe(
+        isCategoryShown(id, before.exclusions, before.inclusions, before.byVehicle['7']),
+      )
   })
 })

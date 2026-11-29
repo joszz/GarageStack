@@ -123,3 +123,42 @@ export function notificationCategoryId(category: string | null): NotificationCat
     ? (category as NotificationCategoryId)
     : null
 }
+
+/** A device's own notification type choices: what it switched off, on, and off for one car only. */
+export interface DeviceNotificationTypes {
+  exclusions: readonly string[]
+  inclusions: readonly string[]
+  byVehicle: VehicleExclusions
+}
+
+/**
+ * The device's choices made to fit the cars on the account, or null when they already do. Lists
+ * for cars no longer there are dropped. Once only one car is left the per-car picker is gone, so
+ * that car's own list is folded into the device's: what the checklist shows is then what applies,
+ * the same types staying out as before. An opt-in type switched off for that car is no longer
+ * switched on, since the device's own exclusions never apply to an opt-in type. Without cars (the
+ * list not in yet) nothing changes.
+ */
+export function tidyVehicleExclusions(
+  current: DeviceNotificationTypes,
+  vehicleIds: readonly number[],
+): DeviceNotificationTypes | null {
+  if (vehicleIds.length === 0) return null
+  const onAccount = new Set(vehicleIds.map(String))
+  const kept = Object.entries(current.byVehicle).filter(([id]) => onAccount.has(id))
+
+  if (vehicleIds.length > 1) {
+    if (kept.length === Object.keys(current.byVehicle).length) return null
+    return { ...current, byVehicle: Object.fromEntries(kept) }
+  }
+
+  if (Object.keys(current.byVehicle).length === 0) return null
+  const carOff = kept[0]?.[1] ?? []
+  const optIn = carOff.filter((id) => (OPT_IN_CATEGORY_IDS as readonly string[]).includes(id))
+  const alerts = carOff.filter((id) => !optIn.includes(id))
+  return {
+    exclusions: [...new Set([...current.exclusions, ...alerts])],
+    inclusions: current.inclusions.filter((id) => !optIn.includes(id)),
+    byVehicle: {},
+  }
+}
