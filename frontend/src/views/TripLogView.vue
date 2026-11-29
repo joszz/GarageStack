@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@/assets/listDetail.css'
 import '@/assets/tripLog.css'
-import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -15,6 +15,7 @@ import CommutePlacesModal from '@/components/CommutePlacesModal.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import TripLogFilterPanel from '@/components/TripLogFilterPanel.vue'
 import TripLogSummaryModal from '@/components/TripLogSummaryModal.vue'
+import TripLogPurposeCards, { type PurposeCard } from '@/components/TripLogPurposeCards.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { TRIP_PURPOSES, type TripPurpose } from '@/services/tripLogApi'
 import { formatNumber } from '@/utils/format'
@@ -48,14 +49,6 @@ const commutePlaces = useCommutePlacesStore()
 const uiSettings = useUiSettingsStore()
 const units = useUnits()
 
-// On a phone the purposes fold away behind one button, so the first trip is on the first screen;
-// wider screens always show them, and the button is not drawn there.
-const figuresId = useId()
-const figuresOpen = ref(false)
-// The button is a chevron only, so what it does reaches a screen reader and the tooltip by name.
-const figuresLabel = computed(() =>
-  figuresOpen.value ? t('tripLog.fewerFigures') : t('tripLog.moreFigures'),
-)
 const errorMessage = useErrorMessage()
 
 const vin = computed(() => vehicleStore.activeVin)
@@ -92,7 +85,7 @@ const unclassifiedDistance = computed(
 
 const allTrips = computed(() => units.value.measure('distance', store.summary.km))
 
-const purposeCards = computed(() =>
+const purposeCards = computed<PurposeCard[]>(() =>
   PURPOSE_KEYS.map((key) => {
     const total = store.totals[key]
     const share = distanceShare(total, store.summary.km)
@@ -109,6 +102,22 @@ const purposeCards = computed(() =>
     }
   }),
 )
+
+// On a phone the four purpose cards would push the trips down a screen, so a card beside
+// "All trips" sums them up instead: the share of the distance that has a purpose, over a bar of
+// every purpose in its colour. It opens the four cards in a dialog. Wider screens show the four
+// cards in the row and never this one.
+const purposedShare = computed(() =>
+  store.summary.trips === 0 ? null : 1 - distanceShare(store.totals.unclassified, store.summary.km),
+)
+const purposeSegments = computed(() =>
+  purposeCards.value.map((card) => ({ share: card.share, variant: card.variant })),
+)
+// The bar is a picture, so its parts are spelled out for a screen reader.
+const purposeSegmentsLabel = computed(() =>
+  purposeCards.value.map((card) => `${card.title} ${card.note}`).join(', '),
+)
+const purposesOpen = ref(false)
 
 // The driving figures (time, average and longest trip, average speed) wait in a dialog behind the
 // "All trips" card, which leaves the trips themselves higher up the page.
@@ -290,64 +299,43 @@ function classifyAll(purpose: TripPurpose) {
       </template>
     </ViewHeader>
 
-    <div class="trip-log-figures" :class="{ 'trip-log-figures--open': figuresOpen }">
-      <section
-        :id="`${figuresId}-totals`"
-        class="trip-log-totals"
-        :aria-label="t('tripLog.totalsLabel')"
+    <section class="trip-log-totals" :aria-label="t('tripLog.totalsLabel')">
+      <CardInfoWrap
+        class="trip-log-totals__all"
+        :title="t('tripLog.allTripsTitle')"
+        :description="t('tripLog.cardDesc.allTrips')"
       >
-        <!-- On a phone the purposes fold away behind the square button beside "All trips", so
-             folding them costs no row of its own (see the Phones section of tripLog.css). -->
-        <div class="trip-log-totals__all">
-          <CardInfoWrap
-            :title="t('tripLog.allTripsTitle')"
-            :description="t('tripLog.cardDesc.allTrips')"
-          >
-            <StatusCard
-              icon="car"
-              :label="t('tripLog.allTrips', { n: store.summary.trips })"
-              :value="allTrips?.value ?? null"
-              :unit="allTrips?.unit"
-              :subtitle="t('tripLog.summary.open')"
-              clickable
-              @click="summaryOpen = true"
-            />
-          </CardInfoWrap>
-          <button
-            type="button"
-            class="btn btn-outline-secondary trip-log-figures__toggle"
-            :aria-expanded="figuresOpen"
-            :aria-controls="`${figuresId}-totals`"
-            :aria-label="figuresLabel"
-            :title="figuresLabel"
-            @click="figuresOpen = !figuresOpen"
-          >
-            <font-awesome-icon
-              icon="chevron-down"
-              class="trip-log-figures__chevron"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-        <CardInfoWrap
-          v-for="card in purposeCards"
-          :key="card.key"
-          :title="card.title"
-          :description="card.description"
-        >
-          <StatusCard
-            :icon="PURPOSE_ICONS[card.key]"
-            :label="card.label"
-            :value="card.value"
-            :unit="units.symbol('distance')"
-            :variant="card.variant"
-            :note="card.note"
-            :share="card.share"
-            :share-label="card.note"
-          />
-        </CardInfoWrap>
-      </section>
-    </div>
+        <StatusCard
+          icon="car"
+          :label="t('tripLog.allTrips', { n: store.summary.trips })"
+          :value="allTrips?.value ?? null"
+          :unit="allTrips?.unit"
+          :subtitle="t('tripLog.summary.open')"
+          clickable
+          @click="summaryOpen = true"
+        />
+      </CardInfoWrap>
+      <!-- Only a phone draws this one, and only a wider screen the four cards after it (see the
+           Phones section of tripLog.css). -->
+      <CardInfoWrap
+        class="trip-log-totals__purposes"
+        :title="t('tripLog.withPurpose')"
+        :description="t('tripLog.cardDesc.withPurpose')"
+      >
+        <StatusCard
+          icon="chart-pie"
+          :label="t('tripLog.withPurpose')"
+          :value="purposedShare === null ? null : formatNumber(purposedShare * 100, 0)"
+          unit="%"
+          :subtitle="t('tripLog.purposesOpen')"
+          :segments="purposeSegments"
+          :share-label="purposeSegmentsLabel"
+          clickable
+          @click="purposesOpen = true"
+        />
+      </CardInfoWrap>
+      <TripLogPurposeCards :cards="purposeCards" />
+    </section>
 
     <div v-if="unclassified > 0 && !store.loading && connection.reachable" class="trip-log-bulk">
       <span class="text-sm">
@@ -418,6 +406,16 @@ function classifyAll(purpose: TripPurpose) {
       :summary="store.summary"
       @close="summaryOpen = false"
     />
+
+    <DetailModal
+      :open="purposesOpen"
+      :title="t('tripLog.totalsLabel')"
+      @close="purposesOpen = false"
+    >
+      <div class="trip-log-purposes">
+        <TripLogPurposeCards :cards="purposeCards" />
+      </div>
+    </DetailModal>
 
     <DetailModal
       :open="joining !== null"

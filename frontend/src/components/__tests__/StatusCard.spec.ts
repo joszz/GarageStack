@@ -18,6 +18,30 @@ describe('StatusCard', () => {
     expect(bar.attributes('aria-label')).toBe('25% of the distance')
   })
 
+  it('draws a whole in parts as one bar, each part where the one before it ends', () => {
+    const card = mountCard({
+      segments: [
+        { share: 0.25 },
+        { share: 0.5, variant: 'success' },
+        { share: 0.25, variant: 'warning' },
+      ],
+      shareLabel: 'Business 25%, Private 50%, Unclassified 25%',
+    })
+    const parts = card.findAll('rect')
+
+    expect(card.get('svg').attributes('aria-label')).toBe(
+      'Business 25%, Private 50%, Unclassified 25%',
+    )
+    expect(parts.map((part) => [part.attributes('x'), part.attributes('width')])).toEqual([
+      ['0', '25'],
+      ['25', '50'],
+      ['75', '25'],
+    ])
+    expect(parts[1]!.classes()).toContain('status-card__segment--success')
+    // The parts take the place of a single share's bar.
+    expect(card.find('progress').exists()).toBe(false)
+  })
+
   it('draws no bar without a share', () => {
     expect(mountCard().find('progress').exists()).toBe(false)
   })

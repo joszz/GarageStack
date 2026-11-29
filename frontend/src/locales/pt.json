@@ -62,6 +62,7 @@
     "notReported": "Não informado",
     "empty": "Ainda não há sessões de carregamento disponíveis.",
     "cardDesc": {
+      "withPurpose": "Quanto da distância deste período tem uma finalidade: a trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação em âmbar. Toque no cartão para ver a distância por finalidade.",
       "sessions": "O número de sessões de carregamento no período escolhido, reconstruídas a partir do estado de carga que o carro enviou. Uma sessão em andamento também conta.",
       "batteryEnergyGained": "O aumento de energia na bateria, somado nas sessões: a energia que chegou à bateria, menor do que a entregue pelo carregador. Exibido apenas quando a capacidade da bateria é conhecida: num BEV pelo próprio carro, num híbrido plug-in quando a capacidade real do pacote estiver configurada.",
       "timeCharging": "O tempo do início ao fim do carregamento, somado nas sessões concluídas. Uma sessão em andamento conta quando termina."
@@ -958,9 +959,9 @@
     "year": "Ano",
     "month": "Mês",
     "wholeYear": "Ano inteiro",
-    "moreFigures": "Mostrar as finalidades",
-    "fewerFigures": "Ocultar as finalidades",
     "totalsLabel": "Distância por finalidade",
+    "withPurpose": "Com finalidade",
+    "purposesOpen": "Mostrar a distância por finalidade",
     "totalLabel": "{purpose} ({n})",
     "classifyAll": "{n} viagem ({distance}) ainda não tem finalidade. Marcar como: | {n} viagens ({distance}) ainda não têm finalidade. Marcar todas como:",
     "allTrips": "Todas as viagens ({n})",
