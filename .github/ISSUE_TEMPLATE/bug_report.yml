@@ -6,7 +6,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report a bug. Please fill in as much detail as possible so we can reproduce and fix it quickly.
+        Thank you for taking the time to report a bug. GarageStack runs on many different MG cars and setups, and most bugs can't be reproduced without one like yours, so the more of the form you fill in, the fewer questions come back.
+
+        **Before you start**
+        - **Data stopped coming in?** Signing in to the official MG app with the same account signs GarageStack out. See [MG iSmart account and session limits](https://github.com/joszz/GarageStack#mg-ismart-account-and-session-limits).
+        - **On an older version?** Check the [changelog](https://github.com/joszz/GarageStack/blob/main/CHANGELOG.md): it may be fixed already.
+        - **A question about setting it up?** Start a [discussion](https://github.com/joszz/GarageStack/discussions) instead.
+
+        This issue is public. Leave out your VIN, licence plate, passwords, addresses and anything else you'd rather not share.
 
   - type: textarea
     id: description
@@ -33,16 +40,22 @@ body:
     id: expected
     attributes:
       label: Expected behavior
-      description: What did you expect to happen?
+      description: What did you expect to happen? For a wrong value, what the car itself or the MG app shows.
     validations:
       required: true
+
+  - type: input
+    id: when
+    attributes:
+      label: When did it happen?
+      description: Date and rough time, with your time zone. For a missing trip or charge, also roughly how long or how much (km, kWh). This is what we look for in the diagnostics.
+      placeholder: "e.g. 28 November around 18:30 CET, a 25 minute charge of about 10 kWh"
 
   - type: textarea
     id: screenshots
     attributes:
-      label: Screenshots or logs
-      description: If applicable, paste logs or attach screenshots. Backend logs can be found in the configured log directory.
-      render: shell
+      label: Screenshots
+      description: Drag images in here. A screenshot of the MG app or the car's own display next to GarageStack helps a lot for wrong values.
 
   - type: dropdown
     id: component
@@ -50,10 +63,12 @@ body:
       label: Affected component
       options:
         - Frontend (Dashboard / UI)
+        - Wrong or missing car data (range, charge level, distance, ...)
         - Backend (API)
         - Map / Routes
         - Statistics
         - Trip log
+        - Charge history
         - Maintenance
         - Climate schedules
         - Remote commands
@@ -66,19 +81,89 @@ body:
     validations:
       required: true
 
+  - type: markdown
+    attributes:
+      value: |
+        ### Your car
+
+  - type: input
+    id: car
+    attributes:
+      label: Car model and year
+      placeholder: "e.g. MG4 Electric 64 kWh 2023, MG HS Plug-in Hybrid 2026, MG ZS Hybrid+ 2025"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: drivetrain
+    attributes:
+      label: Drivetrain
+      options:
+        - Electric (BEV)
+        - Plug-in hybrid (PHEV)
+        - Hybrid, no plug (HEV)
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region (SAIC_REGION)
+      options:
+        - eu
+        - au
+        - tr
+        - br
+        - Other (SAIC_REST_URI)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: cars
+    attributes:
+      label: Cars on the MG account
+      options:
+        - One
+        - More than one
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Diagnostics and logs
+
+        For anything about the car's data (readings, trips, charges, range, notifications, the gateway), the diagnostics download is the most useful thing you can add. Go to **Settings > Data & API > Diagnostics > Download diagnostics** and attach the zip below.
+
+        - It holds the version, which parts are switched on and healthy, your car's model, type and configuration codes, the last **7 days** of readings and the last 7 days of warnings from the logs.
+        - VINs become car-1, car-2, and licence plates, positions, email and IP addresses, web addresses and host names are taken out. Trips, places and settings are left out. Look it over before you share it.
+        - It only goes back 7 days, so download it soon after the problem, ideally within a day or two.
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics zip
+      description: Drag the zip in here. Leave it empty for a problem with the layout or the screen only.
+
   - type: textarea
     id: logs
     attributes:
       label: Logs
-      description: The Logs page in GarageStack shows the API's and the Worker's newest entries; filter on Warning and up and paste what is near the problem. VINs are shortened in the logs already; remove anything else you would rather not share. Or attach the zip from Settings > Data & API > Diagnostics, which holds the last week's warnings, readings and car details with VINs, plates and positions taken out.
+      description: The Logs page in GarageStack shows the API's and the Worker's newest entries; filter on Warning and up and paste what is near the problem. VINs are shortened in the logs already; remove anything else you would rather not share. The diagnostics zip above already holds the week's warnings.
       render: text
+
+  - type: markdown
+    attributes:
+      value: |
+        ### How you run it
 
   - type: input
     id: version
     attributes:
       label: GarageStack version
-      description: Found at the bottom of the menu or in the Docker image tag.
-      placeholder: "e.g. v1.2.0 or latest"
+      description: At the bottom of the menu. With the `latest` or `edge` tag, please give the number shown there rather than the tag.
+      placeholder: "e.g. v0.32.0"
     validations:
       required: true
 
@@ -87,7 +172,8 @@ body:
     attributes:
       label: Deployment method
       options:
-        - Docker Compose
+        - Docker Compose (the repository's docker-compose.yml)
+        - Docker Compose (my own compose file)
         - All-in-one container
         - Unraid (Community Apps)
         - Bare metal / manual
@@ -95,11 +181,25 @@ body:
     validations:
       required: true
 
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup details
+      description: |
+        Whatever applies, for example:
+        - Host and architecture (a NAS, a Raspberry Pi or other arm64 board, a VPS, Windows with Docker Desktop)
+        - A reverse proxy or tunnel in front of it (nginx, Traefik, Caddy, Cloudflare Tunnel) and whether it's reached over HTTPS
+        - Your own MQTT broker or the bundled one, and whether Home Assistant is connected to it
+        - Optional parts you switched on (RDW, map matching, push notifications, single sign-on)
+        - Environment variables you changed from the defaults, or your compose file, **with passwords and keys taken out**
+      placeholder: "e.g. Synology DS920+, Docker Compose, behind Traefik with HTTPS, bundled broker, Home Assistant connected"
+
   - type: input
     id: browser
     attributes:
-      label: Browser (for frontend issues)
-      placeholder: "e.g. Chrome 124, Firefox 125, Safari 17"
+      label: Device and browser (for frontend issues)
+      description: Phone or computer, and whether you use the installed app (added to the home screen) or a browser tab.
+      placeholder: "e.g. Pixel 8, Chrome 131, installed app / Windows 11, Firefox 133, browser tab"
 
   - type: checkboxes
     id: checklist
@@ -108,5 +208,7 @@ body:
       options:
         - label: I have searched existing issues to make sure this is not a duplicate.
           required: true
-        - label: I have included all relevant logs / screenshots.
+        - label: I have left out my VIN, licence plate, passwords and anything else I'd rather not share.
+          required: true
+        - label: I have included all relevant logs / screenshots, and the diagnostics zip where it applies.
           required: false

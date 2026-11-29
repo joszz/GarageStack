@@ -48,6 +48,13 @@ body:
     validations:
       required: true
 
+  - type: input
+    id: car
+    attributes:
+      label: Your car
+      description: Optional. Many features depend on the drivetrain (electric, plug-in hybrid or hybrid without a plug) and on what the car reports, so it helps to know which one you'd use it with.
+      placeholder: "e.g. MG4 Electric 2023, MG HS Plug-in Hybrid 2026"
+
   - type: dropdown
     id: priority
     attributes:
