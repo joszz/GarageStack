@@ -170,13 +170,15 @@ describe('TripLogView', () => {
     const toggle = wrapper.get('.trip-log-figures__toggle')
 
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.text()).toBe(en.tripLog.moreFigures)
+    expect(toggle.attributes('aria-label')).toBe(en.tripLog.moreFigures)
+    // Beside "All trips", so it takes no row of its own.
+    expect(wrapper.get('.trip-log-totals__all').element.contains(toggle.element)).toBe(true)
     expect(wrapper.find('.trip-log-figures--open').exists()).toBe(false)
 
     await toggle.trigger('click')
 
     expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(toggle.text()).toBe(en.tripLog.fewerFigures)
+    expect(toggle.attributes('aria-label')).toBe(en.tripLog.fewerFigures)
     expect(wrapper.find('.trip-log-figures--open').exists()).toBe(true)
     // The folded section is named as what the button controls.
     const id = toggle.attributes('aria-controls')!

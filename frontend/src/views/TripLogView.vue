@@ -52,6 +52,10 @@ const units = useUnits()
 // wider screens always show them, and the button is not drawn there.
 const figuresId = useId()
 const figuresOpen = ref(false)
+// The button is a chevron only, so what it does reaches a screen reader and the tooltip by name.
+const figuresLabel = computed(() =>
+  figuresOpen.value ? t('tripLog.fewerFigures') : t('tripLog.moreFigures'),
+)
 const errorMessage = useErrorMessage()
 
 const vin = computed(() => vehicleStore.activeVin)
@@ -292,21 +296,39 @@ function classifyAll(purpose: TripPurpose) {
         class="trip-log-totals"
         :aria-label="t('tripLog.totalsLabel')"
       >
-        <CardInfoWrap
-          class="trip-log-totals__all"
-          :title="t('tripLog.allTripsTitle')"
-          :description="t('tripLog.cardDesc.allTrips')"
-        >
-          <StatusCard
-            icon="car"
-            :label="t('tripLog.allTrips', { n: store.summary.trips })"
-            :value="allTrips?.value ?? null"
-            :unit="allTrips?.unit"
-            :subtitle="t('tripLog.summary.open')"
-            clickable
-            @click="summaryOpen = true"
-          />
-        </CardInfoWrap>
+        <!-- On a phone the purposes fold away behind the square button beside "All trips", so
+             folding them costs no row of its own (see the Phones section of tripLog.css). -->
+        <div class="trip-log-totals__all">
+          <CardInfoWrap
+            :title="t('tripLog.allTripsTitle')"
+            :description="t('tripLog.cardDesc.allTrips')"
+          >
+            <StatusCard
+              icon="car"
+              :label="t('tripLog.allTrips', { n: store.summary.trips })"
+              :value="allTrips?.value ?? null"
+              :unit="allTrips?.unit"
+              :subtitle="t('tripLog.summary.open')"
+              clickable
+              @click="summaryOpen = true"
+            />
+          </CardInfoWrap>
+          <button
+            type="button"
+            class="btn btn-outline-secondary trip-log-figures__toggle"
+            :aria-expanded="figuresOpen"
+            :aria-controls="`${figuresId}-totals`"
+            :aria-label="figuresLabel"
+            :title="figuresLabel"
+            @click="figuresOpen = !figuresOpen"
+          >
+            <font-awesome-icon
+              icon="chevron-down"
+              class="trip-log-figures__chevron"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
         <CardInfoWrap
           v-for="card in purposeCards"
           :key="card.key"
@@ -325,18 +347,6 @@ function classifyAll(purpose: TripPurpose) {
           />
         </CardInfoWrap>
       </section>
-
-      <button
-        type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-figures__toggle"
-        :aria-expanded="figuresOpen"
-        :aria-controls="`${figuresId}-totals`"
-        @click="figuresOpen = !figuresOpen"
-      >
-        <font-awesome-icon icon="chevron-down" class="trip-log-figures__chevron" />{{
-          figuresOpen ? t('tripLog.fewerFigures') : t('tripLog.moreFigures')
-        }}
-      </button>
     </div>
 
     <div v-if="unclassified > 0 && !store.loading && connection.reachable" class="trip-log-bulk">
