@@ -13,6 +13,7 @@ import { useConnection } from '@/composables/useConnection'
 import type { ClimateMode, TelemetrySnapshot } from '@/services/vehicleApi'
 import { useUnits } from '@/composables/useUnits'
 import { useClimateLabels } from '@/composables/useClimateLabels'
+import { useSeatHeating } from '@/composables/useSeatHeating'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useClimateRunStore } from '@/stores/climateRun'
 import { useClimateRunLength } from '@/composables/useClimateRunLength'
@@ -23,7 +24,6 @@ import {
   CLIMATE_RUN_STEP_MINUTES,
   CLIMATE_TEMPERATURE_MAX_C,
   CLIMATE_TEMPERATURE_MIN_C,
-  SEAT_LEVEL_MAX,
   climateModeOf,
   type ClimateOnMode,
   type ClimateRunMinutes,
@@ -36,7 +36,14 @@ const schedules = useClimateSchedulesStore()
 const climateRun = useClimateRunStore()
 const runLength = useClimateRunLength()
 const runOptions = runLength.options
-const { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions } = useClimateLabels()
+const { temperatureText, temperatureEdges, modeOptions } = useClimateLabels()
+const {
+  maxLevel: seatMax,
+  switchable: seatSwitchable,
+  labels: seatLabels,
+  text: seatText,
+  fit: fitSeat,
+} = useSeatHeating()
 
 const props = defineProps<{
   vin: string | null
@@ -70,8 +77,8 @@ const localMode = ref<ClimateOnMode>(runningMode())
 const localRearDefroster = ref<boolean | null>(props.rearWindowDefroster)
 const localSteeringWheel = ref<boolean | null>(props.steeringWheelHeating)
 const sliderTemp = ref<number>(props.remoteTemperature ?? 22)
-const seatLeftLocal = ref<number>(props.heatedSeatFrontLeft ?? 0)
-const seatRightLocal = ref<number>(props.heatedSeatFrontRight ?? 0)
+const seatLeftLocal = ref<number>(fitSeat(props.heatedSeatFrontLeft))
+const seatRightLocal = ref<number>(fitSeat(props.heatedSeatFrontRight))
 
 // The car stops remote climate after 10 minutes by itself; a run keeps it on longer, the server
 // starting it again each time.
@@ -130,8 +137,8 @@ watch(modalOpen, (open) => {
     localRearDefroster.value = props.rearWindowDefroster
     localSteeringWheel.value = props.steeringWheelHeating
     sliderTemp.value = props.remoteTemperature ?? 22
-    seatLeftLocal.value = props.heatedSeatFrontLeft ?? 0
-    seatRightLocal.value = props.heatedSeatFrontRight ?? 0
+    seatLeftLocal.value = fitSeat(props.heatedSeatFrontLeft)
+    seatRightLocal.value = fitSeat(props.heatedSeatFrontRight)
     if (props.vin) {
       schedules.fetchSchedules(props.vin)
       void prepareRunLength(props.vin)
@@ -237,19 +244,29 @@ const pendingChanges = computed((): ClimateChange[] => {
       value: String(steeringWheel),
       isConfirmed: (s) => s.steeringWheelHeating === steeringWheel,
     })
+  // Only where the car's seat heating can be switched remotely, and against the reported level as
+  // the control shows it: an on/off seat reported at a higher level reads as on, not as a change.
   const seatLeft = seatLeftLocal.value
-  if (props.heatedSeatFrontLeft !== null && seatLeft !== props.heatedSeatFrontLeft)
+  if (
+    seatSwitchable.value &&
+    props.heatedSeatFrontLeft !== null &&
+    seatLeft !== fitSeat(props.heatedSeatFrontLeft)
+  )
     changes.push({
       command: 'seat-left',
       value: String(seatLeft),
-      isConfirmed: (s) => s.heatedSeatFrontLeft === seatLeft,
+      isConfirmed: (s) => fitSeat(s.heatedSeatFrontLeft) === seatLeft,
     })
   const seatRight = seatRightLocal.value
-  if (props.heatedSeatFrontRight !== null && seatRight !== props.heatedSeatFrontRight)
+  if (
+    seatSwitchable.value &&
+    props.heatedSeatFrontRight !== null &&
+    seatRight !== fitSeat(props.heatedSeatFrontRight)
+  )
     changes.push({
       command: 'seat-right',
       value: String(seatRight),
-      isConfirmed: (s) => s.heatedSeatFrontRight === seatRight,
+      isConfirmed: (s) => fitSeat(s.heatedSeatFrontRight) === seatRight,
     })
   return changes
 })
@@ -392,28 +409,50 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
       />
 
       <RangeControl
-        v-if="canSend && heatedSeatFrontLeft !== null"
+        v-if="canSend && seatSwitchable && heatedSeatFrontLeft !== null"
         v-model="seatLeftLocal"
         icon="couch"
         :label="t('vehicle.climateDetail.seatLeft')"
         :value-text="seatText(seatLeftLocal)"
         :min="0"
-        :max="SEAT_LEVEL_MAX"
+        :max="seatMax"
         :tick-labels="seatLabels"
         :disabled="controlsDisabled"
       />
 
       <RangeControl
-        v-if="canSend && heatedSeatFrontRight !== null"
+        v-if="canSend && seatSwitchable && heatedSeatFrontRight !== null"
         v-model="seatRightLocal"
         icon="couch"
         :label="t('vehicle.climateDetail.seatRight')"
         :value-text="seatText(seatRightLocal)"
         :min="0"
-        :max="SEAT_LEVEL_MAX"
+        :max="seatMax"
         :tick-labels="seatLabels"
         :disabled="controlsDisabled"
       />
+
+      <!-- MG offers no remote seat heating on this car: what the car reports, read-only. -->
+      <template v-if="!seatSwitchable">
+        <DetailListItem
+          v-if="heatedSeatFrontLeft !== null"
+          icon="couch"
+          :value="seatText(heatedSeatFrontLeft)"
+          :label="t('vehicle.climateDetail.seatLeft')"
+        />
+        <DetailListItem
+          v-if="heatedSeatFrontRight !== null"
+          icon="couch"
+          :value="seatText(heatedSeatFrontRight)"
+          :label="t('vehicle.climateDetail.seatRight')"
+        />
+        <p
+          v-if="heatedSeatFrontLeft !== null || heatedSeatFrontRight !== null"
+          class="detail-list__feedback text-muted"
+        >
+          {{ t('vehicle.climateDetail.seatNotRemote') }}
+        </p>
+      </template>
     </div>
 
     <div class="detail-list mt-3">

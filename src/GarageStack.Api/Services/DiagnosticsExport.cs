@@ -109,6 +109,7 @@ internal sealed class DiagnosticsExport(
                 // What the user set (null: never) and what counts, by that or else the codes.
                 hasPowerTailgateSetting = car.HasPowerTailgate,
                 hasPowerTailgate = VehicleEquipment.HasPowerTailgate(car),
+                seatHeatingMaxLevel = VehicleEquipment.SeatHeatingMaxLevel(car),
                 // Codes the gateway reports, scrubbed anyway: nothing promises what a new one holds.
                 configuration = SafeJson.TryDeserialize<Dictionary<string, string>>(car.ConfigJson)?
                     .ToDictionary(c => c.Key, c => redaction.Scrub(c.Value)),

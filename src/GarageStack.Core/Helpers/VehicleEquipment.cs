@@ -27,6 +27,10 @@ public static class VehicleEquipment
     private const string DoorCode = "DOOR";
     private const string SunroofCode = "S35";
     private const string PowerTailgateCode = "CTRLBOOT";
+    private const string HeatedSeatCode = "HeatedSeat";
+
+    /// <summary>The highest seat heating level there is: off, then three levels.</summary>
+    public const int SeatHeatingLevelMax = 3;
 
     // The only series with a power tailgate when CTRLBOOT does not say: the MG S6 EV.
     private const string PowerTailgateSeries = "MIS3E";
@@ -66,6 +70,15 @@ public static class VehicleEquipment
     /// See <see cref="Vehicle.HasPowerTailgate"/>.
     /// </summary>
     public static bool HasPowerTailgate(Vehicle v) => v.HasPowerTailgate ?? ReportsPowerTailgate(v);
+
+    /// <summary>
+    /// The highest level the front seats' heating can be switched to remotely, 0 when it cannot be
+    /// at all. HeatedSeat 1 is off and three levels, 2 is on and off only. The gateway sends no
+    /// seat heating command for any other value: it logs "level not changed" and drops it, as MG
+    /// offers no remote seat heating on that car (the Marvel R reports 0). The heaters may still
+    /// work from inside the car. Without the code, all three levels are offered, as before.
+    /// </summary>
+    public static int SeatHeatingMaxLevel(Vehicle v) => SeatHeatingMaxLevel(Config(v));
 
     /// <summary>
     /// The snapshot with no reading for equipment the car does not have: a missing door and the
@@ -116,6 +129,14 @@ public static class VehicleEquipment
         if (mask.Length != 4 || mask.Any(c => c is not ('0' or '1'))) return true;
         return mask[(int)door] == '1';
     }
+
+    private static int SeatHeatingMaxLevel(Dictionary<string, string>? config) =>
+        config?.GetValueOrDefault(HeatedSeatCode)?.Trim() switch
+        {
+            null or "" or "1" => SeatHeatingLevelMax,
+            "2" => 1,
+            _ => 0,
+        };
 
     private static bool HasSunroof(Dictionary<string, string>? config) =>
         !int.TryParse(config?.GetValueOrDefault(SunroofCode)?.Trim(), out var value) || (value & ~2) != 0;

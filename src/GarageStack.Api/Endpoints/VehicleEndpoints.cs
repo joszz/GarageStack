@@ -36,7 +36,8 @@ public static class VehicleEndpoints
                 return new VehicleListItemDto(
                     v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, effective.DetectedVehicleType,
                     v.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
-                    VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v));
+                    VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v),
+                    VehicleEquipment.SeatHeatingMaxLevel(v));
             }));
         })
         .Produces<VehicleListItemDto[]>()
@@ -308,6 +309,8 @@ public static class VehicleEndpoints
 /// <c>SupportsTargetSoc</c> says whether the car takes a charge target, by the gateway's own test.
 /// <c>HasPowerTailgate</c> says whether the boot can be opened and closed: what the user set, else
 /// what the car's codes report.
+/// <c>SeatHeatingMaxLevel</c> is the highest level the front seats' heating can be switched to
+/// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
 /// </summary>
 public record VehicleListItemDto(
     int Id,
@@ -319,7 +322,8 @@ public record VehicleListItemDto(
     string? VehicleTypeOverride,
     double? HvBatteryCapacityKwh,
     bool SupportsTargetSoc,
-    bool HasPowerTailgate);
+    bool HasPowerTailgate,
+    int SeatHeatingMaxLevel);
 
 /// <summary>Whether the vehicle has a power tailgate, as the user says: it wins over what the car's codes report.</summary>
 public record PowerTailgateSetting(bool Enabled);

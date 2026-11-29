@@ -30,6 +30,12 @@ export interface Vehicle {
    * rather than only unlatched. Nothing the car reports tells.
    */
   hasPowerTailgate: boolean
+  /**
+   * The highest level the front seats' heating can be switched to remotely, by the car's
+   * HeatedSeat code: 3, 1 for heating that only switches on and off, and 0 when MG offers no
+   * remote seat heating on the car (the gateway drops the command).
+   */
+  seatHeatingMaxLevel: number
 }
 
 /**

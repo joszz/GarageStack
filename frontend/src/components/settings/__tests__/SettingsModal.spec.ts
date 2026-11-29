@@ -58,6 +58,7 @@ const car: Vehicle = {
   hvBatteryCapacityKwh: null,
   supportsTargetSoc: false,
   hasPowerTailgate: false,
+  seatHeatingMaxLevel: 3,
 }
 let pinia: Pinia
 const scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>()

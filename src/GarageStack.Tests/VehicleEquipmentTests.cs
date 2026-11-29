@@ -99,6 +99,27 @@ public class VehicleEquipmentTests
         Assert.False(VehicleEquipment.HasPowerTailgate(Car()));
     }
 
+    // 1 on the MG4 (EH32 S), Cyberster and HS; 2 on/off on the ZS32 EU and ZP22; 0 on the Marvel R
+    // (EP22 UK) and the ZS EV, whose seats the gateway never switches.
+    [Theory]
+    [InlineData("1", 3)]
+    [InlineData("2", 1)]
+    [InlineData("0", 0)]
+    [InlineData("3", 0)]
+    [InlineData(" 2 ", 1)]
+    [InlineData("", 3)]
+    public void SeatHeatingMaxLevel_FollowsTheHeatedSeatCode(string code, int expected)
+    {
+        Assert.Equal(expected, VehicleEquipment.SeatHeatingMaxLevel(Car(("HeatedSeat", code))));
+    }
+
+    [Fact]
+    public void SeatHeatingMaxLevel_EveryLevel_WithoutTheCode()
+    {
+        Assert.Equal(VehicleEquipment.SeatHeatingLevelMax, VehicleEquipment.SeatHeatingMaxLevel(Car()));
+        Assert.Equal(VehicleEquipment.SeatHeatingLevelMax, VehicleEquipment.SeatHeatingMaxLevel(Car(("S35", "0"))));
+    }
+
     [Fact]
     public void WithoutMissingEquipment_ClearsTheRearDoorsAndSunroofOfATwoDoorCar()
     {

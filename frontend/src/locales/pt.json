@@ -306,7 +306,8 @@
     },
     "climateDetail": {
       "seatLeft": "Aquecimento do banco do motorista",
-      "seatRight": "Aquecimento do banco do passageiro"
+      "seatRight": "Aquecimento do banco do passageiro",
+      "seatNotRemote": "A MG não oferece o aquecimento dos bancos a distância para este carro, então ele só liga no próprio carro."
     },
     "speed": "Velocidade",
     "topSpeed": "Velocidade máxima (última viagem)",
@@ -362,6 +363,7 @@
     "climate": "Climatização",
     "seat": {
       "off": "Desligado",
+      "on": "Ligado",
       "low": "Baixo",
       "medium": "Médio",
       "high": "Alto"

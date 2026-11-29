@@ -43,6 +43,7 @@ function vehicle(vehicleType: VehicleType): Vehicle {
     hvBatteryCapacityKwh: null,
     supportsTargetSoc: true,
     hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
   }
 }
 

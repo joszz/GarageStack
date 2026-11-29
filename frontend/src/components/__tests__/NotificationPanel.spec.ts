@@ -55,6 +55,7 @@ function car(id: number, vin: string, model: string): Vehicle {
     hvBatteryCapacityKwh: null,
     supportsTargetSoc: false,
     hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
   }
 }
 

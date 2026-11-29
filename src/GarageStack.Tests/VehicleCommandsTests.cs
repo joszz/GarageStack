@@ -128,6 +128,26 @@ public class VehicleCommandsTests
 
         Assert.Equal(expected, VehicleCommands.Supports("scheduled-charging", Car(batteryType), value));
     }
+
+    // The gateway drops a seat command on a car without remote seat heating (switching off too),
+    // and fails a level above 1 on one that only switches on and off.
+    [Theory]
+    [InlineData("seat-left", "1", "3", true)]
+    [InlineData("seat-right", "2", "1", true)]
+    [InlineData("seat-right", "2", "2", false)]
+    [InlineData("seat-left", "0", "1", false)]
+    [InlineData("seat-left", "0", "0", false)]
+    [InlineData("seat-left", null, "3", true)]
+    public void Supports_SeatHeating_UpToTheCarsOwnLevel(string command, string? heatedSeat, string level, bool expected)
+    {
+        var car = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            ConfigJson = heatedSeat is null ? null : $$"""{"HeatedSeat":"{{heatedSeat}}"}""",
+        };
+
+        Assert.Equal(expected, VehicleCommands.Supports(command, car, level));
+    }
 }
 
 public class CommandResultMessageTests

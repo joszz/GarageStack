@@ -14,6 +14,7 @@ function car(id: number, vin: string, model: string | null, series: string | nul
     hvBatteryCapacityKwh: null,
     supportsTargetSoc: false,
     hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
   }
 }
 

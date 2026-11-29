@@ -306,7 +306,8 @@
     },
     "climateDetail": {
       "seatLeft": "Calefacción del asiento del conductor",
-      "seatRight": "Calefacción del asiento del pasajero"
+      "seatRight": "Calefacción del asiento del pasajero",
+      "seatNotRemote": "MG no ofrece la calefacción de los asientos a distancia para este coche, así que solo se enciende desde el propio coche."
     },
     "speed": "Velocidad",
     "topSpeed": "Velocidad máxima (último viaje)",
@@ -362,6 +363,7 @@
     "climate": "Climatización",
     "seat": {
       "off": "Apagado",
+      "on": "Encendido",
       "low": "Bajo",
       "medium": "Medio",
       "high": "Alto"

@@ -306,7 +306,8 @@
     },
     "climateDetail": {
       "seatLeft": "Driver seat heat",
-      "seatRight": "Passenger seat heat"
+      "seatRight": "Passenger seat heat",
+      "seatNotRemote": "MG doesn't offer remote seat heating for this car, so it can only be switched on in the car."
     },
     "speed": "Speed",
     "topSpeed": "Top speed (last trip)",
@@ -362,6 +363,7 @@
     "climate": "Climate control",
     "seat": {
       "off": "Off",
+      "on": "On",
       "low": "Low",
       "medium": "Medium",
       "high": "High"
