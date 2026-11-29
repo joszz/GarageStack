@@ -8,7 +8,7 @@ using MQTTnet;
 namespace GarageStack.Api.Services;
 
 public class MqttPublisher(IOptions<MqttOptions> options, ILogger<MqttPublisher> logger)
-    : IHostedService, IMqttPublisher
+    : IHostedService, IMqttPublisher, IRetainedMqttPublisher
 {
     private readonly MqttOptions _options = options.Value;
     private IMqttClient? _client;

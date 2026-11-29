@@ -373,6 +373,50 @@
     Mask="false"></Config>
 
   <Config
+    Name="Gateway Refresh While Driving"
+    Target="GATEWAY_REFRESH_DRIVING_SECONDS"
+    Default=""
+    Mode=""
+    Description="Optional. Seconds between the gateway asking a car that is switched on, 30 to 3600 (its default is 30). Sent to the gateway over MQTT each time GarageStack starts. Empty leaves the gateway, or Home Assistant, in charge."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
+    Name="Gateway Refresh While Parked"
+    Target="GATEWAY_REFRESH_PARKED_SECONDS"
+    Default=""
+    Mode=""
+    Description="Optional. Seconds between the gateway asking a parked car, 3600 to 432000 (its default is 86400, a day). Shorter can drain the car's 12 V battery. Empty leaves the gateway, or Home Assistant, in charge."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
+    Name="Gateway Refresh After Switching Off"
+    Target="GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS"
+    Default=""
+    Mode=""
+    Description="Optional. Seconds between the gateway asking a car just switched off, 30 to 43200 (its default is 120). Empty leaves the gateway, or Home Assistant, in charge."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
+    Name="Gateway Refresh Grace Period"
+    Target="GATEWAY_REFRESH_GRACE_SECONDS"
+    Default=""
+    Mode=""
+    Description="Optional. How many seconds after switching off the gateway keeps asking at that rate, 30 to 43200 (its default is 600). Empty leaves the gateway, or Home Assistant, in charge."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
     Name="VAPID Public Key"
     Target="VAPID_PUBLIC_KEY"
     Default=""
