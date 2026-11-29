@@ -11,16 +11,14 @@
   margin-bottom: 1.5rem;
 }
 
-/* "All trips" across the row, with the phone's fold button beside it (see the Phones section). */
 .trip-log-totals__all {
-  display: flex;
-  gap: 0.75rem;
   grid-column: 1 / -1;
-  min-width: 0;
 }
 
-.trip-log-totals__all > .card-info-wrap {
-  flex: 1;
+/* The phone's sum of the purposes, in place of their four cards (see the Phones section). Named
+   with the wrapper's class, to outweigh the flex that main.css gives a card's wrapper. */
+.trip-log-totals > .card-info-wrap.trip-log-totals__purposes {
+  display: none;
 }
 
 @media (width >= 1024px) {
@@ -103,9 +101,19 @@
   margin: 0;
 }
 
-/* Only a phone draws the button that folds the figures away (see the Phones section). */
-.trip-log-figures__toggle {
-  display: none;
+/* ── Distance per purpose, in the dialog behind "With a purpose" (phones) ── */
+
+.trip-log-purposes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Below 375 px two columns would cut a long one-word purpose ("Unclassified") short. */
+@media (width < 375px) {
+  .trip-log-purposes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ── Classify every unclassified trip at once ─────────────── */
@@ -367,20 +375,17 @@
     margin-bottom: 1rem;
   }
 
-  /* Folded: "All trips" stays, the purposes wait behind the button. */
-  .trip-log-figures:not(.trip-log-figures--open) .trip-log-totals > :not(.trip-log-totals__all) {
+  /* "All trips" and the sum of the purposes side by side; the purposes' own cards wait in the
+     dialog behind the second, so the first trip is on the first screen. */
+  .trip-log-totals__all {
+    grid-column: auto;
+  }
+
+  .trip-log-totals > .card-info-wrap.trip-log-totals__purposes {
+    display: flex;
+  }
+
+  .trip-log-totals > .card-info-wrap.trip-log-purpose-card {
     display: none;
-  }
-
-  /* A square chevron as tall as the card beside it, so folding the purposes takes no row. */
-  .trip-log-figures__toggle {
-    display: inline-flex;
-    flex-shrink: 0;
-    width: var(--touch-target);
-    padding: 0;
-  }
-
-  .trip-log-figures--open .trip-log-figures__chevron {
-    transform: rotate(180deg);
   }
 }

@@ -30,6 +30,7 @@ export {
   faCarSide,
   faChargingStation,
   faChartLine,
+  faChartPie,
   faCheck,
   faChevronDown,
   faChevronRight,

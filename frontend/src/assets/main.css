@@ -552,6 +552,37 @@ body,
   --share-color: var(--color-danger);
 }
 
+/* A whole in parts under the value (StatusCard's segments), as tall as the share bar, each part in
+   its variant's colour. */
+.status-card__segments {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 0.15rem;
+  border-radius: 2px;
+  background: var(--color-surface-2);
+}
+
+.status-card__segment {
+  fill: var(--color-primary);
+}
+
+.status-card__segment--success {
+  fill: var(--color-success);
+}
+
+.status-card__segment--warning {
+  fill: var(--color-warning);
+}
+
+.status-card__segment--info {
+  fill: var(--color-info);
+}
+
+.status-card__segment--danger {
+  fill: var(--color-danger);
+}
+
 .status-card__unit {
   font-size: 0.78rem;
   color: var(--color-text-muted);

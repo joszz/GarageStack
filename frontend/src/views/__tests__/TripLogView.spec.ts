@@ -165,24 +165,30 @@ describe('TripLogView', () => {
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
   })
 
-  it('folds the purposes behind one button, which says what it does', async () => {
+  it('sums the purposes up in a card that opens their distances in a dialog', async () => {
     const wrapper = await mountView()
-    const toggle = wrapper.get('.trip-log-figures__toggle')
+    const card = wrapper.get('.trip-log-totals__purposes .status-card')
 
-    expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.attributes('aria-label')).toBe(en.tripLog.moreFigures)
-    // Beside "All trips", so it takes no row of its own.
-    expect(wrapper.get('.trip-log-totals__all').element.contains(toggle.element)).toBe(true)
-    expect(wrapper.find('.trip-log-figures--open').exists()).toBe(false)
+    // One business and one private trip of the same distance, and nothing left to classify.
+    expect(card.get('.status-card__label').text()).toBe(en.tripLog.withPurpose)
+    expect(card.get('.status-card__value').text()).toBe('100%')
+    expect(card.get('.status-card__segments').attributes('aria-label')).toBe(
+      'Business 50% of the distance, Commute 0% of the distance, ' +
+        'Private 50% of the distance, Unclassified 0% of the distance',
+    )
+    expect(card.findAll('.status-card__segment').map((part) => part.classes())).toEqual([
+      ['status-card__segment'],
+      ['status-card__segment', 'status-card__segment--info'],
+      ['status-card__segment', 'status-card__segment--success'],
+      ['status-card__segment'],
+    ])
 
-    await toggle.trigger('click')
-
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(toggle.attributes('aria-label')).toBe(en.tripLog.fewerFigures)
-    expect(wrapper.find('.trip-log-figures--open').exists()).toBe(true)
-    // The folded section is named as what the button controls.
-    const id = toggle.attributes('aria-controls')!
-    expect(wrapper.find(`[id="${id}"]`).classes()).toContain('trip-log-totals')
+    await card.trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.get('.detail-modal__title').text()).toBe(en.tripLog.totalsLabel)
+    expect(
+      dialog.findAll('.trip-log-purpose-card .status-card__label').map((l) => l.text()),
+    ).toEqual(['Business (1)', 'Commute (0)', 'Private (1)', 'Unclassified (0)'])
   })
 
   it('lists the hidden trips once asked to, and counts them on the switch', async () => {
@@ -398,8 +404,9 @@ describe('TripLogView', () => {
   it('explains every total behind its info button', async () => {
     const wrapper = await mountView()
 
-    // All trips and four purposes; the driving figures explain themselves in their dialog.
-    expect(wrapper.findAll('.trip-log-figures .card-info-btn')).toHaveLength(5)
+    // All trips, the phone's sum of the purposes and the four purposes; the driving figures
+    // explain themselves in their dialog.
+    expect(wrapper.findAll('.trip-log-totals .card-info-btn')).toHaveLength(6)
 
     await wrapper.find('.trip-log-totals__all .card-info-btn').trigger('click')
     const dialog = wrapper.find('[role="dialog"]')

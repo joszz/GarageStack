@@ -62,6 +62,7 @@
     "notReported": "Niet gemeld",
     "empty": "Er zijn nog geen laadsessies beschikbaar.",
     "cardDesc": {
+      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "sessions": "Het aantal laadsessies in de gekozen periode, samengesteld uit de laadstatus die de auto doorgaf. Een sessie die nog bezig is telt ook mee.",
       "batteryEnergyGained": "De toename van de energie in de batterij, opgeteld over de sessies: de energie die de batterij bereikte, minder dan wat de lader leverde. Alleen zichtbaar als de capaciteit van de batterij bekend is: bij een BEV van de auto zelf, bij een plug-in hybride zodra de echte capaciteit van het accupakket is ingesteld.",
       "timeCharging": "De tijd van begin tot eind van het laden, opgeteld over de afgeronde sessies. Een sessie die nog bezig is telt mee zodra hij klaar is."
@@ -958,9 +959,9 @@
     "year": "Jaar",
     "month": "Maand",
     "wholeYear": "Heel het jaar",
-    "moreFigures": "Doelen tonen",
-    "fewerFigures": "Doelen verbergen",
     "totalsLabel": "Afstand per doel",
+    "withPurpose": "Met een doel",
+    "purposesOpen": "Afstand per doel tonen",
     "totalLabel": "{purpose} ({n})",
     "classifyAll": "{n} rit ({distance}) heeft nog geen doel. Markeer als: | {n} ritten ({distance}) hebben nog geen doel. Markeer ze allemaal als:",
     "allTrips": "Alle ritten ({n})",
