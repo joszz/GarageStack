@@ -11,8 +11,16 @@
   margin-bottom: 1.5rem;
 }
 
+/* "All trips" across the row, with the phone's fold button beside it (see the Phones section). */
 .trip-log-totals__all {
+  display: flex;
+  gap: 0.75rem;
   grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.trip-log-totals__all > .card-info-wrap {
+  flex: 1;
 }
 
 @media (width >= 1024px) {
@@ -96,7 +104,7 @@
 }
 
 /* Only a phone draws the button that folds the figures away (see the Phones section). */
-.trip-log-figures > .trip-log-figures__toggle {
+.trip-log-figures__toggle {
   display: none;
 }
 
@@ -364,9 +372,12 @@
     display: none;
   }
 
-  .trip-log-figures > .trip-log-figures__toggle {
+  /* A square chevron as tall as the card beside it, so folding the purposes takes no row. */
+  .trip-log-figures__toggle {
     display: inline-flex;
-    margin-bottom: 1rem;
+    flex-shrink: 0;
+    width: var(--touch-target);
+    padding: 0;
   }
 
   .trip-log-figures--open .trip-log-figures__chevron {
