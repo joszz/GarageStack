@@ -6,14 +6,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report a bug. Please fill in as much detail as possible so we can reproduce and fix it quickly.
+        Thanks for reporting! Only a few fields are required; fill in what you can, and leave the rest empty.
+
+        Data stopped coming in? Signing in to the official MG app with the same account signs GarageStack out, see [MG iSmart account and session limits](https://github.com/joszz/GarageStack#mg-ismart-account-and-session-limits). This issue is public, so leave out your VIN, licence plate and passwords.
 
   - type: textarea
     id: description
     attributes:
       label: What happened?
-      description: A clear and concise description of the bug.
-      placeholder: Describe the unexpected behavior...
+      description: What went wrong, and roughly when (date and time), so it can be found in the diagnostics. For a wrong value, what the car or the MG app shows instead.
     validations:
       required: true
 
@@ -21,39 +22,53 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: How do we reproduce the issue?
+      description: If you know them.
       placeholder: |
         1. Go to '...'
         2. Click on '...'
         3. See error
+
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Model and year. With more than one car on the account, name the one it happened on.
+      placeholder: "e.g. MG4 Electric 2023, MG HS Plug-in Hybrid 2026, MG ZS Hybrid+ 2025"
     validations:
       required: true
 
-  - type: textarea
-    id: expected
+  - type: input
+    id: version
     attributes:
-      label: Expected behavior
-      description: What did you expect to happen?
+      label: GarageStack version
+      description: At the bottom of the menu.
+      placeholder: "e.g. v0.32.0"
     validations:
       required: true
 
-  - type: textarea
-    id: screenshots
+  - type: dropdown
+    id: deployment
     attributes:
-      label: Screenshots or logs
-      description: If applicable, paste logs or attach screenshots. Backend logs can be found in the configured log directory.
-      render: shell
+      label: How do you run it?
+      options:
+        - Docker Compose
+        - All-in-one container
+        - Unraid (Community Apps)
+        - Other
+    validations:
+      required: true
 
   - type: dropdown
     id: component
     attributes:
       label: Affected component
       options:
-        - Frontend (Dashboard / UI)
-        - Backend (API)
+        - Dashboard / UI
+        - Wrong or missing car data (range, charge level, distance, ...)
         - Map / Routes
         - Statistics
         - Trip log
+        - Charge history
         - Maintenance
         - Climate schedules
         - Remote commands
@@ -63,43 +78,25 @@ body:
         - Logs page / data export / diagnostics
         - Docker / Deployment
         - Other
-    validations:
-      required: true
 
   - type: textarea
-    id: logs
+    id: diagnostics
     attributes:
-      label: Logs
-      description: The Logs page in GarageStack shows the API's and the Worker's newest entries; filter on Warning and up and paste what is near the problem. VINs are shortened in the logs already; remove anything else you would rather not share. Or attach the zip from Settings > Data & API > Diagnostics, which holds the last week's warnings, readings and car details with VINs, plates and positions taken out.
-      render: text
+      label: Diagnostics
+      description: |
+        For anything about the car's data (readings, trips, charges, range, notifications), this helps most. Download it from **Settings > Data & API > Diagnostics** and drag the zip in here. VINs, plates, positions and addresses are taken out. It covers the last 7 days only, so download it soon after the problem.
 
-  - type: input
-    id: version
+  - type: textarea
+    id: screenshots
     attributes:
-      label: GarageStack version
-      description: Found at the bottom of the menu or in the Docker image tag.
-      placeholder: "e.g. v1.2.0 or latest"
-    validations:
-      required: true
+      label: Screenshots or logs
+      description: Drag images in here, or paste log lines from the Logs page (Warning and up). A screenshot of the MG app next to GarageStack helps for wrong values.
 
-  - type: dropdown
-    id: deployment
+  - type: textarea
+    id: setup
     attributes:
-      label: Deployment method
-      options:
-        - Docker Compose
-        - All-in-one container
-        - Unraid (Community Apps)
-        - Bare metal / manual
-        - Other
-    validations:
-      required: true
-
-  - type: input
-    id: browser
-    attributes:
-      label: Browser (for frontend issues)
-      placeholder: "e.g. Chrome 124, Firefox 125, Safari 17"
+      label: Anything else about your setup?
+      description: Whatever seems relevant, such as a reverse proxy, your own MQTT broker or Home Assistant, a Raspberry Pi or other arm64 host, changed environment variables (without passwords), or the phone and browser for a screen problem.
 
   - type: checkboxes
     id: checklist
@@ -108,5 +105,3 @@ body:
       options:
         - label: I have searched existing issues to make sure this is not a duplicate.
           required: true
-        - label: I have included all relevant logs / screenshots.
-          required: false
