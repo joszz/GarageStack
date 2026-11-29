@@ -18,6 +18,35 @@ vi.mock('@/services/climateScheduleApi', () => ({
   },
 }))
 
+const carSettings = vi.hoisted(() => ({ defaultMinutes: 10 }))
+
+vi.mock('@/services/vehicleApi', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/services/vehicleApi')>()
+  const none = {
+    hvBatteryCapacityKwh: null,
+    tyreLowBar: null,
+    tyreGoodBar: null,
+    tyreHighBar: null,
+    tyreDropBar: null,
+    auxBatteryLowVolt: null,
+    lowFuelPercent: null,
+    lowEvPercent: null,
+    climateRunMinutes: null,
+    vehicleType: null,
+  }
+  return {
+    ...original,
+    vehicleApi: {
+      ...original.vehicleApi,
+      settings: () =>
+        Promise.resolve({
+          values: none,
+          defaults: { ...none, climateRunMinutes: carSettings.defaultMinutes },
+        }),
+    },
+  }
+})
+
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
 async function openForm(existing: ClimateSchedule | null = null) {
@@ -45,6 +74,27 @@ describe('ClimateScheduleFormModal', () => {
     vi.clearAllMocks()
     vi.mocked(climateScheduleApi.create).mockResolvedValue(schedule())
     vi.mocked(climateScheduleApi.update).mockResolvedValue(schedule())
+    carSettings.defaultMinutes = 10
+  })
+
+  it("starts a new schedule on the car's default length, and saves the one chosen", async () => {
+    carSettings.defaultMinutes = 20
+    const wrapper = await openForm()
+    await flushPromises()
+
+    expect(button(wrapper, '20 min').attributes('aria-pressed')).toBe('true')
+    await button(wrapper, '40 min').trigger('click')
+    await save(wrapper)
+
+    expect(vi.mocked(climateScheduleApi.create).mock.calls[0]![1].durationMinutes).toBe(40)
+  })
+
+  it('keeps the length an existing schedule has', async () => {
+    carSettings.defaultMinutes = 20
+    const wrapper = await openForm(schedule({ durationMinutes: 30 }))
+    await flushPromises()
+
+    expect(button(wrapper, '30 min').attributes('aria-pressed')).toBe('true')
   })
 
   it('saves a new schedule in the browser time zone, with its days as ISO weekdays in order', async () => {
@@ -67,6 +117,7 @@ describe('ClimateScheduleFormModal', () => {
       seatRightLevel: 0,
       onlyBelowC: null,
       onlyAboveC: null,
+      durationMinutes: 10,
     })
     expect(wrapper.emitted('close')).toHaveLength(1)
   })

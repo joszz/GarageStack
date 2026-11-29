@@ -15,7 +15,7 @@ import { useUnits } from '@/composables/useUnits'
 import { useClimateLabels } from '@/composables/useClimateLabels'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useClimateRunStore } from '@/stores/climateRun'
-import { useVehicleStore } from '@/stores/vehicle'
+import { useClimateRunLength } from '@/composables/useClimateRunLength'
 import { useNow } from '@/composables/useNow'
 import { formatNumber, formatTime } from '@/utils/format'
 import {
@@ -25,8 +25,6 @@ import {
   CLIMATE_TEMPERATURE_MIN_C,
   SEAT_LEVEL_MAX,
   climateModeOf,
-  climateRunMinutesOf,
-  climateRunOptions,
   type ClimateOnMode,
   type ClimateRunMinutes,
 } from '@/utils/climate'
@@ -36,7 +34,8 @@ const router = useRouter()
 const units = useUnits()
 const schedules = useClimateSchedulesStore()
 const climateRun = useClimateRunStore()
-const vehicleStore = useVehicleStore()
+const runLength = useClimateRunLength()
+const runOptions = runLength.options
 const { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions } = useClimateLabels()
 
 const props = defineProps<{
@@ -75,29 +74,12 @@ const seatLeftLocal = ref<number>(props.heatedSeatFrontLeft ?? 0)
 const seatRightLocal = ref<number>(props.heatedSeatFrontRight ?? 0)
 
 // The car stops remote climate after 10 minutes by itself; a run keeps it on longer, the server
-// starting it again each time. Its length starts on the car's own setting, else the server's.
-const defaultRunMinutes = computed(() => {
-  const settings = vehicleStore.vehicleSettings
-  return climateRunMinutesOf(
-    settings?.values.climateRunMinutes ?? settings?.defaults.climateRunMinutes,
-  )
-})
-const localRunMinutes = ref<ClimateRunMinutes>(defaultRunMinutes.value)
-const runOptions = computed(() =>
-  climateRunOptions((minutes) =>
-    t('control.climateRun.minutes', { minutes: formatNumber(minutes, 0) }),
-  ),
-)
+// starting it again each time.
+const localRunMinutes = ref<ClimateRunMinutes>(runLength.defaultMinutes.value)
 
 async function prepareRunLength(vin: string) {
-  localRunMinutes.value = defaultRunMinutes.value
-  if (vehicleStore.vehicleSettings) return
-  try {
-    await vehicleStore.fetchSettings(vin)
-    localRunMinutes.value = defaultRunMinutes.value
-  } catch {
-    // Without the car's settings the run starts on the car's own 10 minutes.
-  }
+  localRunMinutes.value = runLength.defaultMinutes.value
+  localRunMinutes.value = await runLength.loadDefault(vin)
 }
 
 // The run going on, while its end is still ahead: the server ends it within seconds of that.

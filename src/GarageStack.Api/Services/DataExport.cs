@@ -128,6 +128,7 @@ internal sealed class DataExport(
                 s.SeatRightLevel,
                 s.OnlyBelowC,
                 s.OnlyAboveC,
+                s.DurationMinutes,
             }), ct);
 
             var carPlaces = await places.ListAsync(car.Id, ct);

@@ -21,11 +21,14 @@ import { useUnits } from '@/composables/useUnits'
 import { useStoreAction } from '@/composables/useStoreAction'
 import { useMeasureField } from '@/composables/useMeasureField'
 import { useClimateLabels } from '@/composables/useClimateLabels'
+import { useClimateRunLength } from '@/composables/useClimateRunLength'
 import {
   CLIMATE_TEMPERATURE_MAX_C,
   CLIMATE_TEMPERATURE_MIN_C,
   SEAT_LEVEL_MAX,
+  climateRunMinutesOf,
   type ClimateOnMode,
+  type ClimateRunMinutes,
 } from '@/utils/climate'
 import { browserTimeZone } from '@/utils/dates'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -50,6 +53,7 @@ const store = useClimateSchedulesStore()
 const vehicleStore = useVehicleStore()
 const units = useUnits()
 const { temperatureText, temperatureEdges, seatLabels, seatText, modeOptions } = useClimateLabels()
+const runLength = useClimateRunLength()
 
 // A new schedule warms to 21 °C unless the car is already set to something else.
 const DEFAULT_TEMPERATURE_C = 21
@@ -65,6 +69,7 @@ const temperatureC = ref(DEFAULT_TEMPERATURE_C)
 const rearDefroster = ref<boolean | null>(false)
 const seatLeft = ref(0)
 const seatRight = ref(0)
+const durationMinutes = ref<ClimateRunMinutes>(runLength.defaultMinutes.value)
 const conditionOn = ref(false)
 const colderThan = useMeasureField(units, 'temperature')
 const warmerThan = useMeasureField(units, 'temperature')
@@ -122,6 +127,14 @@ watch(
     rearDefroster.value = s?.rearDefroster ?? false
     seatLeft.value = s?.seatLeftLevel ?? 0
     seatRight.value = s?.seatRightLevel ?? 0
+    // A new schedule starts on the car's default length, an existing one on its own.
+    if (s) durationMinutes.value = climateRunMinutesOf(s.durationMinutes)
+    else {
+      durationMinutes.value = runLength.defaultMinutes.value
+      void runLength.loadDefault(props.vin).then((minutes) => {
+        if (props.open && props.schedule === null) durationMinutes.value = minutes
+      })
+    }
     conditionOn.value = s !== null && (s.onlyBelowC !== null || s.onlyAboveC !== null)
     colderThan.load(s?.onlyBelowC ?? null)
     warmerThan.load(s?.onlyAboveC ?? null)
@@ -200,6 +213,7 @@ function buildRequest(): ClimateScheduleRequest {
     seatRightLevel: offersSeatHeating.value ? seatRight.value : 0,
     onlyBelowC: conditionOn.value ? colderThan.metric() : null,
     onlyAboveC: conditionOn.value ? warmerThan.metric() : null,
+    durationMinutes: durationMinutes.value,
   }
 }
 
@@ -283,6 +297,14 @@ async function confirmDelete() {
               v-model="mode"
               :options="modeOptions"
               :group-label="t('control.mode.label')"
+            />
+          </div>
+          <div class="detail-list__item">
+            <font-awesome-icon icon="clock" class="detail-list__item-icon" />
+            <ChipGroup
+              v-model="durationMinutes"
+              :options="runLength.options.value"
+              :group-label="t('control.climateRun.length')"
             />
           </div>
           <RangeControl

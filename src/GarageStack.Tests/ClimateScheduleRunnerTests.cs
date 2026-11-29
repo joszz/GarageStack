@@ -36,6 +36,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             // would otherwise fall out of a week after it was written.
             .AddScoped<ITelemetryRepository>(sp => new TelemetryRepository(sp.GetRequiredService<AppDbContext>(), time: Clock))
             .AddScoped<IClimateScheduleRepository, ClimateScheduleRepository>()
+            .AddScoped<IClimateRunRepository, ClimateRunRepository>()
             .BuildServiceProvider();
         Scopes = _services.GetRequiredService<IServiceScopeFactory>();
         Runner = new ClimateScheduleRunner(
@@ -95,6 +96,14 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             ExteriorTemperature = exteriorC,
         });
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>The car's climate run, or null when the schedule started none.</summary>
+    public async Task<ClimateRun?> ReadRunAsync(int vehicleId)
+    {
+        using var scope = Scopes.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<IClimateRunRepository>()
+            .GetAsync(vehicleId, TestContext.Current.CancellationToken);
     }
 
     public async Task<ClimateSchedule> ReadAsync(int id)
@@ -159,6 +168,40 @@ public class ClimateScheduleRunnerTests : IDisposable
         Assert.Equal(NotificationCategories.ClimateSchedule, push.Category);
         Assert.Equal("Climate is on", push.Title);
         Assert.Equal("Started by your schedule \"Work\" (07:30).", push.Body);
+    }
+
+    [Fact]
+    public async Task AStartedRun_KeepsClimateOnForTheSchedulesLength_InItsMode()
+    {
+        var after = await RunAsync(s => { s.DurationMinutes = 30; s.Mode = ClimateScheduleMode.FrontDefrost; });
+
+        var run = await _worker.ReadRunAsync(after.VehicleId);
+        Assert.NotNull(run);
+        Assert.True(run.IsActive);
+        Assert.Equal(ClimateScheduleMode.FrontDefrost, run.Mode);
+        Assert.Equal(ClimateScheduleTestWorker.Now.UtcDateTime, run.CycleStartedAt);
+        Assert.Equal(ClimateScheduleTestWorker.Now.UtcDateTime.AddMinutes(30), run.Until);
+    }
+
+    [Fact]
+    public async Task AnExtraThatFailedAfterClimateStarted_StillStartsTheRun()
+    {
+        _worker.Car.Answers["seat-left"] = new CommandAnswer(true, false, "seat heating unavailable");
+
+        var after = await RunAsync(s => { s.SeatLeftLevel = 2; s.DurationMinutes = 20; });
+
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Equal(ClimateScheduleTestWorker.Now.UtcDateTime.AddMinutes(20), (await _worker.ReadRunAsync(after.VehicleId))!.Until);
+    }
+
+    [Fact]
+    public async Task ARunThatDidNotStartClimate_StartsNoClimateRun()
+    {
+        _worker.Car.Answers["climate"] = new CommandAnswer(true, false, "vehicle offline");
+
+        var after = await RunAsync(s => s.DurationMinutes = 30);
+
+        Assert.Null(await _worker.ReadRunAsync(after.VehicleId));
     }
 
     [Fact]

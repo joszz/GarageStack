@@ -7696,6 +7696,7 @@
           "seatRightLevel",
           "onlyBelowC",
           "onlyAboveC",
+          "durationMinutes",
           "nextRunUtc",
           "lastRunAt",
           "lastRunOutcome",
@@ -7761,6 +7762,10 @@
               "number"
             ],
             "format": "double"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
           },
           "nextRunUtc": {
             "type": [
@@ -7893,9 +7898,16 @@
               "number"
             ],
             "format": "double"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once."
+        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once. DurationMinutes is how long climate stays on: 10 to 40 in steps of 10, 10\nwhen left out."
       },
       "CommutePlaceChange": {
         "required": [

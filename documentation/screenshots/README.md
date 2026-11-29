@@ -62,7 +62,7 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ### Climate schedules
 
-![The climate schedules: a weekday schedule at 07:30 with seat heating, and a one-off front defrost at 08:15, each with when it runs next](desktop-climate-schedules.webp)
+![The climate schedules: a weekday schedule at 07:30 kept on for 30 minutes with seat heating, and a one-off front defrost at 08:15, each with when it runs next](desktop-climate-schedules.webp)
 
 ### Keeping climate on longer
 

@@ -269,6 +269,7 @@ public static class DemoSeeder
                 Mode = ClimateScheduleMode.On,
                 TemperatureC = 21,
                 SeatLeftLevel = 2,
+                DurationMinutes = 30,
                 LastRunAt = DateTime.UtcNow.AddDays(-1),
                 LastRunOutcome = ClimateScheduleOutcome.Started,
             },

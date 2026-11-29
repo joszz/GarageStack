@@ -102,6 +102,13 @@ describe('settingsSummary', () => {
   it('names the mode instead for fan only and front defrost', () => {
     expect(settingsSummary(schedule({ mode: 'front' }), t, celsius)).toBe('control.mode.front')
   })
+
+  it("adds the length once it is past the car's own ten minutes", () => {
+    expect(settingsSummary(schedule({ durationMinutes: 30 }), t, celsius)).toBe(
+      '21 °C · control.climateRun.minutes(30)',
+    )
+    expect(settingsSummary(schedule({ durationMinutes: 10 }), t, celsius)).toBe('21 °C')
+  })
 })
 
 describe('needsAttention and commandLabel', () => {

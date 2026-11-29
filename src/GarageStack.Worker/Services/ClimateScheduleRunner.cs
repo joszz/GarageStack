@@ -1,7 +1,9 @@
+using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
+using GarageStack.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -32,8 +34,12 @@ public sealed class ClimateScheduleRunner(
     /// <summary>The wait before a busy car gets the command again.</summary>
     internal TimeSpan BusyRetryDelay { get; init; } = BusyCarRetry.DefaultDelay;
 
-    /// <summary>How a run went: its outcome, and the command that failed or went unanswered, if any.</summary>
-    internal readonly record struct RunResult(ClimateScheduleOutcome Outcome, string? FailedCommand, string? Detail);
+    /// <summary>
+    /// How a run went: its outcome, the command that failed or went unanswered, if any, and when
+    /// the car switched climate on, if it did.
+    /// </summary>
+    internal readonly record struct RunResult(
+        ClimateScheduleOutcome Outcome, string? FailedCommand, string? Detail, DateTime? ClimateStartedAt = null);
 
     /// <summary>Runs <paramref name="schedule"/>, as read when it was due, with its vehicle.</summary>
     public async Task RunAsync(ClimateSchedule schedule, CancellationToken ct)
@@ -49,7 +55,33 @@ public sealed class ClimateScheduleRunner(
         var result = await SendCommandsAsync(schedule, ct);
         logger.LogInformation("Climate schedule {ScheduleId} ran: {Outcome}", schedule.Id, result.Outcome);
         await RecordAsync(schedule, result, ct);
+        if (result.ClimateStartedAt is { } startedAt) await StartRunAsync(schedule, startedAt, ct);
         await NotifyAsync(schedule, result, ct);
+    }
+
+    // Kept on for the schedule's length from when the car switched climate on, by ClimateRunService
+    // from here on. A run that cannot be saved leaves the car's own 10 minutes, not a failed schedule.
+    private async Task StartRunAsync(ClimateSchedule schedule, DateTime startedAt, CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IClimateRunRepository>().StartAsync(new ClimateRun
+            {
+                VehicleId = schedule.VehicleId,
+                Mode = schedule.Mode,
+                StartedAt = startedAt,
+                CycleStartedAt = startedAt,
+                Until = startedAt.AddMinutes(schedule.DurationMinutes),
+            }, ct);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.NotifyAsync(PgChannels.ClimateRunChanged,
+                schedule.VehicleId.ToString(CultureInfo.InvariantCulture), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Climate schedule {ScheduleId} started climate but its run could not be saved", schedule.Id);
+        }
     }
 
     private async Task<(bool? EngineRunning, double? ExteriorC)> ReadConditionsAsync(int vehicleId, CancellationToken ct)
@@ -74,23 +106,23 @@ public sealed class ClimateScheduleRunner(
     // of reach takes none of the rest either. A car that is only busy gets the command again first.
     internal async Task<RunResult> SendCommandsAsync(ClimateSchedule schedule, CancellationToken ct)
     {
-        var started = false;
+        DateTime? startedAt = null;
         foreach (var step in ClimateSchedulePlan.For(schedule))
         {
             var answer = await SendStepAsync(schedule, step, ct);
             if (answer is { Answered: true, Success: true })
             {
-                started |= step.Command == ClimateSchedulePlan.ClimateCommand;
+                if (step.Command == ClimateSchedulePlan.ClimateCommand) startedAt = time.GetUtcNow().UtcDateTime;
                 continue;
             }
 
-            var outcome = started ? ClimateScheduleOutcome.Started
+            var outcome = startedAt is not null ? ClimateScheduleOutcome.Started
                 : answer.Answered ? ClimateScheduleOutcome.Failed
                 : ClimateScheduleOutcome.Unconfirmed;
-            return new RunResult(outcome, step.Command, answer.Detail);
+            return new RunResult(outcome, step.Command, answer.Detail, startedAt);
         }
 
-        return new RunResult(ClimateScheduleOutcome.Started, null, null);
+        return new RunResult(ClimateScheduleOutcome.Started, null, null, startedAt);
     }
 
     private Task<CommandAnswer> SendStepAsync(ClimateSchedule schedule, ScheduledCommand step, CancellationToken ct)

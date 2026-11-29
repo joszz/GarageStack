@@ -33,6 +33,8 @@ export interface ClimateScheduleRequest {
   /** Runs only when it is colder than this outside (°C), or warmer than onlyAboveC. */
   onlyBelowC: number | null
   onlyAboveC: number | null
+  /** How long climate stays on, in minutes: 10 to 40 in steps of 10. */
+  durationMinutes: number
 }
 
 export interface ClimateSchedule extends ClimateScheduleRequest {
