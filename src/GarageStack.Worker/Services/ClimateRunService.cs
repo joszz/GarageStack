@@ -69,6 +69,9 @@ public sealed class ClimateRunService(
                 case ClimateRunAction.Restart when _busyVehicles.TryAdd(run.VehicleId, 0):
                     started.Add(RestartInBackground(run, ct));
                     break;
+                case ClimateRunAction.NotifyEnding:
+                    await NotifyEndingAsync(run, now, ct);
+                    break;
             }
         }
 
@@ -135,6 +138,7 @@ public sealed class ClimateRunService(
             {
                 r.CycleStartedAt = restartedAt;
                 r.Restarts++;
+                return true;
             }, ct);
             return;
         }
@@ -154,20 +158,51 @@ public sealed class ClimateRunService(
             r.EndedAt = endedAt;
             r.EndReason = reason;
             r.EndDetail = detail.Truncate(ClimateRunLimits.DetailMaxLength);
+            return true;
         }, ct);
     }
 
+    // Once per end: marked first, so a second Worker pass (or a restarted Worker) does not say it
+    // again. An extension clears the mark, and the new end is announced in its turn.
+    private async Task NotifyEndingAsync(ClimateRun run, DateTime nowUtc, CancellationToken ct)
+    {
+        var marked = await UpdateAsync(run, r =>
+        {
+            if (r.EndingNotifiedAt is not null || r.Until != run.Until) return false;
+            r.EndingNotifiedAt = nowUtc;
+            return true;
+        }, ct);
+        if (!marked) return;
+
+        var left = run.Until - nowUtc;
+        var (title, body) = BuildEndingNotification(left, strings);
+        logger.LogInformation("Climate run of vehicle {VehicleId} stops in {Seconds:0}s; telling the user", run.VehicleId, left.TotalSeconds);
+        // Worth nothing once climate has stopped, so a device that is offline until then gets none.
+        var timeToLive = left > MinimumTimeToLive ? left : MinimumTimeToLive;
+        await pushSender.SendToAllAsync(title, body, ct, NotificationCategories.ClimateRunEnding, run.VehicleId, timeToLive);
+    }
+
+    /// <summary>The shortest time a push service is asked to hold "climate stops soon".</summary>
+    internal static readonly TimeSpan MinimumTimeToLive = TimeSpan.FromSeconds(30);
+
+    /// <summary>The push saying climate stops in <paramref name="left"/>, in whole minutes, at least one.</summary>
+    internal static (string Title, string Body) BuildEndingNotification(
+        TimeSpan left, IStringLocalizer<NotificationStrings> strings)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
+        return (strings["ClimateRunEndingTitle"].Value, strings["ClimateRunEndingBody", minutes].Value);
+    }
+
     // Applied only to the run that was read, and only while it goes on: a stop or a new start in
-    // the Api since then wins.
-    private async Task<bool> UpdateAsync(ClimateRun run, Action<ClimateRun> change, CancellationToken ct)
+    // the Api since then wins. The change itself can still decline, by returning false.
+    private async Task<bool> UpdateAsync(ClimateRun run, Func<ClimateRun, bool> change, CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
         var runs = scope.ServiceProvider.GetRequiredService<IClimateRunRepository>();
         var changed = false;
         await runs.UpdateAsync(run.VehicleId, r =>
         {
-            if (!r.IsActive) return false;
-            change(r);
+            if (!r.IsActive || !change(r)) return false;
             changed = true;
             return true;
         }, run.Id, ct);

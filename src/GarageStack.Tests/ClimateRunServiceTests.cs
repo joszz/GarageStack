@@ -188,6 +188,48 @@ public sealed class ClimateRunServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task TwoMinutesBeforeClimateStops_TellsTheUserOnce_WhileTheNoticeStillMatters()
+    {
+        var vehicleId = await StartRunAsync(minutes: 10);
+        _clock.Advance(TimeSpan.FromMinutes(8));
+
+        await PassAsync();
+        _clock.Advance(TimeSpan.FromSeconds(15));
+        await PassAsync();
+
+        var push = Assert.Single(_push.Sent);
+        Assert.Equal(NotificationCategories.ClimateRunEnding, push.Category);
+        Assert.Equal("Climate stops soon", push.Title);
+        Assert.Equal("Climate switches off in about 2 min. Extend it to keep the car warm or cool.", push.Body);
+        Assert.Equal(TimeSpan.FromMinutes(2), Assert.Single(_push.TimesToLive));
+        Assert.NotNull((await ReadAsync(vehicleId)).EndingNotifiedAt);
+        Assert.Empty(_car.Sent);
+    }
+
+    [Fact]
+    public async Task ARunExtendedAfterItsNotice_IsAnnouncedAgainBeforeItsNewEnd()
+    {
+        var vehicleId = await StartRunAsync(minutes: 10);
+        _clock.Advance(TimeSpan.FromMinutes(8));
+        await PassAsync();
+
+        using (var scope = _services.CreateScope())
+        {
+            var now = _clock.GetUtcNow().UtcDateTime;
+            await scope.ServiceProvider.GetRequiredService<IClimateRunRepository>()
+                .UpdateAsync(vehicleId, r => GarageStack.Api.Endpoints.ClimateRunEndpoints.Extend(r, now), ct: Ct);
+        }
+        // The first cycle runs out and is started again; its end is the run's new end.
+        _clock.Advance(TimeSpan.FromMinutes(2) + TimeSpan.FromSeconds(15));
+        await PassAsync();
+        _clock.Advance(TimeSpan.FromMinutes(7) + TimeSpan.FromSeconds(45));
+        await PassAsync();
+
+        Assert.Single(_car.Sent);
+        Assert.Equal(2, _push.Sent.Count(p => p.Category == NotificationCategories.ClimateRunEnding));
+    }
+
+    [Fact]
     public async Task ACarDrivenDuringTheRun_EndsItWithoutAnotherStart()
     {
         var vehicleId = await StartRunAsync();

@@ -51,6 +51,7 @@ public class ClimateRunPlannerTests
     {
         var run = Run(20);
         run.CycleStartedAt = Start.AddMinutes(9).AddSeconds(30);
+        run.EndingNotifiedAt = Start.AddMinutes(18);
 
         // The cycle ran out at 19:30 and the restart was due at 19:45, with 15 s of the run left.
         Assert.Equal(ClimateRunDecision.Wait, At(run, TimeSpan.FromMinutes(19) + TimeSpan.FromSeconds(45)));
@@ -92,6 +93,37 @@ public class ClimateRunPlannerTests
         var seen = new ClimateRunObservation(false, false, Start.AddMinutes(9).AddSeconds(30));
 
         Assert.Equal(ClimateRunDecision.Restart, At(Run(), TimeSpan.FromMinutes(11), seen));
+    }
+
+    [Fact]
+    public void TwoMinutesBeforeTheLastCycleRunsOut_TellsTheUser()
+    {
+        Assert.Equal(ClimateRunDecision.Wait, At(Run(10), TimeSpan.FromMinutes(7) + TimeSpan.FromSeconds(59)));
+        Assert.Equal(ClimateRunDecision.NotifyEnding, At(Run(10), TimeSpan.FromMinutes(8)));
+    }
+
+    [Fact]
+    public void BeforeACycleThatIsStartedAgain_TellsNothing()
+    {
+        Assert.Equal(ClimateRunDecision.Wait, At(Run(20), TimeSpan.FromMinutes(9)));
+    }
+
+    [Fact]
+    public void TheLastCycleOfALongerRun_IsAnnounced()
+    {
+        var run = Run(20);
+        run.CycleStartedAt = Start.AddMinutes(10).AddSeconds(20);
+
+        Assert.Equal(ClimateRunDecision.NotifyEnding, At(run, TimeSpan.FromMinutes(18) + TimeSpan.FromSeconds(30)));
+    }
+
+    [Fact]
+    public void AnEndAlreadyAnnounced_IsNotAnnouncedAgain()
+    {
+        var run = Run(10);
+        run.EndingNotifiedAt = Start.AddMinutes(8);
+
+        Assert.Equal(ClimateRunDecision.Wait, At(run, TimeSpan.FromMinutes(9)));
     }
 
     [Fact]

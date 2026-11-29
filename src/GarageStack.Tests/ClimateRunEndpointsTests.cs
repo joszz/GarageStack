@@ -25,6 +25,16 @@ public class ClimateRunEndpointsTests
     }
 
     [Fact]
+    public void Extend_HasTheNewEndAnnouncedAgain()
+    {
+        var run = Run(10);
+        run.EndingNotifiedAt = Start.AddMinutes(8);
+
+        Assert.True(ClimateRunEndpoints.Extend(run, Start.AddMinutes(9)));
+        Assert.Null(run.EndingNotifiedAt);
+    }
+
+    [Fact]
     public void Extend_TakesUpARunThatJustFinished_SoTheWorkerStartsClimateAgain()
     {
         var run = Run(10);

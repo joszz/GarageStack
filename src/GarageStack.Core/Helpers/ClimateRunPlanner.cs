@@ -19,6 +19,9 @@ public enum ClimateRunAction
     /// <summary>The cycle ran out: start climate again.</summary>
     Restart,
 
+    /// <summary>Climate stops for good soon: tell the user, who can still extend it.</summary>
+    NotifyEnding,
+
     /// <summary>The run is over, for <see cref="ClimateRunDecision.Reason"/>.</summary>
     End,
 }
@@ -27,6 +30,7 @@ public readonly record struct ClimateRunDecision(ClimateRunAction Action, Climat
 {
     public static readonly ClimateRunDecision Wait = new(ClimateRunAction.Wait);
     public static readonly ClimateRunDecision Restart = new(ClimateRunAction.Restart);
+    public static readonly ClimateRunDecision NotifyEnding = new(ClimateRunAction.NotifyEnding);
     public static ClimateRunDecision End(ClimateRunEnd reason) => new(ClimateRunAction.End, reason);
 }
 
@@ -63,10 +67,18 @@ public static class ClimateRunPlanner
         if (SwitchedOffEarly(run, seen)) return ClimateRunDecision.End(ClimateRunEnd.SwitchedOff);
 
         // A cycle that would barely start is not worth waking the car for: the run just ends.
-        return nowUtc >= RestartAt(run) && run.Until - nowUtc >= ClimateRunLimits.MinLeftForRestart
-            ? ClimateRunDecision.Restart
+        if (nowUtc >= RestartAt(run) && run.Until - nowUtc >= ClimateRunLimits.MinLeftForRestart)
+            return ClimateRunDecision.Restart;
+
+        return run.EndingNotifiedAt is null && !RestartsBeforeTheEnd(run)
+            && run.Until - nowUtc <= ClimateRunLimits.EndingNoticeLead
+            ? ClimateRunDecision.NotifyEnding
             : ClimateRunDecision.Wait;
     }
+
+    /// <summary>Whether another cycle starts before <paramref name="run"/> ends: then climate does not stop yet.</summary>
+    public static bool RestartsBeforeTheEnd(ClimateRun run) =>
+        RestartAt(run) <= run.Until - ClimateRunLimits.MinLeftForRestart;
 
     private static bool SwitchedOffEarly(ClimateRun run, ClimateRunObservation seen) =>
         seen is { ClimateOn: false, ClimateReportedAt: { } at }

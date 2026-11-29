@@ -210,6 +210,18 @@
   <data name="ClimateRunNoAnswerBody" xml:space="preserve">
     <value>El coche no ha respondido cuando el climatizador debía volver a activarse, así que puede haberse parado.</value>
   </data>
+  <data name="ClimateRunEndingTitle" xml:space="preserve">
+    <value>El climatizador se para pronto</value>
+  </data>
+  <data name="ClimateRunEndingBody" xml:space="preserve">
+    <value>El climatizador se apaga en unos {0} min. Amplíalo para mantener el coche caliente o fresco.</value>
+  </data>
+  <data name="ActionClimateExtendTitle" xml:space="preserve">
+    <value>+10 min</value>
+  </data>
+  <data name="ActionClimateExtendSent" xml:space="preserve">
+    <value>El climatizador sigue 10 minutos más.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar la temperatura</value>
   </data>

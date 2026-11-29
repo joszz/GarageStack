@@ -210,6 +210,18 @@
   <data name="ClimateRunNoAnswerBody" xml:space="preserve">
     <value>O carro não respondeu quando a climatização devia voltar a ligar, por isso pode ter parado.</value>
   </data>
+  <data name="ClimateRunEndingTitle" xml:space="preserve">
+    <value>A climatização vai parar</value>
+  </data>
+  <data name="ClimateRunEndingBody" xml:space="preserve">
+    <value>A climatização desliga dentro de cerca de {0} min. Prolongue para manter o carro quente ou fresco.</value>
+  </data>
+  <data name="ActionClimateExtendTitle" xml:space="preserve">
+    <value>+10 min</value>
+  </data>
+  <data name="ActionClimateExtendSent" xml:space="preserve">
+    <value>Climatização ligada por mais 10 minutos.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar a temperatura</value>
   </data>

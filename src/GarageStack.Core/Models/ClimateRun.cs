@@ -28,6 +28,12 @@ public class ClimateRun
     /// <summary>How many times climate was started again.</summary>
     public int Restarts { get; set; }
 
+    /// <summary>
+    /// When the user was told climate stops soon, with the chance to extend it; cleared by an
+    /// extension, so the new end is announced too.
+    /// </summary>
+    public DateTime? EndingNotifiedAt { get; set; }
+
     /// <summary>When the run ended, or null while it goes on.</summary>
     public DateTime? EndedAt { get; set; }
 
@@ -95,6 +101,9 @@ public static class ClimateRunLimits
 
     /// <summary>Less than this left before the run ends, and no new cycle is started for it.</summary>
     public static readonly TimeSpan MinLeftForRestart = TimeSpan.FromMinutes(1);
+
+    /// <summary>How long before climate stops for good the user is told, with the chance to extend it.</summary>
+    public static readonly TimeSpan EndingNoticeLead = TimeSpan.FromMinutes(2);
 
     /// <summary>The gateway's own cap on a failure's detail (GatewayCommandResult).</summary>
     public const int DetailMaxLength = 300;

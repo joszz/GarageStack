@@ -111,6 +111,8 @@ public static class ClimateRunEndpoints
         }
 
         run.Until = ClimateRunPlanner.ExtendedUntil(run, nowUtc);
+        // The new end is announced again.
+        run.EndingNotifiedAt = null;
         return true;
     }
 

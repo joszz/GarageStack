@@ -51,6 +51,18 @@ internal sealed class DemoClimateRunClock(
             var decision = ClimateRunPlanner.Next(run, now, ClimateRunObservation.Nothing);
             if (decision.Action == ClimateRunAction.Wait) continue;
 
+            // Demo mode sends no push; the run is only marked, as the Worker marks it.
+            if (decision.Action == ClimateRunAction.NotifyEnding)
+            {
+                await runs.UpdateAsync(run.VehicleId, r =>
+                {
+                    if (!r.IsActive || r.EndingNotifiedAt is not null) return false;
+                    r.EndingNotifiedAt = now;
+                    return true;
+                }, run.Id, ct);
+                continue;
+            }
+
             var ended = decision.Action == ClimateRunAction.End;
             await runs.UpdateAsync(run.VehicleId, r =>
             {

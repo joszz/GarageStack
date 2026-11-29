@@ -17,6 +17,7 @@ public class NotificationCategoriesTests
     [InlineData("rdw-apk-expired-20261108", "rdw")]
     [InlineData("rdw-uninsured", "rdw")]
     [InlineData("climate-run-failed", "climate-run")]
+    [InlineData("climate-run-ending", "climate-run")]
     [InlineData("climate-schedule", "climate-schedule")]
     public void GroupOf_KnownCategory_IsTheTypeTheChecklistOffers(string category, string group)
     {

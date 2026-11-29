@@ -31,6 +31,8 @@ public static class NotificationCategories
     public const string ClimateRun = "climate-run";
     // Climate was to be kept on longer, but the car would not start it again.
     public const string ClimateRunFailed = ClimateRun + "-failed";
+    // Climate stops for good in a couple of minutes; the notification offers to extend it.
+    public const string ClimateRunEnding = ClimateRun + "-ending";
     public const string Low12V = "low-12v";
     public const string LowFuel = "low-fuel";
     // The gateway could not sign in to the MG account, so no data arrives until it can.
