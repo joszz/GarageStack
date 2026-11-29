@@ -38,11 +38,15 @@ function car(id: number, vin: string): Vehicle {
   }
 }
 
-/** A list answer that arrives only when the test says so. */
+/** A list answer, or a failure, that arrives only when the test says so. */
 function deferred<T>() {
   let resolve!: (value: T) => void
-  const promise = new Promise<T>((r) => (resolve = r))
-  return { promise, resolve }
+  let reject!: (e: Error) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
 }
 
 // Each of these stores holds one plain list for the active car.
@@ -53,6 +57,7 @@ const cases = [
     store: () => useMaintenanceStore(),
     fetch: (vin: string) => useMaintenanceStore().fetchItems(vin),
     read: () => useMaintenanceStore().items,
+    error: () => useMaintenanceStore().itemsError,
   },
   {
     name: 'climate schedules',
@@ -60,6 +65,7 @@ const cases = [
     store: () => useClimateSchedulesStore(),
     fetch: (vin: string) => useClimateSchedulesStore().fetchSchedules(vin),
     read: () => useClimateSchedulesStore().schedules,
+    error: () => useClimateSchedulesStore().itemsError,
   },
   {
     name: 'commute places',
@@ -67,6 +73,7 @@ const cases = [
     store: () => useCommutePlacesStore(),
     fetch: (vin: string) => useCommutePlacesStore().fetchPlaces(vin),
     read: () => useCommutePlacesStore().places,
+    error: () => useCommutePlacesStore().loadError,
   },
 ] as const
 
@@ -101,6 +108,19 @@ describe.each(cases)('the $name store with more than one car', (c) => {
     await pending
 
     expect(c.read()).toEqual([])
+  })
+
+  it('shows no error for the car switched away from when its request fails last', async () => {
+    const slow = deferred<never>()
+    c.list().mockReturnValueOnce(slow.promise)
+    const pending = c.fetch(A)
+
+    useVehicleStore().selectVehicle(B)
+    await nextTick()
+    slow.reject(new Error('timed out'))
+    await pending
+
+    expect(c.error()).toBeNull()
   })
 
   it("keeps the active car's answer", async () => {
