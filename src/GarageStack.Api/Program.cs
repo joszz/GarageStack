@@ -70,6 +70,10 @@ try
         builder.Services.AddSingleton<VehicleCommandRequestHandler>();
         builder.Services.AddHostedService<TelemetryNotificationService>();
         builder.Services.AddHostedService<HomeAssistantPublisher>();
+        // The gateway's refresh periods, when the configuration sets any (GATEWAY_REFRESH_*).
+        builder.Services.AddSingleton<IRetainedMqttPublisher>(sp => sp.GetRequiredService<MqttPublisher>());
+        builder.Services.AddSingleton(GatewayRefreshOptions.From(builder.Configuration));
+        builder.Services.AddHostedService<GatewayRefreshPublisher>();
     }
     var releaseVersion = ReleaseVersion.Of(typeof(ApiEntryPoint).Assembly);
     builder.Services.AddGarageStackOpenApi(releaseVersion);

@@ -31,6 +31,47 @@ all-in-one container and the Unraid template take them as container variables.
 | --- | --- | --- |
 | `SAIC_REGION` | `eu` | Region the car is registered in: `eu`, `au`, `tr` or `br`, mapped to the right MG API endpoint. |
 | `SAIC_REST_URI` | from `SAIC_REGION` | The MG API endpoint itself, for a region not in the list above. |
+| `GATEWAY_REFRESH_DRIVING_SECONDS` | none (the gateway's 30) | Seconds between the gateway asking a car that is switched on, 30 to 3600. See [How often the gateway asks the car](#how-often-the-gateway-asks-the-car). |
+| `GATEWAY_REFRESH_PARKED_SECONDS` | none (the gateway's 86400) | Seconds between the gateway asking a parked car, 3600 to 432000. A shorter period can drain the car's 12 V battery. |
+| `GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS` | none (the gateway's 120) | Seconds between the gateway asking a car just switched off, 30 to 43200. |
+| `GATEWAY_REFRESH_GRACE_SECONDS` | none (the gateway's 600) | How long after switching off the gateway keeps asking at that rate, 30 to 43200 seconds. |
+
+### How often the gateway asks the car
+
+The SAIC gateway asks the MG cloud for the car's state on a timetable of its own, made of four periods. Home Assistant shows them as **Gateway refresh** on the car's device page.
+
+| Variable | Home Assistant name | Gateway default | What it does |
+| --- | --- | --- | --- |
+| `GATEWAY_REFRESH_DRIVING_SECONDS` | While driving | 30 s | How often the car is asked while it is switched on. |
+| `GATEWAY_REFRESH_PARKED_SECONDS` | While parked | 86400 s (a day) | How often a parked car is asked. The gateway's own docs warn that a shorter period can drain the car's 12 V battery. |
+| `GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS` | After switching off | 120 s | How often the car is asked just after it is switched off. |
+| `GATEWAY_REFRESH_GRACE_SECONDS` | Grace period after switching off | 600 s | How long after switching off it keeps asking at that rate before falling back to the parked period. |
+
+The gateway does not read these from its environment: it takes them as MQTT messages, one per car, on `saic/<MG account>/vehicles/<VIN>/refresh/period/<period>/set`. A message sent with the **retain** flag stays, because the broker keeps it and the gateway reads it again every time it starts. So there are three ways to set them:
+
+- **GarageStack's variables** above. The API sends each one that is set to every car, retained, when it starts, and to a car added later within five minutes. A value outside the range in the table is taken as the nearest end of it, so a typo cannot have a parked car asked every minute; the API's log says when that happened. A variable left empty sends nothing.
+- **Home Assistant**: change the numbers on the car's device page. Home Assistant sends them retained too. A variable that is set wins again the next time the API starts, so set each period in one place only.
+- **By hand**, from the bundled broker's container, with your MG account's email and the car's VIN in the topic:
+
+  ```bash
+  docker compose exec mosquitto sh -c 'mosquitto_pub -h 127.0.0.1 -u "$MQTT_BROKER_USERNAME" -P "$MQTT_BROKER_PASSWORD" -r \
+    -t "saic/you@example.com/vehicles/FAKEVN00000000001/refresh/period/afterShutdown/set" -m 60'
+  ```
+
+  In the all-in-one container (Unraid) it is `docker exec <container name> mosquitto_pub ...` with the broker login spelled out (`-u garagestack -P <password>`). Set `MQTT_BROKER_PASSWORD` on the container first: left empty, the container makes up a new password at every start, and nothing outside it knows it.
+
+Emptying a variable again stops GarageStack sending it, but the value it sent last is still retained, so the gateway keeps using it. To give the gateway its default back, set the variable to the default from the table, or clear the retained message by hand (`-r -n` in place of `-m 60`) and restart the gateway.
+
+The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING` and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
+
+```yaml
+services:
+  saic-mqtt-gateway:
+    environment:
+      CACHED_STATUS_INTERVAL: "1800"
+```
+
+In the all-in-one container, add them as extra variables on the container; the gateway inside it gets every variable the container has. The gateway's own README lists [every setting it reads from its environment](https://github.com/SAIC-iSmart-API/saic-python-mqtt-gateway#configuration) and [every MQTT setting and command](https://github.com/SAIC-iSmart-API/saic-python-mqtt-gateway#commands-over-mqtt). It describes the gateway's newest release, which can be ahead of the one GarageStack ships (the image tag in `docker-compose.yml`).
 
 ## Database (Docker Compose)
 

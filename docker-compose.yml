@@ -221,6 +221,12 @@ services:
       UPDATE_CHECK_ENABLED: "${UPDATE_CHECK_ENABLED:-}"
       # The API reference page at /api/reference/, off until true. See .env.example.
       API_REFERENCE_ENABLED: "${API_REFERENCE_ENABLED:-}"
+      # How often the SAIC gateway asks the car, in seconds, which the API hands it over MQTT.
+      # Left empty, GarageStack sends nothing and the gateway keeps its own. See .env.example.
+      GATEWAY_REFRESH_DRIVING_SECONDS: "${GATEWAY_REFRESH_DRIVING_SECONDS:-}"
+      GATEWAY_REFRESH_PARKED_SECONDS: "${GATEWAY_REFRESH_PARKED_SECONDS:-}"
+      GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS: "${GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS:-}"
+      GATEWAY_REFRESH_GRACE_SECONDS: "${GATEWAY_REFRESH_GRACE_SECONDS:-}"
       # The traction battery's real capacity, which the MQTT gateway assumes rather than reads.
       # Left unset, a plug-in car keeps the gateway's figure and a hybrid shows charge as a
       # percentage only. See .env.example.

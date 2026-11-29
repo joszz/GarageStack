@@ -86,6 +86,12 @@ public static class EnvironmentAliases
         ["DAWARICH_URL"] = "Dawarich:Url",
         ["DAWARICH_API_KEY"] = "Dawarich:ApiKey",
         ["DAWARICH_FUSION_DELAY_MINUTES"] = "Dawarich:FusionDelayMinutes",
+
+        // How often the SAIC gateway asks the car, handed to it over MQTT; unset leaves it alone.
+        ["GATEWAY_REFRESH_DRIVING_SECONDS"] = "GatewayRefresh:DrivingSeconds",
+        ["GATEWAY_REFRESH_PARKED_SECONDS"] = "GatewayRefresh:ParkedSeconds",
+        ["GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS"] = "GatewayRefresh:AfterSwitchOffSeconds",
+        ["GATEWAY_REFRESH_GRACE_SECONDS"] = "GatewayRefresh:GraceSeconds",
     };
 
     /// <summary>
