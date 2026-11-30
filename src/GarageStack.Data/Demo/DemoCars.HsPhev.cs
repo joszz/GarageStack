@@ -28,6 +28,8 @@ internal static partial class DemoCars
         // A plug-in hybrid charges whenever it can, all the way.
         ChargeBelowPercent = 90,
         ChargeTargetPercent = 100,
+        // Like the HS in #570, it often charges on a timer unread, which the history rebuilds.
+        UnseenChargeEvery = 3,
         HomeChargerKw = 3.6,
         FuelTankLitres = 37,
         LitresPer100Km = 6.8,

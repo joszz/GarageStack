@@ -152,7 +152,9 @@ public class DemoCarsTests
 
         Assert.True(hs.Count > zs.Count);
         Assert.All(hs, s => Assert.Equal("AC", s.ChargingType));
-        Assert.All(hs, s => Assert.InRange(s.MaxPowerKw.GetValueOrDefault(), 3, 4.5));
+        // A charge it made unseen is rebuilt without its power (DemoCar.UnseenChargeEvery).
+        Assert.Contains(hs, s => s.MaxPowerKw is null);
+        Assert.All(hs.Where(s => s.MaxPowerKw is not null), s => Assert.InRange(s.MaxPowerKw!.Value, 3, 4.5));
         Assert.All(hs, s => Assert.True(GeoHelper.Haversine(s.Latitude!.Value, s.Longitude!.Value, home.Latitude, home.Longitude) < 0.5));
     }
 
