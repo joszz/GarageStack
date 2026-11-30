@@ -745,6 +745,10 @@
       "label": "Tampa traseira elétrica",
       "desc": "Ative se o porta-malas do carro abre e fecha sozinho. O cartão Portas poderá então abri-lo e fechá-lo, em vez de apenas destravá-lo. Já vem ativado quando o carro informa que tem tampa traseira elétrica. Um carro sem tampa traseira elétrica recusa o comando."
     },
+    "steeringWheelHeating": {
+      "label": "Aquecimento do volante",
+      "desc": "Desative se o carro não tem volante aquecido ou se a MG não consegue ligá-lo remotamente. Os controles de climatização deixam então de mostrar o botão. Vem ativado, a menos que o carro informe que não tem. Um carro sem volante aquecido recusa o comando."
+    },
     "commutePlaces": {
       "title": "Casa e trabalho",
       "desc": "As viagens entre casa e um local de trabalho são marcadas como casa-trabalho, e um local pode avisar quando o carro chega ou sai. No registro de viagens, o início ou o fim de uma viagem também pode ser definido como local.",

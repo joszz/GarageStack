@@ -103,6 +103,19 @@ public class VehicleCommandsTests
         Assert.Equal(expected, VehicleCommands.Supports("power-tailgate", car, "open"));
     }
 
+    // A car without it refuses at MG ("The remote control instruction failed"), so it is not sent.
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Supports_SteeringWheelHeating_UnlessTheCarHasNone(bool? hasSteeringWheelHeating, bool expected)
+    {
+        var car = Car("1");
+        car.HasSteeringWheelHeating = hasSteeringWheelHeating;
+
+        Assert.Equal(expected, VehicleCommands.Supports("steering-wheel-heating", car, "true"));
+    }
+
     [Fact]
     public void Supports_PowerTailgate_OnACarWhoseCodesReportOne()
     {

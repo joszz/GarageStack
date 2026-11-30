@@ -99,8 +99,8 @@ public class VehicleEquipmentTests
         Assert.False(VehicleEquipment.HasPowerTailgate(Car()));
     }
 
-    // 1 on the MG4 (EH32 S), Cyberster and HS; 2 on/off on the ZS32 EU and ZP22; 0 on the Marvel R
-    // (EP22 UK) and the ZS EV, whose seats the gateway never switches.
+    // 1 on the MG4 (EH32 S), Cyberster and HS; 2 on/off on the ZS32 EU and ZP22; 0 on the MG5
+    // (EP22 UK), the Marvel R (EP21) and the ZS EV, whose seats the gateway never switches.
     [Theory]
     [InlineData("1", 3)]
     [InlineData("2", 1)]
@@ -118,6 +118,65 @@ public class VehicleEquipmentTests
     {
         Assert.Equal(VehicleEquipment.SeatHeatingLevelMax, VehicleEquipment.SeatHeatingMaxLevel(Car()));
         Assert.Equal(VehicleEquipment.SeatHeatingLevelMax, VehicleEquipment.SeatHeatingMaxLevel(Car(("S35", "0"))));
+    }
+
+    // SWH 1 on the MG4 Urban (AH4EM), 0 on the HS, S9, MG3 and ZS hybrid. The Marvel R sends none
+    // and has no heated steering wheel: kept until its owner says so (discussion 527).
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("0", false)]
+    [InlineData(" 0 ", false)]
+    [InlineData("", true)]
+    public void ReportsSteeringWheelHeating_FollowsTheSwhCode(string code, bool expected)
+    {
+        Assert.Equal(expected, VehicleEquipment.ReportsSteeringWheelHeating(Car(("SWH", code))));
+    }
+
+    [Fact]
+    public void ReportsSteeringWheelHeating_WithoutTheCode()
+    {
+        Assert.True(VehicleEquipment.ReportsSteeringWheelHeating(Car(("hw_version", "EP21"), ("HeatedSeat", "0"))));
+    }
+
+    // The user's say wins either way; without it the code decides.
+    [Theory]
+    [InlineData(null, "0", false)]
+    [InlineData(null, "1", true)]
+    [InlineData(true, "0", true)]
+    [InlineData(false, "1", false)]
+    public void HasSteeringWheelHeating_UserFirstThenCodes(bool? setting, string code, bool expected)
+    {
+        var car = Car(("SWH", code));
+        car.HasSteeringWheelHeating = setting;
+
+        Assert.Equal(expected, VehicleEquipment.HasSteeringWheelHeating(car));
+    }
+
+    [Theory]
+    [InlineData(Equipment.PowerTailgate)]
+    [InlineData(Equipment.SteeringWheelHeating)]
+    public void Set_IsWhatSettingReadsBack(Equipment equipment)
+    {
+        var car = Car();
+
+        Assert.Null(VehicleEquipment.Setting(car, equipment));
+        VehicleEquipment.Set(car, equipment, false);
+        Assert.False(VehicleEquipment.Setting(car, equipment));
+        VehicleEquipment.Set(car, equipment, true);
+        Assert.True(VehicleEquipment.Setting(car, equipment));
+    }
+
+    // A car without it reports "off" all the same, which would show a switch that does nothing.
+    [Fact]
+    public void WithoutMissingEquipment_ClearsTheSteeringWheelOfACarWithoutIt()
+    {
+        var car = Car(("SWH", "1"));
+        car.HasSteeringWheelHeating = false;
+
+        var shown = VehicleEquipment.WithoutMissingEquipment(AllOpen(), car);
+
+        Assert.Null(shown.SteeringWheelHeating);
+        Assert.True(shown.SunRoofOpen);
     }
 
     [Fact]
@@ -174,5 +233,6 @@ public class VehicleEquipmentTests
         RearRightWindowOpen = true,
         TrunkOpen = true,
         SunRoofOpen = true,
+        SteeringWheelHeating = false,
     };
 }

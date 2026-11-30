@@ -28,6 +28,7 @@ public static class VehicleEquipment
     private const string SunroofCode = "S35";
     private const string PowerTailgateCode = "CTRLBOOT";
     private const string HeatedSeatCode = "HeatedSeat";
+    private const string SteeringWheelHeatingCode = "SWH";
 
     /// <summary>The highest seat heating level there is: off, then three levels.</summary>
     public const int SeatHeatingLevelMax = 3;
@@ -72,6 +73,44 @@ public static class VehicleEquipment
     public static bool HasPowerTailgate(Vehicle v) => v.HasPowerTailgate ?? ReportsPowerTailgate(v);
 
     /// <summary>
+    /// Whether the car's codes allow remote steering wheel heating: SWH 0 says the car has none (the
+    /// HS, the MG3 and the ZS hybrid report it), 1 that it has. Without the code it is offered, as
+    /// before: the Marvel R sends none and has no heated steering wheel, which is what the user's
+    /// say is for. The gateway itself never reads the code and sends the command to any car.
+    /// </summary>
+    public static bool ReportsSteeringWheelHeating(Vehicle v) => ReportsSteeringWheelHeating(Config(v));
+
+    /// <summary>
+    /// Whether the steering wheel heating can be switched remotely: what the user set, else what
+    /// the car reports. See <see cref="Vehicle.HasSteeringWheelHeating"/>.
+    /// </summary>
+    public static bool HasSteeringWheelHeating(Vehicle v) => HasSteeringWheelHeatingBy(v, Config(v));
+
+    /// <summary>What the user said about the equipment: null while they never did.</summary>
+    public static bool? Setting(Vehicle v, Equipment equipment) => equipment switch
+    {
+        Equipment.PowerTailgate => v.HasPowerTailgate,
+        Equipment.SteeringWheelHeating => v.HasSteeringWheelHeating,
+        _ => throw new ArgumentOutOfRangeException(nameof(equipment), equipment, null),
+    };
+
+    /// <summary>Records what the user said about the equipment.</summary>
+    public static void Set(Vehicle v, Equipment equipment, bool fitted)
+    {
+        switch (equipment)
+        {
+            case Equipment.PowerTailgate:
+                v.HasPowerTailgate = fitted;
+                break;
+            case Equipment.SteeringWheelHeating:
+                v.HasSteeringWheelHeating = fitted;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(equipment), equipment, null);
+        }
+    }
+
+    /// <summary>
     /// The highest level the front seats' heating can be switched to remotely, 0 when it cannot be
     /// at all. HeatedSeat 1 is off and three levels, 2 is on and off only. The gateway sends no
     /// seat heating command for any other value: it logs "level not changed" and drops it, as MG
@@ -82,19 +121,22 @@ public static class VehicleEquipment
 
     /// <summary>
     /// The snapshot with no reading for equipment the car does not have: a missing door and the
-    /// window in it, and a missing sunroof, so nothing shows them. Some cars report a fixed value
-    /// for these (a sunroof always "open"). The snapshot itself is left alone, since it may be the
-    /// cached one: a copy is returned when anything changes.
+    /// window in it, a missing sunroof and steering wheel heating, so nothing shows them. Some cars
+    /// report a fixed value for these (a sunroof always "open", a steering wheel always off). The
+    /// snapshot itself is left alone, since it may be the cached one: a copy is returned when
+    /// anything changes.
     /// </summary>
     public static TelemetrySnapshot WithoutMissingEquipment(TelemetrySnapshot snapshot, Vehicle v)
     {
         var config = Config(v);
         var hasSunroof = HasSunroof(config);
+        var hasSteeringWheelHeating = HasSteeringWheelHeatingBy(v, config);
         var missingDoors = Enum.GetValues<Door>().Where(d => !HasDoor(config, d)).ToList();
-        if (hasSunroof && missingDoors.Count == 0) return snapshot;
+        if (hasSunroof && hasSteeringWheelHeating && missingDoors.Count == 0) return snapshot;
 
         var copy = snapshot.Clone();
         if (!hasSunroof) copy.SunRoofOpen = null;
+        if (!hasSteeringWheelHeating) copy.SteeringWheelHeating = null;
         foreach (var door in missingDoors)
         {
             switch (door)
@@ -137,6 +179,12 @@ public static class VehicleEquipment
             "2" => 1,
             _ => 0,
         };
+
+    private static bool HasSteeringWheelHeatingBy(Vehicle v, Dictionary<string, string>? config) =>
+        v.HasSteeringWheelHeating ?? ReportsSteeringWheelHeating(config);
+
+    private static bool ReportsSteeringWheelHeating(Dictionary<string, string>? config) =>
+        config?.GetValueOrDefault(SteeringWheelHeatingCode)?.Trim() != "0";
 
     private static bool HasSunroof(Dictionary<string, string>? config) =>
         !int.TryParse(config?.GetValueOrDefault(SunroofCode)?.Trim(), out var value) || (value & ~2) != 0;

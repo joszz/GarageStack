@@ -54,6 +54,7 @@ function car(vehicleType: VehicleType): Vehicle {
     supportsTargetSoc: false,
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
+    hasSteeringWheelHeating: true,
   }
 }
 

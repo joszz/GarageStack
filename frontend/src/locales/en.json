@@ -745,6 +745,10 @@
       "label": "Power tailgate",
       "desc": "Switch this on if the car's boot opens and closes by itself. The Doors card can then open and close it, instead of only unlocking it. It starts on when the car reports a power tailgate. A car without a power tailgate refuses the command."
     },
+    "steeringWheelHeating": {
+      "label": "Steering wheel heating",
+      "desc": "Switch this off if the car has no heated steering wheel, or MG can't switch it remotely. The climate controls then leave out its switch. It starts on unless the car reports it has none. A car without it refuses the command."
+    },
     "commutePlaces": {
       "title": "Home and work",
       "desc": "Trips between home and a work place are marked as commutes, and a place can notify you when the car arrives or leaves. In the trip log, a trip's start or end can be set as one too.",

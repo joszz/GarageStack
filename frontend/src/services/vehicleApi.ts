@@ -1,5 +1,6 @@
 import { request, requestJson, send, buildQuery } from '@/services/apiCore'
 import { decodePolyline } from '@/utils/polyline'
+import { EQUIPMENT, type Equipment } from '@/utils/equipment'
 
 /** Drivetrains the API can report, detected from the vehicle's hardware version. */
 export type VehicleType = 'hev' | 'phev' | 'bev' | 'unknown'
@@ -36,6 +37,11 @@ export interface Vehicle {
    * remote seat heating on the car (the gateway drops the command).
    */
   seatHeatingMaxLevel: number
+  /**
+   * Whether the steering wheel heating can be switched remotely: what the user said, else the
+   * car's SWH code, and on when the car sends none. The status leaves its reading out otherwise.
+   */
+  hasSteeringWheelHeating: boolean
 }
 
 /**
@@ -347,9 +353,11 @@ export const vehicleApi = {
   updateSettings: (vin: string, changes: Partial<VehicleSettingsValues>) =>
     requestJson<VehicleSettings>(`/api/vehicles/${vin}/settings`, 'PATCH', changes),
   config: (vin: string) => request<Record<string, string>>(`/api/vehicles/${vin}/config`),
-  /** Says whether the car has a power tailgate; answers with what was saved. */
-  setPowerTailgate: (vin: string, enabled: boolean) =>
-    requestJson<{ enabled: boolean }>(`/api/vehicles/${vin}/power-tailgate`, 'PUT', { enabled }),
+  /** Says whether the car has the equipment; answers with what was saved. */
+  setEquipment: (vin: string, equipment: Equipment, enabled: boolean) =>
+    requestJson<{ enabled: boolean }>(`/api/vehicles/${vin}/${EQUIPMENT[equipment].route}`, 'PUT', {
+      enabled,
+    }),
   /** One row per local day from `from` to `to` ("YYYY-MM-DD"), in the browser's time zone. */
   dailyStats: (vin: string, from: string, to: string, timeZone: string) =>
     request<DailyStat[]>(`/api/vehicles/${vin}/stats/daily${buildQuery({ from, to, timeZone })}`),

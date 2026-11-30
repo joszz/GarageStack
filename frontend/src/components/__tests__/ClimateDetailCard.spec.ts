@@ -296,6 +296,17 @@ describe('ClimateDetailCard', () => {
     expect(wrapper.find('input[aria-label="Steering wheel heating"]').exists()).toBe(false)
   })
 
+  // Switched off in the settings: hidden at once, while the status still holds the reading.
+  it('offers no steering wheel heating once the car is said to have none', async () => {
+    useVehicleStore().vehicles = [
+      { vin: 'FAKEVN00000000001', hasSteeringWheelHeating: false } as Vehicle,
+    ]
+    const wrapper = mountCard()
+    await open(wrapper)
+
+    expect(wrapper.find('input[aria-label="Steering wheel heating"]').exists()).toBe(false)
+  })
+
   describe('seat heating', () => {
     const driverSeat = 'input[aria-label="Driver seat heat"]'
 

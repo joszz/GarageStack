@@ -3,10 +3,13 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useErrorMessage } from '@/composables/useErrorMessage'
+import { EQUIPMENT, type Equipment } from '@/utils/equipment'
 import SettingsToggle from '../SettingsToggle.vue'
 
-// Kept on the vehicle rather than in the browser's settings: the API refuses the tailgate
+// Kept on the vehicle rather than in the browser's settings: the API refuses the equipment's
 // command for a car without it, whichever device sends it.
+const props = defineProps<{ equipment: Equipment }>()
+
 const { t } = useI18n()
 const errorMessage = useErrorMessage()
 const vehicleStore = useVehicleStore()
@@ -17,7 +20,8 @@ const saving = ref<boolean | null>(null)
 const error = ref<string | null>(null)
 
 const enabled = computed({
-  get: () => saving.value ?? vehicleStore.activeVehicle?.hasPowerTailgate ?? false,
+  get: () =>
+    saving.value ?? vehicleStore.activeVehicle?.[EQUIPMENT[props.equipment].field] ?? false,
   set: (value: boolean) => void save(value),
 })
 
@@ -27,7 +31,7 @@ async function save(value: boolean) {
   error.value = null
   saving.value = value
   try {
-    await vehicleStore.setPowerTailgate(vin, value)
+    await vehicleStore.setEquipment(vin, props.equipment, value)
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -39,9 +43,9 @@ async function save(value: boolean) {
 <template>
   <SettingsToggle
     v-model="enabled"
-    input-id="settings-power-tailgate"
-    :label="t('settings.powerTailgate.label')"
-    :desc="t('settings.powerTailgate.desc')"
+    :input-id="`settings-${EQUIPMENT[equipment].route}`"
+    :label="t(`settings.${equipment}.label`)"
+    :desc="t(`settings.${equipment}.desc`)"
     :disabled="saving !== null || !vehicleStore.activeVin"
   >
     <template #note>

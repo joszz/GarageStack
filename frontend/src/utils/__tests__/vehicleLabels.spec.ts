@@ -15,6 +15,7 @@ function car(id: number, vin: string, model: string | null, series: string | nul
     supportsTargetSoc: false,
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
+    hasSteeringWheelHeating: true,
   }
 }
 

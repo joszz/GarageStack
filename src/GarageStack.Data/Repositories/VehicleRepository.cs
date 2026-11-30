@@ -94,11 +94,11 @@ public class VehicleRepository(AppDbContext db, ILogger<VehicleRepository>? logg
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task SetHasPowerTailgateAsync(int vehicleId, bool hasPowerTailgate, CancellationToken ct = default)
+    public async Task SetEquipmentAsync(int vehicleId, Equipment equipment, bool fitted, CancellationToken ct = default)
     {
         var vehicle = await db.Vehicles.FindAsync([vehicleId], ct);
-        if (vehicle is null || vehicle.HasPowerTailgate == hasPowerTailgate) return;
-        vehicle.HasPowerTailgate = hasPowerTailgate;
+        if (vehicle is null || VehicleEquipment.Setting(vehicle, equipment) == fitted) return;
+        VehicleEquipment.Set(vehicle, equipment, fitted);
         await db.SaveChangesAsync(ct);
     }
 

@@ -41,8 +41,8 @@ public interface IVehicleRepository
     /// <summary>Stores the registration (normalized, or null to clear it). See <see cref="Vehicle.LicensePlate"/>.</summary>
     Task SetLicensePlateAsync(int vehicleId, string? licensePlate, CancellationToken ct = default);
 
-    /// <summary>Says whether the car has a power tailgate. See <see cref="Vehicle.HasPowerTailgate"/>.</summary>
-    Task SetHasPowerTailgateAsync(int vehicleId, bool hasPowerTailgate, CancellationToken ct = default);
+    /// <summary>Says whether the car has the equipment, which wins over its codes. See <see cref="Equipment"/>.</summary>
+    Task SetEquipmentAsync(int vehicleId, Equipment equipment, bool fitted, CancellationToken ct = default);
 
     /// <summary>
     /// Stores the car's own settings whole, a null value leaving that one at the deployment's
