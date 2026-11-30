@@ -55,6 +55,13 @@ internal sealed class DemoCar
 
     public required double ChargeTargetPercent { get; init; }
 
+    /// <summary>
+    /// Every how many home charges one goes unseen, 0 for none: the car charges on a timer while it
+    /// sleeps and is next read when it wakes, with only its own last start and end times to tell
+    /// (#570). The charge history rebuilds such a charge from those.
+    /// </summary>
+    public int UnseenChargeEvery { get; init; }
+
     /// <summary>What the wall box at home gives, in kW.</summary>
     public required double HomeChargerKw { get; init; }
 

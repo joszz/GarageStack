@@ -114,7 +114,7 @@ public static class VehicleEndpoints
         })
         .Produces<ChargeSession[]>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, without their power curves. A finished one that left the battery no fuller (climate run on the plug) is left out");
+        .WithSummary("Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, and a charge no reading caught from the car's own last start and end times, without their power curves. A finished one that left the battery no fuller (climate run on the plug) is left out");
 
         // One session's power curve, read when someone opens it rather than for every session.
         vehicleGroup.MapGet("/charge-sessions/power", async (

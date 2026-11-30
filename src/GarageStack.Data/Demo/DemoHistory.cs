@@ -44,7 +44,7 @@ internal sealed class DemoHistory
 
     /// <summary>One reading of a charge: the gateway publishes power in kW.</summary>
     private sealed record ChargeReading(
-        string Type, bool Charging, double PowerKw, DateTime StartedAt, DateTime? EndedAt,
+        string Type, bool Charging, double PowerKw, DateTime? StartedAt, DateTime? EndedAt,
         (double Latitude, double Longitude) Place);
 
     /// <summary>The history's last state, which the live snapshot carries on from.</summary>
@@ -88,6 +88,7 @@ internal sealed class DemoHistory
         var sinceKm = 0.0;
         var sinceKwh = 0.0;
         var lastFastChargeDay = -DaysBetweenFastCharges / 2;
+        var homeCharges = 0;
         var nextDrive = 0;
         var lastReadingAt = firstDay;
         var lastReadingDay = DateTime.MinValue;
@@ -143,11 +144,17 @@ internal sealed class DemoHistory
                 if (fast) lastFastChargeDay = day;
                 var place = fast ? car.FastChargers[day / DaysBetweenFastCharges % car.FastChargers.Count] : car.Home;
                 var type = fast ? "DC" : "AC";
-                snapshots.Add(Reading(id++, at, day, hour, rng, new ChargeReading(type, true, plan[0].PowerKw, at, null, place)));
+                // An unseen charge leaves only the reading before it, plugged in and not charging
+                // yet, and the one after it.
+                var unseen = !fast && car.UnseenChargeEvery > 0 && ++homeCharges % car.UnseenChargeEvery == 0;
+                snapshots.Add(unseen
+                    ? Reading(id++, at, day, hour, rng, new ChargeReading(type, false, 0, null, null, place))
+                    : Reading(id++, at, day, hour, rng, new ChargeReading(type, true, plan[0].PowerKw, at, null, place)));
                 foreach (var step in plan.Skip(1))
                 {
                     soc = step.Soc;
-                    snapshots.Add(Reading(id++, step.At, day, hour, rng, new ChargeReading(type, true, step.PowerKw, at, null, place)));
+                    if (!unseen)
+                        snapshots.Add(Reading(id++, step.At, day, hour, rng, new ChargeReading(type, true, step.PowerKw, at, null, place)));
                 }
 
                 // The charger stays connected a moment after the battery reaches the target, and
