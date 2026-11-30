@@ -304,5 +304,8 @@ internal static class AuthenticationSetup
         {
             Log.Information("Authentication: built-in password login (no OIDC provider configured)");
         }
+
+        if (passwordLogin.SharedPasswordWarning() is { } warning)
+            Log.Warning(warning);
     }
 }

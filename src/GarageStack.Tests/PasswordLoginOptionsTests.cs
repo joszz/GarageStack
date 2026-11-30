@@ -37,6 +37,35 @@ public class PasswordLoginOptionsTests
         Assert.True(options.Enabled);
     }
 
+    // Whoever learns the GarageStack password would have the MG account too: said at startup.
+    [Fact]
+    public void Resolve_OnTheMgPassword_WarnsAtStartup()
+    {
+        var shared = PasswordLoginOptions.Resolve(
+            Config(("SAIC_USER", "mg@example.com"), ("SAIC_PASSWORD", "mg-secret")),
+            oidcEnabled: false);
+        var own = PasswordLoginOptions.Resolve(
+            Config(("Auth:Password", "garage-secret"), ("SAIC_USER", "mg@example.com"), ("SAIC_PASSWORD", "mg-secret")),
+            oidcEnabled: false);
+
+        Assert.True(shared.UsesMgPassword);
+        Assert.Contains("AUTH_PASSWORD", shared.SharedPasswordWarning());
+        Assert.False(own.UsesMgPassword);
+        Assert.Null(own.SharedPasswordWarning());
+    }
+
+    // Behind single sign-on the password login is off, so its password opens nothing.
+    [Fact]
+    public void Resolve_OnTheMgPassword_ButSwitchedOffBySingleSignOn_SaysNothing()
+    {
+        var options = PasswordLoginOptions.Resolve(
+            Config(("SAIC_USER", "mg@example.com"), ("SAIC_PASSWORD", "mg-secret")),
+            oidcEnabled: true);
+
+        Assert.True(options.UsesMgPassword);
+        Assert.Null(options.SharedPasswordWarning());
+    }
+
     [Fact]
     public void Resolve_IgnoresBlankValues()
     {

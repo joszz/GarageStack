@@ -208,7 +208,7 @@ On by default while `OIDC_AUTHORITY` is empty. Credentials come from `AUTH_USERN
 
 Sessions last 12 hours, or 30 days with "remember me". Login is rate-limited to 10 attempts per 5 minutes per IP address.
 
-Setting dedicated credentials is worth it even without an identity provider: it keeps your MG cloud password out of the browser login form.
+Setting dedicated credentials is worth it even without an identity provider. It keeps your MG cloud password out of the browser login form, and whoever learns the GarageStack password, from a shared browser or a reused password, does not also get the MG account and with it the car. While the login runs on the MG password, the API says so in its log at every start.
 
 ```bash
 AUTH_USERNAME=jos
