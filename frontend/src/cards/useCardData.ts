@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useRdwStore } from '@/stores/rdw'
+import { useConnection } from '@/composables/useConnection'
 import type { CardDataContext } from './registry'
 
 /**
@@ -11,6 +12,7 @@ import type { CardDataContext } from './registry'
 export function useCardData() {
   const store = useVehicleStore()
   const rdw = useRdwStore()
+  const connection = useConnection()
 
   return computed((): CardDataContext | null => {
     const status = store.currentStatus
@@ -22,6 +24,7 @@ export function useCardData() {
       rdwPlateSet: rdw.hasPlate,
       todayStat: store.todayStat,
       counterScale: store.energyCounterScale,
+      reachable: connection.reachable,
     }
   })
 }

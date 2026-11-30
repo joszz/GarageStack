@@ -11,6 +11,8 @@ import { ApiError } from '@/services/apiCore'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { LONG_PRESS_MS } from '@/composables/useLongPress'
+import { resetConnection } from '@/composables/useConnection'
+import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
 import { rememberVin } from '@/utils/lastVin'
 import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 
@@ -106,6 +108,7 @@ describe('DashboardView', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    resetConnection()
     vi.unstubAllGlobals()
     Reflect.deleteProperty(navigator, 'serviceWorker')
   })
@@ -159,6 +162,18 @@ describe('DashboardView', () => {
     expect(shown).toEqual(expect.arrayContaining(['evBattery', 'odometer', 'battery12v', 'doors']))
     expect(shown).not.toContain('fuelLevel')
     expect(shown).not.toContain('rdw')
+  })
+
+  // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
+  // closes up instead of keeping an empty cell.
+  it('leaves the find-my-car card out, slot and all, while the server cannot be reached', async () => {
+    expect(cardIds(await mountView())).toContain('findMyCar')
+
+    setBrowserOnline(false)
+    const wrapper = await mountView()
+
+    expect(cardIds(wrapper)).not.toContain('findMyCar')
+    expect(cardIds(wrapper)).toContain('lights')
   })
 
   // A new install: what is happening, and where to look when it takes too long.

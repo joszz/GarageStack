@@ -27,6 +27,8 @@ export interface CardDataContext {
   todayStat: TodayStat | null
   /** How the energy counters read on this car (utils/energy). */
   counterScale: CounterScale
+  /** The server answers, so a command can reach the car (useConnection). */
+  reachable: boolean
 }
 
 interface CardDefinition {
@@ -84,7 +86,8 @@ export const CARD_DEFINITIONS = [
   },
   { id: 'climate', icon: 'wind' },
   { id: 'hvBattery', icon: 'battery-half' },
-  { id: 'findMyCar', icon: 'car-burst' },
+  // Only a command: without the server there is nothing to show, not even its info button.
+  { id: 'findMyCar', icon: 'car-burst', hasData: ({ reachable }) => reachable },
   { id: 'lights', icon: 'lightbulb' },
   {
     id: 'efficiencyDistance',
