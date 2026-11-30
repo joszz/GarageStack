@@ -13,6 +13,8 @@ on:
       - frontend/public/logo.svg
       - frontend/public/favicon.ico
       - frontend/public/apple-touch-icon-180x180.png
+      # A PhotoSwipe update from Dependabot.
+      - frontend/pnpm-lock.yaml
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -35,6 +37,9 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The screenshot viewer (PhotoSwipe) comes from the frontend's packages.
+      - uses: ./.github/actions/setup-frontend
 
       - name: Assemble the website
         run: bash site/assemble.sh _site

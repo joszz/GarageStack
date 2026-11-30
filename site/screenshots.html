@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <!-- include head -->
+    <link rel="stylesheet" href="assets/vendor/photoswipe/photoswipe.css" />
+    <link rel="stylesheet" href="assets/lightbox.css" />
+    <script type="module" src="assets/lightbox.js"></script>
     <title>Screenshots: GarageStack</title>
     <meta
       name="description"
@@ -24,7 +27,7 @@
           <h1>Screenshots</h1>
           <p class="lead">
             Taken in demo mode, so the car, its trips and the addresses are sample data. Open one to
-            see it full size.
+            see it full size and zoom in; swipe or use the arrow keys for the next one.
           </p>
           <nav class="chips" aria-label="On this page">
             <a href="#computer">
@@ -41,7 +44,12 @@
         </div>
       </header>
 
-      <section id="computer" class="section section-tight" aria-labelledby="computer-title">
+      <section
+        id="computer"
+        data-gallery
+        class="section section-tight"
+        aria-labelledby="computer-title"
+      >
         <div class="container">
           <h2 id="computer-title" class="gallery-title">On a computer</h2>
           <ul class="gallery">
@@ -349,7 +357,7 @@
         </div>
       </section>
 
-      <section id="phone" class="section section-alt" aria-labelledby="phone-title">
+      <section id="phone" data-gallery class="section section-alt" aria-labelledby="phone-title">
         <div class="container">
           <h2 id="phone-title" class="gallery-title">On a phone</h2>
           <ul class="gallery gallery-phone">
@@ -657,7 +665,7 @@
         </div>
       </section>
       <!-- The finer points, folded away so the galleries above stay the main pages. -->
-      <section id="detail" class="section" aria-label="More detail">
+      <section id="detail" data-gallery class="section" aria-label="More detail">
         <div class="container">
           <details class="gallery-more">
             <summary>
