@@ -124,6 +124,17 @@ public static class UnseenTrip
         return new TripDto(index, departure, points[^1].RecordedAt, Math.Round(drivenKm, 2), points.Length, points);
     }
 
+    /// <summary>
+    /// Whether nobody saw the trip being driven: fewer than two of its points were reported on the
+    /// way, by the car or a phone. The rest are where the car stood before and after, or placed by
+    /// someone editing the route, so its line is a guess between them and its distance the
+    /// odometer's. A trip <see cref="Build"/> made is one, and stays one until a phone's points
+    /// fill it in. Kept on the trip (<see cref="Trip.IsUnseen"/>) so the trip log can say so
+    /// without reading every trip's points.
+    /// </summary>
+    public static bool IsUnseen(IReadOnlyList<TripPoint> points) =>
+        points.Count(p => p.Source is null or TripPointSource.Phone) < 2;
+
     private static double GapMetres(TripPoint a, TripPoint b) =>
         GeoHelper.Haversine(a.Latitude, a.Longitude, b.Latitude, b.Longitude) * 1000;
 }

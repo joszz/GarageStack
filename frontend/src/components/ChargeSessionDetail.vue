@@ -157,6 +157,12 @@ const powerChart = useChargePowerChart(toRef(props, 'powerPoints'))
         >
           <font-awesome-icon :icon="icon" />{{ kind }}
         </span>
+        <span
+          v-if="session.isUnseen"
+          class="list-detail-item__mark charge-history-detail__unseen text-xs text-muted"
+        >
+          <font-awesome-icon icon="eye-slash" />{{ t('chargeHistory.unseenHint') }}
+        </span>
       </div>
     </header>
 

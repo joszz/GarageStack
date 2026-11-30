@@ -329,8 +329,8 @@ describe('TripLogDetail', () => {
     const automatic = mountDetail(logEntry({ purpose: 'commute', purposeIsAutomatic: true }))
     const chosen = mountDetail(logEntry({ purpose: 'commute' }))
 
-    expect(automatic.find('.trip-log-detail__mark').text()).toBe(en.tripLog.places.automaticHint)
-    expect(chosen.find('.trip-log-detail__mark').exists()).toBe(false)
+    expect(automatic.find('.list-detail-item__mark').text()).toBe(en.tripLog.places.automaticHint)
+    expect(chosen.find('.list-detail-item__mark').exists()).toBe(false)
   })
 
   it('marks a trip whose route was edited', () => {
@@ -339,6 +339,15 @@ describe('TripLogDetail', () => {
         .find('.trip-log-detail__edited')
         .text(),
     ).toBe(en.tripLog.editedHint)
+  })
+
+  it('says when no poll caught the trip, and nothing for one the car reported', () => {
+    expect(
+      mountDetail(logEntry({ isUnseen: true }))
+        .find('.trip-log-detail__unseen')
+        .text(),
+    ).toBe(en.tripLog.unseenHint)
+    expect(mountDetail(logEntry()).find('.trip-log-detail__unseen').exists()).toBe(false)
   })
 })
 

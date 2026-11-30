@@ -60,6 +60,16 @@ describe('ChargeSessionItem', () => {
     expect(wrapper.text()).not.toMatch(/\bDC\b/)
   })
 
+  it('marks a charge no reading caught, with why on hover', () => {
+    const unseen = mountItem(bev, { ...current, isUnseen: true }).find(
+      '.charge-history-item__unseen',
+    )
+
+    expect(unseen.attributes('aria-label')).toBe(en.chargeHistory.unseen)
+    expect(unseen.attributes('title')).toBe(en.chargeHistory.unseenHint)
+    expect(mountItem(bev, current).find('.charge-history-item__unseen').exists()).toBe(false)
+  })
+
   it('marks a session that is still going', () => {
     const wrapper = mountItem(bev, { ...current, endedAt: null })
 

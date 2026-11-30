@@ -51,6 +51,8 @@ export interface TripLogEntry {
   counterUsed?: number | null
   /** Joined from two trips, and the join can be undone. */
   isJoined?: boolean
+  /** No poll caught the car driving it: its route is a line between where it stood. */
+  isUnseen?: boolean
 }
 
 /**

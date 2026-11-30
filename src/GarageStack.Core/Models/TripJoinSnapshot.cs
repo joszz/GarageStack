@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using GarageStack.Core.Helpers;
 
 namespace GarageStack.Core.Models;
 
@@ -14,7 +15,8 @@ public sealed record TripJoinSnapshot(TripSnapshot First, TripSnapshot Second);
 /// <summary>
 /// Every stored column of a <see cref="Trip"/> but its vehicle, so undoing a join puts the trip
 /// back exactly as it was. A column added to <see cref="Trip"/> belongs here too, in
-/// <see cref="From"/> and in <see cref="ApplyTo"/>.
+/// <see cref="From"/> and in <see cref="ApplyTo"/>, unless it is read off the points
+/// (<see cref="Trip.IsUnseen"/>), which <see cref="ApplyTo"/> does again.
 /// </summary>
 public sealed record TripSnapshot(
     long Id,
@@ -89,6 +91,8 @@ public sealed record TripSnapshot(
         trip.IsHidden = IsHidden;
         trip.CreatedAt = CreatedAt;
         trip.JoinedFromJson = JoinedFromJson;
+        // Read off the points rather than kept, so a snapshot from before it existed comes back right.
+        trip.IsUnseen = UnseenTrip.IsUnseen(JsonSerializer.Deserialize<List<TripPoint>>(PointsJson) ?? []);
     }
 }
 

@@ -85,6 +85,7 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         e.IsHidden,
         e.IsEdited,
         e.IsJoined,
+        e.IsUnseen,
         Max = Math.Round(e.MaxSpeedKmh ?? -1, 6),
         Avg = Math.Round(e.AvgMovingSpeedKmh ?? -1, 6),
         Counter = Math.Round(e.CounterUsed ?? -1, 6),
@@ -205,6 +206,28 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
 
         await OnBothAsync(3, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
         await AssertSameAsync(ct);
+    }
+
+    // A drive no poll caught is marked so in the log; joined with one the car reported, the trip
+    // has fixes of its own and is not, and undone it is again.
+    [Fact]
+    public async Task AnUnseenTrip_IsMarked_UntilJoinedWithASeenOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
+        var unseen = log.ToList().FindIndex(e => e.IsUnseen);
+        if (unseen < 0) Assert.Skip("This demo car drove no trip the polls missed");
+        Assert.True((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
+        Assert.False(log[unseen + 1].IsUnseen);
+
+        await OnBothAsync(unseen, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.False((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
+
+        await OnBothAsync(unseen, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.True((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
     }
 
     [Fact]

@@ -179,6 +179,7 @@ public class ChargeSessionHistoryTests
         Assert.Equal(99.6, session.EndSocPercent);
         Assert.Equal(1200, session.OdometerKm);
         Assert.Null(session.ChargingType);
+        Assert.True(session.IsUnseen);
     }
 
     // 25/11: the car topped up at 100 % and woke at 99.8 %: nothing gained, nothing shown.
@@ -207,6 +208,7 @@ public class ChargeSessionHistoryTests
 
         var session = Assert.Single(sessions);
         Assert.Equal(T0.AddMinutes(20), session.StartedAt);
+        Assert.False(session.IsUnseen);
     }
 
     // Too far from any reading to say where the battery stood: left out rather than guessed.

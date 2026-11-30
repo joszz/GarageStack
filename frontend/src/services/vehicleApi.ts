@@ -190,6 +190,11 @@ export interface ChargeSession {
    */
   batteryEnergyGainedKwh: number | null
   maxPowerKw: number | null
+  /**
+   * No reading caught it charging: rebuilt from the times the car reported afterwards, with the
+   * levels from just before and after it, and no power.
+   */
+  isUnseen?: boolean
 }
 
 export interface ChargeSessionPowerPoint {

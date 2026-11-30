@@ -42,6 +42,8 @@
     "sessions": "Sessions",
     "timeCharging": "Time charging",
     "ongoing": "In progress",
+    "unseen": "Not seen charging",
+    "unseenHint": "No reading caught this charge. It is rebuilt from the times the car reported afterwards, with the battery level from just before and just after it. Its power is not known.",
     "stateOfCharge": "State of charge",
     "odometer": "Odometer",
     "batteryEnergyGained": "Battery energy gained",
@@ -1115,7 +1117,9 @@
     "showHidden": "Show hidden trip | Show {n} hidden trips",
     "editRoute": "Edit route",
     "edited": "Edited",
-    "editedHint": "The route was edited by hand. The distance still comes from the odometer."
+    "editedHint": "The route was edited by hand. The distance still comes from the odometer.",
+    "unseen": "Not seen driving",
+    "unseenHint": "The car reported no position while it drove this trip. The route is drawn dashed, as a straight line between where it stood, and the distance comes from the odometer."
   },
   "tripEdit": {
     "title": "Edit route",

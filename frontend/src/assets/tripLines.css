@@ -1,0 +1,8 @@
+/* The lines drawn over a trip's route, the same on the map page, in the route editor and on the
+   trip log's route preview. Leaflet draws them as SVG paths outside Vue's renderer, so these are
+   plain global classes. */
+
+/* Laid over a trip's line where nobody saw the car drive, so the line shows there as dashes. */
+.trip-added-line {
+  stroke: var(--color-surface);
+}

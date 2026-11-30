@@ -56,6 +56,14 @@ const {
         <span v-else-if="ongoing" class="list-row__pill list-row__pill--active text-xs">{{
           t('chargeHistory.ongoing')
         }}</span>
+        <font-awesome-icon
+          v-if="session.isUnseen"
+          icon="eye-slash"
+          class="list-row__mark charge-history-item__unseen"
+          :title="t('chargeHistory.unseenHint')"
+          role="img"
+          :aria-label="t('chargeHistory.unseen')"
+        />
       </span>
 
       <span

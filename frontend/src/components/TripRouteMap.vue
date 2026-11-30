@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/assets/tripLines.css'
 import '@/assets/tripMarkers.css'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,7 +10,7 @@ import { useBasemap } from '@/composables/useBasemap'
 import { fitToPoints, L, type FitPadding, type LeafletMap } from '@/utils/leaflet'
 import { latLngsOf, type LatLng } from '@/utils/geo'
 import { speedSegments, speedToColor } from '@/utils/speedColors'
-import { phoneStretches } from '@/utils/tripSources'
+import { addedStretches, phoneStretches } from '@/utils/tripSources'
 import { tripEndIcon, tripStartIcon } from '@/utils/tripMarkers'
 import PhoneSourceKey from './PhoneSourceKey.vue'
 import { useConnection } from '@/composables/useConnection'
@@ -31,6 +32,9 @@ const { t } = useI18n()
 // Editing the route needs the server: the button is not offered without it.
 const connection = useConnection()
 const phoneLines = computed(() => phoneStretches(props.points ?? []))
+// Dashed where nobody saw the car drive, as on the map page: the whole line of a drive no poll
+// caught, which would otherwise read as a route the car reported.
+const addedLines = computed(() => addedStretches(props.points ?? []))
 
 // A preview that cannot be panned or zoomed, as the dashboard's location card. It zooms in
 // quarter steps, so a trip fills the preview instead of waiting for the next whole zoom level,
@@ -172,6 +176,15 @@ watch(framed, () => {
         :color="segment.color"
         :weight="5"
         :opacity="0.9"
+        :interactive="false"
+      />
+      <LPolyline
+        v-for="(run, i) in addedLines"
+        :key="`added-${i}`"
+        :lat-lngs="run"
+        class-name="trip-added-line"
+        :weight="5"
+        dash-array="6 8"
         :interactive="false"
       />
       <LPolyline
