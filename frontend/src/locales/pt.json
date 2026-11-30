@@ -73,6 +73,7 @@
   "dashboard": {
     "title": "Painel",
     "noData": "Nenhum dado disponível",
+    "firstRunHint": "Ainda não chegou nada do carro. Após o primeiro início, o gateway entra na sua conta MG e pede ao carro o seu estado, o que leva alguns minutos; um carro dormindo informa quando acordar de novo. Ainda nada depois de uma hora?",
     "cardWithoutData": "Oculto até o seu carro informar este dado",
     "editLayout": "Editar layout",
     "doneEditing": "Concluir",
@@ -217,7 +218,7 @@
     "wentOnline": "O veículo está online",
     "wentOffline": "O veículo ficou offline",
     "gatewaySignedOut": "Falha ao entrar na conta MG",
-    "gatewaySignedOutHint": "O gateway não consegue entrar na conta MG, então não chegam novos dados do carro. Ele tenta novamente a cada 15 minutos.",
+    "gatewaySignedOutHint": "O gateway não consegue entrar na conta MG, então não chegam novos dados do carro. Ele tenta novamente a cada 15 minutos. Na maioria das vezes, o app da MG ou outro programa entrou com a mesma conta, pois a MG permite uma sessão por vez, ou a senha mudou.",
     "fuel": "Combustível",
     "range": "Autonomia",
     "odometer": "Odômetro",
@@ -847,7 +848,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viagens",
-      "desc": "Um mês ou um ano de viagens como planilha, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados antes, o que pode levar um tempo para um ano inteiro.",
+      "desc": "Um mês ou um ano de viagens como planilha, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados antes, o que pode levar um tempo para um ano inteiro. O GarageStack não é certificado por nenhuma autoridade fiscal: confira o registro antes de entregá-lo.",
       "download": "Baixar CSV",
       "lookingUp": "Pesquisando endereços: falta {n} viagem | Pesquisando endereços: faltam {n} viagens",
       "empty": "Nenhuma viagem neste período."
@@ -886,6 +887,7 @@
     "higherIsBetter": "maior é melhor"
   },
   "common": {
+    "troubleshooting": "Veja o guia de solução de problemas",
     "aboutPage": "Sobre esta página",
     "apply": "Aplicar",
     "kwh": "kWh",

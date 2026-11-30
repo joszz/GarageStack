@@ -212,7 +212,7 @@ docker run -d \
 
 **Unraid:** import `unraid/garagestack.xml` from Community Apps and fill in the variables in the template UI.
 
-See [`docker/all-in-one/README.md`](docker/all-in-one/README.md) for the volume layout and Unraid setup steps, and [`CONFIGURATION.md`](documentation/CONFIGURATION.md) for every variable.
+See [`docker/all-in-one/README.md`](docker/all-in-one/README.md) for the volume layout and Unraid setup steps, and [`CONFIGURATION.md`](documentation/CONFIGURATION.md) for every variable. Nothing arriving from the car? See [`TROUBLESHOOTING.md`](documentation/TROUBLESHOOTING.md).
 
 ---
 
@@ -459,12 +459,14 @@ Note: "keys left in the car" is not currently supported because the SAIC MQTT ga
 
 **Trip log** in the sidebar lists the saved trips for a month or a whole year, picked under **Filters** at the top right; the period shows under the title. For each trip it shows the date and times, the addresses it left from and arrived at, and the odometer at either end.
 
+GarageStack keeps the log for you; it is not certified by any tax authority, and what it records is only as complete as what the car reported. Check the log before you hand it in, above all trips the car reported no route for and any you hid or joined.
+
 - **Purpose.** Mark a trip as business, commute or private. Choosing the same purpose again clears it. When trips in the period have no purpose yet, one button gives them all the same one; trips that already have a purpose keep it.
 - **Home and work.** Set your home and work places once (under **Settings > Vehicle > Home and work**, or click a trip's start or end address to use it). A car has one home and can have several work places. Every trip between home and a work place is marked as a commute: the trips already in the log, and each new one as soon as it is saved. A trip counts as ending at a place when it ends within its radius (250 m unless you change it), so parking down the street or in the office garage still counts. Trips you classified yourself, or deliberately left unclassified, are never changed; an automatic commute shows "Automatic", and choosing another purpose overrides it. Moving or removing a place updates the automatic ones. Business and private stay yours to choose. The places are kept per car in GarageStack's own database.
 - **Arriving and leaving.** Switch on **Notify on arrival and departure** for a place, and the car parking there, or driving away from it, sends a notification (see [Push notifications](#push-notifications)). It is off for every place until you switch it on, and each device can still leave those two types out.
 - **Notes.** Record anything a trip log should say, such as who you visited or why you took another route. Notes save when you leave the field.
 - **Hide a trip.** A trip the GPS got wrong, or one that should not count, can be hidden: it leaves the map, the statistics, the dashboard, the totals and the export, and is listed only once **Show hidden trips** is switched on under **Filters**, where **Show again** brings it back. Nothing is deleted.
-- **Join two trips.** A short stop, such as filling up on the way to work, splits one drive into two trips. **Join with next trip** (tap twice) makes them one, from the first one's start to the second one's end, with both notes kept. A purpose you chose for either is kept; otherwise it is labelled again from the new ends, so home to the fuel station to work becomes a commute. A join cannot be undone.
+- **Join two trips.** A short stop, such as filling up on the way to work, splits one drive into two trips. **Join with next trip** (tap twice) makes them one, from the first one's start to the second one's end, with both notes kept. A purpose you chose for either is kept; otherwise it is labelled again from the new ends, so home to the fuel station to work becomes a commute. **Undo join** (tap twice) puts the two trips back as they were before the join; changes made to the joined trip since are lost. Joins made one after another are undone one at a time, the last first.
 - **Edit the route.** When the car reported its first position some way down the road, or the line cuts through places you never drove, **Edit route** (the pen on a trip's route preview in the trip log, or under the selected trip on the map) opens the trip on a map of its own. Move the start or the end by tapping the map or dragging the marker, use the parking spot before or after the trip with one tap, and add or remove points in between. Every step can be undone, and **Reset to recorded** goes back to the route as the car reported it. The car's own positions are never moved, only added to, and points you placed are drawn dashed. Saving updates the map, the addresses and the speeds; the distance in the log stays the one the odometer counted. Leaving with unsaved changes asks first.
 - **Totals.** The distance per purpose for the period is shown at the top. On a phone only the total shows until you open **Show the purposes**. Click **All trips** for the driving time, the average and longest trip and the average speed, and on a hybrid the fuel used and the average consumption.
 - **Trip details.** On a computer the selected trip's details stand beside the list and never reach past the bottom of the window; what does not fit scrolls inside them. On a phone or tablet a trip opens its details in a dialog.
@@ -773,6 +775,7 @@ Every proxy in front of the API (yours, and with Compose the frontend container)
 
 For running GarageStack:
 
+- [`TROUBLESHOOTING.md`](documentation/TROUBLESHOOTING.md): no data, a failed MG sign-in, a missing trip or charge, and a container that will not start
 - [`CONFIGURATION.md`](documentation/CONFIGURATION.md): every setting, with its default
 - [`AUTHENTICATION.md`](documentation/AUTHENTICATION.md): single sign-on, the built-in login, and provider examples
 - [`API.md`](documentation/API.md): the REST API and its reference page, for scripts and integrations

@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import ConnectionModal from '../ConnectionModal.vue'
 import { DetailModalStub } from './stubs'
 import type { CarConnection } from '@/utils/carConnection'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 
 const store = vi.hoisted(() => ({
   state: null as { currentStatus: { lastVehicleStateAt: string | null } | null } | null,
@@ -60,10 +61,13 @@ describe('ConnectionModal', () => {
     expect(row(wrapper, 'carStatus.liveUpdates')?.get('.badge-success').text()).toBe(
       'carStatus.connected',
     )
-    // Only the links' own hint: an online car needs no explaining.
+    // Only the links' own hint, with where to look when one fails: an online car needs no explaining.
     expect(wrapper.findAll('.detail-modal__hint').map((p) => p.text())).toEqual([
-      'carStatus.linksHint',
+      'carStatus.linksHint common.troubleshooting',
     ])
+    const guide = wrapper.get('.detail-modal__hint a')
+    expect(guide.attributes('href')).toBe(TROUBLESHOOTING_URL)
+    expect(guide.attributes('target')).toBe('_blank')
   })
 
   it('explains an offline car and a failed MG sign-in', () => {

@@ -10,6 +10,7 @@ import { useGatewayStatus } from '@/composables/useGatewayStatus'
 import { useDataFreshness } from '@/composables/useDataFreshness'
 import type { CarConnection } from '@/utils/carConnection'
 import type { BadgeVariant } from '@/utils/levels'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 
 // What the menu's Online button opens: the car's own state, when it was last online, and the
 // links between it and this page (the MG account, the server, live updates), any of which
@@ -97,7 +98,12 @@ const gatewayRow = computed<{ text: string; badge: BadgeVariant }>(() => {
           </template>
         </DetailListItem>
       </div>
-      <p class="detail-modal__hint">{{ t('carStatus.linksHint') }}</p>
+      <p class="detail-modal__hint">
+        {{ t('carStatus.linksHint') }}
+        <a :href="TROUBLESHOOTING_URL" target="_blank" rel="noopener">{{
+          t('common.troubleshooting')
+        }}</a>
+      </p>
     </section>
   </DetailModal>
 </template>

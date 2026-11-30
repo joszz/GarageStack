@@ -73,6 +73,7 @@
   "dashboard": {
     "title": "Dashboard",
     "noData": "No data available",
+    "firstRunHint": "Nothing has arrived from the car yet. After the first start the gateway signs in to your MG account and asks the car for its status, which takes a few minutes; a car that is asleep reports when it next wakes up. Still nothing after an hour?",
     "cardWithoutData": "Hidden until your car reports this",
     "editLayout": "Edit layout",
     "doneEditing": "Done",
@@ -217,7 +218,7 @@
     "wentOnline": "Vehicle is online",
     "wentOffline": "Vehicle went offline",
     "gatewaySignedOut": "MG sign-in failed",
-    "gatewaySignedOutHint": "The gateway cannot sign in to the MG account, so no new data arrives from the car. It tries again every 15 minutes.",
+    "gatewaySignedOutHint": "The gateway cannot sign in to the MG account, so no new data arrives from the car. It tries again every 15 minutes. Most often the MG app or another program signed in with the same account, as MG allows one session at a time, or the password changed.",
     "fuel": "Fuel",
     "range": "Range",
     "odometer": "Odometer",
@@ -847,7 +848,7 @@
     },
     "tripLogExport": {
       "title": "Trip log",
-      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year.",
+      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. GarageStack is not certified by any tax authority: check the log before you hand it in.",
       "download": "Download CSV",
       "lookingUp": "Looking up addresses: {n} trip to go | Looking up addresses: {n} trips to go",
       "empty": "No trips in this period."
@@ -886,6 +887,7 @@
     "higherIsBetter": "higher is better"
   },
   "common": {
+    "troubleshooting": "See the troubleshooting guide",
     "aboutPage": "About this page",
     "apply": "Apply",
     "kwh": "kWh",

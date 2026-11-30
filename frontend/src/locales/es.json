@@ -73,6 +73,7 @@
   "dashboard": {
     "title": "Panel",
     "noData": "No hay datos disponibles",
+    "firstRunHint": "Todavía no ha llegado nada del coche. Tras el primer arranque, la pasarela inicia sesión en tu cuenta de MG y pide al coche su estado, lo que tarda unos minutos; un coche dormido informa cuando vuelve a despertarse. ¿Sigue sin llegar nada después de una hora?",
     "cardWithoutData": "Oculta hasta que tu coche envíe este dato",
     "editLayout": "Editar diseño",
     "doneEditing": "Hecho",
@@ -217,7 +218,7 @@
     "wentOnline": "El vehículo está en línea",
     "wentOffline": "El vehículo se desconectó",
     "gatewaySignedOut": "Error al iniciar sesión en MG",
-    "gatewaySignedOutHint": "La pasarela no puede iniciar sesión en la cuenta de MG, así que no llegan datos nuevos del coche. Lo vuelve a intentar cada 15 minutos.",
+    "gatewaySignedOutHint": "La pasarela no puede iniciar sesión en la cuenta de MG, así que no llegan datos nuevos del coche. Lo vuelve a intentar cada 15 minutos. Lo más habitual es que la app de MG u otro programa haya iniciado sesión con la misma cuenta, ya que MG solo permite una sesión a la vez, o que haya cambiado la contraseña.",
     "fuel": "Combustible",
     "range": "Alcance",
     "odometer": "Odómetro",
@@ -847,7 +848,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viaje",
-      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero.",
+      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero. GarageStack no está certificado por ninguna autoridad fiscal: revisa el registro antes de entregarlo.",
       "download": "Descargar CSV",
       "lookingUp": "Buscando direcciones: falta {n} viaje | Buscando direcciones: faltan {n} viajes",
       "empty": "No hay viajes en este período."
@@ -886,6 +887,7 @@
     "higherIsBetter": "más alto es mejor"
   },
   "common": {
+    "troubleshooting": "Consulta la guía de solución de problemas",
     "aboutPage": "Acerca de esta página",
     "apply": "Aplicar",
     "kwh": "kWh",

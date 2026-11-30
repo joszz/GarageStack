@@ -360,6 +360,13 @@ body,
   flex-wrap: wrap;
 }
 
+/* An empty state that explains: a heading, what is going on, and a link, one under the other. */
+.empty-state--guide {
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 40rem;
+}
+
 /* A line under a page's heading about the data on it: the server could not be reached, so it is
    what this browser saved (OfflineNotice), or the car has not reported for a while
    (StaleDataNotice). */

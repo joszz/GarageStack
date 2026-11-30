@@ -73,6 +73,7 @@
   "dashboard": {
     "title": "Dashboard",
     "noData": "Geen gegevens beschikbaar",
+    "firstRunHint": "Er is nog niets van de auto binnengekomen. Na de eerste start logt de gateway in op je MG-account en vraagt de auto om zijn status; dat duurt een paar minuten. Een auto die slaapt, meldt zich als hij weer wakker wordt. Na een uur nog steeds niets?",
     "cardWithoutData": "Verborgen tot je auto dit doorgeeft",
     "editLayout": "Indeling bewerken",
     "doneEditing": "Klaar",
@@ -217,7 +218,7 @@
     "wentOnline": "Voertuig is online",
     "wentOffline": "Voertuig is offline gegaan",
     "gatewaySignedOut": "Inloggen bij MG mislukt",
-    "gatewaySignedOutHint": "De gateway kan niet inloggen op het MG-account, dus er komt geen nieuwe data van de auto binnen. Hij probeert het elke 15 minuten opnieuw.",
+    "gatewaySignedOutHint": "De gateway kan niet inloggen op het MG-account, dus er komt geen nieuwe data van de auto binnen. Hij probeert het elke 15 minuten opnieuw. Meestal heeft de MG-app of een ander programma met hetzelfde account ingelogd, want MG staat één sessie tegelijk toe, of is het wachtwoord gewijzigd.",
     "fuel": "Brandstof",
     "range": "Bereik",
     "odometer": "Kilometerteller",
@@ -847,7 +848,7 @@
     },
     "tripLogExport": {
       "title": "Rittenregistratie",
-      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden die een rittenregistratie vraagt. Verborgen ritten blijven buiten de export. Adressen die nog niet zijn opgezocht, worden eerst opgezocht; voor een heel jaar kan dat even duren.",
+      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden die een rittenregistratie vraagt. Verborgen ritten blijven buiten de export. Adressen die nog niet zijn opgezocht, worden eerst opgezocht; voor een heel jaar kan dat even duren. GarageStack is door geen enkele belastingdienst gecertificeerd: controleer de registratie voordat je die inlevert.",
       "download": "CSV downloaden",
       "lookingUp": "Adressen opzoeken: nog {n} rit | Adressen opzoeken: nog {n} ritten",
       "empty": "Geen ritten in deze periode."
@@ -886,6 +887,7 @@
     "higherIsBetter": "hoger beter is"
   },
   "common": {
+    "troubleshooting": "Bekijk de probleemoplossing",
     "aboutPage": "Over deze pagina",
     "apply": "Toepassen",
     "kwh": "kWh",

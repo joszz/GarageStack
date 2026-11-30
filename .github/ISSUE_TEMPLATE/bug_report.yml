@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for reporting! Only a few fields are required; fill in what you can, and leave the rest empty.
 
-        Data stopped coming in? Signing in to the official MG app with the same account signs GarageStack out, see [MG iSmart account and session limits](https://github.com/joszz/GarageStack#mg-ismart-account-and-session-limits). This issue is public, so leave out your VIN, licence plate and passwords.
+        Data stopped coming in, or a trip or charge is missing? [TROUBLESHOOTING.md](https://github.com/joszz/GarageStack/blob/main/documentation/TROUBLESHOOTING.md) covers the usual causes; signing in to the official MG app with the same account signs GarageStack out, for one. This issue is public, so leave out your VIN, licence plate and passwords.
 
   - type: textarea
     id: description
