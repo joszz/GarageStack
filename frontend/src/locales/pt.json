@@ -1504,6 +1504,7 @@
     "vehicleState": "Estado do veículo",
     "chargeState": "Estado da carga",
     "staleWarning": "O carro não envia dados há mais de {hours} horas. O gateway pode estar fora do ar ou desconectado, ou o carro fora de alcance. Atualizar pede os dados agora.",
+    "staleNotice": "Último envio do carro: {time}. O que esta página mostra pode estar desatualizado.",
     "pollingHint": "Enquanto o carro anda ou carrega, o gateway pede dados com frequência. Um carro estacionado e dormindo ele consulta cerca de uma vez por dia, então dados de algumas horas são normais nesse caso.",
     "refreshNow": "Atualizar agora",
     "withRelative": "{time} ({relative})"

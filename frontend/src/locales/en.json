@@ -1504,6 +1504,7 @@
     "vehicleState": "Vehicle state",
     "chargeState": "Charging state",
     "staleWarning": "No report from the car for over {hours} hours. The gateway may be down or signed out, or the car out of reach. Refresh asks it now.",
+    "staleNotice": "Last report from the car: {time}. What this page shows may be out of date.",
     "pollingHint": "While the car drives or charges, the gateway asks it for news often. A parked car that has gone to sleep it asks about once a day, so data some hours old is normal then.",
     "refreshNow": "Refresh now",
     "withRelative": "{time} ({relative})"

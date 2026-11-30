@@ -356,9 +356,12 @@ body,
   flex-wrap: wrap;
 }
 
-/* The page shows the car as this browser saved it, as the server could not be reached. */
-.offline-notice {
+/* A line under a page's heading about the data on it: the server could not be reached, so it is
+   what this browser saved (OfflineNotice), or the car has not reported for a while
+   (StaleDataNotice). */
+.page-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem;
   margin-bottom: 1rem;
@@ -371,10 +374,22 @@ body,
   font-size: 0.875rem;
 }
 
-.offline-notice > svg {
+.page-notice > svg {
   flex-shrink: 0;
   margin-top: 0.2rem;
   color: var(--color-warning-text);
+}
+
+/* The text takes the room the icon leaves; a button follows it, and on a narrow screen goes onto
+   a line of its own. */
+.page-notice__text {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.page-notice__action {
+  flex: none;
+  margin-left: auto;
 }
 
 /* ── Status card grid ─────────────────────────────────────── */

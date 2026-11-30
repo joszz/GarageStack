@@ -35,6 +35,7 @@ import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
 import ViewHeader from '@/components/ViewHeader.vue'
+import StaleDataNotice from '@/components/StaleDataNotice.vue'
 
 const { t } = useI18n()
 const store = useVehicleStore()
@@ -267,6 +268,7 @@ onUnmounted(() => {
         <EditLayoutButton v-model="editMode" :cards-shown="cardsShown" @reset="resetLayout" />
       </template>
     </ViewHeader>
+    <StaleDataNotice />
 
     <!-- Edit mode: same grid with draggable card-slot wrappers -->
     <template v-if="editMode">
