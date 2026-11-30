@@ -1504,6 +1504,7 @@
     "vehicleState": "Voertuigstatus",
     "chargeState": "Laadstatus",
     "staleWarning": "Al meer dan {hours} uur geen melding van de auto. De gateway kan uit staan of uitgelogd zijn, of de auto is buiten bereik. Vernieuwen vraagt het nu aan de auto.",
+    "staleNotice": "Laatste melding van de auto: {time}. Wat deze pagina toont, kan verouderd zijn.",
     "pollingHint": "Zolang de auto rijdt of laadt, vraagt de gateway vaak om nieuwe data. Een geparkeerde auto die slaapt vraagt hij ongeveer één keer per dag, dus data van een paar uur oud is dan normaal.",
     "refreshNow": "Nu vernieuwen",
     "withRelative": "{time} ({relative})"

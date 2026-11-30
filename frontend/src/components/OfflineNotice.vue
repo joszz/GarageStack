@@ -34,8 +34,8 @@ const message = computed(() => {
 </script>
 
 <template>
-  <div v-if="!connection.reachable" class="offline-notice" role="status">
+  <div v-if="!connection.reachable" class="page-notice" role="status">
     <font-awesome-icon icon="wifi" aria-hidden="true" />
-    <span>{{ message }}</span>
+    <span class="page-notice__text">{{ message }}</span>
   </div>
 </template>
