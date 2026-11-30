@@ -174,6 +174,8 @@ public class PoiRepository(
                         && p.Latitude >= minLat && p.Latitude <= maxLat
                         && p.Longitude >= minLng && p.Longitude <= maxLng)
             .AsNoTracking()
+            // Ordered so a box past the cap keeps the same rows on every read.
+            .OrderBy(p => p.Id)
             .Take(MaxPoisPerBoundsQuery)
             .ToListAsync(ct);
 

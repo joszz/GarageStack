@@ -65,9 +65,9 @@ public sealed class PoiPreCachingService(
     {
         var refresh = await PoiTileFetcher.RefreshAsync(
             repository, source, poiType, lat, lng, PreCacheRadiusKm, maxTiles: null, fetch,
-            (ex, cellLat, cellLng) => logger.LogWarning(ex,
-                "Failed to pre-cache {Upstream} {PoiType} tile ({CellLat},{CellLng}) for {Vin}",
-                upstream, poiType, cellLat, cellLng, vinForLog),
+            (ex, cellLat, cellLng) => logger.LogWarning(UpstreamOutage.StackWorthy(ex),
+                "Failed to pre-cache {Upstream} {PoiType} tile ({CellLat},{CellLng}) for {Vin}: {Reason}",
+                upstream, poiType, cellLat, cellLng, vinForLog, UpstreamOutage.Describe(ex)),
             ct);
 
         if (refresh.Missing == 0)

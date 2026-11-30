@@ -139,7 +139,8 @@ internal static class ApiHostingExtensions
 
     /// <summary>
     /// One log line per request: at Information for a refusal or a slow answer, at Error for a
-    /// failure, at Debug for the everyday successful rest (see <see cref="RequestLogLevel"/>).
+    /// failure, at Debug for the everyday successful rest (see <see cref="RequestLogLevel"/>). A
+    /// request the client hung up on is a refusal-level 499, not a failure.
     /// Health probes, which Docker and uptime monitors send every few seconds, stay out entirely;
     /// a failing readiness check is logged where it fails. The path is logged with its VIN
     /// shortened, as everywhere else at Information level.
@@ -161,9 +162,20 @@ internal static class ApiHostingExtensions
     [
         new("RequestMethod", new ScalarValue(context.Request.Method)),
         new("RequestPath", new ScalarValue(LogRedaction.RequestPath(requestPath))),
-        new("StatusCode", new ScalarValue(statusCode)),
+        new("StatusCode", new ScalarValue(
+            statusCode == StatusCodes.Status500InternalServerError && context.RequestAborted.IsCancellationRequested
+                ? ClientClosedRequest
+                : statusCode)),
         new("Elapsed", new ScalarValue(elapsedMs)),
     ];
+
+    // nginx's code for a request the client hung up on, which is what ASP.NET answers it with too.
+    private const int ClientClosedRequest = 499;
+
+    // Serilog logs a request the client hung up on (a reload, a closed tab, a phone losing signal)
+    // as a 500 and leaves the cancellation out, so it read as a server failure with no reason.
+    private static bool ClientHungUp(HttpContext context, Exception ex) =>
+        ex is OperationCanceledException or IOException && context.RequestAborted.IsCancellationRequested;
 
     // A successful answer slower than this is worth a line even when nothing went wrong.
     private const double SlowRequestMs = 1000;
@@ -173,7 +185,7 @@ internal static class ApiHostingExtensions
     // stay in. A 101 is a live-update connection ending, its time how long it was open.
     internal static LogEventLevel RequestLogLevel(HttpContext context, double elapsedMs, Exception? ex)
     {
-        if (ex is not null) return LogEventLevel.Error;
+        if (ex is not null) return ClientHungUp(context, ex) ? LogEventLevel.Information : LogEventLevel.Error;
         if (HealthEndpoints.IsHealthProbe(context.Request.Path)) return LogEventLevel.Verbose;
         var status = context.Response.StatusCode;
         if (status >= StatusCodes.Status500InternalServerError) return LogEventLevel.Error;
