@@ -45,4 +45,20 @@ public class PoiRepositoryPostgresTests
         Assert.Equal([PoiTypePolicy.Fuel, PoiTypePolicy.ServiceArea], layers);
         Assert.Equal(2, cachedTiles);
     }
+
+    // What the map reads: capped, so it has to be ordered or EF warns on every start.
+    [Fact]
+    public async Task TheMapsRead_FindsWhatIsInTheBounds()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var repository = new PoiRepository(db, new MemoryCache(new MemoryCacheOptions()));
+        await repository.UpsertTileAsync(
+            Source, PoiTypePolicy.Fuel, CellLat, CellLng, [Services(PoiTypePolicy.Fuel)], TimeSpan.FromDays(7), ct);
+
+        var found = await repository.GetPoisInBoundsAsync(Source, PoiTypePolicy.Fuel, 52.0, 5.0, 52.2, 5.2, ct);
+
+        Assert.Equal("way/123456", Assert.Single(found).ExternalId);
+    }
 }

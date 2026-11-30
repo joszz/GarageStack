@@ -27,8 +27,9 @@ public sealed class PoiService(
         var refresh = await PoiTileFetcher.RefreshAsync(
             repository, PoiCacheDefaults.OverpassSource, poiType, lat, lng, radiusKm, PoiTileFetcher.DefaultMaxOnDemandTiles,
             (cellLat, cellLng, token) => overpassClient.FetchAsync(poiType, cellLat, cellLng, token),
-            (ex, cellLat, cellLng) => logger.LogWarning(ex,
-                "On-demand Overpass fetch failed for {PoiType} ({CellLat},{CellLng})", poiType, cellLat, cellLng),
+            (ex, cellLat, cellLng) => logger.LogWarning(UpstreamOutage.StackWorthy(ex),
+                "On-demand Overpass fetch failed for {PoiType} ({CellLat},{CellLng}): {Reason}",
+                poiType, cellLat, cellLng, UpstreamOutage.Describe(ex)),
             ct);
 
         // hasMore = uncached tiles still remain after this request (either more exist beyond

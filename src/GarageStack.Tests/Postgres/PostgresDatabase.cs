@@ -67,13 +67,15 @@ internal sealed class PostgresDatabase : IAsyncDisposable
 
     /// <summary>
     /// A context on this database, as the services get one. Dispose it. A query that cuts an
-    /// unordered, unfiltered result with First fails the test: EF only warns about it, and only
+    /// unordered result with First, Take or Skip fails the test: EF only warns about it, and only
     /// in the relational pipeline, so the in-memory tests never see it.
     /// </summary>
     public AppDbContext CreateContext() =>
         new(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(ConnectionString)
-            .ConfigureWarnings(w => w.Throw(CoreEventId.FirstWithoutOrderByAndFilterWarning))
+            .ConfigureWarnings(w => w.Throw(
+                CoreEventId.FirstWithoutOrderByAndFilterWarning,
+                CoreEventId.RowLimitingOperationWithoutOrderByWarning))
             .Options);
 
     public async ValueTask DisposeAsync()

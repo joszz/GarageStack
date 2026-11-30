@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using GarageStack.Api.Services;
+using GarageStack.Core.Configuration;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
@@ -70,6 +71,7 @@ public sealed class DiagnosticsExportTests : IDisposable
             gatewaySignIn,
             new DiagnosticsFeatures(false, new Dictionary<string, bool> { ["rdw"] = true }),
             new LogDirectories(new Dictionary<string, string?> { ["api"] = _logs, ["worker"] = null }),
+            VehicleDefaults.Default with { Battery = new HvBatteryCapacity(70) },
             new FixedTimeProvider(Now));
         var target = new MemoryStream();
         await export.WriteAsync(target, ct);
@@ -143,6 +145,9 @@ public sealed class DiagnosticsExportTests : IDisposable
         Assert.Equal("phev", car.RootElement.GetProperty("vehicleType").GetString());
         Assert.Equal("AS33P S", car.RootElement.GetProperty("series").GetString());
         Assert.Equal("1", car.RootElement.GetProperty("configuration").GetProperty("BType").GetString());
+        // Never set for the car, so HV_BATTERY_CAPACITY_KWH counts.
+        Assert.Equal(JsonValueKind.Null, car.RootElement.GetProperty("hvBatteryCapacityKwhSetting").ValueKind);
+        Assert.Equal(70, car.RootElement.GetProperty("hvBatteryCapacityKwh").GetDouble());
 
         using var diagnostics = JsonDocument.Parse(await ReadAsync(zip, "diagnostics.json", ct));
         var root = diagnostics.RootElement;
