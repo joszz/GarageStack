@@ -14,12 +14,17 @@ export interface PurposeCard {
   variant?: 'info' | 'success' | 'warning'
   share: number
   note: string
+  /** Opens something behind the card, such as marking every unclassified trip at once. */
+  clickable?: boolean
+  /** What clicking the card does, as its tooltip. */
+  subtitle?: string
 }
 
 // The trip log's distance per purpose, each in its own colour with its share of the distance as a
 // bar: in the row of totals on a wider screen, in the dialog behind "With a purpose" on a phone.
 // The cards are this component's roots, so they lie in the grid of whatever holds them.
 defineProps<{ cards: readonly PurposeCard[] }>()
+const emit = defineEmits<{ (e: 'open', key: PurposeKey): void }>()
 
 const units = useUnits()
 </script>
@@ -41,6 +46,9 @@ const units = useUnits()
       :note="card.note"
       :share="card.share"
       :share-label="card.note"
+      :subtitle="card.subtitle"
+      :clickable="card.clickable"
+      @click="emit('open', card.key)"
     />
   </CardInfoWrap>
 </template>

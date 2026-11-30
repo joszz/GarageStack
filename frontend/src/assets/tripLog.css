@@ -35,6 +35,17 @@
   .trip-log-totals__all {
     grid-column: auto;
   }
+
+  /* Five in a row leave a card under 190 px at 1280 px, where the chevron of the unclassified
+     card would wrap its label and note onto a second line and make the whole row taller. Closer
+     spacing keeps them on one. */
+  .trip-log-totals .status-card {
+    gap: 0.5rem;
+  }
+
+  .trip-log-totals .status-card__chevron {
+    margin-left: -0.25rem;
+  }
 }
 
 /* ── Driving figures, in the dialog behind "All trips" ────── */
@@ -116,31 +127,21 @@
   }
 }
 
-/* ── Classify every unclassified trip at once ─────────────── */
+/* ── Classify every unclassified trip at once, in the dialog behind the unclassified card ── */
 
-.trip-log-bulk {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.6rem 0.9rem;
-  margin-bottom: 1rem;
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-warning);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+/* The three purposes side by side, each as wide as the others. */
+.trip-log-classify {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
-.trip-log-bulk__icon {
-  margin-right: 0.4rem;
-  color: var(--color-warning-text);
-}
-
-.trip-log-bulk__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+/* Below 375 px three columns would cut "Commute" or "Business" short. */
+@media (width < 375px) {
+  .trip-log-classify {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ── Trip rows ────────────────────────────────────────────── */
