@@ -84,6 +84,8 @@ test('carries a command out in demo mode', async ({ page }) => {
   const button = row.getByRole('button')
   const before = (await button.textContent())?.trim() ?? ''
   await button.click()
+  // Unlocking asks for a second tap (the demo car starts locked); locking goes at the first.
+  if ((await button.getAttribute('class'))?.includes('btn--armed')) await button.click()
 
   await expect(button).toBeDisabled()
   await expect(button).toBeEnabled({ timeout: 10_000 })
