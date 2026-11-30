@@ -16,8 +16,9 @@ import DetailModal from '@/components/DetailModal.vue'
 import TripLogFilterPanel from '@/components/TripLogFilterPanel.vue'
 import TripLogSummaryModal from '@/components/TripLogSummaryModal.vue'
 import TripLogPurposeCards, { type PurposeCard } from '@/components/TripLogPurposeCards.vue'
+import TripLogClassifyModal from '@/components/TripLogClassifyModal.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
-import { TRIP_PURPOSES, type TripPurpose } from '@/services/tripLogApi'
+import { type TripPurpose } from '@/services/tripLogApi'
 import { formatNumber } from '@/utils/format'
 import {
   currentMonthPeriod,
@@ -25,8 +26,8 @@ import {
   isSamePeriod,
   periodLabel,
   PURPOSE_CARD_VARIANTS,
-  PURPOSE_ICONS,
   PURPOSE_KEYS,
+  type PurposeKey,
   type TripLogPeriod,
 } from '@/utils/tripLog'
 import { useUnits } from '@/composables/useUnits'
@@ -80,6 +81,10 @@ const unclassified = computed(() => store.totals.unclassified.trips)
 const unclassifiedDistance = computed(
   () => units.value.format('distance', store.totals.unclassified.km) ?? '',
 )
+// Marking them all needs the server and a log that has finished loading.
+const canClassifyAll = computed(
+  () => unclassified.value > 0 && !store.loading && connection.reachable,
+)
 
 // ── Totals ────────────────────────────────────────────────
 
@@ -99,6 +104,10 @@ const purposeCards = computed<PurposeCard[]>(() =>
       variant: key === 'unclassified' && total.trips === 0 ? undefined : PURPOSE_CARD_VARIANTS[key],
       share,
       note: t('tripLog.shareOfDistance', { percent: formatNumber(share * 100, 0) }),
+      // The unclassified card opens the dialog that marks them all at once.
+      ...(key === 'unclassified' && canClassifyAll.value
+        ? { clickable: true, subtitle: t('tripLog.classifyOpen') }
+        : {}),
     }
   }),
 )
@@ -282,8 +291,23 @@ async function confirmJoin() {
   joining.value = null
 }
 
-function classifyAll(purpose: TripPurpose) {
-  if (vin.value) void store.classifyUnclassified(vin.value, purpose)
+// Every unclassified trip at once, from a dialog behind the unclassified card. On a phone that card
+// sits in the dialog of purposes, which makes way for this one.
+const classifyOpen = ref(false)
+
+function openPurpose(key: PurposeKey) {
+  if (key !== 'unclassified' || !canClassifyAll.value) return
+  purposesOpen.value = false
+  classifyOpen.value = true
+}
+
+function closeClassify() {
+  if (store.saving.size === 0) classifyOpen.value = false
+}
+
+async function classifyAll(purpose: TripPurpose) {
+  if (vin.value) await store.classifyUnclassified(vin.value, purpose)
+  classifyOpen.value = false
 }
 </script>
 
@@ -334,32 +358,8 @@ function classifyAll(purpose: TripPurpose) {
           @click="purposesOpen = true"
         />
       </CardInfoWrap>
-      <TripLogPurposeCards :cards="purposeCards" />
+      <TripLogPurposeCards :cards="purposeCards" @open="openPurpose" />
     </section>
-
-    <div v-if="unclassified > 0 && !store.loading && connection.reachable" class="trip-log-bulk">
-      <span class="text-sm">
-        <font-awesome-icon icon="circle-exclamation" class="trip-log-bulk__icon" />{{
-          t(
-            'tripLog.classifyAll',
-            { n: unclassified, distance: unclassifiedDistance },
-            unclassified,
-          )
-        }}
-      </span>
-      <div class="trip-log-bulk__actions">
-        <button
-          v-for="purpose in TRIP_PURPOSES"
-          :key="purpose"
-          type="button"
-          class="btn btn-outline-secondary btn-sm"
-          :disabled="store.saving.size > 0"
-          @click="classifyAll(purpose)"
-        >
-          <font-awesome-icon :icon="PURPOSE_ICONS[purpose]" />{{ t(`tripLog.purpose.${purpose}`) }}
-        </button>
-      </div>
-    </div>
 
     <p v-if="!placesShown" class="text-xs text-muted">{{ t('tripLog.placesOff') }}</p>
     <p v-if="store.actionError" class="text-sm text-danger" role="alert">
@@ -413,9 +413,18 @@ function classifyAll(purpose: TripPurpose) {
       @close="purposesOpen = false"
     >
       <div class="trip-log-purposes">
-        <TripLogPurposeCards :cards="purposeCards" />
+        <TripLogPurposeCards :cards="purposeCards" @open="openPurpose" />
       </div>
     </DetailModal>
+
+    <TripLogClassifyModal
+      :open="classifyOpen"
+      :trips="unclassified"
+      :distance="unclassifiedDistance"
+      :busy="store.saving.size > 0"
+      @classify="classifyAll"
+      @close="closeClassify"
+    />
 
     <DetailModal
       :open="joining !== null"

@@ -414,13 +414,39 @@ describe('TripLogView', () => {
     expect(dialog.text()).toContain(en.tripLog.cardDesc.allTrips)
   })
 
-  it('says how far the unclassified trips went', async () => {
+  it('marks every unclassified trip at once from a dialog behind the unclassified card', async () => {
     vi.mocked(tripLogApi.log).mockResolvedValue([logEntry({ id: 1 }), logEntry({ id: 2 })])
     const wrapper = await mountView()
+    const clickable = () => wrapper.findAll('.trip-log-totals .status-card--clickable')
 
-    expect(wrapper.find('.trip-log-bulk').text()).toContain(
-      '2 trips (85.0 km) have no purpose yet. Mark them all as:',
-    )
+    // All trips, the phone's sum of the purposes and the unclassified card; no row of buttons.
+    expect(clickable()).toHaveLength(3)
+    expect(wrapper.find('.trip-log-classify').exists()).toBe(false)
+
+    await clickable()[2]!.trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.get('.detail-modal__title').text()).toBe(en.tripLog.classifyTitle)
+    expect(dialog.text()).toContain('2 trips (85.0 km) have no purpose yet. Mark them all as:')
+
+    await dialog.findAll('.trip-log-classify button')[1]!.trigger('click')
+    await flushPromises()
+
+    expect(tripLogApi.setPurpose).toHaveBeenCalledWith(car.vin, [1, 2], 'commute')
+    expect(wrapper.find('.trip-log-classify').exists()).toBe(false)
+    expect(wrapper.find('.trip-log-totals').text()).toContain('Unclassified (0)')
+    expect(clickable()).toHaveLength(2)
+  })
+
+  it('opens the marking dialog in place of the purposes dialog on a phone', async () => {
+    vi.mocked(tripLogApi.log).mockResolvedValue([logEntry({ id: 1 })])
+    const wrapper = await mountView()
+
+    await wrapper.get('.trip-log-totals__purposes .status-card').trigger('click')
+    await wrapper.get('[role="dialog"] .status-card--clickable').trigger('click')
+
+    const dialogs = wrapper.findAll('[role="dialog"]')
+    expect(dialogs).toHaveLength(1)
+    expect(dialogs[0]!.get('.detail-modal__title').text()).toBe(en.tripLog.classifyTitle)
   })
 
   it('shows no detail on a narrow screen until a trip is picked, then in a dialog', async () => {
