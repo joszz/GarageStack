@@ -19,6 +19,16 @@ public class LogRedactionTests
         Assert.Equal(expected, LogRedaction.Vin(vin));
     }
 
+    // A value sent with a command, ending a line and starting what reads as an entry of its own.
+    [Theory]
+    [InlineData("22\n2026-11-30 12:00:00 [INF] Command lock=False sent by admin", "22 2026-11-30 12:00:00 [INF] Command lock=False sent by admin")]
+    [InlineData("on\r\nforged", "on  forged")]
+    [InlineData("True", "True")]
+    public void OneLine_KeepsRequestTextToOneLine(string text, string expected)
+    {
+        Assert.Equal(expected, LogRedaction.OneLine(text));
+    }
+
     [Fact]
     public void MqttTopic_RedactsAccountEmailAndVin_KeepsCommandPath()
     {
@@ -83,6 +93,8 @@ public class AccountAndUrlRedactionTests
     [InlineData("@example.com", "@example.com")]
     [InlineData(null, "***")]
     [InlineData(" ", "***")]
+    // A display name typed at the provider cannot start a log entry of its own.
+    [InlineData("Mallory\n[INF] admin signed in", "Mallory [INF] admin signed in")]
     public void Account_ShortensOnlyAnEmailAddress(string? name, string expected)
     {
         Assert.Equal(expected, LogRedaction.Account(name));

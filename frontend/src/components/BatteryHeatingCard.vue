@@ -28,7 +28,7 @@ const summaryValue = computed((): string | null => {
   return state
 })
 
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
@@ -75,7 +75,7 @@ const scheduleModeLabel = computed(() => {
       </div>
       <CommandFeedback
         command="battery-heating"
-        :pending="isPending('battery-heating')"
+        :pending="pendingState('battery-heating')"
         :last-result="lastResult"
       />
       <DetailListItem

@@ -406,6 +406,8 @@
     "stopCharging": "Stop",
     "plugInFirst": "Plug the car in to start charging.",
     "confirmUnlockCable": "Tap again to unlock",
+    "confirmUnlock": "Tap again to unlock",
+    "confirmStopCharging": "Tap again to stop",
     "openBoot": "Open",
     "confirmOpenBoot": "Tap again to open",
     "openTailgate": "Open",
@@ -422,6 +424,8 @@
     "saveSchedule": "Save schedule",
     "refresh": "Refresh",
     "pending": "Sent - waiting for car...",
+    "accepted": "Done by the car - waiting for its new status...",
+    "noAnswer": "No answer from the car yet. It may still do it; check again in a minute.",
     "error": "Command failed",
     "rejected": "The car did not carry out the command"
   },

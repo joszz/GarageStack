@@ -47,7 +47,7 @@ const obcPower = computed(() =>
 // AC or DC; the gateway's other numbers are the car's state, not the kind of charge.
 const kind = computed(() => chargingKind(props.chargingType))
 
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
@@ -147,6 +147,7 @@ const scheduleModeLabel = computed(() =>
           :disabled="!vin || (!isCharging && chargerConnected === false)"
           :icon="isCharging ? 'power-off' : 'bolt'"
           :label="isCharging ? t('control.stopCharging') : t('control.startCharging')"
+          :confirm-label="isCharging ? t('control.confirmStopCharging') : undefined"
           @click="setCharging(!isCharging)"
         />
       </div>
@@ -160,7 +161,7 @@ const scheduleModeLabel = computed(() =>
       </div>
       <CommandFeedback
         command="charging"
-        :pending="isPending('charging')"
+        :pending="pendingState('charging')"
         :last-result="lastResult"
       />
       <div v-if="chargingCableLock !== null" class="detail-list__item detail-list__item--control">
@@ -183,7 +184,7 @@ const scheduleModeLabel = computed(() =>
       </div>
       <CommandFeedback
         command="charging-cable-lock"
-        :pending="isPending('charging-cable-lock')"
+        :pending="pendingState('charging-cable-lock')"
         :last-result="lastResult"
       />
     </div>

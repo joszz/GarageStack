@@ -406,6 +406,8 @@
     "stopCharging": "Detener",
     "plugInFirst": "Conecta el coche para empezar a cargar.",
     "confirmUnlockCable": "Toque nuevamente para desbloquear",
+    "confirmUnlock": "Toque nuevamente para desbloquear",
+    "confirmStopCharging": "Toque nuevamente para detener",
     "openBoot": "Abrir el maletero",
     "confirmOpenBoot": "Toque nuevamente para abrir",
     "openTailgate": "Abrir",
@@ -422,6 +424,8 @@
     "saveSchedule": "Guardar programación",
     "refresh": "Actualizar",
     "pending": "Enviado - esperando auto...",
+    "accepted": "Hecho por el auto - esperando su nuevo estado...",
+    "noAnswer": "Aún no hay respuesta del auto. Puede que todavía lo haga; vuelva a comprobarlo en un minuto.",
     "error": "Comando fallido",
     "rejected": "El auto no ejecutó el comando"
   },

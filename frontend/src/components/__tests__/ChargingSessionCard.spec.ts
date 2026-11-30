@@ -18,6 +18,7 @@ vi.mock('@/composables/useVehicleCommand', () => ({
     sending: ref(null),
     lastResult: ref(null),
     isPending: () => false,
+    pendingState: () => null,
     send,
   }),
 }))
@@ -144,11 +145,14 @@ describe('ChargingSessionCard', () => {
     expect(confirmedBy({ isCharging: true })).toBe(true)
   })
 
-  it('stops a charge that is running', async () => {
+  // A charge stopped by a stray tap can leave the car short in the morning.
+  it('stops a charge that is running only at a second tap', async () => {
     const wrapper = mountCard({ isCharging: true, chargerConnected: true })
 
     await button(wrapper, 'Stop').trigger('click')
+    expect(send).not.toHaveBeenCalled()
 
+    await button(wrapper, 'Tap again to stop').trigger('click')
     expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'charging', 'false'])
   })
 

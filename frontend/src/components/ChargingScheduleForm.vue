@@ -28,7 +28,7 @@ const props = defineProps<{
 
 const i18n = useI18n()
 const { t } = i18n
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 
 function isMode(value: string | null): value is Mode {
   return (MODES as readonly (string | null)[]).includes(value)
@@ -115,6 +115,10 @@ function save() {
         @click="save"
       />
     </div>
-    <CommandFeedback :command="COMMAND" :pending="isPending(COMMAND)" :last-result="lastResult" />
+    <CommandFeedback
+      :command="COMMAND"
+      :pending="pendingState(COMMAND)"
+      :last-result="lastResult"
+    />
   </div>
 </template>

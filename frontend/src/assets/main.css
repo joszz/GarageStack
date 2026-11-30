@@ -305,6 +305,10 @@ body,
   color: var(--color-info-text);
 }
 
+.text-warning {
+  color: var(--color-warning-text);
+}
+
 /* ── Utility spacing ──────────────────────────────────────── */
 
 .mt-2 {

@@ -16,6 +16,11 @@ export interface SendOptions {
   onConfirmed?: () => void
   /** Called when the gateway reports that the car refused the command. */
   onRejected?: () => void
+  /**
+   * Called when the gateway reports that the car carried out a command with an `isConfirmed`
+   * check, before telemetry shows it: the moment a card can show the new state.
+   */
+  onAccepted?: () => void
 }
 
 export interface CommandOutcome {
@@ -23,11 +28,16 @@ export interface CommandOutcome {
   ok: boolean
   /** The gateway's reason when the car refused the command, otherwise null. */
   detail: string | null
+  /**
+   * Sent, but neither the gateway nor telemetry answered before the wait ran out: the car may
+   * still carry it out, or never have heard of it.
+   */
+  noAnswer?: boolean
 }
 
 // 'sent': the gateway has not answered, so it may still be busy with the command. 'accepted': the
 // car carried it out and the gateway is free again; only telemetry showing it is still awaited.
-type PendingState = 'sent' | 'accepted'
+export type PendingState = 'sent' | 'accepted'
 
 export function useVehicleCommand() {
   const store = useVehicleStore()
@@ -40,6 +50,11 @@ export function useVehicleCommand() {
 
   function isPending(key: string): boolean {
     return key in pendingSet.value
+  }
+
+  /** How far a pending command got, for the line under its controls; null when it is not pending. */
+  function pendingState(key: string): PendingState | null {
+    return pendingSet.value[key] ?? null
   }
 
   function setPending(key: string, state: PendingState) {
@@ -88,7 +103,7 @@ export function useVehicleCommand() {
   function applyGatewayAnswer(result: CommandResult) {
     const key = result.command
     if (pendingSet.value[key] !== 'sent') return
-    const { isConfirmed, onConfirmed, onRejected } = sendOptions.get(key) ?? {}
+    const { isConfirmed, onConfirmed, onRejected, onAccepted } = sendOptions.get(key) ?? {}
 
     if (!result.success) {
       clearPending(key)
@@ -96,9 +111,20 @@ export function useVehicleCommand() {
       onRejected?.()
     } else if (isConfirmed) {
       setPending(key, 'accepted')
+      onAccepted?.()
     } else {
       clearPending(key)
       onConfirmed?.()
+    }
+  }
+
+  // The wait ran out. A command the car carried out is done, whatever telemetry still shows; one
+  // nobody answered is said so, unless a later command has its own result showing by now.
+  function giveUp(key: string) {
+    const unanswered = pendingSet.value[key] === 'sent'
+    clearPending(key)
+    if (unanswered && lastResult.value?.key === key) {
+      lastResult.value = { key, ok: true, detail: null, noAnswer: true }
     }
   }
 
@@ -138,7 +164,7 @@ export function useVehicleCommand() {
       sendOptions.set(command, options)
       timers.set(
         command,
-        setTimeout(() => clearPending(command), PENDING_TIMEOUT_MS),
+        setTimeout(() => giveUp(command), PENDING_TIMEOUT_MS),
       )
       const { isConfirmed, onConfirmed } = options
       if (isConfirmed) {
@@ -163,5 +189,5 @@ export function useVehicleCommand() {
     }
   }
 
-  return { sending, lastResult, isPending, clearPending, send, waitUntilSettled }
+  return { sending, lastResult, isPending, pendingState, clearPending, send, waitUntilSettled }
 }

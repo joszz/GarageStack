@@ -12,6 +12,7 @@ vi.mock('@/composables/useVehicleCommand', () => ({
     sending: ref(null),
     lastResult: ref(null),
     isPending: () => false,
+    pendingState: () => null,
     send,
   }),
 }))
