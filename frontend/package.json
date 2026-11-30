@@ -56,7 +56,7 @@
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.11",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.6.0",
@@ -75,7 +75,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14",
     "workbox-window": "^7.4.1"
   },
