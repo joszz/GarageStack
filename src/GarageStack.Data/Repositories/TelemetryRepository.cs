@@ -239,18 +239,58 @@ public class TelemetryRepository(
     public async Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default)
     {
         var merged = await GetMergedLatestAsync(vehicleId, ct);
-        if (merged is not { MileageSinceLastCharge: null, OdometerKm: { } odometerNow }) return merged;
+        if (merged is null) return null;
+
+        // What is worked out goes on a copy, so the merged state the cache holds stays what the
+        // readings say.
+        TelemetrySnapshot? current = null;
 
         // Not every car reports the distance since its last charge. For one that does not, it is the
-        // odometer now less the odometer where the last charge ended, which the readings hold. On a
-        // copy, so the merged state the cache holds stays what the readings say.
-        var distance = DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct));
-        if (distance is null) return merged;
+        // odometer now less the odometer where the last charge ended, which the readings hold.
+        if (merged is { MileageSinceLastCharge: null, OdometerKm: { } odometerNow } &&
+            DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct)) is { } distance)
+        {
+            current = merged.Clone();
+            current.MileageSinceLastCharge = distance;
+            current.MileageSinceLastChargeCalculated = true;
+        }
 
-        var current = merged.Clone();
-        current.MileageSinceLastCharge = distance;
-        current.MileageSinceLastChargeCalculated = true;
-        return current;
+        // A car that reports its rated electric range rather than a live one gets it worked out
+        // from the state of charge.
+        if (merged is { ElectricRangeKm: { } rangeKm, EvSocPercent: { } soc } &&
+            await ReportsRatedElectricRangeAsync(vehicleId, ct))
+        {
+            current ??= merged.Clone();
+            current.ElectricRangeKm = RatedElectricRange.Estimate(rangeKm, soc);
+            current.ElectricRangeEstimated = true;
+        }
+
+        return current ?? merged;
+    }
+
+    private sealed record RatedRangeAnswer(bool IsRated);
+
+    // Kept for RatedElectricRange.CacheFor: one aggregate over a week of readings, asked on every
+    // /status read otherwise.
+    private async Task<bool> ReportsRatedElectricRangeAsync(int vehicleId, CancellationToken ct)
+    {
+        var key = $"rated-electric-range/{vehicleId}";
+        if (cache?.TryGetValue(key, out RatedRangeAnswer? known) == true && known is not null) return known.IsRated;
+
+        var since = UtcNow - RatedElectricRange.Lookback;
+        var spread = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt >= since &&
+                        s.ElectricRangeKm != null && s.EvSocPercent != null)
+            .GroupBy(s => s.VehicleId)
+            .Select(g => new RatedElectricRange.Spread(
+                g.Min(s => s.ElectricRangeKm!.Value), g.Max(s => s.ElectricRangeKm!.Value),
+                g.Min(s => s.EvSocPercent!.Value), g.Max(s => s.EvSocPercent!.Value)))
+            .SingleOrDefaultAsync(ct);
+
+        var rated = RatedElectricRange.IsRated(spread);
+        cache?.Set(key, new RatedRangeAnswer(rated), RatedElectricRange.CacheFor);
+        return rated;
     }
 
     private static string OdometerAtChargeCacheKey(int vehicleId) => $"odometer-at-last-charge/{vehicleId}";

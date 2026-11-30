@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { i18n } from '@/i18n'
 import {
   activeHourCycle,
+  approximately,
   clockExample,
   dayPeriodNames,
   formatDate,
@@ -23,6 +24,13 @@ describe('format', () => {
   afterEach(() => {
     i18n.global.locale.value = 'en'
     setRegionalFormat({ region: null, hourCycle: 'h23' })
+  })
+
+  it('marks a worked-out value as approximate, and leaves nothing as nothing', () => {
+    expect(approximately('21', true)).toBe('≈ 21')
+    expect(approximately(21, true)).toBe('≈ 21')
+    expect(approximately('21', false)).toBe('21')
+    expect(approximately(null, true)).toBeNull()
   })
 
   it('writes numbers the English way by default', () => {

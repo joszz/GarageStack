@@ -1824,7 +1824,7 @@
         "tags": [
           "Vehicles"
         ],
-        "summary": "Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded",
+        "summary": "Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set",
         "responses": {
           "200": {
             "description": "OK",
@@ -10084,6 +10084,10 @@
           "mileageSinceLastChargeCalculated": {
             "type": "boolean",
             "description": "True when the distance since the last charge was worked out from the odometer rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported."
+          },
+          "electricRangeEstimated": {
+            "type": "boolean",
+            "description": "True when the electric range was worked out from the state of charge, as the car reports\nits rated range rather than a live one (see RatedElectricRange). Only\nthe current-state view sets it; it is not stored, merged or exported."
           },
           "hvVoltage": {
             "type": [

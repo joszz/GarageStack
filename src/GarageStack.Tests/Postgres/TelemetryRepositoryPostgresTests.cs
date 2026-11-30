@@ -216,4 +216,24 @@ public class TelemetryRepositoryPostgresTests
         Assert.Equal(42, merged!.MileageSinceLastCharge);
         Assert.True(merged.MileageSinceLastChargeCalculated);
     }
+
+    // #570: the week of range and state of charge is read as one aggregate.
+    [Fact]
+    public async Task ARatedElectricRange_IsToldFromAWeekOfReadings_AsPostgresRunsIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct, "phev");
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddDays(-3), ElectricRangeKm = 120, EvSocPercent = 100 },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddDays(-1), ElectricRangeKm = 119, EvSocPercent = 55 },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-1), ElectricRangeKm = 120, EvSocPercent = 17.6 });
+        await db.SaveChangesAsync(ct);
+
+        var current = await new TelemetryRepository(db).GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal(21, current!.ElectricRangeKm);
+        Assert.True(current.ElectricRangeEstimated);
+    }
 }

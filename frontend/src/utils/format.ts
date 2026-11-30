@@ -90,6 +90,17 @@ export function formatNumber(value: number, decimals = 1, grouped = false): stri
   })
 }
 
+/**
+ * A value marked as approximate, "≈ 21", when it was worked out rather than reported by the car.
+ * Nothing (null) stays nothing.
+ */
+export function approximately<T extends string | number>(
+  value: T | null,
+  approximate: boolean,
+): T | string | null {
+  return approximate && value !== null ? `≈ ${value}` : value
+}
+
 function toDate(value: string | Date): Date {
   return typeof value === 'string' ? new Date(value) : value
 }

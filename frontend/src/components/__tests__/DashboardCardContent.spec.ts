@@ -140,6 +140,17 @@ describe('DashboardCardContent', () => {
       expect(card.text).toBe(`${en.vehicle.efficiency.sinceCharge}|≈ 46.0|km`)
     })
 
+    // #570: an HS that reports its rated range has it worked out from the state of charge.
+    it('shows an electric range the API estimated as approximate', () => {
+      const card = render(
+        'electricRange',
+        status({ electricRangeKm: 21, electricRangeEstimated: true }),
+        'phev',
+      )
+
+      expect(card.text).toBe(`${en.vehicle.electricRange}|≈ 21|km`)
+    })
+
     it('shows a calculated distance of nothing as nothing, not as approximately nothing', () => {
       const card = render(
         'efficiencyCharge',

@@ -64,6 +64,14 @@ public class TelemetrySnapshot
     [NotMapped]
     public bool MileageSinceLastChargeCalculated { get; set; }
 
+    /// <summary>
+    /// True when the electric range was worked out from the state of charge, as the car reports
+    /// its rated range rather than a live one (see <see cref="Helpers.RatedElectricRange"/>). Only
+    /// the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool ElectricRangeEstimated { get; set; }
+
     // HV drivetrain (hybrid/EV high-voltage system)
     public double? HvVoltage { get; set; }
     public double? HvCurrent { get; set; }

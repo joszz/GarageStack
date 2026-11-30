@@ -18,6 +18,8 @@ internal static partial class DemoCars
         Seed = 7,
         // The plug-in hybrid sends no distance since the last charge, so the dashboard shows it worked out.
         ReportsDistanceSinceCharge = false,
+        // Nor a live electric range, like the HS in #570, so the dashboard shows it estimated.
+        ReportsLiveElectricRange = false,
         Home = HsHome,
         CurrentOdometerKm = 18243,
         CapacityKwh = 24.7,

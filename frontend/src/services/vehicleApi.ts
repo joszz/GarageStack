@@ -92,6 +92,8 @@ export interface TelemetrySnapshot {
   mileageSinceLastCharge: number | null
   /** True when the car does not report that distance and the API worked it out from the odometer. */
   mileageSinceLastChargeCalculated?: boolean
+  /** True when the car reports its rated electric range and the API worked the range out from the state of charge. */
+  electricRangeEstimated?: boolean
   hvVoltage: number | null
   hvCurrent: number | null
   hvPower: number | null

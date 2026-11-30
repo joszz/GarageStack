@@ -4,7 +4,7 @@ import type { TelemetrySnapshot } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import type { LevelKind } from '@/composables/useStatisticsCharts'
 import { chargeEndPercent } from '@/utils/energy'
-import { formatDateTime } from '@/utils/format'
+import { approximately, formatDateTime } from '@/utils/format'
 import type { BadgeVariant } from '@/utils/levels'
 import { plugsIn } from '@/utils/vehicleType'
 import { useUnits } from './useUnits'
@@ -109,7 +109,7 @@ export function useLevelDetails(level: Ref<LevelKind>): Ref<LevelDetail[]> {
         key: 'range',
         icon: 'road',
         label: t('vehicle.electricRange'),
-        value: distance(s.electricRangeKm),
+        value: approximately(distance(s.electricRangeKm), s.electricRangeEstimated === true),
       },
       ...(plugsIn(store.effectiveVehicleType) ? charging(s) : []),
     ]
