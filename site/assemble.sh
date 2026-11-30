@@ -46,6 +46,19 @@ for page in "$root"/site/*.html; do
   render "$page" >"$out/$(basename "$page")"
 done
 cp -R "$root/site/assets" "$out/"
+# The screenshot viewer, a frontend package so Dependabot keeps it current: `pnpm install` in
+# frontend/ first.
+photoswipe="$root/frontend/node_modules/photoswipe/dist"
+if [ ! -d "$photoswipe" ]; then
+  echo "PhotoSwipe is missing: run pnpm install in frontend/ first" >&2
+  exit 1
+fi
+mkdir -p "$out/assets/vendor/photoswipe"
+cp "$photoswipe/photoswipe.css" \
+  "$photoswipe/photoswipe.esm.min.js" \
+  "$photoswipe/photoswipe-lightbox.esm.min.js" \
+  "$out/assets/vendor/photoswipe/"
+cp "$root/frontend/node_modules/photoswipe/LICENSE" "$out/assets/vendor/photoswipe/"
 cp "$root"/documentation/screenshots/*.webp "$out/screenshots/"
 cp "$root/frontend/public/logo.svg" \
   "$root/frontend/public/favicon.ico" \
