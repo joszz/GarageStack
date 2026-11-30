@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import { APP_VERSION } from '@/utils/appVersion'
+import { REPOSITORY_URL } from '@/utils/projectLinks'
 
 const { t } = useI18n()
 const { notice: updateNotice } = useUpdateNotice()
@@ -13,13 +14,9 @@ const copyrightLabel = ['© 2026 GarageStack', APP_VERSION].filter(Boolean).join
 <template>
   <!-- The bottom of the menu: the running version, and a link to a newer release when there is one. -->
   <div class="app-meta">
-    <a
-      class="app-meta__copyright"
-      href="https://github.com/joszz/GarageStack"
-      target="_blank"
-      rel="noopener"
-      >{{ copyrightLabel }}</a
-    >
+    <a class="app-meta__copyright" :href="REPOSITORY_URL" target="_blank" rel="noopener">{{
+      copyrightLabel
+    }}</a>
     <a
       v-if="updateNotice"
       class="app-meta__update"

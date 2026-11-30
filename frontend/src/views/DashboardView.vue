@@ -34,6 +34,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 import ViewHeader from '@/components/ViewHeader.vue'
 import StaleDataNotice from '@/components/StaleDataNotice.vue'
 
@@ -343,8 +344,14 @@ onUnmounted(() => {
         {{ t('common.error') }}
       </div>
 
-      <div v-else-if="!status" class="empty-state">
-        {{ t('dashboard.noData') }}
+      <!-- A new install before the car's first report: what is happening, and where to look when
+           it takes too long, rather than a bare "no data". -->
+      <div v-else-if="!status" class="empty-state empty-state--guide">
+        <strong>{{ t('dashboard.noData') }}</strong>
+        <span>{{ t('dashboard.firstRunHint') }}</span>
+        <a :href="TROUBLESHOOTING_URL" target="_blank" rel="noopener">{{
+          t('common.troubleshooting')
+        }}</a>
       </div>
 
       <template v-else>

@@ -73,6 +73,7 @@
   "dashboard": {
     "title": "Painel",
     "noData": "Nenhum dado disponível",
+    "firstRunHint": "Ainda não chegou nada do carro. Após o primeiro arranque, o gateway inicia sessão na sua conta MG e pede ao carro o seu estado, o que demora alguns minutos; um carro em repouso comunica quando voltar a acordar. Ainda nada ao fim de uma hora?",
     "cardWithoutData": "Oculto até o seu carro comunicar este dado",
     "editLayout": "Editar disposição",
     "doneEditing": "Concluir",
@@ -217,7 +218,7 @@
     "wentOnline": "O veículo está online",
     "wentOffline": "O veículo ficou offline",
     "gatewaySignedOut": "Falha ao iniciar sessão na conta MG",
-    "gatewaySignedOutHint": "O gateway não consegue iniciar sessão na conta MG, por isso não chegam novos dados do carro. Volta a tentar a cada 15 minutos.",
+    "gatewaySignedOutHint": "O gateway não consegue iniciar sessão na conta MG, por isso não chegam novos dados do carro. Volta a tentar a cada 15 minutos. Na maioria das vezes, a app da MG ou outro programa iniciou sessão com a mesma conta, pois a MG só permite uma sessão de cada vez, ou a palavra-passe mudou.",
     "fuel": "Combustível",
     "range": "Autonomia",
     "odometer": "Conta-quilómetros",
@@ -847,7 +848,7 @@
     },
     "tripLogExport": {
       "title": "Registo de viagens",
-      "desc": "Um mês ou um ano de viagens como folha de cálculo, com os endereços e as leituras do conta-quilómetros que um registo de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados primeiro, o que pode demorar algum tempo para um ano inteiro.",
+      "desc": "Um mês ou um ano de viagens como folha de cálculo, com os endereços e as leituras do conta-quilómetros que um registo de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados primeiro, o que pode demorar algum tempo para um ano inteiro. O GarageStack não é certificado por nenhuma autoridade fiscal: verifique o registo antes de o entregar.",
       "download": "Transferir CSV",
       "lookingUp": "A pesquisar endereços: falta {n} viagem | A pesquisar endereços: faltam {n} viagens",
       "empty": "Nenhuma viagem neste período."
@@ -886,6 +887,7 @@
     "higherIsBetter": "maior é melhor"
   },
   "common": {
+    "troubleshooting": "Consulte o guia de resolução de problemas",
     "aboutPage": "Sobre esta página",
     "apply": "Aplicar",
     "kwh": "kWh",

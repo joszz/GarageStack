@@ -12,6 +12,7 @@ import { useVehicleStore } from '@/stores/vehicle'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { LONG_PRESS_MS } from '@/composables/useLongPress'
 import { rememberVin } from '@/utils/lastVin'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: {
@@ -160,12 +161,17 @@ describe('DashboardView', () => {
     expect(shown).not.toContain('rdw')
   })
 
-  it('says there is no data yet when the car has reported nothing', async () => {
+  // A new install: what is happening, and where to look when it takes too long.
+  it('says there is no data yet when the car has reported nothing, and what to do', async () => {
     vi.mocked(vehicleApi.status).mockResolvedValue(noStatus)
 
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain(en.dashboard.noData)
+    expect(wrapper.text()).toContain(en.dashboard.firstRunHint)
+    const guide = wrapper.get('.empty-state a')
+    expect(guide.text()).toBe(en.common.troubleshooting)
+    expect(guide.attributes('href')).toBe(TROUBLESHOOTING_URL)
     expect(cardIds(wrapper)).toEqual([])
   })
 
