@@ -1778,7 +1778,7 @@
         "tags": [
           "Vehicles"
         ],
-        "summary": "Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, without their power curves",
+        "summary": "Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, without their power curves. A finished one that left the battery no fuller (climate run on the plug) is left out",
         "parameters": [
           {
             "name": "from",

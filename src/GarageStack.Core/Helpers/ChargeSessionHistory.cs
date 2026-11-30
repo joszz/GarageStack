@@ -5,7 +5,8 @@ namespace GarageStack.Core.Helpers;
 /// <summary>
 /// Rebuilds charge sessions from telemetry: a session runs from the reading where
 /// drivetrain/charging turns true to the one where it turns false, and uses the gateway's own
-/// charging/lastStart and charging/lastEnd times when they fall between those readings.
+/// charging/lastStart and charging/lastEnd times when they fall between those readings. A stretch
+/// the battery gained nothing in is left out (<see cref="GainedNothing"/>).
 /// </summary>
 public static class ChargeSessionHistory
 {
@@ -130,10 +131,12 @@ public static class ChargeSessionHistory
                 endSoc = soc;
                 endBatteryKwh = batteryKwh;
                 sessionOdometerKm = odometerKm;
-                sessions.Add(CreateSession(
+                var session = CreateSession(
                     sessionStart, endedAt, startSoc, endSoc, sessionType,
                     startBatteryKwh, endBatteryKwh, sessionOdometerKm,
-                    sessionLatitude, sessionLongitude, maxPowerKw));
+                    sessionLatitude, sessionLongitude, maxPowerKw);
+                if (!GainedNothing(session))
+                    sessions.Add(session);
                 startedAt = null;
             }
             if (charging != isCharging)
@@ -157,6 +160,18 @@ public static class ChargeSessionHistory
             .Select(r => r.PowerKw is { } kw ? new ChargeSessionPowerPoint(r.RecordedAt, kw) : null)
             .OfType<ChargeSessionPowerPoint>()
             .ToArray();
+
+    /// <summary>
+    /// A finished stretch of "charging" that left the battery no fuller: the state of charge did
+    /// not rise, nor did the energy in the battery where the car reports it. A car on the plug that
+    /// runs its climate says it is charging while it takes mains power for the cabin, and ends a
+    /// little lower than it started (a Marvel R did so every winter morning, discussion 527). A
+    /// session still running is kept: it has had no time to gain anything.
+    /// </summary>
+    internal static bool GainedNothing(ChargeSession session) =>
+        session.EndedAt is not null &&
+        session.StartSocPercent is { } start && session.EndSocPercent is { } end && end <= start &&
+        session.BatteryEnergyGainedKwh is not > 0;
 
     private static ChargeSession CreateSession(
         DateTime startedAt,

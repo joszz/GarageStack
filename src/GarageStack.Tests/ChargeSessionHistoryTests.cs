@@ -108,6 +108,49 @@ public class ChargeSessionHistoryTests
         Assert.Equal(T0.AddMinutes(30), Assert.Single(sessions).EndedAt);
     }
 
+    // Discussion 527: a Marvel R on the plug ran its climate each morning. The car said it was
+    // charging and ended a little lower; that stretch is no charge.
+    [Fact]
+    public void Build_LeavesOutAStretchTheBatteryGainedNothingIn()
+    {
+        var sessions = ChargeSessionHistory.Build(
+        [
+            Reading(0, charging: true, soc: 50),
+            Reading(300, charging: false, soc: 80),
+            Reading(600, charging: true, soc: 80),
+            Reading(615, soc: 79.7),
+            Reading(630, charging: false, soc: 79.3),
+        ]);
+
+        var session = Assert.Single(sessions);
+        Assert.Equal(50, session.StartSocPercent);
+    }
+
+    [Theory]
+    // A topped-up battery: the percentage stays put but the energy in it rose.
+    [InlineData(80.0, 80.0, 0.4, false)]
+    [InlineData(80.0, 79.3, -0.5, true)]
+    [InlineData(80.0, 80.0, null, true)]
+    [InlineData(40.0, 60.0, null, false)]
+    // Without a state of charge there is nothing to tell by: kept, as before.
+    [InlineData(null, null, null, false)]
+    public void GainedNothing_GoesByTheStateOfChargeAndTheEnergyInTheBattery(
+        double? startSoc, double? endSoc, double? gainedKwh, bool expected) =>
+        Assert.Equal(expected, ChargeSessionHistory.GainedNothing(new ChargeSession(
+            T0, T0.AddMinutes(30), startSoc, endSoc, "AC", null, null, null, null, null, gainedKwh, null)));
+
+    [Fact]
+    public void Build_KeepsASessionStillRunning_ThatHasNotGainedYet()
+    {
+        var sessions = ChargeSessionHistory.Build(
+        [
+            Reading(0, charging: true, soc: 60),
+            Reading(5, soc: 60),
+        ]);
+
+        Assert.Null(Assert.Single(sessions).EndedAt);
+    }
+
     [Fact]
     public void Build_KeepsOnlySessionsThatOverlapThePeriod()
     {
