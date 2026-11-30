@@ -15,4 +15,8 @@
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="GarageStack.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -142,7 +142,8 @@ try
                 scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled,
                 scope.ServiceProvider.GetRequiredService<DemoOptions>());
         else
-            await db.Database.MigrateAsync();
+            await DatabaseStartup.RunWhenReadyAsync(
+                db.Database.MigrateAsync, app.Logger, app.Services.GetRequiredService<TimeProvider>());
     }
 
     app.UseExceptionHandler();
