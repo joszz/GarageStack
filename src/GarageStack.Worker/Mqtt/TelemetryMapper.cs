@@ -130,7 +130,8 @@ public static class TelemetryMapper
             // drivetrain/hybrid_electrical_range is the BMS's own estimate (bmsEstdElecRng, in km,
             // 0 included). The gateway publishes it with the charge status, before drivetrain/range
             // in the same poll, so both land in one merged row and drivetrain/range overwrites it
-            // on a car that sends both. On a car that only sends the BMS estimate, that is the range.
+            // on a car that sends both. On a car that only sends the BMS estimate, that is the range;
+            // on some (the 2025 HS, #570) it is the rated range, which RatedElectricRange tells.
             case "drivetrain/range":
             case "drivetrain/hybrid_electrical_range":
                 s.ElectricRangeKm = N(numeric);

@@ -26,6 +26,13 @@ internal sealed class DemoCar
     /// </summary>
     public bool ReportsDistanceSinceCharge { get; init; } = true;
 
+    /// <summary>
+    /// Whether the car sends a live electric range. One that sends its rated range instead has it
+    /// worked out from the state of charge, as for a real car like that (RatedElectricRange), which
+    /// the dashboard shows as approximate.
+    /// </summary>
+    public bool ReportsLiveElectricRange { get; init; } = true;
+
     /// <summary>Seeds the history's randomness: each car's readings differ, and stay the same on every start.</summary>
     public required int Seed { get; init; }
 

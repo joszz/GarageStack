@@ -19,7 +19,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     // The electric range is derived from the state of charge, so the two stay in step when the demo
     // panel moves the state of charge.
     private static double ElectricRangeAt(DemoCar car, double socPercent) =>
-        Math.Round(socPercent / 100.0 * car.FullBatteryRangeKm);
+        RatedElectricRange.Estimate(car.FullBatteryRangeKm, socPercent);
 
     // The live reading of a car. Call with the lock held.
     private TelemetrySnapshot Current(int vehicleId)
@@ -461,6 +461,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             LastChargeStateAt = DateTime.UtcNow.AddHours(-8),
             MileageSinceLastCharge = Math.Round(history.SinceChargeKm + drivingKm, 1),
             MileageSinceLastChargeCalculated = !car.ReportsDistanceSinceCharge,
+            ElectricRangeEstimated = !car.ReportsLiveElectricRange,
             MileageOfTheDay = Math.Round(history.DayKm + drivingKm, 1),
             PowerUsageOfDay = Math.Round(history.DayKwh + drivingKwh, 2),
             PowerUsageSinceLastCharge = Math.Round(history.SinceChargeKwh + drivingKwh, 2),

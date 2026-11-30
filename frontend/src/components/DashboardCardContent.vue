@@ -25,7 +25,7 @@ import BatteryHeatingCard from './BatteryHeatingCard.vue'
 import MaintenanceSummaryCard from './MaintenanceSummaryCard.vue'
 import RdwCard from './RdwCard.vue'
 import ClimateScheduleSummaryCard from './ClimateScheduleSummaryCard.vue'
-import { formatNumber } from '@/utils/format'
+import { approximately, formatNumber } from '@/utils/format'
 import {
   chargeEndPercent,
   energyUnit,
@@ -84,7 +84,7 @@ function approximate(
   card: Pick<SimpleCardConfig, 'value' | 'unit'>,
   calculated: boolean,
 ): Pick<SimpleCardConfig, 'value' | 'unit'> {
-  return calculated && card.value !== null ? { ...card, value: `≈ ${card.value}` } : card
+  return { ...card, value: approximately(card.value, calculated) }
 }
 
 // The trip being driven, or when parked the last one, which then opens on the map.
@@ -150,7 +150,10 @@ const simpleCards = computed((): SimpleCardConfig[] => {
     {
       id: 'electricRange',
       label: t('vehicle.electricRange'),
-      ...measured('distance', s.electricRangeKm, { decimals: 0 }),
+      ...approximate(
+        measured('distance', s.electricRangeKm, { decimals: 0 }),
+        s.electricRangeEstimated === true,
+      ),
     },
     {
       id: 'charging',
