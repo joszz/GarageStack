@@ -21,27 +21,31 @@ vi.mock('@/utils/leaflet', () => {
     L: {
       divIcon: () => ({}),
       marker,
-      markerClusterGroup: () => {
-        const layers: unknown[] = []
-        clusterLayers.push(layers)
-        return {
-          addTo: () => clusterCalls.push('addTo'),
-          addLayers: (added: unknown[]) => {
-            clusterCalls.push('addLayers')
-            layers.push(...added)
-          },
-          clearLayers: () => {
-            clusterCalls.push('clearLayers')
-            layers.length = 0
-          },
-          remove: () => clusterCalls.push('remove'),
-        }
-      },
     },
   }
 })
-vi.mock('leaflet.markercluster', () => ({}))
-vi.mock('leaflet.markercluster/dist/MarkerCluster.css', () => ({}))
+vi.mock('leaflet.markercluster', () => ({
+  MarkerClusterGroup: class {
+    private readonly layers: unknown[] = []
+    constructor() {
+      clusterLayers.push(this.layers)
+    }
+    addTo() {
+      clusterCalls.push('addTo')
+    }
+    addLayers(added: unknown[]) {
+      clusterCalls.push('addLayers')
+      this.layers.push(...added)
+    }
+    clearLayers() {
+      clusterCalls.push('clearLayers')
+      this.layers.length = 0
+    }
+    remove() {
+      clusterCalls.push('remove')
+    }
+  },
+}))
 
 const { createMarker, createTileLayer } = await import('../poiTileLayer')
 
