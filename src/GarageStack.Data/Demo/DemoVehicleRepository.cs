@@ -1,3 +1,4 @@
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 
@@ -14,8 +15,9 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         SaicUser = "demo@example.com",
         CreatedAt = DateTime.UtcNow.AddMonths(-6),
         // BType 1: a ZS EV takes a charge target, so the demo shows that control. Four doors and
-        // no sunroof (S35 0), as most cars report. HeatedSeat 1: three seat heating levels.
-        ConfigJson = """{"hw_version":"MG_BEV_1.0","BType":"1","DOOR":"1111","S35":"0","HeatedSeat":"1"}""",
+        // no sunroof (S35 0), as most cars report. HeatedSeat 1: three seat heating levels. SWH 1:
+        // a heated steering wheel.
+        ConfigJson = """{"hw_version":"MG_BEV_1.0","BType":"1","DOOR":"1111","S35":"0","HeatedSeat":"1","SWH":"1"}""",
         // A made-up plate in the current Dutch format; the demo's RDW client answers for any plate.
         LicensePlate = "ZZ123Z",
     };
@@ -36,8 +38,9 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         // BType 2: it plugs in, as a real plug-in hybrid reports (0 is a plain hybrid), but takes
         // no charge target, so the demo shows a car without that control too. CTRLBOOT 2 reports a
         // power tailgate, so its controls show without switching it on in the settings. HeatedSeat 2:
-        // its seat heating only switches on and off, so the demo shows that control too.
-        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2"}""",
+        // its seat heating only switches on and off, so the demo shows that control too. SWH 0, as
+        // the HS reports: no steering wheel heating, so the demo shows a car without that switch.
+        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0"}""",
         // GarageStack takes a plug-in hybrid's battery size only from its settings, as the gateway's
         // figure for one is MG's nominal pack. Set, as an owner would, so its kWh figures show.
         Settings = new VehicleSettings { HvBatteryCapacityKwh = 24.7 },
@@ -75,11 +78,11 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         return Task.CompletedTask;
     }
 
-    // Kept too: switching it on is how the tailgate controls are tried out.
-    public Task SetHasPowerTailgateAsync(int vehicleId, bool hasPowerTailgate, CancellationToken ct = default)
+    // Kept too: switching it on is how the tailgate or steering wheel controls are tried out.
+    public Task SetEquipmentAsync(int vehicleId, Equipment equipment, bool fitted, CancellationToken ct = default)
     {
-        var tailgateCar = All.FirstOrDefault(v => v.Id == vehicleId);
-        if (tailgateCar is not null) tailgateCar.HasPowerTailgate = hasPowerTailgate;
+        var vehicle = All.FirstOrDefault(v => v.Id == vehicleId);
+        if (vehicle is not null) VehicleEquipment.Set(vehicle, equipment, fitted);
         return Task.CompletedTask;
     }
 

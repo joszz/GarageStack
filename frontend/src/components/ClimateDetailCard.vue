@@ -16,6 +16,7 @@ import { useClimateLabels } from '@/composables/useClimateLabels'
 import { useSeatHeating } from '@/composables/useSeatHeating'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useClimateRunStore } from '@/stores/climateRun'
+import { useVehicleStore } from '@/stores/vehicle'
 import { useClimateRunLength } from '@/composables/useClimateRunLength'
 import { useNow } from '@/composables/useNow'
 import { formatNumber, formatTime } from '@/utils/format'
@@ -64,6 +65,15 @@ const { sending, lastResult, isPending, send, waitUntilSettled } = useVehicleCom
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
+
+// The status leaves the reading out for a car without it. The vehicle's say counts as well, so
+// switching it off in the settings hides the switch at once, before the next status arrives.
+const vehicleStore = useVehicleStore()
+const offersSteeringWheel = computed(
+  () =>
+    props.steeringWheelHeating !== null &&
+    vehicleStore.activeVehicle?.hasSteeringWheelHeating !== false,
+)
 
 // What climate is doing now, and the mode the chips start on: the running one, else normal.
 const currentMode = computed(() => climateModeOf(props))
@@ -385,7 +395,7 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
       />
 
       <DetailListSwitch
-        v-if="canSend && steeringWheelHeating !== null"
+        v-if="canSend && offersSteeringWheel"
         v-model="localSteeringWheel"
         icon="fire"
         :label="t('control.steeringWheelHeating')"

@@ -16,7 +16,7 @@ import CarColorPicker from './CarColorPicker.vue'
 import VehicleTypeSetting from './VehicleTypeSetting.vue'
 import VehicleSettingsForm from './VehicleSettingsForm.vue'
 import LicensePlateSetting from './LicensePlateSetting.vue'
-import PowerTailgateSetting from './PowerTailgateSetting.vue'
+import EquipmentSetting from './EquipmentSetting.vue'
 import CommutePlacesSetting from './CommutePlacesSetting.vue'
 import TripLogExportSetting from './TripLogExportSetting.vue'
 import NotificationTypeSettings from './NotificationTypeSettings.vue'
@@ -194,7 +194,8 @@ const languageOptions = [
           <VehicleTypeSetting />
           <!-- Saved on the server as soon as they change, so not offered without it. -->
           <template v-if="connection.reachable">
-            <PowerTailgateSetting />
+            <EquipmentSetting equipment="powerTailgate" />
+            <EquipmentSetting equipment="steeringWheelHeating" />
             <VehicleSettingsForm v-if="vehicleStore.activeVin" />
             <CommutePlacesSetting />
             <LicensePlateSetting v-if="rdw.available" />

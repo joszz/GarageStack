@@ -54,7 +54,10 @@ public static class VehicleCommands
         ["seat-right"] = new("climate/heatedSeatsFrontRightLevel",
             value => IntegerBetween("seat-right", value, 0, VehicleEquipment.SeatHeatingLevelMax), SeatLevelFits),
         // On or off only: the gateway reads the car's heating level, but switches it with a boolean.
-        ["steering-wheel-heating"] = new("climate/steeringWheelHeating", value => TrueFalse("steering-wheel-heating", value)),
+        // The gateway sends it to any car, and one without it refuses: only sent to a car that has
+        // it, by its codes or the user's say.
+        ["steering-wheel-heating"] = new("climate/steeringWheelHeating", value => TrueFalse("steering-wheel-heating", value),
+            (vehicle, _) => VehicleEquipment.HasSteeringWheelHeating(vehicle)),
         ["find-my-car"] = new("location/findMyCar", value =>
             value is "activate" or "stop" ? null : "'find-my-car' value must be 'activate' or 'stop'"),
         ["charge-limit"] = new("drivetrain/chargeCurrentLimit", value =>

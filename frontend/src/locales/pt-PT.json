@@ -745,6 +745,10 @@
       "label": "Tampa traseira elétrica",
       "desc": "Ative se a bagageira do carro abre e fecha sozinha. O cartão Portas poderá então abri-la e fechá-la, em vez de apenas a destrancar. Um carro sem tampa traseira elétrica recusa o comando."
     },
+    "steeringWheelHeating": {
+      "label": "Aquecimento do volante",
+      "desc": "Desative se o carro não tem volante aquecido ou se a MG não o consegue ligar remotamente. Os controlos de climatização deixam então de mostrar o interruptor. Vem ativado, a não ser que o carro indique que não o tem. Um carro sem volante aquecido recusa o comando."
+    },
     "commutePlaces": {
       "title": "Casa e trabalho",
       "desc": "As viagens entre casa e um local de trabalho são marcadas como casa-trabalho, e um local pode avisar quando o carro chega ou parte. No registo de viagens, o início ou o fim de uma viagem também pode ser definido como local.",

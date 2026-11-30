@@ -931,6 +931,45 @@ public partial class AuthenticationFlowTests
         }
     }
 
+    // The demo ZS EV reports SWH 1. Switched off, as the owner of a Marvel R (no code, no heated
+    // wheel) would: the list says so, the status leaves the reading out and the command is refused.
+    // Switched back on at the end, since every host in this run shares the demo car.
+    [Fact]
+    public async Task SteeringWheelHeating_SwitchedOff_HidesTheReadingAndRefusesTheCommand()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var settingUrl = $"/api/vehicles/{DemoVin}/steering-wheel-heating";
+        var commandUrl = $"/api/vehicles/{DemoVin}/commands/steering-wheel-heating";
+
+        try
+        {
+            var before = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var statusBefore = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+
+            Assert.True(before[0].GetProperty("hasSteeringWheelHeating").GetBoolean());
+            Assert.Equal(JsonValueKind.False, statusBefore.GetProperty("steeringWheelHeating").ValueKind);
+
+            var switched = await client.PutAsJsonAsync(settingUrl, new { enabled = false }, ct);
+            var after = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var statusAfter = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+            var refused = await client.PostAsJsonAsync(commandUrl, new { value = "true" }, ct);
+
+            Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+            Assert.False((await switched.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("enabled").GetBoolean());
+            Assert.False(after[0].GetProperty("hasSteeringWheelHeating").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, statusAfter.GetProperty("steeringWheelHeating").ValueKind);
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            Assert.Equal("command.unsupported", await ProblemCodeAsync(refused, ct));
+        }
+        finally
+        {
+            await client.PutAsJsonAsync(settingUrl, new { enabled = true }, ct);
+        }
+    }
+
     // The demo ZS EV, with no settings of its own and no deployment defaults configured: every
     // A run's whole life: started at the car's default, extended, stopped by switching climate off,
     // and then nothing left to extend.

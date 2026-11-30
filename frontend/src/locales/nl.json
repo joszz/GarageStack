@@ -745,6 +745,10 @@
       "label": "Elektrische achterklep",
       "desc": "Zet dit aan als de achterklep van de auto vanzelf opent en sluit. De Deuren-kaart kan hem dan openen en sluiten, in plaats van alleen ontgrendelen. Het staat al aan als de auto zelf een elektrische achterklep meldt. Een auto zonder elektrische achterklep weigert de opdracht."
     },
+    "steeringWheelHeating": {
+      "label": "Stuurverwarming",
+      "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
+    },
     "commutePlaces": {
       "title": "Thuis en werk",
       "desc": "Ritten tussen thuis en een werkplek worden als woon-werk ingedeeld, en een plaats kan een melding geven als de auto aankomt of vertrekt. In de rittenregistratie kun je ook het begin of eind van een rit als plaats instellen.",

@@ -16,6 +16,7 @@ import type {
   VehicleSettings,
   VehicleSettingsValues,
 } from '@/services/vehicleApi'
+import type { Equipment } from '@/utils/equipment'
 
 const { noSettings } = vi.hoisted(() => ({
   noSettings: {
@@ -46,9 +47,9 @@ vi.mock('@/services/vehicleApi', () => ({
     updateSettings: vi
       .fn<(vin: string, changes: Partial<VehicleSettingsValues>) => Promise<VehicleSettings>>()
       .mockResolvedValue({ values: noSettings, defaults: noSettings }),
-    setPowerTailgate: vi
-      .fn<(vin: string, enabled: boolean) => Promise<{ enabled: boolean }>>()
-      .mockImplementation((_vin, enabled) => Promise.resolve({ enabled })),
+    setEquipment: vi
+      .fn<(vin: string, equipment: Equipment, enabled: boolean) => Promise<{ enabled: boolean }>>()
+      .mockImplementation((_vin, _equipment, enabled) => Promise.resolve({ enabled })),
   },
 }))
 
@@ -65,6 +66,7 @@ function vehicle(vehicleType: Vehicle['vehicleType']): Vehicle {
     supportsTargetSoc: false,
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
+    hasSteeringWheelHeating: true,
   }
 }
 
@@ -91,7 +93,7 @@ describe('useVehicleStore - detectedVehicleType', () => {
   })
 })
 
-describe('useVehicleStore - setPowerTailgate', () => {
+describe('useVehicleStore - setEquipment', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
   })
@@ -100,11 +102,21 @@ describe('useVehicleStore - setPowerTailgate', () => {
     const store = useVehicleStore()
     store.vehicles = [vehicle('bev')]
 
-    await store.setPowerTailgate('FAKEVN00000000001', true)
+    await store.setEquipment('FAKEVN00000000001', 'powerTailgate', true)
 
-    expect(vehicleApi.setPowerTailgate).toHaveBeenCalledWith('FAKEVN00000000001', true)
+    expect(vehicleApi.setEquipment).toHaveBeenCalledWith('FAKEVN00000000001', 'powerTailgate', true)
     expect(store.activeVehicle?.hasPowerTailgate).toBe(true)
     expect(vehicleApi.list).not.toHaveBeenCalled()
+  })
+
+  it('updates only the field of the equipment saved', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [vehicle('bev')]
+
+    await store.setEquipment('FAKEVN00000000001', 'steeringWheelHeating', false)
+
+    expect(store.activeVehicle?.hasSteeringWheelHeating).toBe(false)
+    expect(store.activeVehicle?.hasPowerTailgate).toBe(false)
   })
 })
 
@@ -306,6 +318,7 @@ describe('useVehicleStore - fetchVehicles', () => {
         supportsTargetSoc: false,
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
+        hasSteeringWheelHeating: true,
       },
     ])
     const store = useVehicleStore()

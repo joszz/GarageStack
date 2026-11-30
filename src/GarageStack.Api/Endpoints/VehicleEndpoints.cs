@@ -37,7 +37,7 @@ public static class VehicleEndpoints
                     v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, effective.DetectedVehicleType,
                     v.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
                     VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v),
-                    VehicleEquipment.SeatHeatingMaxLevel(v));
+                    VehicleEquipment.SeatHeatingMaxLevel(v), VehicleEquipment.HasSteeringWheelHeating(v));
             }));
         })
         .Produces<VehicleListItemDto[]>()
@@ -69,19 +69,10 @@ public static class VehicleEndpoints
         .Produces<Dictionary<string, string>>()
         .WithSummary("Get vehicle capability config");
 
-        // The user's say, which wins over the car's codes: few cars report whether they have one.
-        vehicleGroup.MapPut("/power-tailgate", async (
-            HttpContext httpContext,
-            PowerTailgateSetting req,
-            IVehicleRepository vehicles,
-            CancellationToken ct) =>
-        {
-            var vehicle = httpContext.ResolvedVehicle();
-            await vehicles.SetHasPowerTailgateAsync(vehicle.Id, req.Enabled, ct);
-            return Results.Ok(new PowerTailgateSetting(req.Enabled));
-        })
-        .Produces<PowerTailgateSetting>()
-        .WithSummary("Say whether the vehicle has a power tailgate, which the tailgate open and close commands need");
+        MapEquipmentSetting(vehicleGroup, "/power-tailgate", Equipment.PowerTailgate,
+            "Say whether the vehicle has a power tailgate, which the tailgate open and close commands need");
+        MapEquipmentSetting(vehicleGroup, "/steering-wheel-heating", Equipment.SteeringWheelHeating,
+            "Say whether the vehicle's steering wheel heating can be switched remotely, which the steering-wheel-heating command needs. Without it the status leaves steeringWheelHeating null");
 
         vehicleGroup.MapGet("/status", async (HttpContext httpContext, ITelemetryRepository telemetry, CancellationToken ct) =>
         {
@@ -285,6 +276,21 @@ public static class VehicleEndpoints
         return app;
     }
 
+    // The user's say, which wins over the car's codes: few cars report whether they have it.
+    private static void MapEquipmentSetting(RouteGroupBuilder vehicleGroup, string route, Equipment equipment, string summary) =>
+        vehicleGroup.MapPut(route, async (
+            HttpContext httpContext,
+            EquipmentSetting req,
+            IVehicleRepository vehicles,
+            CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+            await vehicles.SetEquipmentAsync(vehicle.Id, equipment, req.Enabled, ct);
+            return Results.Ok(new EquipmentSetting(req.Enabled));
+        })
+        .Produces<EquipmentSetting>()
+        .WithSummary(summary);
+
     // A browser that does not say its zone gets UTC days.
     private static bool TryFindZone(string? timeZone, out TimeZoneInfo zone)
     {
@@ -311,6 +317,8 @@ public static class VehicleEndpoints
 /// what the car's codes report.
 /// <c>SeatHeatingMaxLevel</c> is the highest level the front seats' heating can be switched to
 /// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
+/// <c>HasSteeringWheelHeating</c> says whether the steering wheel heating can be switched remotely:
+/// what the user set, else what the car's codes report.
 /// </summary>
 public record VehicleListItemDto(
     int Id,
@@ -323,10 +331,11 @@ public record VehicleListItemDto(
     double? HvBatteryCapacityKwh,
     bool SupportsTargetSoc,
     bool HasPowerTailgate,
-    int SeatHeatingMaxLevel);
+    int SeatHeatingMaxLevel,
+    bool HasSteeringWheelHeating);
 
-/// <summary>Whether the vehicle has a power tailgate, as the user says: it wins over what the car's codes report.</summary>
-public record PowerTailgateSetting(bool Enabled);
+/// <summary>Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report.</summary>
+public record EquipmentSetting(bool Enabled);
 
 /// <summary>A command's value, always as text: "on", "True", "80", or a small JSON object for a schedule.</summary>
 public record VehicleCommandRequest(string Value);

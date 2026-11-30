@@ -1647,7 +1647,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PowerTailgateSetting"
+                "$ref": "#/components/schemas/EquipmentSetting"
               }
             }
           },
@@ -1659,7 +1659,98 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PowerTailgateSetting"
+                  "$ref": "#/components/schemas/EquipmentSetting"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/steering-wheel-heating": {
+      "put": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Say whether the vehicle's steering wheel heating can be switched remotely, which the steering-wheel-heating command needs. Without it the status leaves steeringWheelHeating null",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentSetting"
                 }
               }
             }
@@ -8512,6 +8603,18 @@
         },
         "description": "The height above sea level the car's GPS reported at one moment, in metres."
       },
+      "EquipmentSetting": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report."
+      },
       "GatewayStatus": {
         "required": [
           "signedIn"
@@ -9396,18 +9499,6 @@
             "default": true
           }
         }
-      },
-      "PowerTailgateSetting": {
-        "required": [
-          "enabled"
-        ],
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          }
-        },
-        "description": "Whether the vehicle has a power tailgate, as the user says: it wins over what the car's codes report."
       },
       "ProblemDetails": {
         "type": "object",
@@ -11157,6 +11248,13 @@
             ],
             "description": "Whether the car has a power tailgate, so the boot can be opened and closed remotely rather\nthan only unlatched, as the user set it. Null while the user never did: then the car's codes\ndecide (see bool VehicleEquipment.HasPowerTailgate(Vehicle v)), which few cars send,\nand the gateway sends the command to any car (one without a power tailgate refuses it)."
           },
+          "hasSteeringWheelHeating": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the steering wheel heating can be switched remotely, as the user set it. Null while\nthe user never did: then the car's codes decide (see\nbool VehicleEquipment.HasSteeringWheelHeating(Vehicle v)), and a car without the code\nkeeps the control. The gateway sends the command to any car; one without it refuses."
+          },
           "settings": {
             "oneOf": [
               {
@@ -11229,7 +11327,8 @@
           "hvBatteryCapacityKwh",
           "supportsTargetSoc",
           "hasPowerTailgate",
-          "seatHeatingMaxLevel"
+          "seatHeatingMaxLevel",
+          "hasSteeringWheelHeating"
         ],
         "type": "object",
         "properties": {
@@ -11281,9 +11380,12 @@
           "seatHeatingMaxLevel": {
             "type": "integer",
             "format": "int32"
+          },
+          "hasSteeringWheelHeating": {
+            "type": "boolean"
           }
         },
-        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched."
+        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.\n`HasSteeringWheelHeating` says whether the steering wheel heating can be switched remotely:\nwhat the user set, else what the car's codes report."
       },
       "VehicleSettings": {
         "type": "object",

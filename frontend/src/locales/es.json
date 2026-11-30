@@ -745,6 +745,10 @@
       "label": "Portón trasero eléctrico",
       "desc": "Actívelo si el maletero del coche se abre y se cierra solo. La tarjeta Puertas podrá entonces abrirlo y cerrarlo, en lugar de solo desbloquearlo. Ya está activado si el coche indica que tiene portón trasero eléctrico. Un coche sin portón trasero eléctrico rechaza la orden."
     },
+    "steeringWheelHeating": {
+      "label": "Volante calefactado",
+      "desc": "Desactívelo si el coche no tiene volante calefactado o MG no puede activarlo a distancia. Los controles de climatización dejan entonces de mostrar su interruptor. Está activado salvo que el coche indique que no lo tiene. Un coche sin volante calefactado rechaza la orden."
+    },
     "commutePlaces": {
       "title": "Hogar y trabajo",
       "desc": "Los viajes entre el hogar y un lugar de trabajo se marcan como conmutación, y un lugar puede avisarte cuando el coche llega o se va. En el registro de viaje también puedes usar el inicio o el final de un viaje como lugar.",

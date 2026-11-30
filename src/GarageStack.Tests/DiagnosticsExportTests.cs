@@ -159,6 +159,9 @@ public sealed class DiagnosticsExportTests : IDisposable
         Assert.True(root.GetProperty("features").GetProperty("rdw").GetBoolean());
         Assert.False(root.GetProperty("demoMode").GetBoolean());
         Assert.Equal(1, root.GetProperty("cars").GetInt32());
+        // No SWH code and nothing set: offered, and the zip says which of the two decided.
+        Assert.Equal(JsonValueKind.Null, car.RootElement.GetProperty("hasSteeringWheelHeatingSetting").ValueKind);
+        Assert.True(car.RootElement.GetProperty("hasSteeringWheelHeating").GetBoolean());
     }
 
     // Every telemetry column goes into a file meant for a public issue unless it is left out, so a

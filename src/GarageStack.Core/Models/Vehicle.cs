@@ -58,6 +58,14 @@ public class Vehicle
     public bool? HasPowerTailgate { get; set; }
 
     /// <summary>
+    /// Whether the steering wheel heating can be switched remotely, as the user set it. Null while
+    /// the user never did: then the car's codes decide (see
+    /// <see cref="Helpers.VehicleEquipment.HasSteeringWheelHeating"/>), and a car without the code
+    /// keeps the control. The gateway sends the command to any car; one without it refuses.
+    /// </summary>
+    public bool? HasSteeringWheelHeating { get; set; }
+
+    /// <summary>
     /// The user's settings for this car, or null while none was ever saved: then every value is
     /// the deployment's default. See <see cref="VehicleSettings"/>.
     /// </summary>

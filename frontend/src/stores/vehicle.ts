@@ -13,6 +13,7 @@ import {
   type TripSummary,
   type CommandResult,
 } from '@/services/vehicleApi'
+import { EQUIPMENT, type Equipment } from '@/utils/equipment'
 import { browserTimeZone, localDateKey } from '@/utils/dates'
 import { counterScale, type CounterScale } from '@/utils/energy'
 import { useUiSettingsStore } from '@/stores/settingsUi'
@@ -152,10 +153,11 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   // Kept on the vehicle by the API, so the list copy is updated in place rather than re-fetched.
-  async function setPowerTailgate(vin: string, enabled: boolean) {
-    const saved = await vehicleApi.setPowerTailgate(vin, enabled)
+  async function setEquipment(vin: string, equipment: Equipment, enabled: boolean) {
+    const saved = await vehicleApi.setEquipment(vin, equipment, enabled)
+    const field = EQUIPMENT[equipment].field
     vehicles.value = vehicles.value.map((v) =>
-      v.vin === vin ? { ...v, hasPowerTailgate: saved.enabled } : v,
+      v.vin === vin ? { ...v, [field]: saved.enabled } : v,
     )
   }
 
@@ -456,7 +458,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     chargingJustCompleted,
     lastCommandResult,
     fetchVehicles,
-    setPowerTailgate,
+    setEquipment,
     fetchSettings,
     saveSettings,
     fetchStatus,
