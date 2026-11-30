@@ -544,7 +544,7 @@ a.card:hover {
   margin-top: 0.5rem;
 }
 
-/* ── Subpages: page header and its chips ──────────────────── */
+/* ── Subpages: page header and what is on the page ────────── */
 
 .page-head {
   padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 4vw, 2.5rem);
@@ -567,28 +567,39 @@ a.card:hover {
   max-width: 44rem;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+/* The page's sections as plain links in even columns, under a line, rather than a cloud of
+   pills: the columns stay tidy however many sections a page has. */
+.page-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
 }
 
-.chips a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
+.page-toc-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0.35rem;
+}
+
+.page-toc a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding-block: 0.4rem;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.chips a:hover {
-  border-color: var(--color-primary);
+/* On the first line of a link that wraps on a narrow phone: (line-height - 1em) / 2. */
+.page-toc a .icon {
+  margin-top: 0.3em;
+  color: var(--color-primary-light);
+}
+
+.page-toc a:hover {
   color: var(--color-text);
 }
 
@@ -1018,6 +1029,12 @@ a.card:hover {
 
   .compat-inner {
     justify-content: flex-start;
+  }
+
+  /* Two columns of section links, so even the Features page stays a short block. */
+  .page-toc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
   }
 
   .section-head {
