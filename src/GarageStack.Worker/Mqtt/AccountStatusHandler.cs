@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Repositories;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Mqtt;
@@ -83,7 +84,7 @@ public sealed class AccountStatusHandler(
             await pushSender.SendToAllAsync(
                 strings["GatewayLoginTitle"], strings["GatewayLoginBody"], ct, NotificationCategories.GatewayLogin);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to send the gateway sign-in alert");
         }

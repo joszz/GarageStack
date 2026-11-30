@@ -1,4 +1,5 @@
 using GarageStack.Core.Helpers;
+using GarageStack.Data.Repositories;
 
 namespace GarageStack.Worker.Mqtt;
 
@@ -21,7 +22,7 @@ public sealed class VehicleConfigHandler(ILogger logger, VehicleResolver vehicle
             using var resolved = await vehicles.ResolveAsync(topic.Vin, topic.User, ct);
             await resolved.Vehicles.SetConfigValueAsync(resolved.VehicleId, configKey, message.Payload, ct);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to persist config for VIN={Vin} key={Key}", vinForLog, configKey);
         }

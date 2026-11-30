@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Repositories;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Mqtt;
@@ -126,7 +127,7 @@ public sealed class VehicleMessageHandler(
             if (latest.Id is not null && verdict != VehicleMessageVerdict.Repeat)
                 await vehicles.SetLastMessageIdAsync(vehicle.Id, latest.Id, ct);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to handle MG app message for VIN={Vin}", vinForLog);
         }
@@ -141,7 +142,7 @@ public sealed class VehicleMessageHandler(
             var vehicle = await vehicles.GetOrCreateByVinAsync(vin, saicUser, ct);
             await vehicles.SetLastMessageIdAsync(vehicle.Id, messageId, ct);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to record the last MG app message for VIN={Vin}", LogRedaction.Vin(vin));
         }

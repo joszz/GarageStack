@@ -4,6 +4,7 @@ using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Extensions;
+using GarageStack.Data.Repositories;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Mqtt;
@@ -115,7 +116,7 @@ public sealed class TelemetryHandler(
             var places = resolved.Services.GetRequiredService<ICommutePlaceRepository>();
 
             patch.VehicleId = vehicleId;
-            patch.RecordedAt = UtcNow;
+            patch.RecordedAt = message.ReceivedAt ?? UtcNow;
 
             await MergeOrAddTelemetryAsync(vehicleId, patch, telemetryRepo, ct);
             await ParkAtThisPollsFixAsync(vehicleId, patch, telemetryRepo, resolved.Vehicles, places, ct);
@@ -142,7 +143,7 @@ public sealed class TelemetryHandler(
                 logger.LogInformation("Trip completed for vehicleId={VehicleId} - notifying SignalR clients", vehicleId);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to persist telemetry for VIN={Vin} topic={Topic}", vinForLog, LogRedaction.MqttTopic(message.Topic));
         }

@@ -2,7 +2,7 @@ using Npgsql;
 
 namespace GarageStack.Data.Repositories;
 
-internal static class PostgresErrors
+public static class PostgresErrors
 {
     /// <summary>
     /// PostgreSQL refused a transaction because another one changed the same rows (40001). EF hands

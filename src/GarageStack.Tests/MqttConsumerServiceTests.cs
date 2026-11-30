@@ -131,18 +131,23 @@ file sealed class FakeMqttClient : IMqttClient
 file sealed class TestableMqttConsumerService : MqttConsumerService
 {
     private readonly FakeMqttClient _client;
+    private readonly TimeProvider _clock;
 
     public TestableMqttConsumerService(
-        FakePushSender push, FakeMqttClient client, FakeServiceScopeFactory? scopes = null, MqttConnectionState? connection = null)
+        FakePushSender push, FakeMqttClient client, IServiceScopeFactory? scopes = null, MqttConnectionState? connection = null,
+        TimeProvider? clock = null)
         : base(NullLogger<MqttConsumerService>.Instance, Options.Create(new MqttOptions()), scopes ?? new FakeServiceScopeFactory(), push, WorkerLocalizer.Notifications(), new CommandAnswerWaiter(), connection ?? new MqttConnectionState(), new GatewaySignInState())
     {
         _client = client;
+        _clock = clock ?? TimeProvider.System;
     }
 
     protected override IMqttClient CreateMqttClient() => _client;
 
-    // Zero-delay retries so reconnect tests complete without sleeping.
+    // Zero-delay retries so reconnect and outage tests complete without sleeping.
     protected override TimeSpan RetryDelay => TimeSpan.Zero;
+    protected override TimeSpan DatabaseRetryDelay => TimeSpan.Zero;
+    protected override TimeProvider Clock => _clock;
 
     // Expose ExecuteAsync publicly so tests can drive it directly.
     public Task RunAsync(CancellationToken ct) => ExecuteAsync(ct);
@@ -371,10 +376,61 @@ file static class MqttConsumerHarness
         await client.WaitForConnectAsync();
 
         await client.TriggerMessageAsync(topic, payload, retain);
+        await svc.WhenIdleAsync(cts.Token);
 
         await cts.CancelAsync();
         try { await serviceTask; } catch (OperationCanceledException) { }
         return scopes.CreatedScopes;
+    }
+}
+
+// PostgreSQL restarting (an update of its container) must not cost the readings of that stretch.
+public class MqttConsumerServiceDatabaseOutageTests
+{
+    private const string RangeTopic = "saic/user@example.com/vehicles/FAKEVN00000000001/drivetrain/range";
+
+    [Fact]
+    public async Task DatabaseDown_ReadingIsStoredOnceItIsBack_AtTheTimeItArrived()
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(10));
+        await using var services = TelemetryHandlerTests.CreateMqttServices();
+        var arrived = new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero);
+        var clock = new FixedTimeProvider(arrived);
+        // Three refused tries, each a minute on: the reading is stored three minutes late.
+        var scopes = new DatabaseDownScopeFactory(
+            services.GetRequiredService<IServiceScopeFactory>(), failures: 3, onRefused: () => clock.Advance(TimeSpan.FromMinutes(1)));
+        var client = new FakeMqttClient();
+        var svc = new TestableMqttConsumerService(new FakePushSender(), client, scopes, clock: clock);
+        var serviceTask = svc.RunAsync(cts.Token);
+        await client.WaitForConnectAsync();
+
+        await client.TriggerMessageAsync(RangeTopic, "41.5");
+        await svc.WhenIdleAsync(cts.Token);
+        await cts.CancelAsync();
+        try { await serviceTask; } catch (OperationCanceledException) { }
+
+        Assert.Equal(3, scopes.Refused);
+        await using var scope = services.CreateAsyncScope();
+        var row = await scope.ServiceProvider.GetRequiredService<AppDbContext>().TelemetrySnapshots.SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(arrived.UtcDateTime, row.RecordedAt);
+        Assert.Equal(41.5, row.ElectricRangeKm);
+    }
+
+    // EF logs each failed save as an error of its own, so a long outage is tried less often.
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(2, 6)]
+    [InlineData(4, 24)]
+    [InlineData(5, 30)]
+    [InlineData(50, 30)]
+    public void DatabaseBackoff_GrowsToHalfAMinute(int attempt, int seconds)
+    {
+        var svc = new MqttConsumerService(
+            NullLogger<MqttConsumerService>.Instance, Options.Create(new MqttOptions()), new FakeServiceScopeFactory(),
+            new FakePushSender(), WorkerLocalizer.Notifications(), new CommandAnswerWaiter(), new MqttConnectionState(), new GatewaySignInState());
+
+        Assert.Equal(TimeSpan.FromSeconds(seconds), svc.DatabaseBackoff(attempt));
     }
 }
 
