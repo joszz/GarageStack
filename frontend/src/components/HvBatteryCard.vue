@@ -38,7 +38,7 @@ const props = defineProps<{
   canSetChargeTarget: boolean
 }>()
 
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
@@ -201,7 +201,7 @@ function setChargeTarget() {
       </div>
       <CommandFeedback
         command="charge-limit"
-        :pending="isPending('charge-limit')"
+        :pending="pendingState('charge-limit')"
         :last-result="lastResult"
       />
     </div>
@@ -235,7 +235,7 @@ function setChargeTarget() {
       </div>
       <CommandFeedback
         command="charge-target"
-        :pending="isPending('charge-target')"
+        :pending="pendingState('charge-target')"
         :last-result="lastResult"
       />
     </div>

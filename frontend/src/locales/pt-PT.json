@@ -406,6 +406,8 @@
     "stopCharging": "Parar",
     "plugInFirst": "Ligue o cabo de carregamento ao carro para iniciar o carregamento.",
     "confirmUnlockCable": "Toque novamente para destrancar",
+    "confirmUnlock": "Toque novamente para destrancar",
+    "confirmStopCharging": "Toque novamente para parar",
     "openBoot": "Abrir",
     "confirmOpenBoot": "Toque novamente para abrir",
     "openTailgate": "Abrir",
@@ -422,6 +424,8 @@
     "saveSchedule": "Guardar agendamento",
     "refresh": "Atualizar",
     "pending": "Enviado - a aguardar o carro...",
+    "accepted": "Feito pelo carro - a aguardar o novo estado...",
+    "noAnswer": "Ainda sem resposta do carro. Pode ainda fazê-lo; verifique de novo dentro de um minuto.",
     "error": "Falha no comando",
     "rejected": "O carro não executou o comando"
   },

@@ -234,6 +234,29 @@ describe('useVehicleCommand', () => {
     expect(isPending('lock')).toBe(false)
   })
 
+  // Rather than the waiting line simply going away, as if it had worked.
+  it('says so when nothing answered before the timeout', async () => {
+    sendCommandMock.mockResolvedValue(undefined)
+    const { send, lastResult } = useVehicleCommand()
+    await send('VIN1', 'lock', 'True')
+
+    vi.advanceTimersByTime(45_000)
+
+    expect(lastResult.value).toEqual({ key: 'lock', ok: true, detail: null, noAnswer: true })
+  })
+
+  it('leaves a later command its own result when an earlier one times out', async () => {
+    sendCommandMock.mockResolvedValue(undefined)
+    const { send, lastResult } = useVehicleCommand()
+    await send('VIN1', 'lock', 'True')
+    vi.advanceTimersByTime(20_000)
+    await send('VIN1', 'boot', 'false')
+
+    vi.advanceTimersByTime(25_000)
+
+    expect(lastResult.value).toEqual({ key: 'boot', ok: true, detail: null })
+  })
+
   it('clears pending state manually via clearPending', async () => {
     sendCommandMock.mockResolvedValue(undefined)
     const { send, isPending, clearPending } = useVehicleCommand()
@@ -370,6 +393,32 @@ describe('useVehicleCommand', () => {
       await nextTick()
       expect(isPending('lock')).toBe(false)
       expect(onConfirmed).toHaveBeenCalledTimes(1)
+    })
+
+    // How far it got, for the line under the controls, and the moment a card may show the new state.
+    it('tells sent from carried out, and calls onAccepted when the car carried it out', async () => {
+      const onAccepted = vi.fn<() => void>()
+      const { send, pendingState } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true, onAccepted })
+      expect(pendingState('lock')).toBe('sent')
+      expect(pendingState('boot')).toBeNull()
+
+      answer('lock', true)
+
+      expect(pendingState('lock')).toBe('accepted')
+      expect(onAccepted).toHaveBeenCalledTimes(1)
+    })
+
+    // The car did it; only its status is late. Not "no answer".
+    it('gives up on a carried-out command quietly when telemetry stays behind', async () => {
+      const { send, lastResult, isPending } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true })
+      answer('lock', true)
+
+      vi.advanceTimersByTime(45_000)
+
+      expect(isPending('lock')).toBe(false)
+      expect(lastResult.value?.noAnswer).toBeUndefined()
     })
 
     // The gateway is free as soon as it answers, so a batch need not wait for telemetry.

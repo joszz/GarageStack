@@ -406,6 +406,8 @@
     "stopCharging": "Stop",
     "plugInFirst": "Sluit de auto aan om te laden.",
     "confirmUnlockCable": "Tik nogmaals om te ontgrendelen",
+    "confirmUnlock": "Tik nogmaals om te ontgrendelen",
+    "confirmStopCharging": "Tik nogmaals om te stoppen",
     "openBoot": "Openen",
     "confirmOpenBoot": "Tik nogmaals om te openen",
     "openTailgate": "Openen",
@@ -422,6 +424,8 @@
     "saveSchedule": "Schema opslaan",
     "refresh": "Vernieuwen",
     "pending": "Verstuurd - wachten op auto...",
+    "accepted": "Uitgevoerd door de auto - wachten op de nieuwe status...",
+    "noAnswer": "Nog geen antwoord van de auto. Misschien voert hij het nog uit; kijk over een minuut opnieuw.",
     "error": "Commando mislukt",
     "rejected": "De auto heeft het commando niet uitgevoerd"
   },

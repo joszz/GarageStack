@@ -20,7 +20,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 
 const current = computed(() => ({
   on: props.mode === 'on',
@@ -79,6 +79,10 @@ function save() {
         @click="save"
       />
     </div>
-    <CommandFeedback :command="COMMAND" :pending="isPending(COMMAND)" :last-result="lastResult" />
+    <CommandFeedback
+      :command="COMMAND"
+      :pending="pendingState(COMMAND)"
+      :last-result="lastResult"
+    />
   </div>
 </template>

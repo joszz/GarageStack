@@ -22,6 +22,7 @@ vi.mock('@/composables/useVehicleCommand', () => ({
     sending: ref(null),
     lastResult: ref(null),
     isPending: (key: string) => pending.has(key),
+    pendingState: (key: string) => (pending.has(key) ? 'sent' : null),
     send,
   }),
 }))
@@ -70,6 +71,32 @@ beforeEach(() => {
 })
 
 describe('DoorsCard', () => {
+  // Unlocking from a phone left unlocked opens the car; locking it is never harmful.
+  it('unlocks only at a second tap, and locks at one', async () => {
+    const locked = mountCard({ isLocked: true })
+    await buttonLabelled(locked, 'Unlock').trigger('click')
+    expect(send).not.toHaveBeenCalled()
+    await buttonLabelled(locked, 'Tap again to unlock').trigger('click')
+    expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'lock', 'False'])
+
+    send.mockClear()
+    const unlocked = mountCard({ isLocked: false })
+    await buttonLabelled(unlocked, 'Lock').trigger('click')
+    expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'lock', 'True'])
+  })
+
+  // A request that reached the server says nothing yet about the doors.
+  it('shows the car locked only once the car carried it out', async () => {
+    const wrapper = mountCard({ isLocked: false })
+
+    await buttonLabelled(wrapper, 'Lock').trigger('click')
+    expect(buttonLabels(wrapper)).toContain('Lock')
+
+    send.mock.lastCall?.[3]?.onAccepted?.()
+    await wrapper.vm.$nextTick()
+    expect(buttonLabels(wrapper)).toContain('Unlock')
+  })
+
   it('opens the boot only at a second tap, until the car reports it open', async () => {
     const wrapper = mountCard()
 

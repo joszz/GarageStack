@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import ExpandableStatusCard from './ExpandableStatusCard.vue'
 import DetailListItem from './DetailListItem.vue'
 import CommandButton from './CommandButton.vue'
-import CommandFailure from './CommandFailure.vue'
 import CommandFeedback from './CommandFeedback.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useConnection } from '@/composables/useConnection'
@@ -25,7 +24,7 @@ const props = defineProps<{
   hasPowerTailgate?: boolean
 }>()
 
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
@@ -98,14 +97,14 @@ const variant = computed(() => {
 async function handleLockToggle() {
   if (isPending('lock')) return
   const newLocked = !effectiveLocked.value
+  // Shown as the car's new state only once the car carried it out: a request that merely reached
+  // the server says nothing yet about whether the doors are locked.
   await send(props.vin, 'lock', newLocked ? 'True' : 'False', {
     isConfirmed: (s) => s.isLocked === newLocked,
-    // Refused, so the car is as it was: show what telemetry says again.
-    onRejected: () => {
-      localLocked.value = null
+    onAccepted: () => {
+      localLocked.value = newLocked
     },
   })
-  if (lastResult.value?.ok) localLocked.value = newLocked
 }
 
 // Without a power tailgate the gateway can only unlatch the boot, never close it, so that is
@@ -168,14 +167,11 @@ function moveTailgate() {
           :disabled="!vin"
           :icon="effectiveLocked ? 'lock-open' : 'lock'"
           :label="effectiveLocked ? t('control.unlock') : t('control.lock')"
+          :confirm-label="effectiveLocked ? t('control.confirmUnlock') : undefined"
           @click="handleLockToggle"
         />
       </div>
-      <CommandFailure
-        v-if="lastResult?.key === 'lock' && !lastResult.ok && !isPending('lock')"
-        class="detail-list__feedback"
-        :detail="lastResult.detail"
-      />
+      <CommandFeedback command="lock" :pending="pendingState('lock')" :last-result="lastResult" />
       <template v-if="canOpenBoot || isPending('boot')">
         <div class="detail-list__item detail-list__item--control">
           <font-awesome-icon icon="car-rear" class="detail-list__item-icon" />
@@ -191,7 +187,7 @@ function moveTailgate() {
             @click="openBoot"
           />
         </div>
-        <CommandFeedback command="boot" :pending="isPending('boot')" :last-result="lastResult" />
+        <CommandFeedback command="boot" :pending="pendingState('boot')" :last-result="lastResult" />
       </template>
       <template v-if="showTailgate">
         <div class="detail-list__item detail-list__item--control">
@@ -216,7 +212,7 @@ function moveTailgate() {
         </div>
         <CommandFeedback
           command="power-tailgate"
-          :pending="isPending('power-tailgate')"
+          :pending="pendingState('power-tailgate')"
           :last-result="lastResult"
         />
       </template>

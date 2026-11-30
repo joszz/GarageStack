@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using GarageStack.Api.Authentication;
 using GarageStack.Api.Reference;
 using GarageStack.Api.Services;
 using GarageStack.Core.Configuration;
@@ -16,8 +17,15 @@ public static class VehicleEndpoints
     // What the tyre history dialog charts.
     private const int TyreHistoryDays = 30;
 
+    /// <summary>The log category of the line each command sent from the app writes.</summary>
+    internal const string CommandLogCategory = "GarageStack.Commands";
+
     public static IEndpointRouteBuilder MapVehicleEndpoints(this IEndpointRouteBuilder app)
     {
+        // Every command says who sent it: with several accounts, or an SSO group that takes in
+        // more people than meant to, the log is where an unlock nobody owns up to is traced.
+        var commandLog = app.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(CommandLogCategory);
+
         var group = app.MapGroup("/api/vehicles")
             .WithTags("Vehicles")
             .RequireAuthorization();
@@ -224,6 +232,10 @@ public static class VehicleEndpoints
             var outcome = await sender.SendAsync(vehicle, command, value, ct);
             if (outcome.Refusal is { } refusal)
                 return ApiProblems.BadRequest(refusal);
+
+            commandLog.LogInformation("Command {Command}={Value} sent for VIN={Vin} by {User}",
+                command, value, LogRedaction.Vin(vehicle.Vin),
+                LogRedaction.Account(SessionPrincipal.ResolveDisplayName(httpContext.User)));
 
             // Switched off here, climate is not to be started again by the run keeping it on.
             if (command == ClimateSchedulePlan.ClimateCommand && value == "off"
