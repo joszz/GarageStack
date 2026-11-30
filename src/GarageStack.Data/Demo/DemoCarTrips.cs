@@ -173,6 +173,7 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
                 Purpose = joined.Purpose,
                 PurposeIsAutomatic = joined.Purpose is not null && !joined.PurposeIsManual,
                 IsEdited = joined.EditedAt is not null,
+                IsUnseen = UnseenTrip.IsUnseen(joined.Points),
                 MaxSpeedKmh = joined.MaxSpeedKmh,
                 AvgMovingSpeedKmh = joined.AvgMovingSpeedKmh,
                 PhoneFusionAt = joined.PhoneFusionAt,
@@ -406,6 +407,7 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
             StartPlace = TripEdit.AddressMoved(entry.StartLatitude, entry.StartLongitude, points[0]) ? null : entry.StartPlace,
             EndPlace = TripEdit.AddressMoved(entry.EndLatitude, entry.EndLongitude, points[^1]) ? null : entry.EndPlace,
             IsEdited = edited,
+            IsUnseen = UnseenTrip.IsUnseen(points),
             MaxSpeedKmh = trip.MaxSpeedKmh,
             AvgMovingSpeedKmh = trip.AvgMovingSpeedKmh,
         };

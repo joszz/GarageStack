@@ -39,7 +39,9 @@ public sealed record TripLogEntry(
     // What the day counter rose by over the trip, in its own unit (Trip.CounterUsed).
     double? CounterUsed = null,
     // Joined from two trips, and the join can be undone (Trip.JoinedFromJson).
-    bool IsJoined = false);
+    bool IsJoined = false,
+    // No poll caught the car driving it, so its route is a line between where it stood (Trip.IsUnseen).
+    bool IsUnseen = false);
 
 /// <summary>How joining a trip with the next one went (<see cref="Interfaces.ITripRepository.MergeWithNextAsync"/>).</summary>
 public enum TripMergeOutcome

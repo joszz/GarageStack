@@ -42,6 +42,8 @@
     "sessions": "Sessies",
     "timeCharging": "Laadtijd",
     "ongoing": "Bezig",
+    "unseen": "Laadbeurt niet gezien",
+    "unseenHint": "Geen meting heeft deze laadbeurt gezien. Hij is samengesteld uit de tijden die de auto achteraf meldde, met de batterijstand van vlak ervoor en vlak erna. Het laadvermogen is niet bekend.",
     "stateOfCharge": "Laadniveau",
     "odometer": "Kilometerstand",
     "batteryEnergyGained": "Energie opgeslagen in batterij",
@@ -1115,7 +1117,9 @@
     "showHidden": "Verborgen rit tonen | {n} verborgen ritten tonen",
     "editRoute": "Route bewerken",
     "edited": "Bewerkt",
-    "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller."
+    "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller.",
+    "unseen": "Rit niet gezien",
+    "unseenHint": "De auto meldde tijdens deze rit geen positie. De route is met streepjes getekend, als rechte lijn tussen waar hij stond, en de afstand komt van de kilometerteller."
   },
   "tripEdit": {
     "title": "Route bewerken",

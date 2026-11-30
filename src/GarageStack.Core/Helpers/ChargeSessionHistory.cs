@@ -212,7 +212,7 @@ public static class ChargeSessionHistory
                 start, end, before.EvSocPercent, after.EvSocPercent, ChargingKind.FromGateway(after.ChargingType),
                 before.HvSocKwh, after.HvSocKwh,
                 readings.LastOrDefault(r => r.RecordedAt <= start && r.OdometerKm is not null)?.OdometerKm,
-                parkedAt?.Latitude, parkedAt?.Longitude, null);
+                parkedAt?.Latitude, parkedAt?.Longitude, null, isUnseen: true);
             if (session.EndSocPercent > session.StartSocPercent || session.BatteryEnergyGainedKwh > 0)
                 sessions.Add(session);
         }
@@ -251,7 +251,8 @@ public static class ChargeSessionHistory
         double? odometerKm,
         double? latitude,
         double? longitude,
-        double? maxPowerKw)
+        double? maxPowerKw,
+        bool isUnseen = false)
     {
         double? batteryEnergyGainedKwh = startBatteryKwh is { } start && endBatteryKwh is { } end
             ? end - start
@@ -259,7 +260,7 @@ public static class ChargeSessionHistory
         return new ChargeSession(
             startedAt, endedAt, startSoc, endSoc, chargingType,
             odometerKm, latitude, longitude, startBatteryKwh, endBatteryKwh,
-            batteryEnergyGainedKwh, maxPowerKw);
+            batteryEnergyGainedKwh, maxPowerKw, isUnseen);
     }
 
     private static double? Max(double? current, double? candidate) =>

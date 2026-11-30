@@ -131,6 +131,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* What sets a row apart (an edited route, notes, data nobody saw), as icons only: the detail
+   names them. */
+.list-row__mark {
+  flex: none;
+  align-self: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
 .list-row__date {
   flex: none;
   font-weight: 600;
@@ -238,6 +247,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+/* A row's mark spelled out, its icon before the words. */
+.list-detail-item__mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
 .list-detail-item__subtitle {

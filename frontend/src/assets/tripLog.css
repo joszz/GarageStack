@@ -176,14 +176,6 @@
   font-size: 0.55rem;
 }
 
-/* Edited route and notes, as icons only: the detail names them. */
-.trip-log-item__mark {
-  flex: none;
-  align-self: center;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
 .trip-log-item__place {
   min-width: 0;
   overflow: hidden;
@@ -338,12 +330,6 @@
   flex: 1;
   min-width: 0;
   padding-inline: 0.4rem;
-}
-
-.trip-log-detail__mark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
 }
 
 .trip-log-detail__notes {

@@ -42,6 +42,8 @@
     "sessions": "Sessões",
     "timeCharging": "Tempo de carregamento",
     "ongoing": "Em andamento",
+    "unseen": "Carregamento não visto",
+    "unseenHint": "Nenhuma leitura captou este carregamento. Foi reconstruído a partir das horas que o carro comunicou depois, com o nível da bateria de imediatamente antes e depois. A potência não é conhecida.",
     "stateOfCharge": "Nível da bateria",
     "odometer": "Conta-quilómetros",
     "batteryEnergyGained": "Energia armazenada na bateria",
@@ -1115,7 +1117,9 @@
     "showHidden": "Mostrar viagem oculta | Mostrar {n} viagens ocultas",
     "editRoute": "Editar rota",
     "edited": "Editada",
-    "editedHint": "A rota foi editada manualmente. A distância continua a vir do conta-quilómetros."
+    "editedHint": "A rota foi editada manualmente. A distância continua a vir do conta-quilómetros.",
+    "unseen": "Viagem não vista",
+    "unseenHint": "O carro não comunicou nenhuma posição durante esta viagem. A rota é desenhada a tracejado, como uma linha reta entre onde estava, e a distância vem do conta-quilómetros."
   },
   "tripEdit": {
     "title": "Editar rota",

@@ -234,7 +234,7 @@ function downloadRoute() {
         <span class="list-detail-item__time text-sm text-muted">{{ timeLabel }}</span>
         <span
           v-if="routePoints?.some((point) => point.source === 'phone')"
-          class="trip-log-detail__mark text-xs text-muted"
+          class="list-detail-item__mark text-xs text-muted"
         >
           <font-awesome-icon icon="route" />{{ t('dawarich.fused') }}
         </span>
@@ -246,12 +246,18 @@ function downloadRoute() {
             t(`tripLog.purpose.${purposeKey}`)
           }}
         </span>
-        <span v-if="entry.purposeIsAutomatic" class="trip-log-detail__mark text-xs text-muted">
+        <span v-if="entry.purposeIsAutomatic" class="list-detail-item__mark text-xs text-muted">
           <font-awesome-icon icon="wand-magic-sparkles" />{{ t('tripLog.places.automaticHint') }}
         </span>
         <span
+          v-if="entry.isUnseen"
+          class="list-detail-item__mark trip-log-detail__unseen text-xs text-muted"
+        >
+          <font-awesome-icon icon="eye-slash" />{{ t('tripLog.unseenHint') }}
+        </span>
+        <span
           v-if="entry.isEdited"
-          class="trip-log-detail__mark trip-log-detail__edited text-xs text-muted"
+          class="list-detail-item__mark trip-log-detail__edited text-xs text-muted"
         >
           <font-awesome-icon icon="pen-to-square" />{{ t('tripLog.editedHint') }}
         </span>

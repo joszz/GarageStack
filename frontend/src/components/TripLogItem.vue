@@ -94,9 +94,17 @@ const purposeTitle = computed(() => {
         </span>
         <span class="list-row__pill text-xs">{{ durationLabel }}</span>
         <font-awesome-icon
+          v-if="entry.isUnseen"
+          icon="eye-slash"
+          class="list-row__mark trip-log-item__unseen"
+          :title="t('tripLog.unseenHint')"
+          role="img"
+          :aria-label="t('tripLog.unseen')"
+        />
+        <font-awesome-icon
           v-if="entry.isEdited"
           icon="pen-to-square"
-          class="trip-log-item__mark trip-log-item__edited"
+          class="list-row__mark trip-log-item__edited"
           :title="t('tripLog.editedHint')"
           role="img"
           :aria-label="t('tripLog.edited')"
@@ -104,7 +112,7 @@ const purposeTitle = computed(() => {
         <font-awesome-icon
           v-if="entry.notes"
           icon="message"
-          class="trip-log-item__mark trip-log-item__note"
+          class="list-row__mark trip-log-item__note"
           :title="entry.notes"
           role="img"
           :aria-label="entry.notes"

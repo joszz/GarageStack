@@ -34,6 +34,12 @@ public class Trip
     /// <summary>When the route was last edited, or null while it is as recorded.</summary>
     public DateTime? EditedAt { get; set; }
 
+    /// <summary>
+    /// No poll caught the car driving it (<see cref="Helpers.UnseenTrip.IsUnseen"/>): the route is a
+    /// line between where it stood. Set wherever <see cref="PointsJson"/> is.
+    /// </summary>
+    public bool IsUnseen { get; set; }
+
     public PhoneFusionOutcome? PhoneFusion { get; set; }
     public DateTime? PhoneFusionAt { get; set; }
 

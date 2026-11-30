@@ -42,6 +42,8 @@
     "sessions": "Sesiones",
     "timeCharging": "Tiempo de carga",
     "ongoing": "En curso",
+    "unseen": "Carga no vista",
+    "unseenHint": "Ninguna lectura captó esta carga. Se reconstruye a partir de las horas que el coche comunicó después, con el nivel de batería de justo antes y justo después. Su potencia no se conoce.",
     "stateOfCharge": "Nivel de batería",
     "odometer": "Odómetro",
     "batteryEnergyGained": "Energía ganada en la batería",
@@ -1115,7 +1117,9 @@
     "showHidden": "Mostrar trayecto oculto | Mostrar {n} trayectos ocultos",
     "editRoute": "Editar ruta",
     "edited": "Editado",
-    "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros."
+    "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros.",
+    "unseen": "Viaje no visto",
+    "unseenHint": "El coche no comunicó ninguna posición durante este viaje. La ruta se dibuja discontinua, como una línea recta entre donde estaba, y la distancia se basa en el cuentakilómetros."
   },
   "tripEdit": {
     "title": "Editar ruta",

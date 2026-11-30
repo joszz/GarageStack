@@ -24,6 +24,7 @@ internal static class TripRouteUpdate
         trip.DistanceKm = dto.DistanceKm;
         trip.PointCount = dto.PointCount;
         trip.PointsJson = JsonSerializer.Serialize(points);
+        trip.IsUnseen = UnseenTrip.IsUnseen(points);
         trip.StartLatitude = points[0].Latitude;
         trip.StartLongitude = points[0].Longitude;
         trip.EndLatitude = points[^1].Latitude;

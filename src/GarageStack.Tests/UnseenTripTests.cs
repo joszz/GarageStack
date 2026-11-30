@@ -25,6 +25,43 @@ public class UnseenTripTests
     public void OdometerConfirms_ADriveAboutAsFarAsTheStraightLine(double straightKm, double? before, double? after, bool confirms) =>
         Assert.Equal(confirms, UnseenTrip.OdometerConfirms(straightKm, before, after));
 
+    private static TripPoint Fix(TimeSpan after, double lat, TripPointSource? source = null) => new(T0 + after, lat, 0.0, 40, source);
+
+    // Fewer than two points reported on the way, by the car or a phone: the line is a guess.
+    public static TheoryData<TripPoint[], bool> Sightings => new()
+    {
+        { [Fix(TimeSpan.Zero, 51.60), Fix(TimeSpan.FromMinutes(1), 51.61)], false },
+        { [Spot(TimeSpan.Zero, 51.60), Fix(TimeSpan.FromMinutes(1), 51.61), Fix(TimeSpan.FromMinutes(2), 51.62), Spot(TimeSpan.FromMinutes(3), 51.63)], false },
+        { [Spot(TimeSpan.Zero, 51.60), Spot(TimeSpan.FromHours(2), 51.80)], true },
+        // One poll caught the drive on its way.
+        { [Spot(TimeSpan.Zero, 51.60), Fix(TimeSpan.FromHours(1), 51.70), Spot(TimeSpan.FromHours(2), 51.80)], true },
+        // Someone drew the route in by hand: still nothing seen.
+        { [Spot(TimeSpan.Zero, 51.60), Fix(TimeSpan.FromHours(1), 51.70, TripPointSource.Manual), Fix(TimeSpan.FromHours(1.5), 51.75, TripPointSource.Manual), Spot(TimeSpan.FromHours(2), 51.80)], true },
+        // A phone filled it in.
+        { [Spot(TimeSpan.Zero, 51.60), Fix(TimeSpan.FromHours(1), 51.70, TripPointSource.Phone), Fix(TimeSpan.FromHours(1.5), 51.75, TripPointSource.Phone), Spot(TimeSpan.FromHours(2), 51.80)], false },
+    };
+
+    [Theory]
+    [MemberData(nameof(Sightings))]
+    public void IsUnseen_WhenFewerThanTwoPointsWereReportedOnTheWay(TripPoint[] points, bool unseen) =>
+        Assert.Equal(unseen, UnseenTrip.IsUnseen(points));
+
+    [Fact]
+    public void Build_MakesAnUnseenTrip() =>
+        Assert.True(UnseenTrip.IsUnseen(UnseenTrip.Build(0, North, wokeAt: null, 24000, 24025)!.Points));
+
+    // The AddTripIsUnseen migration filled in the trips saved before it from the stored JSON, by
+    // these names: a change here leaves the stored trips and that SQL disagreeing.
+    [Fact]
+    public void StoredPoints_NameTheirSourceAsTheMigrationReadsIt()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize<TripPoint[]>([Spot(TimeSpan.Zero, 51.60), Fix(TimeSpan.Zero, 51.61), Fix(TimeSpan.Zero, 51.62, TripPointSource.Phone)]);
+
+        Assert.Contains("\"Source\":\"anchored\"", json);
+        Assert.Contains("\"Source\":\"phone\"", json);
+        Assert.Equal(2, json.Split("\"Source\"").Length - 1);
+    }
+
     [Fact]
     public void Build_WithoutAWakeUp_LeavesTheOdometersDistanceAtFiftyBeforeItWasSeen()
     {

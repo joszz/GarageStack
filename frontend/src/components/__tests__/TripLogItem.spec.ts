@@ -105,6 +105,14 @@ describe('TripLogItem', () => {
     expect(plain.find('.trip-log-item__edited').exists()).toBe(false)
   })
 
+  it('marks a trip no poll caught, with why on hover', () => {
+    const unseen = mountItem(logEntry({ isUnseen: true })).find('.trip-log-item__unseen')
+
+    expect(unseen.attributes('aria-label')).toBe(en.tripLog.unseen)
+    expect(unseen.attributes('title')).toBe(en.tripLog.unseenHint)
+    expect(mountItem(logEntry()).find('.trip-log-item__unseen').exists()).toBe(false)
+  })
+
   it('marks a trip with notes, which read on hover', () => {
     const note = mountItem(logEntry({ notes: 'Client visit' })).find('.trip-log-item__note')
 

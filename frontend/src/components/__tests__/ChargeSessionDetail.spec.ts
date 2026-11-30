@@ -161,6 +161,13 @@ describe('ChargeSessionDetail', () => {
     expect(wrapper.text()).toContain(en.chargeHistory.locationUnavailable)
   })
 
+  it('says when no reading caught the charge', () => {
+    const unseen = mountDetail({ session: { ...current, isUnseen: true } })
+
+    expect(unseen.find('.charge-history-detail__unseen').text()).toBe(en.chargeHistory.unseenHint)
+    expect(mountDetail().find('.charge-history-detail__unseen').exists()).toBe(false)
+  })
+
   it('marks a session that is still going', () => {
     const wrapper = mountDetail({ session: { ...current, endedAt: null } })
 
