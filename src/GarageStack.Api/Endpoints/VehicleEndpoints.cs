@@ -233,8 +233,10 @@ public static class VehicleEndpoints
             if (outcome.Refusal is { } refusal)
                 return ApiProblems.BadRequest(refusal);
 
+            // The command name and value come from the request: kept to one line, so they cannot
+            // forge a log entry of their own.
             commandLog.LogInformation("Command {Command}={Value} sent for VIN={Vin} by {User}",
-                command, value, LogRedaction.Vin(vehicle.Vin),
+                LogRedaction.OneLine(command), LogRedaction.OneLine(value), LogRedaction.Vin(vehicle.Vin),
                 LogRedaction.Account(SessionPrincipal.ResolveDisplayName(httpContext.User)));
 
             // Switched off here, climate is not to be started again by the run keeping it on.
