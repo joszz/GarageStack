@@ -586,12 +586,13 @@
   margin: 0 0 0.75rem;
 }
 
-/* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Starts in
-   the column the buttons' icons start in, and wraps on a narrow drawer. */
+/* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Centred
+   under the buttons, and wraps on a narrow drawer, each line centred. */
 .app-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem 0.75rem;
   padding: 0.25rem 0.75rem 0;
 }
