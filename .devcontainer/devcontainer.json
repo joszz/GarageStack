@@ -12,7 +12,7 @@
     // pnpmVersion follows "packageManager" in frontend/package.json.
     "ghcr.io/devcontainers/features/node:1": {
       "version": "26",
-      "pnpmVersion": "12.21.0"
+      "pnpmVersion": "12.25.1"
     }
   },
   "containerEnv": {
