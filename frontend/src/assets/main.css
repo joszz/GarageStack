@@ -1130,6 +1130,9 @@ body,
   }
 
   /* Sidebar becomes a fixed left drawer */
+
+  /* Its right edge is the only one against the page: the others are the screen's, so the top
+     border the sidebar has beside the page goes, and with it the pixel its padding left for it. */
   .sidebar {
     position: fixed;
     top: 0;
@@ -1138,6 +1141,8 @@ body,
     z-index: var(--z-drawer);
     transform: translateX(-100%);
     transition: transform 0.25s ease;
+    border-top-width: 0;
+    padding-top: var(--title-top);
   }
 
   /* Above its own backdrop only while the drawer is open; GPU layer promotion is limited to the
