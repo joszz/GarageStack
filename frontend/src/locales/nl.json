@@ -29,8 +29,7 @@
     "map": "Kaart",
     "tripLog": "Rittenregistratie",
     "chargeHistory": "Laadgeschiedenis",
-    "climateSchedules": "Klimaatschema's",
-    "maintenance": "Onderhoud",
+    "planner": "Planning",
     "logs": "Logboek",
     "menuLabel": "Menu",
     "vehicle": "Auto"
@@ -1259,6 +1258,17 @@
       "allOk": "Alle onderhoudsitems zijn up-to-date",
       "moreCount": "+{count} meer"
     }
+  },
+  "planner": {
+    "title": "Planning",
+    "subtitle": "Binnenkort toont wat er voor de auto aankomt, het eerstvolgende bovenaan: de volgende keer dat elk klimaatschema loopt, het onderhoud dat eraan komt en de APK, met alles wat over tijd is helemaal bovenaan. Kies een schema of onderdeel om het te openen.",
+    "comingUp": "Binnenkort",
+    "nothingComingUp": "Nog niets gepland. Voeg een klimaatschema of onderhoudsonderdeel toe, dan verschijnt hier wat eraan komt.",
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "atDistance": "Bij {distance}",
+    "climate": "Klimaat aan",
+    "apk": "APK verloopt"
   },
   "climateSchedules": {
     "title": "Klimaatschema's",

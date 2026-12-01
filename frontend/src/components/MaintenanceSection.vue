@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useMaintenanceStore } from '@/stores/maintenance'
 import StatusCard from '@/components/StatusCard.vue'
+import PlannerSection from '@/components/PlannerSection.vue'
 import MaintenanceItemFormModal from '@/components/MaintenanceItemFormModal.vue'
 import MaintenanceItemDetailModal from '@/components/MaintenanceItemDetailModal.vue'
 import MaintenanceCostCard from '@/components/MaintenanceCostCard.vue'
@@ -13,14 +14,14 @@ import { dueStatusVariant, formatIntervalSummary } from '@/utils/maintenance'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
-import { useConnection } from '@/composables/useConnection'
-import ViewHeader from '@/components/ViewHeader.vue'
+
+// The planner's maintenance: the car's service items, each due by distance, time or both, and
+// what the services cost. A card opens the item's history; the planner's agenda opens it too, and
+// its header's add button opens the form.
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const store = useMaintenanceStore()
-// Adding an item needs the server: without it the items are only read.
-const connection = useConnection()
 const units = useUnits()
 const errorMessage = useErrorMessage()
 
@@ -75,27 +76,12 @@ watch(vin, (v) => {
   store.fetchItems(v)
   store.fetchCosts(v)
 })
+
+defineExpose({ openAdd, openDetail })
 </script>
 
 <template>
-  <div class="view-container">
-    <ViewHeader :title="t('maintenance.title')" :subtitle="t('maintenance.subtitle')">
-      <template #actions>
-        <!-- The form needs a car to add the item to, and only exists once one is known. -->
-        <button
-          v-if="connection.reachable"
-          class="btn btn-primary"
-          :disabled="!vin"
-          :title="t('maintenance.addItem')"
-          @click="openAdd"
-        >
-          <font-awesome-icon icon="plus" /><span class="btn__label">{{
-            t('maintenance.addItem')
-          }}</span>
-        </button>
-      </template>
-    </ViewHeader>
-
+  <PlannerSection :title="t('maintenance.title')" icon="screwdriver-wrench">
     <div v-if="store.itemsError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.itemsError) }}
     </div>
@@ -132,5 +118,5 @@ watch(vin, (v) => {
       @close="detailOpen = false"
       @edit="openEditFromDetail"
     />
-  </div>
+  </PlannerSection>
 </template>

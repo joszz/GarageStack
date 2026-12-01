@@ -70,6 +70,26 @@
   color: #fff;
 }
 
+/* An add button's icon (AddIcon): what it adds, with a plus in a small disc on its lower right
+   corner. The disc is cut out in the button's own background (--add-icon-cutout), so the plus
+   stands clear of the icon under it. */
+.add-icon {
+  position: relative;
+  display: inline-flex;
+
+  --add-icon-cutout: var(--color-primary);
+}
+
+.add-icon__plus {
+  position: absolute;
+  right: -0.4em;
+  bottom: -0.3em;
+  font-size: 0.55em;
+  border-radius: 50%;
+  background: var(--add-icon-cutout);
+  box-shadow: 0 0 0 0.18em var(--add-icon-cutout);
+}
+
 .btn-success {
   background: var(--color-success-text);
   color: var(--color-on-success);

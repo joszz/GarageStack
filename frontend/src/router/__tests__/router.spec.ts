@@ -85,6 +85,17 @@ describe('router guard', () => {
     expect(route?.meta.titleKey).toBe('nav.chargeHistory')
   })
 
+  // The two pages the planner took in: their addresses and names land on its sections.
+  it.each([
+    ['climateSchedules', '/climate-schedules', '#climate'],
+    ['maintenance', '/maintenance', '#maintenance'],
+  ])('sends the old %s page to its section of the planner', (name, path, hash) => {
+    const route = router.getRoutes().find((record) => record.name === name)
+
+    expect(route?.path).toBe(path)
+    expect(route?.redirect).toEqual({ name: 'planner', hash })
+  })
+
   it('downloads the view while the session check is still in flight', async () => {
     storeSession()
     const answerSession = holdSessionCheck()

@@ -50,7 +50,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - [Prerequisites](#prerequisites) and [Installation](#installation)
 - [Updating](#updating), [Monitoring](#monitoring) and [Backup and restore](#backup-and-restore)
 - [Push notifications](#push-notifications)
-- [Trip log](#trip-log), [Charge history](#charge-history), [Climate schedules](#climate-schedules) and [Maintenance](#maintenance)
+- [Trip log](#trip-log), [Charge history](#charge-history) and the [Planner](#planner): [Climate schedules](#climate-schedules) and [Maintenance](#maintenance)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Homepage dashboard widget](#homepage-dashboard-widget), [Read-only API tokens](#read-only-api-tokens) and [Calendar feed](#calendar-feed)
 - [Directions to the car](#directions-to-the-car) and [Map overlays](#map-overlays)
@@ -126,7 +126,7 @@ Cards are shown or hidden automatically based on vehicle type (HEV / PHEV / BEV)
 | Charge Time | Estimated minutes remaining to charge limit | PHEV, BEV |
 | Charging Session | OBC power, cable lock, charging type, last start and end; start or stop charging, lock or unlock the cable, set the charging schedule | PHEV, BEV |
 | Battery Heating | Pre-heating status and schedule; switch it on or off, set the schedule | PHEV, BEV |
-| Maintenance | The most urgent state of your maintenance items, linking to the Maintenance page | All |
+| Maintenance | The most urgent state of your maintenance items, linking to the maintenance on the Planner | All |
 | APK & recalls | The APK expiry date and days left, open recalls with their risk and repair, and the insurance on record, from the RDW | All (only with `RDW_ENABLED` and a plate set) |
 | Climate Schedule | When a climate schedule starts climate next | All (off by default) |
 
@@ -421,7 +421,7 @@ Three alerts carry a button, on Android and in desktop Chrome and Edge (Safari o
 
 - **Car left unlocked** has **Lock**, which locks the car without opening the app.
 - **Climate stops soon** has **+10 min**, which keeps climate on ten minutes more, as on the climate card.
-- **Maintenance due soon** and **overdue** have **Mark as done**, which logs the service today at the odometer the car reports at that moment, as **Log a service** on the Maintenance page would. A service logged by mistake can be removed from the item's history there.
+- **Maintenance due soon** and **overdue** have **Mark as done**, which logs the service today at the odometer the car reports at that moment, as **Log a service** on the Planner would. A service logged by mistake can be removed from the item's history there.
 
 The notification then says the command was sent or the service logged. When it could not be done (no connection, signed out, the car busy with another command), the app opens instead. The button sends its request from your browser like the app's own buttons, so `CORS_ORIGIN` must match the address you use, as for every command.
 
@@ -488,9 +488,17 @@ Only trips the Worker has saved can be logged, so the trip being driven, and one
 
 ---
 
+## Planner
+
+**Planner** in the sidebar holds the car's [climate schedules](#climate-schedules) and its [maintenance](#maintenance), each in a section of its own; **Add schedule** and **Add item** sit in the page's header (on a phone, as a calendar and a wrench with a plus in the top bar). Beside them, **Coming up** lists what is next, soonest first: each schedule's next run, the maintenance coming due and, with a [Dutch plate](#dutch-registration-rdw) looked up, the APK. Anything overdue comes first, and a service due by distance alone comes last, at the odometer reading it falls due at. Choosing a schedule or an item there opens it. The [calendar feed](#calendar-feed) puts the same dates in a calendar app.
+
+The old addresses `/climate-schedules` and `/maintenance` open the planner at their section, so bookmarks keep working.
+
+---
+
 ## Climate schedules
 
-**Climate schedules** in the sidebar switch the car's climate on at a time you set, so it is warm (or cool) when you leave. They run on the GarageStack server: no phone or browser has to be open.
+**Climate schedules**, on the [Planner](#planner), switch the car's climate on at a time you set, so it is warm (or cool) when you leave. They run on the GarageStack server: no phone or browser has to be open.
 
 - **When.** A time on the chosen weekdays, or once, on the next day that time comes round, when no weekday is chosen. The time is kept in the time zone the browser had when the schedule was made, so 07:30 stays 07:30 across daylight saving time.
 - **What.** A temperature (16 to 28 °C), or the fan only, or the front defrost; seat heating for either front seat, and the rear defroster. Seat heating follows what the car's codes say it takes remotely: off and on only on some cars, and not offered on a car MG gives no remote seat heating (the Marvel R, for one), where the climate popup shows the level the car reports instead. How long: 10 to 40 minutes, kept on past the car's own 10 as in [Keeping climate on longer](#keeping-climate-on-longer). A new schedule starts on the car's default length.
@@ -513,7 +521,7 @@ MG cars switch remote climate off after 10 minutes, and the MG servers take no l
 
 ## Maintenance
 
-**Maintenance** in the sidebar keeps the car's service items, such as the oil, the tyres or the yearly inspection.
+**Maintenance**, on the [Planner](#planner), keeps the car's service items, such as the oil, the tyres or the yearly inspection.
 
 - **Intervals.** Each item has a distance interval, a time interval, or both; with both, it is due at whichever comes first.
 - **When it is due.** From the last service you logged and the car's odometer, an item is *OK*, *due soon* once 90 % of its interval has passed, or *overdue*. One without a service logged yet is *not tracked yet*.

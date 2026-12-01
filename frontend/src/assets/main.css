@@ -405,11 +405,22 @@ body,
 
 /* ── Status card grid ─────────────────────────────────────── */
 
-/* Status cards as a single-column list of items (maintenance, climate schedules). */
+/* Status cards as a list of items (maintenance, climate schedules): as many columns as fit at 18rem
+   or wider, the dashboard's gap between them, and one column on a phone. The columns stay when a
+   row is not full, so a single item keeps a card's width rather than stretching across the page. */
 .status-card-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+/* Beside the sidebar every row is as tall as the list's tallest card, so a card with one line less
+   (a row of its own under a fuller one) does not stand out shorter than the cards above it. A
+   phone's single column keeps each card its own height. */
+@media (width >= 768px) {
+  .status-card-list {
+    grid-auto-rows: 1fr;
+  }
 }
 
 /* Beside the sidebar, as many tiles to a row as fit at 13rem or wider: room for a reading such as
@@ -1071,6 +1082,15 @@ body,
     color: var(--color-success);
   }
 
+  /* In the bar an add button has no box of its own: its plus is cut out in the bar's colour. */
+  .mobile-topbar .add-icon {
+    --add-icon-cutout: var(--color-surface);
+  }
+
+  .mobile-topbar .btn:hover .add-icon {
+    --add-icon-cutout: var(--color-surface-2);
+  }
+
   .mobile-topbar .btn__label {
     position: absolute;
     width: 1px;
@@ -1152,6 +1172,10 @@ body,
   /* Status cards: 2 columns on mobile */
   .status-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .status-card-list {
     gap: 0.5rem;
   }
 

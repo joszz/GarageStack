@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+import { buildAgenda, dayLabel, type AgendaSources } from '../agenda'
+import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
+import { schedule } from '@/services/__tests__/climateScheduleFixtures'
+
+// A Wednesday morning.
+const NOW = new Date(2026, 11, 2, 9, 0)
+
+const t = (key: string) => key
+
+function agenda(sources: Partial<AgendaSources>) {
+  return buildAgenda({ schedules: [], items: [], apkExpiresOn: null, ...sources }, NOW)
+}
+
+describe('buildAgenda', () => {
+  it('lists the overdue first, then everything by date, then what is due by distance alone', () => {
+    const entries = agenda({
+      schedules: [schedule({ id: 1, nextRunUtc: '2026-12-03T06:30:00Z' })],
+      items: [
+        maintenanceItem({
+          id: 1,
+          name: 'Service',
+          dueStatus: 'ok',
+          nextDueDate: '2027-01-14T00:00:00Z',
+        }),
+        maintenanceItem({
+          id: 2,
+          name: 'Oil',
+          dueStatus: 'overdue',
+          nextDueDate: '2026-11-20T00:00:00Z',
+        }),
+        maintenanceItem({ id: 3, name: 'Tyres', dueStatus: 'dueSoon', nextDueOdometerKm: 45000 }),
+      ],
+      apkExpiresOn: '2026-12-20',
+    })
+
+    expect(entries.map((e) => e.key)).toEqual([
+      'maintenance-2',
+      'climate-1',
+      'apk',
+      'maintenance-1',
+      'maintenance-3',
+    ])
+    expect(entries[0]!.overdue).toBe(true)
+  })
+
+  it("takes a schedule's next run only, and leaves one switched off out", () => {
+    const entries = agenda({
+      schedules: [
+        schedule({ id: 1, nextRunUtc: '2026-12-03T06:30:00Z' }),
+        schedule({ id: 2, enabled: false, nextRunUtc: '2026-12-03T07:30:00Z' }),
+        schedule({ id: 3, nextRunUtc: null }),
+      ],
+    })
+
+    expect(entries.map((e) => e.key)).toEqual(['climate-1'])
+  })
+
+  it('leaves out a maintenance item with nothing due to show', () => {
+    const entries = agenda({
+      items: [
+        maintenanceItem({ id: 1, dueStatus: 'ok' }),
+        maintenanceItem({ id: 2, dueStatus: 'unknown' }),
+      ],
+    })
+
+    expect(entries).toEqual([])
+  })
+
+  it("puts a due date on its own calendar day, wherever the browser's clock is", () => {
+    const [entry] = agenda({
+      items: [maintenanceItem({ nextDueDate: '2027-06-01T00:00:00Z' })],
+    })
+
+    expect(entry!.at).toEqual(new Date(2027, 5, 1))
+  })
+
+  it('marks an APK that ran out as overdue', () => {
+    expect(agenda({ apkExpiresOn: '2026-12-01' })[0]!.overdue).toBe(true)
+    expect(agenda({ apkExpiresOn: '2026-12-02' })[0]!.overdue).toBe(false)
+  })
+})
+
+describe('dayLabel', () => {
+  it('says today and tomorrow, and the date otherwise, with its year when not this one', () => {
+    expect(dayLabel(new Date(2026, 11, 2, 18, 0), NOW, t)).toBe('planner.today')
+    expect(dayLabel(new Date(2026, 11, 3), NOW, t)).toBe('planner.tomorrow')
+    expect(dayLabel(new Date(2026, 11, 20), NOW, t)).not.toMatch(/2026/)
+    expect(dayLabel(new Date(2027, 0, 14), NOW, t)).toMatch(/2027/)
+  })
+})
