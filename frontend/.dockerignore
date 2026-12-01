@@ -1,4 +1,15 @@
 node_modules
 dist
+# Every .env file: a local .env.production would otherwise be read by the image's vite build.
 .env
+.env.*
 *.local
+
+# Test and lint output, and the signed-in session the browser tests save. No image needs them,
+# and a local test run would otherwise bust the build layer. e2e/ stays: the type check covers it.
+coverage
+playwright
+playwright-report
+test-results
+.eslintcache
+.vscode

@@ -1,12 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
 # ── Stage 1: Build frontend ───────────────────────────────────────────────────
+# Only dist/ leaves this stage, so its OS packages never ship and are not upgraded here.
 FROM node:26-alpine AS frontend-build
 WORKDIR /app
-# OS_PATCH_DATE busts the layer cache so apk upgrade actually re-runs instead of
-# reusing a stale cached layer from before an OS package fix was published.
-ARG OS_PATCH_DATE=0
-RUN echo "os patch date: ${OS_PATCH_DATE}" && apk upgrade --no-cache
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 # No version here: npm installs the one in package.json's packageManager field, so the pnpm
 # version is pinned in one place for local installs, CI and every image. Node 25+ images no
@@ -47,15 +44,19 @@ COPY src/GarageStack.Core/GarageStack.Core.csproj GarageStack.Core/
 COPY src/GarageStack.Data/GarageStack.Data.csproj GarageStack.Data/
 COPY src/GarageStack.Api/GarageStack.Api.csproj GarageStack.Api/
 COPY src/GarageStack.Worker/GarageStack.Worker.csproj GarageStack.Worker/
-RUN dotnet restore GarageStack.Api/GarageStack.Api.csproj \
+# The NuGet cache lives in a BuildKit cache mount, so a local rebuild after a package change
+# only downloads what changed. The packages are not in any layer, so publish mounts it too.
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
+    dotnet restore GarageStack.Api/GarageStack.Api.csproj \
     && dotnet restore GarageStack.Worker/GarageStack.Worker.csproj
 COPY src/GarageStack.Core/ GarageStack.Core/
 COPY src/GarageStack.Data/ GarageStack.Data/
 COPY src/GarageStack.Api/ GarageStack.Api/
 COPY src/GarageStack.Worker/ GarageStack.Worker/
 # ${APP_VERSION#v} strips a leading "v" (e.g. a tag name), which MinVer rejects
-RUN dotnet publish GarageStack.Api/GarageStack.Api.csproj -c Release -o /publish/api /p:MinVerVersionOverride=${APP_VERSION#v} \
- && dotnet publish GarageStack.Worker/GarageStack.Worker.csproj -c Release -o /publish/worker /p:MinVerVersionOverride=${APP_VERSION#v}
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
+    dotnet publish GarageStack.Api/GarageStack.Api.csproj --no-restore -c Release -o /publish/api /p:MinVerVersionOverride=${APP_VERSION#v} \
+ && dotnet publish GarageStack.Worker/GarageStack.Worker.csproj --no-restore -c Release -o /publish/worker /p:MinVerVersionOverride=${APP_VERSION#v}
 
 # ── Stage 3: Pull SAIC MQTT Gateway (source of truth for the gateway app) ────
 # The gateway is not on PyPI. We copy its pre-built venv + source directly from
@@ -72,6 +73,8 @@ RUN printf '%s\n' "${RELEASE_VERSION:-unknown}" > /tmp/release-version
 # image, the one the separate API image runs on. Trixie replaced gnupg with sqv for apt signature
 # verification, and sqv rejects SHA1-signed keys (policy change since 2026-02-01), which breaks
 # the Microsoft apt repo. Copying also needs no install script fetched and run at build time.
+# This stays on the default glibc tag even though the separate API image runs on Alpine: the
+# runtime lands in python:3.14-slim (Debian, glibc), where a musl build would not load.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS dotnet-runtime
 
 # ── Stage 5: Final all-in-one runtime image ───────────────────────────────────
