@@ -106,6 +106,8 @@ export const SHOTS = [
   { file: 'connection', path: '/', detail: true, prepare: openConnection },
   { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
   { file: 'account', path: '/', detail: true, prepare: openAccount },
+  // Where the 12 V battery rested each day of the last month, from its dashboard card.
+  { file: 'battery-12v', path: '/', detail: true, prepare: open12vBattery },
 
   // The menu's status area in each state it can be in.
   { file: 'status-online', path: '/', devices: ['closeUp'], closeUp: true },
@@ -413,6 +415,15 @@ async function openNotifications(page) {
     .click()
   await page.getByRole('tab', { name: 'Active' }).waitFor()
   await page.waitForTimeout(500)
+}
+
+// The 12 V battery's last month, from its dashboard card, once its chart has drawn.
+async function open12vBattery(page) {
+  const card = page.locator('.status-card', { hasText: '12V' }).first()
+  await card.scrollIntoViewIfNeeded()
+  await card.click()
+  await page.getByRole('dialog').locator('canvas').waitFor()
+  await page.waitForTimeout(1000)
 }
 
 // What is known about the car's connection, from the menu's connection button.

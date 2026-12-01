@@ -17,6 +17,11 @@ internal sealed class DemoHistory
 
     private const double SlowLeakBarPerDay = 0.02;
 
+    // How far a weakening 12 V battery's resting voltage sinks a day, and how much a cold night
+    // takes off any battery's, per degree below 10 °C.
+    private const double AuxBatteryVoltsLostPerDay = 0.025;
+    private const double AuxBatteryVoltsPerColdDegree = 0.015;
+
     // The battery's own drain while parked, which the car counts as energy used.
     private const double StandbyKwhPerHour = 0.012;
 
@@ -235,6 +240,11 @@ internal sealed class DemoHistory
             // A car with a slow puncture loses air in the rear right tyre over its last days, which
             // the other three keep, for the tyre history and the slow-puncture alert to show.
             var leak = car.SlowLeakDays > 0 ? Math.Max(0, day - (Days - car.SlowLeakDays)) * SlowLeakBarPerDay : 0;
+            // The 12 V battery at rest: lower on a cold night, and lower every day on a weakening
+            // one. To a tenth of a volt, as the gateway reports it.
+            var auxVolts = AuxBatteryRestingVolts(day)
+                - Math.Max(0, 10 - extTemp) * AuxBatteryVoltsPerColdDegree
+                + (random.NextDouble() - 0.5) * 0.1;
             var charging = charge?.Charging == true;
             // A charge runs on into the night, past midnight in Europe: its later readings leave
             // the day counters out rather than carry the day over.
@@ -271,7 +281,7 @@ internal sealed class DemoHistory
                 TyrePressureFrontRight = Math.Round(frontPressure + (random.NextDouble() - 0.5) * 0.04, 2),
                 TyrePressureRearLeft = Math.Round(rearPressure, 2),
                 TyrePressureRearRight = Math.Round(rearPressure - leak + (random.NextDouble() - 0.5) * 0.04, 2),
-                BatteryVoltage = car.AuxBatteryVolts + random.NextDouble() * 0.3,
+                BatteryVoltage = Math.Round(auxVolts, 1),
                 Latitude = charge?.Place.Latitude ?? car.Home.Latitude + (random.NextDouble() - 0.5) * 0.02,
                 Longitude = charge?.Place.Longitude ?? car.Home.Longitude + (random.NextDouble() - 0.5) * 0.02,
                 Speed = 0,
@@ -284,6 +294,12 @@ internal sealed class DemoHistory
 
     /// <summary>The rear right tyre's pressure now, after the slow puncture's days.</summary>
     public double RearRightTyreBarNow => _car.RearTyreBar - _car.SlowLeakDays * SlowLeakBarPerDay;
+
+    /// <summary>The 12 V battery's resting voltage now, after the days it has been weakening.</summary>
+    public double AuxBatteryVoltsNow => AuxBatteryRestingVolts(Days);
+
+    private double AuxBatteryRestingVolts(int day) =>
+        _car.AuxBatteryVolts - Math.Max(0, day - (Days - _car.AuxBatteryWeakeningDays)) * AuxBatteryVoltsLostPerDay;
 
     // The outside temperature by season and time of day: about 3 °C on a January night, 22 °C on a
     // July afternoon.

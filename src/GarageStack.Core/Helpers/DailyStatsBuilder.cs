@@ -40,10 +40,24 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
         public double? Value => _count > 0 ? _sum / _count : null;
     }
 
+    private sealed class Lowest
+    {
+        public double? Value { get; private set; }
+
+        public void Add(double? value)
+        {
+            if (value is not { } v || !double.IsFinite(v)) return;
+            if (Value is not { } low || v < low) Value = v;
+        }
+    }
+
     private sealed class Day
     {
         public readonly Mean EvSoc = new(), Fuel = new(), FrontLeft = new(), FrontRight = new(),
-            RearLeft = new(), RearRight = new(), Voltage = new(), Outside = new();
+            RearLeft = new(), RearRight = new(), Outside = new();
+
+        // The 12 V battery parked: driving, the DC-DC converter holds it near 14 V (see DailyStat).
+        public readonly Lowest VoltageParked = new();
         public readonly List<double> Counter = [], Distance = [];
         public readonly EnergyCheck Energy = new();
 
@@ -105,7 +119,7 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
         day.FrontRight.Add(reading.TyrePressureFrontRight);
         day.RearLeft.Add(reading.TyrePressureRearLeft);
         day.RearRight.Add(reading.TyrePressureRearRight);
-        day.Voltage.Add(reading.BatteryVoltage);
+        if (reading.EngineRunning == false) day.VoltageParked.Add(reading.BatteryVoltage);
         day.Outside.Add(reading.ExteriorTemperature);
         if (reading.PowerUsageOfDay is { } counter && double.IsFinite(counter)) day.Counter.Add(counter);
         if (reading.MileageOfTheDay is { } distance && double.IsFinite(distance)) day.Distance.Add(distance);
@@ -128,7 +142,7 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
             // parked day reads 0 rather than null: its energy is standby use, part of the total.
             var distance = day.CheckedDistance(DistanceTotal(day.Distance, date == today));
             stats.Add(new DailyStat(date, day.EvSoc.Value, day.Fuel.Value, day.FrontLeft.Value, day.FrontRight.Value,
-                day.RearLeft.Value, day.RearRight.Value, day.Voltage.Value, counter,
+                day.RearLeft.Value, day.RearRight.Value, day.VoltageParked.Value, counter,
                 day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value));
         }
         return stats;

@@ -155,7 +155,11 @@ export interface DailyStat {
   tyrePressureFrontRight: number | null
   tyrePressureRearLeft: number | null
   tyrePressureRearRight: number | null
-  batteryVoltage: number | null
+  /**
+   * The 12 V battery's lowest reading of the day with the engine off, in volts: where it rests,
+   * which is its health. Driving, the DC-DC converter holds it near 14 V whatever state it is in.
+   */
+  batteryVoltageLow: number | null
   counterTotal: number | null
   /** The same day off the since-last-charge counter, in the same unit. */
   sinceChargeTotal: number | null

@@ -41,6 +41,9 @@ internal static partial class DemoCars
         FrontTyreBar = 2.6,
         RearTyreBar = 2.5,
         AuxBatteryVolts = 12.4,
+        // A 12 V battery on its way out: three weeks of sinking, down past the warning level on
+        // cold nights, for the 12 V history to show what that looks like.
+        AuxBatteryWeakeningDays = 21,
         ChargingSchedule = ("23:00", "06:00"),
         BuildTrips = HsPhevTrips,
         // The latest trips are left unclassified this time, the oldest classified.

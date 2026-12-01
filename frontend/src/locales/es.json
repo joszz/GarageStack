@@ -144,7 +144,7 @@
       "periodEfficiency": "Lo que el coche ha consumido por distancia en el período seleccionado: la energía (o el combustible) que ha contado, dividida por la distancia que ha contado en los mismos días. Un valor más bajo es mejor. Las pérdidas mientras está aparcado también cuentan, así que un coche que pasa mucho tiempo parado muestra un valor más alto. Se muestra cuando el período tiene al menos {min} de conducción.",
       "climateUsage": "Porcentaje de lecturas registradas en las que estaba activo el preacondicionamiento remoto del climatizador. No incluye el uso del aire acondicionado durante la conducción.",
       "commutePattern": "La hora del día con más inicios de viaje en el período seleccionado: su hora más común para conducir.",
-      "batteryVoltageTrend": "Cambio en el voltaje medio de la batería de 12 V entre el inicio y el final del período seleccionado. Si hay menos de dos días de datos, muestra el voltaje actual.",
+      "batteryVoltageTrend": "Cuánto cambió la tensión en reposo de la batería de 12V en el periodo: la media de la lectura más baja aparcado de cada día en la última semana frente a la primera. Si baja, la batería se debilita o algo la descarga. Muestra la tensión actual con menos de dos días de lecturas.",
       "parkingLocations": "Número de lugares de estacionamiento distintos utilizados en todos los viajes en el período seleccionado, según coordenadas GPS redondeadas.",
       "electricShare": "Porcentaje estimado de la conducción reciente realizada con energía eléctrica. Se calcula a partir de la distancia recorrida desde la última carga y la distancia total. Solo es útil para PHEV, cuya batería se puede cargar desde la red.",
       "avgSpeed": "Velocidad media durante el período seleccionado, calculada con todos los puntos GPS registrados y excluyendo las paradas.",
@@ -158,7 +158,8 @@
       "hybridSocChart": "Nivel medio diario de la batería eléctrica y del combustible durante el período seleccionado. Permite comparar cómo cambian ambas fuentes de energía.",
       "dailyKwhChart": "Las barras son los kWh tomados de la batería por día, semana o mes, según el propio contador del coche, incluidas las pérdidas mientras está aparcado. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio del contador. La línea es la eficiencia en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
       "dailyFuelChart": "Las barras son el combustible consumido por día, semana o mes, según el contador del ordenador de a bordo. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio. La línea es el consumo en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
-      "temperatureChart": "Lo que usó el coche por distancia, en {unit}, en los días del periodo elegido agrupados por su temperatura exterior media, los más fríos a la izquierda. Cuanto más bajo, mejor. Muestra cuánto más necesita el coche con frío. Se omite un grupo cuyos días suman menos de {min} de conducción."
+      "temperatureChart": "Lo que usó el coche por distancia, en {unit}, en los días del periodo elegido agrupados por su temperatura exterior media, los más fríos a la izquierda. Cuanto más bajo, mejor. Muestra cuánto más necesita el coche con frío. Se omite un grupo cuyos días suman menos de {min} de conducción.",
+      "battery12vChart": "La lectura más baja de la batería de 12V cada día con el coche aparcado, que es donde reposa: unos 12,6 V llena, 12,4 V tres cuartos, 12,2 V a la mitad y por debajo de 12,0 V baja. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera. Una semana o un mes muestra su día más bajo. Una línea que no deja de bajar, o que cae por debajo del nivel de aviso, apunta a una batería débil o a algo que la descarga."
     },
     "hybridSocChart": "EV y niveles de combustible",
     "weekOf": "Semana de {date}",
@@ -189,7 +190,27 @@
       "total": "Total",
       "needsLongerPeriod": "Se muestra con un periodo de más de un mes"
     },
-    "subtitle": "Cifras del periodo elegido en Filtros, calculadas a partir de los trayectos y datos que comunicó el coche. Los gráficos muestran un punto por día hasta unos tres meses, por semana hasta un año y por mes a partir de ahí, y un periodo de más de un mes añade una tabla por mes. La (i) de una tarjeta explica cómo se calcula su cifra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover u ocultar tarjetas."
+    "subtitle": "Cifras del periodo elegido en Filtros, calculadas a partir de los trayectos y datos que comunicó el coche. Los gráficos muestran un punto por día hasta unos tres meses, por semana hasta un año y por mes a partir de ahí, y un periodo de más de un mes añade una tabla por mes. La (i) de una tarjeta explica cómo se calcula su cifra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover u ocultar tarjetas.",
+    "battery12vChart": {
+      "title": "Batería de 12V",
+      "lowest": "Mínima aparcado (V)",
+      "warning": "Nivel de aviso, {volts} V"
+    }
+  },
+  "battery12vHistory": {
+    "title": "Batería de 12V",
+    "chartDesc": "Dónde reposó la batería de 12V cada día del último mes: su lectura más baja con el coche aparcado. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera.",
+    "noData": "Aún no hay lecturas de 12V aparcado en el último mes.",
+    "monthTitle": "Último mes",
+    "lowest": "Mínima, el {date}",
+    "belowWarning": "Días por debajo de {volts}",
+    "days": "{count} día | {count} días",
+    "trend": {
+      "steady": "Se mantiene estable",
+      "dropping": "Bajando",
+      "rising": "Subiendo"
+    },
+    "guide": "Aparcada, una batería de 12V sana reposa entre unos 12,4 y 12,8 V; 12,2 V es aproximadamente media carga y por debajo de 12,0 V es baja. Una noche fría puede restarle una décima. Conviene revisar una batería que no deja de bajar o que reposa baja noche tras noche."
   },
   "directions": {
     "google": "Ruta a pie en Google Maps",

@@ -144,7 +144,7 @@
       "periodEfficiency": "What the car used per distance over the selected period: the energy (or fuel) it counted, divided by the distance it counted on the same days. Lower is better. Standby losses while parked count too, so a car that mostly stands still reads higher. Shown once the period holds at least {min} of driving.",
       "climateUsage": "Percentage of recorded snapshots during which remote climate preconditioning was active. Does not reflect in-car A/C usage while driving.",
       "commutePattern": "The hour of day with the most trip starts in the selected period - your most common time to drive.",
-      "batteryVoltageTrend": "Change in average 12V battery voltage from the start to the end of the selected period. Shows current voltage when less than two days of data are available.",
+      "batteryVoltageTrend": "How far the 12V battery's resting voltage moved over the period: the average of each day's lowest parked reading over the last week against the first week. Falling means the battery is weakening or being drained. Shows the current voltage with less than two days of readings.",
       "parkingLocations": "Number of distinct parking spots used across all trips in the selected period, based on rounded GPS coordinates.",
       "electricShare": "Estimated share of today's driving on electric power, derived from the distance since the last charge versus the total distance today. Only meaningful for PHEV, where the battery can be charged from the grid.",
       "avgSpeed": "Average moving speed across all recorded GPS points in the selected period, excluding stopped moments.",
@@ -158,7 +158,8 @@
       "hybridSocChart": "Daily average EV battery and fuel level over the selected period. Lets you compare how both energy sources change together.",
       "dailyKwhChart": "The bars are the kWh taken from the battery per day, week or month, as the car's own counter reports it, standby losses while parked included. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the efficiency over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
       "dailyFuelChart": "The bars are the fuel burned per day, week or month, from the trip computer's own counter. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the consumption over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
-      "temperatureChart": "What the car used per distance, in {unit}, on the days of the selected period grouped by their average outside temperature, coldest on the left. Lower is better. It shows how much more the car takes in the cold. A band whose days hold less than {min} of driving is left out."
+      "temperatureChart": "What the car used per distance, in {unit}, on the days of the selected period grouped by their average outside temperature, coldest on the left. Lower is better. It shows how much more the car takes in the cold. A band whose days hold less than {min} of driving is left out.",
+      "battery12vChart": "The 12V battery's lowest reading each day with the car parked, which is where it rests: about 12.6 V full, 12.4 V three quarters, 12.2 V half and below 12.0 V low. While driving the car holds it near 14 V, so those readings are left out. A week or a month shows its lowest day. A line that keeps sinking, or dips below the warning level, points to a weak battery or something draining it."
     },
     "hybridSocChart": "EV & Fuel Levels",
     "weekOf": "Week of {date}",
@@ -189,7 +190,27 @@
       "total": "Total",
       "needsLongerPeriod": "Shown for a period of more than one month"
     },
-    "subtitle": "Figures for the period under Filters, worked out from the trips and readings the car reported. Charts show a point per day up to about three months, per week up to a year and per month beyond, and a period over a month adds a table per month. The (i) on a card says how its figure is worked out. Press and hold a card, or use Edit layout, to move or hide cards."
+    "subtitle": "Figures for the period under Filters, worked out from the trips and readings the car reported. Charts show a point per day up to about three months, per week up to a year and per month beyond, and a period over a month adds a table per month. The (i) on a card says how its figure is worked out. Press and hold a card, or use Edit layout, to move or hide cards.",
+    "battery12vChart": {
+      "title": "12V battery",
+      "lowest": "Lowest parked (V)",
+      "warning": "Warning level, {volts} V"
+    }
+  },
+  "battery12vHistory": {
+    "title": "12V battery",
+    "chartDesc": "Where the 12V battery rested each day of the last month: its lowest reading with the car parked. While driving the car holds it near 14 V, so those readings are left out.",
+    "noData": "No parked 12V readings in the last month yet.",
+    "monthTitle": "Last month",
+    "lowest": "Lowest, on {date}",
+    "belowWarning": "Days below {volts}",
+    "days": "{count} day | {count} days",
+    "trend": {
+      "steady": "Holding steady",
+      "dropping": "Dropping",
+      "rising": "Rising"
+    },
+    "guide": "Parked, a healthy 12V battery rests at about 12.4 to 12.8 V; 12.2 V is about half charged and below 12.0 V is low. One cold night can take a tenth off. A battery that keeps dropping, or rests low night after night, is worth having tested."
   },
   "directions": {
     "google": "Walking directions in Google Maps",

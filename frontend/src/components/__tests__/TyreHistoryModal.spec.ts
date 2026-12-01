@@ -37,7 +37,7 @@ function day(date: string, rearRight: number | null): DailyStat {
     tyrePressureFrontRight: 2.4,
     tyrePressureRearLeft: 2.5,
     tyrePressureRearRight: rearRight,
-    batteryVoltage: null,
+    batteryVoltageLow: null,
     counterTotal: null,
     sinceChargeTotal: null,
     counterUnbacked: false,

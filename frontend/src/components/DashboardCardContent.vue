@@ -19,6 +19,7 @@ import WindowsCard from './WindowsCard.vue'
 import ClimateDetailCard from './ClimateDetailCard.vue'
 import HvBatteryCard from './HvBatteryCard.vue'
 import FindMyCarCard from './FindMyCarCard.vue'
+import Battery12vCard from './Battery12vCard.vue'
 import LightsCard from './LightsCard.vue'
 import ChargingSessionCard from './ChargingSessionCard.vue'
 import BatteryHeatingCard from './BatteryHeatingCard.vue'
@@ -165,13 +166,6 @@ const simpleCards = computed((): SimpleCardConfig[] => {
       id: 'odometer',
       label: t('vehicle.odometer'),
       ...measured('distance', s.odometerKm, ODOMETER_FORMAT),
-    },
-    {
-      id: 'battery12v',
-      label: t('vehicle.battery'),
-      value: s.batteryVoltage !== null ? formatNumber(s.batteryVoltage) : null,
-      unit: 'V',
-      variant: s.batteryVoltage !== null && s.batteryVoltage < 12 ? 'danger' : 'success',
     },
     {
       id: 'sunRoof',
@@ -346,6 +340,9 @@ const activeSimpleCard = computed(() => {
       :can-set-charge-limit="supportsExternalCharge"
       :can-set-charge-target="supportsExternalCharge && supportsTargetSoc"
     />
+
+    <!-- battery12v: opens where the 12 V battery rested over the last month -->
+    <Battery12vCard v-else-if="cardId === 'battery12v'" :voltage="status.batteryVoltage" />
 
     <!-- findMyCar -->
     <FindMyCarCard v-else-if="cardId === 'findMyCar'" :vin="vin" />

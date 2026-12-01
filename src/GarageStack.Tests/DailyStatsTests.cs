@@ -37,9 +37,9 @@ public class DailyStatsBuilderTests
 
     private static TelemetryHistoryPoint Reading(
         DateTime utc, double? soc = null, double? volts = null, double? counter = null, double? distance = null,
-        double? outside = null, double? odometer = null) =>
+        double? outside = null, double? odometer = null, bool? engine = false) =>
         new(utc, null, soc, counter, volts, null, null, null, null, null, null, distance, null, null, null, null, outside,
-            odometer);
+            odometer, engine);
 
     [Fact]
     public void AReadingBelongsToItsLocalDay()
@@ -60,14 +60,40 @@ public class DailyStatsBuilderTests
         var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
         var morning = new DateTime(2026, 10, 11, 6, 0, 0, DateTimeKind.Utc);
 
-        builder.Add(Reading(morning, soc: 50, volts: 12.4));
+        builder.Add(Reading(morning, soc: 50));
         builder.Add(Reading(morning.AddHours(1), soc: 60));
-        builder.Add(Reading(morning.AddHours(2), soc: 70, volts: 12.6));
+        builder.Add(Reading(morning.AddHours(2), soc: 70));
 
         var day = Assert.Single(builder.Build());
         Assert.Equal(60, day.EvSocPercent);
-        Assert.Equal(12.5, day.BatteryVoltage!.Value, 3);
         Assert.Null(day.FuelLevelPercent);
+    }
+
+    // The 12 V battery's health is where it rests parked: driving, the DC-DC converter holds it
+    // near 14 V whatever state it is in, so a day's average says how much the car drove.
+    [Fact]
+    public void ADaysTwelveVoltIsItsLowestReadingWithTheEngineOff()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var morning = new DateTime(2026, 10, 11, 4, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(morning, volts: 12.2));
+        builder.Add(Reading(morning.AddHours(2), volts: 11.8, engine: true));
+        builder.Add(Reading(morning.AddHours(3), volts: 14.0, engine: true));
+        builder.Add(Reading(morning.AddHours(8), volts: 12.0));
+        builder.Add(Reading(morning.AddHours(9), volts: 12.9, engine: null));
+
+        Assert.Equal(12.0, Assert.Single(builder.Build()).BatteryVoltageLow);
+    }
+
+    [Fact]
+    public void ADayDrivenWithoutAParkedReadingHasNoTwelveVolt()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+
+        builder.Add(Reading(new DateTime(2026, 10, 11, 7, 0, 0, DateTimeKind.Utc), volts: 14.0, engine: true));
+
+        Assert.Null(Assert.Single(builder.Build()).BatteryVoltageLow);
     }
 
     [Fact]

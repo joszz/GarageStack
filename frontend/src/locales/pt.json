@@ -144,7 +144,7 @@
       "periodEfficiency": "Quanto o carro consumiu por distância no período selecionado: a energia (ou o combustível) que ele contou, dividida pela distância que contou nos mesmos dias. Quanto menor, melhor. As perdas com o carro estacionado também contam, então um carro que fica muito tempo parado mostra um valor mais alto. Aparece quando o período tem pelo menos {min} de condução.",
       "climateUsage": "Porcentagem dos registros em que a pré-climatização remota estava ativa. Não inclui o uso do ar-condicionado dentro do carro durante a condução.",
       "commutePattern": "A hora do dia com mais inícios de viagem no período selecionado: seu horário mais comum de dirigir.",
-      "batteryVoltageTrend": "Variação da tensão média da bateria de 12 V do início ao fim do período selecionado. Mostra a tensão atual quando há menos de dois dias de dados.",
+      "batteryVoltageTrend": "Quanto a tensão em repouso da bateria de 12V mudou no período: a média da leitura mais baixa estacionado de cada dia na última semana contra a primeira. Caindo, a bateria está enfraquecendo ou sendo descarregada. Mostra a tensão atual com menos de dois dias de leituras.",
       "parkingLocations": "Número de vagas de estacionamento distintas usadas em todas as viagens do período selecionado, com base em coordenadas GPS arredondadas.",
       "electricShare": "Estimativa da parte da condução de hoje feita com energia elétrica, calculada a partir da distância desde a última carga em relação à distância total de hoje. Só faz sentido para PHEV, em que a bateria pode ser carregada na rede elétrica.",
       "avgSpeed": "Velocidade média em movimento considerando todos os pontos GPS registrados no período selecionado, sem contar os momentos parado.",
@@ -158,7 +158,8 @@
       "hybridSocChart": "Nível médio diário da bateria do EV e do combustível no período selecionado. Permite comparar como as duas fontes de energia variam juntas.",
       "dailyKwhChart": "As barras são os kWh retirados da bateria por dia, semana ou mês, conforme informa o próprio contador do carro, incluindo as perdas com o carro estacionado. Um dia concluído conta o pico do seu contador; hoje conta apenas o aumento desde a meia-noite ou desde a última redefinição do contador. A linha é a eficiência nos mesmos dias, em {unit}, no eixo da direita; um ponto com menos de {min} de condução fica sem valor.",
       "dailyFuelChart": "As barras são o combustível consumido por dia, semana ou mês, a partir do contador do próprio computador de bordo. Um dia concluído conta o pico do seu contador; hoje conta apenas o aumento desde a meia-noite ou desde a última redefinição do contador. A linha é o consumo nos mesmos dias, em {unit}, no eixo da direita; um ponto com menos de {min} de condução fica sem valor.",
-      "temperatureChart": "O que o carro usou por distância, em {unit}, nos dias do período escolhido agrupados pela temperatura externa média, os mais frios à esquerda. Quanto menor, melhor. Mostra quanto mais o carro gasta no frio. Um grupo cujos dias somam menos de {min} de condução fica de fora."
+      "temperatureChart": "O que o carro usou por distância, em {unit}, nos dias do período escolhido agrupados pela temperatura externa média, os mais frios à esquerda. Quanto menor, melhor. Mostra quanto mais o carro gasta no frio. Um grupo cujos dias somam menos de {min} de condução fica de fora.",
+      "battery12vChart": "A leitura mais baixa da bateria de 12V a cada dia com o carro estacionado, que é onde ela descansa: cerca de 12,6 V cheia, 12,4 V três quartos, 12,2 V metade e abaixo de 12,0 V baixa. Dirigindo, o carro a mantém perto de 14 V, então essas leituras ficam de fora. Uma semana ou um mês mostra seu dia mais baixo. Uma linha que não para de cair, ou que fica abaixo do nível de alerta, indica uma bateria fraca ou algo a descarregando."
     },
     "hybridSocChart": "Níveis de EV e combustível",
     "weekOf": "Semana de {date}",
@@ -189,7 +190,27 @@
       "total": "Total",
       "needsLongerPeriod": "Mostrado com um período de mais de um mês"
     },
-    "subtitle": "Números do período escolhido em Filtros, calculados a partir das viagens e dos dados que o carro informou. Os gráficos mostram um ponto por dia até cerca de três meses, por semana até um ano e por mês além disso, e um período de mais de um mês ganha uma tabela por mês. O (i) de um cartão explica como o número é calculado. Mantenha um cartão pressionado, ou use Editar layout, para mover ou ocultar cartões."
+    "subtitle": "Números do período escolhido em Filtros, calculados a partir das viagens e dos dados que o carro informou. Os gráficos mostram um ponto por dia até cerca de três meses, por semana até um ano e por mês além disso, e um período de mais de um mês ganha uma tabela por mês. O (i) de um cartão explica como o número é calculado. Mantenha um cartão pressionado, ou use Editar layout, para mover ou ocultar cartões.",
+    "battery12vChart": {
+      "title": "Bateria de 12V",
+      "lowest": "Mínima estacionado (V)",
+      "warning": "Nível de alerta, {volts} V"
+    }
+  },
+  "battery12vHistory": {
+    "title": "Bateria de 12V",
+    "chartDesc": "Onde a bateria de 12V descansou a cada dia do último mês: sua leitura mais baixa com o carro estacionado. Dirigindo, o carro a mantém perto de 14 V, então essas leituras ficam de fora.",
+    "noData": "Ainda não há leituras de 12V estacionado no último mês.",
+    "monthTitle": "Último mês",
+    "lowest": "Mínima, em {date}",
+    "belowWarning": "Dias abaixo de {volts}",
+    "days": "{count} dia | {count} dias",
+    "trend": {
+      "steady": "Estável",
+      "dropping": "Caindo",
+      "rising": "Subindo"
+    },
+    "guide": "Estacionada, uma bateria de 12V saudável descansa entre cerca de 12,4 e 12,8 V; 12,2 V é cerca de meia carga e abaixo de 12,0 V é baixa. Uma noite fria pode tirar um décimo. Vale a pena testar uma bateria que não para de cair ou que descansa baixa noite após noite."
   },
   "directions": {
     "google": "Rota a pé no Google Maps",
