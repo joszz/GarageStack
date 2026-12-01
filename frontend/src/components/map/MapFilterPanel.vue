@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@vueform/slider/themes/default.css'
 import '@/assets/multiselect.css'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -158,48 +159,3 @@ const activeCount = computed(() => {
     </template>
   </ToolbarPanel>
 </template>
-
-<style>
-@import url('@vueform/slider/themes/default.css');
-</style>
-
-<style scoped>
-.charging-power-filter {
-  padding: 0.25rem 0 0.5rem;
-}
-
-/* The slider's value tooltips always show, above its handles: the margin keeps them clear of the
-   description. */
-.charging-power-filter__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 3rem;
-}
-
-.charging-power-filter__range {
-  font-size: 0.75rem;
-  color: var(--color-text-muted, #888);
-}
-
-.charging-power-filter__slider {
-  padding: 0 0.5rem;
-}
-
-.charging-slider {
-  --slider-connect-bg: #22c55e;
-  --slider-tooltip-bg: #22c55e;
-  --slider-tooltip-color: #fff;
-  --slider-handle-ring-color: rgb(34 197 94 / 20%);
-}
-
-/* Shared by the fuel-type and brand filters, which are the same block with a different list. */
-.poi-filter {
-  padding: 0.25rem 0 0.5rem;
-}
-
-.poi-filter__header {
-  margin-bottom: 0.5rem;
-}
-</style>

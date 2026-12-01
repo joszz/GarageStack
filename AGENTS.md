@@ -15,7 +15,7 @@ Run demo mode: the whole app on sample data, without a car, a database or a brok
 ## Rules that are settled
 
 - **CSS**: plain CSS in `frontend/src/assets/*.css`, built on the custom properties (tokens) defined there. No Bootstrap, no Tailwind, no Sass or other preprocessor. Reuse the existing classes (`btn`, `card`, `text-muted`, ...) before adding new ones.
-- **No inline styles**: the Content Security Policy forbids them. No `style` attributes and no `<style>` blocks in components.
+- **No inline styles**: the Content Security Policy forbids them. No `style` attributes and no `<style>` blocks in components; ESLint fails on either.
 - **TypeScript only** in the frontend, with no `any`, no `@ts-ignore` and no lint suppressions.
 - **pnpm**, never npm or yarn.
 - **.NET follows the newest major** (11 today). A new major moves by hand, all at once (target framework, packages, SDK, images, CI), once the Npgsql EF provider for it is out.

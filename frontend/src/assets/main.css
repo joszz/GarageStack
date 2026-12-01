@@ -1266,3 +1266,91 @@ body,
   opacity: 0;
   transform: translateX(-50%) translateY(8px);
 }
+
+/* ── Skeleton status card (SkeletonCard) */
+
+/*
+ * Use the same font-size as the real elements so the browser computes
+ * the line-box height from actual font metrics, so no manual calc is needed.
+ * The &nbsp; provides the content that drives that height; color:transparent
+ * hides it behind the shimmer gradient.
+ */
+.card-skel__label {
+  font-size: 0.72rem;
+  color: transparent;
+}
+
+.card-skel__value {
+  font-size: 1.05rem;
+  color: transparent;
+}
+
+/* ── Skeleton chart (SkeletonChart) */
+
+/* Stands in for the card title, the same way the overview and location skeletons do. */
+.chart-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+/* aspect-ratio matches Chart.js aspectRatio: 2.6 so no height jump on load */
+.chart-skel__body {
+  width: 100%;
+  aspect-ratio: 2.6;
+}
+
+/* ── Skeleton location map (SkeletonLocationMap) */
+
+.map-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+  max-width: 5rem;
+}
+
+.map-skel__map {
+  flex: 1;
+  min-height: 180px;
+  border-radius: var(--radius);
+}
+
+/* ── Skeleton car diagram (SkeletonCarDiagram) */
+
+.tyre-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+  max-width: 5rem;
+}
+
+.tyre-skel__car {
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 340 / 480;
+  border-radius: var(--radius);
+}
+
+.tyre-skel__legend {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.tyre-skel__legend-item {
+  height: 0.9rem;
+  width: 5rem;
+  border-radius: 4px;
+}
+
+/* ── A command the car refused or did not answer (CommandFailure) */
+
+.command-failure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.command-failure__detail {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}

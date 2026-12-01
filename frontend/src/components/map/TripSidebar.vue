@@ -169,33 +169,3 @@ watch(
     </div>
   </aside>
 </template>
-
-<style scoped>
-/* The day opened from the trip log takes a line of its own under the title. */
-.trip-sidebar__header:has(.trip-sidebar__day) {
-  flex-wrap: wrap;
-}
-
-.trip-sidebar__day {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.trip-list__dot--live {
-  animation: trip-start-pulse 2s ease-in-out infinite;
-}
-
-.trip-list__live-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-success, #10b981);
-
-  /* Never squeezed by a long route headline beside it; the city names truncate instead. */
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-</style>

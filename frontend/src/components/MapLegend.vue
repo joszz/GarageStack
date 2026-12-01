@@ -42,35 +42,3 @@ const panelId = useId()
     </div>
   </div>
 </template>
-
-<style scoped>
-/* The column it sits in places it; the key only stacks its button over its panel. */
-.map-legend {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  max-width: 100%;
-}
-
-.map-legend__toggle[aria-expanded='true'] {
-  color: var(--color-primary-light);
-}
-
-.map-legend__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 6px 8px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
-  font-size: 0.7rem;
-  min-width: 130px;
-
-  /* The speed-limit key carries a sentence rather than a row of numbers, so it needs a ceiling
-     to wrap against. */
-  max-width: 260px;
-}
-</style>

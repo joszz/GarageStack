@@ -514,3 +514,77 @@
   gap: 0.5rem;
   grid-column: 1 / -1;
 }
+
+/* ── Dutch licence plate field (LicensePlateInput) */
+
+/* The colours of the plate itself, the same in either theme: reflective yellow with black
+   characters, and the EU's blue and yellow on the band. */
+.nl-plate {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 15rem;
+  height: var(--touch-target);
+  overflow: hidden;
+  background: #f5c400;
+  border: 2px solid #111;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 40%),
+    0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.nl-plate:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nl-plate__band {
+  display: flex;
+  flex: 0 0 1.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0 0.15rem;
+  color: #fff;
+  background: #039;
+}
+
+.nl-plate__stars {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: #fc0;
+}
+
+.nl-plate__country {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nl-plate__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font-family:
+    Kenteken, 'DIN 1451 Mittelschrift', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-stretch: condensed;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.nl-plate__input:focus {
+  outline: none;
+}
+
+.nl-plate__input::placeholder {
+  color: rgb(0 0 0 / 35%);
+}
