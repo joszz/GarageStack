@@ -27,9 +27,6 @@ on:
 permissions:
   contents: read
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   # A build by hand: the pull request has to be open, aimed at main, labelled test-build, and
   # still at the commit the maintainer reviewed. docker-publish.yml checks GitHub's merge of it

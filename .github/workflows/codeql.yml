@@ -20,9 +20,6 @@ permissions:
   security-events: write
   actions: read
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
