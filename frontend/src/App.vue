@@ -17,6 +17,7 @@ import CountBadge from '@/components/CountBadge.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
 import VehicleSwitcher from '@/components/VehicleSwitcher.vue'
+import RefreshBar from '@/components/RefreshBar.vue'
 
 const DemoControlsModal = defineAsyncComponent(() => import('@/components/DemoControlsModal.vue'))
 import { useNotifications, prependNotification } from '@/composables/useNotifications'
@@ -237,6 +238,8 @@ watch(
           <CountBadge :count="unreadCount" alert corner />
         </button>
       </div>
+      <!-- The car's data being fetched; the open menu shows it on its Refresh button instead. -->
+      <RefreshBar v-if="!menuOpen" :active="vehicleStore.loading" />
     </header>
 
     <!-- Backdrop (mobile only) -->
