@@ -124,13 +124,36 @@ internal static class AuthenticationSetup
                 var services = ctx.HttpContext.RequestServices;
                 var db = services.GetRequiredService<AppDbContext>();
                 var cache = services.GetRequiredService<IMemoryCache>();
-                if (!await TokenRevocation.IsRevokedAsync(db, cache, sessionId, ctx.HttpContext.RequestAborted))
+                var ct = ctx.HttpContext.RequestAborted;
+                if (!await TokenRevocation.IsRevokedAsync(db, cache, sessionId, ct)
+                    && !await IsFromAnEarlierGenerationAsync(ctx.Principal!, db, cache, ct))
                     return;
 
                 ctx.RejectPrincipal();
                 await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             },
         };
+    }
+
+    // Signed in before the account last signed out its other devices.
+    private static async Task<bool> IsFromAnEarlierGenerationAsync(
+        ClaimsPrincipal principal, AppDbContext db, IMemoryCache cache, CancellationToken ct) =>
+        SessionPrincipal.ResolveAccountKey(principal) is { } account
+        && SessionPrincipal.ResolveGeneration(principal) < await SessionGenerations.CurrentAsync(db, cache, account, ct);
+
+    /// <summary>The generation a new sign-in of this method and subject is made under.</summary>
+    internal static async Task<int> GenerationForSignInAsync(
+        HttpContext httpContext, string method, string? subject)
+    {
+        if (SessionPrincipal.AccountKeyFor(method, subject) is not { } account)
+            return 0;
+
+        var services = httpContext.RequestServices;
+        return await SessionGenerations.CurrentAsync(
+            services.GetRequiredService<AppDbContext>(),
+            services.GetRequiredService<IMemoryCache>(),
+            account,
+            httpContext.RequestAborted);
     }
 
     private static void ConfigureOidc(
@@ -194,7 +217,7 @@ internal static class AuthenticationSetup
                 return Task.CompletedTask;
             },
 
-            OnTicketReceived = ctx =>
+            OnTicketReceived = async ctx =>
             {
                 var logger = CreateLogger(ctx.HttpContext);
                 var principal = ctx.Principal ?? new ClaimsPrincipal();
@@ -207,21 +230,22 @@ internal static class AuthenticationSetup
                         "OIDC sign-in denied for {User}: {Reason}", LogRedaction.Account(displayName), decision.Reason);
                     ctx.Response.Redirect(LoginPageUrl("access_denied"));
                     ctx.HandleResponse();
-                    return Task.CompletedTask;
+                    return;
                 }
 
+                var subject = SessionPrincipal.ResolveSubject(principal);
                 ctx.Principal = SessionPrincipal.Create(
                     displayName,
-                    SessionPrincipal.ResolveSubject(principal),
+                    subject,
                     OpenIdConnectDefaults.AuthenticationScheme,
-                    SessionPrincipal.NewSessionId());
+                    SessionPrincipal.NewSessionId(),
+                    await GenerationForSignInAsync(ctx.HttpContext, OpenIdConnectDefaults.AuthenticationScheme, subject));
 
                 ctx.Properties!.IsPersistent = true;
                 ctx.Properties.ExpiresUtc = ctx.HttpContext.RequestServices.GetRequiredService<TimeProvider>()
                     .GetUtcNow().Add(sessionLifetime);
 
                 logger.LogInformation("OIDC sign-in for {User} ({Reason})", LogRedaction.Account(displayName), decision.Reason);
-                return Task.CompletedTask;
             },
 
             // The user cancelled at the provider, or the provider refused the application.
@@ -284,18 +308,7 @@ internal static class AuthenticationSetup
                 "Authentication: OIDC via {Authority} (client {ClientId}, auto-login {AutoLogin})",
                 oidc.Authority, oidc.ClientId, oidc.AutoLogin);
 
-            if (!oidc.HasAccessRestrictions)
-                Log.Warning(
-                    "OIDC_ALLOWED_GROUPS and OIDC_ALLOWED_EMAILS are both empty -- every account your provider " +
-                    "accepts can sign in to GarageStack and control the car. Restrict access at the provider, " +
-                    "or set one of these variables.");
-
-            if (passwordLogin.Enabled)
-                Log.Warning(
-                    "The built-in password login is enabled alongside OIDC (AUTH_PASSWORD_LOGIN_ENABLED=true). " +
-                    "It is a second way in that your identity provider knows nothing about -- give it a strong, " +
-                    "dedicated password via AUTH_USERNAME/AUTH_PASSWORD.");
-            else if (passwordLogin.Configured)
+            if (!passwordLogin.Enabled && passwordLogin.Configured)
                 Log.Information(
                     "Password login is disabled because OIDC is configured. " +
                     "Set AUTH_PASSWORD_LOGIN_ENABLED=true to keep it available as well.");
@@ -305,7 +318,7 @@ internal static class AuthenticationSetup
             Log.Information("Authentication: built-in password login (no OIDC provider configured)");
         }
 
-        if (passwordLogin.SharedPasswordWarning() is { } warning)
-            Log.Warning(warning);
+        foreach (var notice in AuthNotices.For(oidc, passwordLogin))
+            Log.Warning(notice.LogWarning);
     }
 }

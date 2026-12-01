@@ -256,8 +256,19 @@ The usual reason to want it: your identity provider runs on the same machine as 
 | Contents | Encrypted with the ASP.NET Data Protection keys in the `api_dataprotection` volume (`/data/dataprotection` for all-in-one). Losing them logs everyone out; nothing else breaks. |
 | Lifetime | `AUTH_SESSION_LIFETIME_HOURS` (default 7 days) for OIDC; 12 hours or 30 days for the password login |
 | Logout | Deletes the cookie **and** records the session as revoked in the database, so a copied cookie is refused on its next request |
+| Sign out other devices | In the account dialog (the name at the bottom of the menu). Ends every session of the account except the one that asked, at once. API tokens and calendar feeds are not sessions and keep working; revoke those in Settings > Data & API |
 
 `AUTH_COOKIE_SECURE` defaults to `auto`: the cookie is `Secure` whenever the browser reaches GarageStack over HTTPS, including through a TLS-terminating proxy that sends `X-Forwarded-Proto`, and plain-HTTP LAN installs still work. Set `true` only if GarageStack is never reached over plain HTTP.
+
+### The account dialog
+
+The name at the bottom of the menu opens the account: the name and how it signed in, when the session ends, the colour of its avatar (initials in a circle; GarageStack keeps no photo, as it keeps no user record), **Sign out other devices** and **Log out**. GarageStack does not change the name or the password: those are `AUTH_USERNAME` and `AUTH_PASSWORD`, or the provider's.
+
+It also warns about a weak setup, the same warnings the API logs at startup:
+
+- the password login uses the MG account's password, because `AUTH_PASSWORD` is not set;
+- every account the provider accepts can sign in, because `OIDC_ALLOWED_GROUPS` and `OIDC_ALLOWED_EMAILS` are both empty (see [Restrict who can sign in](#restrict-who-can-sign-in));
+- the password login is on beside OIDC (`AUTH_PASSWORD_LOGIN_ENABLED=true`).
 
 ### Settings belong to the account
 
@@ -339,6 +350,7 @@ The frontend is a separate image from the API, and its bundle is cached by the s
 | `GET /api/auth/config` | Which sign-in methods are enabled. Public: the login page needs it before anyone is signed in. |
 | `GET /api/auth/oidc/login?returnUrl=/map` | Starts the flow. Redirects to the provider; `returnUrl` must be a local path. |
 | `GET /api/auth/oidc/callback` | Where the provider sends the user back. Handled by ASP.NET Core. |
-| `GET /api/auth/me` | Current user and session expiry. |
+| `GET /api/auth/me` | Current user, session expiry, sign-in method, the provider's name and any warnings about the setup. |
+| `POST /api/auth/sessions/sign-out-others` | Signs out every other session of the account; this one stays signed in. |
 | `POST /api/auth/login` | Built-in password login. Returns 404 while it is disabled, which is the default once OIDC is configured. |
 | `POST /api/auth/logout` | Ends and revokes the session. |

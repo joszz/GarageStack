@@ -1,6 +1,11 @@
 import { computed, onScopeDispose, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { authApi, type AuthConfigResponse } from '@/services/authApi'
+import {
+  authApi,
+  type AuthConfigResponse,
+  type AuthNotice,
+  type SignInMethod,
+} from '@/services/authApi'
 import { ApiError, STARTUP_REQUEST_TIMEOUT_MS } from '@/services/apiCore'
 import { forgetLastVin } from '@/utils/lastVin'
 import { forgetLastKnownState } from '@/utils/lastKnownState'
@@ -22,6 +27,12 @@ export const useAuthStore = defineStore('auth', () => {
     now.value = Date.now()
   }, 60_000)
   onScopeDispose(() => clearInterval(clockInterval))
+
+  // What /api/auth/me says about the session beyond its name, for the account dialog. Not kept in
+  // storage: the dialog asks again whenever it opens, which also covers a sign-in made on this page.
+  const signInMethod = ref<SignInMethod | null>(null)
+  const providerName = ref<string | null>(null)
+  const notices = ref<AuthNotice[]>([])
 
   const isAuthenticated = computed(
     () =>
@@ -54,6 +65,9 @@ export const useAuthStore = defineStore('auth', () => {
   function clearSession() {
     username.value = ''
     expiresAtUtc.value = ''
+    signInMethod.value = null
+    providerName.value = null
+    notices.value = []
     localStorage.removeItem(AUTH_USERNAME_KEY)
     localStorage.removeItem(AUTH_EXPIRES_KEY)
     forgetLastVin()
@@ -75,6 +89,9 @@ export const useAuthStore = defineStore('auth', () => {
       // username, otherwise isAuthenticated would stay false while username looked set.
       if (result.expiresAtUtc) {
         persistSession(result.username, result.expiresAtUtc)
+        signInMethod.value = result.signInMethod
+        providerName.value = result.providerName
+        notices.value = result.notices
       }
     } catch (error) {
       if (generation !== _generation) return
@@ -119,6 +136,11 @@ export const useAuthStore = defineStore('auth', () => {
     _verifyPromise = Promise.resolve()
   }
 
+  /** Signs out the account's other devices; this session stays, until the same moment as before. */
+  async function signOutOtherDevices(): Promise<void> {
+    await authApi.signOutOthers()
+  }
+
   async function logout() {
     _verifyPromise = null
     clearSession()
@@ -127,10 +149,15 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     username,
+    expiresAtUtc,
+    signInMethod,
+    providerName,
+    notices,
     config,
     isAuthenticated,
     login,
     logout,
+    signOutOtherDevices,
     verifySession,
     ensureVerified,
     ensureConfig,

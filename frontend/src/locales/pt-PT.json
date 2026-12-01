@@ -615,6 +615,42 @@
     "noSignInMethod": "Não está configurado nenhum método de início de sessão. Defina um início de sessão por palavra-passe ou um fornecedor OIDC.",
     "apiUnreachable": "Não foi possível aceder à API. Pode ainda estar a iniciar."
   },
+  "account": {
+    "title": "Conta",
+    "open": "Conta de {name}",
+    "sessionSection": "Sessão",
+    "signInMethod": "Sessão iniciada com",
+    "methodPassword": "Palavra-passe",
+    "methodProvider": "Início de sessão único",
+    "sessionEnds": "A sessão termina",
+    "signOutOthersHint": "Cada dispositivo tem a sua própria sessão. Terminar a sessão nos outros dispositivos termina todas as sessões desta conta, exceto esta. Os tokens de API e os calendários não são sessões e continuam a funcionar.",
+    "signOutOthers": "Terminar sessão noutros dispositivos",
+    "confirmSignOutOthers": "Toque de novo para terminar sessão noutros dispositivos",
+    "othersSignedOut": "A sessão foi terminada em todos os outros dispositivos.",
+    "signOutOthersFailed": "Não foi possível terminar a sessão nos outros dispositivos. Tente de novo.",
+    "securitySection": "Segurança",
+    "notices": {
+      "sharedMgPassword": "O início de sessão usa a palavra-passe da sua conta MG, porque AUTH_PASSWORD não está definido. Quem a descobrir também tem a sua conta MG, e com ela o carro. Defina AUTH_USERNAME e AUTH_PASSWORD para um início de sessão próprio.",
+      "oidcOpenAccess": "Qualquer conta aceite pelo seu fornecedor de identidade pode entrar e controlar o carro. Restrinja o acesso no fornecedor, ou defina OIDC_ALLOWED_GROUPS ou OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "O início de sessão por palavra-passe integrado está ativo ao lado do início de sessão único: uma segunda entrada que o seu fornecedor desconhece. Dê-lhe uma palavra-passe forte própria, ou desative-o."
+    },
+    "noticesHelp": "Como configurar o início de sessão",
+    "avatarColor": "Cor do avatar",
+    "accessSection": "Acesso para aplicações",
+    "accessHint": "Os tokens de API permitem que scripts e painéis leiam os seus dados, e um calendário mostra o que está para vencer numa aplicação de calendário.",
+    "manageAccess": "Gerir tokens e calendários",
+    "colors": {
+      "auto": "Automática",
+      "blue": "Azul",
+      "teal": "Verde-azulado",
+      "green": "Verde",
+      "amber": "Âmbar",
+      "orange": "Laranja",
+      "red": "Vermelho",
+      "pink": "Rosa",
+      "purple": "Roxo"
+    }
+  },
   "settings": {
     "tabs": {
       "label": "Categorias de definições",

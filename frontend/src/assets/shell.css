@@ -341,8 +341,7 @@
   font-weight: 600;
 }
 
-.sidebar-online-status,
-.sidebar-user {
+.sidebar-online-status {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -375,14 +374,8 @@
   white-space: nowrap;
 }
 
-.sidebar-user__email {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* The sidebar footer's buttons: the status row's, demo controls, notifications, settings and
-   log out. */
+   the account. */
 .sidebar-action {
   display: flex;
   align-items: center;
@@ -506,16 +499,130 @@
   background: color-mix(in srgb, var(--data-age-color) 22%, var(--field-bg));
 }
 
-.sidebar-settings-btn:hover {
+.sidebar-settings-btn:hover,
+.sidebar-account-btn:hover {
   background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
   border-color: var(--color-primary);
   color: var(--color-text);
 }
 
-.sidebar-logout-btn:hover {
-  background: color-mix(in srgb, var(--color-danger) 12%, var(--field-bg));
-  border-color: var(--color-danger);
-  color: var(--color-danger-text);
+/* The account (AccountModal): its avatar takes the icon's place, a little larger than an icon, and
+   the name runs to the edge, cut short with an ellipsis. */
+.sidebar-account-btn {
+  padding-left: 0.5rem;
+}
+
+.sidebar-account-btn__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Account avatar (UserAvatar): initials in a circle of the account's colour */
+
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.user-avatar--large {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.15rem;
+}
+
+/* Each dark enough for white initials (4.5:1 or more), and the same in both themes. */
+.user-avatar--blue {
+  --avatar-bg: #2563eb;
+}
+
+.user-avatar--teal {
+  --avatar-bg: #0f766e;
+}
+
+.user-avatar--green {
+  --avatar-bg: #15803d;
+}
+
+.user-avatar--amber {
+  --avatar-bg: #b45309;
+}
+
+.user-avatar--orange {
+  --avatar-bg: #c2410c;
+}
+
+.user-avatar--red {
+  --avatar-bg: #dc2626;
+}
+
+.user-avatar--pink {
+  --avatar-bg: #be185d;
+}
+
+.user-avatar--purple {
+  --avatar-bg: #7c3aed;
+}
+
+/* ── Account dialog (AccountModal) */
+
+.account-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.account-summary__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Sign out other devices, and what came of it beside the button. */
+.account-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.account-notice {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  color: var(--color-warning-text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.account-notice__icon {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.account-access__hint {
+  margin: 0 0 0.75rem;
+}
+
+/* The colour swatches are the car colour's (settings.css), filled with one colour each. */
+.car-color-swatch.avatar-swatch {
+  background: var(--avatar-bg);
 }
 
 /* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Starts in

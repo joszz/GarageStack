@@ -26,10 +26,15 @@ import PhoneGpsSettings from './PhoneGpsSettings.vue'
 import DeviceSettings from './DeviceSettings.vue'
 import { apiUrl } from '@/services/apiCore'
 import { useConnection } from '@/composables/useConnection'
+import type { SettingsTab } from '@/composables/useSettingsDialog'
 import type { ChipOption } from '@/utils/chips'
 import type { ThemeChoice } from '@/stores/settingsShared'
 
-const props = defineProps<{ open: boolean }>()
+const props = defineProps<{
+  open: boolean
+  /** The tab to open on, instead of the first. */
+  initialTab?: SettingsTab | null
+}>()
 defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
@@ -52,8 +57,7 @@ const tabDefinitions = [
   { id: 'phone', icon: 'mobile-screen' },
   { id: 'notifications', icon: 'bell' },
   { id: 'data', icon: 'database' },
-] as const
-type SettingsTab = (typeof tabDefinitions)[number]['id']
+] as const satisfies readonly { id: SettingsTab; icon: string }[]
 const activeTab = ref<SettingsTab>('general')
 // The tabs that only talk to the server (phone trackers, tokens, the calendar feed, exports) are
 // not offered without it. The rest are this browser's own settings, which reach the account
@@ -94,6 +98,15 @@ watch(
     phoneGpsVisible.value = false
     if (!open) activeTab.value = 'general'
     if (open && vin) rdw.ensureLoaded(vin)
+  },
+  { immediate: true },
+)
+
+// Opened for one tab (the account dialog's link to the tokens): that tab, on each opening only.
+watch(
+  () => props.open,
+  (open) => {
+    if (open && props.initialTab) activeTab.value = props.initialTab
   },
   { immediate: true },
 )

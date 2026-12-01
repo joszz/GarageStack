@@ -664,7 +664,7 @@
         "tags": [
           "Authentication"
         ],
-        "summary": "Get current authenticated user",
+        "summary": "Get the signed-in account: its name, how it signed in, when the session ends, and any warnings about how sign-in is set up",
         "responses": {
           "200": {
             "description": "OK",
@@ -694,6 +694,40 @@
         "x-badges": [
           {
             "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/auth/sessions/sign-out-others": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Sign out every other session of this account, keeping this one (403 auth.noAccount for a session that names no account)",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
           }
         ]
       }
@@ -9130,19 +9164,42 @@
       "MeResponse": {
         "required": [
           "username",
-          "expiresAtUtc"
+          "expiresAtUtc",
+          "signInMethod",
+          "providerName",
+          "notices"
         ],
         "type": "object",
         "properties": {
           "username": {
-            "type": "string"
+            "type": "string",
+            "description": "The name to show: from the password login, or the provider's most readable claim."
           },
           "expiresAtUtc": {
             "type": [
               "null",
               "string"
             ],
+            "description": "When the session ends; the session cannot be renewed, so this is when the next sign-in is due.",
             "format": "date-time"
+          },
+          "signInMethod": {
+            "type": "string",
+            "description": "\"password\", \"oidc\" or, for a request made with an API token, \"token\"."
+          },
+          "providerName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identity provider's name, for an OIDC session only."
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Codes for weaknesses in how sign-in is set up: sharedMgPassword, oidcOpenAccess, passwordLoginAlongsideOidc."
           }
         }
       },

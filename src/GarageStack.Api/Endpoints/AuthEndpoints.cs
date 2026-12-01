@@ -1,5 +1,6 @@
 using GarageStack.Api.Authentication;
 using GarageStack.Api.Security;
+using GarageStack.Core.Helpers;
 using GarageStack.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -25,6 +26,7 @@ public static class AuthEndpoints
         var clock = app.ServiceProvider.GetRequiredService<TimeProvider>();
         var logger = app.ServiceProvider.GetRequiredService<ILoggerFactory>()
             .CreateLogger(AuthenticationSetup.LogCategory);
+        var notices = AuthNotices.For(oidc, passwordLogin).Select(n => n.Code).ToArray();
 
         var group = app.MapGroup("/api/auth")
             .WithTags("Authentication");
@@ -100,11 +102,58 @@ public static class AuthEndpoints
                 return Results.Unauthorized();
 
             var username = SessionPrincipal.ResolveDisplayName(result.Principal);
-            return Results.Ok(new MeResponse(username, result.Properties?.ExpiresUtc?.UtcDateTime));
+            var method = SignInMethodOf(result.Principal);
+            return Results.Ok(new MeResponse(
+                username,
+                result.Properties?.ExpiresUtc?.UtcDateTime,
+                method,
+                method == SignInMethods.Oidc ? oidc.ProviderName : null,
+                notices));
         })
         .RequireAuthorization()
         .Produces<MeResponse>()
-        .WithSummary("Get current authenticated user");
+        .WithSummary("Get the signed-in account: its name, how it signed in, when the session ends, and any warnings about how sign-in is set up");
+
+        // Raises the account's session generation, which every other session cookie of the account
+        // falls behind, and signs this session in again under the new one. API tokens and calendar
+        // feeds are not sessions and keep working: they are revoked one by one in Settings.
+        group.MapPost("/sessions/sign-out-others", async (HttpContext httpContext, AppDbContext db, IMemoryCache cache, CancellationToken ct) =>
+        {
+            var result = await httpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (!result.Succeeded || result.Principal is not { } principal)
+                return Results.Unauthorized();
+
+            var method = principal.Identity?.AuthenticationType;
+            if (SessionPrincipal.ResolveAccountKey(principal) is not { } account || method is null)
+                return ApiProblems.Problem(StatusCodes.Status403Forbidden, "auth.noAccount",
+                    "This session names no account to sign out");
+
+            var generation = await SessionGenerations.RaiseAsync(db, cache, account, clock.GetUtcNow().UtcDateTime, ct);
+
+            var renewed = SessionPrincipal.Create(
+                SessionPrincipal.ResolveDisplayName(principal),
+                SessionPrincipal.ResolveSubject(principal),
+                method,
+                principal.FindFirst(SessionPrincipal.SessionIdClaimType)?.Value ?? SessionPrincipal.NewSessionId(),
+                generation);
+
+            // The same end as before: the page keeps the expiry it was told about at sign-in.
+            await httpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                renewed,
+                new AuthenticationProperties { IsPersistent = true, ExpiresUtc = result.Properties?.ExpiresUtc });
+
+            logger.LogInformation(
+                "Signed out the other devices of {User}", LogRedaction.Account(SessionPrincipal.ResolveDisplayName(principal)));
+
+            return Results.NoContent();
+        })
+        .RequireAuthorization()
+        .RequireRateLimiting("login")
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .WithSummary("Sign out every other session of this account, keeping this one (403 auth.noAccount for a session that names no account)");
 
         group.MapPost("/login", async (LoginRequest req, HttpContext httpContext) =>
         {
@@ -138,7 +187,9 @@ public static class AuthEndpoints
                 providedUsername,
                 providedUsername,
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                SessionPrincipal.NewSessionId());
+                SessionPrincipal.NewSessionId(),
+                await AuthenticationSetup.GenerationForSignInAsync(
+                    httpContext, CookieAuthenticationDefaults.AuthenticationScheme, providedUsername));
 
             await httpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
@@ -155,11 +206,38 @@ public static class AuthEndpoints
 
         return app;
     }
+
+    private static string SignInMethodOf(System.Security.Claims.ClaimsPrincipal principal) =>
+        principal.Identity?.AuthenticationType switch
+        {
+            OpenIdConnectDefaults.AuthenticationScheme => SignInMethods.Oidc,
+            ApiTokenAuthentication.Scheme => SignInMethods.Token,
+            _ => SignInMethods.Password,
+        };
+}
+
+/// <summary>How a session signed in, as <see cref="MeResponse.SignInMethod"/> names it.</summary>
+public static class SignInMethods
+{
+    public const string Password = "password";
+    public const string Oidc = "oidc";
+    public const string Token = "token";
 }
 
 public sealed record LoginRequest(string Username, string Password, bool RememberMe = false);
 public sealed record LoginResponse(string Username, DateTime ExpiresAtUtc);
-public sealed record MeResponse(string Username, DateTime? ExpiresAtUtc);
+
+/// <param name="Username">The name to show: from the password login, or the provider's most readable claim.</param>
+/// <param name="ExpiresAtUtc">When the session ends; the session cannot be renewed, so this is when the next sign-in is due.</param>
+/// <param name="SignInMethod">"password", "oidc" or, for a request made with an API token, "token".</param>
+/// <param name="ProviderName">The identity provider's name, for an OIDC session only.</param>
+/// <param name="Notices">Codes for weaknesses in how sign-in is set up: sharedMgPassword, oidcOpenAccess, passwordLoginAlongsideOidc.</param>
+public sealed record MeResponse(
+    string Username,
+    DateTime? ExpiresAtUtc,
+    string SignInMethod,
+    string? ProviderName,
+    IReadOnlyList<string> Notices);
 public sealed record AuthConfigResponse(
     bool PasswordLoginEnabled,
     bool OidcEnabled,

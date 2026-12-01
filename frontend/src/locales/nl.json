@@ -615,6 +615,42 @@
     "noSignInMethod": "Er is geen aanmeldmethode ingesteld. Configureer een wachtwoordlogin of een OIDC-provider.",
     "apiUnreachable": "Geen verbinding met de API. Mogelijk start deze nog op."
   },
+  "account": {
+    "title": "Account",
+    "open": "Account van {name}",
+    "sessionSection": "Sessie",
+    "signInMethod": "Ingelogd met",
+    "methodPassword": "Wachtwoord",
+    "methodProvider": "Single sign-on",
+    "sessionEnds": "Sessie verloopt",
+    "signOutOthersHint": "Elk apparaat heeft een eigen sessie. Andere apparaten uitloggen beëindigt elke sessie van dit account behalve deze. API-tokens en agenda-feeds zijn geen sessies en blijven werken.",
+    "signOutOthers": "Andere apparaten uitloggen",
+    "confirmSignOutOthers": "Tik nogmaals om andere apparaten uit te loggen",
+    "othersSignedOut": "Alle andere apparaten zijn uitgelogd.",
+    "signOutOthersFailed": "Andere apparaten uitloggen is mislukt. Probeer het opnieuw.",
+    "securitySection": "Beveiliging",
+    "notices": {
+      "sharedMgPassword": "De login gebruikt het wachtwoord van je MG-account, omdat AUTH_PASSWORD niet is ingesteld. Wie het kent, heeft ook je MG-account en daarmee de auto. Stel AUTH_USERNAME en AUTH_PASSWORD in voor een eigen login.",
+      "oidcOpenAccess": "Elk account dat je identity provider accepteert, kan inloggen en de auto bedienen. Beperk de toegang bij de provider, of stel OIDC_ALLOWED_GROUPS of OIDC_ALLOWED_EMAILS in.",
+      "passwordLoginAlongsideOidc": "De ingebouwde wachtwoordlogin staat aan naast single sign-on: een tweede ingang waar je provider niets van weet. Geef hem een sterk eigen wachtwoord, of zet hem uit."
+    },
+    "noticesHelp": "Inloggen instellen",
+    "avatarColor": "Avatarkleur",
+    "accessSection": "Toegang voor apps",
+    "accessHint": "Met API-tokens lezen scripts en dashboards je gegevens, en een agenda-feed toont wat eraan komt in een agenda-app.",
+    "manageAccess": "Tokens en agenda-feeds beheren",
+    "colors": {
+      "auto": "Automatisch",
+      "blue": "Blauw",
+      "teal": "Blauwgroen",
+      "green": "Groen",
+      "amber": "Amber",
+      "orange": "Oranje",
+      "red": "Rood",
+      "pink": "Roze",
+      "purple": "Paars"
+    }
+  },
   "settings": {
     "tabs": {
       "label": "Instellingencategorieën",

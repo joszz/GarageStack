@@ -96,6 +96,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The Data dialog a day and more after the car last reported: when this app fetched the data, the last report from the car framed in amber, the vehicle and charging states, a warning that the gateway may be down or signed out or the car out of reach, and Refresh now](desktop-data-details.webp)
 
+### Account
+
+![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, Sign out other devices, a row of avatar colours, a button to manage API tokens and calendar feeds, and Log out](desktop-account.webp)
+
 ### Light theme
 
 ![The dashboard in the light theme](desktop-dashboard-light.webp)
@@ -128,9 +132,11 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | **Changing the layout** | **Without a connection** | **High-voltage battery** | **Energy and efficiency** |
 | <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> | <img src="mobile-dashboard-offline.webp" alt="The dashboard on a phone with no connection, showing the car as this device last loaded it" width="180"> | <img src="mobile-hv-battery.webp" alt="The HV Battery dialog on a phone, with the charge current limit and the charge target" width="180"> | <img src="mobile-statistics-energy.webp" alt="The energy used per day and the efficiency on a phone" width="180"> |
 | **Settings for each car** | **Signing in** | **The menu** | **Notifications** |
-| <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, the user, Settings and Log out" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> |
+| <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> |
 | **Connection** | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** |
 | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> |
+| **Account** | | | |
+| <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> | | | |
 
 <!-- markdownlint-enable MD033 -->
 

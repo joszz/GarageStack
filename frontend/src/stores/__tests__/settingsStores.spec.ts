@@ -324,6 +324,25 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().colorfulMaps).toBe(true)
   })
 
+  it('colours the avatar after the name until a colour is chosen', () => {
+    expect(useUiSettingsStore().avatarColor).toBe('auto')
+  })
+
+  it('keeps a chosen avatar colour, and falls back on one it does not know', async () => {
+    const store = useUiSettingsStore()
+    store.avatarColor = 'teal'
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    expect(JSON.parse(localStorage.getItem(UI_KEY)!).avatarColor).toBe('teal')
+
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarColor).toBe('teal')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ avatarColor: 'chartreuse' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarColor).toBe('auto')
+  })
+
   describe('car colour', () => {
     const paint = () => {
       const style = document.documentElement.style

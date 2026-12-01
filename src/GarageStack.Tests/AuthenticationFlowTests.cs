@@ -279,6 +279,68 @@ public partial class AuthenticationFlowTests
         Assert.Null(response.Headers.Location);
     }
 
+    // A subject of its own: the demo database outlives each host, and raising the generation of an
+    // account other tests sign in as would sign those out too.
+    [Fact]
+    public async Task SignOutOthers_KeepsThisSession_AndSignsOutTheAccountsOtherDevices()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var idp = new FakeIdentityProvider { Subject = $"subject-{Guid.NewGuid():N}" };
+        await using var factory = CreateOidcFactory(idp);
+        using var laptop = CreateClient(factory);
+        using var phone = CreateClient(factory);
+        await SignInAsync(laptop, idp, "/", ct);
+        await SignInAsync(phone, idp, "/", ct);
+        var before = await laptop.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+
+        var signOut = await laptop.PostAsync("/api/auth/sessions/sign-out-others", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+        var after = await laptop.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+        // Still signed in, and still until the same moment the page was told at sign-in.
+        Assert.Equal(before!.ExpiresAtUtc, after!.ExpiresAtUtc);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await phone.GetAsync("/api/auth/me", ct)).StatusCode);
+
+        // Signing in again on the phone works as before.
+        await SignInAsync(phone, idp, "/", ct);
+        Assert.Equal(HttpStatusCode.OK, (await phone.GetAsync("/api/auth/me", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOutOthers_IsRefusedToAnApiToken()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var session = CreateClient(factory);
+        await PasswordLoginAsync(session, ct);
+        var created = await session.PostAsJsonAsync("/api/tokens", new { name = "Script" }, ct);
+        var token = (await created.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("token").GetString()!;
+        using var bearer = CreateClient(factory, handleCookies: false);
+        bearer.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var signOut = await bearer.PostAsync("/api/auth/sessions/sign-out-others", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, signOut.StatusCode);
+        Assert.Equal("token.readOnly", await ProblemCodeAsync(signOut, ct));
+        Assert.Equal(HttpStatusCode.OK, (await session.GetAsync("/api/auth/me", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Me_NamesTheProvider_AndWarnsWhenEveryProviderAccountMaySignIn()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var idp = new FakeIdentityProvider();
+        await using var factory = CreateOidcFactory(idp, settings => settings["Oidc__ProviderName"] = "Authentik");
+        using var client = CreateClient(factory);
+        await SignInAsync(client, idp, "/", ct);
+
+        var me = await client.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+
+        Assert.Equal(SignInMethods.Oidc, me!.SignInMethod);
+        Assert.Equal("Authentik", me.ProviderName);
+        Assert.Equal([AuthNotices.OidcOpenAccess], me.Notices);
+    }
+
     // ── Sign-in method discovery ──────────────────────────────────────────────
 
     [Fact]
@@ -634,6 +696,9 @@ public partial class AuthenticationFlowTests
 
         var me = await client.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
         Assert.Equal(DemoUsername, me!.Username);
+        Assert.Equal(SignInMethods.Password, me.SignInMethod);
+        Assert.Null(me.ProviderName);
+        Assert.Empty(me.Notices);
     }
 
     [Fact]
