@@ -6,7 +6,13 @@ import DataDetailsModal from './DataDetailsModal.vue'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useRefresh } from '@/composables/useRefresh'
 import { useDataFreshness } from '@/composables/useDataFreshness'
-import { carConnectionState, type CarConnection } from '@/utils/carConnection'
+import { useConnection } from '@/composables/useConnection'
+import {
+  carConnectionState,
+  menuConnectionState,
+  type CarConnection,
+  type MenuConnectionState,
+} from '@/utils/carConnection'
 import { AGING_AFTER_HOURS, STALE_AFTER_HOURS } from '@/utils/dataFreshness'
 
 // The menu's status row: the car's connection, which opens what is known about it; Refresh,
@@ -25,6 +31,7 @@ const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const { canRefresh, refreshing, disabled: refreshDisabled, refresh } = useRefresh()
 const { freshness } = useDataFreshness()
+const connection = useConnection()
 
 const CAR_TEXT_KEYS: Record<CarConnection['state'], string> = {
   online: 'common.online',
@@ -36,6 +43,15 @@ const CAR_TEXT_KEYS: Record<CarConnection['state'], string> = {
 const car = computed<CarConnection>(() => {
   const state = carConnectionState(props.available, props.gatewaySignedOut)
   return { state, text: t(CAR_TEXT_KEYS[state]) }
+})
+
+// The row itself: the car's state, unless the server cannot be reached. The dialog behind it keeps
+// the car's last known state, marked as such.
+const row = computed<{ state: MenuConnectionState; text: string; icon: string }>(() => {
+  const state = menuConnectionState(car.value.state, connection.reachable)
+  return state === 'noServer'
+    ? { state, text: t('carStatus.noServer'), icon: 'link-slash' }
+    : { state, text: car.value.text, icon: 'wifi' }
 })
 
 const hasStatus = computed(() => vehicleStore.currentStatus !== null)
@@ -57,13 +73,13 @@ const dataOpen = ref(false)
       v-if="hasStatus"
       type="button"
       class="sidebar-action sidebar-connection-btn"
-      :class="`sidebar-connection-btn--${car.state}`"
-      :aria-label="t('carStatus.connectionLabel', { status: car.text })"
-      :title="car.text"
+      :class="`sidebar-connection-btn--${row.state}`"
+      :aria-label="t('carStatus.connectionLabel', { status: row.text })"
+      :title="row.text"
       @click="connectionOpen = true"
     >
-      <font-awesome-icon icon="wifi" aria-hidden="true" />
-      <span class="sidebar-footer__text">{{ car.text }}</span>
+      <font-awesome-icon :icon="row.icon" aria-hidden="true" />
+      <span class="sidebar-footer__text">{{ row.text }}</span>
     </button>
     <!-- Refresh and the info button are both about the data, so they share one box. -->
     <div class="sidebar-action-group">

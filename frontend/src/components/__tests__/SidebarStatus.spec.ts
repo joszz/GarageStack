@@ -18,8 +18,10 @@ const store = vi.hoisted(() => ({
   } | null,
 }))
 const refreshing = vi.hoisted(() => ({ available: true, refresh: vi.fn<() => void>() }))
+const connection = vi.hoisted(() => ({ value: null as { reachable: boolean } | null }))
 
 vi.mock('@/stores/vehicle', () => ({ useVehicleStore: () => store.state }))
+vi.mock('@/composables/useConnection', () => ({ useConnection: () => connection.value }))
 vi.mock('@/composables/useRefresh', async () => {
   const { computed } = await import('vue')
   return {
@@ -66,6 +68,7 @@ beforeEach(() => {
     },
   })
   refreshing.available = true
+  connection.value = reactive({ reachable: true })
   refreshing.refresh.mockClear()
 })
 
@@ -99,6 +102,22 @@ describe('SidebarStatus', () => {
 
     expect(button.classes()).toContain(`sidebar-connection-btn--${state}`)
     expect(button.text()).toBe(text)
+  })
+
+  // Without the server nothing new arrives, so the car's last state would pass for the current one.
+  it('says there is no connection while the server cannot be reached', () => {
+    connection.value!.reachable = false
+    const wrapper = mountRow({ available: true })
+    const button = wrapper.get('.sidebar-connection-btn')
+
+    expect(button.classes()).toContain('sidebar-connection-btn--noServer')
+    expect(button.text()).toBe('carStatus.noServer')
+    expect(button.get('font-awesome-icon-stub').attributes('icon')).toBe('link-slash')
+    // The dialog still gets the car's last known state.
+    expect(wrapper.findComponent({ name: 'ConnectionModal' }).props('car')).toEqual({
+      state: 'online',
+      text: 'common.online',
+    })
   })
 
   it('opens the connection details from the connection button', async () => {

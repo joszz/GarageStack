@@ -475,7 +475,8 @@
   min-width: 0;
 }
 
-/* The connection keeps the colour its line had: green online, red offline or signed out. */
+/* The connection keeps the colour its line had: green online, red offline or signed out, amber
+   while the server cannot be reached (the car's state is then only the last known one). */
 .sidebar-connection-btn--online {
   color: var(--color-success-text);
 }
@@ -483,6 +484,10 @@
 .sidebar-connection-btn--offline,
 .sidebar-connection-btn--signedOut {
   color: var(--color-danger-text);
+}
+
+.sidebar-connection-btn--noServer {
+  color: var(--color-warning-text);
 }
 
 .sidebar-connection-btn:hover {

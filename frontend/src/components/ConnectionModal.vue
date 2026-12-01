@@ -40,16 +40,26 @@ const CAR_BADGES: Record<CarConnection['state'], BadgeVariant> = {
 // The gateway's stamp on its last poll that reached the car: when it was last online.
 const lastOnline = computed(() => describeTime(vehicleStore.currentStatus?.lastVehicleStateAt))
 
+// Without the server nothing new arrives: the car and its MG account show what this page last
+// heard, in grey, as not current.
+const carBadge = computed<BadgeVariant>(() =>
+  connection.reachable ? CAR_BADGES[props.car.state] : 'secondary',
+)
+
 const carHint = computed(() => {
+  if (!connection.reachable) return t('carStatus.noServerHint')
   if (props.car.state === 'signedOut') return t('vehicle.gatewaySignedOutHint')
   if (props.car.state === 'offline') return t('carStatus.offlineHint')
   return null
 })
 
 const gatewayRow = computed<{ text: string; badge: BadgeVariant }>(() => {
-  if (gateway.signedIn.value === true) return { text: t('carStatus.signedIn'), badge: 'success' }
+  const current = connection.reachable
+  if (gateway.signedIn.value === true) {
+    return { text: t('carStatus.signedIn'), badge: current ? 'success' : 'secondary' }
+  }
   if (gateway.signedIn.value === false) {
-    return { text: t('vehicle.gatewaySignedOut'), badge: 'danger' }
+    return { text: t('vehicle.gatewaySignedOut'), badge: current ? 'danger' : 'secondary' }
   }
   return { text: t('carStatus.notKnown'), badge: 'secondary' }
 })
@@ -62,7 +72,7 @@ const gatewayRow = computed<{ text: string; badge: BadgeVariant }>(() => {
       <div class="detail-list">
         <DetailListItem icon="wifi" :label="t('carStatus.status')">
           <template #value>
-            <StatusBadge :variant="CAR_BADGES[car.state]">{{ car.text }}</StatusBadge>
+            <StatusBadge :variant="carBadge">{{ car.text }}</StatusBadge>
           </template>
         </DetailListItem>
         <DetailListItem
