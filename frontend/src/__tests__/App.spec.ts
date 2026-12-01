@@ -187,6 +187,17 @@ describe('App top bar', () => {
     expect(children[1]?.classList.contains('notif-bell')).toBe(true)
   })
 
+  // The car's data being fetched shows as a line under the bar while the menu is shut; the open
+  // menu has its Refresh button for that.
+  it('shows the fetch line only while the menu is shut', async () => {
+    const wrapper = await mountAt('/')
+    expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(false)
+
+    await wrapper.find('.hamburger').trigger('click')
+
+    expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(true)
+  })
+
   // The page's heading takes the room the app's car icon had: home is in the menu.
   it('gives the page heading the bar beside the menu button', async () => {
     const wrapper = await mountAt('/')
