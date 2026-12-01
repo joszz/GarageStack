@@ -108,7 +108,7 @@ Cards are shown or hidden automatically based on vehicle type (HEV / PHEV / BEV)
 | Electric Range | Distance the car estimates it can drive on the battery alone | PHEV, BEV |
 | Charging | Charging indicator | PHEV, BEV |
 | Odometer | Total distance driven | All |
-| 12V Battery | Auxiliary battery voltage | All |
+| 12V Battery | Auxiliary battery voltage, red below the low-12V warning level; opens the last month of where the battery rested each day parked, against that level | All |
 | Doors | Lock status and door states; lock, unlock and open the boot, or open and close it on a car with a power tailgate (switched on under Settings > Vehicle) | All |
 | Windows | Window and sunroof states | All |
 | Sunroof | Sunroof open/closed | All (off by default) |
@@ -132,7 +132,7 @@ Cards are shown or hidden automatically based on vehicle type (HEV / PHEV / BEV)
 
 ### Statistics insights
 
-The Statistics view shows insight cards and charts for a period of its own: the last 7, 30 or 90 days, this or last month, this or last year, or custom dates, picked under **Filters** at the top right, with its dates shown under the title. The map and the charge history offer the same choices, each keeping its own; the map leaves out this and last year and takes custom dates up to 90 days, as it draws every trip. Charts show a point per day up to about three months, per week up to a year, and per month beyond that. A period longer than a month also gets a table of trips, distance and energy per month. Cards are draggable and individually toggleable.
+The Statistics view shows insight cards and charts for a period of its own: the last 7, 30 or 90 days, this or last month, this or last year, or custom dates, picked under **Filters** at the top right, with its dates shown under the title. The map and the charge history offer the same choices, each keeping its own; the map leaves out this and last year and takes custom dates up to 90 days, as it draws every trip. Charts show a point per day up to about three months, per week up to a year, and per month beyond that. A period longer than a month also gets a table of trips, distance and energy per month. The 12V battery chart shows where the battery rested each day: its lowest reading with the engine off (while driving the car holds it near 14 V), against the low-12V warning level, a week or month showing its lowest day. Cards are draggable and individually toggleable.
 
 **Consumption by outside temperature** groups the period's days by their average outside temperature, five degrees to a bar, and shows what the car used per distance on them: L/100 km on a plain hybrid, kWh/100 km on a plug-in car. It shows how much more the car takes in winter. A bar needs at least 5 km of driving on its days, and a longer period, such as this year, fills more of them.
 
@@ -142,7 +142,7 @@ The Statistics view shows insight cards and charts for a period of its own: the 
 | Avg trip length | Average distance per trip |
 | Remote preconditioning | Percentage of snapshots with remote climate active |
 | Peak drive time | Hour of day with the most trip starts |
-| 12V trend | Change in average 12V battery voltage over the period |
+| 12V trend | How far the 12V battery's resting voltage moved: each day's lowest reading parked, the last week's average against the first week's |
 | Parking locations | Number of distinct parking spots (rounded GPS) |
 | Electric share today | Estimated share of today's driving on electric power (PHEV only) |
 | Avg speed | Average moving speed across all GPS points in the period, excluding stopped moments |

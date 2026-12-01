@@ -4,7 +4,10 @@ import { tripSummary } from '@/services/__tests__/tripFixtures'
 import {
   averageMovingSpeedKmh,
   averageTripKm,
+  batteryDaysBelow,
   batteryVoltageChange,
+  bucketLowest,
+  lowestBatteryDay,
   bucketAverages,
   bucketDays,
   bucketTickFormat,
@@ -93,7 +96,7 @@ export function day(date: string, overrides: Partial<DailyStat> = {}): DailyStat
     tyrePressureFrontRight: null,
     tyrePressureRearLeft: null,
     tyrePressureRearRight: null,
-    batteryVoltage: null,
+    batteryVoltageLow: null,
     counterTotal: null,
     sinceChargeTotal: null,
     counterUnbacked: false,
@@ -160,18 +163,56 @@ describe('days, weeks and months', () => {
 
   it('knows whether the car reported anything in the period', () => {
     expect(hasDailyReadings([day('2026-09-25'), day('2026-09-26')])).toBe(false)
-    expect(hasDailyReadings([day('2026-09-25', { batteryVoltage: 12.5 })])).toBe(true)
+    expect(hasDailyReadings([day('2026-09-25', { batteryVoltageLow: 12.5 })])).toBe(true)
   })
 
-  it('tracks the 12 V battery from its first day with a reading to its last', () => {
+  it('tracks the 12 V battery from its first days with a reading to its last', () => {
     const days = [
-      day('2026-09-24', { batteryVoltage: 12.6 }),
+      day('2026-09-24', { batteryVoltageLow: 12.6 }),
       day('2026-09-25'),
-      day('2026-09-26', { batteryVoltage: 12.45 }),
+      day('2026-09-26', { batteryVoltageLow: 12.45 }),
     ]
 
     expect(batteryVoltageChange(days)).toBe(-0.15)
     expect(batteryVoltageChange([day('2026-09-24')])).toBeNull()
+  })
+
+  // A cold night takes a tenth off one day's lowest; a week at each end weighs that out.
+  it("weighs a week of the 12 V battery's lows at each end, not one cold night", () => {
+    // A cold first night, then a battery resting at 12.5 V every day: the first day against the
+    // last would read as a rise of half a volt.
+    const lows = [12.0, ...Array<number>(13).fill(12.5)]
+    const days = lows.map((v, i) =>
+      day(`2026-11-${String(i + 1).padStart(2, '0')}`, { batteryVoltageLow: v }),
+    )
+
+    expect(batteryVoltageChange(days)).toBe(0.07)
+  })
+
+  it("finds the 12 V battery's lowest day and the days it rested below a level", () => {
+    const days = [
+      day('2026-11-24', { batteryVoltageLow: 12.1 }),
+      day('2026-11-25', { batteryVoltageLow: 11.7 }),
+      day('2026-11-26'),
+      day('2026-11-27', { batteryVoltageLow: 11.9 }),
+    ]
+
+    expect(lowestBatteryDay(days)).toEqual({ volts: 11.7, date: '2026-11-25' })
+    expect(lowestBatteryDay([day('2026-11-26')])).toBeNull()
+    expect(batteryDaysBelow(days, 12.0)).toBe(2)
+  })
+
+  it("takes a point's lowest day for a lowest reading", () => {
+    const buckets = bucketDays(
+      [
+        day('2026-11-02', { batteryVoltageLow: 12.3 }),
+        day('2026-11-03', { batteryVoltageLow: 11.9 }),
+        day('2026-11-10'),
+      ],
+      'week',
+    )
+
+    expect(bucketLowest(buckets, (d) => d.batteryVoltageLow)).toEqual([11.9, null])
   })
 
   it('widens a chart range to round numbers in the unit shown', () => {

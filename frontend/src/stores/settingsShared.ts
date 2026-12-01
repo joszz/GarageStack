@@ -155,7 +155,12 @@ export type StatsInsightId =
   | 'chargeHabit'
 
 export type StatsChartId =
-  'evChart' | 'tyreChart' | 'hybridSocChart' | 'dailyKwhChart' | 'temperatureChart'
+  | 'evChart'
+  | 'tyreChart'
+  | 'hybridSocChart'
+  | 'dailyKwhChart'
+  | 'temperatureChart'
+  | 'battery12vChart'
 
 export interface StatsItemConfig<T extends string> {
   id: T
@@ -184,6 +189,7 @@ export const ALL_STATS_CHART_IDS: StatsChartId[] = [
   'hybridSocChart',
   'dailyKwhChart',
   'temperatureChart',
+  'battery12vChart',
 ]
 
 export function defaultStatsInsights(): StatsItemConfig<StatsInsightId>[] {

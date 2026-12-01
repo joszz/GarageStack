@@ -58,6 +58,7 @@ import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { EditableCardGrid, useEditMode } from '@/composables/useEditMode'
 import { useStatisticsCharts } from '@/composables/useStatisticsCharts'
+import { useAuxBatteryWarning } from '@/composables/useAuxBatteryWarning'
 import { useReconnect } from '@/composables/useReconnect'
 import ViewHeader from '@/components/ViewHeader.vue'
 
@@ -448,7 +449,22 @@ const insightRows = computed(() =>
 
 // ── Charts ────────────────────────────────────────────────
 
-const chartDefs = useStatisticsCharts(buckets, grouping, vehicleType, energyCounterScale)
+// The 12 V chart draws the level the low-12V notification warns below.
+const auxBatteryWarning = useAuxBatteryWarning()
+watch(
+  vin,
+  (v) => {
+    if (v) void auxBatteryWarning.ensureLoaded(v)
+  },
+  { immediate: true },
+)
+const chartDefs = useStatisticsCharts(
+  buckets,
+  grouping,
+  vehicleType,
+  energyCounterScale,
+  auxBatteryWarning.volts,
+)
 const chartDefMap = computed(() => new Map(chartDefs.value.map((d) => [d.id, d])))
 
 // Each chart in the user's order, with what it shows.

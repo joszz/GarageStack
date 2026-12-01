@@ -96,6 +96,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, the avatar colours with automatic first and the user's own colour last, a button to manage API tokens and calendar feeds, then Sign out other devices in red beside Log out in orange](desktop-account.webp)
 
+### 12V battery
+
+![The 12V battery dialog: where the battery rested each day of the last month, its lowest reading with the car parked, as a line well above a dashed warning line at 12.0 V; under it the lowest day, no days below the warning level, and the battery holding steady](desktop-battery-12v.webp)
+
 ### Light theme
 
 ![The dashboard in the light theme](desktop-dashboard-light.webp)
@@ -131,6 +135,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
 | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
+| **12V battery** | | | |
+| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | | | |
 
 <!-- markdownlint-enable MD033 -->
 

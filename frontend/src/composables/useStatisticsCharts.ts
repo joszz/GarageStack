@@ -14,9 +14,10 @@ import {
   MIN_EFFICIENCY_DISTANCE_KM,
   type CounterScale,
 } from '@/utils/energy'
-import { formatDate, numberLocale } from '@/utils/format'
+import { formatDate, formatNumber, numberLocale } from '@/utils/format'
 import {
   bucketAverages,
+  bucketLowest,
   bucketTickFormat,
   bucketTotals,
   roundedRange,
@@ -50,7 +51,14 @@ const CHART_ICONS: Record<StatsChartId, string> = {
   hybridSocChart: 'wave-square',
   dailyKwhChart: 'bolt-lightning',
   temperatureChart: 'temperature-half',
+  battery12vChart: 'battery-three-quarters',
 }
+
+const BATTERY_12V_COLOR = '#14b8a6'
+const WARNING_COLOR = '#ef4444'
+
+// The 12 V axis spans at least this many volts, so a calm week does not look like a storm.
+const MIN_VOLT_SPAN = 1.5
 
 // Named in the legend by their short translated position (FL in English, LV in Dutch, DI in Spanish, DE in Portuguese).
 const TYRE_SERIES: {
@@ -197,15 +205,17 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
 
 /**
  * The statistics view's charts, one point per day, week or month of the period: the traction
- * battery, the tyres, a hybrid's battery against its tank, and the energy (or fuel) used. Levels
- * average over a point's days; energy adds up. Each carries whether it applies to this drivetrain
- * and whether there is anything to draw yet.
+ * battery, the tyres, a hybrid's battery against its tank, the energy (or fuel) used and the 12 V
+ * battery. Levels average over a point's days; energy adds up; the 12 V battery takes a point's
+ * lowest day. Each carries whether it applies to this drivetrain and whether there is anything to
+ * draw yet. `auxBatteryWarning` is the 12 V warning level drawn across its chart, if any.
  */
 export function useStatisticsCharts(
   buckets: Ref<StatsBucket[]>,
   grouping: Ref<StatsGrouping>,
   vehicleType: Ref<VehicleType>,
   counterScale: Ref<CounterScale>,
+  auxBatteryWarning: Ref<number | null> = computed(() => null),
 ): Ref<ChartDef[]> {
   const { t } = useI18n()
   const units = useUnits()
@@ -340,6 +350,51 @@ export function useStatisticsCharts(
     chartOptions(2.6, false, { min: 0 }, undefined, bandLabels),
   )
 
+  // Where the 12 V battery rested each point: its lowest parked reading, a point's lowest day.
+  const batteryLows = computed(() =>
+    bucketLowest(buckets.value, (d) => d.batteryVoltageLow).map((v) =>
+      v === null ? null : roundTo2(v),
+    ),
+  )
+  const hasBatteryLows = computed(() => batteryLows.value.some((v) => v !== null))
+  const battery12vChartData = computed(() => {
+    const warning = auxBatteryWarning.value
+    return {
+      labels: labels.value,
+      datasets: [
+        lineDataset(t('statistics.battery12vChart.lowest'), batteryLows.value, BATTERY_12V_COLOR),
+        // The level the low-12V notification warns below, straight across, without points.
+        ...(warning !== null
+          ? [
+              {
+                ...lineDataset(
+                  t('statistics.battery12vChart.warning', { volts: formatNumber(warning) }),
+                  labels.value.map(() => warning),
+                  WARNING_COLOR,
+                ),
+                borderDash: [6, 4],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                tension: 0,
+              },
+            ]
+          : []),
+      ],
+    }
+  })
+  const voltOptions = computed(() => {
+    const warning = auxBatteryWarning.value
+    const values = [
+      ...batteryLows.value.filter((v): v is number => v !== null),
+      ...(warning !== null ? [warning] : []),
+    ]
+    // Half volts around what is drawn, a fifth of a volt clear of it.
+    const min = values.length ? Math.floor((Math.min(...values) - 0.2) * 2) / 2 : 11.5
+    const max = values.length ? Math.ceil((Math.max(...values) + 0.2) * 2) / 2 : 13
+    return chartOptions(2.6, warning !== null, { min, max: Math.max(max, min + MIN_VOLT_SPAN) })
+  })
+
   const percentOptions = computed(() => chartOptions(2.6, false, PERCENT_AXIS))
   const pressureOptions = computed(() => {
     const u = units.value
@@ -433,6 +488,17 @@ export function useStatisticsCharts(
       type: 'bar',
       data: temperatureChartData.value,
       options: temperatureOptions.value,
+    },
+    {
+      id: 'battery12vChart',
+      icon: CHART_ICONS.battery12vChart,
+      title: t('statistics.battery12vChart.title'),
+      description: t('statistics.chartDesc.battery12vChart'),
+      vehicleApplicable: true,
+      applicable: hasBatteryLows.value,
+      type: 'line',
+      data: battery12vChartData.value,
+      options: voltOptions.value,
     },
   ])
 }

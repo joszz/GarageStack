@@ -152,6 +152,17 @@ export function bucketAverages(
   return buckets.map((bucket) => average(bucket.days.map(read)))
 }
 
+/** Each point's lowest of a daily lowest, null for a point without any. */
+export function bucketLowest(
+  buckets: readonly StatsBucket[],
+  read: (day: DailyStat) => number | null,
+): (number | null)[] {
+  return buckets.map((bucket) => {
+    const values = bucket.days.map(read).filter((v): v is number => v !== null)
+    return values.length ? Math.min(...values) : null
+  })
+}
+
 /** Each point's sum of a daily total, null for a point without any. */
 export function bucketTotals(
   buckets: readonly StatsBucket[],
@@ -184,7 +195,7 @@ export function hasDailyReadings(stats: readonly DailyStat[]): boolean {
     (s) =>
       s.evSocPercent !== null ||
       s.fuelLevelPercent !== null ||
-      s.batteryVoltage !== null ||
+      s.batteryVoltageLow !== null ||
       s.counterTotal !== null ||
       s.tyrePressureFrontLeft !== null,
   )
@@ -194,14 +205,42 @@ export function roundTo2(value: number): number {
   return Math.round(value * 100) / 100
 }
 
+// A day's lowest moves a tenth of a volt either way with the night's cold, so the trend weighs up
+// to a week of days at each end of the period rather than a single day.
+const BATTERY_TREND_DAYS = 7
+
+function batteryLows(stats: readonly DailyStat[]): number[] {
+  return stats.map((s) => s.batteryVoltageLow).filter((v): v is number => v !== null)
+}
+
 /**
- * How far the 12 V battery's daily average moved from the first day with a reading to the last,
- * in volts to two decimals. Null with fewer than two such days.
+ * How far the 12 V battery's resting voltage moved over the period: the average daily lowest of its
+ * last days with one against that of its first, up to a week at each end (half the days, for a
+ * shorter period), in volts to two decimals. Null with fewer than two such days.
  */
 export function batteryVoltageChange(stats: readonly DailyStat[]): number | null {
-  const voltages = stats.map((s) => s.batteryVoltage).filter((v): v is number => v !== null)
-  if (voltages.length < 2) return null
-  return roundTo2(voltages[voltages.length - 1]! - voltages[0]!)
+  const lows = batteryLows(stats)
+  if (lows.length < 2) return null
+  const days = Math.min(BATTERY_TREND_DAYS, Math.floor(lows.length / 2))
+  return roundTo2(average(lows.slice(-days))! - average(lows.slice(0, days))!)
+}
+
+/** The period's lowest resting voltage of the 12 V battery and its day, null without any. */
+export function lowestBatteryDay(
+  stats: readonly DailyStat[],
+): { volts: number; date: string } | null {
+  let lowest: { volts: number; date: string } | null = null
+  for (const stat of stats) {
+    const volts = stat.batteryVoltageLow
+    if (volts !== null && (lowest === null || volts < lowest.volts))
+      lowest = { volts, date: stat.date }
+  }
+  return lowest
+}
+
+/** How many days of the period the 12 V battery rested below `volts`. */
+export function batteryDaysBelow(stats: readonly DailyStat[], volts: number): number {
+  return batteryLows(stats).filter((low) => low < volts).length
 }
 
 /** The energy (or fuel) counter's total over the period, in its own unit, or null without any. */
