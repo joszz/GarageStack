@@ -636,6 +636,8 @@
     },
     "noticesHelp": "Inloggen instellen",
     "avatarColor": "Avatarkleur",
+    "avatarColorDesc": "Hoe je initialen in het menu worden getekend.",
+    "customColor": "Kleur",
     "accessSection": "Toegang voor apps",
     "accessHint": "Met API-tokens lezen scripts en dashboards je gegevens, en een agenda-feed toont wat eraan komt in een agenda-app.",
     "manageAccess": "Tokens en agenda-feeds beheren",
@@ -644,11 +646,11 @@
       "blue": "Blauw",
       "teal": "Blauwgroen",
       "green": "Groen",
-      "amber": "Amber",
       "orange": "Oranje",
       "red": "Rood",
       "pink": "Roze",
-      "purple": "Paars"
+      "purple": "Paars",
+      "custom": "Je eigen kleur"
     }
   },
   "settings": {

@@ -343,6 +343,18 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().avatarColor).toBe('auto')
   })
 
+  it("keeps the avatar's own colour, lower-cased, and drops one that is not a colour", () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ avatarColor: 'custom', avatarCustomColor: '#FFCC00' }),
+    )
+    expect(useUiSettingsStore().avatarCustomColor).toBe('#ffcc00')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ avatarCustomColor: 'red' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarCustomColor).toBeNull()
+  })
+
   describe('car colour', () => {
     const paint = () => {
       const style = document.documentElement.style

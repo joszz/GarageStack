@@ -9,21 +9,27 @@ import {
 } from '@/stores/settingsUi'
 import { CAR_SILHOUETTE_MARKUP, CAR_SILHOUETTE_VIEWBOX } from '@/assets/carSilhouette'
 import SettingsToggle from '../SettingsToggle.vue'
+import ColorSwatches, { type SwatchChoice } from '../ColorSwatches.vue'
 
 const { t } = useI18n()
 const settings = useUiSettingsStore()
 
 const customActive = computed(() => settings.carColorScheme === CUSTOM_CAR_COLOR_SCHEME)
 
-// The custom swatch shows the user's own pair once there is one, and a rainbow until then.
-const customSwatchStyle = computed(() =>
-  settings.carCustomColors
-    ? {
-        '--swatch-p': settings.carCustomColors.primary,
-        '--swatch-s': settings.carCustomColors.secondary,
-      }
-    : {},
-)
+// The presets, then the user's own pair, shown as a rainbow until there is one.
+const choices = computed((): SwatchChoice[] => [
+  ...CAR_COLOR_SCHEMES.map((scheme) => ({
+    id: scheme.id,
+    label: t(`settings.carColor.${scheme.id}`),
+    paint: scheme,
+  })),
+  {
+    id: CUSTOM_CAR_COLOR_SCHEME,
+    label: t('settings.carColor.custom'),
+    paint: settings.carCustomColors,
+    icon: 'palette',
+  },
+])
 
 const customFields: { key: keyof CarColors; label: string }[] = [
   { key: 'primary', label: 'settings.carColor.primary' },
@@ -47,35 +53,12 @@ function setCustomColor(key: keyof CarColors, event: Event) {
   >
     <template #control>
       <div class="car-color-picker">
-        <div class="car-color-swatches" role="group" :aria-label="t('settings.carColor.title')">
-          <button
-            v-for="scheme in CAR_COLOR_SCHEMES"
-            :key="scheme.id"
-            type="button"
-            class="car-color-swatch"
-            :class="{ 'car-color-swatch--active': settings.carColorScheme === scheme.id }"
-            :title="t(`settings.carColor.${scheme.id}`)"
-            :aria-label="t(`settings.carColor.${scheme.id}`)"
-            :aria-pressed="settings.carColorScheme === scheme.id"
-            :style="{ '--swatch-p': scheme.primary, '--swatch-s': scheme.secondary }"
-            @click="settings.chooseCarColorScheme(scheme.id)"
-          />
-          <button
-            type="button"
-            class="car-color-swatch car-color-swatch--custom"
-            :class="{
-              'car-color-swatch--active': customActive,
-              'car-color-swatch--unset': !settings.carCustomColors,
-            }"
-            :title="t('settings.carColor.custom')"
-            :aria-label="t('settings.carColor.custom')"
-            :aria-pressed="customActive"
-            :style="customSwatchStyle"
-            @click="settings.chooseCarColorScheme(CUSTOM_CAR_COLOR_SCHEME)"
-          >
-            <font-awesome-icon icon="palette" class="car-color-swatch__icon" />
-          </button>
-        </div>
+        <ColorSwatches
+          :choices="choices"
+          :chosen="settings.carColorScheme"
+          :label="t('settings.carColor.title')"
+          @choose="settings.chooseCarColorScheme"
+        />
         <div v-if="customActive" class="car-color-custom">
           <!-- The dialog hides the dashboard's car, so the picked paints show on this one. -->
           <svg

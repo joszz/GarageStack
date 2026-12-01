@@ -9,6 +9,7 @@ import {
   DEFAULT_CAR_COLOR_SCHEME,
   loadStoredSettings,
   parseCarColorChoice,
+  parseHexColor,
   persistSettings,
   resolveCarColors,
 } from './settingsShared'
@@ -127,6 +128,8 @@ interface UiSettings {
   currency: CurrencySetting
   /** The colour of the account's avatar in the menu, or "auto" for the one its name gives. */
   avatarColor: AvatarColorSetting
+  /** The user's own avatar colour, null until it is first picked. */
+  avatarCustomColor: string | null
 }
 
 function defaultsFor(): UiSettings {
@@ -159,6 +162,7 @@ function defaultsFor(): UiSettings {
     units: { ...AUTO_UNITS },
     currency: 'auto',
     avatarColor: 'auto',
+    avatarCustomColor: null,
   }
 }
 
@@ -320,6 +324,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
         ? parsed.currency
         : fallback.currency,
     avatarColor: oneOf(parsed.avatarColor, AVATAR_COLOR_SETTINGS, fallback.avatarColor),
+    avatarCustomColor: parseHexColor(parsed.avatarCustomColor),
   }
 }
 

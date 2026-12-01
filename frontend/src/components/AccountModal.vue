@@ -4,12 +4,11 @@ import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import DetailListItem from './DetailListItem.vue'
 import UserAvatar from './UserAvatar.vue'
+import AvatarColorPicker from './AvatarColorPicker.vue'
 import { useAuthStore } from '@/stores/auth'
-import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useConnection } from '@/composables/useConnection'
 import { useSettingsDialog } from '@/composables/useSettingsDialog'
 import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
-import { AVATAR_COLOR_SETTINGS, avatarColorFor, type AvatarColorSetting } from '@/utils/avatar'
 import { formatDateTime } from '@/utils/format'
 import { AUTHENTICATION_URL } from '@/utils/projectLinks'
 
@@ -23,7 +22,6 @@ const emit = defineEmits<{ close: []; logout: [] }>()
 
 const { t } = useI18n()
 const auth = useAuthStore()
-const settings = useUiSettingsStore()
 const connection = useConnection()
 const settingsDialog = useSettingsDialog()
 const { armed, tap, disarm } = useTwoTapConfirm<'others'>()
@@ -53,13 +51,6 @@ const methodText = computed(() => {
 })
 
 const endsAt = computed(() => (auth.expiresAtUtc ? formatDateTime(auth.expiresAtUtc) : null))
-
-// The automatic swatch shows the colour the name gives, so it is clear what "automatic" means.
-const autoColor = computed(() => avatarColorFor(auth.username))
-
-function swatchColor(choice: AvatarColorSetting) {
-  return choice === 'auto' ? autoColor.value : choice
-}
 
 const signOutOthersResult = computed(() => {
   if (signOutOthersState.value === 'done') return t('account.othersSignedOut')
@@ -107,27 +98,9 @@ function openAccessSettings() {
           :value="endsAt"
         />
       </div>
-      <template v-if="connection.reachable">
-        <p class="detail-modal__hint">{{ t('account.signOutOthersHint') }}</p>
-        <div class="account-action">
-          <button
-            type="button"
-            class="btn btn-sm"
-            :class="armed ? 'btn-danger' : 'btn-outline-secondary'"
-            :disabled="signOutOthersState === 'working'"
-            @click="signOutOthers"
-          >
-            <font-awesome-icon icon="arrow-right-from-bracket" />
-            {{ armed ? t('account.confirmSignOutOthers') : t('account.signOutOthers') }}
-          </button>
-          <span
-            class="text-sm"
-            :class="signOutOthersState === 'failed' ? 'text-danger' : 'text-muted'"
-            role="status"
-            >{{ signOutOthersResult }}</span
-          >
-        </div>
-      </template>
+      <p v-if="connection.reachable" class="detail-modal__hint">
+        {{ t('account.signOutOthersHint') }}
+      </p>
     </section>
 
     <section v-if="auth.notices.length" class="detail-modal__section">
@@ -144,29 +117,7 @@ function openAccessSettings() {
     </section>
 
     <section class="detail-modal__section">
-      <div class="detail-modal__section-title">{{ t('account.avatarColor') }}</div>
-      <div class="car-color-swatches" role="group" :aria-label="t('account.avatarColor')">
-        <button
-          v-for="choice in AVATAR_COLOR_SETTINGS"
-          :key="choice"
-          type="button"
-          class="car-color-swatch avatar-swatch"
-          :class="[
-            `user-avatar--${swatchColor(choice)}`,
-            { 'car-color-swatch--active': settings.avatarColor === choice },
-          ]"
-          :title="t(`account.colors.${choice}`)"
-          :aria-label="t(`account.colors.${choice}`)"
-          :aria-pressed="settings.avatarColor === choice"
-          @click="settings.avatarColor = choice"
-        >
-          <font-awesome-icon
-            v-if="choice === 'auto'"
-            icon="wand-magic-sparkles"
-            class="car-color-swatch__icon"
-          />
-        </button>
-      </div>
+      <AvatarColorPicker :name="auth.username" />
     </section>
 
     <section v-if="connection.reachable" class="detail-modal__section">
@@ -178,8 +129,25 @@ function openAccessSettings() {
       </button>
     </section>
 
+    <!-- The two ways out: every other device (red, as it reaches further), or this one. -->
     <template #footer>
-      <button type="button" class="btn btn-danger" @click="emit('logout')">
+      <span
+        class="account-footer__status text-sm"
+        :class="signOutOthersState === 'failed' ? 'text-danger' : 'text-muted'"
+        role="status"
+        >{{ signOutOthersResult }}</span
+      >
+      <button
+        v-if="connection.reachable"
+        type="button"
+        class="btn btn-danger"
+        :disabled="signOutOthersState === 'working'"
+        @click="signOutOthers"
+      >
+        <font-awesome-icon icon="arrow-right-from-bracket" />
+        {{ armed ? t('account.confirmSignOutOthers') : t('account.signOutOthers') }}
+      </button>
+      <button type="button" class="btn btn-warning" @click="emit('logout')">
         <font-awesome-icon icon="arrow-right-from-bracket" />
         {{ t('auth.logout') }}
       </button>

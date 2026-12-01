@@ -507,8 +507,10 @@
 }
 
 /* The account (AccountModal): its avatar takes the icon's place, a little larger than an icon, and
-   the name runs to the edge, cut short with an ellipsis. */
+   the name runs to the edge, cut short with an ellipsis. No padding above and below, so the avatar
+   fits the height every menu button has. */
 .sidebar-account-btn {
+  padding-block: 0;
   padding-left: 0.5rem;
 }
 
@@ -520,7 +522,8 @@
   text-overflow: ellipsis;
 }
 
-/* ── Account avatar (UserAvatar): initials in a circle of the account's colour */
+/* ── Account avatar (UserAvatar): initials in a circle of the account's colour, which
+   useAvatarPaint keeps on the document with initials that stand out on it */
 
 .user-avatar {
   display: inline-flex;
@@ -531,7 +534,7 @@
   height: 1.6rem;
   border-radius: 50%;
   background: var(--avatar-bg);
-  color: #fff;
+  color: var(--avatar-fg, #fff);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -542,39 +545,6 @@
   width: 3rem;
   height: 3rem;
   font-size: 1.15rem;
-}
-
-/* Each dark enough for white initials (4.5:1 or more), and the same in both themes. */
-.user-avatar--blue {
-  --avatar-bg: #2563eb;
-}
-
-.user-avatar--teal {
-  --avatar-bg: #0f766e;
-}
-
-.user-avatar--green {
-  --avatar-bg: #15803d;
-}
-
-.user-avatar--amber {
-  --avatar-bg: #b45309;
-}
-
-.user-avatar--orange {
-  --avatar-bg: #c2410c;
-}
-
-.user-avatar--red {
-  --avatar-bg: #dc2626;
-}
-
-.user-avatar--pink {
-  --avatar-bg: #be185d;
-}
-
-.user-avatar--purple {
-  --avatar-bg: #7c3aed;
 }
 
 /* ── Account dialog (AccountModal) */
@@ -593,13 +563,9 @@
   font-weight: 600;
 }
 
-/* Sign out other devices, and what came of it beside the button. */
-.account-action {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 0.75rem;
+/* What came of signing out the other devices, at the start of the footer, the buttons at its end. */
+.account-footer__status {
+  margin-right: auto;
 }
 
 .account-notice {
@@ -618,11 +584,6 @@
 
 .account-access__hint {
   margin: 0 0 0.75rem;
-}
-
-/* The colour swatches are the car colour's (settings.css), filled with one colour each. */
-.car-color-swatch.avatar-swatch {
-  background: var(--avatar-bg);
 }
 
 /* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Starts in

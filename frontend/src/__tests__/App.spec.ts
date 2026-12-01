@@ -100,6 +100,7 @@ vi.mock('@/composables/useBrowserNotifications', () => ({
 }))
 
 vi.mock('@/composables/useFavicon', () => ({ useFavicon: vi.fn<() => void>() }))
+vi.mock('@/composables/useAvatarPaint', () => ({ useAvatarPaint: vi.fn<() => void>() }))
 vi.mock('@/composables/useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn<() => void>() }))
 vi.mock('@/composables/usePhoneGpsRecorder', () => ({ usePhoneGpsRecorder: vi.fn<() => void>() }))
 vi.mock('@/composables/useVehicleNotificationTidy', () => ({
