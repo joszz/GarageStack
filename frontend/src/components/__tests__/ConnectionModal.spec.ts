@@ -88,6 +88,12 @@ describe('ConnectionModal', () => {
     expect(row(wrapper, 'carStatus.server')?.get('.badge-danger').text()).toBe(
       'carStatus.unreachable',
     )
+    // The car and its MG account are only what this page last heard: grey, with the reason.
+    expect(row(wrapper, 'carStatus.status')?.get('.badge-secondary').text()).toBe('common.online')
+    expect(row(wrapper, 'carStatus.gateway')?.get('.badge-secondary').text()).toBe(
+      'carStatus.signedIn',
+    )
+    expect(wrapper.text()).toContain('carStatus.noServerHint')
     expect(row(wrapper, 'carStatus.liveUpdates')?.get('.badge-warning').text()).toBe(
       'carStatus.paused',
     )
