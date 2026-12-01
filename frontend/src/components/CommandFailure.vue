@@ -15,17 +15,3 @@ const { t } = useI18n()
     <span v-if="detail" class="command-failure__detail">{{ detail }}</span>
   </span>
 </template>
-
-<style scoped>
-.command-failure {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.command-failure__detail {
-  color: var(--color-text-muted);
-  font-size: 0.85em;
-  overflow-wrap: anywhere;
-}
-</style>

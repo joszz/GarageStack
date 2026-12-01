@@ -8,17 +8,3 @@ import '@/assets/dashboard.css'
     <div class="map-skel__map skeleton"></div>
   </div>
 </template>
-
-<style scoped>
-.map-skel__title {
-  height: 0.85rem;
-  margin-bottom: 1rem;
-  max-width: 5rem;
-}
-
-.map-skel__map {
-  flex: 1;
-  min-height: 180px;
-  border-radius: var(--radius);
-}
-</style>

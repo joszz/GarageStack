@@ -192,30 +192,3 @@ async function shareLocation() {
     </div>
   </DetailModal>
 </template>
-
-<style scoped>
-.location-directions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.location-directions__note {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
-.location-directions__primary,
-.location-directions__option {
-  max-width: 100%;
-  text-align: left;
-  white-space: normal;
-}
-
-.location-directions__coordinates {
-  min-width: 0;
-  font-size: 0.75rem;
-}
-</style>
