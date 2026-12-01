@@ -105,6 +105,12 @@ internal sealed class DemoCar
     /// <summary>Days the rear right tyre has been losing air, for the slow-puncture alert; 0 for none.</summary>
     public int SlowLeakDays { get; init; }
 
+    /// <summary>
+    /// Days the 12 V battery has been weakening, its resting voltage sinking a little every day,
+    /// for the 12 V history to show a battery on its way out; 0 for a healthy one.
+    /// </summary>
+    public int AuxBatteryWeakeningDays { get; init; }
+
     /// <summary>The 12 V battery's resting voltage.</summary>
     public required double AuxBatteryVolts { get; init; }
 

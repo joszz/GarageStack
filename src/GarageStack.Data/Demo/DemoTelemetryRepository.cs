@@ -448,7 +448,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             Latitude = position.Latitude,
             Longitude = position.Longitude,
             Elevation = 3.0,
-            BatteryVoltage = car.AuxBatteryVolts + 0.1,
+            // Where a weakening 12 V battery in the history has brought it.
+            BatteryVoltage = Math.Round(car.History.AuxBatteryVoltsNow + 0.1, 1),
             LightsMainBeam = false,
             LightsDippedBeam = false,
             LightsSide = false,

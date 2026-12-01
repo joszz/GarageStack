@@ -8328,7 +8328,7 @@
           "tyrePressureFrontRight",
           "tyrePressureRearLeft",
           "tyrePressureRearRight",
-          "batteryVoltage",
+          "batteryVoltageLow",
           "counterTotal"
         ],
         "type": "object",
@@ -8379,7 +8379,7 @@
             ],
             "format": "double"
           },
-          "batteryVoltage": {
+          "batteryVoltageLow": {
             "type": [
               "null",
               "number"
@@ -8401,7 +8401,7 @@
           "distanceKm": {},
           "exteriorTemperature": {}
         },
-        "description": "One local day for the statistics page: the averages of what the car reported that day, and the\nday's total off its energy counter. A value is null when the car reported none of it that day.\n`CounterTotal` is in the counter's own unit: kWh out of the traction battery on a plug-in\ncar, hundredths of a litre of fuel on a plain hybrid (see the frontend's utils/energy).\n`SinceChargeTotal` is the same day read off the since-last-charge counter instead, and\n`CounterUnbacked` says the day counter rose more than that counter allows, which is how\na car whose day counter cannot be trusted shows itself (issue #551). The frontend decides\nwhich of the two to show, because only it knows whether the car plugs in.\n`DistanceKm` is the day's total off the car's distance-of-the-day counter, read the same\nway as `CounterTotal`, so the two pair up into an efficiency for the same stretch of driving.\n`ExteriorTemperature` is the mean of the day's outside temperature readings, in degrees\nCelsius, for weighing that efficiency against the weather."
+        "description": "One local day for the statistics page: the averages of what the car reported that day, and the\nday's total off its energy counter. A value is null when the car reported none of it that day.\n`CounterTotal` is in the counter's own unit: kWh out of the traction battery on a plug-in\ncar, hundredths of a litre of fuel on a plain hybrid (see the frontend's utils/energy).\n`SinceChargeTotal` is the same day read off the since-last-charge counter instead, and\n`CounterUnbacked` says the day counter rose more than that counter allows, which is how\na car whose day counter cannot be trusted shows itself (issue #551). The frontend decides\nwhich of the two to show, because only it knows whether the car plugs in.\n`DistanceKm` is the day's total off the car's distance-of-the-day counter, read the same\nway as `CounterTotal`, so the two pair up into an efficiency for the same stretch of driving.\n`ExteriorTemperature` is the mean of the day's outside temperature readings, in degrees\nCelsius, for weighing that efficiency against the weather.\n`BatteryVoltageLow` is the 12 V battery's lowest reading of the day with the engine off,\nin volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near\n14 V whatever state it is in, so those readings are left out (charging only lifts it, so a\nlowest reading leaves those out by itself). Null for a day the car reported none parked."
       },
       "DawarichStatusResponse": {
         "required": [
