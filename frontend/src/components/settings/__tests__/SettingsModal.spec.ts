@@ -16,6 +16,7 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { useRdwStore } from '@/stores/rdw'
 import SettingsModal from '../SettingsModal.vue'
+import type { SettingsTab } from '@/composables/useSettingsDialog'
 import PhoneGpsSettings from '../PhoneGpsSettings.vue'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
@@ -96,14 +97,14 @@ beforeEach(() => {
   })
 })
 
-async function render(open = true) {
+async function render(open = true, initialTab: SettingsTab | null = null) {
   const i18n = createI18n({
     legacy: false,
     locale: 'en',
     messages: { en, nl, es, pt, 'pt-PT': ptPT },
   })
   const wrapper = mount(SettingsModal, {
-    props: { open },
+    props: { open, initialTab },
     attachTo: document.body,
     global: { plugins: [pinia, i18n], stubs: { Teleport: true, FontAwesomeIcon: true } },
   })
@@ -309,6 +310,20 @@ describe('SettingsModal tabs', () => {
       'Next draft',
     )
     expect(apiTokensApi.list).toHaveBeenCalledOnce()
+  })
+
+  it('opens on the tab asked for, each time it is opened for it', async () => {
+    const { wrapper } = await render(false, 'data')
+
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(tab(wrapper, 'data').attributes('aria-selected')).toBe('true')
+
+    await tab(wrapper, 'general').trigger('click')
+    await wrapper.setProps({ open: false })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(tab(wrapper, 'data').attributes('aria-selected')).toBe('true')
   })
 
   it('localizes tab names and resets to General when reopened', async () => {

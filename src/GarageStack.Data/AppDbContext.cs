@@ -19,6 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MaintenanceItem> MaintenanceItems => Set<MaintenanceItem>();
     public DbSet<MaintenanceLogEntry> MaintenanceLogEntries => Set<MaintenanceLogEntry>();
     public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
+    public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<ClimateSchedule> ClimateSchedules => Set<ClimateSchedule>();
     public DbSet<ClimateRun> ClimateRuns => Set<ClimateRun>();
@@ -262,6 +263,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasKey(r => r.Id);
             e.HasIndex(r => r.Jti).IsUnique();
             e.Property(r => r.Jti).HasMaxLength(64).IsRequired();
+        });
+
+        modelBuilder.Entity<AccountSession>(e =>
+        {
+            e.HasKey(a => a.Id);
+            // One row per account, read on the first request of every session.
+            e.HasIndex(a => a.AccountKey).IsUnique();
+            e.Property(a => a.AccountKey).HasMaxLength(UserSettingsLimits.AccountKeyLength).IsRequired();
         });
 
         modelBuilder.Entity<ApiToken>(e =>

@@ -615,6 +615,42 @@
     "noSignInMethod": "No hay ningún método de inicio de sesión configurado. Establezca una contraseña de inicio de sesión o un proveedor de OIDC.",
     "apiUnreachable": "No se pudo acceder a la API. Puede que todavía esté empezando."
   },
+  "account": {
+    "title": "Cuenta",
+    "open": "Cuenta de {name}",
+    "sessionSection": "Sesión",
+    "signInMethod": "Sesión iniciada con",
+    "methodPassword": "Contraseña",
+    "methodProvider": "Inicio de sesión único",
+    "sessionEnds": "La sesión termina",
+    "signOutOthersHint": "Cada dispositivo tiene su propia sesión. Cerrar la sesión en los demás dispositivos termina todas las sesiones de esta cuenta salvo esta. Los tokens API y los calendarios no son sesiones y siguen funcionando.",
+    "signOutOthers": "Cerrar sesión en otros dispositivos",
+    "confirmSignOutOthers": "Toca de nuevo para cerrar sesión en otros dispositivos",
+    "othersSignedOut": "Se ha cerrado la sesión en todos los demás dispositivos.",
+    "signOutOthersFailed": "No se pudo cerrar la sesión en los demás dispositivos. Inténtalo de nuevo.",
+    "securitySection": "Seguridad",
+    "notices": {
+      "sharedMgPassword": "El inicio de sesión usa la contraseña de tu cuenta MG, porque AUTH_PASSWORD no está definido. Quien la conozca también tiene tu cuenta MG, y con ella el coche. Define AUTH_USERNAME y AUTH_PASSWORD para un inicio de sesión propio.",
+      "oidcOpenAccess": "Cualquier cuenta que acepte tu proveedor de identidad puede iniciar sesión y controlar el coche. Restringe el acceso en el proveedor, o define OIDC_ALLOWED_GROUPS u OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "El inicio de sesión con contraseña integrado está activo junto al inicio de sesión único: una segunda entrada que tu proveedor desconoce. Dale una contraseña segura propia, o desactívalo."
+    },
+    "noticesHelp": "Cómo configurar el inicio de sesión",
+    "avatarColor": "Color del avatar",
+    "accessSection": "Acceso para aplicaciones",
+    "accessHint": "Los tokens API permiten a scripts y paneles leer tus datos, y un calendario muestra lo pendiente en una aplicación de calendario.",
+    "manageAccess": "Gestionar tokens y calendarios",
+    "colors": {
+      "auto": "Automático",
+      "blue": "Azul",
+      "teal": "Verde azulado",
+      "green": "Verde",
+      "amber": "Ámbar",
+      "orange": "Naranja",
+      "red": "Rojo",
+      "pink": "Rosa",
+      "purple": "Morado"
+    }
+  },
   "settings": {
     "tabs": {
       "label": "Categorías de ajustes",

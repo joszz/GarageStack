@@ -88,4 +88,21 @@ public class SettingsEndpointsTests
     [Fact]
     public void AccountKey_IsNull_ForASessionWithoutASubject() =>
         Assert.Null(SessionPrincipal.ResolveAccountKey(Session(null, "OpenIdConnect")));
+
+    [Fact]
+    public void AccountKey_IsTheSameBeforeThereIsASession() =>
+        Assert.Equal(
+            SessionPrincipal.ResolveAccountKey(Session("alice", "OpenIdConnect")),
+            SessionPrincipal.AccountKeyFor("OpenIdConnect", "alice"));
+
+    // ── The session generation ────────────────────────────────────────────────
+
+    [Fact]
+    public void Generation_IsZero_ForACookieFromBeforeGenerations() =>
+        Assert.Equal(0, SessionPrincipal.ResolveGeneration(Session("alice", "Cookies")));
+
+    [Fact]
+    public void Generation_IsTheOneTheSessionWasSignedInUnder() =>
+        Assert.Equal(3, SessionPrincipal.ResolveGeneration(
+            SessionPrincipal.Create("someone", "alice", "Cookies", SessionPrincipal.NewSessionId(), generation: 3)));
 }

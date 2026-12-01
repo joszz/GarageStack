@@ -615,6 +615,42 @@
     "noSignInMethod": "Nenhum método de login está configurado. Defina um login por senha ou um provedor OIDC.",
     "apiUnreachable": "Não foi possível acessar a API. Ela pode ainda estar iniciando."
   },
+  "account": {
+    "title": "Conta",
+    "open": "Conta de {name}",
+    "sessionSection": "Sessão",
+    "signInMethod": "Conectado com",
+    "methodPassword": "Senha",
+    "methodProvider": "Login único",
+    "sessionEnds": "A sessão termina",
+    "signOutOthersHint": "Cada dispositivo tem sua própria sessão. Sair dos outros dispositivos encerra todas as sessões desta conta, menos esta. Tokens de API e calendários não são sessões e continuam funcionando.",
+    "signOutOthers": "Sair dos outros dispositivos",
+    "confirmSignOutOthers": "Toque de novo para sair dos outros dispositivos",
+    "othersSignedOut": "Todos os outros dispositivos foram desconectados.",
+    "signOutOthersFailed": "Não foi possível sair dos outros dispositivos. Tente de novo.",
+    "securitySection": "Segurança",
+    "notices": {
+      "sharedMgPassword": "O login usa a senha da sua conta MG, porque AUTH_PASSWORD não está definido. Quem a descobrir também tem sua conta MG, e com ela o carro. Defina AUTH_USERNAME e AUTH_PASSWORD para um login próprio.",
+      "oidcOpenAccess": "Qualquer conta aceita pelo seu provedor de identidade pode entrar e controlar o carro. Restrinja o acesso no provedor, ou defina OIDC_ALLOWED_GROUPS ou OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "O login por senha integrado está ativo ao lado do login único: uma segunda entrada que seu provedor desconhece. Dê a ele uma senha forte própria, ou desative-o."
+    },
+    "noticesHelp": "Como configurar o login",
+    "avatarColor": "Cor do avatar",
+    "accessSection": "Acesso para aplicativos",
+    "accessHint": "Tokens de API permitem que scripts e painéis leiam seus dados, e um calendário mostra o que está para vencer num aplicativo de calendário.",
+    "manageAccess": "Gerenciar tokens e calendários",
+    "colors": {
+      "auto": "Automática",
+      "blue": "Azul",
+      "teal": "Verde-azulado",
+      "green": "Verde",
+      "amber": "Âmbar",
+      "orange": "Laranja",
+      "red": "Vermelho",
+      "pink": "Rosa",
+      "purple": "Roxo"
+    }
+  },
   "settings": {
     "tabs": {
       "label": "Categorias de configurações",

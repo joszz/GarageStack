@@ -615,6 +615,42 @@
     "noSignInMethod": "No sign-in method is configured. Set a password login or an OIDC provider.",
     "apiUnreachable": "Could not reach the API. It may still be starting."
   },
+  "account": {
+    "title": "Account",
+    "open": "Account of {name}",
+    "sessionSection": "Session",
+    "signInMethod": "Signed in with",
+    "methodPassword": "Password",
+    "methodProvider": "Single sign-on",
+    "sessionEnds": "Session ends",
+    "signOutOthersHint": "Each device has a session of its own. Signing out the other devices ends every session of this account but this one. API tokens and calendar feeds are not sessions and keep working.",
+    "signOutOthers": "Sign out other devices",
+    "confirmSignOutOthers": "Tap again to sign out other devices",
+    "othersSignedOut": "Every other device is signed out.",
+    "signOutOthersFailed": "Could not sign out the other devices. Try again.",
+    "securitySection": "Security",
+    "notices": {
+      "sharedMgPassword": "The login uses your MG account's password, as AUTH_PASSWORD is not set. Anyone who learns it also has your MG account, and with it the car. Set AUTH_USERNAME and AUTH_PASSWORD to a login of its own.",
+      "oidcOpenAccess": "Every account your identity provider accepts can sign in and control the car. Restrict access at the provider, or set OIDC_ALLOWED_GROUPS or OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "The built-in password login is on beside single sign-on: a second way in that your provider knows nothing about. Give it a strong password of its own, or switch it off."
+    },
+    "noticesHelp": "How to set up sign-in",
+    "avatarColor": "Avatar colour",
+    "accessSection": "Access for apps",
+    "accessHint": "API tokens let scripts and dashboards read your data, and a calendar feed shows what is due in a calendar app.",
+    "manageAccess": "Manage tokens and calendar feeds",
+    "colors": {
+      "auto": "Automatic",
+      "blue": "Blue",
+      "teal": "Teal",
+      "green": "Green",
+      "amber": "Amber",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "purple": "Purple"
+    }
+  },
   "settings": {
     "tabs": {
       "label": "Settings categories",

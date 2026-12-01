@@ -105,6 +105,7 @@ export const SHOTS = [
   { file: 'notifications', path: '/', prepare: openNotifications },
   { file: 'connection', path: '/', detail: true, prepare: openConnection },
   { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
+  { file: 'account', path: '/', detail: true, prepare: openAccount },
 
   // The menu's status area in each state it can be in.
   { file: 'status-online', path: '/', devices: ['closeUp'], closeUp: true },
@@ -427,6 +428,14 @@ async function openConnection(page) {
 async function openDataDetails(page) {
   await openMenu(page)
   await page.locator('.sidebar-data-btn').click()
+  await page.getByRole('dialog').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// The account, from the name at the bottom of the menu.
+async function openAccount(page) {
+  await openMenu(page)
+  await page.locator('.sidebar-account-btn').click()
   await page.getByRole('dialog').waitFor()
   await page.waitForTimeout(500)
 }

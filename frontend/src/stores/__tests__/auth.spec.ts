@@ -13,6 +13,7 @@ vi.mock('@/services/authApi', () => ({
     me: vi.fn<() => Promise<MeResponse>>(),
     login: vi.fn<() => Promise<LoginResponse>>(),
     logout: vi.fn<() => Promise<void>>(),
+    signOutOthers: vi.fn<() => Promise<void>>(),
     config: vi.fn<() => Promise<AuthConfigResponse>>(),
   },
 }))
@@ -26,6 +27,21 @@ function futureExpiry(offsetMs = 60 * 60 * 1000) {
 
 function pastExpiry() {
   return new Date(Date.now() - 1000).toISOString()
+}
+
+function me(
+  username: string,
+  expiresAtUtc: string | null,
+  more: Partial<MeResponse> = {},
+): MeResponse {
+  return {
+    username,
+    expiresAtUtc,
+    signInMethod: 'password',
+    providerName: null,
+    notices: [],
+    ...more,
+  }
 }
 
 describe('useAuthStore', () => {
@@ -170,7 +186,7 @@ describe('useAuthStore', () => {
 
   it('verifySession() on success updates username and expiry in localStorage', async () => {
     const expiry = futureExpiry()
-    vi.mocked(authApi.me).mockResolvedValue({ username: 'charlie', expiresAtUtc: expiry })
+    vi.mocked(authApi.me).mockResolvedValue(me('charlie', expiry))
 
     const store = useAuthStore()
     await store.verifySession()
@@ -245,7 +261,7 @@ describe('useAuthStore', () => {
     localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
     vi.mocked(authApi.me)
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce({ username: 'testuser', expiresAtUtc: futureExpiry() })
+      .mockResolvedValueOnce(me('testuser', futureExpiry()))
 
     const store = useAuthStore()
     await store.ensureVerified()
@@ -257,7 +273,7 @@ describe('useAuthStore', () => {
   it('verifySession() gives up on a stored session check that never answers', async () => {
     localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
     localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
-    vi.mocked(authApi.me).mockResolvedValue({ username: 'testuser', expiresAtUtc: futureExpiry() })
+    vi.mocked(authApi.me).mockResolvedValue(me('testuser', futureExpiry()))
 
     await useAuthStore().verifySession()
 
@@ -273,7 +289,7 @@ describe('useAuthStore', () => {
   })
 
   it('verifySession() does not authenticate when API returns null expiresAtUtc', async () => {
-    vi.mocked(authApi.me).mockResolvedValue({ username: 'dave', expiresAtUtc: null })
+    vi.mocked(authApi.me).mockResolvedValue(me('dave', null))
 
     const store = useAuthStore()
     await store.verifySession()
@@ -284,10 +300,53 @@ describe('useAuthStore', () => {
     expect(localStorage.getItem(AUTH_EXPIRES_KEY)).toBeNull()
   })
 
+  it('verifySession() keeps how the session signed in, for the account dialog', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(
+      me('frank', futureExpiry(), {
+        signInMethod: 'oidc',
+        providerName: 'Authentik',
+        notices: ['oidcOpenAccess'],
+      }),
+    )
+
+    const store = useAuthStore()
+    await store.verifySession()
+
+    expect(store.signInMethod).toBe('oidc')
+    expect(store.providerName).toBe('Authentik')
+    expect(store.notices).toEqual(['oidcOpenAccess'])
+  })
+
+  it('logout() forgets how the session signed in', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(
+      me('frank', futureExpiry(), { signInMethod: 'oidc', notices: ['oidcOpenAccess'] }),
+    )
+    vi.mocked(authApi.logout).mockResolvedValue()
+    const store = useAuthStore()
+    await store.verifySession()
+
+    await store.logout()
+
+    expect(store.signInMethod).toBeNull()
+    expect(store.notices).toEqual([])
+  })
+
+  it('signOutOtherDevices() asks the server and keeps this session', async () => {
+    localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
+    localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
+    vi.mocked(authApi.signOutOthers).mockResolvedValue()
+
+    const store = useAuthStore()
+    await store.signOutOtherDevices()
+
+    expect(authApi.signOutOthers).toHaveBeenCalledOnce()
+    expect(store.isAuthenticated).toBe(true)
+  })
+
   // ── ensureVerified() ──────────────────────────────────────────────────────
 
   it('ensureVerified() calls verifySession only once across multiple calls', async () => {
-    vi.mocked(authApi.me).mockResolvedValue({ username: 'eve', expiresAtUtc: futureExpiry() })
+    vi.mocked(authApi.me).mockResolvedValue(me('eve', futureExpiry()))
 
     const store = useAuthStore()
     await Promise.all([store.ensureVerified(), store.ensureVerified(), store.ensureVerified()])

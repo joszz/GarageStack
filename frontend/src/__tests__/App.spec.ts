@@ -129,6 +129,8 @@ async function mountAt(path: string) {
         FontAwesomeIcon: true,
         AppMeta: true,
         SettingsButton: true,
+        AccountModal: true,
+        UserAvatar: true,
         SidebarStatus: true,
         NotificationPanel: true,
         DemoBanner: true,
@@ -195,16 +197,28 @@ describe('App top bar', () => {
 })
 
 describe('App menu buttons', () => {
-  // There is no footer: Settings sits with the menu's other buttons, before Log out, and the
-  // version closes the menu, on every screen size.
-  it('holds Settings before Log out and the version at the end', async () => {
+  // There is no footer: Settings sits with the menu's other buttons, before the account, and the
+  // version closes the menu, on every screen size. Log out is in the account.
+  it('holds Settings before the account and the version at the end', async () => {
     const wrapper = await mountAt('/')
 
     expect(wrapper.find('footer').exists()).toBe(false)
     const menu = wrapper.get('.sidebar-footer').element
     const settings = menu.querySelector('settings-button-stub')
-    expect(settings?.nextElementSibling?.classList.contains('sidebar-logout-btn')).toBe(true)
+    expect(settings?.nextElementSibling?.classList.contains('sidebar-account-btn')).toBe(true)
     expect(menu.lastElementChild?.tagName.toLowerCase()).toBe('app-meta-stub')
+    expect(wrapper.find('.sidebar-logout-btn').exists()).toBe(false)
+  })
+
+  it('names the account on its button and opens it', async () => {
+    const wrapper = await mountAt('/')
+    const account = wrapper.get('.sidebar-account-btn')
+    expect(account.text()).toBe('demo')
+    expect(wrapper.get('account-modal-stub').attributes('open')).toBe('false')
+
+    await account.trigger('click')
+
+    expect(wrapper.get('account-modal-stub').attributes('open')).toBe('true')
   })
 })
 
@@ -311,6 +325,8 @@ describe('App routed page', () => {
           FontAwesomeIcon: true,
           AppMeta: true,
           SettingsButton: true,
+          AccountModal: true,
+          UserAvatar: true,
           SidebarStatus: true,
           NotificationPanel: true,
           DemoBanner: true,

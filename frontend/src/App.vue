@@ -7,9 +7,11 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
+import AccountModal from '@/components/AccountModal.vue'
 import AppMeta from '@/components/AppMeta.vue'
 import SettingsButton from '@/components/SettingsButton.vue'
 import SidebarStatus from '@/components/SidebarStatus.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
 import CountBadge from '@/components/CountBadge.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
@@ -33,6 +35,7 @@ import { mayPlugIn } from '@/utils/vehicleType'
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
 const demoControlsOpen = ref(false)
+const accountOpen = ref(false)
 
 const { t } = useI18n()
 const route = useRoute()
@@ -187,6 +190,7 @@ useEscapeKey(
 )
 
 async function logout() {
+  accountOpen.value = false
   await stopSignalR()
   await auth.logout()
   // loggedOut tells the login page this was deliberate, so OIDC auto-login does not
@@ -320,10 +324,6 @@ watch(
             :gateway-signed-out="gatewaySignedOut"
             :live-updates="signalRAttempted ? signalRConnected : null"
           />
-          <div class="sidebar-user">
-            <font-awesome-icon icon="user" aria-hidden="true" />
-            <span class="sidebar-user__email" :title="auth.username">{{ auth.username }}</span>
-          </div>
           <button
             v-if="isDemoMode"
             class="sidebar-action sidebar-demo-btn"
@@ -344,9 +344,16 @@ watch(
           </button>
 
           <SettingsButton />
-          <button class="sidebar-action sidebar-logout-btn" @click="logout">
-            <font-awesome-icon icon="arrow-right-from-bracket" />
-            <span>{{ t('auth.logout') }}</span>
+          <!-- Who is signed in; opens the account, where Log out is. -->
+          <button
+            type="button"
+            class="sidebar-action sidebar-account-btn"
+            :title="auth.username"
+            :aria-label="t('account.open', { name: auth.username })"
+            @click="accountOpen = true"
+          >
+            <UserAvatar :name="auth.username" />
+            <span class="sidebar-account-btn__name">{{ auth.username }}</span>
           </button>
           <AppMeta />
         </div>
@@ -396,6 +403,7 @@ watch(
       :open="demoControlsOpen"
       @close="demoControlsOpen = false"
     />
+    <AccountModal :open="accountOpen" @close="accountOpen = false" @logout="logout" />
     <PwaInstallModal />
   </div>
 </template>

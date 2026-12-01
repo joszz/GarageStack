@@ -26,6 +26,7 @@ import {
   type PeriodPreset,
 } from '@/utils/period'
 import { parseTripLogPeriod, type TripLogPeriod } from '@/utils/tripLog'
+import { AVATAR_COLOR_SETTINGS, type AvatarColorSetting } from '@/utils/avatar'
 import {
   DEFAULT_LOG_LEVEL,
   LOG_LEVEL_CHOICES,
@@ -124,6 +125,8 @@ interface UiSettings {
   clock: ClockSetting
   units: UnitSettings
   currency: CurrencySetting
+  /** The colour of the account's avatar in the menu, or "auto" for the one its name gives. */
+  avatarColor: AvatarColorSetting
 }
 
 function defaultsFor(): UiSettings {
@@ -155,6 +158,7 @@ function defaultsFor(): UiSettings {
     clock: 'auto',
     units: { ...AUTO_UNITS },
     currency: 'auto',
+    avatarColor: 'auto',
   }
 }
 
@@ -315,6 +319,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
       parsed.currency === 'auto' || isCurrency(parsed.currency)
         ? parsed.currency
         : fallback.currency,
+    avatarColor: oneOf(parsed.avatarColor, AVATAR_COLOR_SETTINGS, fallback.avatarColor),
   }
 }
 
