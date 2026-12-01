@@ -29,8 +29,7 @@
     "map": "Mapa",
     "tripLog": "Registo de viagens",
     "chargeHistory": "Histórico de carregamento",
-    "climateSchedules": "Agendamentos de climatização",
-    "maintenance": "Manutenção",
+    "planner": "Planeador",
     "logs": "Registos",
     "menuLabel": "Menu",
     "vehicle": "Carro"
@@ -1259,6 +1258,17 @@
       "allOk": "Todos os itens de manutenção estão em dia",
       "moreCount": "+{count} mais"
     }
+  },
+  "planner": {
+    "title": "Planeador",
+    "subtitle": "Em breve mostra o que vem a seguir para o carro, o mais próximo primeiro: a próxima execução de cada agendamento de climatização, a manutenção que vai vencer e a inspeção, com o que está em atraso no topo. Escolha um agendamento ou um item para o abrir.",
+    "comingUp": "Em breve",
+    "nothingComingUp": "Nada planeado ainda. Adicione um agendamento de climatização ou um item de manutenção e o que vem a seguir aparece aqui.",
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "atDistance": "Aos {distance}",
+    "climate": "Climatização ligada",
+    "apk": "A inspeção expira"
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",

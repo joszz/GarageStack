@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import ClimateSchedulesView from '../ClimateSchedulesView.vue'
+import ClimateScheduleSection from '../ClimateScheduleSection.vue'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
@@ -21,7 +21,7 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 const car = { id: 1, vin: 'FAKEVN00000000001', vehicleType: 'bev' } as Vehicle
 
 async function mountView() {
-  const wrapper = mount(ClimateSchedulesView, {
+  const wrapper = mount(ClimateScheduleSection, {
     global: {
       plugins: [i18n],
       stubs: {
@@ -39,7 +39,7 @@ async function mountView() {
   return wrapper
 }
 
-describe('ClimateSchedulesView', () => {
+describe('ClimateScheduleSection', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -88,7 +88,7 @@ describe('ClimateSchedulesView', () => {
 
     const wrapper = await mountView()
 
-    expect(wrapper.get('.view-header__actions button').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('.planner-section__header button').attributes('disabled')).toBeDefined()
     expect(climateScheduleApi.list).not.toHaveBeenCalled()
   })
 })

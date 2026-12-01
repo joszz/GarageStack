@@ -1,0 +1,100 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import en from '@/locales/en.json'
+import PlannerView from '../PlannerView.vue'
+import { useMaintenanceStore } from '@/stores/maintenance'
+import { useClimateSchedulesStore } from '@/stores/climateSchedules'
+import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
+import { schedule } from '@/services/__tests__/climateScheduleFixtures'
+import { rdwApi, type RdwStatus } from '@/services/rdwApi'
+
+vi.mock('@/services/rdwApi', () => ({
+  RDW_DISABLED_CODE: 'rdw.disabled',
+  rdwApi: { get: vi.fn<() => Promise<RdwStatus>>() },
+}))
+
+const opened = vi.hoisted(() => ({
+  edit: vi.fn<(s: unknown) => void>(),
+  detail: vi.fn<(i: unknown) => void>(),
+}))
+
+// The sections load and keep their own (their own specs); here they only record what the agenda opens.
+vi.mock('@/components/ClimateScheduleSection.vue', async () => {
+  const { defineComponent: define, h } = await import('vue')
+  return {
+    default: define({
+      setup(_, { expose }) {
+        expose({ openEdit: opened.edit })
+        return () => h('section', { class: 'climate-stub' })
+      },
+    }),
+  }
+})
+vi.mock('@/components/MaintenanceSection.vue', async () => {
+  const { defineComponent: define, h } = await import('vue')
+  return {
+    default: define({
+      setup(_, { expose }) {
+        expose({ openDetail: opened.detail })
+        return () => h('section', { class: 'maintenance-stub' })
+      },
+    }),
+  }
+})
+
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+
+async function mountView(path = '/planner') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/planner', component: defineComponent({ render: () => null }) }],
+  })
+  await router.push(path)
+  const wrapper = mount(PlannerView, {
+    attachTo: document.body,
+    global: { plugins: [i18n, router], stubs: { FontAwesomeIcon: true, ViewHeader: true } },
+  })
+  await flushPromises()
+  return wrapper
+}
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.clearAllMocks()
+  vi.mocked(rdwApi.get).mockResolvedValue({ licensePlate: null, info: null })
+})
+
+describe('PlannerView', () => {
+  it('holds the agenda beside the climate schedules and the maintenance', async () => {
+    const wrapper = await mountView()
+
+    expect(wrapper.find('.planner__agenda').exists()).toBe(true)
+    expect(wrapper.find('.climate-stub').exists()).toBe(true)
+    expect(wrapper.find('.maintenance-stub').exists()).toBe(true)
+  })
+
+  it('lists what the sections hold, and opens each where it is kept', async () => {
+    const wrapper = await mountView()
+    const work = schedule({ id: 1, name: 'Work', nextRunUtc: '2099-01-01T06:30:00Z' })
+    const oil = maintenanceItem({
+      id: 2,
+      name: 'Oil',
+      dueStatus: 'overdue',
+      nextDueDate: '2026-01-01',
+    })
+    useClimateSchedulesStore().schedules = [work]
+    useMaintenanceStore().items = [oil]
+    await flushPromises()
+
+    const [oilRow, workRow] = wrapper.findAll('.planner-agenda__entry')
+    await oilRow!.trigger('click')
+    await workRow!.trigger('click')
+
+    expect(opened.detail).toHaveBeenCalledWith(oil)
+    expect(opened.edit).toHaveBeenCalledWith(work)
+  })
+})

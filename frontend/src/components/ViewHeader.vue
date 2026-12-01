@@ -2,7 +2,8 @@
 // A page's title row: the heading, the page's actions on the right, and an optional caption under
 // the heading inside the row (the period Statistics shows). A line about the page waits behind an
 // info button beside the heading, shown like the cards' own while "Show info icons" is on
-// (Settings > General). Under it all, the notice that the server cannot be reached, so
+// (Settings > General); a page with more to say than one line fills the `about` slot instead.
+// Under it all, the notice that the server cannot be reached, so
 // every page says so.
 // A phone's top bar takes the whole row: the heading with its info button and caption on the left,
 // the page's actions as icons on the right. The row itself is then left empty, and hidden.
@@ -61,7 +62,9 @@ const aboutOpen = ref(false)
     </Teleport>
   </div>
   <DetailModal v-if="subtitle" :open="aboutOpen" :title="title" @close="aboutOpen = false">
-    <p class="card-info-desc">{{ subtitle }}</p>
+    <slot name="about">
+      <p class="card-info-desc">{{ subtitle }}</p>
+    </slot>
   </DetailModal>
   <OfflineNotice />
 </template>

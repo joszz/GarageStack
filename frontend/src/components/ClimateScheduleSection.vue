@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import StatusCard from '@/components/StatusCard.vue'
+import PlannerSection from '@/components/PlannerSection.vue'
 import ClimateScheduleFormModal from '@/components/ClimateScheduleFormModal.vue'
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import { daysSummary, needsAttention, runLabel, settingsSummary } from '@/utils/climateSchedule'
@@ -14,7 +15,9 @@ import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
-import ViewHeader from '@/components/ViewHeader.vue'
+
+// The planner's climate schedules: the times the server switches climate on. A card opens the
+// schedule to change it; the planner's agenda opens it too.
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
@@ -48,6 +51,7 @@ function openAdd() {
 }
 
 function openEdit(schedule: ClimateSchedule) {
+  if (!connection.reachable) return
   editing.value = schedule
   formOpen.value = true
 }
@@ -69,26 +73,18 @@ function variant(schedule: ClimateSchedule): 'info' | 'warning' | undefined {
   if (!schedule.enabled) return undefined
   return needsAttention(schedule) ? 'warning' : 'info'
 }
+
+defineExpose({ openEdit })
 </script>
 
 <template>
-  <div class="view-container">
-    <ViewHeader :title="t('climateSchedules.title')" :subtitle="t('climateSchedules.subtitle')">
-      <template #actions>
-        <button
-          v-if="connection.reachable"
-          class="btn btn-primary"
-          :disabled="!vin"
-          :title="t('climateSchedules.addSchedule')"
-          @click="openAdd"
-        >
-          <font-awesome-icon icon="plus" /><span class="btn__label">{{
-            t('climateSchedules.addSchedule')
-          }}</span>
-        </button>
-      </template>
-    </ViewHeader>
-
+  <PlannerSection
+    :title="t('climateSchedules.title')"
+    icon="calendar-days"
+    :add-label="t('climateSchedules.addSchedule')"
+    :can-add="!!vin"
+    @add="openAdd"
+  >
     <div v-if="store.itemsError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.itemsError) }}
     </div>
@@ -116,5 +112,5 @@ function variant(schedule: ClimateSchedule): 'info' | 'warning' | undefined {
       :schedule="editing"
       @close="formOpen = false"
     />
-  </div>
+  </PlannerSection>
 </template>

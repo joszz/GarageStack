@@ -29,8 +29,7 @@
     "map": "Map",
     "tripLog": "Trip log",
     "chargeHistory": "Charge history",
-    "climateSchedules": "Climate schedules",
-    "maintenance": "Maintenance",
+    "planner": "Planner",
     "logs": "Logs",
     "menuLabel": "Menu",
     "vehicle": "Car"
@@ -1259,6 +1258,17 @@
       "allOk": "All maintenance items are up to date",
       "moreCount": "+{count} more"
     }
+  },
+  "planner": {
+    "title": "Planner",
+    "subtitle": "Coming up lists what is next for the car, soonest first: each climate schedule's next run, the maintenance coming due and the APK, with anything overdue at the top. Choose a schedule or an item to open it.",
+    "comingUp": "Coming up",
+    "nothingComingUp": "Nothing planned yet. Add a climate schedule or a maintenance item, and what comes up next shows here.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "atDistance": "At {distance}",
+    "climate": "Climate on",
+    "apk": "APK expires"
   },
   "climateSchedules": {
     "title": "Climate schedules",

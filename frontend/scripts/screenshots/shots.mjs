@@ -86,8 +86,8 @@ export const SHOTS = [
   { file: 'trip-log', path: '/trip-log' },
   { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
-  { file: 'maintenance', path: '/maintenance' },
-  { file: 'climate-schedules', path: '/climate-schedules' },
+  // The climate schedules and the maintenance, with what comes up next of both.
+  { file: 'planner', path: '/planner' },
   // Climate kept on longer than the car's own 10 minutes: choosing how long, and a run going on.
   {
     file: 'climate-run-length',

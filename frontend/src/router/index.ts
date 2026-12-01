@@ -69,16 +69,23 @@ const router = createRouter({
       component: () => import('@/views/TripEditView.vue'),
     },
     {
+      // The climate schedules and the maintenance, with what comes up next of both.
+      path: '/planner',
+      name: 'planner',
+      meta: { titleKey: 'nav.planner' },
+      component: () => import('@/views/PlannerView.vue'),
+    },
+    {
+      // Pages of their own until the planner took them in: a bookmark, or a link by name (the
+      // dashboard's cards), lands on the planner at that section.
       path: '/climate-schedules',
       name: 'climateSchedules',
-      meta: { titleKey: 'nav.climateSchedules' },
-      component: () => import('@/views/ClimateSchedulesView.vue'),
+      redirect: { name: 'planner', hash: '#climate' },
     },
     {
       path: '/maintenance',
       name: 'maintenance',
-      meta: { titleKey: 'nav.maintenance' },
-      component: () => import('@/views/MaintenanceView.vue'),
+      redirect: { name: 'planner', hash: '#maintenance' },
     },
     {
       path: '/logs',

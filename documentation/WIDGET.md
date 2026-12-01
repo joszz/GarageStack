@@ -120,7 +120,7 @@ The endpoint returns a flat JSON object. Numeric fields are `null` when the vehi
 | `openRecalls` | number | Recalls on the plate the RDW has not seen repaired |
 | `wamInsured` | string | `"Insured"` or `"Not insured"`: whether the RDW has WAM insurance on record |
 | `nextMaintenance` | string | The maintenance item due first: the most urgent, then the soonest (`null` without items) |
-| `nextMaintenanceStatus` | string | `"OK"`, `"Due soon"`, `"Overdue"` or `"Not tracked yet"`, as the Maintenance page shows it |
+| `nextMaintenanceStatus` | string | `"OK"`, `"Due soon"`, `"Overdue"` or `"Not tracked yet"`, as the planner's maintenance shows it |
 | `nextMaintenanceDueDate` | string (ISO 8601) | When it is due by its time interval, if it has one |
 | `nextMaintenanceDaysLeft` | number | Days until then, negative once passed |
 | `nextMaintenanceKmLeft` | number | Kilometres until it is due by its distance interval, negative once passed |

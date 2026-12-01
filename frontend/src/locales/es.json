@@ -29,8 +29,7 @@
     "map": "Mapa",
     "tripLog": "Registro de viaje",
     "chargeHistory": "Historial de carga",
-    "climateSchedules": "Programación del climatizador",
-    "maintenance": "Mantenimiento",
+    "planner": "Planificador",
     "logs": "Registros",
     "menuLabel": "Menú",
     "vehicle": "Coche"
@@ -1259,6 +1258,17 @@
       "allOk": "Todos los elementos de mantenimiento están actualizados",
       "moreCount": "+{count} más"
     }
+  },
+  "planner": {
+    "title": "Planificador",
+    "subtitle": "Próximamente muestra lo siguiente para el coche, lo más cercano primero: la próxima vez que se ejecuta cada programación del climatizador, el mantenimiento que vence y la ITV, con lo vencido arriba del todo. Elige una programación o un elemento para abrirlo.",
+    "comingUp": "Próximamente",
+    "nothingComingUp": "Nada planificado todavía. Añade una programación del climatizador o un elemento de mantenimiento y aquí verás lo próximo.",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "atDistance": "A los {distance}",
+    "climate": "Climatización encendida",
+    "apk": "Vence la ITV"
   },
   "climateSchedules": {
     "title": "Programación del climatizador",

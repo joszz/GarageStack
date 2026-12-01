@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import MaintenanceView from '../MaintenanceView.vue'
+import MaintenanceSection from '../MaintenanceSection.vue'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
@@ -21,7 +21,7 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 const car = { id: 1, vin: 'FAKEVN00000000001', vehicleType: 'bev' } as Vehicle
 
 async function mountView() {
-  const wrapper = mount(MaintenanceView, {
+  const wrapper = mount(MaintenanceSection, {
     global: {
       plugins: [i18n],
       stubs: {
@@ -39,7 +39,7 @@ async function mountView() {
   return wrapper
 }
 
-describe('MaintenanceView', () => {
+describe('MaintenanceSection', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -84,6 +84,6 @@ describe('MaintenanceView', () => {
 
     const wrapper = await mountView()
 
-    expect(wrapper.get('.view-header__actions button').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('.planner-section__header button').attributes('disabled')).toBeDefined()
   })
 })

@@ -56,13 +56,9 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ![The charge history: totals for the sessions, the battery energy gained and the time spent charging over the last 90 days, above a compact list of sessions with their times, duration, charge levels, peak power and energy, and beside it the selected session's details with where it charged on a map and its figures](desktop-charge-history.webp)
 
-### Maintenance
+### Planner
 
-![The maintenance list: service items marked overdue, due soon, OK or not tracked yet](desktop-maintenance.webp)
-
-### Climate schedules
-
-![The climate schedules: a weekday schedule at 07:30 kept on for 30 minutes with seat heating, and a one-off front defrost at 08:15, each with when it runs next](desktop-climate-schedules.webp)
+![The planner: the climate schedules and the maintenance items in sections of their own, each with its add button, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
 
 ### Keeping climate on longer
 
@@ -127,16 +123,14 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-dashboard.webp" alt="The dashboard on a phone" width="180"> | <img src="mobile-map.webp" alt="The map on a phone" width="180"> | <img src="mobile-map-trip.webp" alt="One trip against the speed limits on a phone" width="180"> | <img src="mobile-dashboard-light.webp" alt="The dashboard on a phone in the light theme" width="180"> |
 | **Statistics** | **Trip log** | **Editing a route** | **Charge history** |
 | <img src="mobile-statistics.webp" alt="The statistics on a phone" width="180"> | <img src="mobile-trip-log.webp" alt="The trip log on a phone" width="180"> | <img src="mobile-trip-edit.webp" alt="The route editor on a phone, the map above the controls" width="180"> | <img src="mobile-charge-history.webp" alt="The charge history on a phone: the period's totals above the list of charge sessions" width="180"> |
-| **Maintenance** | **Climate schedules** | **Settings** | **Logs** |
-| <img src="mobile-maintenance.webp" alt="The maintenance list on a phone" width="180"> | <img src="mobile-climate-schedules.webp" alt="The climate schedules on a phone" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> |
-| **Changing the layout** | **Without a connection** | **High-voltage battery** | **Energy and efficiency** |
-| <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> | <img src="mobile-dashboard-offline.webp" alt="The dashboard on a phone with no connection, showing the car as this device last loaded it" width="180"> | <img src="mobile-hv-battery.webp" alt="The HV Battery dialog on a phone, with the charge current limit and the charge target" width="180"> | <img src="mobile-statistics-energy.webp" alt="The energy used per day and the efficiency on a phone" width="180"> |
-| **Settings for each car** | **Signing in** | **The menu** | **Notifications** |
-| <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> |
-| **Connection** | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** |
-| <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> |
-| **Account** | | | |
-| <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> | | | |
+| **Planner** | **Settings** | **Logs** | **Changing the layout** |
+| <img src="mobile-planner.webp" alt="The planner on a phone: Coming up first, then the climate schedules and the maintenance" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> | <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> |
+| **Without a connection** | **High-voltage battery** | **Energy and efficiency** | **Settings for each car** |
+| <img src="mobile-dashboard-offline.webp" alt="The dashboard on a phone with no connection, showing the car as this device last loaded it" width="180"> | <img src="mobile-hv-battery.webp" alt="The HV Battery dialog on a phone, with the charge current limit and the charge target" width="180"> | <img src="mobile-statistics-energy.webp" alt="The energy used per day and the efficiency on a phone" width="180"> | <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> |
+| **Signing in** | **The menu** | **Notifications** | **Connection** |
+| <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
+| **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
+| <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
 
 <!-- markdownlint-enable MD033 -->
 

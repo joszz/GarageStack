@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import '@/assets/planner.css'
+import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useVehicleStore } from '@/stores/vehicle'
+import { useMaintenanceStore } from '@/stores/maintenance'
+import { useClimateSchedulesStore } from '@/stores/climateSchedules'
+import { useRdwStore } from '@/stores/rdw'
+import ViewHeader from '@/components/ViewHeader.vue'
+import PlannerAgenda from '@/components/PlannerAgenda.vue'
+import ClimateScheduleSection from '@/components/ClimateScheduleSection.vue'
+import MaintenanceSection from '@/components/MaintenanceSection.vue'
+import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
+
+// What is planned for the car: the climate schedules and the maintenance items, each in a section
+// of its own, and beside them what comes up next of both, with the APK. Each section loads and
+// keeps its own; the agenda reads what they hold.
+
+const { t } = useI18n()
+const route = useRoute()
+const vehicleStore = useVehicleStore()
+const maintenance = useMaintenanceStore()
+const schedules = useClimateSchedulesStore()
+const rdw = useRdwStore()
+
+const climateSection = useTemplateRef<InstanceType<typeof ClimateScheduleSection>>('climateSection')
+const maintenanceSection =
+  useTemplateRef<InstanceType<typeof MaintenanceSection>>('maintenanceSection')
+
+// The APK date comes with the plate, where the deployment looks plates up.
+watch(
+  () => vehicleStore.activeVin,
+  (vin) => {
+    if (vin) void rdw.ensureLoaded(vin)
+  },
+  { immediate: true },
+)
+
+const agenda = computed(() =>
+  buildAgenda({
+    schedules: schedules.schedules,
+    items: maintenance.items,
+    apkExpiresOn: rdw.hasPlate && rdw.status?.info?.found ? rdw.status.info.apkExpiresOn : null,
+  }),
+)
+
+function select(entry: AgendaEntry) {
+  if (entry.kind === 'climate') climateSection.value?.openEdit(entry.schedule)
+  else if (entry.kind === 'maintenance') maintenanceSection.value?.openDetail(entry.item)
+}
+
+// Arrived from an old address (/maintenance, /climate-schedules) or a link to one section: that
+// section comes into view. After the app's own scroll to the top on every new page.
+onMounted(async () => {
+  if (!route.hash) return
+  await nextTick()
+  document.getElementById(route.hash.slice(1))?.scrollIntoView()
+})
+</script>
+
+<template>
+  <div class="view-container">
+    <ViewHeader :title="t('planner.title')" :subtitle="t('planner.subtitle')">
+      <template #about>
+        <div class="card-info-sections">
+          <p class="card-info-desc">{{ t('planner.subtitle') }}</p>
+          <div class="card-info-section">
+            <p class="card-info-section__title">
+              <font-awesome-icon icon="calendar-days" />
+              {{ t('climateSchedules.title') }}
+            </p>
+            <p class="card-info-desc">{{ t('climateSchedules.subtitle') }}</p>
+          </div>
+          <div class="card-info-section">
+            <p class="card-info-section__title">
+              <font-awesome-icon icon="screwdriver-wrench" />
+              {{ t('maintenance.title') }}
+            </p>
+            <p class="card-info-desc">{{ t('maintenance.subtitle') }}</p>
+          </div>
+        </div>
+      </template>
+    </ViewHeader>
+
+    <div class="planner">
+      <PlannerAgenda
+        class="planner__agenda"
+        :entries="agenda"
+        :license-plate="rdw.status?.licensePlate ?? null"
+        @select="select"
+      />
+      <div class="planner__sections">
+        <ClimateScheduleSection id="climate" ref="climateSection" />
+        <MaintenanceSection id="maintenance" ref="maintenanceSection" />
+      </div>
+    </div>
+  </div>
+</template>
