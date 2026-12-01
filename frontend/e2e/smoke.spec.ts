@@ -1,4 +1,4 @@
-import { test, expect, open } from './fixtures'
+import { test, expect, open, DEMO_VIN } from './fixtures'
 
 // An icon that loses its stylesheet keeps only the SVG's own aspect ratio and grows to the
 // width of its container, which is how the blocked FontAwesome stylesheet showed up: icons
@@ -60,6 +60,44 @@ test('renders the statistics charts within the policy', async ({ page, cspViolat
   await open(page, '/statistics')
 
   await expect(page.locator('.chart-container canvas').first()).toBeVisible()
+  expect(cspViolations).toEqual([])
+})
+
+// The pages the tests above do not open, each up to its heading and something of its own. A page
+// that loads a chunk, a stylesheet or a map nobody else does could break the policy on its own.
+const PAGES = [
+  { path: '/trip-log', heading: 'Trip log', shows: '.status-card' },
+  { path: '/charge-history', heading: 'Charge history', shows: '.status-card' },
+  { path: '/planner', heading: 'Planner', shows: '.planner-agenda' },
+  { path: '/logs', heading: 'Logs', shows: '.view-header__actions .btn' },
+]
+
+for (const { path, heading, shows } of PAGES) {
+  test(`opens ${path} within the policy`, async ({ page, cspViolations }) => {
+    await open(page, path)
+
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page.locator(shows).first()).toBeVisible()
+    expect(cspViolations).toEqual([])
+  })
+}
+
+test('opens the route editor within the policy', async ({ page, cspViolations }) => {
+  // A saved trip of the demo car's last month: the trip being driven has no id to edit yet.
+  const to = new Date()
+  const from = new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000)
+  const response = await page.request.get(
+    `/api/vehicles/${DEMO_VIN}/trips?from=${from.toISOString()}&to=${to.toISOString()}&points=false`,
+  )
+  expect(response.ok()).toBe(true)
+  const trips = (await response.json()) as { id: number | null }[]
+  const saved = trips.find((trip) => trip.id !== null)
+  expect(saved).toBeDefined()
+
+  await open(page, `/trips/${saved!.id}/edit`)
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Edit route' })).toBeVisible()
+  await expect(page.locator('.trip-edit-layout').first()).toBeVisible()
   expect(cspViolations).toEqual([])
 })
 

@@ -1,5 +1,8 @@
 import { test as base, expect, type Page } from '@playwright/test'
 
+/** The demo stack's car (DEMO.md): its data is the demo server's, shared by every test. */
+export const DEMO_VIN = 'DEMOVIN0000012345'
+
 export interface CspViolation {
   page: string
   directive: string

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { test, expect, open } from './fixtures'
+import { test, expect, open, DEMO_VIN } from './fixtures'
 
 // Service-worker-owned requests bypass Playwright's API mocks.
 test.use({ serviceWorkers: 'block' })
@@ -20,6 +20,24 @@ async function configureSettings(page: Page, dawarich = true, rdw = true) {
     route.fulfill({ json: { ui: { locale: 'en', vehicleTypeOverride: 'hev' } } }),
   )
   await page.route('**/api/settings/*', (route) => route.fulfill({ status: 204 }))
+  // The car's own settings (its type, among them) are the demo server's, shared with every test
+  // running alongside: a change is answered here, from the car's real settings, and never saved.
+  // Saved, a type left on plain hybrid took the charge history from the tests after it.
+  const carSettings = await (await page.request.get(`/api/vehicles/${DEMO_VIN}/settings`)).json()
+  await page.route('**/api/vehicles/*/settings', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback()
+    carSettings.values = { ...carSettings.values, ...route.request().postDataJSON() }
+    await route.fulfill({ json: carSettings })
+  })
+  // The page reads the car's type back from the list of cars after saving it.
+  await page.route('**/api/vehicles', async (route) => {
+    const vehicles = (await (await route.fetch()).json()) as { vin: string }[]
+    await route.fulfill({
+      json: vehicles.map((v) =>
+        v.vin === DEMO_VIN ? { ...v, vehicleTypeOverride: carSettings.values.vehicleType } : v,
+      ),
+    })
+  })
   await page.route('**/hubs/telemetry/negotiate**', (route) =>
     route.fulfill({ status: 503, body: 'Live updates disabled for this test' }),
   )
