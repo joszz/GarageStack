@@ -49,6 +49,14 @@ describe('AppMeta', () => {
     expect(mountMeta().get('.app-meta__copyright').text()).toBe('© 2026 GarageStack')
   })
 
+  it("links the copyright to the project's website, in a new tab", () => {
+    const link = mountMeta().get('a.app-meta__copyright')
+
+    expect(link.attributes('href')).toBe('https://joszz.github.io/GarageStack/')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener')
+  })
+
   it('links to a newer release when the API found one', async () => {
     update.answer = {
       updateAvailable: true,

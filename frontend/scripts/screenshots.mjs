@@ -160,7 +160,8 @@ async function capture(context, file, shot) {
 
 // Signs in with "Remember me", so the session outlasts the shots that move the clock a day or two
 // ahead (hoursLater), then saves what every shot takes to the demo account: the theme, English,
-// 30 days on the map and the statistics, and a selected trip coloured against the speed limits.
+// 30 days on the map and the statistics, the trip log on a month with trips in it, and a selected
+// trip coloured against the speed limits.
 async function signIn(context, theme) {
   const page = await context.newPage()
   try {
@@ -170,7 +171,17 @@ async function signIn(context, theme) {
     await page.locator('#remember-me').check()
     await Promise.all([page.waitForURL(`${base}/`), page.click('button[type="submit"]')])
     const last30 = { preset: 'last30', from: null, to: null }
-    await saveSettings(page, 'ui', { theme, locale: 'en', mapPeriod: last30, statsPeriod: last30 })
+    // The trip log opens on the current month, which early in a month holds hardly a trip yet:
+    // the month as it was two weeks ago always has a fortnight of the demo car's drives.
+    const fortnightAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+    const tripLogPeriod = { year: fortnightAgo.getFullYear(), month: fortnightAgo.getMonth() }
+    await saveSettings(page, 'ui', {
+      theme,
+      locale: 'en',
+      mapPeriod: last30,
+      statsPeriod: last30,
+      tripLogPeriod,
+    })
     await saveSettings(page, 'map', { speedLimitOverlayEnabled: true })
   } finally {
     await page.close()
