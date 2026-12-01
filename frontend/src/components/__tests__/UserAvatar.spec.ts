@@ -1,10 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import UserAvatar from '../UserAvatar.vue'
-import { useUiSettingsStore } from '@/stores/settingsUi'
-import { avatarColorFor } from '@/utils/avatar'
 
 const i18n = createI18n({ legacy: false, locale: 'en', missingWarn: false, fallbackWarn: false })
 
@@ -15,27 +12,12 @@ function mountAvatar(name: string, large = false) {
   })
 }
 
-beforeEach(() => {
-  localStorage.clear()
-  setActivePinia(createPinia())
-})
-
 describe('UserAvatar', () => {
-  it("shows the name's initials in the name's own colour, hidden from screen readers", () => {
+  it("shows the name's initials, hidden from screen readers", () => {
     const avatar = mountAvatar('Jane Doe').get('.user-avatar')
 
     expect(avatar.text()).toBe('JD')
-    expect(avatar.classes()).toContain(`user-avatar--${avatarColorFor('Jane Doe')}`)
     expect(avatar.attributes('aria-hidden')).toBe('true')
-  })
-
-  it('takes the colour chosen in the settings', async () => {
-    const wrapper = mountAvatar('Jane Doe')
-
-    useUiSettingsStore().avatarColor = 'purple'
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.get('.user-avatar').classes()).toContain('user-avatar--purple')
   })
 
   it('shows the user icon for a name without a letter', () => {

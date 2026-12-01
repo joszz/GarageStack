@@ -4,8 +4,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import AccountModal from '../AccountModal.vue'
+import AvatarColorPicker from '../AvatarColorPicker.vue'
 import { DetailModalStub } from './stubs'
-import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useSettingsDialog } from '@/composables/useSettingsDialog'
 import type { AuthNotice, SignInMethod } from '@/services/authApi'
 import { AUTHENTICATION_URL } from '@/utils/projectLinks'
@@ -103,7 +103,6 @@ describe('AccountModal', () => {
 
     await button(wrapper, 'account.signOutOthers').trigger('click')
     expect(auth.state!.signOutOtherDevices).not.toHaveBeenCalled()
-    expect(button(wrapper, 'account.confirmSignOutOthers').classes()).toContain('btn-danger')
 
     await button(wrapper, 'account.confirmSignOutOthers').trigger('click')
     await flushPromises()
@@ -140,19 +139,22 @@ describe('AccountModal', () => {
     expect(mountModal().text()).not.toContain('account.securitySection')
   })
 
-  it("picks the avatar's colour, automatic showing the colour the name gives", async () => {
-    const wrapper = mountModal()
-    const swatches = wrapper.findAll('.avatar-swatch')
-    expect(swatches).toHaveLength(9)
-    expect(swatches[0]!.attributes('aria-pressed')).toBe('true')
+  it("holds the avatar's colour picker, for the account's name", () => {
+    const picker = mountModal().findComponent(AvatarColorPicker)
 
-    await wrapper.get('[aria-label="account.colors.teal"]').trigger('click')
+    expect(picker.exists()).toBe(true)
+    expect(picker.props('name')).toBe('Jane Doe')
+  })
 
-    expect(useUiSettingsStore().avatarColor).toBe('teal')
-    expect(wrapper.get('.account-summary .user-avatar').classes()).toContain('user-avatar--teal')
-    expect(wrapper.get('[aria-label="account.colors.teal"]').attributes('aria-pressed')).toBe(
-      'true',
-    )
+  // Side by side at the end: every other device in red, as it reaches further, then this one.
+  it('ends with Sign out other devices in red beside Log out in orange', () => {
+    const buttons = mountModal().findAll('button')
+    const [others, logout] = buttons.slice(-2)
+
+    expect(others!.text()).toContain('account.signOutOthers')
+    expect(others!.classes()).toContain('btn-danger')
+    expect(logout!.text()).toContain('auth.logout')
+    expect(logout!.classes()).toContain('btn-warning')
   })
 
   it('opens the settings on the tokens and calendar feeds, closing itself', async () => {

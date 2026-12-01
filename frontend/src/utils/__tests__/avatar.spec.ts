@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { AVATAR_COLORS, avatarColorFor, initialsOf, resolveAvatarColor } from '../avatar'
+import {
+  AVATAR_COLORS,
+  avatarColorFor,
+  avatarPaint,
+  initialsColorOn,
+  initialsOf,
+  resolveAvatarPaint,
+} from '../avatar'
 
 describe('initialsOf', () => {
   it.each([
@@ -41,9 +48,27 @@ describe('avatarColorFor', () => {
   })
 })
 
-describe('resolveAvatarColor', () => {
-  it('follows the name on automatic, and the chosen colour otherwise', () => {
-    expect(resolveAvatarColor('auto', 'Jane Doe')).toBe(avatarColorFor('Jane Doe'))
-    expect(resolveAvatarColor('purple', 'Jane Doe')).toBe('purple')
+describe('resolveAvatarPaint', () => {
+  const own = avatarPaint(avatarColorFor('Jane Doe'))
+
+  it('follows the name on automatic, and the chosen palette colour otherwise', () => {
+    expect(resolveAvatarPaint('auto', null, 'Jane Doe')).toBe(own)
+    expect(resolveAvatarPaint('purple', '#ffcc00', 'Jane Doe')).toBe('#7c3aed')
+  })
+
+  it("takes the user's own colour once picked, and the name's own until then", () => {
+    expect(resolveAvatarPaint('custom', '#ffcc00', 'Jane Doe')).toBe('#ffcc00')
+    expect(resolveAvatarPaint('custom', null, 'Jane Doe')).toBe(own)
+  })
+})
+
+describe('initialsColorOn', () => {
+  it('writes white initials on every colour of the palette', () => {
+    for (const { color } of AVATAR_COLORS) expect(initialsColorOn(color)).toBe('#ffffff')
+  })
+
+  it('writes dark initials on a pale colour the user picks', () => {
+    expect(initialsColorOn('#ffcc00')).toBe('#111827')
+    expect(initialsColorOn('#f4f5f6')).toBe('#111827')
   })
 })

@@ -98,7 +98,7 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ### Account
 
-![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, Sign out other devices, a row of avatar colours, a button to manage API tokens and calendar feeds, and Log out](desktop-account.webp)
+![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, the avatar colours with automatic first and the user's own colour last, a button to manage API tokens and calendar feeds, then Sign out other devices in red beside Log out in orange](desktop-account.webp)
 
 ### Light theme
 

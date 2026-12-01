@@ -636,6 +636,8 @@
     },
     "noticesHelp": "Como configurar o início de sessão",
     "avatarColor": "Cor do avatar",
+    "avatarColorDesc": "Como as suas iniciais aparecem no menu.",
+    "customColor": "Cor",
     "accessSection": "Acesso para aplicações",
     "accessHint": "Os tokens de API permitem que scripts e painéis leiam os seus dados, e um calendário mostra o que está para vencer numa aplicação de calendário.",
     "manageAccess": "Gerir tokens e calendários",
@@ -644,11 +646,11 @@
       "blue": "Azul",
       "teal": "Verde-azulado",
       "green": "Verde",
-      "amber": "Âmbar",
       "orange": "Laranja",
       "red": "Vermelho",
       "pink": "Rosa",
-      "purple": "Roxo"
+      "purple": "Roxo",
+      "custom": "A sua própria cor"
     }
   },
   "settings": {

@@ -636,6 +636,8 @@
     },
     "noticesHelp": "How to set up sign-in",
     "avatarColor": "Avatar colour",
+    "avatarColorDesc": "How your initials are drawn in the menu.",
+    "customColor": "Colour",
     "accessSection": "Access for apps",
     "accessHint": "API tokens let scripts and dashboards read your data, and a calendar feed shows what is due in a calendar app.",
     "manageAccess": "Manage tokens and calendar feeds",
@@ -644,11 +646,11 @@
       "blue": "Blue",
       "teal": "Teal",
       "green": "Green",
-      "amber": "Amber",
       "orange": "Orange",
       "red": "Red",
       "pink": "Pink",
-      "purple": "Purple"
+      "purple": "Purple",
+      "custom": "Your own colour"
     }
   },
   "settings": {
