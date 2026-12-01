@@ -16,7 +16,8 @@ import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 
 // The planner's maintenance: the car's service items, each due by distance, time or both, and
-// what the services cost. A card opens the item's history; the planner's agenda opens it too.
+// what the services cost. A card opens the item's history; the planner's agenda opens it too, and
+// its header's add button opens the form.
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
@@ -76,17 +77,11 @@ watch(vin, (v) => {
   store.fetchCosts(v)
 })
 
-defineExpose({ openDetail })
+defineExpose({ openAdd, openDetail })
 </script>
 
 <template>
-  <PlannerSection
-    :title="t('maintenance.title')"
-    icon="screwdriver-wrench"
-    :add-label="t('maintenance.addItem')"
-    :can-add="!!vin"
-    @add="openAdd"
-  >
+  <PlannerSection :title="t('maintenance.title')" icon="screwdriver-wrench">
     <div v-if="store.itemsError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.itemsError) }}
     </div>

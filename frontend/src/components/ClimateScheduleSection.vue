@@ -17,7 +17,8 @@ import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
 
 // The planner's climate schedules: the times the server switches climate on. A card opens the
-// schedule to change it; the planner's agenda opens it too.
+// schedule to change it; the planner's agenda opens it too, and its header's add button opens
+// the form.
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
@@ -74,17 +75,11 @@ function variant(schedule: ClimateSchedule): 'info' | 'warning' | undefined {
   return needsAttention(schedule) ? 'warning' : 'info'
 }
 
-defineExpose({ openEdit })
+defineExpose({ openAdd, openEdit })
 </script>
 
 <template>
-  <PlannerSection
-    :title="t('climateSchedules.title')"
-    icon="calendar-days"
-    :add-label="t('climateSchedules.addSchedule')"
-    :can-add="!!vin"
-    @add="openAdd"
-  >
+  <PlannerSection :title="t('climateSchedules.title')" icon="calendar-days">
     <div v-if="store.itemsError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.itemsError) }}
     </div>

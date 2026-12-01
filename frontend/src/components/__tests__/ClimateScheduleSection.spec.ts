@@ -83,12 +83,13 @@ describe('ClimateScheduleSection', () => {
     expect(wrapper.text()).toContain(en.climateSchedules.empty)
   })
 
-  it('only offers to add a schedule once a car is known', async () => {
+  // Without a car there is nothing to load, and no form to open (the add button is the planner's).
+  it('loads nothing before a car is known', async () => {
     vi.mocked(vehicleApi.list).mockResolvedValue([])
 
     const wrapper = await mountView()
 
-    expect(wrapper.get('.planner-section__header button').attributes('disabled')).toBeDefined()
     expect(climateScheduleApi.list).not.toHaveBeenCalled()
+    expect(wrapper.findComponent({ name: 'ClimateScheduleFormModal' }).exists()).toBe(false)
   })
 })

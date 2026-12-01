@@ -414,6 +414,15 @@ body,
   gap: 1rem;
 }
 
+/* Beside the sidebar every row is as tall as the list's tallest card, so a card with one line less
+   (a row of its own under a fuller one) does not stand out shorter than the cards above it. A
+   phone's single column keeps each card its own height. */
+@media (width >= 768px) {
+  .status-card-list {
+    grid-auto-rows: 1fr;
+  }
+}
+
 /* Beside the sidebar, as many tiles to a row as fit at 13rem or wider: room for a reading such as
    "Off · 21.0 °C" or "71% · Active" on one line, so a row is rarely taller than its neighbours. */
 .status-grid {
@@ -1071,6 +1080,15 @@ body,
 
   .mobile-topbar .view-header__actions .btn[aria-pressed='true'] {
     color: var(--color-success);
+  }
+
+  /* In the bar an add button has no box of its own: its plus is cut out in the bar's colour. */
+  .mobile-topbar .add-icon {
+    --add-icon-cutout: var(--color-surface);
+  }
+
+  .mobile-topbar .btn:hover .add-icon {
+    --add-icon-cutout: var(--color-surface-2);
   }
 
   .mobile-topbar .btn__label {

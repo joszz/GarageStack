@@ -8,9 +8,11 @@ import { useMaintenanceStore } from '@/stores/maintenance'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useRdwStore } from '@/stores/rdw'
 import ViewHeader from '@/components/ViewHeader.vue'
+import AddIcon from '@/components/AddIcon.vue'
 import PlannerAgenda from '@/components/PlannerAgenda.vue'
 import ClimateScheduleSection from '@/components/ClimateScheduleSection.vue'
 import MaintenanceSection from '@/components/MaintenanceSection.vue'
+import { useConnection } from '@/composables/useConnection'
 import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
 
 // What is planned for the car: the climate schedules and the maintenance items, each in a section
@@ -23,6 +25,8 @@ const vehicleStore = useVehicleStore()
 const maintenance = useMaintenanceStore()
 const schedules = useClimateSchedulesStore()
 const rdw = useRdwStore()
+// Adding needs the server, and a car to add to.
+const connection = useConnection()
 
 const climateSection = useTemplateRef<InstanceType<typeof ClimateScheduleSection>>('climateSection')
 const maintenanceSection =
@@ -62,6 +66,32 @@ onMounted(async () => {
 <template>
   <div class="view-container">
     <ViewHeader :title="t('planner.title')" :subtitle="t('planner.subtitle')">
+      <!-- Where every page keeps its buttons; on a phone they are icons in the top bar, told apart
+           by what each adds. -->
+      <template v-if="connection.reachable" #actions>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="!vehicleStore.activeVin"
+          :title="t('climateSchedules.addSchedule')"
+          @click="climateSection?.openAdd()"
+        >
+          <AddIcon icon="calendar-days" /><span class="btn__label">{{
+            t('climateSchedules.addSchedule')
+          }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="!vehicleStore.activeVin"
+          :title="t('maintenance.addItem')"
+          @click="maintenanceSection?.openAdd()"
+        >
+          <AddIcon icon="screwdriver-wrench" /><span class="btn__label">{{
+            t('maintenance.addItem')
+          }}</span>
+        </button>
+      </template>
       <template #about>
         <div class="card-info-sections">
           <p class="card-info-desc">{{ t('planner.subtitle') }}</p>

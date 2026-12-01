@@ -58,7 +58,7 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ### Planner
 
-![The planner: the climate schedules and the maintenance items in sections of their own, each with its add button, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
+![The planner: Add schedule and Add item in the header, the climate schedules and the maintenance items in sections of their own, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
 
 ### Keeping climate on longer
 

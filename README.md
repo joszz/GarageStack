@@ -490,7 +490,7 @@ Only trips the Worker has saved can be logged, so the trip being driven, and one
 
 ## Planner
 
-**Planner** in the sidebar holds the car's [climate schedules](#climate-schedules) and its [maintenance](#maintenance), each in a section of its own with its own add button. Beside them, **Coming up** lists what is next, soonest first: each schedule's next run, the maintenance coming due and, with a [Dutch plate](#dutch-registration-rdw) looked up, the APK. Anything overdue comes first, and a service due by distance alone comes last, at the odometer reading it falls due at. Choosing a schedule or an item there opens it. The [calendar feed](#calendar-feed) puts the same dates in a calendar app.
+**Planner** in the sidebar holds the car's [climate schedules](#climate-schedules) and its [maintenance](#maintenance), each in a section of its own; **Add schedule** and **Add item** sit in the page's header (on a phone, as a calendar and a wrench with a plus in the top bar). Beside them, **Coming up** lists what is next, soonest first: each schedule's next run, the maintenance coming due and, with a [Dutch plate](#dutch-registration-rdw) looked up, the APK. Anything overdue comes first, and a service due by distance alone comes last, at the odometer reading it falls due at. Choosing a schedule or an item there opens it. The [calendar feed](#calendar-feed) puts the same dates in a calendar app.
 
 The old addresses `/climate-schedules` and `/maintenance` open the planner at their section, so bookmarks keep working.
 

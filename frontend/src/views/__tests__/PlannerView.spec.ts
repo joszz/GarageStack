@@ -11,6 +11,8 @@ import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { rdwApi, type RdwStatus } from '@/services/rdwApi'
+import { useVehicleStore } from '@/stores/vehicle'
+import type { Vehicle } from '@/services/vehicleApi'
 
 vi.mock('@/services/rdwApi', () => ({
   RDW_DISABLED_CODE: 'rdw.disabled',
@@ -20,6 +22,8 @@ vi.mock('@/services/rdwApi', () => ({
 const opened = vi.hoisted(() => ({
   edit: vi.fn<(s: unknown) => void>(),
   detail: vi.fn<(i: unknown) => void>(),
+  addSchedule: vi.fn<() => void>(),
+  addItem: vi.fn<() => void>(),
 }))
 
 // The sections load and keep their own (their own specs); here they only record what the agenda opens.
@@ -28,7 +32,7 @@ vi.mock('@/components/ClimateScheduleSection.vue', async () => {
   return {
     default: define({
       setup(_, { expose }) {
-        expose({ openEdit: opened.edit })
+        expose({ openEdit: opened.edit, openAdd: opened.addSchedule })
         return () => h('section', { class: 'climate-stub' })
       },
     }),
@@ -39,7 +43,7 @@ vi.mock('@/components/MaintenanceSection.vue', async () => {
   return {
     default: define({
       setup(_, { expose }) {
-        expose({ openDetail: opened.detail })
+        expose({ openDetail: opened.detail, openAdd: opened.addItem })
         return () => h('section', { class: 'maintenance-stub' })
       },
     }),
@@ -56,7 +60,14 @@ async function mountView(path = '/planner') {
   await router.push(path)
   const wrapper = mount(PlannerView, {
     attachTo: document.body,
-    global: { plugins: [i18n, router], stubs: { FontAwesomeIcon: true, ViewHeader: true } },
+    global: {
+      plugins: [i18n, router],
+      stubs: {
+        FontAwesomeIcon: true,
+        // The header's buttons, as the page puts them there.
+        ViewHeader: { template: '<header class="header-stub"><slot name="actions" /></header>' },
+      },
+    },
   })
   await flushPromises()
   return wrapper
@@ -96,5 +107,23 @@ describe('PlannerView', () => {
 
     expect(opened.detail).toHaveBeenCalledWith(oil)
     expect(opened.edit).toHaveBeenCalledWith(work)
+  })
+
+  // Where every page keeps its buttons: in the header, and on a phone in the top bar.
+  it('adds a schedule or an item from the header, once a car is known', async () => {
+    const wrapper = await mountView()
+    const [schedule, item] = wrapper.findAll('.header-stub button')
+    expect(schedule!.attributes('disabled')).toBeDefined()
+    expect(item!.attributes('disabled')).toBeDefined()
+
+    useVehicleStore().vehicles = [{ id: 1, vin: 'FAKEVN00000000001' } as Vehicle]
+    await flushPromises()
+    await schedule!.trigger('click')
+    await item!.trigger('click')
+
+    expect(schedule!.text()).toBe(en.climateSchedules.addSchedule)
+    expect(item!.text()).toBe(en.maintenance.addItem)
+    expect(opened.addSchedule).toHaveBeenCalledOnce()
+    expect(opened.addItem).toHaveBeenCalledOnce()
   })
 })
