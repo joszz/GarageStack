@@ -21,6 +21,24 @@ export default defineConfigWithVueTs(
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
 
+  // Styles live in src/assets/*.css (AGENTS.md): no <style> block and no style attribute in a
+  // component. A :style binding is left alone: it sets a custom property through the DOM, which
+  // the Content-Security-Policy allows.
+  {
+    name: 'app/styles-in-assets',
+    files: ['**/*.vue'],
+    rules: {
+      'vue/no-restricted-block': [
+        'error',
+        { element: 'style', message: 'Put the CSS in src/assets/*.css, not in the component.' },
+      ],
+      'vue/no-restricted-static-attribute': [
+        'error',
+        { key: 'style', message: 'Use a class from src/assets/*.css, not a style attribute.' },
+      ],
+    },
+  },
+
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
