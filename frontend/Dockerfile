@@ -1,11 +1,10 @@
+# syntax=docker/dockerfile:1
+# Only dist/ leaves this stage, so its OS packages never ship and are not upgraded here. The
+# runtime stage below upgrades its own.
 FROM node:26-alpine AS build
 WORKDIR /app
 ARG VITE_DEMO_MODE=false
 ENV VITE_DEMO_MODE=$VITE_DEMO_MODE
-# OS_PATCH_DATE busts the layer cache so apk upgrade actually re-runs instead of
-# reusing a stale cached layer from before an OS package fix was published.
-ARG OS_PATCH_DATE=0
-RUN echo "os patch date: ${OS_PATCH_DATE}" && apk upgrade --no-cache
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # No version here: npm installs the one in package.json's packageManager field, so the pnpm
 # version is pinned in one place for local installs, CI and every image. Node 25+ images no
@@ -14,8 +13,10 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # the version the build runs.
 # The pnpm version is read from package.json, which hadolint cannot see.
 # hadolint ignore=DL3016
-RUN npm install --global --no-fund --no-audit --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager.split('+')[0]")" \
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    npm install --global --no-fund --no-audit --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager.split('+')[0]")" \
     && pnpm --version \
+    && pnpm config set store-dir /pnpm/store \
     && pnpm config set minimum-release-age 0 \
     && pnpm install --frozen-lockfile --ignore-scripts
 COPY . .

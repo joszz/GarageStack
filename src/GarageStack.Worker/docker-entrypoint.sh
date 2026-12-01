@@ -8,7 +8,7 @@ set -e
 mkdir -p /app/logs
 chown -R "$APP_UID" /app/logs
 
-# setpriv (util-linux, part of the base image) leaves HOME at root's, so point it at the app
+# setpriv (installed in the Dockerfile) leaves HOME at root's, so point it at the app
 # user's own.
 export HOME=/home/app
 exec setpriv --reuid="$APP_UID" --regid="$APP_UID" --init-groups dotnet GarageStack.Worker.dll
