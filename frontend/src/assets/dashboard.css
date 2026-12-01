@@ -192,11 +192,14 @@
 }
 
 /* Out to the edges of the main column, through its padding, and scrolling with the cards: the car
-   stays in its spot however far the page is scrolled. */
+   stays in its spot however far the page is scrolled. To the left as far as --map-reach-left, which
+   reaches under the menu once the menu lies over the map (below). */
 .map-backdrop {
+  --map-reach-left: var(--content-padding);
+
   position: absolute;
   inset: calc(-1 * (var(--chrome-top) + var(--title-top))) calc(-1 * var(--content-padding))
-    calc(-1 * var(--content-padding));
+    calc(-1 * var(--content-padding)) calc(-1 * var(--map-reach-left));
   z-index: -1;
   overflow: hidden;
   background: var(--color-bg);
@@ -225,22 +228,54 @@
   mix-blend-mode: normal;
 }
 
-/* The map fades into the page on every side, so it has no hard edge against the sidebar or the
-   window's edge. Across the column's gutter at the sides and the bottom: faded out at the edge, at
-   full strength where the cards begin. Further at the top, where the page title and its buttons lie on
-   the map too. */
+/* The map fades into the page on every side, so it has no hard edge against the window's edge.
+   Across the column's gutter at the sides and the bottom: faded out at the edge, at full strength
+   where the cards begin. Further at the top, where the page title and its buttons lie on the map
+   too. */
 .map-backdrop__fade {
   --fade-top: calc(var(--chrome-top) + var(--title-top) + var(--page-title-height) + 1.5rem);
   --fade-side: var(--content-padding);
+  --fade-left: var(--fade-side);
 
   position: absolute;
   inset: 0;
   background:
     linear-gradient(var(--color-bg) 35%, transparent) top / 100% var(--fade-top) no-repeat,
     linear-gradient(to top, var(--color-bg), transparent) bottom / 100% var(--fade-side) no-repeat,
-    linear-gradient(to right, var(--color-bg), transparent) left / var(--fade-side) 100% no-repeat,
+    linear-gradient(to right, var(--color-bg), transparent) left / var(--fade-left) 100% no-repeat,
     linear-gradient(to left, var(--color-bg), transparent) right / var(--fade-side) 100% no-repeat;
   pointer-events: none;
+}
+
+/* The menu over the map: beside a wide window the map runs on under the menu, which lies over the
+   main column as frosted glass, as the cards do, instead of standing beside it. The column keeps
+   its content clear of the menu with padding, so the page looks as it did, with map behind the menu
+   too. The map's left edge is under the menu, so it needs no fade there. Only on the dashboard,
+   and only while it shows the map (a phone keeps its drawer: the map is not shown there). */
+@media (width >= 768px) {
+  .app-body:has(.dashboard--map-backdrop) {
+    position: relative;
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: var(--z-drawer);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .main-content {
+    padding-left: calc(var(--sidebar-width) + var(--content-padding));
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .map-backdrop {
+    --map-reach-left: calc(var(--sidebar-width) + var(--content-padding));
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .map-backdrop__fade {
+    --fade-left: 0;
+  }
 }
 
 /* The cards over the map. */

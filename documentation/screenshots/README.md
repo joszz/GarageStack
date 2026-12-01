@@ -14,7 +14,7 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ### The map behind the dashboard
 
-![The dashboard with the car's map across the whole page: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
+![The dashboard with the car's map across the whole page and on under the frosted menu: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
 
 ### Changing the layout
 
