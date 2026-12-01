@@ -13,3 +13,8 @@ overrides:
   # minimatch 5 (GHSA-g3hv-75wg-m249). 4.0.0 only swaps the matchAll polyfill for the native
   # method and moves to ejs 7, which has no dependencies. Drop this once workbox-build moves on.
   '@trickfilm400/rollup-plugin-off-main-thread': '^4.0.0'
+  # js-beautify 2.0.3 (through @vue/test-utils, tests only) asks for glob 13, and every glob 13
+  # has ignore patterns without the brace-expansion limit (GHSA-qxr8-q827-836c), fixed in 14.0.6.
+  # js-beautify only globs in its command-line tool, through globSync, which glob 14 keeps in its
+  # CommonJS build. Drop this once js-beautify asks for glob 14.
+  'js-beautify>glob': '^14.0.7'
