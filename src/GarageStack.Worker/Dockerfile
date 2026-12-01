@@ -9,16 +9,19 @@ COPY ["src/GarageStack.Core/GarageStack.Core.csproj", "GarageStack.Core/"]
 COPY ["src/GarageStack.Data/GarageStack.Data.csproj", "GarageStack.Data/"]
 COPY ["src/GarageStack.Worker/GarageStack.Worker.csproj", "GarageStack.Worker/"]
 # The NuGet cache lives in a BuildKit cache mount, so a local rebuild after a package change
-# only downloads what changed. The packages are not in any layer, so publish mounts it too.
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
+# only downloads what changed. sharing=locked makes parallel builds take turns (compose builds
+# the API and Worker at once): NuGet keeps its locks in each container's own /tmp, so two
+# restores into one shared folder delete each other's files. publish restores again rather than
+# rely on the restore layer, because BuildKit can keep that layer after it evicts the mount.
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
 	dotnet restore "GarageStack.Worker/GarageStack.Worker.csproj"
 COPY src/GarageStack.Core/ GarageStack.Core/
 COPY src/GarageStack.Data/ GarageStack.Data/
 COPY src/GarageStack.Worker/ GarageStack.Worker/
 WORKDIR /src/GarageStack.Worker
 # ${APP_VERSION#v} strips a leading "v" (e.g. a tag name), which MinVer rejects
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-	dotnet publish --no-restore -c Release -o /app /p:MinVerVersionOverride=${APP_VERSION#v}
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+	dotnet publish -c Release -o /app /p:MinVerVersionOverride=${APP_VERSION#v}
 
 # Alpine with the "extra" globalization set: full ICU data (notifications are translated) and
 # tzdata (climate schedules keep their start time in an IANA zone) are built in. About 37 MB
