@@ -21,6 +21,7 @@ const car: Vehicle = {
   hasPowerTailgate: false,
   seatHeatingMaxLevel: 3,
   hasSteeringWheelHeating: true,
+  canHeatBatteryNow: true,
 }
 
 let pinia: Pinia

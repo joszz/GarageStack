@@ -77,6 +77,7 @@ describe('useTyrePressureThresholds', () => {
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
         hasSteeringWheelHeating: true,
+        canHeatBatteryNow: true,
       },
     ]
     store.vehiclesListed = true
@@ -114,6 +115,7 @@ describe('useTyrePressureThresholds', () => {
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
         hasSteeringWheelHeating: true,
+        canHeatBatteryNow: true,
       },
     ]
 

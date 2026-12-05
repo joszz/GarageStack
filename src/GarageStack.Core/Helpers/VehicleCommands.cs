@@ -73,7 +73,10 @@ public static class VehicleCommands
             (vehicle, _) => VehicleTypeHelper.SupportsTargetSoc(vehicle)),
         ["charging"] = new("drivetrain/charging", value => TrueFalse("charging", value)),
         ["charging-cable-lock"] = new("drivetrain/chargingCableLock", value => TrueFalse("charging-cable-lock", value)),
-        ["battery-heating"] = new("drivetrain/batteryHeating", value => TrueFalse("battery-heating", value)),
+        // MG fails it with a 500 on a car that heats its battery only on a schedule (BHI 0), so
+        // such a car is refused here. The schedule below still goes out.
+        ["battery-heating"] = new("drivetrain/batteryHeating", value => TrueFalse("battery-heating", value),
+            (vehicle, _) => VehicleEquipment.CanHeatBatteryNow(vehicle)),
         // The gateway reads both times whatever the mode, so even switching the schedule off needs
         // them. Charging until the target is dropped like a target, on a car that takes none.
         ["scheduled-charging"] = new("drivetrain/chargingSchedule", ChargingSchedule,

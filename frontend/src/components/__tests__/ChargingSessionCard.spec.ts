@@ -2,9 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import { createPinia, setActivePinia } from 'pinia'
 import en from '@/locales/en.json'
 import type { SendOptions } from '@/composables/useVehicleCommand'
-import type { TelemetrySnapshot } from '@/services/vehicleApi'
+import type { TelemetrySnapshot, Vehicle } from '@/services/vehicleApi'
+import { useVehicleStore } from '@/stores/vehicle'
 import ChargingSessionCard from '../ChargingSessionCard.vue'
 import BatteryHeatingCard from '../BatteryHeatingCard.vue'
 
@@ -68,6 +70,7 @@ function confirmedBy(fields: Partial<TelemetrySnapshot>): boolean | undefined {
 }
 
 beforeEach(() => {
+  setActivePinia(createPinia())
   send.mockReset()
   send.mockResolvedValue(true)
 })
@@ -222,5 +225,23 @@ describe('BatteryHeatingCard', () => {
     await button(mountHeating({ batteryHeating: true }), 'Stop').trigger('click')
 
     expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'battery-heating', 'false'])
+  })
+
+  // Issue #849: MG refuses the command on a car that heats its battery only on a schedule (BHI 0).
+  it('offers only the schedule on a car that heats its battery on a schedule only', () => {
+    useVehicleStore().vehicles = [{ vin: VIN, canHeatBatteryNow: false } as Vehicle]
+    const wrapper = mountHeating({ scheduleMode: 'on', scheduleStartTime: '06:30' })
+
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Heat')).toBe(false)
+    expect(wrapper.text()).toContain(en.vehicle.batteryHeating.scheduleOnly)
+    expect(wrapper.findComponent({ name: 'BatteryHeatingScheduleForm' }).exists()).toBe(true)
+  })
+
+  it('offers the switch on a car that can heat now, without the schedule-only note', () => {
+    useVehicleStore().vehicles = [{ vin: VIN, canHeatBatteryNow: true } as Vehicle]
+    const wrapper = mountHeating()
+
+    expect(button(wrapper, 'Heat').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain(en.vehicle.batteryHeating.scheduleOnly)
   })
 })

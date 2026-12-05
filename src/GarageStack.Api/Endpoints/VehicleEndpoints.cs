@@ -45,7 +45,8 @@ public static class VehicleEndpoints
                     v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, effective.DetectedVehicleType,
                     v.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
                     VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v),
-                    VehicleEquipment.SeatHeatingMaxLevel(v), VehicleEquipment.HasSteeringWheelHeating(v));
+                    VehicleEquipment.SeatHeatingMaxLevel(v), VehicleEquipment.HasSteeringWheelHeating(v),
+                    VehicleEquipment.CanHeatBatteryNow(v));
             }));
         })
         .Produces<VehicleListItemDto[]>()
@@ -333,6 +334,8 @@ public static class VehicleEndpoints
 /// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
 /// <c>HasSteeringWheelHeating</c> says whether the steering wheel heating can be switched remotely:
 /// what the user set, else what the car's codes report.
+/// <c>CanHeatBatteryNow</c> says whether the battery heating can be switched on now: false for a car
+/// whose codes say it heats its battery only on a schedule.
 /// </summary>
 public record VehicleListItemDto(
     int Id,
@@ -346,7 +349,8 @@ public record VehicleListItemDto(
     bool SupportsTargetSoc,
     bool HasPowerTailgate,
     int SeatHeatingMaxLevel,
-    bool HasSteeringWheelHeating);
+    bool HasSteeringWheelHeating,
+    bool CanHeatBatteryNow);
 
 /// <summary>Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report.</summary>
 public record EquipmentSetting(bool Enabled);

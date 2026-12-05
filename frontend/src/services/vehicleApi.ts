@@ -42,6 +42,11 @@ export interface Vehicle {
    * car's SWH code, and on when the car sends none. The status leaves its reading out otherwise.
    */
   hasSteeringWheelHeating: boolean
+  /**
+   * Whether the battery heating can be switched on now: false for a car whose BHI code says it
+   * heats its battery only on a schedule (MG refuses the command there), true otherwise.
+   */
+  canHeatBatteryNow: boolean
 }
 
 /**

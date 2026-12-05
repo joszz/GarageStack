@@ -82,12 +82,31 @@ public class VehicleCommandsTests
     [Theory]
     [InlineData("charging")]
     [InlineData("charging-cable-lock")]
-    [InlineData("battery-heating")]
     [InlineData("boot")]
     [InlineData("lock")]
     public void Supports_CommandsTheCarAnswersItself_OnEveryCar(string command)
     {
         Assert.True(VehicleCommands.Supports(command, Car("0"), "true"));
+    }
+
+    // MG answers ptcHeat with a 500 on a car that heats its battery only on a schedule (#849).
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("1", true)]
+    [InlineData("0", false)]
+    public void Supports_BatteryHeating_UnlessTheCodesSayScheduleOnly(string? bhi, bool expected)
+    {
+        var car = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            ConfigJson = JsonSerializer.Serialize(bhi is null
+                ? new Dictionary<string, string> { ["SBH"] = "1" }
+                : new Dictionary<string, string> { ["SBH"] = "1", ["BHI"] = bhi }),
+        };
+
+        Assert.Equal(expected, VehicleCommands.Supports("battery-heating", car, "true"));
+        Assert.Equal(expected, VehicleCommands.Supports("battery-heating", car, "false"));
+        Assert.True(VehicleCommands.Supports("battery-heating-schedule", car, "{}"));
     }
 
     // The user's say counts first; without it, the car's codes (none here, and no MG S6 EV series).

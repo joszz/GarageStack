@@ -378,7 +378,8 @@
     "batteryHeating": {
       "title": "Accuverwarming",
       "schedule": "Schema",
-      "startTime": "Starttijd"
+      "startTime": "Starttijd",
+      "scheduleOnly": "Deze auto verwarmt zijn accu alleen volgens een schema: MG neemt geen verzoek aan om nu te starten."
     },
     "windowsOpenCount": "{n} open"
   },
