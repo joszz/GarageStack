@@ -245,10 +245,12 @@ public class TelemetryRepository(
         // readings say.
         TelemetrySnapshot? current = null;
 
-        // Not every car reports the distance since its last charge. For one that does not, it is the
-        // odometer now less the odometer where the last charge ended, which the readings hold.
-        if (merged is { MileageSinceLastCharge: null, OdometerKm: { } odometerNow } &&
-            DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct)) is { } distance)
+        // Not every car reports the distance since its last charge, and some report the distance since
+        // delivery in its place. Then it is the odometer now less the odometer where the last charge
+        // ended, which the readings hold.
+        if (merged is { OdometerKm: { } odometerNow } &&
+            DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct)) is { } distance &&
+            DistanceSinceCharge.UseOdometer(merged.MileageSinceLastCharge, distance))
         {
             current = merged.Clone();
             current.MileageSinceLastCharge = distance;

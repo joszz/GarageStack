@@ -24,6 +24,20 @@ public class DistanceSinceChargeTests
     public void Between_IsTheOdometerGainToATenth(double? now, double? atCharge, double? expected) =>
         Assert.Equal(expected, DistanceSinceCharge.Between(now, atCharge));
 
+    [Theory]
+    [InlineData(null, 17, true)]      // no counter at all
+    [InlineData(1274.0, 17, true)]    // the distance since delivery (#848)
+    [InlineData(20.0, 17, true)]      // more than two kilometres beyond what the odometer moved
+    [InlineData(19.0, 17, false)]     // within the room for polls a little apart
+    [InlineData(9.0, 17, false)]      // less: the car may count the charge as ending later
+    [InlineData(0.0, 0, false)]       // charging, or just finished
+    public void UseOdometer_OnlyForAMissingCounter_OrOneBeyondTheOdometerGain(double? reported, double gain, bool expected) =>
+        Assert.Equal(expected, DistanceSinceCharge.UseOdometer(reported, gain));
+
+    [Fact]
+    public void UseOdometer_ACounterThatIsNotANumber_IsNotBelieved() =>
+        Assert.True(DistanceSinceCharge.UseOdometer(double.NaN, 17));
+
     [Fact]
     public void ChargingReadingAt_IsTheRowsTime_WhenThePollIsTheRowsOwn() =>
         Assert.Equal(T0, DistanceSinceCharge.ChargingReadingAt(T0, T0));
@@ -227,6 +241,40 @@ public class DistanceSinceChargeTests
         var result = await repo.GetCurrentStateAsync(vehicleId, ct);
 
         Assert.Equal(77, result!.MileageSinceLastCharge);
+        Assert.False(result.MileageSinceLastChargeCalculated);
+    }
+
+    [Fact]
+    public async Task GetCurrentState_ACounterThatIsTheOdometer_IsReplacedByTheOdometerGain()
+    {
+        // Issue #848: the car sent its distance since delivery as the distance since the last charge.
+        var ct = TestContext.Current.CancellationToken;
+        var (db, repo, vehicleId) = await SetupAsync(null,
+            Odometer(T0.AddDays(-2), 1257),
+            Charging(T0.AddDays(-2), true),
+            Charging(T0.AddDays(-2).AddMinutes(10), false),
+            new TelemetrySnapshot { RecordedAt = T0.AddMinutes(-5), OdometerKm = 1274, MileageSinceLastCharge = 1274 });
+        await using var _ = db;
+
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal(17, result!.MileageSinceLastCharge);
+        Assert.True(result.MileageSinceLastChargeCalculated);
+    }
+
+    [Fact]
+    public async Task GetCurrentState_ACounterBeyondTheOdometerGain_WithNoChargeInTheReadings_IsKept()
+    {
+        // Nothing to check it against: the car's own figure stays.
+        var ct = TestContext.Current.CancellationToken;
+        var (db, repo, vehicleId) = await SetupAsync(null,
+            Odometer(T0.AddDays(-1), 1257),
+            new TelemetrySnapshot { RecordedAt = T0.AddMinutes(-5), OdometerKm = 1274, MileageSinceLastCharge = 1274 });
+        await using var _ = db;
+
+        var result = await repo.GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal(1274, result!.MileageSinceLastCharge);
         Assert.False(result.MileageSinceLastChargeCalculated);
     }
 
