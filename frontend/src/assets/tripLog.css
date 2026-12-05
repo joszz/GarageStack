@@ -349,6 +349,12 @@
   gap: 0.4rem;
 }
 
+/* A starred trip's star, in the list and on its button, in the colour stars are. */
+.trip-log-item__favourite,
+.trip-log-detail__star--on svg {
+  color: var(--color-warning);
+}
+
 /* Hiding takes the trip out of everything, so it stands apart from the rest. */
 .trip-log-detail__hide {
   margin-left: auto;

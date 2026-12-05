@@ -61,6 +61,7 @@ const emit = defineEmits<{
   /** One of the trip's ends, to set as home or work. */
   (e: 'pickPlace', latitude: number, longitude: number): void
   (e: 'setHidden', hidden: boolean): void
+  (e: 'setFavourite', favourite: boolean): void
   /** Joins it with the trip after it, once a second tap confirmed. */
   (e: 'joinNext'): void
   /** Undoes the join that made this trip, once a second tap confirmed: later changes are lost. */
@@ -356,6 +357,20 @@ function downloadRoute() {
 
     <!-- Editing the route and opening it on the map are buttons on the route preview. -->
     <div v-if="connection.reachable || canDownloadGpx" class="trip-log-detail__actions">
+      <button
+        v-if="connection.reachable"
+        type="button"
+        class="btn btn-outline-secondary btn-sm trip-log-detail__star"
+        :class="{ 'trip-log-detail__star--on': entry.isFavourite }"
+        :disabled="saving"
+        :aria-pressed="entry.isFavourite"
+        :title="entry.isFavourite ? undefined : t('tripLog.starHint')"
+        @click="emit('setFavourite', !entry.isFavourite)"
+      >
+        <font-awesome-icon icon="star" />{{
+          entry.isFavourite ? t('tripLog.unstar') : t('tripLog.star')
+        }}
+      </button>
       <button
         v-if="canDownloadGpx"
         type="button"

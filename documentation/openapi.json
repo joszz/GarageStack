@@ -3252,6 +3252,118 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/trips/{id}/favourite": {
+      "put": {
+        "tags": [
+          "Trips"
+        ],
+        "summary": "Star a trip as a favourite, or take the star off again",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripFavouriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripLogEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/trips/{id}/merge-next": {
       "post": {
         "tags": [
@@ -10612,6 +10724,20 @@
         },
         "description": "What the trip editor needs to edit a saved trip's route."
       },
+      "TripFavouriteRequest": {
+        "required": [
+          "favourite"
+        ],
+        "type": "object",
+        "properties": {
+          "favourite": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "TripHiddenRequest": {
         "required": [
           "hidden"
@@ -10754,6 +10880,10 @@
             "default": false
           },
           "isUnseen": {
+            "type": "boolean",
+            "default": false
+          },
+          "isFavourite": {
             "type": "boolean",
             "default": false
           }

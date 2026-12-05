@@ -141,6 +141,26 @@ public static class TripEndpoints
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Hide a trip from the map, the statistics, the dashboard and the trip log's totals, or show it again");
 
+        group.MapPut("/{id:long}/favourite", async (
+            HttpContext httpContext,
+            long id,
+            TripFavouriteRequest req,
+            ITripRepository trips,
+            CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+
+            if (req.Favourite is not { } favourite)
+                return ApiProblems.BadRequest("trip.favouriteRequired", "favourite is required: true or false");
+
+            var entry = await trips.SetFavouriteAsync(vehicle.Id, id, favourite, ct);
+            return entry is null ? Results.NotFound() : Results.Ok(entry);
+        })
+        .Produces<TripLogEntry>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status404NotFound)
+        .WithSummary("Star a trip as a favourite, or take the star off again");
+
         group.MapPost("/{id:long}/merge-next", async (
             HttpContext httpContext,
             long id,
@@ -322,6 +342,8 @@ public record TripPurposeRequest(IReadOnlyList<long>? Ids, TripPurpose? Purpose)
 public record TripPurposeResult(int Changed);
 
 public record TripHiddenRequest(bool? Hidden);
+
+public record TripFavouriteRequest(bool? Favourite);
 
 public record TripPlacesRequest(IReadOnlyList<long>? Ids, string? Language);
 

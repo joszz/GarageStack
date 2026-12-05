@@ -117,12 +117,12 @@ export const useTripLogStore = defineStore('tripLog', () => {
     }
   }
 
-  /** Hides a trip from the map, the statistics and these totals, or shows it again. */
-  async function setHidden(vin: string, id: number, hidden: boolean): Promise<boolean> {
+  /** Saves one change to one trip and puts the server's answer in its place. */
+  async function saveOne(id: number, save: () => Promise<TripLogEntry>): Promise<boolean> {
     markSaving([id], true)
     actionError.value = null
     try {
-      const updated = await tripLogApi.setHidden(vin, id, hidden)
+      const updated = await save()
       patchEntries((entry) => (entry.id === id ? keepPlaces(updated, entry) : entry))
       return true
     } catch (e) {
@@ -131,6 +131,16 @@ export const useTripLogStore = defineStore('tripLog', () => {
     } finally {
       markSaving([id], false)
     }
+  }
+
+  /** Hides a trip from the map, the statistics and these totals, or shows it again. */
+  function setHidden(vin: string, id: number, hidden: boolean): Promise<boolean> {
+    return saveOne(id, () => tripLogApi.setHidden(vin, id, hidden))
+  }
+
+  /** Stars a trip, or takes the star off again. */
+  function setFavourite(vin: string, id: number, favourite: boolean): Promise<boolean> {
+    return saveOne(id, () => tripLogApi.setFavourite(vin, id, favourite))
   }
 
   /**
@@ -227,6 +237,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
     updateEntry,
     classifyUnclassified,
     setHidden,
+    setFavourite,
     mergeWithNext,
     unjoin,
     resolvePlaces,

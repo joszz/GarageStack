@@ -104,6 +104,8 @@ interface UiSettings {
   tripLogPeriod: TripLogPeriod | null
   /** Whether the trip log lists the hidden trips too. */
   tripLogShowHidden: boolean
+  /** Whether the trip log lists only the starred trips. */
+  tripLogOnlyFavourites: boolean
   chargeHistoryPeriod: Period
   /** The log viewer's files and the lowest level it shows. */
   logSource: LogSourceChoice
@@ -148,6 +150,7 @@ function defaultsFor(): UiSettings {
     statsPeriod: { ...STATS_PERIOD.fallback },
     tripLogPeriod: null,
     tripLogShowHidden: false,
+    tripLogOnlyFavourites: false,
     chargeHistoryPeriod: { ...CHARGE_HISTORY_PERIOD.fallback },
     logSource: 'all',
     logLevel: DEFAULT_LOG_LEVEL,
@@ -295,6 +298,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     statsPeriod: parsePagePeriod(parsed.statsPeriod, parsed.filterDays, STATS_PERIOD, [7, 30, 90]),
     tripLogPeriod: parseTripLogPeriod(parsed.tripLogPeriod),
     tripLogShowHidden: parsed.tripLogShowHidden === true,
+    tripLogOnlyFavourites: parsed.tripLogOnlyFavourites === true,
     // The old 365 days has no preset of its own, so it falls back to the 90 days it started on.
     chargeHistoryPeriod: parsePagePeriod(
       parsed.chargeHistoryPeriod,

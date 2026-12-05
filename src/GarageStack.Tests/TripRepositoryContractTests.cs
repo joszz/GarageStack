@@ -55,6 +55,8 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         {
             if (log[i].Purpose is not null || log[i].Notes is not null)
                 await _real.SetPurposeAndNotesAsync(_vehicleId, _realIds[i], log[i].Purpose, log[i].Notes, ct);
+            if (log[i].IsFavourite)
+                await _real.SetFavouriteAsync(_vehicleId, _realIds[i], true, ct);
         }
     }
 
@@ -83,6 +85,7 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         e.PurposeIsAutomatic,
         e.Notes,
         e.IsHidden,
+        e.IsFavourite,
         e.IsEdited,
         e.IsJoined,
         e.IsUnseen,
@@ -205,6 +208,26 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         await AssertSameAsync(ct);
 
         await OnBothAsync(3, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+    }
+
+    // A star on either trip stays on the joined one, and undoing the join puts each star back.
+    [Fact]
+    public async Task StarringAndJoiningAStarredTrip_ShowTheSame()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+
+        await OnBothAsync(4, (repo, id) => repo.SetFavouriteAsync(_vehicleId, id, true, ct));
+        await AssertSameAsync(ct);
+
+        await OnBothAsync(4, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+
+        await OnBothAsync(4, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+
+        await OnBothAsync(4, (repo, id) => repo.SetFavouriteAsync(_vehicleId, id, false, ct));
         await AssertSameAsync(ct);
     }
 
@@ -331,6 +354,8 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         Assert.Equal(TripEditOutcome.NotFound, (await _real.GetEditorAsync(_vehicleId, missing, ct)).Outcome);
         Assert.Null(await _demo.SetHiddenAsync(_vehicleId, missing, true, ct));
         Assert.Null(await _real.SetHiddenAsync(_vehicleId, missing, true, ct));
+        Assert.Null(await _demo.SetFavouriteAsync(_vehicleId, missing, true, ct));
+        Assert.Null(await _real.SetFavouriteAsync(_vehicleId, missing, true, ct));
         Assert.Null(await _demo.SetPurposeAndNotesAsync(_vehicleId, missing, TripPurpose.Business, null, ct));
         Assert.Null(await _real.SetPurposeAndNotesAsync(_vehicleId, missing, TripPurpose.Business, null, ct));
 
@@ -483,6 +508,7 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         nameof(ITripRepository.SetPurposeAsync),
         nameof(ITripRepository.RelabelCommutesAsync),
         nameof(ITripRepository.SetHiddenAsync),
+        nameof(ITripRepository.SetFavouriteAsync),
         nameof(ITripRepository.MergeWithNextAsync),
         nameof(ITripRepository.UnjoinAsync),
         nameof(ITripRepository.GetRoutesAsync),

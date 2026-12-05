@@ -1111,6 +1111,7 @@
     "resolvingPlaces": "Buscando la dirección",
     "placesOff": "Los nombres de los lugares están desactivados, por lo que las direcciones se muestran como coordenadas. Actívelos en Ajustes > Mapa.",
     "empty": "No hay viajes guardados en este período.",
+    "emptyFavourites": "No hay trayectos destacados en este período.",
     "csv": {
       "date": "Fecha",
       "departed": "Salida",
@@ -1168,6 +1169,10 @@
       "useEnd": "Establecer {place} como casa o trabajo"
     },
     "showOnMap": "Mostrar en el mapa",
+    "star": "Destacar",
+    "unstar": "Quitar destacado",
+    "starHint": "Destaca este trayecto para encontrarlo de nuevo con el filtro de destacados.",
+    "favourite": "Destacado",
     "hide": "Ocultar",
     "show": "Mostrar de nuevo",
     "hideHint": "Deje este viaje fuera del mapa, las estadísticas, el tablero y estos totales, por un problema de posicionamiento. Permanece en la lista de viajes ocultos.",
@@ -1180,9 +1185,11 @@
     "filter": {
       "period": "Período",
       "periodDesc": "El mes, o el año completo, cuyos trayectos se muestran y suman.",
-      "hiddenDesc": "Los trayectos ocultos no cuentan en ningún sitio. Muéstralos para volver a mostrar uno."
+      "hiddenDesc": "Los trayectos ocultos no cuentan en ningún sitio. Muéstralos para volver a mostrar uno.",
+      "favouritesDesc": "Muestra solo los trayectos destacados. Los totales siguen contando todos los trayectos."
     },
     "showHidden": "Mostrar trayecto oculto | Mostrar {n} trayectos ocultos",
+    "onlyFavourites": "Solo el trayecto destacado | Solo los {n} trayectos destacados",
     "editRoute": "Editar ruta",
     "edited": "Editado",
     "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros.",

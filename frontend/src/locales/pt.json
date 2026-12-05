@@ -1111,6 +1111,7 @@
     "resolvingPlaces": "Buscando o endereço",
     "placesOff": "Os nomes de lugares estão desativados, então os endereços aparecem como coordenadas. Ative em Configurações > Mapa.",
     "empty": "Nenhuma viagem salva neste período.",
+    "emptyFavourites": "Nenhuma viagem favorita neste período.",
     "csv": {
       "date": "Data",
       "departed": "Partida",
@@ -1168,6 +1169,10 @@
       "useEnd": "Definir {place} como casa ou trabalho"
     },
     "showOnMap": "Mostrar no mapa",
+    "star": "Favoritar",
+    "unstar": "Remover dos favoritos",
+    "starHint": "Marque esta viagem como favorita para encontrá-la de novo com o filtro de favoritas.",
+    "favourite": "Favorita",
     "hide": "Ocultar",
     "show": "Mostrar novamente",
     "hideHint": "Deixa esta viagem fora do mapa, das estatísticas, do painel e destes totais, em caso de falha de posicionamento. Ela continua listada entre as viagens ocultas.",
@@ -1180,9 +1185,11 @@
     "filter": {
       "period": "Período",
       "periodDesc": "O mês, ou o ano inteiro, cujas viagens são listadas e somadas.",
-      "hiddenDesc": "As viagens ocultas não contam em lado nenhum. Mostre-as para voltar a exibir uma."
+      "hiddenDesc": "As viagens ocultas não contam em lado nenhum. Mostre-as para voltar a exibir uma.",
+      "favouritesDesc": "Mostra só as viagens favoritas. Os totais continuam contando todas as viagens."
     },
     "showHidden": "Mostrar viagem oculta | Mostrar {n} viagens ocultas",
+    "onlyFavourites": "Só a viagem favorita | Só as {n} viagens favoritas",
     "editRoute": "Editar rota",
     "edited": "Editada",
     "editedHint": "A rota foi editada manualmente. A distância continua vindo do odômetro.",

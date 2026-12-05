@@ -102,6 +102,7 @@ export {
   faSnowflake,
   faSquareParking,
   faSpinner,
+  faStar,
   faStethoscope,
   faSun,
   faTag,

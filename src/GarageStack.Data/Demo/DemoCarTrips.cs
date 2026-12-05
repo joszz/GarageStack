@@ -149,6 +149,15 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         }
     }
 
+    public Task<TripLogEntry?> SetFavouriteAsync(int vehicleId, long id, bool favourite, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            if (!_log.TryGetValue(id, out var entry)) return Task.FromResult<TripLogEntry?>(null);
+            return Task.FromResult<TripLogEntry?>(_log[id] = entry with { IsFavourite = favourite });
+        }
+    }
+
     // The joined trip is what TripJoin makes of the two, as for a real join.
     public Task<TripMergeResult> MergeWithNextAsync(int vehicleId, long id, CancellationToken ct = default)
     {
@@ -169,6 +178,7 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
                 OdometerEndKm = second.OdometerEndKm,
                 EndPlace = second.EndPlace,
                 IsHidden = joined.IsHidden,
+                IsFavourite = joined.IsFavourite,
                 Notes = joined.Notes,
                 Purpose = joined.Purpose,
                 PurposeIsAutomatic = joined.Purpose is not null && !joined.PurposeIsManual,
@@ -269,7 +279,7 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
             CurrentPoints(entry.Id),
             edited ? RecordedPoints(entry.Id) : null,
             entry.IsHidden, entry.Notes, entry.Purpose, _manual.Contains(entry.Id),
-            PhoneFusion: null, entry.PhoneFusionAt, edited ? route.At : null, entry.CounterUsed);
+            PhoneFusion: null, entry.PhoneFusionAt, edited ? route.At : null, entry.CounterUsed, entry.IsFavourite);
     }
 
     public async IAsyncEnumerable<TripRoute> GetRoutesAsync(int vehicleId, DateTime from, DateTime to, [EnumeratorCancellation] CancellationToken ct = default)

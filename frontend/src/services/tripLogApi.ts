@@ -37,6 +37,8 @@ export interface TripLogEntry {
   purposeIsAutomatic: boolean
   /** Left out of the map, the statistics, the dashboard and this log's totals and export. */
   isHidden: boolean
+  /** Starred by the driver, to find again. */
+  isFavourite: boolean
   /** Its route was edited by hand. */
   isEdited: boolean
   /** Changes when the Worker attempts phone fusion, invalidating a cached route preview. */
@@ -120,6 +122,8 @@ export const tripLogApi = {
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}`, 'PUT', { purpose, notes }),
   setHidden: (vin: string, id: number, hidden: boolean) =>
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/hidden`, 'PUT', { hidden }),
+  setFavourite: (vin: string, id: number, favourite: boolean) =>
+    requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/favourite`, 'PUT', { favourite }),
   // Joins the trip with the saved trip after it; the joined trip keeps this one's id.
   mergeWithNext: (vin: string, id: number) =>
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/merge-next`, 'POST'),

@@ -228,6 +228,7 @@ describe('useUiSettingsStore', () => {
     let store = useUiSettingsStore()
     expect(store.tripLogPeriod).toEqual({ year: 2025, month: null })
     expect(store.tripLogShowHidden).toBe(true)
+    expect(store.tripLogOnlyFavourites).toBe(false)
 
     for (const period of [{ year: 2015, month: 3 }, { year: 2026, month: 12 }, 'soon']) {
       setActivePinia(createPinia())

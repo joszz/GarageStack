@@ -25,6 +25,7 @@ export function logEntry(overrides: Partial<TripLogEntry> = {}): TripLogEntry {
     notes: null,
     purposeIsAutomatic: false,
     isHidden: false,
+    isFavourite: false,
     isEdited: false,
     maxSpeedKmh: 104,
     avgMovingSpeedKmh: 71.5,

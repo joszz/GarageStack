@@ -1111,6 +1111,7 @@
     "resolvingPlaces": "Adres wordt opgezocht",
     "placesOff": "Plaatsnamen staan uit, dus adressen worden als coördinaten getoond. Zet ze aan onder Instellingen > Kaart.",
     "empty": "Geen opgeslagen ritten in deze periode.",
+    "emptyFavourites": "Geen ritten met een ster in deze periode.",
     "csv": {
       "date": "Datum",
       "departed": "Vertrek",
@@ -1168,6 +1169,10 @@
       "useEnd": "{place} instellen als thuis of werk"
     },
     "showOnMap": "Toon op kaart",
+    "star": "Ster geven",
+    "unstar": "Ster weghalen",
+    "starHint": "Geef deze rit een ster om hem terug te vinden met het filter op ritten met een ster.",
+    "favourite": "Met ster",
     "hide": "Verbergen",
     "show": "Weer tonen",
     "hideHint": "Laat deze rit weg uit de kaart, de statistieken, het dashboard en deze totalen, bij een fout in de positie. Hij blijft staan bij de verborgen ritten.",
@@ -1180,9 +1185,11 @@
     "filter": {
       "period": "Periode",
       "periodDesc": "De maand, of het hele jaar, waarvan de ritten worden getoond en opgeteld.",
-      "hiddenDesc": "Verborgen ritten tellen nergens mee. Toon ze om er een weer zichtbaar te maken."
+      "hiddenDesc": "Verborgen ritten tellen nergens mee. Toon ze om er een weer zichtbaar te maken.",
+      "favouritesDesc": "Toon alleen de ritten met een ster. De totalen tellen nog alle ritten."
     },
     "showHidden": "Verborgen rit tonen | {n} verborgen ritten tonen",
+    "onlyFavourites": "Alleen de rit met een ster | Alleen de {n} ritten met een ster",
     "editRoute": "Route bewerken",
     "edited": "Bewerkt",
     "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller.",
