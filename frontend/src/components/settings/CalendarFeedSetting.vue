@@ -3,9 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { calendarApi, calendarFeedUrl, webcalUrl, type CalendarLink } from '@/services/calendarApi'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
 import { formatDateTime } from '@/utils/format'
 import SettingsToggle from '../SettingsToggle.vue'
+import ConfirmButton from '../ConfirmButton.vue'
 
 // A calendar app subscribes to the APK, maintenance due dates and climate schedules. The link's
 // token opens that feed and nothing else, and is shown once, to be copied; after that only whether
@@ -19,8 +19,6 @@ const copied = ref(false)
 const error = ref<string | null>(null)
 const busy = ref(false)
 // Replacing or stopping the link breaks every calendar subscribed to it: the first tap asks.
-const { armed, tap } = useTwoTapConfirm<'replace' | 'stop'>()
-
 onMounted(async () => {
   try {
     link.value = await calendarApi.status()
@@ -40,7 +38,7 @@ const usage = computed(() => {
 })
 
 async function create() {
-  if (busy.value || (link.value?.exists && !tap('replace'))) return
+  if (busy.value) return
   error.value = null
   busy.value = true
   try {
@@ -56,7 +54,7 @@ async function create() {
 }
 
 async function stop() {
-  if (busy.value || !tap('stop')) return
+  if (busy.value) return
   error.value = null
   busy.value = true
   try {
@@ -117,42 +115,25 @@ async function copy() {
       <p v-if="error" class="text-danger text-sm" role="alert">{{ error }}</p>
 
       <div v-if="link" class="calendar-feed__actions">
-        <button
-          type="button"
-          class="btn"
-          :class="
-            armed === 'replace'
-              ? 'btn-danger'
-              : link.exists
-                ? 'btn-outline-secondary'
-                : 'btn-primary'
+        <ConfirmButton
+          :class="link.exists ? 'btn-outline-secondary' : 'btn-primary'"
+          :disabled="busy"
+          :icon="link.exists ? 'rotate' : 'link'"
+          :label="
+            link.exists ? t('settings.calendarFeed.replace') : t('settings.calendarFeed.create')
           "
-          :disabled="busy"
-          @click="create"
-        >
-          <font-awesome-icon :icon="link.exists ? 'rotate' : 'link'" />
-          {{
-            armed === 'replace'
-              ? t('settings.calendarFeed.confirmReplace')
-              : link.exists
-                ? t('settings.calendarFeed.replace')
-                : t('settings.calendarFeed.create')
-          }}
-        </button>
-        <button
+          :confirm-label="link.exists ? t('settings.calendarFeed.confirmReplace') : undefined"
+          :confirm-hint="t('settings.calendarFeed.replaceHint')"
+          @confirm="create"
+        />
+        <ConfirmButton
           v-if="link.exists"
-          type="button"
-          class="btn"
-          :class="armed === 'stop' ? 'btn-danger' : 'btn-outline-secondary'"
+          class="btn-outline-secondary"
           :disabled="busy"
-          @click="stop"
-        >
-          {{
-            armed === 'stop'
-              ? t('settings.calendarFeed.confirmStop')
-              : t('settings.calendarFeed.stop')
-          }}
-        </button>
+          :label="t('settings.calendarFeed.stop')"
+          :confirm-label="t('settings.calendarFeed.confirmStop')"
+          @confirm="stop"
+        />
       </div>
     </template>
   </SettingsToggle>

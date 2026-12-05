@@ -318,10 +318,12 @@ describe('TripLogDetail', () => {
     expect(wrapper.findComponent({ name: 'TripRouteMap' }).props('tripId')).toBe(9)
   })
 
-  it('asks to join with the next trip, but not for the newest', async () => {
+  it('asks to join with the next trip at a second tap, but not for the newest', async () => {
     const wrapper = mountDetail(logEntry())
 
     await button(wrapper, 'Join with next trip')!.trigger('click')
+    expect(wrapper.emitted('joinNext')).toBeUndefined()
+    await button(wrapper, 'Join trips?')!.trigger('click')
 
     expect(wrapper.emitted('joinNext')).toHaveLength(1)
     expect(
@@ -329,10 +331,12 @@ describe('TripLogDetail', () => {
     ).toBeUndefined()
   })
 
-  it('asks to undo a join, only on a trip that was joined', async () => {
+  it('asks to undo a join at a second tap, only on a trip that was joined', async () => {
     const wrapper = mountDetail(logEntry({ isJoined: true }))
 
     await button(wrapper, 'Undo join')!.trigger('click')
+    expect(wrapper.emitted('unjoin')).toBeUndefined()
+    await button(wrapper, 'Undo join?')!.trigger('click')
 
     expect(wrapper.emitted('unjoin')).toHaveLength(1)
     expect(button(mountDetail(logEntry()), 'Undo join')).toBeUndefined()

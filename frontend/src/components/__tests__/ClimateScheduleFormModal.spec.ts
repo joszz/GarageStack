@@ -208,10 +208,9 @@ describe('ClimateScheduleFormModal', () => {
     expect(wrapper.text()).toContain('Failed')
     expect(wrapper.text()).toContain('vehicle offline')
     await button(wrapper, 'Delete').trigger('click')
-    expect(wrapper.text()).toContain('Delete this schedule?')
     expect(climateScheduleApi.delete).not.toHaveBeenCalled()
 
-    await button(wrapper, 'Confirm').trigger('click')
+    await button(wrapper, 'Delete?').trigger('click')
     await flushPromises()
 
     expect(climateScheduleApi.delete).toHaveBeenCalledWith('FAKEVN00000000001', 9)

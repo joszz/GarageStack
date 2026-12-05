@@ -270,22 +270,23 @@ describe('TripLogView', () => {
     await button(wrapper, 'Join with next trip')[0]!.trigger('click')
     expect(tripLogApi.mergeWithNext).not.toHaveBeenCalled()
 
-    await button(wrapper, 'Join trips')[0]!.trigger('click')
+    await button(wrapper, 'Join trips?')[0]!.trigger('click')
     await flushPromises()
 
     expect(tripLogApi.mergeWithNext).toHaveBeenCalledWith(car.vin, 1)
-    expect(button(wrapper, 'Join trips')).toHaveLength(0)
+    expect(button(wrapper, 'Join trips?')).toHaveLength(0)
   })
 
-  it('leaves the trips as they are when the join is cancelled', async () => {
+  it('says what a join does at the first tap, and leaves the trips as they are when let go', async () => {
     const wrapper = await mountView()
 
     await pickTrip(wrapper, 1)
     await button(wrapper, 'Join with next trip')[0]!.trigger('click')
-    await button(wrapper, 'Cancel')[0]!.trigger('click')
+    expect(wrapper.get('.confirm-hint').text()).toBe(en.tripLog.joinNextHint)
+    await button(wrapper, 'Join trips?')[0]!.trigger('blur')
 
     expect(tripLogApi.mergeWithNext).not.toHaveBeenCalled()
-    expect(button(wrapper, 'Join trips')).toHaveLength(0)
+    expect(button(wrapper, 'Join trips?')).toHaveLength(0)
   })
 
   it('undoes a join once confirmed, listing both trips again', async () => {
@@ -305,12 +306,12 @@ describe('TripLogView', () => {
     // The log is loaded again after the undo, since the second trip may start in another month.
     vi.mocked(tripLogApi.log).mockResolvedValue([trips[0]!, ...restored])
     const loads = vi.mocked(tripLogApi.log).mock.calls.length
-    await button(wrapper, 'Split trips')[0]!.trigger('click')
+    await button(wrapper, 'Undo join?')[0]!.trigger('click')
     await flushPromises()
 
     expect(tripLogApi.unjoin).toHaveBeenCalledWith(car.vin, 3)
     expect(tripLogApi.log).toHaveBeenCalledTimes(loads + 1)
-    expect(button(wrapper, 'Split trips')).toHaveLength(0)
+    expect(button(wrapper, 'Undo join?')).toHaveLength(0)
     expect(wrapper.findAll('.trip-log-item')).toHaveLength(3)
   })
 

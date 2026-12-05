@@ -5,10 +5,10 @@ import DetailModal from './DetailModal.vue'
 import DetailListItem from './DetailListItem.vue'
 import UserAvatar from './UserAvatar.vue'
 import AvatarColorPicker from './AvatarColorPicker.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useConnection } from '@/composables/useConnection'
 import { useSettingsDialog } from '@/composables/useSettingsDialog'
-import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
 import { formatDateTime } from '@/utils/format'
 import { AUTHENTICATION_URL } from '@/utils/projectLinks'
 
@@ -24,7 +24,6 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const connection = useConnection()
 const settingsDialog = useSettingsDialog()
-const { armed, tap, disarm } = useTwoTapConfirm<'others'>()
 
 type SignOutOthersState = 'idle' | 'working' | 'done' | 'failed'
 const signOutOthersState = ref<SignOutOthersState>('idle')
@@ -33,7 +32,6 @@ watch(
   () => props.open,
   (open) => {
     if (!open) {
-      disarm()
       signOutOthersState.value = 'idle'
       return
     }
@@ -59,7 +57,6 @@ const signOutOthersResult = computed(() => {
 })
 
 async function signOutOthers() {
-  if (!tap('others')) return
   signOutOthersState.value = 'working'
   try {
     await auth.signOutOtherDevices()
@@ -137,16 +134,15 @@ function openAccessSettings() {
         role="status"
         >{{ signOutOthersResult }}</span
       >
-      <button
+      <ConfirmButton
         v-if="connection.reachable"
-        type="button"
-        class="btn btn-danger"
+        class="btn-danger"
         :disabled="signOutOthersState === 'working'"
-        @click="signOutOthers"
-      >
-        <font-awesome-icon icon="arrow-right-from-bracket" />
-        {{ armed ? t('account.confirmSignOutOthers') : t('account.signOutOthers') }}
-      </button>
+        icon="arrow-right-from-bracket"
+        :label="t('account.signOutOthers')"
+        :confirm-label="t('account.confirmSignOutOthers')"
+        @confirm="signOutOthers"
+      />
       <button type="button" class="btn btn-warning" @click="emit('logout')">
         <font-awesome-icon icon="arrow-right-from-bracket" />
         {{ t('auth.logout') }}

@@ -55,9 +55,7 @@ function buttonLabels(wrapper: ReturnType<typeof mountCard>) {
 }
 
 function bootButton(wrapper: ReturnType<typeof mountCard>) {
-  return wrapper
-    .findAll('button')
-    .find((b) => b.text() === 'Open' || b.text() === 'Tap again to open')!
+  return wrapper.findAll('button').find((b) => b.text() === 'Open' || b.text() === 'Open?')!
 }
 
 function buttonLabelled(wrapper: ReturnType<typeof mountCard>, ...labels: string[]) {
@@ -76,7 +74,7 @@ describe('DoorsCard', () => {
     const locked = mountCard({ isLocked: true })
     await buttonLabelled(locked, 'Unlock').trigger('click')
     expect(send).not.toHaveBeenCalled()
-    await buttonLabelled(locked, 'Tap again to unlock').trigger('click')
+    await buttonLabelled(locked, 'Unlock?').trigger('click')
     expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'lock', 'False'])
 
     send.mockClear()
@@ -102,7 +100,7 @@ describe('DoorsCard', () => {
 
     await bootButton(wrapper).trigger('click')
     expect(send).not.toHaveBeenCalled()
-    expect(bootButton(wrapper).text()).toBe('Tap again to open')
+    expect(bootButton(wrapper).text()).toBe('Open?')
 
     await bootButton(wrapper).trigger('click')
     const [vin, command, value, options] = send.mock.lastCall!
@@ -128,7 +126,7 @@ describe('DoorsCard', () => {
       await buttonLabelled(wrapper, 'Open').trigger('click')
       expect(send).not.toHaveBeenCalled()
 
-      await buttonLabelled(wrapper, 'Tap again to open').trigger('click')
+      await buttonLabelled(wrapper, 'Open?').trigger('click')
       const [vin, command, value, options] = send.mock.lastCall!
       expect([vin, command, value]).toEqual([VIN, 'power-tailgate', 'open'])
       expect(options?.isConfirmed?.({ trunkOpen: true } as TelemetrySnapshot)).toBe(true)
@@ -140,7 +138,7 @@ describe('DoorsCard', () => {
       expect(buttonLabels(wrapper)).toEqual(['Close'])
 
       await buttonLabelled(wrapper, 'Close').trigger('click')
-      await buttonLabelled(wrapper, 'Tap again to close').trigger('click')
+      await buttonLabelled(wrapper, 'Close?').trigger('click')
       const [, command, value, options] = send.mock.lastCall!
       expect([command, value]).toEqual(['power-tailgate', 'close'])
       expect(options?.isConfirmed?.({ trunkOpen: false } as TelemetrySnapshot)).toBe(true)

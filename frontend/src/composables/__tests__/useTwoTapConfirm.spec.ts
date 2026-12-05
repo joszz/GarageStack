@@ -4,11 +4,11 @@ import { mount } from '@vue/test-utils'
 import { CONFIRM_WINDOW_MS, useTwoTapConfirm } from '../useTwoTapConfirm'
 
 function withConfirm() {
-  const result: { confirm: ReturnType<typeof useTwoTapConfirm<number>> | null } = { confirm: null }
+  const result: { confirm: ReturnType<typeof useTwoTapConfirm> | null } = { confirm: null }
   const wrapper = mount(
     defineComponent({
       setup() {
-        result.confirm = useTwoTapConfirm<number>()
+        result.confirm = useTwoTapConfirm()
         return () => h('div')
       },
     }),
@@ -23,38 +23,52 @@ describe('useTwoTapConfirm', () => {
   it('arms on the first tap and goes ahead on the second', () => {
     const { confirm } = withConfirm()
 
-    expect(confirm.tap(7)).toBe(false)
-    expect(confirm.armed.value).toBe(7)
-    expect(confirm.tap(7)).toBe(true)
-    expect(confirm.armed.value).toBeNull()
+    expect(confirm.tap()).toBe(false)
+    expect(confirm.armed.value).toBe(true)
+    expect(confirm.tap()).toBe(true)
+    expect(confirm.armed.value).toBe(false)
   })
 
   it('lapses when the second tap does not come in time', () => {
     const { confirm } = withConfirm()
 
-    confirm.tap(7)
+    confirm.tap()
     vi.advanceTimersByTime(CONFIRM_WINDOW_MS)
 
-    expect(confirm.armed.value).toBeNull()
-    expect(confirm.tap(7)).toBe(false)
+    expect(confirm.armed.value).toBe(false)
+    expect(confirm.tap()).toBe(false)
   })
 
-  it('arming another item disarms the first', () => {
-    const { confirm } = withConfirm()
+  // A phone moves no focus on a tap, so only this keeps two buttons from waiting at once.
+  it('arming another one anywhere in the app disarms the first', () => {
+    const first = withConfirm().confirm
+    const second = withConfirm().confirm
 
-    confirm.tap(7)
-    expect(confirm.tap(8)).toBe(false)
+    first.tap()
+    expect(second.tap()).toBe(false)
 
-    expect(confirm.armed.value).toBe(8)
-    expect(confirm.tap(7)).toBe(false)
+    expect(first.armed.value).toBe(false)
+    expect(second.armed.value).toBe(true)
+    expect(first.tap()).toBe(false)
   })
 
-  it('stops its timer with the component', () => {
+  it('leaves another armed one alone when it disarms itself', () => {
+    const first = withConfirm().confirm
+    const second = withConfirm().confirm
+
+    second.tap()
+    first.disarm()
+
+    expect(second.armed.value).toBe(true)
+  })
+
+  it('disarms and stops its timer with the component', () => {
     const { confirm, wrapper } = withConfirm()
-    confirm.tap(7)
+    confirm.tap()
 
     wrapper.unmount()
 
+    expect(confirm.armed.value).toBe(false)
     expect(vi.getTimerCount()).toBe(0)
   })
 })

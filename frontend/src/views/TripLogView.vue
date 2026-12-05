@@ -183,8 +183,8 @@ const detail = computed(() => {
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
       setFavourite: (favourite: boolean) => setFavourite(entry.id, favourite),
-      joinNext: () => askJoin(entry.id, 'join'),
-      unjoin: () => askJoin(entry.id, 'unjoin'),
+      joinNext: () => joinNext(entry.id),
+      unjoin: () => unjoin(entry.id),
     },
   }
 })
@@ -261,45 +261,14 @@ function setFavourite(id: number, favourite: boolean) {
   if (vin.value) void store.setFavourite(vin.value, id, favourite)
 }
 
-// Joining two trips, and undoing a join, which loses what changed on the joined trip since, are
-// asked for in a dialog rather than done from the trip's own row.
-type JoinAction = 'join' | 'unjoin'
-const joining = ref<{ id: number; action: JoinAction } | null>(null)
-// Kept once the dialog closes, so its text stays while it fades out.
-const joinAction = ref<JoinAction>('join')
-const joinBusy = computed(() => joining.value !== null && store.saving.has(joining.value.id))
-
-function askJoin(id: number, action: JoinAction) {
-  joinAction.value = action
-  joining.value = { id, action }
+// Joining two trips, and undoing a join (which loses what changed on the joined trip since), each
+// ask for a second tap in the trip's detail first.
+async function joinNext(id: number) {
+  if (vin.value) await store.mergeWithNext(vin.value, id)
 }
 
-const joinDialog = {
-  join: {
-    title: 'tripLog.joinNext',
-    hint: 'tripLog.joinNextHint',
-    icon: 'link',
-    confirm: 'tripLog.joinNextConfirm',
-  },
-  unjoin: {
-    title: 'tripLog.unjoin',
-    hint: 'tripLog.unjoinHint',
-    icon: 'link-slash',
-    confirm: 'tripLog.unjoinConfirm',
-  },
-} as const
-
-function cancelJoin() {
-  if (!joinBusy.value) joining.value = null
-}
-
-async function confirmJoin() {
-  const pending = joining.value
-  if (vin.value && pending) {
-    if (pending.action === 'join') await store.mergeWithNext(vin.value, pending.id)
-    else if (await store.unjoin(vin.value, pending.id)) void reloadLog()
-  }
-  joining.value = null
+async function unjoin(id: number) {
+  if (vin.value && (await store.unjoin(vin.value, id))) void reloadLog()
 }
 
 // Every unclassified trip at once, from a dialog behind the unclassified card. On a phone that card
@@ -438,29 +407,6 @@ async function classifyAll(purpose: TripPurpose) {
       @classify="classifyAll"
       @close="closeClassify"
     />
-
-    <DetailModal
-      :open="joining !== null"
-      :title="t(joinDialog[joinAction].title)"
-      @close="cancelJoin"
-    >
-      <p class="text-sm">{{ t(joinDialog[joinAction].hint) }}</p>
-      <template #footer>
-        <button
-          type="button"
-          class="btn btn-outline-secondary"
-          :disabled="joinBusy"
-          @click="cancelJoin"
-        >
-          {{ t('common.cancel') }}
-        </button>
-        <button type="button" class="btn btn-warning" :disabled="joinBusy" @click="confirmJoin">
-          <font-awesome-icon :icon="joinDialog[joinAction].icon" />{{
-            t(joinDialog[joinAction].confirm)
-          }}
-        </button>
-      </template>
-    </DetailModal>
 
     <CommutePlacesModal
       :open="placesOpen"

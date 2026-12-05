@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
-import ConfirmFooter from './ConfirmFooter.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import { useMaintenanceStore } from '@/stores/maintenance'
 import { useVehicleStore } from '@/stores/vehicle'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
@@ -13,7 +13,6 @@ import { ODOMETER_FORMAT } from '@/utils/units'
 import { useUnits } from '@/composables/useUnits'
 import { useMeasureField } from '@/composables/useMeasureField'
 import { useStoreAction } from '@/composables/useStoreAction'
-import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { useConnection } from '@/composables/useConnection'
 import { useUiSettingsStore } from '@/stores/settingsUi'
@@ -46,9 +45,6 @@ const failure = () => store.actionError
 const { busy: logSaving, error: logError, run: runLog } = useStoreAction(failure)
 const { error: historyError, run: runHistory } = useStoreAction(failure)
 const { busy: deleting, error: deleteError, run: runDelete } = useStoreAction(failure)
-const pendingDelete = ref(false)
-// A log entry goes on the second tap: it moves the item's last service back, and there is no undo.
-const { armed: armedEntry, tap: tapEntry } = useTwoTapConfirm<number>()
 
 const currentItem = computed(() => store.items.find((i) => i.id === props.item?.id) ?? props.item)
 const logEntries = computed(() => (props.item ? (store.logEntries[props.item.id] ?? []) : []))
@@ -57,7 +53,6 @@ watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen || !props.item) return
-    pendingDelete.value = false
     deleteError.value = null
     logError.value = null
     historyError.value = null
@@ -88,25 +83,16 @@ async function submitLog() {
 
 async function removeLogEntry(logId: number) {
   const item = props.item
-  if (!item || !tapEntry(logId)) return
+  if (!item) return
   await runHistory(() => store.deleteLogEntry(props.vin, item.id, logId))
 }
 
-function requestDelete() {
-  deleteError.value = null
-  pendingDelete.value = true
-}
-
-function cancelDelete() {
-  pendingDelete.value = false
-}
-
 // The modal only closes once the item is really gone; a refused delete stays on screen.
-async function confirmDelete() {
+async function deleteItem() {
   const item = props.item
   if (!item) return
+  deleteError.value = null
   const deleted = await runDelete(() => store.deleteItem(props.vin, item.id))
-  pendingDelete.value = false
   if (deleted) emit('close')
 }
 </script>
@@ -203,43 +189,33 @@ async function confirmDelete() {
             </span>
             <span v-if="entry.cost != null">{{ formatCurrency(entry.cost, currency) }}</span>
             <span v-if="entry.notes" class="text-muted">{{ entry.notes }}</span>
-            <button
+            <!-- An entry moves the item's last service back, and there is no undo. -->
+            <ConfirmButton
               v-if="connection.reachable"
-              type="button"
-              class="btn btn-sm maintenance-history__delete"
-              :class="armedEntry === entry.id ? 'btn-danger' : 'btn-outline-secondary'"
-              :aria-label="
-                armedEntry === entry.id
-                  ? t('maintenance.confirmDeleteLogEntryLabel')
-                  : t('maintenance.deleteLogEntry')
-              "
-              @click="removeLogEntry(entry.id)"
-            >
-              <font-awesome-icon
-                :icon="armedEntry === entry.id ? 'triangle-exclamation' : 'trash'"
-              />
-              <template v-if="armedEntry === entry.id">{{
-                t('maintenance.confirmDeleteLogEntry')
-              }}</template>
-            </button>
+              class="btn-sm btn-outline-secondary maintenance-history__delete"
+              icon="trash"
+              :aria-label="t('maintenance.deleteLogEntry')"
+              :confirm-label="t('maintenance.confirmDelete')"
+              :confirm-aria-label="t('maintenance.confirmDeleteLogEntryLabel')"
+              @confirm="removeLogEntry(entry.id)"
+            />
           </li>
         </ul>
       </section>
     </div>
 
     <template #footer>
-      <ConfirmFooter
-        v-if="pendingDelete"
-        :question="t('maintenance.deleteConfirm')"
-        :busy="deleting"
-        @cancel="cancelDelete"
-        @confirm="confirmDelete"
-      />
-      <template v-else-if="connection.reachable">
+      <template v-if="connection.reachable">
         <span v-if="deleteError" class="text-danger text-sm" role="alert">{{ deleteError }}</span>
-        <button class="btn btn-outline-secondary" @click="requestDelete">
-          <font-awesome-icon icon="trash" />{{ t('maintenance.delete') }}
-        </button>
+        <ConfirmButton
+          class="btn-outline-secondary"
+          :disabled="deleting"
+          icon="trash"
+          :label="t('maintenance.delete')"
+          :confirm-label="t('maintenance.confirmDelete')"
+          :confirm-hint="t('maintenance.deleteHint')"
+          @confirm="deleteItem"
+        />
         <button v-if="currentItem" class="btn btn-primary" @click="emit('edit', currentItem)">
           <font-awesome-icon icon="pen-to-square" />{{ t('maintenance.editItem') }}
         </button>
