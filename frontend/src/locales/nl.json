@@ -29,28 +29,29 @@
     "map": "Kaart",
     "tripLog": "Rittenregistratie",
     "chargeHistory": "Laadgeschiedenis",
-    "climateSchedules": "Klimaatschema's",
-    "maintenance": "Onderhoud",
+    "planner": "Planning",
     "logs": "Logboek",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "vehicle": "Auto"
   },
   "chargeHistory": {
     "title": "Laadgeschiedenis",
-    "subtitle": "Laadsessies samengesteld uit opgeslagen laadstatussen. Batterij-energie is de verandering in de door de auto gemelde kWh; overige gegevens hangen af van beschikbare telemetrie.",
-    "period": "Periode",
-    "lastDays": "Laatste {days} dagen",
+    "subtitle": "Elke laadbeurt in de periode onder Filters, samengesteld uit wat de auto tijdens het laden meldde. Open een sessie voor het laadvermogen in de tijd, waar er geladen werd, en de afstand en energie sinds de laadbeurt ervoor. De kWh zijn de verandering in de batterijstand die de auto zelf meldt, niet wat de laadpaal leverde.",
+    "periodDesc": "De dagen waarvan de laadsessies worden getoond en opgeteld.",
     "sessions": "Sessies",
-    "defaultRate": "Standaardprijs per kWh (€)",
+    "defaultRate": "Standaardprijs per kWh",
     "costOfRefills": "Laadkosten",
     "pricedSessions": "{count} sessies geprijsd",
     "setRate": "Vul een tarief in",
-    "fullSessionPrice": "Totale prijs van de sessie (€)",
+    "fullSessionPrice": "Totale prijs van de sessie",
     "estimatedCost": "Geschatte kosten",
     "sessionCost": "Kosten van de sessie",
     "savePrice": "Prijs opslaan",
     "clearPrice": "Handmatige prijs verwijderen",
     "timeCharging": "Laadtijd",
     "ongoing": "Bezig",
+    "unseen": "Laadbeurt niet gezien",
+    "unseenHint": "Geen meting heeft deze laadbeurt gezien. Hij is samengesteld uit de tijden die de auto achteraf meldde, met de batterijstand van vlak ervoor en vlak erna. Het laadvermogen is niet bekend.",
     "stateOfCharge": "Laadniveau",
     "odometer": "Kilometerstand",
     "batteryEnergyGained": "Energie opgeslagen in batterij",
@@ -58,13 +59,20 @@
     "power": "Laadvermogen",
     "locationMap": "Kaart van laadlocatie",
     "locationUnavailable": "De locatie van deze sessie is niet gemeld.",
-    "distanceSincePreviousCharge": "Afstand sinds laatste laadsessie",
-    "energyUsedSincePreviousCharge": "Verbruik sinds laatste laadsessie",
-    "consumptionSincePreviousCharge": "Verbruik sinds laatste laadsessie",
+    "session": "Laadsessie",
+    "kindCharge": "{kind}-laden",
+    "energyAdded": "Energie geladen",
+    "duration": "Duur",
+    "peakPower": "Piekvermogen",
+    "sinceLastCharge": "Sinds de vorige laadsessie",
+    "distance": "Afstand",
+    "energyUsed": "Energie verbruikt",
+    "consumption": "Verbruik",
     "noPowerData": "Voor deze sessie zijn geen laadvermogensmetingen opgeslagen.",
     "notReported": "Niet gemeld",
     "empty": "Er zijn nog geen laadsessies beschikbaar.",
     "cardDesc": {
+      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "sessions": "Het aantal laadsessies in de gekozen periode, samengesteld uit de laadstatus die de auto doorgaf. Een sessie die nog bezig is telt ook mee.",
       "costOfRefills": "Het totaal voor deze periode. Een handmatig ingevoerde sessieprijs heeft voorrang; anders wordt het standaardtarief vermenigvuldigd met de gemelde batterij-energie. Sessies zonder bruikbare energie tellen niet mee; de lader kan meer energie leveren dan de batterij opslaat.",
       "batteryEnergyGained": "De toename van de energie in de batterij, opgeteld over de sessies: de energie die de batterij bereikte, minder dan wat de lader leverde. Alleen zichtbaar als de capaciteit van de batterij bekend is: bij een BEV van de auto zelf, bij een plug-in hybride zodra de echte capaciteit van het accupakket is ingesteld.",
@@ -74,10 +82,13 @@
   "dashboard": {
     "title": "Dashboard",
     "noData": "Geen gegevens beschikbaar",
+    "firstRunHint": "Er is nog niets van de auto binnengekomen. Na de eerste start logt de gateway in op je MG-account en vraagt de auto om zijn status; dat duurt een paar minuten. Een auto die slaapt, meldt zich als hij weer wakker wordt. Na een uur nog steeds niets?",
     "cardWithoutData": "Verborgen tot je auto dit doorgeeft",
     "editLayout": "Indeling bewerken",
     "doneEditing": "Klaar",
+    "editingLayout": "Indeling aanpassen",
     "resetLayout": "Standaard herstellen",
+    "resetLayoutShort": "Herstellen",
     "hideCard": "Kaart verbergen",
     "showCard": "Kaart tonen",
     "cardInfoBtn": "Kaartinformatie",
@@ -100,7 +111,7 @@
       "lights": "Aan/uit-status van groot licht, dimlicht en stadslichten.",
       "efficiencyDistance": "Totale afstand gereden vandaag.",
       "efficiencyEnergy": "Wat de auto sinds middernacht heeft verbruikt. Op een BEV of PHEV is dat elektrische energie door de hoogspanningsaccu, in kilowattuur. Op een HEV bevat diezelfde teller het brandstoftotaal van de boordcomputer en wordt die dus in liters getoond.",
-      "efficiencyCharge": "Afstand gereden sinds de laatste laadsessie.",
+      "efficiencyCharge": "Afstand gereden sinds het einde van de laatste lading. Meldt de auto dit zelf, dan wordt die waarde getoond. Doet de auto dat niet, of meldt hij meer dan de kilometerstand sinds de lading opliep (sommige auto’s sturen de afstand sinds aflevering), dan rekent GarageStack het uit: de kilometerstand nu, min de kilometerstand waar de laatste lading eindigde. Die lading is er een die een meting zag, een waarvan de auto meldt wanneer ze eindigde, of, voor een lading tussen twee metingen, een stijging van het batterijniveau met 2 punten of meer terwijl de auto stilstond. Het verschijnt zodra zo’n lading bekend is, en een zo uitgerekende waarde wordt getoond met ≈ ervoor. Alleen relevant voor PHEV en BEV.",
       "efficiencySinceCharge": "Het verbruik per afstand sinds de laatste lading, in {energyPerDistance}, waarbij {energyBetter}. Het komt uit de eigen tellers van de accu sinds de laatste lading, die bij elke lading opnieuw beginnen. Alleen relevant voor PHEV en BEV.",
       "efficiencyRatio": "Hoeveel de auto verbruikte voor de afstand van vandaag. Op een BEV of PHEV is dat {energyPerDistance}, waarbij {energyBetter}, en dat vertaalt zich direct naar elektriciteitskosten per {distance}. Op een HEV is het brandstofverbruik in {fuelConsumption}, waarbij {fuelBetter}: snelwegrijden geeft een betere waarde dan korte ritjes vanuit koude start. Als er nog geen rijgegevens beschikbaar zijn, vallen HEV en PHEV terug op een geschat brandstofverbruik ({distancePerPercent}) afgeleid van de rangecalculator van de auto, waarbij hoger zuiniger is.",
       "speed": "Actuele rijsnelheid zoals gerapporteerd door de gateway.",
@@ -112,7 +123,8 @@
       "maintenance": "Aankomende en verlopen onderhoudsitems op basis van de servicetermijnen die je zelf instelt. Klik door naar de onderhoudspagina om items toe te voegen of een uitgevoerde service te registreren.",
       "rdw": "De vervaldatum van de APK en de dagen die resten, openstaande terugroepacties en de WAM-verzekering, zoals de RDW ze voor het Nederlandse kenteken heeft geregistreerd. Klik voor de gevolgen en het herstel van elke terugroepactie.",
       "climateSchedule": "Wanneer een klimaatschema de auto weer voorverwarmt of koelt"
-    }
+    },
+    "subtitle": "Wat de auto het laatst meldde. Een geparkeerde auto meldt zich maar af en toe, dus het menu toont wanneer deze waarden zijn vastgelegd, en Vernieuwen vraagt de auto om nieuwe. Tik op een bandenspanning, of op het laad- of brandstofniveau bij de auto, voor de geschiedenis, en op de (i) van een kaart voor wat die toont. Houd een kaart ingedrukt, of gebruik Indeling bewerken, om kaarten te verplaatsen, te verbergen of te tonen. Welke kaarten er zijn hangt af van het type auto, dat je zelf kunt instellen onder Instellingen > Voertuig."
   },
   "statistics": {
     "insightsSectionLabel": "Statistiekoverzicht",
@@ -129,7 +141,10 @@
       "batteryVoltageTrend": "12V-trend",
       "parkingLocations": "Parkeerlocaties",
       "electricShare": "Elektrisch aandeel vandaag",
-      "avgSpeed": "Gem. snelheid"
+      "avgSpeed": "Gem. snelheid",
+      "fullBatteryRange": "Bereik op een volle accu",
+      "distancePerCharge": "Afstand per lading",
+      "chargeHabit": "Typische lading"
     },
     "cardDesc": {
       "distanceInRange": "De afstand die de auto in de geselecteerde periode telde, volgens zijn eigen dagteller, zodat die past bij de verbruikte energie. Een auto zonder zo'n teller krijgt in plaats daarvan het totaal van zijn ritten.",
@@ -139,17 +154,22 @@
       "periodEfficiency": "Wat de auto per afstand verbruikte in de geselecteerde periode: de energie (of brandstof) die hij telde, gedeeld door de afstand die hij op dezelfde dagen telde. Lager is beter. Wat de accu verliest terwijl de auto geparkeerd staat telt mee, dus een auto die vooral stilstaat komt hoger uit. Verschijnt zodra de periode minstens {min} rijden bevat.",
       "climateUsage": "Percentage van geregistreerde momenten waarop de klimaatvoorconditionering actief was. Geeft geen weergave van airco-gebruik tijdens het rijden.",
       "commutePattern": "Het uur van de dag met de meeste ritstarts in de geselecteerde periode - jouw meest voorkomende rijtijd.",
-      "batteryVoltageTrend": "Verandering in gemiddelde 12V-accuspanning van het begin tot het einde van de geselecteerde periode. Toont de huidige spanning als er minder dan twee dagen aan data beschikbaar is.",
+      "batteryVoltageTrend": "Hoeveel de rustspanning van de 12V-accu in de periode veranderde: het gemiddelde van de laagste geparkeerde meting per dag in de laatste week tegenover de eerste week. Dalend betekent dat de accu zwakker wordt of leeggetrokken wordt. Toont de huidige spanning bij minder dan twee dagen aan metingen.",
       "parkingLocations": "Aantal unieke parkeerplaatsen gebruikt over alle ritten in de geselecteerde periode, gebaseerd op afgeronde GPS-coordinaten.",
       "electricShare": "Geschat aandeel van de ritten vandaag op elektrisch vermogen, afgeleid van de afstand sinds de laatste laadbeurt versus de totale afstand vandaag. Alleen zichtbaar voor HEV en PHEV.",
-      "avgSpeed": "Gemiddelde rijsnelheid over alle geregistreerde GPS-punten in de geselecteerde periode, exclusief stilstaande momenten."
+      "avgSpeed": "Gemiddelde rijsnelheid over alle geregistreerde GPS-punten in de geselecteerde periode, exclusief stilstaande momenten.",
+      "fullBatteryRange": "Hoe ver de auto komt op een volle accu bij jouw rijstijl, uitgerekend uit de ladingen in de periode: de gereden afstand per procent gebruikte accu tussen twee ladingen, maal 100. Paren die te kort zijn om te lezen, en paren die ver afwijken omdat er tussendoor een lading niet is gezien, tellen niet mee. Er zijn minstens drie bruikbare paren nodig, en het geldt alleen voor een BEV, omdat een hybride een deel van de afstand op benzine rijdt.",
+      "distancePerCharge": "De afstand die meestal wordt gereden van het einde van de ene lading tot het einde van de volgende, als middelste waarde over de ladingen in de periode, zodat één heel lang stuk (een lading die de app niet zag) hem niet omhoog trekt. Er zijn minstens drie ladingen na de eerste nodig. De afstand van een plug-in hybride bevat ook wat hij op benzine reed.",
+      "chargeHabit": "Het gemiddelde accuniveau waarmee de afgeronde ladingen in de periode begonnen en eindigden, over de ladingen die beide meldden. Er zijn minstens drie ladingen nodig."
     },
     "chartDesc": {
       "evChart": "Dagelijks gemiddeld EV-accuniveau in de geselecteerde periode.",
       "tyreChart": "Dagelijkse gemiddelde bandenspanning per wiel in de geselecteerde periode. Normaal bereik voor personenwagens is circa {low} – {high} {unit}.",
       "hybridSocChart": "Dagelijks gemiddeld EV-accuniveau en brandstofniveau in de geselecteerde periode. Geeft inzicht in hoe beide energiebronnen zich samen ontwikkelen.",
       "dailyKwhChart": "De staven zijn de kWh die per dag, week of maand uit de accu kwamen, zoals de eigen teller van de auto die meldt, inclusief wat de accu verliest terwijl de auto geparkeerd staat. Een afgelopen dag telt de hoogste stand van de teller; vandaag telt alleen de toename sinds middernacht, of sinds de laatste reset van de teller. De lijn is het verbruik over dezelfde dagen, in {unit}, op de rechteras; een punt met minder dan {min} rijden heeft er geen.",
-      "dailyFuelChart": "De staven zijn de brandstof die per dag, week of maand verbruikt is, volgens de eigen teller van de boordcomputer. Een afgelopen dag telt de hoogste stand van de teller; vandaag telt alleen de toename sinds middernacht, of sinds de laatste reset van de teller. De lijn is het verbruik over dezelfde dagen, in {unit}, op de rechteras; een punt met minder dan {min} rijden heeft er geen."
+      "dailyFuelChart": "De staven zijn de brandstof die per dag, week of maand verbruikt is, volgens de eigen teller van de boordcomputer. Een afgelopen dag telt de hoogste stand van de teller; vandaag telt alleen de toename sinds middernacht, of sinds de laatste reset van de teller. De lijn is het verbruik over dezelfde dagen, in {unit}, op de rechteras; een punt met minder dan {min} rijden heeft er geen.",
+      "temperatureChart": "Wat de auto per afstand verbruikte, in {unit}, op de dagen van de gekozen periode, gegroepeerd naar hun gemiddelde buitentemperatuur, de koudste links. Lager is beter. Zo zie je hoeveel meer de auto in de kou nodig heeft. Een groep waarvan de dagen samen minder dan {min} rijden bevatten, wordt weggelaten.",
+      "battery12vChart": "De laagste meting van de 12V-accu per dag terwijl de auto geparkeerd stond, het niveau waarop hij rust: ongeveer 12,6 V vol, 12,4 V driekwart, 12,2 V half en onder 12,0 V laag. Tijdens het rijden houdt de auto hem rond 14 V, dus die metingen tellen niet mee. Een week of maand toont de laagste dag. Een lijn die blijft zakken of onder het waarschuwingsniveau duikt, wijst op een zwakke accu of iets dat hem leegtrekt."
     },
     "hybridSocChart": "EV & Brandstofniveaus",
     "weekOf": "Week van {date}",
@@ -163,22 +183,12 @@
       "week": "Brandstofverbruik per week ({unit})",
       "month": "Brandstofverbruik per maand ({unit})"
     },
-    "period": {
-      "label": "Periode",
-      "desc": "De dagen die de statistieken beslaan. Langere periodes worden per week getoond, en per maand vanaf een jaar.",
-      "preset": {
-        "last7": "Laatste 7 dagen",
-        "last30": "Laatste 30 dagen",
-        "last90": "Laatste 90 dagen",
-        "thisMonth": "Deze maand",
-        "lastMonth": "Vorige maand",
-        "thisYear": "Dit jaar",
-        "lastYear": "Vorig jaar",
-        "custom": "Eigen datums"
-      },
-      "from": "Van",
-      "to": "Tot en met"
+    "temperatureChart": {
+      "fuel": "Verbruik naar buitentemperatuur",
+      "energy": "Efficiëntie naar buitentemperatuur"
     },
+    "temperatureBand": "{from} tot {to} {unit}",
+    "periodDesc": "De dagen die de statistieken beslaan. Langere periodes worden per week getoond, en per maand vanaf een jaar.",
     "months": {
       "title": "Per maand",
       "month": "Maand",
@@ -189,7 +199,28 @@
       "efficiency": "Verbruik ({unit})",
       "total": "Totaal",
       "needsLongerPeriod": "Zichtbaar bij een periode van meer dan een maand"
+    },
+    "subtitle": "Cijfers over de periode onder Filters, berekend uit de ritten en waarden die de auto meldde. Grafieken tonen een punt per dag tot ongeveer drie maanden, per week tot een jaar en per maand daarboven, en een periode langer dan een maand krijgt een tabel per maand. De (i) van een kaart vertelt hoe het cijfer berekend is. Houd een kaart ingedrukt, of gebruik Indeling bewerken, om kaarten te verplaatsen of te verbergen.",
+    "battery12vChart": {
+      "title": "12V-accu",
+      "lowest": "Laagste geparkeerd (V)",
+      "warning": "Waarschuwingsniveau, {volts} V"
     }
+  },
+  "battery12vHistory": {
+    "title": "12V-accu",
+    "chartDesc": "Waar de 12V-accu elke dag van de afgelopen maand op rustte: zijn laagste meting terwijl de auto geparkeerd stond. Tijdens het rijden houdt de auto hem rond 14 V, dus die metingen tellen niet mee.",
+    "noData": "Nog geen geparkeerde 12V-metingen in de afgelopen maand.",
+    "monthTitle": "Afgelopen maand",
+    "lowest": "Laagste, op {date}",
+    "belowWarning": "Dagen onder {volts}",
+    "days": "{count} dag | {count} dagen",
+    "trend": {
+      "steady": "Blijft stabiel",
+      "dropping": "Daalt",
+      "rising": "Stijgt"
+    },
+    "guide": "Geparkeerd rust een gezonde 12V-accu op ongeveer 12,4 tot 12,8 V; 12,2 V is ongeveer half geladen en onder 12,0 V is laag. Eén koude nacht kan er een tiende af halen. Een accu die blijft dalen of nacht na nacht laag rust, is het waard om te laten testen."
   },
   "directions": {
     "google": "Looproute in Google Maps",
@@ -217,7 +248,7 @@
     "wentOnline": "Voertuig is online",
     "wentOffline": "Voertuig is offline gegaan",
     "gatewaySignedOut": "Inloggen bij MG mislukt",
-    "gatewaySignedOutHint": "De gateway kan niet inloggen op het MG-account, dus er komt geen nieuwe data van de auto binnen. Hij probeert het elke 15 minuten opnieuw.",
+    "gatewaySignedOutHint": "De gateway kan niet inloggen op het MG-account, dus er komt geen nieuwe data van de auto binnen. Hij probeert het elke 15 minuten opnieuw. Meestal heeft de MG-app of een ander programma met hetzelfde account ingelogd, want MG staat één sessie tegelijk toe, of is het wachtwoord gewijzigd.",
     "fuel": "Brandstof",
     "range": "Bereik",
     "odometer": "Kilometerteller",
@@ -308,7 +339,8 @@
     },
     "climateDetail": {
       "seatLeft": "Bestuurdersstoel verwarming",
-      "seatRight": "Passagiersstoel verwarming"
+      "seatRight": "Passagiersstoel verwarming",
+      "seatNotRemote": "MG biedt voor deze auto geen stoelverwarming op afstand, dus die gaat alleen in de auto zelf aan."
     },
     "speed": "Snelheid",
     "topSpeed": "Topsnelheid (laatste rit)",
@@ -356,7 +388,8 @@
     "batteryHeating": {
       "title": "Accuverwarming",
       "schedule": "Schema",
-      "startTime": "Starttijd"
+      "startTime": "Starttijd",
+      "scheduleOnly": "Deze auto verwarmt zijn accu alleen volgens een schema: MG neemt geen verzoek aan om nu te starten."
     },
     "windowsOpenCount": "{n} open"
   },
@@ -364,6 +397,7 @@
     "climate": "Klimaatbeheersing",
     "seat": {
       "off": "Uit",
+      "on": "Aan",
       "low": "Laag",
       "medium": "Middel",
       "high": "Hoog"
@@ -373,11 +407,21 @@
     "unlock": "Ontgrendelen",
     "temperature": "AC temperatuur",
     "rearDefroster": "Achterruitsverwarming",
+    "steeringWheelHeating": "Stuurverwarming",
     "mode": {
       "label": "Klimaatstand",
       "on": "Klimaat",
       "blowingonly": "Alleen ventilator",
       "front": "Voorruit ontdooien"
+    },
+    "climateRun": {
+      "length": "Klimaatregeling aan houden",
+      "minutes": "{minutes} min",
+      "until": "Houdt de klimaatregeling aan tot {time}",
+      "untilShort": "tot {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "Klimaatregeling eerder gestopt: de auto wilde die niet opnieuw starten. {detail}",
+      "restartUnanswered": "Klimaatregeling misschien eerder gestopt: de auto reageerde niet toen die opnieuw moest starten."
     },
     "findMyCar": "Zoek mijn auto",
     "findMyCarActivate": "Activeren",
@@ -394,6 +438,8 @@
     "stopCharging": "Stop",
     "plugInFirst": "Sluit de auto aan om te laden.",
     "confirmUnlockCable": "Tik nogmaals om te ontgrendelen",
+    "confirmUnlock": "Tik nogmaals om te ontgrendelen",
+    "confirmStopCharging": "Tik nogmaals om te stoppen",
     "openBoot": "Openen",
     "confirmOpenBoot": "Tik nogmaals om te openen",
     "openTailgate": "Openen",
@@ -410,6 +456,8 @@
     "saveSchedule": "Schema opslaan",
     "refresh": "Vernieuwen",
     "pending": "Verstuurd - wachten op auto...",
+    "accepted": "Uitgevoerd door de auto - wachten op de nieuwe status...",
+    "noAnswer": "Nog geen antwoord van de auto. Misschien voert hij het nog uit; kijk over een minuut opnieuw.",
     "error": "Commando mislukt",
     "rejected": "De auto heeft het commando niet uitgevoerd"
   },
@@ -418,11 +466,7 @@
     "shownDay": "{day} wordt getoond",
     "showPeriod": "Terug naar de periode",
     "noTrips": "Geen ritten opgeslagen",
-    "dateRange": "Periode",
-    "last7days": "Afgelopen 7 dagen",
-    "last30days": "Afgelopen 30 dagen",
-    "last90days": "Afgelopen 90 dagen",
-    "dateRangeDesc": "Filtert de ritten op de kaart en in de lijst",
+    "periodDesc": "Filtert de ritten op de kaart en in de lijst",
     "heatmap": "Heatmap",
     "heatmapDesc": "Toont hoe vaak elke weg is gereden, gemeten naar afstand en niet naar stilstaan",
     "routeOutline": "Route omlijning",
@@ -435,6 +479,14 @@
     "speedOverlayDesc": "Zichtbaar wanneer een enkele rit is geselecteerd",
     "speedLimitOverlay": "Snelheidslimieten",
     "speedLimitOverlayDesc": "Kleur de geselecteerde rit naar wat er volgens OpenStreetMap langs de route stond aangegeven.",
+    "layerTabs": {
+      "label": "Laaggroepen",
+      "routes": "Alle ritten",
+      "routesShort": "Routes",
+      "trip": "Geselecteerde rit",
+      "tripShort": "Rit",
+      "places": "Plaatsen"
+    },
     "speedLimitUnder": "Binnen de limiet",
     "speedLimitOver": "Boven de limiet",
     "speedLimitUnknown": "Geen limiet in OSM",
@@ -455,6 +507,8 @@
     "chargingStalls": "laadpunten",
     "fuelStations": "Tankstations",
     "fuelStationsDesc": "Toont tankstations bij jouw locatie.",
+    "phoneGps": "Telefoon-GPS",
+    "phoneGpsDesc": "Voegt de stukken die een telefoon vastlegde (via Dawarich of de app) toe aan de ritten, gestippeld getekend. Uit toont de kaart alleen wat de auto zelf vastlegde.",
     "serviceAreas": "Verzorgingsplaatsen",
     "serviceAreasDesc": "Toont verzorgingsplaatsen op de snelweg bij jouw locatie.",
     "speedCameras": "Flitsers",
@@ -492,7 +546,8 @@
     "inProgress": "Rit onderweg",
     "durationMinutes": "{n} min",
     "durationHoursMinutes": "{h} u {m} min",
-    "editRoute": "Route bewerken"
+    "editRoute": "Route bewerken",
+    "subtitle": "Alle ritten in de periode onder Filters, met een heatmap van de wegen waar je het meest rijdt. Kies een rit in de lijst of op de kaart om de route over de gereden wegen te zien. De knoppen op de kaart centreren die op de auto en kiezen wat de kaart tekent, zoals snelheidskleuren, snelheidslimieten en laad- of tankstations. Gestippelde stukken zijn door een telefoon vastgelegd in plaats van door de auto, en met het potlood bij een gekozen rit herstel je een route die de auto verkeerd vastlegde."
   },
   "pwa": {
     "install": {
@@ -524,6 +579,7 @@
     "empty": "Geen meldingen",
     "active": "Actief",
     "archived": "Gearchiveerd",
+    "listsLabel": "Meldingenlijsten",
     "archive": "Archiveren",
     "archiveAll": "Alles archiveren",
     "delete": "Verwijderen",
@@ -535,9 +591,13 @@
     "minutesAgo": "{n} min geleden",
     "hoursAgo": "{n}u geleden",
     "typeFilter": "Typefilter",
-    "typeFilterDesc": "Kies welke meldingstypen dit apparaat toont en als pushmelding krijgt.",
+    "typeFilterDesc": "Kies welke meldingstypen dit apparaat toont en als pushmelding krijgt. Het week- en maandoverzicht staan uit tot je ze aanzet, en komen alleen op een apparaat met pushmeldingen aan.",
     "selectAll": "Alles selecteren",
     "deselectAll": "Alles deselecteren",
+    "scope": "Auto",
+    "scopeDesc": "Kies voor welke auto de lijst hieronder geldt. Een type dat voor alle auto’s uit staat, blijft voor elke auto uit.",
+    "scopeAll": "Alle auto’s",
+    "offForAllCars": "Uit voor alle auto’s",
     "categories": {
       "lowTyre": "Lage bandenspanning",
       "highTyre": "Hoge bandenspanning",
@@ -552,6 +612,7 @@
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
       "climateSchedule": "Geplande klimaatregeling",
+      "climateRun": "Klimaatregeling langer aan (stopt zo, eerder gestopt)",
       "maintenance": "Onderhoudsherinneringen",
       "rdw": "APK, terugroepacties en verzekering (RDW)",
       "low12v": "Lage 12V-accu",
@@ -559,7 +620,9 @@
       "gatewayLogin": "Inloggen bij MG mislukt",
       "dataStale": "Geen data van de auto",
       "placeArrival": "Aangekomen thuis of op het werk",
-      "placeDeparture": "Vertrokken van huis of werk"
+      "placeDeparture": "Vertrokken van huis of werk",
+      "weeklySummary": "Weekoverzicht (maandagochtend)",
+      "monthlySummary": "Maandoverzicht (op de 1e)"
     }
   },
   "auth": {
@@ -582,6 +645,44 @@
     "ssoFailed": "Eenmalig inloggen is mislukt, probeer het opnieuw",
     "noSignInMethod": "Er is geen aanmeldmethode ingesteld. Configureer een wachtwoordlogin of een OIDC-provider.",
     "apiUnreachable": "Geen verbinding met de API. Mogelijk start deze nog op."
+  },
+  "account": {
+    "title": "Account",
+    "open": "Account van {name}",
+    "sessionSection": "Sessie",
+    "signInMethod": "Ingelogd met",
+    "methodPassword": "Wachtwoord",
+    "methodProvider": "Single sign-on",
+    "sessionEnds": "Sessie verloopt",
+    "signOutOthersHint": "Elk apparaat heeft een eigen sessie. Andere apparaten uitloggen beëindigt elke sessie van dit account behalve deze. API-tokens en agenda-feeds zijn geen sessies en blijven werken.",
+    "signOutOthers": "Andere apparaten uitloggen",
+    "confirmSignOutOthers": "Tik nogmaals om andere apparaten uit te loggen",
+    "othersSignedOut": "Alle andere apparaten zijn uitgelogd.",
+    "signOutOthersFailed": "Andere apparaten uitloggen is mislukt. Probeer het opnieuw.",
+    "securitySection": "Beveiliging",
+    "notices": {
+      "sharedMgPassword": "De login gebruikt het wachtwoord van je MG-account, omdat AUTH_PASSWORD niet is ingesteld. Wie het kent, heeft ook je MG-account en daarmee de auto. Stel AUTH_USERNAME en AUTH_PASSWORD in voor een eigen login.",
+      "oidcOpenAccess": "Elk account dat je identity provider accepteert, kan inloggen en de auto bedienen. Beperk de toegang bij de provider, of stel OIDC_ALLOWED_GROUPS of OIDC_ALLOWED_EMAILS in.",
+      "passwordLoginAlongsideOidc": "De ingebouwde wachtwoordlogin staat aan naast single sign-on: een tweede ingang waar je provider niets van weet. Geef hem een sterk eigen wachtwoord, of zet hem uit."
+    },
+    "noticesHelp": "Inloggen instellen",
+    "avatarColor": "Avatarkleur",
+    "avatarColorDesc": "Hoe je initialen in het menu worden getekend.",
+    "customColor": "Kleur",
+    "accessSection": "Toegang voor apps",
+    "accessHint": "Met API-tokens lezen scripts en dashboards je gegevens, en een agenda-feed toont wat eraan komt in een agenda-app.",
+    "manageAccess": "Tokens en agenda-feeds beheren",
+    "colors": {
+      "auto": "Automatisch",
+      "blue": "Blauw",
+      "teal": "Blauwgroen",
+      "green": "Groen",
+      "orange": "Oranje",
+      "red": "Rood",
+      "pink": "Roze",
+      "purple": "Paars",
+      "custom": "Je eigen kleur"
+    }
   },
   "settings": {
     "tabs": {
@@ -646,12 +747,29 @@
       "silver": "Zilver",
       "white": "Parelwit",
       "anthracite": "Antraciet",
+      "black": "Zwart",
       "green": "Groen",
-      "purple": "Paars"
+      "custom": "Eigen kleuren",
+      "primary": "Primaire kleur",
+      "secondary": "Secundaire kleur"
+    },
+    "device": {
+      "title": "Dit apparaat"
+    },
+    "phoneGps": {
+      "label": "GPS opnemen tijdens ritten",
+      "desc": "Stuurt de locatie van deze telefoon naar GarageStack zolang de app op het scherm open is, om de gaten tussen de eigen posities van de auto in zijn ritten op te vullen. Alleen zolang GarageStack vooraan staat: een navigatie-app erboven stopt het. Posities worden 30 dagen bewaard.",
+      "needsScreen": "Werkt alleen met het scherm aan, zodat de app tijdens de rit op het scherm blijft.",
+      "denied": "Locatietoegang is geblokkeerd voor GarageStack. Sta die toe in de instellingen van de telefoon en zet dit daarna opnieuw aan.",
+      "recording": "De positie van de telefoon wordt opgenomen."
+    },
+    "keepScreenOn": {
+      "label": "Scherm aan houden",
+      "desc": "Voorkomt dat het scherm dimt of vergrendelt zolang de app open is, voor een telefoon in een houder of een tablet aan de muur. Kost meer batterij."
     },
     "dashboard": {
       "cardInfoIcons": "Info-iconen tonen",
-      "cardInfoIconsDesc": "Voegt aan elke kaart op het dashboard en bij de statistieken een knop toe die uitlegt wat de kaart toont.",
+      "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
       "mapBackdrop": "Kaart achter het dashboard",
       "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart."
     },
@@ -670,6 +788,25 @@
       "phev": "PHEV (Plug-in hybride)",
       "bev": "BEV (Volledig elektrisch)"
     },
+    "vehicleSettings": {
+      "title": "Instellingen voor {car}",
+      "desc": "De eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaard van de server, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
+      "noDefault": "Niet ingesteld",
+      "save": "Opslaan",
+      "undo": "Wijzigingen ongedaan maken",
+      "saved": "Opgeslagen.",
+      "fields": {
+        "hvBatteryCapacityKwh": "Accucapaciteit (kWh)",
+        "tyreLowBar": "Lage bandenspanning ({unit})",
+        "tyreGoodBar": "Goede bandenspanning ({unit})",
+        "tyreHighBar": "Hoge bandenspanning ({unit})",
+        "tyreDropBar": "Marge langzaam lek ({unit})",
+        "auxBatteryLowVolt": "Lage 12V-accu (V)",
+        "lowFuelPercent": "Weinig brandstof (%)",
+        "lowEvPercent": "Lage lading (%)",
+        "climateRunMinutes": "Klimaatregeling aan (minuten)"
+      }
+    },
     "licensePlate": {
       "title": "Kenteken",
       "desc": "Het Nederlandse kenteken van de auto, voor de APK-datum, terugroepacties en verzekering die de RDW heeft geregistreerd. Alleen het kenteken gaat naar de RDW.",
@@ -682,7 +819,11 @@
     },
     "powerTailgate": {
       "label": "Elektrische achterklep",
-      "desc": "Zet dit aan als de achterklep van de auto vanzelf opent en sluit. De Deuren-kaart kan hem dan openen en sluiten, in plaats van alleen ontgrendelen. Een auto zonder elektrische achterklep weigert de opdracht."
+      "desc": "Zet dit aan als de achterklep van de auto vanzelf opent en sluit. De Deuren-kaart kan hem dan openen en sluiten, in plaats van alleen ontgrendelen. Het staat al aan als de auto zelf een elektrische achterklep meldt. Een auto zonder elektrische achterklep weigert de opdracht."
+    },
+    "steeringWheelHeating": {
+      "label": "Stuurverwarming",
+      "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
     },
     "commutePlaces": {
       "title": "Thuis en werk",
@@ -696,6 +837,8 @@
       "regionDesc": "Bepaalt de datumnotatie, en de klok en eenheden die op automatisch staan.",
       "clock": "Klok",
       "clockDesc": "Hoe tijdstippen worden geschreven.",
+      "currency": "Valuta",
+      "currencyDesc": "Waarin onderhoudskosten worden getoond. Wisselen geeft de bedragen een ander teken; het rekent ze niet om.",
       "clockOptions": {
         "h23": "24-uurs ({example})",
         "h12": "12-uurs ({example})"
@@ -774,7 +917,7 @@
     },
     "tripLogExport": {
       "title": "Rittenregistratie",
-      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden die een rittenregistratie vraagt. Verborgen ritten blijven buiten de export. Adressen die nog niet zijn opgezocht, worden eerst opgezocht; voor een heel jaar kan dat even duren.",
+      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden die een rittenregistratie vraagt. Verborgen ritten blijven buiten de export. Adressen die nog niet zijn opgezocht, worden eerst opgezocht; voor een heel jaar kan dat even duren. GarageStack is door geen enkele belastingdienst gecertificeerd: controleer de registratie voordat je die inlevert.",
       "download": "CSV downloaden",
       "lookingUp": "Adressen opzoeken: nog {n} rit | Adressen opzoeken: nog {n} ritten",
       "empty": "Geen ritten in deze periode."
@@ -807,10 +950,14 @@
     "mpg": "mpg",
     "litre": "L",
     "gallon": "gal",
+    "metre": "m",
+    "foot": "ft",
     "lowerIsBetter": "lager beter is",
     "higherIsBetter": "hoger beter is"
   },
   "common": {
+    "troubleshooting": "Bekijk de probleemoplossing",
+    "aboutPage": "Over deze pagina",
     "apply": "Toepassen",
     "kwh": "kWh",
     "on": "Aan",
@@ -830,12 +977,26 @@
     "online": "Online",
     "offline": "Offline",
     "min": "min",
-    "fetched": "Opgehaald",
-    "recorded": "Geregistreerd",
     "retry": "Opnieuw proberen",
     "hour": "Uur",
     "minute": "Minuut",
     "dayPeriod": "Ochtend of middag"
+  },
+  "period": {
+    "label": "Periode",
+    "preset": {
+      "last7": "Laatste 7 dagen",
+      "last30": "Laatste 30 dagen",
+      "last90": "Laatste 90 dagen",
+      "thisMonth": "Deze maand",
+      "lastMonth": "Vorige maand",
+      "thisYear": "Dit jaar",
+      "lastYear": "Vorig jaar",
+      "custom": "Eigen datums"
+    },
+    "from": "Van",
+    "to": "Tot en met",
+    "maxDays": "Hoogstens {days} dagen."
   },
   "demo": {
     "banner": "Demo modus - alleen voorbeelddata wordt getoond",
@@ -848,7 +1009,6 @@
     "state": "Status",
     "charging": "Laden",
     "soc": "Batterij SOC",
-    "temperature": "Temperatuur",
     "driver": "Bestuurder",
     "passenger": "Passagier",
     "rearLeft": "Achter L",
@@ -866,19 +1026,40 @@
     "isCharging": "Laden",
     "interior": "Interieur",
     "exterior": "Exterieur",
-    "speed": "Snelheid"
+    "speed": "Snelheid",
+    "tabs": {
+      "label": "Groepen demobediening",
+      "car": "Auto",
+      "driving": "Rijden",
+      "energy": "Energie",
+      "climate": "Klimaat",
+      "tyres": "Banden"
+    },
+    "motion": "Geparkeerd of rijdend",
+    "parked": "Geparkeerd",
+    "driving": "Rijdend",
+    "chargingType": "Soort lader",
+    "chargingPower": "Laadvermogen",
+    "levels": "Niveaus",
+    "fuel": "Brandstof",
+    "auxBattery": "12V-accu",
+    "frontLeft": "Voor L",
+    "frontRight": "Voor R",
+    "failed": "De demoauto nam die wijziging niet over. Probeer het opnieuw."
   },
   "tripLog": {
     "title": "Rittenregistratie",
-    "subtitle": "Leg per rit vast waarvoor die was, met de adressen en kilometerstanden die een rittenregistratie vraagt, en exporteer de registratie als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto geparkeerd is.",
+    "subtitle": "Leg per rit vast waarvoor die was, met de adressen en kilometerstanden die een rittenregistratie vraagt, en exporteer de registratie als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto geparkeerd is. Ritten tussen thuis en werk worden als woon-werk ingedeeld: stel de plaatsen in onder Instellingen > Voertuig > Thuis en werk, of vanaf het begin of eind van een rit.",
     "year": "Jaar",
     "month": "Maand",
     "wholeYear": "Heel het jaar",
-    "moreFigures": "Doelen tonen",
-    "fewerFigures": "Doelen verbergen",
     "totalsLabel": "Afstand per doel",
+    "withPurpose": "Met een doel",
+    "purposesOpen": "Afstand per doel tonen",
     "totalLabel": "{purpose} ({n})",
     "classifyAll": "{n} rit ({distance}) heeft nog geen doel. Markeer als: | {n} ritten ({distance}) hebben nog geen doel. Markeer ze allemaal als:",
+    "classifyTitle": "Ritten zonder doel indelen",
+    "classifyOpen": "Deel ze allemaal tegelijk in",
     "allTrips": "Alle ritten ({n})",
     "allTripsTitle": "Alle ritten",
     "shareOfDistance": "{percent}% van de afstand",
@@ -888,6 +1069,8 @@
       "averageTrip": "Gemiddelde rit",
       "longestTrip": "Langste rit",
       "averageSpeed": "Gemiddelde snelheid",
+      "fuelUsed": "Brandstof verbruikt",
+      "consumption": "Gemiddeld verbruik",
       "open": "Rijtijd, gemiddelde en langste rit en gemiddelde snelheid tonen"
     },
     "cardDesc": {
@@ -895,11 +1078,13 @@
       "business": "De afstand van de ritten die als zakelijk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
       "commute": "De afstand van de ritten die als woon-werk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder. Zodra thuis en werk zijn ingesteld onder Instellingen > Voertuig > Thuis en werk, worden ritten daartussen vanzelf als woon-werk ingedeeld.",
       "private": "De afstand van de ritten die als privé zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
-      "unclassified": "De afstand van de ritten die nog geen doel hebben. Kies per rit een doel in de lijst, of deel ze allemaal tegelijk in met de knoppen onder deze cijfers.",
+      "unclassified": "De afstand van de ritten die nog geen doel hebben. Kies per rit een doel in de lijst, of tik op deze kaart om ze allemaal tegelijk in te delen.",
       "drivingTime": "De tijd van vertrek tot aankomst, opgeteld over alle ritten in deze periode. Stilstand in het verkeer telt mee, de tijd geparkeerd tussen ritten niet.",
       "averageTrip": "De afstand van de periode gedeeld door het aantal ritten.",
       "longestTrip": "De afstand van de langste rit in deze periode.",
-      "averageSpeed": "De afstand van de periode gedeeld door de rijtijd, dus stilstand in het verkeer en voor verkeerslichten haalt hem omlaag. De gemiddelde snelheid in de details van een rit gebruikt in plaats daarvan de snelheden die de auto tijdens het rijden doorgaf."
+      "averageSpeed": "De afstand van de periode gedeeld door de rijtijd, dus stilstand in het verkeer en voor verkeerslichten haalt hem omlaag. De gemiddelde snelheid in de details van een rit gebruikt in plaats daarvan de snelheden die de auto tijdens het rijden doorgaf.",
+      "fuelUsed": "De brandstof die de boordcomputer telde over de ritten in deze periode. Ritten waarvoor de auto niets doorgaf tellen niet mee.",
+      "consumption": "De verbruikte brandstof over de afstand van dezelfde ritten. Lager is beter. Getoond zodra die ritten samen minstens {min} beslaan."
     },
     "detail": {
       "title": "Ritdetails",
@@ -910,8 +1095,14 @@
       "averageSpeed": "Gem. snelheid",
       "averageSpeedHint": "Het gemiddelde van de snelheden die de auto tijdens het rijden doorgaf",
       "topSpeed": "Topsnelheid",
+      "fuelUsed": "Brandstof verbruikt",
+      "fuelUsedHint": "Wat de boordcomputer telde vanaf vertrek tot de auto geparkeerd stond",
+      "consumption": "Verbruik",
+      "consumptionHint": "De verbruikte brandstof over de afstand van de rit. Weggelaten bij een rit korter dan 1 km, waar het vooral afronding is.",
       "speed": "Snelheid",
-      "speedChart": "Snelheid tijdens de rit"
+      "speedChart": "Snelheid tijdens de rit",
+      "elevation": "Hoogte",
+      "elevationChart": "Hoogte tijdens de rit"
     },
     "purposeLabel": "Doel",
     "purpose": {
@@ -937,8 +1128,14 @@
       "odometerStart": "Beginstand ({unit})",
       "odometerEnd": "Eindstand ({unit})",
       "distance": "Afstand ({unit})",
+      "fuel": "Brandstof ({unit})",
       "purpose": "Soort rit",
       "notes": "Notities"
+    },
+    "gpx": {
+      "download": "GPX",
+      "hint": "De route opslaan als GPX-bestand, voor een routeplanner, een sportapp of het geotaggen van foto's",
+      "name": "{date}: {from} naar {to}"
     },
     "places": {
       "title": "Thuis en werk",
@@ -983,7 +1180,10 @@
     "hideHint": "Laat deze rit weg uit de kaart, de statistieken, het dashboard en deze totalen, bij een fout in de positie. Hij blijft staan bij de verborgen ritten.",
     "joinNext": "Samenvoegen met volgende rit",
     "joinNextConfirm": "Ritten samenvoegen",
-    "joinNextHint": "Voegt deze rit samen met de rit erna, voor een rit die door een korte stop, zoals bij een tankstation, in tweeën is gesplitst. Kan niet ongedaan worden gemaakt.",
+    "joinNextHint": "Voegt deze rit samen met de rit erna, voor een rit die door een korte stop, zoals bij een tankstation, in tweeën is gesplitst. Je kunt dit ongedaan maken vanuit de samengevoegde rit.",
+    "unjoin": "Samenvoegen ongedaan maken",
+    "unjoinConfirm": "Ritten splitsen",
+    "unjoinHint": "Zet de twee ritten waaruit deze rit is samengevoegd terug zoals ze vóór het samenvoegen waren. Wijzigingen die je sindsdien aan deze rit hebt gemaakt, gaan verloren.",
     "filter": {
       "period": "Periode",
       "periodDesc": "De maand, of het hele jaar, waarvan de ritten worden getoond en opgeteld.",
@@ -992,7 +1192,9 @@
     "showHidden": "Verborgen rit tonen | {n} verborgen ritten tonen",
     "editRoute": "Route bewerken",
     "edited": "Bewerkt",
-    "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller."
+    "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller.",
+    "unseen": "Rit niet gezien",
+    "unseenHint": "De auto meldde tijdens deze rit geen positie. De route is met streepjes getekend, als rechte lijn tussen waar hij stond, en de afstand komt van de kilometerteller."
   },
   "tripEdit": {
     "title": "Route bewerken",
@@ -1035,7 +1237,7 @@
   },
   "maintenance": {
     "title": "Onderhoud",
-    "subtitle": "Houd terugkerende onderhoudsitems voor je auto bij en ontvang een melding als ze verschuldigd zijn.",
+    "subtitle": "Houd de onderhoudsitems van de auto bij, elk met een afstandsinterval, een tijdsinterval of beide, wat het eerst komt. Een item is bijna verschuldigd bij 90 % van het interval; je krijgt dan een melding, en opnieuw zodra het verlopen is. Een onderhoudsbeurt vastleggen laat het interval opnieuw beginnen, en de kosten tellen bovenaan op.",
     "addItem": "Item toevoegen",
     "editItem": "Item bewerken",
     "delete": "Verwijderen",
@@ -1069,8 +1271,14 @@
     "logForm": {
       "performedAt": "Servicedatum",
       "odometer": "Kilometerstand ({unit})",
+      "cost": "Kosten ({currency})",
       "notes": "Notities",
       "submit": "Onderhoud registreren"
+    },
+    "costs": {
+      "thisYear": "Uitgegeven dit jaar",
+      "note": "Vorig jaar {lastYear} · Totaal {allTime}",
+      "hint": "Wat de onderhoudsbeurten die je met kosten hebt vastgelegd bij elkaar kosten, per jaar waarin ze zijn gedaan."
     },
     "status": {
       "unknown": "Nog niet bijgehouden",
@@ -1083,9 +1291,20 @@
       "moreCount": "+{count} meer"
     }
   },
+  "planner": {
+    "title": "Planning",
+    "subtitle": "Binnenkort toont wat er voor de auto aankomt, het eerstvolgende bovenaan: de volgende keer dat elk klimaatschema loopt, het onderhoud dat eraan komt en de APK, met alles wat over tijd is helemaal bovenaan. Kies een schema of onderdeel om het te openen.",
+    "comingUp": "Binnenkort",
+    "nothingComingUp": "Nog niets gepland. Voeg een klimaatschema of onderhoudsonderdeel toe, dan verschijnt hier wat eraan komt.",
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "atDistance": "Bij {distance}",
+    "climate": "Klimaat aan",
+    "apk": "APK verloopt"
+  },
   "climateSchedules": {
     "title": "Klimaatschema's",
-    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit.",
+    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. Elke keer dat een schema draait, krijg je een melding of de auto de klimaatregeling startte, en een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
     "addSchedule": "Schema toevoegen",
     "editSchedule": "Schema bewerken",
     "delete": "Verwijderen",
@@ -1180,7 +1399,8 @@
         "intervalKmOutOfRange": "Het afstandsinterval valt buiten wat GarageStack accepteert.",
         "intervalMonthsOutOfRange": "Het tijdsinterval moet tussen 1 en 120 maanden liggen.",
         "serviceDateInFuture": "De servicedatum kan niet in de toekomst liggen.",
-        "odometerNegative": "De kilometerstand kan niet negatief zijn."
+        "odometerNegative": "De kilometerstand kan niet negatief zijn.",
+        "costOutOfRange": "De kosten moeten tussen 0 en 1.000.000 liggen, in hele centen."
       },
       "climateSchedule": {
         "limitReached": "Een auto kan hooguit 20 schema's hebben.",
@@ -1206,7 +1426,10 @@
         "overlapsNext": "De rit kan niet eindigen nadat de volgende rit begon.",
         "pointTooFast": "Een stuk van deze route zou betekenen dat er harder dan 250 km/u is gereden.",
         "changed": "Deze rit is veranderd terwijl je hem bewerkte, bijvoorbeeld doordat de gps van je telefoon is toegevoegd. Er is niets opgeslagen. Laad de pagina opnieuw en breng de wijziging nog eens aan.",
-        "routeUnreadable": "De route van deze rit kan niet worden gelezen, dus hij kan niet worden bewerkt."
+        "routeUnreadable": "De route van deze rit kan niet worden gelezen, dus hij kan niet worden bewerkt.",
+        "notJoined": "Deze rit is niet samengevoegd, of is samengevoegd voordat dat ongedaan gemaakt kon worden.",
+        "joinUnreadable": "Waaruit deze rit is samengevoegd kan niet worden gelezen, dus het samenvoegen kan niet ongedaan worden gemaakt.",
+        "unjoinOverlaps": "Een andere rit valt nu in de tijd van een van de twee ritten, dus het samenvoegen kan niet ongedaan worden gemaakt. Pas die rit eerst aan."
       },
       "push": {
         "notConfigured": "Pushmeldingen zijn op deze server niet ingesteld.",
@@ -1236,6 +1459,15 @@
       "rdw": {
         "disabled": "Opzoeken bij de RDW staat uit op deze server.",
         "invalidPlate": "Een kenteken bestaat uit letters en cijfers, hoogstens 8 zonder de streepjes."
+      },
+      "vehicleSettings": {
+        "outOfRange": "Een waarde valt buiten het bereik dat is toegestaan.",
+        "tyreOrder": "De bandenspanningen moeten oplopen van laag via goed naar hoog.",
+        "batteryOnHybrid": "Een hybride zonder stekker heeft geen eigen accucapaciteit.",
+        "vehicleTypeUnknown": "Kies HEV, PHEV of BEV.",
+        "bodyNotObject": "De instellingen konden niet worden gelezen.",
+        "unknownField": "Een van de verstuurde instellingen bestaat niet.",
+        "wrongType": "Een instelling moet een getal zijn, of leeg."
       }
     }
   },
@@ -1331,9 +1563,81 @@
     "lastAttemptFailed": "De laatste poging de RDW te vragen is mislukt; later wordt het opnieuw geprobeerd.",
     "source": "Bron: open data van de RDW"
   },
+  "carStatus": {
+    "unknown": "Status onbekend",
+    "noServer": "Geen verbinding",
+    "connectionLabel": "Verbinding: {status}",
+    "connectionTitle": "Verbinding",
+    "carSection": "Auto",
+    "status": "Status van de auto",
+    "lastOnline": "Laatst online gezien",
+    "offlineHint": "De gateway noemt de auto offline na een paar mislukte pogingen achter elkaar. De app zegt dat pas als het 2 minuten duurt, zodat een kort signaalverlies onderweg niet opvalt.",
+    "noServerHint": "GarageStack is niet bereikbaar, dus dit is de auto en zijn MG-account zoals dit apparaat ze het laatst hoorde. Nieuwe gegevens verschijnen weer zodra de server antwoordt.",
+    "linksSection": "Tussen de auto en deze pagina",
+    "gateway": "MG-account",
+    "signedIn": "Ingelogd",
+    "notKnown": "Nog niet bekend",
+    "server": "GarageStack-server",
+    "reachable": "Bereikbaar",
+    "unreachable": "Niet bereikbaar",
+    "liveUpdates": "Live-updates",
+    "connected": "Verbonden",
+    "paused": "Gepauzeerd",
+    "linksHint": "Nieuwe data gaat van de auto via het MG-account van de gateway naar de server, en van daar naar deze pagina. Valt een schakel weg, dan stopt dat.",
+    "dataDetails": "Datadetails",
+    "dataDetailsStale": "Datadetails: al meer dan {hours} uur geen melding van de auto",
+    "dataTitle": "Data",
+    "fetched": "Opgehaald door deze app",
+    "reported": "Laatste melding van de auto",
+    "vehicleState": "Voertuigstatus",
+    "chargeState": "Laadstatus",
+    "staleWarning": "Al meer dan {hours} uur geen melding van de auto. De gateway kan uit staan of uitgelogd zijn, of de auto is buiten bereik. Vernieuwen vraagt het nu aan de auto.",
+    "staleNotice": "Laatste melding van de auto: {time}. Wat deze pagina toont, kan verouderd zijn.",
+    "pollingHint": "Zolang de auto rijdt of laadt, vraagt de gateway vaak om nieuwe data. Een geparkeerde auto die slaapt vraagt hij ongeveer één keer per dag, dus data van een paar uur oud is dan normaal.",
+    "refreshNow": "Nu vernieuwen",
+    "withRelative": "{time} ({relative})"
+  },
   "offline": {
     "savedState": "Geen verbinding met GarageStack. Dit is de auto zoals laatst gezien, {time}.",
     "savedPage": "Geen verbinding met GarageStack. Deze pagina toont wat dit apparaat laatst heeft geladen, {time}.",
     "savedPageUnknown": "Geen verbinding met GarageStack. Deze pagina toont wat dit apparaat laatst heeft geladen."
+  },
+  "poi": {
+    "fee": {
+      "paid": "Betaald",
+      "free": "Gratis"
+    },
+    "parking": {
+      "title": "Parkeerplaats",
+      "layer": "Parkeergarages",
+      "layerDesc": "Parkeergarages, ondergrondse garages, P+R en parkeerterreinen met een naam, uit OpenStreetMap. Pop-ups tonen het tarief, de maximale hoogte en het aantal plaatsen als die bekend zijn.",
+      "kind": {
+        "multiStorey": "Parkeergarage",
+        "underground": "Ondergronds",
+        "surface": "Buiten"
+      },
+      "parkRide": "P+R",
+      "maxHeight": "Maximale hoogte {height}",
+      "capacity": "{count} plaatsen"
+    },
+    "carWash": {
+      "title": "Wasstraat",
+      "layer": "Wasstraten",
+      "layerDesc": "Wasstraten en wasboxen uit OpenStreetMap.",
+      "selfService": "Zelf wassen",
+      "automated": "Automatisch"
+    },
+    "air": {
+      "title": "Bandenpomp",
+      "layer": "Bandenpompen",
+      "layerDesc": "Plekken om je banden op te pompen, bij tankstations en los, uit OpenStreetMap.",
+      "atFuelStation": "Bij het tankstation"
+    },
+    "repair": {
+      "title": "Garage",
+      "layer": "Garages",
+      "layerDesc": "Autogarages en bandenspecialisten uit OpenStreetMap.",
+      "tyres": "Bandenspecialist"
+    }
   }
 }

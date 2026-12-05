@@ -29,6 +29,7 @@ function context(
     rdwPlateSet,
     todayStat: null,
     counterScale: scale,
+    reachable: true,
   }
 }
 
@@ -42,6 +43,11 @@ describe('card registry', () => {
   it('shows the RDW card only for a plate the deployment looks up', () => {
     expect(cardHasData('rdw', context({}))).toBe(false)
     expect(cardHasData('rdw', context({}, 'phev', null, true))).toBe(true)
+  })
+
+  it('leaves the find-my-car command out while the server cannot be reached', () => {
+    expect(cardHasData('findMyCar', context({}))).toBe(true)
+    expect(cardHasData('findMyCar', { ...context({}), reachable: false })).toBe(false)
   })
 
   it('treats a card without a predicate as always having data', () => {
@@ -74,6 +80,18 @@ describe('card registry', () => {
     const status = { mileageSinceLastCharge: 25 }
     expect(cardHasData('efficiencyCharge', context(status, 'unknown'))).toBe(false)
     expect(cardHasData('efficiencyCharge', context(status, 'hev'))).toBe(false)
+    expect(cardHasData('efficiencyCharge', context(status, 'bev'))).toBe(true)
+  })
+
+  // The car's own energy counter over a distance GarageStack worked out would mix two windows.
+  it('has no efficiency since the last charge where the distance was worked out, but still the distance', () => {
+    const status = {
+      powerUsageSinceLastCharge: 8.2,
+      mileageSinceLastCharge: 46,
+      mileageSinceLastChargeCalculated: true,
+    }
+
+    expect(cardHasData('efficiencySinceCharge', context(status, 'bev'))).toBe(false)
     expect(cardHasData('efficiencyCharge', context(status, 'bev'))).toBe(true)
   })
 

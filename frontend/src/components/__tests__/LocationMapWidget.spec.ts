@@ -5,6 +5,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import type { TelemetrySnapshot, Trip, Vehicle } from '@/services/vehicleApi'
+import type { Place } from '@/services/mapApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import LocationMapWidget from '../LocationMapWidget.vue'
 
@@ -34,12 +35,14 @@ vi.mock('@vue-leaflet/vue-leaflet', () => {
 vi.mock('@/composables/useBasemap', () => ({ useBasemap: () => undefined }))
 
 const requestPlaces = vi.fn<(points: { lat: number; lng: number }[], precision: string) => void>()
+// The address the lookup has found, or whether it is still looking, for the tests on the header.
+const geocode = vi.hoisted(() => ({ place: null as Place | null, resolving: false }))
 vi.mock('@/composables/useReverseGeocode', () => ({
   useReverseGeocode: () => ({
     requestPlaces,
-    placeFor: () => null,
-    placeNamesEnabled: ref(false),
-    placesResolving: ref(false),
+    placeFor: () => geocode.place,
+    placeNamesEnabled: ref(geocode.resolving),
+    placesResolving: ref(geocode.resolving),
   }),
 }))
 
@@ -79,7 +82,38 @@ describe('LocationMapWidget', () => {
     const store = useVehicleStore(pinia)
     store.vehicles = [car]
     store.currentStatus = status
+    geocode.place = null
+    geocode.resolving = false
     vi.clearAllMocks()
+  })
+
+  it("puts the address on the title's row, so the map gets the room a line of its own took", () => {
+    geocode.place = {
+      road: 'Teststraat',
+      houseNumber: '1',
+      city: 'Gouda',
+      postcode: null,
+      countryCode: 'nl',
+      displayName: null,
+    }
+
+    const header = mountWidget().get('.location-map-card__header')
+
+    expect(header.get('.card-title').text()).toBe(en.vehicle.location)
+    const address = header.get('.location-map-card__address')
+    expect(address.text()).toBe('Teststraat 1, Gouda')
+    // Cut short when it does not fit, so its full text is in the tooltip.
+    expect(address.attributes('title')).toBe('Teststraat 1, Gouda')
+  })
+
+  it("shows the address being looked up on the title's row too", () => {
+    geocode.resolving = true
+
+    const pending = mountWidget().get(
+      '.location-map-card__header .location-map-card__address--pending',
+    )
+
+    expect(pending.get('[role="status"]').attributes('aria-label')).toBe(en.vehicle.locatingAddress)
   })
 
   it('keeps the preview and expand button opening the full map independently of directions', async () => {

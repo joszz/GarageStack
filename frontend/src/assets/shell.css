@@ -1,5 +1,5 @@
-/* The app shell: the frame every page sits in, with its sidebar, the top bar on a phone, the
-   main column and the footer. main.ts loads this before main.css, whose phone and tablet rules
+/* The app shell: the frame every page sits in, with its sidebar, the top bar on a phone and the
+   main column. main.ts loads this before main.css, whose phone and tablet rules
    come after the rules they adjust. */
 
 /* ── App shell ────────────────────────────────────────────── */
@@ -10,7 +10,7 @@
   height: 100%;
 }
 
-/* Fills the space between the topbar (mobile) and footer */
+/* Fills the window below the topbar (mobile), sidebar and page side by side */
 .app-body {
   display: flex;
   flex: 1;
@@ -19,13 +19,15 @@
 
 /* ── Mobile topbar ────────────────────────────────────────── */
 
-/* The top bar's icon buttons: one size, one icon size, one gap. The first and last reach past the
-   gutter by the room around their icon, so the menu icon starts on the cards' left edge and the
-   bell ends on their right edge. */
+/* The top bar's icon buttons: one size, one icon size, one gap. The menu button reaches past the
+   gutter by the room around its icon, so the icon starts on the cards' left edge; the bell stops
+   short by its count's inset (see .mobile-topbar__actions). Frosted glass over the page that
+   scrolls under it. */
 .mobile-topbar {
   --topbar-gap: 0.25rem;
   --topbar-icon-size: 1.15rem;
   --topbar-icon-inset: calc((var(--touch-target) - var(--topbar-icon-size)) / 2);
+  --topbar-badge-inset: 2px;
 
   display: none;
   position: fixed;
@@ -33,12 +35,66 @@
   left: 0;
   right: 0;
   height: var(--topbar-height);
-  background: var(--color-surface);
+  background: var(--topbar-bg);
+  backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--color-border);
   align-items: center;
   gap: 0.5rem;
   padding: 0 var(--content-padding);
   z-index: var(--z-topbar);
+}
+
+/* The car's data being fetched while the menu is shut (RefreshBar): a line in the accent colour
+   over the bar's bottom border. It runs fast, then ever slower, towards the end while the fetch is
+   out, then fills the bar and fades. The menu's own Refresh turns instead while the menu is open,
+   and a desktop has that button in view all the time. */
+.refresh-bar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.refresh-bar--running {
+  opacity: 1;
+  animation: refresh-bar-run 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+
+.refresh-bar--done {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.3s ease 0.2s;
+}
+
+@keyframes refresh-bar-run {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Without motion: a steady line while the fetch is out, gone once it is in. */
+@media (prefers-reduced-motion: reduce) {
+  .refresh-bar--running {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.6;
+  }
+
+  .refresh-bar--done {
+    transition: none;
+  }
 }
 
 .hamburger {
@@ -59,12 +115,24 @@
   flex-shrink: 0;
 }
 
-/* Refresh and Settings (teleported in by AppFooter) and the bell, as one group. */
+/* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. The bell's
+   count is the furthest right anything goes: it ends on the cards' right edge, as the menu icon
+   starts on their left one. */
 .mobile-topbar__actions {
   display: flex;
   align-items: center;
   gap: var(--topbar-gap);
-  margin-right: calc(-1 * var(--topbar-icon-inset));
+  margin-right: calc(-1 * var(--topbar-badge-inset));
+}
+
+/* A count on one of the bar's buttons sits on its icon's corner, inside the button, in a ring of
+   the bar's own colour. */
+.mobile-topbar .count-badge--corner {
+  --count-badge-ring: var(--color-surface);
+
+  top: var(--topbar-badge-inset);
+  right: var(--topbar-badge-inset);
+  transform: none;
 }
 
 /* Only a place for the teleported buttons to land: they join the group's own row. */
@@ -76,18 +144,62 @@
   background: var(--color-surface-2);
 }
 
-.mobile-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-primary);
-  text-decoration: none;
+/* The page's heading, with its caption as a second line under it (ViewHeader moves both here on
+   a phone). Each keeps to one line: a long one ends in an ellipsis rather than pushing the buttons
+   off the bar. */
+.mobile-topbar__title {
   flex: 1;
   min-width: 0;
+}
+
+.mobile-topbar__title .view-header__heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobile-topbar__title .view-header__caption {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.mobile-topbar__title .view-header__caption span {
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The page's buttons join the bar's own row of buttons, with its gap. */
+.mobile-topbar .view-header__actions {
+  display: contents;
+}
+
+.mobile-topbar__title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Up here the info button is a small mark raised off the heading's top right, like a footnote
+   sign, so the heading keeps the bar's middle. Its hit area stays 28px, past the 24px minimum. */
+.mobile-topbar__title .view-header__title {
+  gap: 0;
+}
+
+/* Its negative block margin keeps the 28px hit area from spacing the caption off the heading. */
+.mobile-topbar__title .view-header__info {
+  width: 28px;
+  height: 28px;
+  margin-block: -4px;
+  margin-left: -0.1rem;
+  font-size: 0.8rem;
+  transform: translateY(-0.55rem);
 }
 
 /* ── Backdrop ─────────────────────────────────────────────── */
@@ -168,10 +280,14 @@
 
 /* ── Main content ─────────────────────────────────────────── */
 
+/* Starts under the fixed bars over the top of a phone's screen (--chrome-top), so the page
+   scrolls on under them rather than stopping at their edge. Whatever is scrolled to stops below
+   them too. */
 .main-content {
   flex: 1;
   overflow-y: auto;
-  padding: var(--title-top) var(--content-padding) var(--content-padding);
+  padding: calc(var(--chrome-top) + var(--title-top)) var(--content-padding) var(--content-padding);
+  scroll-padding-top: var(--chrome-top);
   min-width: 0;
 }
 
@@ -198,93 +314,52 @@
 /* A short line under the heading inside the title row (ViewHeader's caption), such as the period
    Statistics shows. */
 .view-header__caption {
-  margin: 0.15rem 0 0;
-}
-
-/* A line about the page, tucked under its title rather than spaced like a section of its own. */
-.view-subtitle {
-  margin-top: -1rem;
-  margin-bottom: 1.5rem;
-}
-
-/* ── App footer ───────────────────────────────────────────── */
-
-.app-footer {
-  height: var(--footer-height);
-  flex-shrink: 0;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  /* The copyright starts in the sidebar's icon column (its padding and a nav link's), and the
-     buttons end on the content column's right edge. */
-  padding: 0 var(--content-padding) 0 1.25rem;
-  z-index: var(--z-footer);
-}
-
-.app-footer__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.app-footer__copyright {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-/* A newer release: the one footer link worth noticing, so it takes the accent colour. */
-.app-footer__update {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--color-primary);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-footer__update:hover {
-  text-decoration: underline;
-}
-
-.app-footer__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.app-footer__btn {
-  background: var(--field-bg);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  cursor: pointer;
-  height: var(--control-height);
-  padding: 0 0.85rem;
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  border-radius: 6px;
-  white-space: nowrap;
+  margin: 0.15rem 0 0;
+  color: var(--color-text);
+  font-weight: 600;
 }
 
-.app-footer__btn:hover {
-  background: var(--color-surface);
-  border-color: var(--color-primary);
+/* The period is what the whole page shows, so it reads as such: a calendar in the accent colour
+   ahead of it, rather than a muted footnote. */
+.view-header__caption-icon {
+  color: var(--color-primary-light);
+}
+
+/* The heading with its info button beside it: they travel together to a phone's top bar. */
+.view-header__title {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* The button that opens the line about the page, close beside the heading and as tall as its
+   line, so the actions keep their place on the right. */
+.view-header__info {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--page-title-height);
+  height: var(--page-title-height);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.view-header__info:hover {
+  background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.app-footer__btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── Sidebar footer (user + logout) ──────────────────────── */
+/* ── Sidebar footer (car, status, user and the app's buttons) */
 
 .sidebar-footer {
   margin-top: auto;
@@ -305,8 +380,21 @@
   font-weight: 600;
 }
 
-.sidebar-online-status,
-.sidebar-user {
+/* With more than one car the name becomes a picker (VehicleSwitcher). Its icon stays in the
+   column of the buttons' icons, and the picker runs to the right edge they end on. */
+.vehicle-switcher {
+  padding-block: 0.25rem;
+  padding-right: 0;
+}
+
+.vehicle-switcher__select {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sidebar-online-status {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -316,19 +404,8 @@
   overflow: hidden;
 }
 
-.sidebar-online-status--online {
-  color: var(--color-success-text);
-}
-
 .sidebar-online-status--offline {
   color: var(--color-danger-text);
-}
-
-.sidebar-online-status__time {
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  flex-shrink: 0;
 }
 
 .sidebar-footer__text {
@@ -350,13 +427,8 @@
   white-space: nowrap;
 }
 
-.sidebar-user__email {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* The sidebar footer's buttons: demo controls, notifications and log out. */
+/* The sidebar footer's buttons: the status row's, demo controls, notifications, settings and
+   the account. */
 .sidebar-action {
   display: flex;
   align-items: center;
@@ -384,8 +456,226 @@
   color: var(--color-text);
 }
 
-.sidebar-logout-btn:hover {
-  background: color-mix(in srgb, var(--color-danger) 12%, var(--field-bg));
-  border-color: var(--color-danger);
+/* The status row (SidebarStatus): the car's connection fills it, and Refresh and the info button
+   sit beside it as one group. */
+.sidebar-status {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sidebar-action--icon {
+  width: var(--control-height);
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar-connection-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The connection keeps the colour its line had: green online, red offline or signed out, amber
+   while the server cannot be reached (the car's state is then only the last known one). */
+.sidebar-connection-btn--online {
+  color: var(--color-success-text);
+}
+
+.sidebar-connection-btn--offline,
+.sidebar-connection-btn--signedOut {
   color: var(--color-danger-text);
+}
+
+.sidebar-connection-btn--noServer {
+  color: var(--color-warning-text);
+}
+
+.sidebar-connection-btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
+  border-color: var(--color-primary);
+}
+
+/* Refresh and the info button belong together, both about the data: one box, as tall as the
+   buttons beside it, with a thin grey line between the two, as a segmented field has. */
+.sidebar-action-group {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+}
+
+.sidebar-action-group > .sidebar-action {
+  min-height: calc(var(--control-height) - 2px);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sidebar-action-group > .sidebar-action + .sidebar-action {
+  border-left: 1px solid var(--color-border);
+}
+
+/* Inside the box, as its corners clip an outline drawn outside. */
+.sidebar-action-group > .sidebar-action:focus-visible {
+  outline-offset: -2px;
+}
+
+.sidebar-refresh-btn:hover:not(:disabled),
+.sidebar-data-btn--fresh:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
+  color: var(--color-text);
+}
+
+/* While a refresh runs the icon turns; the button waits rather than greying out. */
+.sidebar-refresh-btn:disabled {
+  cursor: progress;
+}
+
+/* The car has not reported for a day (aging) or for as long as the stale-data alert waits
+   (stale): the info half becomes a warning in the warning or danger colour, on a tint of it, while
+   Refresh beside it stays as it is. */
+.sidebar-data-btn--aging {
+  --data-age-color: var(--color-warning);
+  --data-age-text: var(--color-warning-text);
+}
+
+.sidebar-data-btn--stale {
+  --data-age-color: var(--color-danger);
+  --data-age-text: var(--color-danger-text);
+}
+
+.sidebar-action-group > .sidebar-data-btn--aging,
+.sidebar-action-group > .sidebar-data-btn--stale {
+  background: color-mix(in srgb, var(--data-age-color) 12%, var(--field-bg));
+  color: var(--data-age-text);
+}
+
+.sidebar-action-group > .sidebar-data-btn--aging:hover,
+.sidebar-action-group > .sidebar-data-btn--stale:hover {
+  background: color-mix(in srgb, var(--data-age-color) 22%, var(--field-bg));
+}
+
+.sidebar-settings-btn:hover,
+.sidebar-account-btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* The account (AccountModal): its avatar takes the icon's place, a little larger than an icon, and
+   the name runs to the edge, cut short with an ellipsis. No padding above and below, so the avatar
+   fits the height every menu button has. */
+.sidebar-account-btn {
+  padding-block: 0;
+  padding-left: 0.5rem;
+}
+
+.sidebar-account-btn__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Account avatar (UserAvatar): initials in a circle of the account's colour, which
+   useAvatarPaint keeps on the document with initials that stand out on it */
+
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  color: var(--avatar-fg, #fff);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.user-avatar--large {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.15rem;
+}
+
+/* ── Account dialog (AccountModal) */
+
+.account-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.account-summary__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* What came of signing out the other devices, at the start of the footer, the buttons at its end. */
+.account-footer__status {
+  margin-right: auto;
+}
+
+.account-notice {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  color: var(--color-warning-text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.account-notice__icon {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.account-access__hint {
+  margin: 0 0 0.75rem;
+}
+
+/* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Centred
+   under the buttons, and wraps on a narrow drawer, each line centred. */
+.app-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0.75rem 0;
+}
+
+.app-meta__copyright {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.app-meta__copyright:hover {
+  color: var(--color-text);
+}
+
+/* A newer release: the one link here worth noticing, so it takes the accent colour. */
+.app-meta__update {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-meta__update:hover {
+  text-decoration: underline;
 }

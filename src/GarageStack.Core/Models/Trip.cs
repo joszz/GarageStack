@@ -34,6 +34,12 @@ public class Trip
     /// <summary>When the route was last edited, or null while it is as recorded.</summary>
     public DateTime? EditedAt { get; set; }
 
+    /// <summary>
+    /// No poll caught the car driving it (<see cref="Helpers.UnseenTrip.IsUnseen"/>): the route is a
+    /// line between where it stood. Set wherever <see cref="PointsJson"/> is.
+    /// </summary>
+    public bool IsUnseen { get; set; }
+
     public PhoneFusionOutcome? PhoneFusion { get; set; }
     public DateTime? PhoneFusionAt { get; set; }
 
@@ -56,6 +62,20 @@ public class Trip
 
     /// <summary>The odometer once the car had parked, or null when it reported none.</summary>
     public double? OdometerEndKm { get; set; }
+
+    /// <summary>
+    /// What the day counter (powerUsageOfDay) rose by from the trip's start until the car had
+    /// parked, in the counter's own unit: fuel in hundredths of a litre on a plain hybrid, kWh on a
+    /// plug-in car (<see cref="Helpers.TripCounterUse"/>). Null when too few readings came.
+    /// </summary>
+    public double? CounterUsed { get; set; }
+
+    /// <summary>
+    /// How many counter readings <see cref="CounterUsed"/> came from. Null on a trip saved before it
+    /// existed until housekeeping works it out (ITripRepository.FillCounterUseAsync); 0 marks a trip
+    /// whose car sent none, so it is not looked at again.
+    /// </summary>
+    public int? CounterReadings { get; set; }
 
     /// <summary>
     /// The address at either end, as a JSON <see cref="PlaceAddress"/>. Null until the trip log
@@ -81,6 +101,12 @@ public class Trip
     /// shown again, and so nothing that records trips again ever brings it back unasked.
     /// </summary>
     public bool IsHidden { get; set; }
+
+    /// <summary>
+    /// The two trips this one was joined from, as a JSON <see cref="TripJoinSnapshot"/>, so the join
+    /// can be undone. Null for a trip that was never joined, or joined before this was kept.
+    /// </summary>
+    public string? JoinedFromJson { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

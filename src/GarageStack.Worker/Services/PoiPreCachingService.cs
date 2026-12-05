@@ -42,7 +42,7 @@ public sealed class PoiPreCachingService(
 
             // Two questions, both of which have to say yes: the car has a use for the layer, and
             // the deployment serves it (speed cameras can be switched off).
-            foreach (var poiType in PoiTypePolicy.AllowedOverpassTypes(vehicleType).Where(overpassClient.IsTypeEnabled))
+            foreach (var poiType in PoiTypePolicy.PreCachedOverpassTypesFor(vehicleType).Where(overpassClient.IsTypeEnabled))
                 await PreCacheAsync(
                     repository, PoiCacheDefaults.OverpassSource, poiType, "Overpass", vinForLog, lat, lng,
                     async (cellLat, cellLng, token) => await overpassClient.FetchBackgroundAsync(poiType, cellLat, cellLng, token),
@@ -65,9 +65,9 @@ public sealed class PoiPreCachingService(
     {
         var refresh = await PoiTileFetcher.RefreshAsync(
             repository, source, poiType, lat, lng, PreCacheRadiusKm, maxTiles: null, fetch,
-            (ex, cellLat, cellLng) => logger.LogWarning(ex,
-                "Failed to pre-cache {Upstream} {PoiType} tile ({CellLat},{CellLng}) for {Vin}",
-                upstream, poiType, cellLat, cellLng, vinForLog),
+            (ex, cellLat, cellLng) => logger.LogWarning(UpstreamOutage.StackWorthy(ex),
+                "Failed to pre-cache {Upstream} {PoiType} tile ({CellLat},{CellLng}) for {Vin}: {Reason}",
+                upstream, poiType, cellLat, cellLng, vinForLog, UpstreamOutage.Describe(ex)),
             ct);
 
         if (refresh.Missing == 0)

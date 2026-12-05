@@ -11,6 +11,12 @@ namespace GarageStack.Core.Models;
 /// which of the two to show, because only it knows whether the car plugs in.
 /// <c>DistanceKm</c> is the day's total off the car's distance-of-the-day counter, read the same
 /// way as <c>CounterTotal</c>, so the two pair up into an efficiency for the same stretch of driving.
+/// <c>ExteriorTemperature</c> is the mean of the day's outside temperature readings, in degrees
+/// Celsius, for weighing that efficiency against the weather.
+/// <c>BatteryVoltageLow</c> is the 12 V battery's lowest reading of the day with the engine off,
+/// in volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near
+/// 14 V whatever state it is in, so those readings are left out (charging only lifts it, so a
+/// lowest reading leaves those out by itself). Null for a day the car reported none parked.
 /// </summary>
 public sealed record DailyStat(
     DateOnly Date,
@@ -20,8 +26,9 @@ public sealed record DailyStat(
     double? TyrePressureFrontRight,
     double? TyrePressureRearLeft,
     double? TyrePressureRearRight,
-    double? BatteryVoltage,
+    double? BatteryVoltageLow,
     double? CounterTotal,
     double? SinceChargeTotal = null,
     bool CounterUnbacked = false,
-    double? DistanceKm = null);
+    double? DistanceKm = null,
+    double? ExteriorTemperature = null);

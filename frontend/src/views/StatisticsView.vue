@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/statistics.css'
-import { onMounted, computed, defineAsyncComponent, ref, watch } from 'vue'
+import { onMounted, computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
@@ -9,15 +9,14 @@ import { defaultStatsInsights, defaultStatsCharts } from '@/stores/settingsShare
 import type { StatsInsightId, StatsChartId } from '@/stores/settingsShared'
 import type { Quantity } from '@/utils/units'
 import { vehicleApi } from '@/services/vehicleApi'
-import type { VehicleAggregateStats } from '@/services/vehicleApi'
+import type { ChargeSession, VehicleAggregateStats } from '@/services/vehicleApi'
 import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
 import { DEFAULT_MAP_CENTER, fitToPoints, type LeafletMap } from '@/utils/leaflet'
 import { useLeafletMap } from '@/composables/useLeafletMap'
 import { useBasemap } from '@/composables/useBasemap'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
 import DetailModal from '@/components/DetailModal.vue'
-import ToolbarPanel from '@/components/ToolbarPanel.vue'
-import StatsPeriodFilter from '@/components/StatsPeriodFilter.vue'
+import PeriodFilterPanel from '@/components/PeriodFilterPanel.vue'
 import StatsMonthTable from '@/components/StatsMonthTable.vue'
 import SkeletonCard from '@/components/SkeletonCard.vue'
 import SkeletonChart from '@/components/SkeletonChart.vue'
@@ -25,9 +24,9 @@ import StatusCard from '@/components/StatusCard.vue'
 import StatsChartCard from '@/components/StatsChartCard.vue'
 import EditableCardSlot from '@/components/EditableCardSlot.vue'
 import EditLayoutButton from '@/components/EditLayoutButton.vue'
-import type EditableCardGridComponent from '@/components/EditableCardGrid.vue'
-import { DAY_MONTH, formatDate, formatHour, formatNumber } from '@/utils/format'
-import { resolveStatsPeriod, statsQuery } from '@/utils/statsPeriod'
+import { formatHour, formatNumber } from '@/utils/format'
+import { resolveStatsPeriod } from '@/utils/statsPeriod'
+import { formatPeriodRange, periodQuery, STATS_PERIOD } from '@/utils/period'
 import {
   counterOverDistance,
   efficiency,
@@ -35,7 +34,13 @@ import {
   litres,
   MIN_EFFICIENCY_DISTANCE_KM,
 } from '@/utils/energy'
-import { burnsFuel, plugsIn } from '@/utils/vehicleType'
+import { burnsFuel, mayPlugIn, plugsIn } from '@/utils/vehicleType'
+import {
+  chargeHabit,
+  chargePairs,
+  fullBatteryRangeKm,
+  typicalDistanceBetweenCharges,
+} from '@/utils/chargeStatistics'
 import {
   averageMovingSpeedKmh,
   averageTripKm as averageTripDistanceKm,
@@ -51,16 +56,11 @@ import {
 } from '@/utils/statistics'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { useEditMode } from '@/composables/useEditMode'
+import { EditableCardGrid, useEditMode } from '@/composables/useEditMode'
 import { useStatisticsCharts } from '@/composables/useStatisticsCharts'
+import { useAuxBatteryWarning } from '@/composables/useAuxBatteryWarning'
 import { useReconnect } from '@/composables/useReconnect'
 import ViewHeader from '@/components/ViewHeader.vue'
-
-// Only edit mode rearranges the cards; the drag-and-drop library loads when it opens. The cast
-// restores the grid's generic item type, which defineAsyncComponent does not carry over.
-const EditableCardGrid = defineAsyncComponent(
-  () => import('@/components/EditableCardGrid.vue'),
-) as unknown as typeof EditableCardGridComponent
 
 const { t } = useI18n()
 const store = useVehicleStore()
@@ -72,38 +72,45 @@ const errorMessage = useErrorMessage()
 const { editMode, cardLongPress } = useEditMode()
 const loading = ref(false)
 const aggregateStats = ref<VehicleAggregateStats | null>(null)
+// The period's charges, for the insights that read them. Empty for a car that cannot plug in.
+const chargeSessions = ref<ChargeSession[]>([])
 
-// The days the page shows, from its own period (the map keeps its 7, 30 or 90 days).
+// The days the page shows, from its own period: the map and the charge history keep theirs.
 const period = computed(() => resolveStatsPeriod(uiSettings.statsPeriod))
 
-const periodLabel = computed(() => {
-  const { first, last } = period.value
-  const sameYear = first.getFullYear() === last.getFullYear()
-  const from = formatDate(first, {
-    day: 'numeric',
-    month: 'short',
-    ...(sameYear ? {} : { year: 'numeric' }),
-  })
-  return `${from} - ${formatDate(last, { ...DAY_MONTH, year: 'numeric' })}`
-})
+const periodLabel = computed(() => formatPeriodRange(period.value))
 
 const vin = computed(() => store.activeVin)
 const status = computed(() => store.currentStatus)
+
+// The charges of the period, or none: a car that cannot plug in has none, and the insights that read
+// them are not worth a page that fails to load, so an answer that does not come is no charges.
+async function fetchChargeSessions(carVin: string, fromIso: string, toIso: string | undefined) {
+  if (!mayPlugIn(store.effectiveVehicleType)) return []
+  try {
+    // A period ending today asks up to now, so a charge still going is listed (see ChargeHistoryView).
+    return await vehicleApi.chargeSessions(carVin, fromIso, toIso ?? new Date().toISOString())
+  } catch {
+    return []
+  }
+}
 
 async function load() {
   loading.value = true
   try {
     await store.fetchVehicles()
     if (!vin.value) return
-    const query = statsQuery(period.value)
-    const [, , , , stats] = await Promise.all([
+    const query = periodQuery(period.value)
+    const [, , , , stats, sessions] = await Promise.all([
       store.fetchDailyStats(vin.value, query.fromDate, query.toDate),
       store.fetchTripSummaries(vin.value, query.fromIso, query.toIso),
       store.fetchStatus(vin.value),
       store.fetchConfig(vin.value),
       vehicleApi.stats(vin.value, query.fromIso, query.toIso),
+      fetchChargeSessions(vin.value, query.fromIso, query.toIso),
     ])
     aggregateStats.value = stats
+    chargeSessions.value = sessions
   } finally {
     loading.value = false
   }
@@ -140,6 +147,9 @@ const INSIGHT_ICONS: Record<StatsInsightId, string> = {
   parkingLocations: 'location-dot',
   electricShare: 'leaf',
   avgSpeed: 'gauge-high',
+  fullBatteryRange: 'battery-full',
+  distancePerCharge: 'charging-station',
+  chargeHabit: 'plug',
 }
 
 // The period's days as chart points: per day, per week or per month, by how long it is.
@@ -219,9 +229,17 @@ const batteryVoltageDisplay = computed(() => {
 
 const avgSpeedKmh = computed(() => averageMovingSpeedKmh(store.tripSummaries))
 
+// What the period's charges say, between each one and the next (see utils/chargeStatistics).
+const pairs = computed(() => chargePairs(chargeSessions.value))
+const rangeOnFullBattery = computed(() => fullBatteryRangeKm(pairs.value))
+const distanceBetweenCharges = computed(() => typicalDistanceBetweenCharges(pairs.value))
+const usualCharge = computed(() => chargeHabit(chargeSessions.value))
+
 const electricShareToday = computed(() => {
   const s = status.value
   if (!s?.mileageSinceLastCharge || !s?.mileageOfTheDay || s.mileageOfTheDay === 0) return null
+  // Only off the car's own counter: a distance the API worked out is itself an estimate.
+  if (s.mileageSinceLastChargeCalculated === true) return null
   return Math.min(100, Math.round((s.mileageSinceLastCharge / s.mileageOfTheDay) * 100))
 })
 
@@ -390,6 +408,36 @@ const insightDefs = computed((): InsightDef[] => [
     vehicleApplicable: true,
     applicable: hasSpeedReadings(store.tripSummaries),
   },
+  {
+    id: 'fullBatteryRange' as StatsInsightId,
+    icon: INSIGHT_ICONS.fullBatteryRange,
+    title: t('statistics.insights.fullBatteryRange'),
+    description: t('statistics.cardDesc.fullBatteryRange'),
+    ...measuredInsight('distance', rangeOnFullBattery.value),
+    // Only a BEV: a hybrid's kilometres include petrol, so they say nothing about its battery.
+    vehicleApplicable: vehicleType.value === 'bev',
+    applicable: vehicleType.value === 'bev' && rangeOnFullBattery.value !== null,
+  },
+  {
+    id: 'distancePerCharge' as StatsInsightId,
+    icon: INSIGHT_ICONS.distancePerCharge,
+    title: t('statistics.insights.distancePerCharge'),
+    description: t('statistics.cardDesc.distancePerCharge'),
+    ...measuredInsight('distance', distanceBetweenCharges.value),
+    vehicleApplicable: mayPlugIn(vehicleType.value),
+    applicable: mayPlugIn(vehicleType.value) && distanceBetweenCharges.value !== null,
+  },
+  {
+    id: 'chargeHabit' as StatsInsightId,
+    icon: INSIGHT_ICONS.chargeHabit,
+    title: t('statistics.insights.chargeHabit'),
+    description: t('statistics.cardDesc.chargeHabit'),
+    value: usualCharge.value
+      ? `${formatNumber(usualCharge.value.startPercent, 0)}% → ${formatNumber(usualCharge.value.endPercent, 0)}%`
+      : null,
+    vehicleApplicable: mayPlugIn(vehicleType.value),
+    applicable: mayPlugIn(vehicleType.value) && usualCharge.value !== null,
+  },
 ])
 
 const insightDefMap = computed(() => new Map(insightDefs.value.map((d) => [d.id, d])))
@@ -401,13 +449,43 @@ const insightRows = computed(() =>
 
 // ── Charts ────────────────────────────────────────────────
 
-const chartDefs = useStatisticsCharts(buckets, grouping, vehicleType, energyCounterScale)
+// The 12 V chart draws the level the low-12V notification warns below.
+const auxBatteryWarning = useAuxBatteryWarning()
+watch(
+  vin,
+  (v) => {
+    if (v) void auxBatteryWarning.ensureLoaded(v)
+  },
+  { immediate: true },
+)
+const chartDefs = useStatisticsCharts(
+  buckets,
+  grouping,
+  vehicleType,
+  energyCounterScale,
+  auxBatteryWarning.volts,
+)
 const chartDefMap = computed(() => new Map(chartDefs.value.map((d) => [d.id, d])))
 
 // Each chart in the user's order, with what it shows.
 const chartRows = computed(() =>
   settings.statsCharts.map((item) => ({ item, def: chartDefMap.value.get(item.id)! })),
 )
+
+// A card on screen that a long press opens the editor from (EditLayoutButton), by the same tests
+// the template shows them with. While loading the skeletons stand in for them, so the header
+// button does not flash on a phone.
+const cardsShown = computed(() => {
+  if (loading.value) return true
+  if (!status.value && !hasPeriodData.value) return false
+  const shown = ({ item, def }: { item: { visible: boolean }; def: { applicable: boolean } }) =>
+    item.visible && def.applicable
+  return (
+    insightRows.value.some(shown) ||
+    (hasReadings.value && chartRows.value.some(shown)) ||
+    (showMonths.value && settings.showStatsMonths)
+  )
+})
 
 // ── Layout reset ──────────────────────────────────────────────
 
@@ -432,12 +510,18 @@ const skeletonChartCount = computed(
 
 <template>
   <div class="view-container">
-    <ViewHeader :title="t('nav.statistics')" :caption="periodLabel">
+    <ViewHeader
+      :title="t('nav.statistics')"
+      :caption="periodLabel"
+      :subtitle="t('statistics.subtitle')"
+    >
       <template #actions>
-        <ToolbarPanel>
-          <StatsPeriodFilter />
-        </ToolbarPanel>
-        <EditLayoutButton v-model="editMode" />
+        <PeriodFilterPanel
+          v-model="uiSettings.statsPeriod"
+          :options="STATS_PERIOD"
+          :desc="t('statistics.periodDesc')"
+        />
+        <EditLayoutButton v-model="editMode" :cards-shown="cardsShown" @reset="resetStatsLayout" />
       </template>
     </ViewHeader>
 
@@ -603,14 +687,6 @@ const skeletonChartCount = computed(
           <StatsMonthTable :months="months" :energy-unit="monthEnergyUnit" />
         </div>
 
-        <!-- Reset + done editing -->
-        <template v-if="editMode">
-          <button class="btn btn-outline-secondary mt-3" @click="resetStatsLayout">
-            <font-awesome-icon icon="rotate-left" />
-            {{ t('dashboard.resetLayout') }}
-          </button>
-        </template>
-
         <!-- Chart info modal -->
         <DetailModal
           :open="activeChartInfo !== null"
@@ -643,50 +719,3 @@ const skeletonChartCount = computed(
     </template>
   </div>
 </template>
-
-<style scoped>
-.parking-modal-map {
-  height: 280px;
-  width: 100%;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-@media (width >= 768px) {
-  .parking-modal-map {
-    height: 420px;
-  }
-}
-
-.stats-insights {
-  margin-bottom: 1.5rem;
-}
-
-.stats-chart-grid {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-.stats-chart-grid .chart-container {
-  min-width: 0;
-  width: 100%;
-}
-
-.stats-chart-grid :deep(canvas) {
-  max-width: 100% !important;
-}
-
-@media (width >= 1024px) {
-  .stats-chart-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (width >= 1440px) {
-  .stats-chart-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-</style>

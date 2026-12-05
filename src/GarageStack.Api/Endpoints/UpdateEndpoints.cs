@@ -2,7 +2,7 @@ using GarageStack.Api.Services;
 
 namespace GarageStack.Api.Endpoints;
 
-/// <summary>Whether a newer GarageStack release is out, for the footer.</summary>
+/// <summary>Whether a newer GarageStack release is out, for the menu.</summary>
 public static class UpdateEndpoints
 {
     public static IEndpointRouteBuilder MapUpdateEndpoints(this IEndpointRouteBuilder app)

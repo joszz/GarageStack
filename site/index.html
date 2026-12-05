@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include head -->
+    <title>GarageStack: a self-hosted dashboard for your MG</title>
+    <meta
+      name="description"
+      content="A free, open-source, self-hosted dashboard, trip log, charge history and map for modern MG cars such as the MG4, MG5, ZS EV and HS PHEV."
+    />
+    <link rel="canonical" href="https://joszz.github.io/GarageStack/" />
+    <meta property="og:title" content="GarageStack: a self-hosted dashboard for your MG" />
+    <meta
+      property="og:description"
+      content="Dashboard, trip log, charge history, climate schedules and a map of every drive, on your own hardware."
+    />
+    <meta property="og:url" content="https://joszz.github.io/GarageStack/" />
+  </head>
+  <body>
+    <!-- include header home -->
+
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-text">
+            <p class="eyebrow">Free and open source</p>
+            <h1>Your MG, on your own server.</h1>
+            <p class="lead">
+              A self-hosted dashboard, trip log, charge history and map for modern MG cars. No
+              subscription, and no account beyond your MG login.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href="install.html">
+                <span>Get started</span>
+                <svg class="icon" aria-hidden="true">
+                  <use href="assets/icons.svg#arrow-right" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="features.html">
+                <svg class="icon" aria-hidden="true">
+                  <use href="assets/icons.svg#list-check" />
+                </svg>
+                <span>See what it does</span>
+              </a>
+            </div>
+            <p class="hero-meta text-muted">
+              <a href="https://github.com/joszz/GarageStack/releases/latest">
+                <img
+                  src="https://img.shields.io/github/v/release/joszz/GarageStack?label=latest%20release&color=3b82f6"
+                  alt="Latest release"
+                  width="148"
+                  height="20"
+                />
+              </a>
+              <span>MIT licence</span>
+              <span>Docker, amd64 and arm64</span>
+            </p>
+          </div>
+          <div class="hero-shots">
+            <img
+              class="shot shot-desktop"
+              src="screenshots/desktop-dashboard.webp"
+              alt="The GarageStack dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving"
+              width="1280"
+              height="800"
+              fetchpriority="high"
+            />
+            <img
+              class="shot shot-phone"
+              src="screenshots/mobile-dashboard.webp"
+              alt="The same dashboard on a phone"
+              width="780"
+              height="1688"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="compat">
+        <div class="container compat-inner">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#circle-check" /></svg>
+          <p>
+            <strong>For MG cars built by SAIC Motor</strong> that use the MG iSmart app, such as the
+            MG4, MG5, ZS EV and HS. Hybrid, plug-in hybrid and full electric.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="highlights-title">
+        <div class="container">
+          <header class="section-head">
+            <h2 id="highlights-title">Everything your car reports, in one place</h2>
+            <p class="text-muted">
+              More than the official app shows, and kept for as long as you like.
+            </p>
+          </header>
+          <ul class="highlight-grid">
+            <li>
+              <a class="card highlight" href="features.html#dashboard">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#gauge-high" /></svg
+                ></span>
+                <span class="highlight-title">Live dashboard</span>
+                <span class="text-muted"
+                  >Fuel, battery, tyres, doors, windows and climate at a glance.</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="card highlight" href="features.html#map">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#map-location-dot" /></svg
+                ></span>
+                <span class="highlight-title">Every drive on a map</span>
+                <span class="text-muted"
+                  >Saved by itself, snapped to the roads, against the speed limit.</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="card highlight" href="features.html#trip-log">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#file-invoice" /></svg
+                ></span>
+                <span class="highlight-title">Trip log</span>
+                <span class="text-muted"
+                  >Business, commute or private, exported for the taxman.</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="card highlight" href="features.html#charging">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#charging-station" /></svg
+                ></span>
+                <span class="highlight-title">Charging and energy</span>
+                <span class="text-muted"
+                  >Every charge with its power curve, and years of statistics.</span
+                >
+              </a>
+            </li>
+            <li>
+              <a class="card highlight" href="features.html#control">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#temperature-half" /></svg
+                ></span>
+                <span class="highlight-title">Remote control</span>
+                <span class="text-muted">Climate, locks and charging, now or on a schedule.</span>
+              </a>
+            </li>
+            <li>
+              <a class="card highlight" href="features.html#notifications">
+                <span class="icon-tile"
+                  ><svg aria-hidden="true"><use href="assets/icons.svg#bell" /></svg
+                ></span>
+                <span class="highlight-title">Notifications</span>
+                <span class="text-muted"
+                  >Low tyres, a car left unlocked, a finished charge and more.</span
+                >
+              </a>
+            </li>
+          </ul>
+          <p class="more">
+            <a href="features.html">
+              <span>All features</span>
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right" /></svg>
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" aria-labelledby="map-title">
+        <div class="container spotlight">
+          <header class="section-head">
+            <h2 id="map-title">Relive every drive</h2>
+            <p class="text-muted">
+              Every trip on one map, listed by where it went and drawn along the roads you took,
+              over a heatmap of the roads you drive most.
+            </p>
+          </header>
+          <a class="spotlight-shot" href="screenshots.html">
+            <img
+              class="shot"
+              src="screenshots/desktop-map.webp"
+              alt="The map: a month of trips listed by where they went, drawn along the roads between Amsterdam, Haarlem, Almere, Utrecht and Amersfoort over a heatmap of the most driven roads"
+              width="1280"
+              height="800"
+              loading="lazy"
+            />
+          </a>
+          <p class="more">
+            <a href="screenshots.html">
+              <span>More screenshots</span>
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right" /></svg>
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="yours-title">
+        <div class="container">
+          <header class="section-head">
+            <h2 id="yours-title">Yours, not ours</h2>
+          </header>
+          <ul class="pillars">
+            <li>
+              <span class="icon-tile"
+                ><svg aria-hidden="true"><use href="assets/icons.svg#server" /></svg
+              ></span>
+              <h3>Self-hosted</h3>
+              <p class="text-muted">
+                Runs in Docker on your own hardware. Your trips and telemetry stay on your server.
+              </p>
+            </li>
+            <li>
+              <span class="icon-tile"
+                ><svg aria-hidden="true"><use href="assets/icons.svg#github" /></svg
+              ></span>
+              <h3>Free and open source</h3>
+              <p class="text-muted">MIT licensed, with no subscription and nothing to unlock.</p>
+            </li>
+            <li>
+              <span class="icon-tile"
+                ><svg aria-hidden="true"><use href="assets/icons.svg#house-signal" /></svg
+              ></span>
+              <h3>Fits your homelab</h3>
+              <p class="text-muted">
+                Home Assistant, a Homepage widget, single sign-on and an Unraid template.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container cta-inner">
+          <h2>Up and running in one command</h2>
+          <p class="text-muted">
+            One all-in-one container holds everything it needs. Bring your MG login.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="install.html">
+              <span>Install guide</span>
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right" /></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/joszz/GarageStack">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#github" /></svg>
+              <span>View on GitHub</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- include footer -->
+  </body>
+</html>

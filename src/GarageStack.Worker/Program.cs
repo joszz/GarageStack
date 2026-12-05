@@ -13,6 +13,8 @@ try
     var builder = Host.CreateApplicationBuilder(args);
     builder.Configuration.AddGarageStackEnvironment();
 
+    // What the rest of startup logs follows the configured levels from here on.
+    Log.Logger = HostingExtensions.CreateBootstrapLogger(builder.Configuration);
     builder.Services.AddGarageStackSerilog(builder.Configuration, "worker");
 
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -27,8 +29,7 @@ try
 
     builder.Services.AddGarageStackData(connectionString);
     builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection(MqttOptions.SectionName));
-    builder.Services.AddTyrePressureThresholds(builder.Configuration);
-    builder.Services.AddAlertThresholds(builder.Configuration);
+    builder.Services.AddVehicleDefaults(builder.Configuration);
     builder.Services.AddSingleton(VapidOptions.From(builder.Configuration));
     builder.Services.AddSingleton<IPushSender, PushSenderService>();
     builder.Services.AddSingleton<MqttConnectionState>();
@@ -38,6 +39,7 @@ try
     builder.Services.AddHostedService<PushNotificationCheckService>();
     builder.Services.AddHostedService<MaintenanceCheckService>();
     builder.Services.AddHostedService<TyreTrendCheckService>();
+    builder.Services.AddHostedService<DrivingSummaryService>();
     builder.Services.AddHostedService<PoiPreCachingService>();
     builder.Services.AddHostedService<TripRecorderService>();
     builder.Services.AddHostedService<PhoneFusionService>();
@@ -50,6 +52,8 @@ try
     builder.Services.AddSingleton<IVehicleCommandClient, VehicleCommandClient>();
     builder.Services.AddSingleton<ClimateScheduleRunner>();
     builder.Services.AddHostedService<ClimateScheduleService>();
+    // Climate kept on past the car's own 10 minutes, started again by the Worker as each runs out.
+    builder.Services.AddHostedService<ClimateRunService>();
 
     var retention = TelemetryRetentionOptions.From(builder.Configuration);
     if (retention.FullDetailDays is { } fullDetailDays)

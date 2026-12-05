@@ -1,0 +1,25 @@
+/* The lines drawn over a trip's route, the same on the map page, in the route editor and on the
+   trip log's route preview. Leaflet draws them as SVG paths outside Vue's renderer, so these are
+   plain global classes. */
+
+/* Laid over a trip's line where nobody saw the car drive, so the line shows there as dashes. */
+.trip-added-line {
+  stroke: var(--color-surface);
+}
+
+/* ── Phone GPS key and line (PhoneSourceKey) */
+
+.trip-phone-line {
+  stroke: #c084fc;
+}
+
+.phone-source-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phone-source-key__swatch {
+  width: 1.5rem;
+  border-top: 3px dotted #c084fc;
+}

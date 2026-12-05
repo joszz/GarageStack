@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using GarageStack.Core.Helpers;
+using GarageStack.Data.Repositories;
 
 namespace GarageStack.Worker.Mqtt;
 
@@ -68,7 +69,7 @@ public sealed class HaDiscoveryHandler(ILogger logger, VehicleResolver vehicles)
             // Only once written, so a failed write is tried again on the next announcement.
             _stored[vin] = (hwVersion, model);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
             logger.LogError(ex, "Failed to parse HA discovery payload");
         }

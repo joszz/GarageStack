@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace GarageStack.Core.Models;
 
 public class TelemetrySnapshot
@@ -56,6 +58,20 @@ public class TelemetrySnapshot
     public double? PowerUsageOfDay { get; set; }
     public double? MileageSinceLastCharge { get; set; }
 
+    /// <summary>
+    /// True when the distance since the last charge was worked out from the odometer rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool MileageSinceLastChargeCalculated { get; set; }
+
+    /// <summary>
+    /// True when the electric range was worked out from the state of charge, as the car reports
+    /// its rated range rather than a live one (see <see cref="Helpers.RatedElectricRange"/>). Only
+    /// the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool ElectricRangeEstimated { get; set; }
+
     // HV drivetrain (hybrid/EV high-voltage system)
     public double? HvVoltage { get; set; }
     public double? HvCurrent { get; set; }
@@ -77,6 +93,7 @@ public class TelemetrySnapshot
     public int? HeatedSeatFrontLeft { get; set; }
     public int? HeatedSeatFrontRight { get; set; }
     public bool? RearWindowDefroster { get; set; }
+    public bool? SteeringWheelHeating { get; set; }
 
     // Online / availability
     public bool? IsAvailable { get; set; }

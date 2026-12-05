@@ -4,7 +4,8 @@ import type {
   IsoWeekday,
 } from '@/services/climateScheduleApi'
 import { MS_PER_DAY, startOfLocalDay } from '@/utils/dates'
-import { DAY_MONTH, formatDate, formatTime } from '@/utils/format'
+import { DAY_MONTH, formatDate, formatNumber, formatTime } from '@/utils/format'
+import { CLIMATE_RUN_DEFAULT_MINUTES } from '@/utils/climate'
 import type { UnitFormatter } from '@/utils/units'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
@@ -67,11 +68,19 @@ export function runParts(iso: string, now: Date): { time: string; day: string | 
   return { time: formatTime(at, { hour: 'numeric', minute: '2-digit' }), day }
 }
 
-/** What a run sets, in brief: "21 °C · Rear defroster · Seat heating", or the mode for fan only and front defrost. */
+/**
+ * What a run sets, in brief: "21 °C · 30 min · Rear defroster · Seat heating", or the mode for fan
+ * only and front defrost. The length shows only past the car's own 10 minutes.
+ */
 export function settingsSummary(
   schedule: Pick<
     ClimateSchedule,
-    'mode' | 'temperatureC' | 'rearDefroster' | 'seatLeftLevel' | 'seatRightLevel'
+    | 'mode'
+    | 'temperatureC'
+    | 'rearDefroster'
+    | 'seatLeftLevel'
+    | 'seatRightLevel'
+    | 'durationMinutes'
   >,
   t: Translate,
   units: UnitFormatter,
@@ -81,6 +90,10 @@ export function settingsSummary(
       ? units.format('temperature', schedule.temperatureC, { decimals: 0 })!
       : t(`control.mode.${schedule.mode}`),
   ]
+  if (schedule.durationMinutes > CLIMATE_RUN_DEFAULT_MINUTES)
+    parts.push(
+      t('control.climateRun.minutes', { minutes: formatNumber(schedule.durationMinutes, 0) }),
+    )
   if (schedule.rearDefroster) parts.push(t('control.rearDefroster'))
   if (schedule.seatLeftLevel > 0 || schedule.seatRightLevel > 0)
     parts.push(t('climateSchedules.seatHeating'))

@@ -13,11 +13,3 @@ defineProps<{ label: string }>()
     <slot />
   </div>
 </template>
-
-<style scoped>
-/* A rule between keys, so two keys read as two rather than one long one. */
-.map-legend-section + .map-legend-section {
-  border-top: 1px solid var(--color-border);
-  padding-top: 6px;
-}
-</style>

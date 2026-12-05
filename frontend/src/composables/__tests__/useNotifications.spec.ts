@@ -9,9 +9,9 @@ vi.mock('@/services/notificationsApi', () => ({
   notificationsApi: {
     list: vi.fn<() => Promise<AppNotification[]>>(),
     archive: vi.fn<(id: number) => Promise<void>>(),
-    archiveAll: vi.fn<() => Promise<void>>(),
+    archiveAll: vi.fn<(vehicleId?: number) => Promise<void>>(),
     delete: vi.fn<(id: number) => Promise<void>>(),
-    deleteAll: vi.fn<() => Promise<void>>(),
+    deleteAll: vi.fn<(vehicleId?: number) => Promise<void>>(),
   },
 }))
 
@@ -216,6 +216,65 @@ describe('useNotifications', () => {
     expect(notifications.value.map((n) => n.id).sort()).toEqual([1, 2])
   })
 
+  it('hides a type only for the car it is switched off for', async () => {
+    localStorage.setItem(
+      'garagestack-settings-ui',
+      JSON.stringify({ notificationTypeExclusionsByVehicle: { '2': ['doors-open-parked'] } }),
+    )
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, category: 'doors-open-parked', vehicleId: 1 }),
+      makeNotification({ id: 2, category: 'doors-open-parked', vehicleId: 2 }),
+      makeNotification({ id: 3, category: 'low-tyre', vehicleId: 2 }),
+    ])
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, notifications, unreadCount } = useNotifications()
+    await fetchNotifications()
+
+    expect(notifications.value.map((n) => n.id)).toEqual([1, 3])
+    expect(unreadCount.value).toBe(2)
+  })
+
+  it('keeps a type out for every car when the device has it off, whatever a car says', async () => {
+    localStorage.setItem(
+      'garagestack-settings-ui',
+      JSON.stringify({
+        notificationTypeExclusions: ['engine-start'],
+        notificationTypeExclusionsByVehicle: { '1': ['low-tyre'] },
+      }),
+    )
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, category: 'engine-start', vehicleId: 1 }),
+      makeNotification({ id: 2, category: 'engine-start', vehicleId: 2 }),
+      makeNotification({ id: 3, category: 'low-tyre', vehicleId: 1 }),
+      makeNotification({ id: 4, category: 'low-tyre', vehicleId: 2 }),
+    ])
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, notifications } = useNotifications()
+    await fetchNotifications()
+
+    expect(notifications.value.map((n) => n.id)).toEqual([4])
+  })
+
+  // A notification about no car answers to the device's own list alone.
+  it('shows a notification without a car whatever a car has off', async () => {
+    localStorage.setItem(
+      'garagestack-settings-ui',
+      JSON.stringify({ notificationTypeExclusionsByVehicle: { '1': ['gateway-login'] } }),
+    )
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, category: 'gateway-login', vehicleId: null }),
+      makeNotification({ id: 2, category: 'gateway-login' }),
+    ])
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, notifications } = useNotifications()
+    await fetchNotifications()
+
+    expect(notifications.value).toHaveLength(2)
+  })
+
   it('fetchNotifications() populates the notifications list', async () => {
     const items = [makeNotification({ id: 10 }), makeNotification({ id: 11 })]
     vi.mocked(notificationsApi.list).mockResolvedValue(items)
@@ -356,6 +415,58 @@ describe('useNotifications', () => {
 
     expect(actionError.value?.message).toBe('Network error')
     expect(notifications.value).toHaveLength(1)
+  })
+
+  it('archives every notification without a car, and keeps the badge counting every car', async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, vehicleId: 1 }),
+      makeNotification({ id: 2, vehicleId: 2 }),
+    ])
+    vi.mocked(notificationsApi.archiveAll).mockResolvedValue(undefined)
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, archiveAllNotifications, unreadCount } = useNotifications()
+    await fetchNotifications()
+    await archiveAllNotifications()
+
+    expect(notificationsApi.archiveAll).toHaveBeenCalledWith(undefined)
+    expect(unreadCount.value).toBe(0)
+  })
+
+  it("archives one car's notifications and the account's own, leaving the other car unread", async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, vehicleId: 1 }),
+      makeNotification({ id: 2, vehicleId: 2 }),
+      makeNotification({ id: 3, vehicleId: null }),
+    ])
+    vi.mocked(notificationsApi.archiveAll).mockResolvedValue(undefined)
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, archiveAllNotifications, notifications, unreadCount } =
+      useNotifications()
+    await fetchNotifications()
+    await archiveAllNotifications(1)
+
+    expect(notificationsApi.archiveAll).toHaveBeenCalledWith(1)
+    expect(notifications.value.filter((n) => !n.isArchived).map((n) => n.id)).toEqual([2])
+    expect(unreadCount.value).toBe(1)
+  })
+
+  it("deletes one car's notifications and the account's own, keeping the other car's", async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1, vehicleId: 1 }),
+      makeNotification({ id: 2, vehicleId: 2 }),
+      makeNotification({ id: 3 }),
+    ])
+    vi.mocked(notificationsApi.deleteAll).mockResolvedValue(undefined)
+
+    const { useNotifications } = await import('@/composables/useNotifications')
+    const { fetchNotifications, deleteAllNotifications, notifications } = useNotifications()
+    await fetchNotifications()
+    await deleteAllNotifications(1)
+
+    expect(notificationsApi.deleteAll).toHaveBeenCalledWith(1)
+    expect(notifications.value.map((n) => n.id)).toEqual([2])
   })
 
   it('togglePanel() opens a closed panel', async () => {

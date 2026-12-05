@@ -11,7 +11,10 @@ import { ApiError } from '@/services/apiCore'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { LONG_PRESS_MS } from '@/composables/useLongPress'
+import { resetConnection } from '@/composables/useConnection'
+import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
 import { rememberVin } from '@/utils/lastVin'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: {
@@ -22,9 +25,8 @@ vi.mock('@/services/vehicleApi', () => ({
   },
 }))
 
-// Loaded only in edit mode, as an async component, which a stub does not reach.
-// __esModule, so defineAsyncComponent takes the default export as the component. It hands each
-// card to the slot, as the real grid does, without the dragging.
+// Loaded only as edit mode opens (useEditMode), which a stub does not reach. It hands each card to
+// the slot, as the real grid does, without the dragging.
 vi.mock('@/components/EditableCardGrid.vue', () => ({
   __esModule: true,
   default: {
@@ -106,8 +108,18 @@ describe('DashboardView', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    resetConnection()
     vi.unstubAllGlobals()
     Reflect.deleteProperty(navigator, 'serviceWorker')
+  })
+
+  // What a parked car's readings mean, where the history is, and how to rearrange the cards.
+  it('explains the page behind its info button', async () => {
+    const wrapper = await mountView()
+
+    expect(wrapper.findComponent({ name: 'ViewHeader' }).props('subtitle')).toBe(
+      en.dashboard.subtitle,
+    )
   })
 
   it('loads everything the cards show for the car', async () => {
@@ -152,12 +164,29 @@ describe('DashboardView', () => {
     expect(shown).not.toContain('rdw')
   })
 
-  it('says there is no data yet when the car has reported nothing', async () => {
+  // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
+  // closes up instead of keeping an empty cell.
+  it('leaves the find-my-car card out, slot and all, while the server cannot be reached', async () => {
+    expect(cardIds(await mountView())).toContain('findMyCar')
+
+    setBrowserOnline(false)
+    const wrapper = await mountView()
+
+    expect(cardIds(wrapper)).not.toContain('findMyCar')
+    expect(cardIds(wrapper)).toContain('lights')
+  })
+
+  // A new install: what is happening, and where to look when it takes too long.
+  it('says there is no data yet when the car has reported nothing, and what to do', async () => {
     vi.mocked(vehicleApi.status).mockResolvedValue(noStatus)
 
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain(en.dashboard.noData)
+    expect(wrapper.text()).toContain(en.dashboard.firstRunHint)
+    const guide = wrapper.get('.empty-state a')
+    expect(guide.text()).toBe(en.common.troubleshooting)
+    expect(guide.attributes('href')).toBe(TROUBLESHOOTING_URL)
     expect(cardIds(wrapper)).toEqual([])
   })
 
@@ -206,7 +235,7 @@ describe('DashboardView', () => {
     expect(vehicleApi.status).toHaveBeenCalledOnce()
   })
 
-  it('offers to reset the layout while it is being edited', async () => {
+  it('offers to reset the layout beside Done while it is being edited', async () => {
     const wrapper = await mountView()
 
     await wrapper
@@ -217,7 +246,7 @@ describe('DashboardView', () => {
     await flushPromises()
 
     expect(wrapper.find('.card-grid').exists()).toBe(true)
-    expect(wrapper.text()).toContain(en.dashboard.resetLayout)
+    expect(wrapper.text()).toContain(en.dashboard.resetLayoutShort)
     expect(wrapper.text()).toContain(en.dashboard.doneEditing)
   })
 
@@ -264,6 +293,28 @@ describe('DashboardView', () => {
     expect(overview.find('location-map-widget-stub').exists()).toBe(true)
     // The other cards are in a list of their own, so neither can trade places with them.
     expect(overview.find('.card').exists()).toBe(false)
+  })
+
+  // Edit mode gave the row a top margin of its own, so every card dropped as editing began.
+  it('keeps the overview row spaced the same while editing, so no card moves', async () => {
+    const wrapper = await mountView()
+    const spacing = () =>
+      wrapper
+        .get('.overview-row')
+        .classes()
+        .filter((name) => /^m[tb]-/.test(name))
+        .sort()
+    const before = spacing()
+
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === en.dashboard.editLayout)!
+      .trigger('click')
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    expect(wrapper.get('.overview-row').classes()).toContain('card-grid')
+    expect(spacing()).toEqual(before)
   })
 
   // Issue #570: a card the car sends nothing for showed as a placeholder while editing and then

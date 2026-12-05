@@ -6,6 +6,9 @@ import { ref } from 'vue'
 import en from '@/locales/en.json'
 import ClimateDetailCard from '../ClimateDetailCard.vue'
 import { DetailModalStub } from './stubs'
+import type { ClimateRun } from '@/services/climateRunApi'
+import type { Vehicle } from '@/services/vehicleApi'
+import { useVehicleStore } from '@/stores/vehicle'
 
 const send = vi.fn<(...args: unknown[]) => Promise<boolean>>().mockResolvedValue(true)
 const push = vi.fn<(to: unknown) => void>()
@@ -20,6 +23,60 @@ vi.mock('@/services/climateScheduleApi', () => ({
     ]),
   },
 }))
+
+const runApi = vi.hoisted(() => ({
+  get: vi.fn<(vin: string) => Promise<ClimateRun | null>>(),
+  start: vi.fn<(vin: string, mode: string, minutes: number) => Promise<ClimateRun>>(),
+  extend: vi.fn<(vin: string) => Promise<ClimateRun>>(),
+  stop: vi.fn<(vin: string) => Promise<void>>(),
+}))
+
+vi.mock('@/services/climateRunApi', () => ({ climateRunApi: runApi }))
+
+const carSettings = vi.hoisted(() => ({ defaultMinutes: 10 }))
+
+vi.mock('@/services/vehicleApi', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/services/vehicleApi')>()
+  const none = {
+    hvBatteryCapacityKwh: null,
+    tyreLowBar: null,
+    tyreGoodBar: null,
+    tyreHighBar: null,
+    tyreDropBar: null,
+    auxBatteryLowVolt: null,
+    lowFuelPercent: null,
+    lowEvPercent: null,
+    climateRunMinutes: null,
+    vehicleType: null,
+  }
+  return {
+    ...original,
+    vehicleApi: {
+      ...original.vehicleApi,
+      settings: () =>
+        Promise.resolve({
+          values: none,
+          defaults: { ...none, climateRunMinutes: carSettings.defaultMinutes },
+        }),
+    },
+  }
+})
+
+function run(overrides: Partial<ClimateRun> = {}): ClimateRun {
+  const now = Date.now()
+  return {
+    mode: 'on',
+    startedAt: new Date(now - 5 * 60_000).toISOString(),
+    until: new Date(now + 15 * 60_000).toISOString(),
+    active: true,
+    restarts: 0,
+    nextRestartAt: new Date(now + 5 * 60_000).toISOString(),
+    endedAt: null,
+    endReason: null,
+    endDetail: null,
+    ...overrides,
+  }
+}
 
 vi.mock('@/composables/useVehicleCommand', () => ({
   useVehicleCommand: () => ({
@@ -45,6 +102,7 @@ function mountCard(props: Record<string, unknown> = {}) {
       heatedSeatFrontLeft: 0,
       heatedSeatFrontRight: 0,
       rearWindowDefroster: false,
+      steeringWheelHeating: false,
       ...props,
     },
     global: {
@@ -67,6 +125,92 @@ describe('ClimateDetailCard', () => {
     setActivePinia(createPinia())
     send.mockClear()
     push.mockClear()
+    runApi.get.mockReset().mockResolvedValue(null)
+    runApi.start.mockReset().mockResolvedValue(run())
+    runApi.extend.mockReset().mockResolvedValue(run())
+    carSettings.defaultMinutes = 10
+  })
+
+  it("offers how long to keep climate on when switching it on, starting on the car's default", async () => {
+    carSettings.defaultMinutes = 20
+    const wrapper = mountCard({ climateOn: false, climateMode: 'off' })
+    await open(wrapper)
+    await flushPromises()
+
+    await wrapper.find('input[role="switch"]').trigger('change')
+
+    expect(button(wrapper, '20 min').attributes('aria-pressed')).toBe('true')
+    expect(button(wrapper, '40 min').exists()).toBe(true)
+  })
+
+  it('starts a run of the chosen length once the car took the climate command', async () => {
+    const wrapper = mountCard({ climateOn: false, climateMode: 'off' })
+    await open(wrapper)
+    await flushPromises()
+
+    await wrapper.find('input[role="switch"]').trigger('change')
+    await button(wrapper, '30 min').trigger('click')
+    await button(wrapper, 'Apply').trigger('click')
+    await flushPromises()
+
+    expect(send.mock.calls[0]!.slice(1, 3)).toEqual(['climate', 'on'])
+    expect(runApi.start).toHaveBeenCalledWith('FAKEVN00000000001', 'on', 30)
+  })
+
+  it('starts no run when climate is switched off', async () => {
+    const wrapper = mountCard()
+    await open(wrapper)
+
+    await wrapper.find('input[role="switch"]').trigger('change')
+    expect(button(wrapper, '20 min')).toBeUndefined()
+    await button(wrapper, 'Apply').trigger('click')
+    await flushPromises()
+
+    expect(runApi.start).not.toHaveBeenCalled()
+  })
+
+  it('says until when a run keeps climate on, and extends it by ten minutes', async () => {
+    runApi.get.mockResolvedValue(run())
+    const wrapper = mountCard()
+    await flushPromises()
+
+    expect(wrapper.find('.status-card__value').text()).toContain('until')
+
+    await open(wrapper)
+    expect(wrapper.text()).toContain('Keeps climate on until')
+    await button(wrapper, '+10 min').trigger('click')
+    await flushPromises()
+
+    expect(runApi.extend).toHaveBeenCalledWith('FAKEVN00000000001')
+  })
+
+  it('offers no extension once the run is at its longest', async () => {
+    runApi.get.mockResolvedValue(run({ until: new Date(Date.now() + 39.5 * 60_000).toISOString() }))
+    const wrapper = mountCard()
+    await flushPromises()
+    await open(wrapper)
+
+    expect(wrapper.text()).toContain('Keeps climate on until')
+    expect(button(wrapper, '+10 min')).toBeUndefined()
+  })
+
+  it('says so when the car would not start climate again', async () => {
+    runApi.get.mockResolvedValue(
+      run({
+        active: false,
+        endedAt: new Date(Date.now() - 60_000).toISOString(),
+        endReason: 'restartFailed',
+        endDetail: 'limit reached',
+      }),
+    )
+    const wrapper = mountCard({ climateOn: false, climateMode: 'off' })
+    await flushPromises()
+    await open(wrapper)
+
+    expect(wrapper.text()).toContain(
+      'Climate stopped early: the car would not start it again. limit reached',
+    )
+    expect(wrapper.text()).not.toContain('Keeps climate on until')
   })
 
   it('names a running climate mode other than normal climate on the card', () => {
@@ -122,6 +266,94 @@ describe('ClimateDetailCard', () => {
     }
     expect(isConfirmed({ climateOn: true, climateMode: 'on' })).toBe(false)
     expect(isConfirmed({ climateOn: true, climateMode: 'front' })).toBe(true)
+  })
+
+  it('switches the steering wheel heating on, until the car reports it on', async () => {
+    const wrapper = mountCard()
+    await open(wrapper)
+
+    await wrapper.find('input[aria-label="Steering wheel heating"]').trigger('change')
+    await button(wrapper, 'Apply').trigger('click')
+    await flushPromises()
+
+    expect(send.mock.calls).toHaveLength(1)
+    expect(send.mock.calls[0]!.slice(0, 3)).toEqual([
+      'FAKEVN00000000001',
+      'steering-wheel-heating',
+      'true',
+    ])
+    const { isConfirmed } = send.mock.calls[0]![3] as {
+      isConfirmed: (s: { steeringWheelHeating: boolean | null }) => boolean
+    }
+    expect(isConfirmed({ steeringWheelHeating: false })).toBe(false)
+    expect(isConfirmed({ steeringWheelHeating: true })).toBe(true)
+  })
+
+  it('offers no steering wheel heating before the car reports it', async () => {
+    const wrapper = mountCard({ steeringWheelHeating: null })
+    await open(wrapper)
+
+    expect(wrapper.find('input[aria-label="Steering wheel heating"]').exists()).toBe(false)
+  })
+
+  // Switched off in the settings: hidden at once, while the status still holds the reading.
+  it('offers no steering wheel heating once the car is said to have none', async () => {
+    useVehicleStore().vehicles = [
+      { vin: 'FAKEVN00000000001', hasSteeringWheelHeating: false } as Vehicle,
+    ]
+    const wrapper = mountCard()
+    await open(wrapper)
+
+    expect(wrapper.find('input[aria-label="Steering wheel heating"]').exists()).toBe(false)
+  })
+
+  describe('seat heating', () => {
+    const driverSeat = 'input[aria-label="Driver seat heat"]'
+
+    function carWithSeats(seatHeatingMaxLevel: number) {
+      useVehicleStore().vehicles = [{ vin: 'FAKEVN00000000001', seatHeatingMaxLevel } as Vehicle]
+    }
+
+    it('offers three levels before the car is known', async () => {
+      const wrapper = mountCard()
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).attributes('max')).toBe('3')
+    })
+
+    it('offers off and on for seats that only switch on and off', async () => {
+      carWithSeats(1)
+      const wrapper = mountCard()
+      await open(wrapper)
+
+      const seat = wrapper.find(driverSeat)
+      expect(seat.attributes('max')).toBe('1')
+      await seat.setValue('1')
+      expect(seat.attributes('aria-valuetext')).toBe('On')
+      await button(wrapper, 'Apply').trigger('click')
+      await flushPromises()
+
+      expect(send.mock.calls.map((c) => c.slice(1, 3))).toEqual([['seat-left', '1']])
+    })
+
+    it('reads an on/off seat reported at a higher level as on, without a change to send', async () => {
+      carWithSeats(1)
+      const wrapper = mountCard({ heatedSeatFrontLeft: 2 })
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).attributes('aria-valuetext')).toBe('On')
+      expect(button(wrapper, 'Apply').attributes('disabled')).toBeDefined()
+    })
+
+    it('shows the level the car reports, without a control, where MG offers no remote seat heating', async () => {
+      carWithSeats(0)
+      const wrapper = mountCard({ heatedSeatFrontLeft: 2 })
+      await open(wrapper)
+
+      expect(wrapper.find(driverSeat).exists()).toBe(false)
+      expect(wrapper.text()).toContain('Medium')
+      expect(wrapper.text()).toContain(en.vehicle.climateDetail.seatNotRemote)
+    })
   })
 
   it('links to the schedules, with how many are switched on', async () => {

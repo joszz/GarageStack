@@ -2,11 +2,22 @@
 
 Thank you for your interest in contributing! This document explains how to get involved.
 
-See [ARCHITECTURE.md](../documentation/ARCHITECTURE.md) for how the services (Worker, Api, Mosquitto, Postgres, frontend) fit together before diving into a change that spans more than one of them.
+See [ARCHITECTURE.md](../documentation/ARCHITECTURE.md) for how the services (Worker, Api, Mosquitto, Postgres, frontend) fit together before diving into a change that spans more than one of them. [AGENTS.md](../AGENTS.md) is the short version of this page: the rules that are settled and what to run before you open a pull request.
 
 ## Getting Started
 
 Don't have a real MG vehicle or SAIC account to test against? See [DEMO.md](../documentation/DEMO.md) -- demo mode runs the full app with CSV-backed telemetry and in-memory demo services, without MG credentials, a database, or an MQTT broker, and is the fastest way to get the frontend running locally.
+
+### In a dev container
+
+The quickest setup is the dev container in `.devcontainer/`: .NET 11, Node 26, the pinned pnpm and a PostgreSQL for the backend tests, with nothing to install but Docker.
+
+- **GitHub Codespaces:** on the repository page (or your fork's), **Code > Codespaces > Create codespace**.
+- **VS Code on your own machine:** with Docker and the Dev Containers extension, open the folder and pick **Reopen in Container**.
+
+The first start installs the frontend packages and restores the backend. Then **Terminal > Run Task > Demo** runs the app on sample data at port 5173 (sign in with demo / demo), and **Check** runs what CI runs. The same tasks work outside the container too, on any OS. New to dev containers or Codespaces? [DEV_CONTAINER.md](../documentation/DEV_CONTAINER.md) explains how they work, what a codespace costs, and what to do when one will not start.
+
+### On your own machine
 
 To work against the full stack (real or self-provided credentials):
 
@@ -20,9 +31,9 @@ To work against the full stack (real or self-provided credentials):
 
 - Create a new branch from `main` for your change: `git checkout -b feature/my-change`.
 - Keep changes focused -- one feature or fix per pull request.
-- Run the test suite before opening a PR:
-  - Backend: `dotnet test --project src/GarageStack.Tests`
-  - Frontend: `pnpm test:unit`
+- Run what CI runs before opening a PR:
+  - Backend, from the repository root: `dotnet test --project src/GarageStack.Tests` and `dotnet format GarageStack.slnx --verify-no-changes`
+  - Frontend, inside `frontend/`: `pnpm check`. It runs the linters (with `--fix`), the type check, the format check, the screenshot gallery check and the unit tests. `pnpm test:unit` on its own starts the tests in watch mode.
 - The backend tests in `src/GarageStack.Tests/Postgres` run against a real PostgreSQL, for what the in-memory database cannot show (indexes, concurrency tokens, bulk updates, the SQL a query becomes). Without one they are skipped; CI always runs them. To run them, start a server and say where it is:
 
   ```bash
@@ -45,15 +56,20 @@ To work against the full stack (real or self-provided credentials):
   docker compose --env-file .env.demo -f docker-compose.demo.yml down             # when you are done
   ```
 
-- Make sure linting and formatting pass:
+- To fix what the checks find:
   - Backend: `dotnet build` (analyzers run as part of the build, warnings are errors) and `dotnet format GarageStack.slnx`
   - Frontend: `pnpm lint` (oxlint, ESLint and Stylelint, each with `--fix`) and `pnpm format`
+- A few rules hold everywhere, and CI checks most of them. The full list is in [AGENTS.md](../AGENTS.md#rules-that-are-settled):
+  - No em dashes, in code, comments, documentation or translations. Use a comma, colon, semicolon or full stop.
+  - Every text a user sees goes through vue-i18n, and a new key goes into every file in `frontend/src/locales/`.
+  - A new field or feature gets demo data in `src/GarageStack.Data/Demo/`, or nobody without a car ever sees it.
+  - Test data never holds a real VIN or licence plate. Use synthetic ones such as `FAKEVN00000000001`.
 - Changed an EF Core entity? Add a migration from the repository root (no Api configuration needed). `dotnet tool restore` installs the pinned `dotnet-ef` first:
   `dotnet ef migrations add <Name> --project src/GarageStack.Data --startup-project src/GarageStack.Data`
 
 ## Adding a language
 
-GarageStack ships in English, Dutch, Spanish and Brazilian Portuguese. A new language touches these places (use its two-letter code, here `de`):
+GarageStack ships in English, Dutch, Spanish, Brazilian Portuguese (`pt`) and European Portuguese (`pt-PT`). A new language touches these places (use its code, here `de`):
 
 - **Interface:** copy `frontend/src/locales/en.json` to `de.json` and translate the values; keys and `{placeholders}` stay as they are. English is the fallback for any key a language lacks.
 - **Language list:** add `'de'` to the `Locale` type in `frontend/src/stores/settingsShared.ts` (and to its browser-language guess just below it), a loader to `loadMessages` in `frontend/src/i18n.ts` (each language is a chunk fetched when first chosen), and its number and date locale in `frontend/src/utils/format.ts`.
@@ -62,7 +78,27 @@ GarageStack ships in English, Dutch, Spanish and Brazilian Portuguese. A new lan
 - **Homepage widget and API:** copy `src/GarageStack.Api/Resources/WidgetStrings.resx` to `WidgetStrings.de.resx`, and add the culture to `SupportedCultures` and `SupportedUICultures` in `src/GarageStack.Api/Program.cs`.
 - **Place names:** add the code to `GeocodeDefaults.SupportedLanguages` in `src/GarageStack.Core/Configuration` so addresses come back in that language.
 
-`en.json` and `nl.json` hold the same keys; keep that true for the new file, since a missing key falls back to English silently.
+Every file in `frontend/src/locales/` holds the same keys, and `pnpm type-check` fails when one lacks a key that `en.json` has. Keep that true for the new file.
+
+## The website
+
+The project's website, [joszz.github.io/GarageStack](https://joszz.github.io/GarageStack/), is a few static pages in `site/` (home, features, screenshots and install): plain HTML, plain CSS on the app's colour tokens, a small script that adds a Copy button to each code block, and a screenshot viewer (PhotoSwipe, from the frontend's packages so Dependabot keeps it current) that opens the pictures on the screenshots and features pages full size, with zoom, swiping, captions and a link to each picture. `site/assemble.sh` builds it into `_site/`: it puts the shared parts from `site/partials/` (the `<head>` lines, the top bar and the footer) into each page where it says `<!-- include header features -->`, the second word marking that page's link as the current one, and adds the screenshots from `documentation/screenshots/` and the logo and icons from `frontend/public/` and PhotoSwipe from `frontend/node_modules/`, so a retaken screenshot shows up on the site with the next deploy. The **Website** workflow (`.github/workflows/pages.yml`) runs it and publishes to GitHub Pages on every push to `main` that touches those files.
+
+A new page is a copy of one of the others with its own `<title>`, description, canonical and Open Graph lines, and a link in `site/partials/header.html` and `footer.html`.
+
+To preview a change, with the frontend's packages installed (`pnpm install` in `frontend/`):
+
+```bash
+bash site/assemble.sh
+cd _site && python -m http.server 8000   # then open http://localhost:8000
+```
+
+The icons are a sprite of Font Awesome Free icons in `site/assets/icons.svg`; a new one is a `<symbol>` with the icon's name as its `id`, taken from the same `@fortawesome` packages the app uses. CI lints the site with the frontend's Stylelint and Prettier settings; to fix what it finds, from `frontend/`:
+
+```bash
+pnpm exec stylelint --config stylelint.config.js "../site/**/*.css" --fix
+pnpm exec prettier --write --config .prettierrc.json ../site/
+```
 
 ## Commit Style
 
@@ -73,13 +109,15 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/), wit
 - Fill in the PR template fully.
 - Link any related issues with `Closes #<number>`.
 - PRs require at least one approving review before merge.
+- A PR with no activity for 60 days gets the `stale` label and a note asking where it stands. It is never closed for it.
+- A pull request that changes only the website (`site/`) or Markdown skips the builds, tests and images, and the `edge` images are not rebuilt for it once merged. Lint and the project rules still run, and so do the backend tests when a page in `documentation/` changed, since they read some of those pages.
 - A change that needs someone else's car to prove it (charging, battery counters, a model the maintainer does not drive) can get a throwaway preview build: the maintainer adds the `test-build` label and the images are published as `pr-<number>`. A pull request from a fork is built by hand once the maintainer has read it, so a later push waits for a new build. See [PREVIEW_BUILDS.md](../documentation/PREVIEW_BUILDS.md).
 
 ## CI on a fork
 
 A fork starts with Actions off; turn them on in its **Actions** tab. CI, CodeQL and the Trivy file scan then run on your pushes and need no setup.
 
-What only makes sense for this repository is skipped on a fork: publishing images, scanning the published images, the dependency snapshot and marking issues stale. Those runs show as skipped, not failed.
+What only makes sense for this repository is skipped on a fork: publishing images, scanning the published images, the dependency snapshot, marking issues stale and labelling pull requests. Those runs show as skipped, not failed.
 
 To publish your own images to `ghcr.io/<your name, lowercase>`, set these under **Settings > Secrets and variables > Actions** in your fork:
 

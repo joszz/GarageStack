@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
 
         // Every repository but these three is the real one, over the in-memory database.
         services.AddSharedRepositories();
+        services.AddSingleton(sp => DemoOptions.From(sp.GetRequiredService<IConfiguration>()));
         services.AddScoped<IVehicleRepository, DemoVehicleRepository>();
         services.AddSingleton<ITelemetryRepository, DemoTelemetryRepository>();
         services.AddSingleton<ITripRepository, DemoTripRepository>();
@@ -71,12 +72,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMapMatchRepository, MapMatchRepository>();
         services.AddScoped<IUserSettingsRepository, UserSettingsRepository>();
         services.AddScoped<IClimateScheduleRepository, ClimateScheduleRepository>();
+        services.AddScoped<IClimateRunRepository, ClimateRunRepository>();
         services.AddScoped<ICommutePlaceRepository, CommutePlaceRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
         services.AddScoped<IApiTokenRepository, ApiTokenRepository>();
         services.AddScoped<IPhoneFusionRepository, PhoneFusionRepository>();
+        services.AddScoped<IPhonePositionRepository, PhonePositionRepository>();
         services.TryAddSingleton(TimeProvider.System);
         return services.AddGarageStackPoiClients();
     }

@@ -4,7 +4,8 @@ namespace GarageStack.Core.Models;
 
 /// <summary>
 /// A time to precondition the car: switch climate on (in a mode, at a temperature, with seat
-/// heating and the rear defroster if asked) on the chosen weekdays, or once when no day is chosen.
+/// heating and the rear defroster if asked, for as long as asked) on the chosen weekdays, or once
+/// when no day is chosen.
 /// The gateway has no climate schedule of its own, so the Worker sends the commands when one is due.
 /// </summary>
 public class ClimateSchedule
@@ -50,6 +51,12 @@ public class ClimateSchedule
     public double? OnlyBelowC { get; set; }
 
     public double? OnlyAboveC { get; set; }
+
+    /// <summary>
+    /// How long climate stays on, in minutes: 10 to 40, in steps of the car's own 10-minute cycle.
+    /// Past 10 the Worker keeps it on as a <see cref="ClimateRun"/>.
+    /// </summary>
+    public int DurationMinutes { get; set; } = ClimateRunLimits.MinMinutes;
 
     /// <summary>When it runs next, or null while it is switched off.</summary>
     public DateTime? NextRunUtc { get; set; }
@@ -176,7 +183,8 @@ public static class ClimateScheduleLimits
     public const int TimeZoneIdMaxLength = 64;
     public const int TemperatureMinC = 16;
     public const int TemperatureMaxC = 28;
-    public const int SeatLevelMax = 3;
+    // Any car's highest level: a schedule's level is held to the car's own when it runs (ClimateSchedulePlan).
+    public const int SeatLevelMax = Helpers.VehicleEquipment.SeatHeatingLevelMax;
     public const double ThresholdMinC = -40;
     public const double ThresholdMaxC = 50;
     public const int FailedCommandMaxLength = 32;

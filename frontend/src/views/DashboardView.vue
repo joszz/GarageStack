@@ -4,7 +4,6 @@ import {
   onMounted,
   onUnmounted,
   computed,
-  defineAsyncComponent,
   shallowRef,
   watch,
   type ComponentPublicInstance,
@@ -24,25 +23,20 @@ import LocationMapWidget from '@/components/LocationMapWidget.vue'
 import DashboardMapBackdrop from '@/components/DashboardMapBackdrop.vue'
 import DashboardParkingSpot from '@/components/DashboardParkingSpot.vue'
 import EditLayoutButton from '@/components/EditLayoutButton.vue'
-import type EditableCardGridComponent from '@/components/EditableCardGrid.vue'
 import SkeletonCard from '@/components/SkeletonCard.vue'
 import SkeletonCarDiagram from '@/components/SkeletonCarDiagram.vue'
 import SkeletonLocationMap from '@/components/SkeletonLocationMap.vue'
 import { useUnits } from '@/composables/useUnits'
-import { useEditMode } from '@/composables/useEditMode'
+import { EditableCardGrid, useEditMode } from '@/composables/useEditMode'
+import type { BasemapKind } from '@/composables/useBasemap'
 import { useReconnect } from '@/composables/useReconnect'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
+import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 import ViewHeader from '@/components/ViewHeader.vue'
-
-// Only edit mode drags cards around, and the drag-and-drop library is the size of every card on
-// this page together, so it loads when the layout editor opens rather than with the dashboard.
-// The cast restores the grid's generic item type, which defineAsyncComponent does not carry over.
-const EditableCardGrid = defineAsyncComponent(
-  () => import('@/components/EditableCardGrid.vue'),
-) as unknown as typeof EditableCardGridComponent
+import StaleDataNotice from '@/components/StaleDataNotice.vue'
 
 const { t } = useI18n()
 const store = useVehicleStore()
@@ -79,6 +73,8 @@ function setParkingSpot(el: Element | ComponentPublicInstance | null) {
   const element = el && '$el' in el ? (el.$el as Element) : el
   parkingSpot.value = element instanceof HTMLElement ? element : null
 }
+// The basemap the map behind draws, which the spot's bar credits.
+const backdropBasemap = shallowRef<BasemapKind | null>(null)
 
 // Shared prop set for the two <CarDiagram> invocations (edit mode + normal mode), which
 // are otherwise identical aside from their v-if guard and wrapper class.
@@ -145,6 +141,16 @@ const cardDescriptionParams = computed(() => {
 function hasData(id: CardId): boolean {
   return cardData.value !== null && cardHasData(id, cardData.value)
 }
+
+// A card on screen that a long press opens the editor from (EditLayoutButton). While the status
+// loads its skeletons stand in for the cards, so the header button does not flash on a phone.
+const cardsShown = computed(() => {
+  if (!status.value) return store.loading
+  return (
+    shownOverview.value.length > 0 ||
+    settings.cards.some((card) => card.visible && hasData(card.id))
+  )
+})
 
 function resetLayout() {
   settings.resetLayout(vehicleType.value, hasData)
@@ -248,24 +254,30 @@ onUnmounted(() => {
       'dashboard--map-first': settings.mapFirst,
     }"
   >
-    <DashboardMapBackdrop v-if="mapBackdrop && status" :spot="parkingSpot" />
+    <DashboardMapBackdrop
+      v-if="mapBackdrop && status"
+      :spot="parkingSpot"
+      @basemap="backdropBasemap = $event"
+    />
 
-    <ViewHeader :title="t('dashboard.title')">
+    <ViewHeader :title="t('dashboard.title')" :subtitle="t('dashboard.subtitle')">
       <template #actions>
         <span v-if="store.loading && status" class="refresh-indicator text-muted" role="status">
           <font-awesome-icon icon="spinner" spin />
           <span class="refresh-indicator__label">{{ t('common.refreshing') }}</span>
         </span>
-        <EditLayoutButton v-model="editMode" />
+        <EditLayoutButton v-model="editMode" :cards-shown="cardsShown" @reset="resetLayout" />
       </template>
     </ViewHeader>
+    <StaleDataNotice />
 
     <!-- Edit mode: same grid with draggable card-slot wrappers -->
     <template v-if="editMode">
-      <!-- Tyre diagram + location map: shown or hidden, and swapped with each other only -->
+      <!-- Tyre diagram + location map: shown or hidden, and swapped with each other only. Spaced
+           like the row outside edit mode, so no card moves when editing starts. -->
       <EditableCardGrid
         v-model="settings.overview"
-        class="overview-row mt-4 mb-4"
+        class="overview-row mb-4"
         :slot-class="(part) => `card-slot--large ${OVERVIEW_PARTS[part.id].className}`"
         @toggle-visible="(part) => settings.toggleOverview(part.id)"
       >
@@ -309,11 +321,6 @@ onUnmounted(() => {
           </div>
         </template>
       </EditableCardGrid>
-
-      <button class="btn btn-outline-secondary mt-3" @click="resetLayout">
-        <font-awesome-icon icon="rotate-left" />
-        {{ t('dashboard.resetLayout') }}
-      </button>
     </template>
 
     <!-- Normal mode -->
@@ -337,8 +344,14 @@ onUnmounted(() => {
         {{ t('common.error') }}
       </div>
 
-      <div v-else-if="!status" class="empty-state">
-        {{ t('dashboard.noData') }}
+      <!-- A new install before the car's first report: what is happening, and where to look when
+           it takes too long, rather than a bare "no data". -->
+      <div v-else-if="!status" class="empty-state empty-state--guide">
+        <strong>{{ t('dashboard.noData') }}</strong>
+        <span>{{ t('dashboard.firstRunHint') }}</span>
+        <a :href="TROUBLESHOOTING_URL" target="_blank" rel="noopener">{{
+          t('common.troubleshooting')
+        }}</a>
       </div>
 
       <template v-else>
@@ -356,6 +369,7 @@ onUnmounted(() => {
             <DashboardParkingSpot
               v-else-if="mapBackdrop"
               :ref="setParkingSpot"
+              :basemap="backdropBasemap"
               :class="OVERVIEW_PARTS.map.className"
             />
             <LocationMapWidget v-else :class="OVERVIEW_PARTS.map.className" />

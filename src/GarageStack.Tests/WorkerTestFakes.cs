@@ -1,7 +1,9 @@
+using System.Net.Sockets;
 using GarageStack.Core.Interfaces;
 using GarageStack.Worker;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Npgsql;
 
 namespace GarageStack.Tests;
 
@@ -12,10 +14,36 @@ internal sealed class FakePushSender : IPushSender
 {
     public List<(string Title, string Body, string? Category)> Sent { get; } = [];
 
-    public Task SendToAllAsync(string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null)
+    /// <summary>The time to live each message asked for, in the order sent.</summary>
+    public List<TimeSpan?> TimesToLive { get; } = [];
+
+    public Task SendToAllAsync(
+        string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null,
+        TimeSpan? timeToLive = null)
     {
         Sent.Add((title, body, category));
+        TimesToLive.Add(timeToLive);
         return Task.CompletedTask;
+    }
+}
+
+// PostgreSQL refusing connections for the first few scopes (a restart, an update of its
+// container), then the real services behind it.
+internal sealed class DatabaseDownScopeFactory(IServiceScopeFactory inner, int failures, Action? onRefused = null) : IServiceScopeFactory
+{
+    private int _refused;
+    public int Refused => Volatile.Read(ref _refused);
+
+    public IServiceScope CreateScope()
+    {
+        if (Interlocked.Increment(ref _refused) <= failures)
+        {
+            onRefused?.Invoke();
+            throw new NpgsqlException("Failed to connect", new SocketException((int)SocketError.ConnectionRefused));
+        }
+
+        Interlocked.Decrement(ref _refused);
+        return inner.CreateScope();
     }
 }
 

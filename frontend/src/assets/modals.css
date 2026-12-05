@@ -67,6 +67,21 @@
   scrollbar-gutter: stable;
 }
 
+/* Tab panels stacked in one place: the tallest sets the height, so switching tabs moves nothing.
+   The others stay mounted, so a slider keeps its place, but unseen and out of the tab order. */
+.tab-panels {
+  display: grid;
+}
+
+.tab-panels > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.tab-panels__panel--inactive {
+  visibility: hidden;
+}
+
 .detail-modal__navigation {
   grid-area: navigation;
   min-width: 0;
@@ -87,7 +102,7 @@
   font-weight: 600;
 }
 
-/* The X in a dialog's header: the detail dialog and the notification panel. */
+/* The X in a dialog's header. */
 .dialog-close {
   background: none;
   border: none;
@@ -121,6 +136,11 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* A footer whose dialog has nothing to offer right now (no server to save to, say) takes no room. */
+.detail-modal__footer:empty {
+  display: none;
+}
+
 .detail-modal__section + .detail-modal__section {
   margin-top: 1rem;
   padding-top: 1rem;
@@ -136,12 +156,37 @@
   margin-bottom: 0.5rem;
 }
 
+/* A sentence under a list that says what its rows mean, or why one is in warning colours. */
+.detail-modal__hint {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.detail-modal__hint--aging {
+  color: var(--color-warning-text);
+}
+
+.detail-modal__hint--stale {
+  color: var(--color-danger-text);
+}
+
 /* ── Detail list (used inside modals) ────────────────────────── */
 
 .detail-list {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+/* Rows side by side where the dialog is wide enough, for a long list of short rows such as the
+   Demo Controls' switches. One column on a phone, as every list. */
+@media (width >= 768px) {
+  .detail-list--columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .detail-list__item {
@@ -251,6 +296,12 @@
     width: 92vw;
   }
 
+  /* As tall as its tallest tab, for a dialog whose tabs are all short (the Demo Controls). */
+  .detail-modal--fit-content.detail-modal--with-navigation {
+    height: auto;
+    max-height: min(80dvh, 42rem);
+  }
+
   .detail-modal--wide.detail-modal--with-navigation {
     max-width: 771px;
   }
@@ -279,4 +330,136 @@
 .detail-list__feedback {
   font-size: 0.8rem;
   margin-top: 0.4rem;
+}
+
+/* ── Install the app (PwaInstallModal) */
+
+/* The install button is a .btn, whose rules come later: nested in the dialog, its own size wins. */
+
+.pwa-install-modal {
+  text-align: center;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.pwa-install-modal__icon {
+  margin-bottom: 1rem;
+}
+
+.pwa-install-modal__icon img {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+
+.pwa-install-modal__content {
+  margin-bottom: 1.5rem;
+}
+
+.pwa-install-modal__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+}
+
+.pwa-install-modal__desc {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.pwa-install-modal__features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.pwa-install-modal__features li {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pwa-install-modal__feature-icon {
+  color: var(--color-primary);
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.pwa-install-modal__actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.pwa-install-modal .pwa-install-modal__cta {
+  font-size: 0.95rem;
+  padding: 0.65rem 1.5rem;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.pwa-install-modal__never {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.pwa-install-modal__never input[type='checkbox'] {
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+@media (width >= 768px) {
+  .pwa-install-modal {
+    max-width: 380px;
+  }
+
+  .pwa-install-modal .pwa-install-modal__cta {
+    flex: 1;
+  }
+}
+
+/* ── Directions to the car (LocationDirections) */
+
+/* The coordinates field is a .form-control, whose rules come later: nested, its size wins. */
+
+.location-directions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.location-directions__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.location-directions__primary,
+.location-directions__option {
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.location-directions .location-directions__coordinates {
+  min-width: 0;
+  font-size: 0.75rem;
 }

@@ -31,6 +31,47 @@ all-in-one container and the Unraid template take them as container variables.
 | --- | --- | --- |
 | `SAIC_REGION` | `eu` | Region the car is registered in: `eu`, `au`, `tr` or `br`, mapped to the right MG API endpoint. |
 | `SAIC_REST_URI` | from `SAIC_REGION` | The MG API endpoint itself, for a region not in the list above. |
+| `GATEWAY_REFRESH_DRIVING_SECONDS` | none (the gateway's 30) | Seconds between the gateway asking a car that is switched on, 30 to 3600. See [How often the gateway asks the car](#how-often-the-gateway-asks-the-car). |
+| `GATEWAY_REFRESH_PARKED_SECONDS` | none (the gateway's 86400) | Seconds between the gateway asking a parked car, 3600 to 432000. A shorter period can drain the car's 12 V battery. |
+| `GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS` | none (the gateway's 120) | Seconds between the gateway asking a car just switched off, 30 to 43200. |
+| `GATEWAY_REFRESH_GRACE_SECONDS` | none (the gateway's 600) | How long after switching off the gateway keeps asking at that rate, 30 to 43200 seconds. |
+
+### How often the gateway asks the car
+
+The SAIC gateway asks the MG cloud for the car's state on a timetable of its own, made of four periods. Home Assistant shows them as **Gateway refresh** on the car's device page.
+
+| Variable | Home Assistant name | Gateway default | What it does |
+| --- | --- | --- | --- |
+| `GATEWAY_REFRESH_DRIVING_SECONDS` | While driving | 30 s | How often the car is asked while it is switched on. |
+| `GATEWAY_REFRESH_PARKED_SECONDS` | While parked | 86400 s (a day) | How often a parked car is asked. The gateway's own docs warn that a shorter period can drain the car's 12 V battery. |
+| `GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS` | After switching off | 120 s | How often the car is asked just after it is switched off. |
+| `GATEWAY_REFRESH_GRACE_SECONDS` | Grace period after switching off | 600 s | How long after switching off it keeps asking at that rate before falling back to the parked period. |
+
+The gateway does not read these from its environment: it takes them as MQTT messages, one per car, on `saic/<MG account>/vehicles/<VIN>/refresh/period/<period>/set`. A message sent with the **retain** flag stays, because the broker keeps it and the gateway reads it again every time it starts. So there are three ways to set them:
+
+- **GarageStack's variables** above. The API sends each one that is set to every car, retained, when it starts, and to a car added later within five minutes. A value outside the range in the table is taken as the nearest end of it, so a typo cannot have a parked car asked every minute; the API's log says when that happened. A variable left empty sends nothing.
+- **Home Assistant**: change the numbers on the car's device page. Home Assistant sends them retained too. A variable that is set wins again the next time the API starts, so set each period in one place only.
+- **By hand**, from the bundled broker's container, with your MG account's email and the car's VIN in the topic:
+
+  ```bash
+  docker compose exec mosquitto sh -c 'mosquitto_pub -h 127.0.0.1 -u "$MQTT_BROKER_USERNAME" -P "$MQTT_BROKER_PASSWORD" -r \
+    -t "saic/you@example.com/vehicles/FAKEVN00000000001/refresh/period/afterShutdown/set" -m 60'
+  ```
+
+  In the all-in-one container (Unraid) it is `docker exec <container name> mosquitto_pub ...` with the broker login spelled out (`-u garagestack -P <password>`). Set `MQTT_BROKER_PASSWORD` on the container first: left empty, the container makes up a new password at every start, and nothing outside it knows it.
+
+Emptying a variable again stops GarageStack sending it, but the value it sent last is still retained, so the gateway keeps using it. To give the gateway its default back, set the variable to the default from the table, or clear the retained message by hand (`-r -n` in place of `-m 60`) and restart the gateway.
+
+The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING` and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
+
+```yaml
+services:
+  saic-mqtt-gateway:
+    environment:
+      CACHED_STATUS_INTERVAL: "1800"
+```
+
+In the all-in-one container, add them as extra variables on the container; the gateway inside it gets every variable the container has. The gateway's own README lists [every setting it reads from its environment](https://github.com/SAIC-iSmart-API/saic-python-mqtt-gateway#configuration) and [every MQTT setting and command](https://github.com/SAIC-iSmart-API/saic-python-mqtt-gateway#commands-over-mqtt). It describes the gateway's newest release, which can be ahead of the one GarageStack ships (the image tag in `docker-compose.yml`).
 
 ## Database (Docker Compose)
 
@@ -125,14 +166,17 @@ than one.
 
 ## The car
 
+Each car can also have its own battery size, tyre pressures, warning levels and climate run length, under Settings > Vehicle (`/api/vehicles/{vin}/settings`). These variables are the defaults: a car takes them for every value its own settings leave empty, so an install that never opens those settings behaves as before. `STALE_DATA_HOURS` stays the same for every car. The vehicle type override is kept with the car there too.
+
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `TYRE_PRESSURE_LOW_BAR` / `TYRE_PRESSURE_GOOD_BAR` / `TYRE_PRESSURE_HIGH_BAR` | `2.2` / `2.6` / `3.2` | Tyre pressure bands in bar, for the diagram's colours and the tyre notifications. Set them from your car's placard. |
 | `TYRE_PRESSURE_DROP_BAR` | `0.15` | How far, in bar, one tyre may fall behind the other three over two weeks before it is reported as a possible slow puncture. `0` switches the alert off. |
-| `AUX_BATTERY_LOW_VOLT` | `12.0` | 12V battery voltage a parked car is warned below, once several polls in a row show it. `0` switches the alert off. |
+| `AUX_BATTERY_LOW_VOLT` | `12.0` | 12V battery voltage a parked car is warned below, once several polls in a row show it. Sent once per parking, and again when it has dropped another 0.3 V. `0` switches the alert off. |
 | `LOW_FUEL_PERCENT` | `15` | Fuel level, in percent, a hybrid or plug-in hybrid is warned below. `0` switches the alert off. |
 | `LOW_EV_PERCENT` | `20` | Charge level, in percent, a plug-in car is warned below. `0` switches the alert off. |
 | `STALE_DATA_HOURS` | `48` | Hours without a report from the car before GarageStack warns that data has stopped arriving. Keep it above the gateway's poll of a sleeping car, once a day by default. `0` switches the alert off. |
+| `CLIMATE_RUN_MINUTES` | `10` | How long climate runs when started from GarageStack, in minutes: `10`, `20`, `30` or `40`. The car stops remote climate after 10 minutes by itself, so the Worker starts it again each time until the run is over. The climate controls start on this length, and each start can pick another. Any other value keeps `10`. Some cars may take only a few starts in a row; a start the car refuses ends the run and says so. |
 | `HV_BATTERY_CAPACITY_KWH` | none | Usable size of the traction battery in kWh. MG reports a nominal 72.5 kWh pack and the gateway only corrects that for the BEVs it knows, so the kWh figures are far too large on a hybrid (an MG HS Hybrid+ carries 1.83) and on a plug-in hybrid. The energy used (today, per day, since the last charge, and the efficiency from it) comes on the same nominal pack, so it is rescaled to this size too. Empty keeps the gateway's figures on a BEV; any other car then shows its charge as a percentage only and its energy used not at all. |
 
 ## Stored data
@@ -147,7 +191,7 @@ than one.
 | --- | --- | --- |
 | `RATE_LIMIT_GLOBAL_PER_MINUTE` | `120` | Requests per minute the API accepts from one address. Raise it when several people share one public address. Login and the widget keep their own, tighter limits. |
 | `API_REFERENCE_ENABLED` | `false` | `true` serves the API reference page at `/api/reference/` and links it under Settings, API tokens: every endpoint, tried out with your own session. It runs the Scalar library on GarageStack's own address, so it is off until you want it. Demo mode and `ASPNETCORE_ENVIRONMENT=Development` serve it unless this says `false`. The OpenAPI document at `/api/openapi/v1.json` is served either way. See [`API.md`](API.md). |
-| `UPDATE_CHECK_ENABLED` | `true` | Once a day the API asks GitHub for the latest release, and the footer links to it when it is newer than the running version. `false` keeps the API from contacting GitHub. A build without a version (from source without `APP_VERSION`) never asks. |
+| `UPDATE_CHECK_ENABLED` | `true` | Once a day the API asks GitHub for the latest release, and the menu links to it when it is newer than the running version. `false` keeps the API from contacting GitHub. A build without a version (from source without `APP_VERSION`) never asks. |
 | `WIDGET_API_KEY` | none | Key for the Homepage dashboard widget endpoint. Empty switches the endpoint off. See [`WIDGET.md`](WIDGET.md). |
 | `DEBUG_LOGS` | `false` | `true` turns on debug logging in the API and the Worker, including a line for every API request. Without it, only refused (4xx), failed (5xx) and slow (over a second) requests are logged. |
 | `LOG_RETAINED_FILES` | `30` | Log files each service keeps in its `logs` folder: one per day, and another whenever a day's file passes 100 MB. The oldest go first. |
@@ -172,10 +216,10 @@ The variables below are baked in when the images are built, so they need `--buil
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `APP_VERSION` | `0.0.0-local` | Version shown in the footer and used by the update notice. A build has no git history to read it from, so pass it as above; a leading `v` is fine. Published images carry their own. |
+| `APP_VERSION` | `0.0.0-local` | Version shown at the bottom of the menu and used by the update notice. A build has no git history to read it from, so pass it as above; a leading `v` is fine. Published images carry their own. |
 | `MAP_STYLE_DARK` / `MAP_STYLE_LIGHT` / `MAP_STYLE_COLORFUL` | OpenFreeMap's styles | MapLibre style URLs for your own basemap. Add the style's host to `connect-src` and `img-src` in `frontend/nginx-security-headers.conf` as well, or the browser refuses to load it. |
 | `VITE_API_URL` | same address as the page | Development only: where `pnpm dev` sends API requests when the API is not behind the Vite proxy. Set it in `frontend/.env.development.local`. |
-| `VITE_DEMO_MODE` | `false` | Shows the demo banner and the Demo Controls panel. The demo stack sets it. |
+| `VITE_DEMO_MODE` | `false` | Shows the demo banner and the Demo Controls. The demo stack sets it. |
 
 ## Running outside Docker
 

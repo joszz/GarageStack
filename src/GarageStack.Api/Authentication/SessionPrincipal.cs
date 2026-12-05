@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -17,6 +18,9 @@ internal static class SessionPrincipal
 
     internal const string SubjectClaimType = "sub";
 
+    /// <summary>The account's session generation the session was signed in under (<see cref="SessionGenerations"/>).</summary>
+    internal const string GenerationClaimType = "garagestack:gen";
+
     /// <summary>The account an API token reads as, set by the token scheme instead of a subject.</summary>
     internal const string AccountKeyClaimType = "garagestack:account";
 
@@ -32,11 +36,16 @@ internal static class SessionPrincipal
         ClaimTypes.NameIdentifier,
     ];
 
-    internal static ClaimsPrincipal Create(string displayName, string? subject, string authenticationType, string sessionId)
+    internal static ClaimsPrincipal Create(
+        string displayName, string? subject, string authenticationType, string sessionId, int generation = 0)
     {
         var identity = new ClaimsIdentity(authenticationType, ClaimTypes.Name, ClaimTypes.Role);
         identity.AddClaim(new Claim(ClaimTypes.Name, displayName));
         identity.AddClaim(new Claim(SessionIdClaimType, sessionId));
+
+        // Left out at 0, which a cookie without the claim also reads as: one claim fewer on every request.
+        if (generation > 0)
+            identity.AddClaim(new Claim(GenerationClaimType, generation.ToString(CultureInfo.InvariantCulture)));
 
         if (!string.IsNullOrWhiteSpace(subject))
             identity.AddClaim(new Claim(SubjectClaimType, subject));
@@ -56,6 +65,12 @@ internal static class SessionPrincipal
         return "user";
     }
 
+    /// <summary>The generation a session was signed in under; 0 for a cookie from before generations existed.</summary>
+    internal static int ResolveGeneration(ClaimsPrincipal principal) =>
+        int.TryParse(principal.FindFirst(GenerationClaimType)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var generation)
+            ? generation
+            : 0;
+
     internal static string? ResolveSubject(ClaimsPrincipal principal) =>
         principal.FindFirst(SubjectClaimType)?.Value ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -70,13 +85,14 @@ internal static class SessionPrincipal
         if (principal.FindFirst(AccountKeyClaimType)?.Value is { } tokenAccount)
             return tokenAccount;
 
-        var subject = ResolveSubject(principal);
-        var method = principal.Identity?.AuthenticationType;
-        if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(method))
-            return null;
-
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{method}\n{subject}")));
+        return AccountKeyFor(principal.Identity?.AuthenticationType, ResolveSubject(principal));
     }
+
+    /// <summary>The account key of a sign-in method and subject, before there is a principal to read it from.</summary>
+    internal static string? AccountKeyFor(string? method, string? subject) =>
+        string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(method)
+            ? null
+            : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{method}\n{subject}")));
 
     internal static string NewSessionId() => Guid.NewGuid().ToString("N");
 }

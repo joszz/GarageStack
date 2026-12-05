@@ -12,8 +12,7 @@ public class PushNotificationCheckService(
     ILogger<PushNotificationCheckService> logger,
     IServiceScopeFactory scopeFactory,
     IPushSender pushSender,
-    TyrePressureThresholds tyrePressureThresholds,
-    AlertThresholds alertThresholds,
+    VehicleDefaults defaults,
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider? clock = null) : PeriodicBackgroundService(logger)
 {
@@ -90,14 +89,16 @@ public class PushNotificationCheckService(
     internal async Task CheckLevelsAsync(
         Vehicle vehicle, TelemetrySnapshot snapshot, ITelemetryRepository telemetry, INotificationRepository notifications, DateTime now, CancellationToken ct)
     {
-        var vehicleType = VehicleTypeHelper.GetVehicleType(vehicle);
+        // Each car's own levels, falling back to the deployment's.
+        var settings = VehicleSettingsResolver.Resolve(vehicle, defaults);
+        var vehicleType = settings.VehicleType;
         var stopReason = VehicleTypeHelper.CanCharge(vehicleType)
             ? await telemetry.GetChargingStopReasonAsync(vehicle.Id, ct)
             : null;
         var alerts = new List<(string key, string title, string body)>();
-        CheckTyrePressure(snapshot, alerts);
-        CheckEvSoc(snapshot, vehicleType, alerts);
-        CheckFuelLevel(snapshot, vehicleType, alerts);
+        CheckTyrePressure(snapshot, settings.Tyres, alerts);
+        CheckEvSoc(snapshot, vehicleType, settings.Alerts, alerts);
+        CheckFuelLevel(snapshot, vehicleType, settings.Alerts, alerts);
         CheckChargingStopped(snapshot, vehicle.Vin, vehicleType, stopReason, alerts);
         CheckDataStale(snapshot, now, alerts);
         if (alerts.Count == 0) return;
@@ -123,8 +124,9 @@ public class PushNotificationCheckService(
     /// Warns about a car parked unlocked, with a door or window open, or with a low 12V battery,
     /// once its polls have shown it for a while. Every warning rests on the newest poll and goes
     /// out once for it: a car asleep overnight would otherwise be reported every hour on the one
-    /// poll it last sent. A car that left the spot it parked on is warned about once per parking,
-    /// unless its odometer says it was driven there.
+    /// poll it last sent. A low 12V battery is warned about once per parking, and again only when
+    /// it has dropped further (see <see cref="Low12VRewarnDropVolt"/>). A car that left the spot it
+    /// parked on is warned about once per parking, unless its odometer says it was driven there.
     /// </summary>
     internal async Task CheckParkedAsync(
         Vehicle vehicle, TelemetrySnapshot snapshot, ITelemetryRepository telemetry, IVehicleRepository vehicles,
@@ -140,9 +142,10 @@ public class PushNotificationCheckService(
         CheckUnlockedWhileParked(readings, alerts);
         CheckDoorsOpenWhileParked(readings, alerts);
         CheckWindowsOpenWhileParked(readings, alerts);
-        CheckAuxBatteryWhileParked(readings, alerts);
         if (alerts.Count > 0)
             await SendAsync(vehicle, alerts, notifications, ct, onceSince: readings[0].ArrivedAt);
+
+        await CheckAuxBatteryOncePerParkingAsync(vehicle, readings, telemetry, notifications, ct);
 
         if (await ParkAfterUnseenDriveAsync(vehicle, telemetry, vehicles, now, ct)) return;
 
@@ -234,7 +237,7 @@ public class PushNotificationCheckService(
         }
     }
 
-    internal void CheckTyrePressure(TelemetrySnapshot s, List<(string, string, string)> alerts)
+    internal void CheckTyrePressure(TelemetrySnapshot s, TyrePressureThresholds tyrePressureThresholds, List<(string, string, string)> alerts)
     {
         var low = TyrePositions
             .Where(p => p.Read(s) is { } bar && bar < tyrePressureThresholds.LowBar)
@@ -251,7 +254,7 @@ public class PushNotificationCheckService(
             alerts.Add((NotificationCategories.HighTyre, strings["HighTyreTitle"], strings["HighTyreBody", string.Join(", ", high)]));
     }
 
-    internal void CheckEvSoc(TelemetrySnapshot s, string vehicleType, List<(string, string, string)> alerts)
+    internal void CheckEvSoc(TelemetrySnapshot s, string vehicleType, AlertThresholds alertThresholds, List<(string, string, string)> alerts)
     {
         if (!VehicleTypeHelper.CanCharge(vehicleType)) return;
         if (s.EvSocPercent is { } soc && soc < alertThresholds.LowEvPercent)
@@ -259,7 +262,7 @@ public class PushNotificationCheckService(
     }
 
     // A car without a combustion engine can still report a fuel level of zero.
-    internal void CheckFuelLevel(TelemetrySnapshot s, string vehicleType, List<(string, string, string)> alerts)
+    internal void CheckFuelLevel(TelemetrySnapshot s, string vehicleType, AlertThresholds alertThresholds, List<(string, string, string)> alerts)
     {
         if (!VehicleTypeHelper.HasCombustionEngine(vehicleType)) return;
         if (s.FuelLevelPercent is { } fuel && fuel < alertThresholds.LowFuelPercent)
@@ -273,10 +276,12 @@ public class PushNotificationCheckService(
     /// </summary>
     internal void CheckDataStale(TelemetrySnapshot s, DateTime now, List<(string, string, string)> alerts)
     {
-        if (alertThresholds.StaleDataHours <= 0) return;
+        // Deployment-wide: how often the gateway polls is not a property of one car.
+        var staleDataHours = defaults.Alerts.StaleDataHours;
+        if (staleDataHours <= 0) return;
 
         var silentFor = now - NewestReportAt(s);
-        if (silentFor.TotalHours < alertThresholds.StaleDataHours) return;
+        if (silentFor.TotalHours < staleDataHours) return;
 
         alerts.Add((NotificationCategories.DataStale, strings["DataStaleTitle"], strings["DataStaleBody", $"{silentFor.TotalHours:F0}"]));
     }
@@ -330,13 +335,43 @@ public class PushNotificationCheckService(
 
     // While the car is on, the traction battery tops the 12V battery up, so only a parked car's
     // voltage says how the battery is doing. Several polls in a row keep one dip from counting.
-    internal void CheckAuxBatteryWhileParked(IReadOnlyList<StatusReading> readings, List<(string, string, string)> alerts)
+    internal void CheckAuxBatteryWhileParked(IReadOnlyList<StatusReading> readings, AlertThresholds alertThresholds, List<(string, string, string)> alerts)
     {
         if (!ParkedProblem.Persists(readings, s => s.BatteryVoltage < alertThresholds.AuxBatteryLowVolt)) return;
 
         var voltage = readings[0].State.BatteryVoltage!.Value.ToString("0.0", CultureInfo.CurrentUICulture);
         alerts.Add((NotificationCategories.Low12V, strings["Low12VTitle"], strings["Low12VBody", voltage]));
     }
+
+    /// <summary>
+    /// How far the 12V battery has to drop below the voltage it was last warned about, in the same
+    /// parking, before it is warned about again. A battery that stays low in the cold is news once;
+    /// one that keeps draining is news again.
+    /// </summary>
+    internal const double Low12VRewarnDropVolt = 0.3;
+
+    // A car seen parking is warned about once from then; one never seen parking, once per poll.
+    private async Task CheckAuxBatteryOncePerParkingAsync(
+        Vehicle vehicle, IReadOnlyList<StatusReading> readings, ITelemetryRepository telemetry,
+        INotificationRepository notifications, CancellationToken ct)
+    {
+        var alerts = new List<(string key, string title, string body)>();
+        CheckAuxBatteryWhileParked(readings, VehicleSettingsResolver.Resolve(vehicle, defaults).Alerts, alerts);
+        if (alerts.Count == 0) return;
+
+        var parkingStart = vehicle.LastParkedAt ?? readings[0].ArrivedAt;
+        if (await notifications.GetLastSentAtAsync(NotificationCategories.Low12V, vehicle.Id, parkingStart, ct) is { } warnedAt)
+        {
+            var warnedAbout = await telemetry.GetBatteryVoltageAtAsync(vehicle.Id, warnedAt, ct);
+            if (!HasDroppedFurther(readings[0].State.BatteryVoltage!.Value, warnedAbout)) return;
+        }
+
+        await SendAsync(vehicle, alerts, notifications, ct);
+    }
+
+    // Rounded to the tenth the alert shows, so 12.0 to 11.7 counts as the 0.3 it reads as.
+    internal static bool HasDroppedFurther(double voltage, double? warnedAbout) =>
+        warnedAbout is { } before && Math.Round(before - voltage, 1) >= Low12VRewarnDropVolt;
 
     internal void CheckDoorsOpenWhileParked(IReadOnlyList<StatusReading> readings, List<(string, string, string)> alerts) =>
         CheckOpenWhileParked(readings, DoorPositions, alerts, NotificationCategories.DoorsOpenParked, "DoorsOpenTitle", "DoorsOpenBody");

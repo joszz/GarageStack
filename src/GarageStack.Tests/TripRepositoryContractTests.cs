@@ -5,18 +5,20 @@ using GarageStack.Data;
 using GarageStack.Data.Demo;
 using GarageStack.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Xunit.Sdk;
 
 namespace GarageStack.Tests;
 
 /// <summary>
-/// The demo's trip repository against the real one. Both hold the demo's trips (the real one
+/// The demo's trip repository against the real one. Both hold one demo car's trips (the real one
 /// seeded with exactly what the demo serves), the same steps are taken on each, and their trip logs
 /// and maps must come out the same. A trip feature built only on one side fails here instead of
-/// drifting unnoticed.
+/// drifting unnoticed. Each demo car runs them, as their trips differ: see the classes below.
 /// </summary>
-public sealed class TripRepositoryContractTests : IAsyncDisposable
+public abstract class TripRepositoryContractTests : IAsyncDisposable
 {
+    /// <summary>The demo car whose trips the steps are taken on; the real side holds them under the same id.</summary>
+    protected abstract Vehicle DemoCar { get; }
+
     private readonly AppDbContext _db = new(new DbContextOptionsBuilder<AppDbContext>()
         .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
@@ -35,14 +37,7 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
 
     private async Task SeedAsync(CancellationToken ct)
     {
-        var configuredPath = Environment.GetEnvironmentVariable("DEMO_TELEMETRY_CSV");
-        var telemetryFile = string.IsNullOrWhiteSpace(configuredPath)
-            ? Path.Combine(RepositoryFiles.PathOf("telemetry"), "telemetry.csv")
-            : configuredPath;
-        if (!File.Exists(telemetryFile))
-            throw SkipException.ForSkip("This contract test requires the local telemetry CSV.");
-
-        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        var vehicle = new Vehicle { Id = DemoCar.Id, Vin = "FAKEVN00000000001" };
         _db.Vehicles.Add(vehicle);
         await _db.SaveChangesAsync(ct);
         _vehicleId = vehicle.Id;
@@ -51,7 +46,7 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
         var trips = (await _demo.GetTripsAsync(_vehicleId, From, To, ct)).Where(t => t.Id is not null).ToDictionary(t => t.Id!.Value);
         await _real.SaveRecordedAsync(_vehicleId,
-            [.. log.Select(e => new RecordedTrip(trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm))],
+            [.. log.Select(e => new RecordedTrip(trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm, e.CounterUsed, 2))],
             log[^1].EndedAt.AddMinutes(1), ct);
 
         _demoIds = [.. log.Select(e => e.Id)];
@@ -89,8 +84,11 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         e.Notes,
         e.IsHidden,
         e.IsEdited,
+        e.IsJoined,
+        e.IsUnseen,
         Max = Math.Round(e.MaxSpeedKmh ?? -1, 6),
         Avg = Math.Round(e.AvgMovingSpeedKmh ?? -1, 6),
+        Counter = Math.Round(e.CounterUsed ?? -1, 6),
     };
 
     // What the statistics read of the finished trips.
@@ -210,6 +208,28 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         await AssertSameAsync(ct);
     }
 
+    // A drive no poll caught is marked so in the log; joined with one the car reported, the trip
+    // has fixes of its own and is not, and undone it is again.
+    [Fact]
+    public async Task AnUnseenTrip_IsMarked_UntilJoinedWithASeenOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
+        var unseen = log.ToList().FindIndex(e => e.IsUnseen);
+        if (unseen < 0) Assert.Skip("This demo car drove no trip the polls missed");
+        Assert.True((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
+        Assert.False(log[unseen + 1].IsUnseen);
+
+        await OnBothAsync(unseen, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.False((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
+
+        await OnBothAsync(unseen, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.True((await _real.GetLogAsync(_vehicleId, From, To, ct))[unseen].IsUnseen);
+    }
+
     [Fact]
     public async Task AnEditedRoute_ThenAJoin_ThenAReset_ShowTheSame()
     {
@@ -302,6 +322,10 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         Assert.Equal(TripMergeOutcome.NotFound, (await _real.MergeWithNextAsync(_vehicleId, missing, ct)).Outcome);
         Assert.Equal(TripMergeOutcome.NoNextTrip, (await _demo.MergeWithNextAsync(_vehicleId, _demoIds[^1], ct)).Outcome);
         Assert.Equal(TripMergeOutcome.NoNextTrip, (await _real.MergeWithNextAsync(_vehicleId, _realIds[^1], ct)).Outcome);
+        Assert.Equal(TripUnjoinOutcome.NotFound, (await _demo.UnjoinAsync(_vehicleId, missing, ct)).Outcome);
+        Assert.Equal(TripUnjoinOutcome.NotFound, (await _real.UnjoinAsync(_vehicleId, missing, ct)).Outcome);
+        Assert.Equal(TripUnjoinOutcome.NotJoined, (await _demo.UnjoinAsync(_vehicleId, _demoIds[0], ct)).Outcome);
+        Assert.Equal(TripUnjoinOutcome.NotJoined, (await _real.UnjoinAsync(_vehicleId, _realIds[0], ct)).Outcome);
 
         Assert.Equal(TripEditOutcome.NotFound, (await _demo.GetEditorAsync(_vehicleId, missing, ct)).Outcome);
         Assert.Equal(TripEditOutcome.NotFound, (await _real.GetEditorAsync(_vehicleId, missing, ct)).Outcome);
@@ -316,6 +340,121 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         var demoRefusal = await _demo.SetPointsAsync(_vehicleId, _demoIds[2], one, ct);
         var realRefusal = await _real.SetPointsAsync(_vehicleId, _realIds[2], one, ct);
         Assert.Equal((TripEditOutcome.Invalid, demoRefusal.Problem!.Code), (realRefusal.Outcome, realRefusal.Problem!.Code));
+        await AssertSameAsync(ct);
+    }
+
+    [Fact]
+    public async Task UndoingAJoin_PutsBothTripsBack_WhatChangedSinceIncluded()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        await OnBothAsync(1, (repo, id) => repo.SetPurposeAndNotesAsync(_vehicleId, id, TripPurpose.Business, "Fuel stop", ct));
+        await OnBothAsync(2, (repo, id) => repo.SetHiddenAsync(_vehicleId, id, true, ct));
+        var before = (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown).ToList();
+
+        await OnBothAsync(1, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        Assert.True((await _real.GetLogEntriesAsync(_vehicleId, [_realIds[1]], ct))[0].IsJoined);
+
+        // Changed after the join, and lost when it is undone.
+        await OnBothAsync(1, (repo, id) => repo.SetPurposeAndNotesAsync(_vehicleId, id, TripPurpose.Private, "Later", ct));
+        await OnBothAsync(1, async (repo, id) =>
+        {
+            var editor = (await repo.GetEditorAsync(_vehicleId, id, ct)).Editor!;
+            var points = editor.Points.Where((_, i) => i != 1)
+                .Select(p => new TripPointInput(new DateTimeOffset(p.RecordedAt), p.Latitude, p.Longitude)).ToList();
+            Assert.Equal(TripEditOutcome.Ok, (await repo.SetPointsAsync(_vehicleId, id, points, ct)).Outcome);
+        });
+
+        await OnBothAsync(1, async (repo, id) =>
+        {
+            var result = await repo.UnjoinAsync(_vehicleId, id, ct);
+            Assert.Equal(TripUnjoinOutcome.Unjoined, result.Outcome);
+            Assert.Equal(2, result.Trips!.Count);
+        });
+
+        await AssertSameAsync(ct);
+        Assert.Equal(before, (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown));
+        Assert.Equal(_realIds, (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(e => e.Id));
+    }
+
+    [Fact]
+    public async Task JoinsInARow_AreUndoneOneAtATime()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var before = (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown).ToList();
+
+        await OnBothAsync(0, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        var once = (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown).ToList();
+        await OnBothAsync(0, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+
+        await OnBothAsync(0, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.Equal(once, (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown));
+
+        await OnBothAsync(0, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        Assert.Equal(before, (await _real.GetLogAsync(_vehicleId, From, To, ct)).Select(Shown));
+    }
+
+    [Fact]
+    public async Task UndoingAJoin_IsRefused_WhenAnotherTripMovedIntoItsTimeSince()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
+        await OnBothAsync(1, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+
+        // The joined trip cut back to the first trip's own fixes, then the trip after the second
+        // one started where the second one was still driving.
+        await OnBothAsync(1, async (repo, id) =>
+        {
+            var editor = (await repo.GetEditorAsync(_vehicleId, id, ct)).Editor!;
+            var points = editor.Points.Where(p => p.RecordedAt <= log[1].EndedAt)
+                .Select(p => new TripPointInput(new DateTimeOffset(p.RecordedAt), p.Latitude, p.Longitude)).ToList();
+            Assert.Equal(TripEditOutcome.Ok, (await repo.SetPointsAsync(_vehicleId, id, points, ct)).Outcome);
+        });
+        await OnBothAsync(3, async (repo, id) =>
+        {
+            var editor = (await repo.GetEditorAsync(_vehicleId, id, ct)).Editor!;
+            var start = editor.Points[0];
+            List<TripPointInput> points =
+            [
+                new(new DateTimeOffset(log[2].EndedAt.AddMinutes(-1)), start.Latitude, start.Longitude),
+                .. editor.Points.Select(p => new TripPointInput(new DateTimeOffset(p.RecordedAt), p.Latitude, p.Longitude)),
+            ];
+            Assert.Equal(TripEditOutcome.Ok, (await repo.SetPointsAsync(_vehicleId, id, points, ct)).Outcome);
+        });
+
+        await OnBothAsync(1, async (repo, id) =>
+            Assert.Equal(TripUnjoinOutcome.Overlaps, (await repo.UnjoinAsync(_vehicleId, id, ct)).Outcome));
+        await AssertSameAsync(ct);
+    }
+
+    [Fact]
+    public async Task UndoingAJoin_LabelsTripsNobodyLabelled_FromHomeAndWorkAsTheyAreNow()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
+        var first = Enumerable.Range(0, log.Count - 1).First(i => log[i].Purpose is null && log[i + 1].Purpose is null);
+        await OnBothAsync(first, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+
+        // Home and work set after the join, where the first trip starts and ends.
+        CommutePlace[] places =
+        [
+            new() { VehicleId = _vehicleId, Kind = CommutePlaceKind.Home, Latitude = log[first].StartLatitude, Longitude = log[first].StartLongitude },
+            new() { VehicleId = _vehicleId, Kind = CommutePlaceKind.Work, Latitude = log[first].EndLatitude, Longitude = log[first].EndLongitude },
+        ];
+        _db.CommutePlaces.AddRange(places);
+        await _db.SaveChangesAsync(ct);
+        await _demo.RelabelCommutesAsync(_vehicleId, places, ct);
+        await _real.RelabelCommutesAsync(_vehicleId, places, ct);
+
+        await OnBothAsync(first, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+
+        Assert.Equal(TripPurpose.Commute, (await _real.GetLogEntriesAsync(_vehicleId, [_realIds[first]], ct))[0].Purpose);
         await AssertSameAsync(ct);
     }
 
@@ -345,6 +484,7 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         nameof(ITripRepository.RelabelCommutesAsync),
         nameof(ITripRepository.SetHiddenAsync),
         nameof(ITripRepository.MergeWithNextAsync),
+        nameof(ITripRepository.UnjoinAsync),
         nameof(ITripRepository.GetRoutesAsync),
         nameof(ITripRepository.GetEditorAsync),
         nameof(ITripRepository.SetPointsAsync),
@@ -357,7 +497,8 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         [nameof(ITripRepository.SaveRecordedAsync)] = "Demo mode runs no Worker, so it records nothing; the tests use it only to seed the real side.",
         [nameof(ITripRepository.GetRecordedUntilAsync)] = "Demo mode has no recording line.",
         [nameof(ITripRepository.FillSpeedFiguresAsync)] = "Demo trips carry their speed figures from the start, so there is nothing to fill.",
-        [nameof(ITripRepository.GetLatestAsync)] = "The latest trip is served from the telemetry capture.",
+        [nameof(ITripRepository.FillCounterUseAsync)] = "Demo trips carry their counter use from the start, so there is nothing to fill.",
+        [nameof(ITripRepository.GetLatestAsync)] = "The demo's timeline ends with the trip the car is driving, or its last one while it is parked, whatever the clock says.",
     };
 
     [Fact]
@@ -370,4 +511,16 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         Assert.Empty(accounted.Except(methods));
         Assert.Equal(accounted.Count, accounted.Distinct().Count());
     }
+}
+
+/// <summary>The contract on the ZS EV's trips, the car the demo is driving.</summary>
+public sealed class ZsEvTripRepositoryContractTests : TripRepositoryContractTests
+{
+    protected override Vehicle DemoCar => DemoVehicleRepository.DemoVehicle;
+}
+
+/// <summary>The contract on the HS plug-in hybrid's trips, the parked second car.</summary>
+public sealed class HsPhevTripRepositoryContractTests : TripRepositoryContractTests
+{
+    protected override Vehicle DemoCar => DemoVehicleRepository.SecondDemoVehicle;
 }

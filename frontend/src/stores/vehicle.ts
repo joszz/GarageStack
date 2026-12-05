@@ -1,22 +1,27 @@
 import { defineStore } from 'pinia'
-import { ref, shallowRef, computed, nextTick, type ShallowRef } from 'vue'
+import { ref, shallowRef, computed, nextTick, watch, type ShallowRef } from 'vue'
 import {
   vehicleApi,
   type Vehicle,
   type VehicleType,
+  type SettableVehicleType,
+  type VehicleSettings,
+  type VehicleSettingsValues,
   type TelemetrySnapshot,
   type DailyStat,
   type Trip,
   type TripSummary,
   type CommandResult,
 } from '@/services/vehicleApi'
+import { EQUIPMENT, type Equipment } from '@/utils/equipment'
 import { browserTimeZone, localDateKey } from '@/utils/dates'
 import { counterScale, type CounterScale } from '@/utils/energy'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useAuthStore } from '@/stores/auth'
 import { useLoadingTracker } from '@/composables/useLoadingTracker'
-import { rememberVin } from '@/utils/lastVin'
+import { readLastVin, rememberVin } from '@/utils/lastVin'
 import { readLastKnownState, saveLastKnownState } from '@/utils/lastKnownState'
+import { vehicleLabels } from '@/utils/vehicleLabels'
 
 // Defined with the API contract it comes from; re-exported here because every view reads the
 // vehicle's type through this store.
@@ -44,6 +49,9 @@ export const useVehicleStore = defineStore('vehicle', () => {
   let vehiclesFromSave = saved !== null
 
   const vehicles = ref<Vehicle[]>(saved?.vehicles ?? [])
+  // Whether the server has answered with the list this visit, so an empty list means no car
+  // rather than one still on its way.
+  const vehiclesListed = ref(false)
   const vehicleConfig = ref<Record<string, string>>(saved?.config ?? {})
   // shallowRef: these are only ever replaced wholesale on fetch, never mutated
   // field-by-field, so deep reactivity on every GPS point/telemetry snapshot is wasted work.
@@ -89,9 +97,40 @@ export const useVehicleStore = defineStore('vehicle', () => {
     await withLoading(vehiclesError, async () => {
       vehicles.value = await vehicleApi.list()
       vehiclesFromSave = false
+      vehiclesListed.value = true
       if (activeVin.value) rememberVin(activeVin.value)
       saveState()
     })
+    void moveBrowserTypeToCar()
+  }
+
+  // A type chosen in this account's browser settings before the type moved to the car is saved
+  // to the car once, so the server (the Worker's alerts, the charge history, which settings it
+  // takes) treats the car as the browser already does. Only with one car, whose own type is not
+  // set: the older choice belongs to no car in particular. Views mount once the account's
+  // settings are in (router), so the browser's value here is the account's. A failed save keeps
+  // it, to be tried again with the next list.
+  let movingType = false
+  async function moveBrowserTypeToCar() {
+    const legacy = uiSettings.vehicleTypeOverride
+    const car = vehicles.value.length === 1 ? vehicles.value[0] : null
+    if (vehiclesFromSave || movingType || !car || car.vehicleTypeOverride) return
+    if (legacy === 'auto' || legacy === 'unknown') return
+    movingType = true
+    try {
+      // A plain hybrid keeps no battery size of its own, as when the type is picked by hand.
+      await saveSettings(
+        car.vin,
+        legacy === 'hev'
+          ? { vehicleType: legacy, hvBatteryCapacityKwh: null }
+          : { vehicleType: legacy },
+      )
+      uiSettings.vehicleTypeOverride = 'auto'
+    } catch {
+      // Offline, or refused: the browser's choice keeps applying meanwhile.
+    } finally {
+      movingType = false
+    }
   }
 
   // Every answer the dashboard shows is written through to the saved copy, so it is as fresh as
@@ -114,22 +153,62 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   // Kept on the vehicle by the API, so the list copy is updated in place rather than re-fetched.
-  async function setPowerTailgate(vin: string, enabled: boolean) {
-    const saved = await vehicleApi.setPowerTailgate(vin, enabled)
+  async function setEquipment(vin: string, equipment: Equipment, enabled: boolean) {
+    const saved = await vehicleApi.setEquipment(vin, equipment, enabled)
+    const field = EQUIPMENT[equipment].field
     vehicles.value = vehicles.value.map((v) =>
-      v.vin === vin ? { ...v, hasPowerTailgate: saved.enabled } : v,
+      v.vin === vin ? { ...v, [field]: saved.enabled } : v,
     )
   }
 
+  // True for an answer about a car other than the one shown: one switched away from while the
+  // answer was on its way. Before the list is in, no car is known and the dashboard's early guess
+  // (see DashboardView) is let through.
+  function isForAnotherCar(vin: string): boolean {
+    return activeVin.value !== null && vin !== activeVin.value
+  }
+
+  // The check withLoading takes for a request about `vin`: its failure is kept only while that
+  // car is still the one shown, as its answer is.
+  function whileCarShown(vin: string): () => boolean {
+    return () => !isForAnotherCar(vin)
+  }
+
+  // The car's own settings with the deployment's defaults, for the settings page. Only the
+  // active car's: whichever car is edited is the one the page names. Dropped on a switch, and an
+  // answer for a car switched away from is not kept.
+  const vehicleSettings = shallowRef<VehicleSettings | null>(null)
+
+  async function fetchSettings(vin: string) {
+    const answer = await vehicleApi.settings(vin)
+    if (!isForAnotherCar(vin)) vehicleSettings.value = answer
+  }
+
+  // The list is fetched again after a save: the battery size it carries is the one in effect,
+  // which the server works out from the car's type and the deployment's default.
+  async function saveSettings(vin: string, changes: Partial<VehicleSettingsValues>) {
+    const answer = await vehicleApi.updateSettings(vin, changes)
+    if (!isForAnotherCar(vin)) vehicleSettings.value = answer
+    await fetchVehicles(true)
+  }
+
   async function fetchStatus(vin: string) {
-    await withLoading(statusError, async () => {
-      takeStatus(await vehicleApi.status(vin))
-    })
+    await withLoading(
+      statusError,
+      async () => {
+        const snapshot = await vehicleApi.status(vin)
+        if (isForAnotherCar(vin)) return
+        takeStatus(snapshot)
+      },
+      whileCarShown(vin),
+    )
   }
 
   async function fetchConfig(vin: string) {
     try {
-      vehicleConfig.value = await vehicleApi.config(vin)
+      const config = await vehicleApi.config(vin)
+      if (isForAnotherCar(vin)) return
+      vehicleConfig.value = config
       saveState()
     } catch {
       // config may not exist yet
@@ -137,9 +216,15 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   async function fetchDailyStats(vin: string, from: string, to: string) {
-    await withLoading(dailyStatsError, async () => {
-      dailyStats.value = await vehicleApi.dailyStats(vin, from, to, browserTimeZone())
-    })
+    await withLoading(
+      dailyStatsError,
+      async () => {
+        const days = await vehicleApi.dailyStats(vin, from, to, browserTimeZone())
+        if (isForAnotherCar(vin)) return
+        dailyStats.value = days
+      },
+      whileCarShown(vin),
+    )
   }
 
   // Fetched again with every new status, so answers can overlap: only the latest request's answer
@@ -189,28 +274,104 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   async function fetchTrips(vin: string, from?: string, to?: string) {
-    await withLoading(tripsError, async () => {
-      trips.value = await vehicleApi.trips(vin, from, to)
-    })
+    await withLoading(
+      tripsError,
+      async () => {
+        const list = await vehicleApi.trips(vin, from, to)
+        if (isForAnotherCar(vin)) return
+        trips.value = list
+      },
+      whileCarShown(vin),
+    )
   }
 
   async function fetchLatestTrip(vin: string) {
-    await withLoading(latestTripError, async () => {
-      keepIfUnchanged(latestTrip, (await vehicleApi.latestTrip(vin)) ?? null)
-      saveState()
-    })
+    await withLoading(
+      latestTripError,
+      async () => {
+        const trip = (await vehicleApi.latestTrip(vin)) ?? null
+        if (isForAnotherCar(vin)) return
+        keepIfUnchanged(latestTrip, trip)
+        saveState()
+      },
+      whileCarShown(vin),
+    )
   }
 
   async function fetchTripSummaries(vin: string, from?: string, to?: string) {
-    await withLoading(tripSummariesError, async () => {
-      tripSummaries.value = await vehicleApi.tripSummaries(vin, from, to)
-    })
+    await withLoading(
+      tripSummariesError,
+      async () => {
+        const summaries = await vehicleApi.tripSummaries(vin, from, to)
+        if (isForAnotherCar(vin)) return
+        tripSummaries.value = summaries
+      },
+      whileCarShown(vin),
+    )
   }
 
-  // GarageStack follows one car. Every view needs the same one, so "the first vehicle" is
-  // resolved here instead of being re-derived from the list by index in each component.
-  const activeVehicle = computed((): Vehicle | null => vehicles.value[0] ?? null)
+  // Every view follows one car at a time, so which one is resolved here instead of in each
+  // component: the car this browser last followed (utils/lastVin), or the first one when there is
+  // none or it is no longer on the account.
+  const selectedVin = ref<string | null>(readLastVin())
+  const activeVehicle = computed(
+    (): Vehicle | null =>
+      vehicles.value.find((v) => v.vin === selectedVin.value) ?? vehicles.value[0] ?? null,
+  )
   const activeVin = computed((): string | null => activeVehicle.value?.vin ?? null)
+  const hasMultipleVehicles = computed(() => vehicles.value.length > 1)
+  // Counts the times the user picked another car. Pages are keyed on it, so they mount afresh
+  // for the new car; the vehicle list arriving after a sign-in does not count, so a one-car
+  // install mounts each page once, as before.
+  const switchCount = ref(0)
+
+  // A notification names its car only when there is more than one to tell apart.
+  const labelsById = computed(
+    () => new Map(vehicleLabels(vehicles.value).map((l) => [l.id, l.label] as const)),
+  )
+  function carLabelFor(vehicleId: number | null | undefined): string | null {
+    if (!hasMultipleVehicles.value || vehicleId == null) return null
+    return labelsById.value.get(vehicleId) ?? null
+  }
+
+  // The colour is kept per car in the UI settings, but only once there is a second car to tell
+  // apart: a one-car install keeps the account-wide colour, exactly as before there was a choice
+  // of car, so the login page and the first paint show the same colour as the dashboard. The
+  // type override is kept with the car on the server.
+  watch(
+    [activeVin, hasMultipleVehicles],
+    ([vin, several]) => uiSettings.setColorVin(several ? vin : null),
+    { immediate: true },
+  )
+
+  /**
+   * Makes another car the one every view shows. What was loaded for the previous car is dropped
+   * at once, so no view shows one car's figures under the other's name while it reloads; the
+   * saved copy follows the new car as soon as its answers come in.
+   */
+  function selectVehicle(vin: string) {
+    if (vin === activeVin.value || !vehicles.value.some((v) => v.vin === vin)) return
+    selectedVin.value = vin
+    rememberVin(vin)
+    switchCount.value += 1
+    currentStatus.value = null
+    vehicleSettings.value = null
+    vehicleConfig.value = {}
+    dailyStats.value = []
+    todayStat.value = null
+    todayStatVin = null
+    todayStatRequest += 1
+    trips.value = []
+    latestTrip.value = null
+    tripSummaries.value = []
+    lastUpdated.value = null
+    showingSavedState.value = false
+    statusError.value = null
+    dailyStatsError.value = null
+    tripsError.value = null
+    latestTripError.value = null
+    tripSummariesError.value = null
+  }
 
   // Detected by the API from the vehicle's reported hardware version, so the rule lives in one
   // place rather than once per client. Unknown until a vehicle has been fetched.
@@ -218,12 +379,21 @@ export const useVehicleStore = defineStore('vehicle', () => {
     (): VehicleType => activeVehicle.value?.vehicleType ?? 'unknown',
   )
 
+  // The type set for this car in its settings on the server, or one saved in this account's
+  // browser settings before the type moved there. That older one belongs to no car in particular,
+  // so it stands only while there is a single car to apply it to.
+  const vehicleTypeOverride = computed((): SettableVehicleType | null => {
+    const own = activeVehicle.value?.vehicleTypeOverride
+    if (own) return own
+    const legacy = uiSettings.vehicleTypeOverride
+    return legacy !== 'auto' && legacy !== 'unknown' && vehicles.value.length <= 1 ? legacy : null
+  })
+
   // What every view should treat the car as: the user's manual override when set, otherwise
   // the detected type. Defined once here rather than in each view.
-  const effectiveVehicleType = computed((): VehicleType => {
-    const override = uiSettings.vehicleTypeOverride
-    return override === 'auto' ? detectedVehicleType.value : override
-  })
+  const effectiveVehicleType = computed(
+    (): VehicleType => vehicleTypeOverride.value ?? detectedVehicleType.value,
+  )
 
   /** Where the car was last seen, for a map with nothing else to start at; null before a fix. */
   const currentPosition = computed((): [number, number] | null => {
@@ -250,13 +420,22 @@ export const useVehicleStore = defineStore('vehicle', () => {
 
   return {
     vehicles,
+    vehiclesListed,
     activeVehicle,
     activeVin,
+    hasMultipleVehicles,
+    switchCount,
+    selectVehicle,
+    isForAnotherCar,
+    whileCarShown,
+    carLabelFor,
     currentStatus,
     currentPosition,
     vehicleConfig,
     detectedVehicleType,
+    vehicleTypeOverride,
     effectiveVehicleType,
+    vehicleSettings,
     hvBatteryCapacityKwh,
     energyCounterScale,
     dailyStats,
@@ -279,7 +458,9 @@ export const useVehicleStore = defineStore('vehicle', () => {
     chargingJustCompleted,
     lastCommandResult,
     fetchVehicles,
-    setPowerTailgate,
+    setEquipment,
+    fetchSettings,
+    saveSettings,
     fetchStatus,
     fetchConfig,
     fetchDailyStats,

@@ -68,15 +68,42 @@
   min-height: 0;
 }
 
-/* Where the car stands, in words, between the card title and the map. Truncated rather than
-   wrapped so the map keeps its height whatever the address turns out to be. */
+/* Where the car stands, in words, on the title's row at the right and smaller than the title. It
+   takes what the title leaves and is cut short with an ellipsis rather than wrapped, so the map
+   keeps its height whatever the address turns out to be; the full text is in its tooltip. */
+.location-map-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.location-map-card__header > .card-title {
+  flex: none;
+  margin-bottom: 0;
+}
+
 .location-map-card__address {
-  margin: -0.25rem 0 0.6rem;
-  font-size: 0.8rem;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
   color: var(--color-text-muted);
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The bar standing in for an address still being looked up, at the right like the address. */
+.location-map-card__address--pending {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Clear of the info button over the card's top right corner, as the status cards' labels are. */
+.card-info-wrap:has(> .card-info-btn) .location-map-card__address {
+  padding-right: 0.75rem;
 }
 
 .location-map-card__map {
@@ -86,6 +113,15 @@
   border-radius: var(--radius);
   overflow: hidden;
   cursor: pointer;
+}
+
+/* On a phone the card is as tall as what is in it, so the map takes the room the address's own
+   line used to: the card stays its old height, and more of it is map. Beside the car the card
+   stretches to the car's height, and the map gets that room by itself. */
+@media (width <= 767px) {
+  .location-map-card__map {
+    min-height: 204px;
+  }
 }
 
 .location-map-card__canvas {
@@ -156,11 +192,14 @@
 }
 
 /* Out to the edges of the main column, through its padding, and scrolling with the cards: the car
-   stays in its spot however far the page is scrolled. */
+   stays in its spot however far the page is scrolled. To the left as far as --map-reach-left, which
+   reaches under the menu once the menu lies over the map (below). */
 .map-backdrop {
+  --map-reach-left: var(--content-padding);
+
   position: absolute;
-  inset: calc(-1 * var(--title-top)) calc(-1 * var(--content-padding))
-    calc(-1 * var(--content-padding));
+  inset: calc(-1 * (var(--chrome-top) + var(--title-top))) calc(-1 * var(--content-padding))
+    calc(-1 * var(--content-padding)) calc(-1 * var(--map-reach-left));
   z-index: -1;
   overflow: hidden;
   background: var(--color-bg);
@@ -178,22 +217,65 @@
   opacity: 0.8;
 }
 
-/* The map fades into the page on every side, so it has no hard edge against the sidebar or the
-   footer. Across the column's gutter at the sides and the bottom: faded out at the edge, at full
-   strength where the cards begin. Further at the top, where the page title and its buttons lie on
-   the map too. */
+/* At a fractional display scale (125% on Windows) the tiles' edges fall between device pixels and
+   a hairline gap shows between them, a grid across the whole backdrop. Leaflet's own remedy
+   (blending the tiles plus-lighter) does not close it, so each tile reaches one pixel into the
+   next, drawn normally so the overlap does not show as a bright line. Leaflet sizes the tiles in
+   their style attribute, hence the !important. Only here: the smaller maps never caught the eye. */
+.map-backdrop__map img.leaflet-tile {
+  width: 257px !important;
+  height: 257px !important;
+  mix-blend-mode: normal;
+}
+
+/* The map fades into the page on every side, so it has no hard edge against the window's edge.
+   Across the column's gutter at the sides and the bottom: faded out at the edge, at full strength
+   where the cards begin. Further at the top, where the page title and its buttons lie on the map
+   too. */
 .map-backdrop__fade {
-  --fade-top: calc(var(--title-top) + var(--page-title-height) + 1.5rem);
+  --fade-top: calc(var(--chrome-top) + var(--title-top) + var(--page-title-height) + 1.5rem);
   --fade-side: var(--content-padding);
+  --fade-left: var(--fade-side);
 
   position: absolute;
   inset: 0;
   background:
     linear-gradient(var(--color-bg) 35%, transparent) top / 100% var(--fade-top) no-repeat,
     linear-gradient(to top, var(--color-bg), transparent) bottom / 100% var(--fade-side) no-repeat,
-    linear-gradient(to right, var(--color-bg), transparent) left / var(--fade-side) 100% no-repeat,
+    linear-gradient(to right, var(--color-bg), transparent) left / var(--fade-left) 100% no-repeat,
     linear-gradient(to left, var(--color-bg), transparent) right / var(--fade-side) 100% no-repeat;
   pointer-events: none;
+}
+
+/* The menu over the map: beside a wide window the map runs on under the menu, which lies over the
+   main column as frosted glass, as the cards do, instead of standing beside it. The column keeps
+   its content clear of the menu with padding, so the page looks as it did, with map behind the menu
+   too. The map's left edge is under the menu, so it needs no fade there. Only on the dashboard,
+   and only while it shows the map (a phone keeps its drawer: the map is not shown there). */
+@media (width >= 768px) {
+  .app-body:has(.dashboard--map-backdrop) {
+    position: relative;
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: var(--z-drawer);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .main-content {
+    padding-left: calc(var(--sidebar-width) + var(--content-padding));
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .map-backdrop {
+    --map-reach-left: calc(var(--sidebar-width) + var(--content-padding));
+  }
+
+  .app-body:has(.dashboard--map-backdrop) .map-backdrop__fade {
+    --fade-left: 0;
+  }
 }
 
 /* The cards over the map. */
@@ -269,7 +351,11 @@
   white-space: nowrap;
 }
 
-.parking-spot__credit:hover {
+.parking-spot__credit a {
+  color: inherit;
+}
+
+.parking-spot__credit a:hover {
   color: var(--color-text);
 }
 

@@ -1,14 +1,15 @@
 name: Auto-merge Dependabot PRs
 
+# pull_request, not pull_request_target: Dependabot's pull requests come from this repository's
+# own branches, and their runs get the write permissions asked for below. GitHub blocks
+# pull_request_target on public repositories unless a policy allows it, and this workflow does
+# not need it.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   pull-requests: write
   contents: write
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   auto-merge:

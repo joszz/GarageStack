@@ -15,6 +15,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'moved-parked',
   'vehicle-message',
   'climate-schedule',
+  'climate-run',
   'low-12v',
   'low-fuel',
   'gateway-login',
@@ -23,6 +24,8 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'place-departure',
   'maintenance',
   'rdw',
+  'weekly-summary',
+  'monthly-summary',
 ] as const
 
 export type NotificationCategoryId = (typeof NOTIFICATION_CATEGORY_IDS)[number]
@@ -53,14 +56,122 @@ export function notificationCategoryIdsFor(
   )
 }
 
+// The Worker sends these without naming a car (the MG sign-in failing is about the account, and
+// no car reports it), so a car's own list has nothing to switch off for them.
+const ACCOUNT_WIDE_CATEGORY_IDS: readonly NotificationCategoryId[] = ['gateway-login']
+
+/** Whether a notification of the type `id` can be about one car, and so be switched off for it. */
+export function isPerCarCategory(id: NotificationCategoryId): boolean {
+  return !ACCOUNT_WIDE_CATEGORY_IDS.includes(id)
+}
+
+/**
+ * The types a device switches on rather than off, as NotificationCategories.OptInGroups on the
+ * server: a summary every week unasked would be noise.
+ */
+export const OPT_IN_CATEGORY_IDS: readonly NotificationCategoryId[] = [
+  'weekly-summary',
+  'monthly-summary',
+]
+
+export function isOptIn(id: NotificationCategoryId): boolean {
+  return OPT_IN_CATEGORY_IDS.includes(id)
+}
+
+/**
+ * The types switched off for one car only, by vehicle id, on top of the device's own exclusions
+ * (which leave a type out for every car). Keyed by the id as text, since that is what a JSON
+ * object holds.
+ */
+export type VehicleExclusions = Readonly<Record<string, readonly string[]>>
+
+/**
+ * Whether the bell filtered to the car `vehicleId` lists a notification: that car's, and those
+ * about no car (the account, such as the MG sign-in failing). Null is no filter: every car.
+ */
+export function shownForCar(
+  notification: { vehicleId?: number | null },
+  vehicleId: number | null,
+): boolean {
+  return (
+    vehicleId === null || notification.vehicleId == null || notification.vehicleId === vehicleId
+  )
+}
+
+/** The types switched off for the car `vehicleId`; none for a notification that names no car. */
+export function vehicleExclusionsOf(
+  byVehicle: VehicleExclusions,
+  vehicleId: number | null | undefined,
+): readonly string[] {
+  return vehicleId == null ? [] : (byVehicle[String(vehicleId)] ?? [])
+}
+
+/**
+ * Whether this device shows a notification of the type `id`: an opt-in type once switched on, any
+ * other until switched off, and one without a known type always, since nothing can switch it off.
+ * `vehicleExclusions` is what the device also switched off for the car the notification is about;
+ * a type in either list stays out, as on the server (NotificationCategories.IsWanted).
+ */
+export function isCategoryShown(
+  id: NotificationCategoryId | null,
+  exclusions: readonly string[],
+  inclusions: readonly string[],
+  vehicleExclusions: readonly string[] = [],
+): boolean {
+  if (id === null) return true
+  if (vehicleExclusions.includes(id)) return false
+  return isOptIn(id) ? inclusions.includes(id) : !exclusions.includes(id)
+}
+
 // Maintenance notifications carry a dynamic per-item suffix (maintenance-<id>) rather than a
 // single fixed string, so they're grouped under one "maintenance" id here. The RDW's carry the
-// recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw".
+// recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw", and
+// the climate run's say what happened (climate-run-failed) and group as "climate-run".
 export function notificationCategoryId(category: string | null): NotificationCategoryId | null {
   if (!category) return null
   if (category.startsWith('maintenance-')) return 'maintenance'
   if (category.startsWith('rdw-')) return 'rdw'
+  if (category.startsWith('climate-run-')) return 'climate-run'
   return (NOTIFICATION_CATEGORY_IDS as readonly string[]).includes(category)
     ? (category as NotificationCategoryId)
     : null
+}
+
+/** A device's own notification type choices: what it switched off, on, and off for one car only. */
+export interface DeviceNotificationTypes {
+  exclusions: readonly string[]
+  inclusions: readonly string[]
+  byVehicle: VehicleExclusions
+}
+
+/**
+ * The device's choices made to fit the cars on the account, or null when they already do. Lists
+ * for cars no longer there are dropped. Once only one car is left the per-car picker is gone, so
+ * that car's own list is folded into the device's: what the checklist shows is then what applies,
+ * the same types staying out as before. An opt-in type switched off for that car is no longer
+ * switched on, since the device's own exclusions never apply to an opt-in type. Without cars (the
+ * list not in yet) nothing changes.
+ */
+export function tidyVehicleExclusions(
+  current: DeviceNotificationTypes,
+  vehicleIds: readonly number[],
+): DeviceNotificationTypes | null {
+  if (vehicleIds.length === 0) return null
+  const onAccount = new Set(vehicleIds.map(String))
+  const kept = Object.entries(current.byVehicle).filter(([id]) => onAccount.has(id))
+
+  if (vehicleIds.length > 1) {
+    if (kept.length === Object.keys(current.byVehicle).length) return null
+    return { ...current, byVehicle: Object.fromEntries(kept) }
+  }
+
+  if (Object.keys(current.byVehicle).length === 0) return null
+  const carOff = kept[0]?.[1] ?? []
+  const optIn = carOff.filter((id) => (OPT_IN_CATEGORY_IDS as readonly string[]).includes(id))
+  const alerts = carOff.filter((id) => !optIn.includes(id))
+  return {
+    exclusions: [...new Set([...current.exclusions, ...alerts])],
+    inclusions: current.inclusions.filter((id) => !optIn.includes(id)),
+    byVehicle: {},
+  }
 }

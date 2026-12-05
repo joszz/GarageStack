@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import '@/assets/listDetail.css'
 import '@/assets/tripLog.css'
-import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useTripLogStore } from '@/stores/tripLog'
@@ -13,23 +15,26 @@ import CommutePlacesModal from '@/components/CommutePlacesModal.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import TripLogFilterPanel from '@/components/TripLogFilterPanel.vue'
 import TripLogSummaryModal from '@/components/TripLogSummaryModal.vue'
+import TripLogPurposeCards, { type PurposeCard } from '@/components/TripLogPurposeCards.vue'
+import TripLogClassifyModal from '@/components/TripLogClassifyModal.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
-import { TRIP_PURPOSES, type TripPurpose } from '@/services/tripLogApi'
+import { type TripPurpose } from '@/services/tripLogApi'
 import { formatNumber } from '@/utils/format'
 import {
   currentMonthPeriod,
   distanceShare,
+  isSamePeriod,
   periodLabel,
   PURPOSE_CARD_VARIANTS,
-  PURPOSE_ICONS,
   PURPOSE_KEYS,
+  type PurposeKey,
   type TripLogPeriod,
 } from '@/utils/tripLog'
-import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { useMediaQuery } from '@/composables/useMediaQuery'
+import { useListDetail } from '@/composables/useListDetail'
 import { useTripRoute } from '@/composables/useTripRoute'
+import { useTripElevation } from '@/composables/useTripElevation'
 import { useRoomBelow } from '@/composables/useRoomBelow'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
@@ -45,19 +50,23 @@ const commutePlaces = useCommutePlacesStore()
 const uiSettings = useUiSettingsStore()
 const units = useUnits()
 
-// On a phone the purposes fold away behind one button, so the first trip is on the first screen;
-// wider screens always show them, and the button is not drawn there.
-const figuresId = useId()
-const figuresOpen = ref(false)
 const errorMessage = useErrorMessage()
 
 const vin = computed(() => vehicleStore.activeVin)
 
-const period = ref<TripLogPeriod>(currentMonthPeriod())
+// Kept in the settings, as the map and statistics keep theirs, so the page comes back on the
+// period it was left on. The current month is stored as none, so a page left there follows the
+// calendar into the next month instead of staying on this one.
+const period = computed<TripLogPeriod>({
+  get: () => uiSettings.tripLogPeriod ?? currentMonthPeriod(),
+  set: (value) => {
+    uiSettings.tripLogPeriod = isSamePeriod(value, currentMonthPeriod()) ? null : value
+  },
+})
 const caption = computed(() => periodLabel(period.value))
 
 // Hidden trips stay out of the list unless asked for, as they stay out of the totals and export.
-const showHidden = ref(false)
+const { tripLogShowHidden: showHidden } = storeToRefs(uiSettings)
 const listed = computed(() => (showHidden.value ? store.entries : store.visibleEntries))
 
 // Newest first on screen, where the trips still to classify are; the store keeps date order.
@@ -72,12 +81,16 @@ const unclassified = computed(() => store.totals.unclassified.trips)
 const unclassifiedDistance = computed(
   () => units.value.format('distance', store.totals.unclassified.km) ?? '',
 )
+// Marking them all needs the server and a log that has finished loading.
+const canClassifyAll = computed(
+  () => unclassified.value > 0 && !store.loading && connection.reachable,
+)
 
 // ── Totals ────────────────────────────────────────────────
 
 const allTrips = computed(() => units.value.measure('distance', store.summary.km))
 
-const purposeCards = computed(() =>
+const purposeCards = computed<PurposeCard[]>(() =>
   PURPOSE_KEYS.map((key) => {
     const total = store.totals[key]
     const share = distanceShare(total, store.summary.km)
@@ -91,9 +104,29 @@ const purposeCards = computed(() =>
       variant: key === 'unclassified' && total.trips === 0 ? undefined : PURPOSE_CARD_VARIANTS[key],
       share,
       note: t('tripLog.shareOfDistance', { percent: formatNumber(share * 100, 0) }),
+      // The unclassified card opens the dialog that marks them all at once.
+      ...(key === 'unclassified' && canClassifyAll.value
+        ? { clickable: true, subtitle: t('tripLog.classifyOpen') }
+        : {}),
     }
   }),
 )
+
+// On a phone the four purpose cards would push the trips down a screen, so a card beside
+// "All trips" sums them up instead: the share of the distance that has a purpose, over a bar of
+// every purpose in its colour. It opens the four cards in a dialog. Wider screens show the four
+// cards in the row and never this one.
+const purposedShare = computed(() =>
+  store.summary.trips === 0 ? null : 1 - distanceShare(store.totals.unclassified, store.summary.km),
+)
+const purposeSegments = computed(() =>
+  purposeCards.value.map((card) => ({ share: card.share, variant: card.variant })),
+)
+// The bar is a picture, so its parts are spelled out for a screen reader.
+const purposeSegmentsLabel = computed(() =>
+  purposeCards.value.map((card) => `${card.title} ${card.note}`).join(', '),
+)
+const purposesOpen = ref(false)
 
 // The driving figures (time, average and longest trip, average speed) wait in a dialog behind the
 // "All trips" card, which leaves the trips themselves higher up the page.
@@ -102,28 +135,25 @@ const summaryOpen = ref(false)
 // ── The trip shown in detail ──────────────────────────────
 
 // Beside the list on a desktop, where a trip is always shown: the newest until another is
-// picked. In a dialog on a narrower one, once a trip is picked.
-const wide = useMediaQuery(WIDE_MEDIA_QUERY)
-const pickedId = ref<number | null>(null)
-
-// Looked up among all trips, hidden ones too: a trip just hidden stays in view to show again.
-const selected = computed(() => {
-  const picked =
-    pickedId.value === null ? undefined : store.entries.find((e) => e.id === pickedId.value)
-  if (picked) return picked
-  return wide.value ? (newestFirst.value[0] ?? null) : null
-})
+// picked. In a dialog on a narrower one, once a trip is picked. Looked up among all trips,
+// hidden ones too: a trip just hidden stays in view to show again.
+const {
+  wide,
+  selected,
+  inDialog: detailInModal,
+  pick: pickTrip,
+  clear: closeDetail,
+} = useListDetail(
+  (id: number) => store.entries.find((e) => e.id === id),
+  () => newestFirst.value[0],
+)
 
 const route = useTripRoute(vin, selected)
+const elevation = useTripElevation(vin, selected)
 
 // The panel starts below the totals, so it is kept from reaching past the bottom of the window
 // until the page scrolls it up; what does not fit scrolls inside it.
 useRoomBelow(useTemplateRef<HTMLElement>('detailPanel'))
-const detailInModal = computed(() => !wide.value && selected.value !== null)
-
-function closeDetail() {
-  pickedId.value = null
-}
 
 // What the detail shows and does, the same beside the list and in the dialog.
 const detail = computed(() => {
@@ -135,6 +165,7 @@ const detail = computed(() => {
       routePoints: route.points.value,
       routeLoading: route.loading.value,
       routeError: route.error.value,
+      elevation: elevation.value,
       placesShown: placesShown.value,
       placesResolving: store.placesResolving,
       saving: store.saving.has(entry.id),
@@ -145,9 +176,8 @@ const detail = computed(() => {
       save: (purpose: TripPurpose | null, notes: string | null) => save(entry.id, purpose, notes),
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
-      joinNext: () => {
-        joiningId.value = entry.id
-      },
+      joinNext: () => askJoin(entry.id, 'join'),
+      unjoin: () => askJoin(entry.id, 'unjoin'),
     },
   }
 })
@@ -169,7 +199,7 @@ async function load() {
 
 // Another period or car shows other trips: the newest of those, not one picked before.
 function reload() {
-  pickedId.value = null
+  closeDetail()
   void load()
 }
 
@@ -220,21 +250,64 @@ function setHidden(id: number, hidden: boolean) {
   if (vin.value) void store.setHidden(vin.value, id, hidden)
 }
 
-// Joining cannot be undone, so it is asked for in a dialog rather than on the trip's own row.
-const joiningId = ref<number | null>(null)
-const joinBusy = computed(() => joiningId.value !== null && store.saving.has(joiningId.value))
+// Joining two trips, and undoing a join, which loses what changed on the joined trip since, are
+// asked for in a dialog rather than done from the trip's own row.
+type JoinAction = 'join' | 'unjoin'
+const joining = ref<{ id: number; action: JoinAction } | null>(null)
+// Kept once the dialog closes, so its text stays while it fades out.
+const joinAction = ref<JoinAction>('join')
+const joinBusy = computed(() => joining.value !== null && store.saving.has(joining.value.id))
+
+function askJoin(id: number, action: JoinAction) {
+  joinAction.value = action
+  joining.value = { id, action }
+}
+
+const joinDialog = {
+  join: {
+    title: 'tripLog.joinNext',
+    hint: 'tripLog.joinNextHint',
+    icon: 'link',
+    confirm: 'tripLog.joinNextConfirm',
+  },
+  unjoin: {
+    title: 'tripLog.unjoin',
+    hint: 'tripLog.unjoinHint',
+    icon: 'link-slash',
+    confirm: 'tripLog.unjoinConfirm',
+  },
+} as const
 
 function cancelJoin() {
-  if (!joinBusy.value) joiningId.value = null
+  if (!joinBusy.value) joining.value = null
 }
 
 async function confirmJoin() {
-  if (vin.value && joiningId.value !== null) await store.mergeWithNext(vin.value, joiningId.value)
-  joiningId.value = null
+  const pending = joining.value
+  if (vin.value && pending) {
+    if (pending.action === 'join') await store.mergeWithNext(vin.value, pending.id)
+    else if (await store.unjoin(vin.value, pending.id)) void reloadLog()
+  }
+  joining.value = null
 }
 
-function classifyAll(purpose: TripPurpose) {
-  if (vin.value) void store.classifyUnclassified(vin.value, purpose)
+// Every unclassified trip at once, from a dialog behind the unclassified card. On a phone that card
+// sits in the dialog of purposes, which makes way for this one.
+const classifyOpen = ref(false)
+
+function openPurpose(key: PurposeKey) {
+  if (key !== 'unclassified' || !canClassifyAll.value) return
+  purposesOpen.value = false
+  classifyOpen.value = true
+}
+
+function closeClassify() {
+  if (store.saving.size === 0) classifyOpen.value = false
+}
+
+async function classifyAll(purpose: TripPurpose) {
+  if (vin.value) await store.classifyUnclassified(vin.value, purpose)
+  classifyOpen.value = false
 }
 </script>
 
@@ -250,82 +323,43 @@ function classifyAll(purpose: TripPurpose) {
       </template>
     </ViewHeader>
 
-    <div class="trip-log-figures" :class="{ 'trip-log-figures--open': figuresOpen }">
-      <section
-        :id="`${figuresId}-totals`"
-        class="trip-log-totals"
-        :aria-label="t('tripLog.totalsLabel')"
+    <section class="trip-log-totals" :aria-label="t('tripLog.totalsLabel')">
+      <CardInfoWrap
+        class="trip-log-totals__all"
+        :title="t('tripLog.allTripsTitle')"
+        :description="t('tripLog.cardDesc.allTrips')"
       >
-        <CardInfoWrap
-          class="trip-log-totals__all"
-          :title="t('tripLog.allTripsTitle')"
-          :description="t('tripLog.cardDesc.allTrips')"
-        >
-          <StatusCard
-            icon="car"
-            :label="t('tripLog.allTrips', { n: store.summary.trips })"
-            :value="allTrips?.value ?? null"
-            :unit="allTrips?.unit"
-            :subtitle="t('tripLog.summary.open')"
-            clickable
-            @click="summaryOpen = true"
-          />
-        </CardInfoWrap>
-        <CardInfoWrap
-          v-for="card in purposeCards"
-          :key="card.key"
-          :title="card.title"
-          :description="card.description"
-        >
-          <StatusCard
-            :icon="PURPOSE_ICONS[card.key]"
-            :label="card.label"
-            :value="card.value"
-            :unit="units.symbol('distance')"
-            :variant="card.variant"
-            :note="card.note"
-            :share="card.share"
-            :share-label="card.note"
-          />
-        </CardInfoWrap>
-      </section>
-
-      <button
-        type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-figures__toggle"
-        :aria-expanded="figuresOpen"
-        :aria-controls="`${figuresId}-totals`"
-        @click="figuresOpen = !figuresOpen"
+        <StatusCard
+          icon="car"
+          :label="t('tripLog.allTrips', { n: store.summary.trips })"
+          :value="allTrips?.value ?? null"
+          :unit="allTrips?.unit"
+          :subtitle="t('tripLog.summary.open')"
+          clickable
+          @click="summaryOpen = true"
+        />
+      </CardInfoWrap>
+      <!-- Only a phone draws this one, and only a wider screen the four cards after it (see the
+           Phones section of tripLog.css). -->
+      <CardInfoWrap
+        class="trip-log-totals__purposes"
+        :title="t('tripLog.withPurpose')"
+        :description="t('tripLog.cardDesc.withPurpose')"
       >
-        <font-awesome-icon icon="chevron-down" class="trip-log-figures__chevron" />{{
-          figuresOpen ? t('tripLog.fewerFigures') : t('tripLog.moreFigures')
-        }}
-      </button>
-    </div>
-
-    <div v-if="unclassified > 0 && !store.loading && connection.reachable" class="trip-log-bulk">
-      <span class="text-sm">
-        <font-awesome-icon icon="circle-exclamation" class="trip-log-bulk__icon" />{{
-          t(
-            'tripLog.classifyAll',
-            { n: unclassified, distance: unclassifiedDistance },
-            unclassified,
-          )
-        }}
-      </span>
-      <div class="trip-log-bulk__actions">
-        <button
-          v-for="purpose in TRIP_PURPOSES"
-          :key="purpose"
-          type="button"
-          class="btn btn-outline-secondary btn-sm"
-          :disabled="store.saving.size > 0"
-          @click="classifyAll(purpose)"
-        >
-          <font-awesome-icon :icon="PURPOSE_ICONS[purpose]" />{{ t(`tripLog.purpose.${purpose}`) }}
-        </button>
-      </div>
-    </div>
+        <StatusCard
+          icon="chart-pie"
+          :label="t('tripLog.withPurpose')"
+          :value="purposedShare === null ? null : formatNumber(purposedShare * 100, 0)"
+          unit="%"
+          :subtitle="t('tripLog.purposesOpen')"
+          :segments="purposeSegments"
+          :share-label="purposeSegmentsLabel"
+          clickable
+          @click="purposesOpen = true"
+        />
+      </CardInfoWrap>
+      <TripLogPurposeCards :cards="purposeCards" @open="openPurpose" />
+    </section>
 
     <p v-if="!placesShown" class="text-xs text-muted">{{ t('tripLog.placesOff') }}</p>
     <p v-if="store.actionError" class="text-sm text-danger" role="alert">
@@ -338,8 +372,8 @@ function classifyAll(purpose: TripPurpose) {
     <div v-else-if="!store.loading && listed.length === 0" class="empty-state">
       {{ t('tripLog.empty') }}
     </div>
-    <div v-else class="trip-log-layout">
-      <ul class="trip-log-list">
+    <div v-else class="list-detail">
+      <ul class="list-detail__list">
         <TripLogItem
           v-for="entry in newestFirst"
           :key="entry.id"
@@ -349,14 +383,14 @@ function classifyAll(purpose: TripPurpose) {
           :saving="store.saving.has(entry.id)"
           :commute-places="commutePlaces.places"
           :selected="selected?.id === entry.id"
-          @select="pickedId = entry.id"
+          @select="pickTrip(entry.id)"
         />
       </ul>
 
       <aside
         v-if="wide && detail"
         ref="detailPanel"
-        class="trip-log-layout__detail"
+        class="list-detail__panel"
         :aria-label="t('tripLog.detail.title')"
       >
         <TripLogDetail v-bind="detail.props" v-on="detail.on" />
@@ -373,8 +407,31 @@ function classifyAll(purpose: TripPurpose) {
       @close="summaryOpen = false"
     />
 
-    <DetailModal :open="joiningId !== null" :title="t('tripLog.joinNext')" @close="cancelJoin">
-      <p class="text-sm">{{ t('tripLog.joinNextHint') }}</p>
+    <DetailModal
+      :open="purposesOpen"
+      :title="t('tripLog.totalsLabel')"
+      @close="purposesOpen = false"
+    >
+      <div class="trip-log-purposes">
+        <TripLogPurposeCards :cards="purposeCards" @open="openPurpose" />
+      </div>
+    </DetailModal>
+
+    <TripLogClassifyModal
+      :open="classifyOpen"
+      :trips="unclassified"
+      :distance="unclassifiedDistance"
+      :busy="store.saving.size > 0"
+      @classify="classifyAll"
+      @close="closeClassify"
+    />
+
+    <DetailModal
+      :open="joining !== null"
+      :title="t(joinDialog[joinAction].title)"
+      @close="cancelJoin"
+    >
+      <p class="text-sm">{{ t(joinDialog[joinAction].hint) }}</p>
       <template #footer>
         <button
           type="button"
@@ -385,7 +442,9 @@ function classifyAll(purpose: TripPurpose) {
           {{ t('common.cancel') }}
         </button>
         <button type="button" class="btn btn-warning" :disabled="joinBusy" @click="confirmJoin">
-          <font-awesome-icon icon="link" />{{ t('tripLog.joinNextConfirm') }}
+          <font-awesome-icon :icon="joinDialog[joinAction].icon" />{{
+            t(joinDialog[joinAction].confirm)
+          }}
         </button>
       </template>
     </DetailModal>

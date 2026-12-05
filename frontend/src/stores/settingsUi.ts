@@ -1,16 +1,40 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, toRefs, watch } from 'vue'
-import type { Theme, ThemeChoice, Locale, VehicleTypeOverride } from './settingsShared'
+import type { CarColors, Theme, ThemeChoice, Locale, VehicleTypeOverride } from './settingsShared'
 import {
   osPreferredTheme,
   browserLocale,
   CAR_COLOR_SCHEMES,
+  CUSTOM_CAR_COLOR_SCHEME,
+  DEFAULT_CAR_COLOR_SCHEME,
   loadStoredSettings,
+  parseCarColorChoice,
+  parseHexColor,
   persistSettings,
+  resolveCarColors,
 } from './settingsShared'
 import { setRegionalFormat } from '@/utils/format'
+import { isCurrency, regionCurrency, type Currency } from '@/utils/currency'
 import { applyTheme } from '@/utils/theme'
-import { DEFAULT_STATS_PERIOD, isStatsPeriod, type StatsPeriod } from '@/utils/statsPeriod'
+import {
+  CHARGE_HISTORY_PERIOD,
+  MAP_PERIOD,
+  parsePeriod,
+  presetPeriod,
+  STATS_PERIOD,
+  type Period,
+  type PeriodOptions,
+  type PeriodPreset,
+} from '@/utils/period'
+import { parseTripLogPeriod, type TripLogPeriod } from '@/utils/tripLog'
+import { AVATAR_COLOR_SETTINGS, type AvatarColorSetting } from '@/utils/avatar'
+import {
+  DEFAULT_LOG_LEVEL,
+  LOG_LEVEL_CHOICES,
+  LOG_SOURCE_CHOICES,
+  type LogLevel,
+  type LogSourceChoice,
+} from '@/services/logsApi'
 import {
   detectRegion,
   isRegion,
@@ -29,8 +53,14 @@ import {
   type UnitSettings,
 } from '@/utils/units'
 
-export type { Theme, Locale, VehicleTypeOverride, CarColorScheme } from './settingsShared'
-export { CAR_COLOR_SCHEMES }
+export type {
+  Theme,
+  Locale,
+  VehicleTypeOverride,
+  CarColors,
+  CarColorScheme,
+} from './settingsShared'
+export { CAR_COLOR_SCHEMES, CUSTOM_CAR_COLOR_SCHEME }
 
 /** The region dates, the clock and "auto" units follow: the detected one, or one chosen instead. */
 export type RegionSetting = 'auto' | Region
@@ -38,13 +68,20 @@ export type ClockSetting = 'auto' | HourCycle
 
 export const CLOCK_SETTINGS: readonly ClockSetting[] = ['auto', 'h23', 'h12']
 
+/** The currency costs show in, or "auto" for the one the region pays in. */
+export type CurrencySetting = 'auto' | Currency
+
 const STORAGE_KEY = 'garagestack-settings-ui'
 
 /**
- * The period every view starts on. Exported because a view that badges its filters as "changed"
- * has to compare against the same number the store defaults to, rather than its own copy of it.
+ * The browser settings that belong to one car rather than to the whole account. Only the colour:
+ * the type override describes the car, so it is kept with the car on the server.
  */
-export const DEFAULT_FILTER_DAYS = 7
+export interface VehicleUiSettings {
+  carColorScheme: string
+  /** The car's own custom paints; without them it shares the account-wide pair. */
+  carCustomColors?: CarColors | null
+}
 
 interface UiSettings {
   theme: ThemeChoice
@@ -52,15 +89,47 @@ interface UiSettings {
   showCardInfoIcons: boolean
   placeNamesEnabled: boolean
   colorfulMaps: boolean
+  /** Whether the installed app keeps the screen on while it is in view. This device only. */
+  keepScreenOn: boolean
+  /** Whether the installed app records the phone's GPS for the car's trips. This device only. */
+  recordPhoneGps: boolean
   carColorScheme: string
+  /** The paints of the custom scheme, null until it is first chosen. */
+  carCustomColors: CarColors | null
   vehicleTypeOverride: VehicleTypeOverride
-  filterDays: number
-  /** The statistics page's period; the map keeps filterDays. */
-  statsPeriod: StatsPeriod
+  /** Each page's own period, of the presets it offers (utils/period). */
+  mapPeriod: Period
+  statsPeriod: Period
+  /** The trip log's month or year; null follows the calendar to the current month. */
+  tripLogPeriod: TripLogPeriod | null
+  /** Whether the trip log lists the hidden trips too. */
+  tripLogShowHidden: boolean
+  chargeHistoryPeriod: Period
+  /** The log viewer's files and the lowest level it shows. */
+  logSource: LogSourceChoice
+  logLevel: LogLevel
   notificationTypeExclusions: string[]
+  /** The opt-in notification types this device switched on (the weekly and monthly summaries). */
+  notificationTypeInclusions: string[]
+  /**
+   * The notification types this device switched off for one car only, by vehicle id. They come on
+   * top of notificationTypeExclusions, which leave a type out for every car.
+   */
+  notificationTypeExclusionsByVehicle: Record<string, string[]>
+  /**
+   * The colour of each car, by VIN, used only while the account has more than one car. A car
+   * without an entry, and every one-car install, uses carColorScheme above. vehicleTypeOverride
+   * above is from before the type moved to the car's own settings, and only counts with one car.
+   */
+  vehicleSettings: Record<string, VehicleUiSettings>
   region: RegionSetting
   clock: ClockSetting
   units: UnitSettings
+  currency: CurrencySetting
+  /** The colour of the account's avatar in the menu, or "auto" for the one its name gives. */
+  avatarColor: AvatarColorSetting
+  /** The user's own avatar colour, null until it is first picked. */
+  avatarCustomColor: string | null
 }
 
 function defaultsFor(): UiSettings {
@@ -70,27 +139,36 @@ function defaultsFor(): UiSettings {
     showCardInfoIcons: true,
     placeNamesEnabled: true,
     colorfulMaps: false,
-    carColorScheme: 'orange',
+    keepScreenOn: false,
+    recordPhoneGps: false,
+    carColorScheme: DEFAULT_CAR_COLOR_SCHEME,
+    carCustomColors: null,
     vehicleTypeOverride: 'auto',
-    filterDays: DEFAULT_FILTER_DAYS,
-    statsPeriod: { ...DEFAULT_STATS_PERIOD },
+    mapPeriod: { ...MAP_PERIOD.fallback },
+    statsPeriod: { ...STATS_PERIOD.fallback },
+    tripLogPeriod: null,
+    tripLogShowHidden: false,
+    chargeHistoryPeriod: { ...CHARGE_HISTORY_PERIOD.fallback },
+    logSource: 'all',
+    logLevel: DEFAULT_LOG_LEVEL,
     notificationTypeExclusions: [],
+    notificationTypeInclusions: [],
+    notificationTypeExclusionsByVehicle: {},
+    vehicleSettings: {},
     // Everything follows the region the browser is in, which its time zone tells far better than
     // its language does. An install from before these settings keeps the units it stored.
     region: 'auto',
     clock: 'auto',
     units: { ...AUTO_UNITS },
+    currency: 'auto',
+    avatarColor: 'auto',
+    avatarCustomColor: null,
   }
 }
 
 const THEMES: readonly ThemeChoice[] = ['dark', 'light', 'system']
 const LOCALES: readonly Locale[] = ['en', 'nl', 'es', 'pt', 'pt-PT']
 const VEHICLE_TYPE_OVERRIDES: readonly VehicleTypeOverride[] = ['auto', 'hev', 'phev', 'bev']
-const CAR_COLOR_SCHEME_IDS = CAR_COLOR_SCHEMES.map((s) => s.id)
-// The map's trips are clamped to 90 days by the API; anything up to a year is accepted here so an
-// older build's stored value is not thrown away.
-const MAX_FILTER_DAYS = 365
-
 // localStorage is user-editable and survives old builds, and the account's copy may have been
 // saved by an older or newer build on another device: an unknown value would otherwise be applied
 // verbatim (an unstyled theme, a select with no matching option).
@@ -98,26 +176,24 @@ function oneOf<T>(value: unknown, allowed: readonly T[], fallback: T): T {
   return (allowed as readonly unknown[]).includes(value) ? (value as T) : fallback
 }
 
-function positiveDays(value: unknown, fallback: number): number {
-  return typeof value === 'number' &&
-    Number.isInteger(value) &&
-    value > 0 &&
-    value <= MAX_FILTER_DAYS
-    ? value
-    : fallback
+// A page's period, or the one an older build kept as a number of days: the days in `carried` come
+// back as the preset of the same name, so nobody finds a page on another period than they left it.
+const DAYS_PRESETS: Record<number, Exclude<PeriodPreset, 'custom'>> = {
+  7: 'last7',
+  30: 'last30',
+  90: 'last90',
 }
 
-// The statistics page shared the map's days until it had a period of its own: a stored choice of
-// 7, 30 or 90 days carries over, so nobody finds the page on another period than they left it.
-function parseStatsPeriod(raw: unknown, storedDays: unknown, fallback: StatsPeriod): StatsPeriod {
-  if (isStatsPeriod(raw)) {
-    return raw.preset === 'custom'
-      ? { preset: 'custom', from: raw.from, to: raw.to }
-      : { preset: raw.preset, from: null, to: null }
-  }
-  const carried = { 7: 'last7', 30: 'last30', 90: 'last90' }[storedDays as number] as
-    StatsPeriod['preset'] | undefined
-  return carried ? { preset: carried, from: null, to: null } : { ...fallback }
+function parsePagePeriod(
+  raw: unknown,
+  storedDays: unknown,
+  options: PeriodOptions,
+  carried: readonly number[],
+): Period {
+  const period = parsePeriod(raw, options.presets)
+  if (period) return period
+  const days = storedDays as number
+  return carried.includes(days) ? presetPeriod(DAYS_PRESETS[days]!) : { ...options.fallback }
 }
 
 function orAuto<T>(allowed: readonly T[]): readonly ('auto' | T)[] {
@@ -145,11 +221,57 @@ function parseUnits(raw: unknown, fallback: UnitSettings): UnitSettings {
   }
 }
 
+// An account holds a handful of cars at most; the cap only keeps a hand-edited copy from
+// growing without bound.
+const MAX_VEHICLE_SETTINGS = 50
+const MAX_VIN_LENGTH = 32
+
+// Each car's entry is checked on its own, and each of its values falls back to the account-wide
+// one, so one bad value never resets another car.
+function parseVehicleSettings(
+  raw: unknown,
+  fallback: Pick<UiSettings, 'carColorScheme'>,
+): Record<string, VehicleUiSettings> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  const result: Record<string, VehicleUiSettings> = {}
+  for (const [vin, value] of Object.entries(raw).slice(0, MAX_VEHICLE_SETTINGS)) {
+    if (!vin || vin.length > MAX_VIN_LENGTH) continue
+    if (typeof value !== 'object' || value === null) continue
+    const entry = value as Record<string, unknown>
+    result[vin] = parseCarColorChoice(
+      entry.carColorScheme,
+      entry.carCustomColors,
+      fallback.carColorScheme,
+    )
+  }
+  return result
+}
+
+// The cars are the account's, so the cap is the one above; a key that is not a vehicle id, or a
+// car with no type switched off, is dropped rather than kept.
+function parseVehicleNotificationExclusions(raw: unknown): Record<string, string[]> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  const result: Record<string, string[]> = {}
+  for (const [vehicleId, value] of Object.entries(raw).slice(0, MAX_VEHICLE_SETTINGS)) {
+    if (!/^[1-9]\d{0,8}$/.test(vehicleId) || !Array.isArray(value)) continue
+    const types = [
+      ...new Set((value as unknown[]).filter((v): v is string => typeof v === 'string')),
+    ]
+    if (types.length > 0) result[vehicleId] = types
+  }
+  return result
+}
+
 function parseRegion(raw: unknown, fallback: RegionSetting): RegionSetting {
   return raw === 'auto' || isRegion(raw) ? raw : fallback
 }
 
 function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): UiSettings {
+  const carColor = parseCarColorChoice(
+    parsed.carColorScheme,
+    parsed.carCustomColors,
+    fallback.carColorScheme,
+  )
   return {
     theme: oneOf(parsed.theme, THEMES, fallback.theme),
     locale: oneOf(parsed.locale, LOCALES, fallback.locale),
@@ -158,20 +280,51 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     // the behaviour it already had.
     placeNamesEnabled: parsed.placeNamesEnabled !== false,
     colorfulMaps: parsed.colorfulMaps === true,
-    carColorScheme: oneOf(parsed.carColorScheme, CAR_COLOR_SCHEME_IDS, fallback.carColorScheme),
+    keepScreenOn: parsed.keepScreenOn === true,
+    recordPhoneGps: parsed.recordPhoneGps === true,
+    ...carColor,
     vehicleTypeOverride: oneOf(
       parsed.vehicleTypeOverride,
       VEHICLE_TYPE_OVERRIDES,
       fallback.vehicleTypeOverride,
     ),
-    filterDays: positiveDays(parsed.filterDays, fallback.filterDays),
-    statsPeriod: parseStatsPeriod(parsed.statsPeriod, parsed.filterDays, fallback.statsPeriod),
+    // The map's old default of 7 days is not carried, since nobody chose it: the map starts on
+    // 30 days now, as the statistics do.
+    mapPeriod: parsePagePeriod(parsed.mapPeriod, parsed.filterDays, MAP_PERIOD, [30, 90]),
+    // The statistics shared the map's days until they had a period of their own.
+    statsPeriod: parsePagePeriod(parsed.statsPeriod, parsed.filterDays, STATS_PERIOD, [7, 30, 90]),
+    tripLogPeriod: parseTripLogPeriod(parsed.tripLogPeriod),
+    tripLogShowHidden: parsed.tripLogShowHidden === true,
+    // The old 365 days has no preset of its own, so it falls back to the 90 days it started on.
+    chargeHistoryPeriod: parsePagePeriod(
+      parsed.chargeHistoryPeriod,
+      parsed.chargeHistoryDays,
+      CHARGE_HISTORY_PERIOD,
+      [30, 90],
+    ),
+    logSource: oneOf(parsed.logSource, LOG_SOURCE_CHOICES, fallback.logSource),
+    logLevel: oneOf(parsed.logLevel, LOG_LEVEL_CHOICES, fallback.logLevel),
     notificationTypeExclusions: Array.isArray(parsed.notificationTypeExclusions)
       ? (parsed.notificationTypeExclusions as string[])
       : fallback.notificationTypeExclusions,
+    notificationTypeInclusions: Array.isArray(parsed.notificationTypeInclusions)
+      ? (parsed.notificationTypeInclusions as unknown[]).filter(
+          (value): value is string => typeof value === 'string',
+        )
+      : fallback.notificationTypeInclusions,
+    notificationTypeExclusionsByVehicle: parseVehicleNotificationExclusions(
+      parsed.notificationTypeExclusionsByVehicle,
+    ),
+    vehicleSettings: parseVehicleSettings(parsed.vehicleSettings, carColor),
     region: parseRegion(parsed.region, fallback.region),
     clock: oneOf(parsed.clock, CLOCK_SETTINGS, fallback.clock),
     units: parseUnits(parsed.units, fallback.units),
+    currency:
+      parsed.currency === 'auto' || isCurrency(parsed.currency)
+        ? parsed.currency
+        : fallback.currency,
+    avatarColor: oneOf(parsed.avatarColor, AVATAR_COLOR_SETTINGS, fallback.avatarColor),
+    avatarCustomColor: parseHexColor(parsed.avatarCustomColor),
   }
 }
 
@@ -184,10 +337,9 @@ function loadUiSettings(): UiSettings {
   )
 }
 
-function applyCarColors(id: string) {
-  const scheme = CAR_COLOR_SCHEMES.find((s) => s.id === id) ?? CAR_COLOR_SCHEMES[0]!
-  document.documentElement.style.setProperty('--car-primary', scheme.primary)
-  document.documentElement.style.setProperty('--car-secondary', scheme.secondary)
+function applyCarColors({ primary, secondary }: CarColors) {
+  document.documentElement.style.setProperty('--car-primary', primary)
+  document.documentElement.style.setProperty('--car-secondary', secondary)
 }
 
 export const useUiSettingsStore = defineStore('settingsUi', () => {
@@ -200,8 +352,16 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     parse: (raw) => parseUiFields(raw, defaultsFor()),
     // The notification checklist decides whether this browser is subscribed to push
     // (useNotificationPushSync), so it stays with the device: unticking everything on one
-    // computer must not unsubscribe a phone, or subscribe it without a tap there.
-    localKeys: ['notificationTypeExclusions'],
+    // computer must not unsubscribe a phone, or subscribe it without a tap there. Keeping the
+    // screen on suits a phone in a holder, not every computer the account signs in on, and only
+    // the phone that travels in the car should record GPS.
+    localKeys: [
+      'notificationTypeExclusions',
+      'notificationTypeInclusions',
+      'notificationTypeExclusionsByVehicle',
+      'keepScreenOn',
+      'recordPhoneGps',
+    ],
   })
 
   // What this device prefers, kept current: "system" follows it when the OS switches at sunset.
@@ -216,7 +376,61 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
 
   // The theme and the car's colours live on the document, so they follow the setting at once.
   watch(effectiveTheme, (theme) => applyTheme(theme), { immediate: true })
-  watch(() => settings.carColorScheme, applyCarColors, { immediate: true })
+
+  // The car whose own colour applies, set by the vehicle store: the active car once the account
+  // has more than one. Null with a single car, or before the vehicle list is in, and then the
+  // account-wide colour stands, as it did before there was a choice of car.
+  const colorVin = ref<string | null>(null)
+  function setColorVin(vin: string | null) {
+    colorVin.value = vin
+  }
+
+  // Read and written for that car: its own entry when it has one, otherwise the account-wide
+  // value. The first change made for a car gives it its own entry.
+  function perVehicle<K extends keyof VehicleUiSettings>(key: K) {
+    return computed<UiSettings[K]>({
+      get: () => {
+        const vin = colorVin.value
+        const own: VehicleUiSettings[K] | undefined = vin
+          ? settings.vehicleSettings[vin]?.[key]
+          : undefined
+        return (own || settings[key]) as UiSettings[K]
+      },
+      set: (value) => {
+        const vin = colorVin.value
+        if (!vin) {
+          ;(settings as Pick<UiSettings, K>)[key] = value
+          return
+        }
+        const current = settings.vehicleSettings[vin] ?? {
+          carColorScheme: settings.carColorScheme,
+          carCustomColors: settings.carCustomColors,
+        }
+        // Replaced whole, so the account sync sees the section change.
+        settings.vehicleSettings = {
+          ...settings.vehicleSettings,
+          [vin]: { ...current, [key]: value },
+        }
+      },
+    })
+  }
+  const carColorScheme = perVehicle('carColorScheme')
+  const carCustomColors = perVehicle('carCustomColors')
+
+  /** The paints the car is drawn in now, whichever scheme they come from. */
+  const carColors = computed(() => resolveCarColors(carColorScheme.value, carCustomColors.value))
+  watch(carColors, applyCarColors, { immediate: true })
+
+  /**
+   * Picks a scheme. Custom chosen for the first time starts from the paints on screen, so the
+   * colour pickers open on the car as it looks rather than on black.
+   */
+  function chooseCarColorScheme(id: string) {
+    if (id === CUSTOM_CAR_COLOR_SCHEME && !carCustomColors.value) {
+      carCustomColors.value = carColors.value
+    }
+    carColorScheme.value = id
+  }
 
   // Detected once per page load: what this device says, so "auto" can differ between devices
   // while every choice made instead follows the account.
@@ -226,6 +440,9 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     settings.clock === 'auto' ? regionHourCycle(effectiveRegion.value) : settings.clock,
   )
   const effectiveUnits = computed(() => resolveUnits(settings.units, effectiveRegion.value))
+  const effectiveCurrency = computed(() =>
+    settings.currency === 'auto' ? regionCurrency(effectiveRegion.value) : settings.currency,
+  )
 
   // Dates and times are written by plain functions (utils/format), which follow this at once.
   watch(
@@ -236,10 +453,17 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
 
   return {
     ...toRefs(settings),
+    // After the spread, so they stand in for the account-wide values of the same name.
+    carColorScheme,
+    carCustomColors,
+    carColors,
+    chooseCarColorScheme,
+    setColorVin,
     effectiveTheme,
     detectedRegion,
     effectiveRegion,
     effectiveHourCycle,
     effectiveUnits,
+    effectiveCurrency,
   }
 })

@@ -9,7 +9,7 @@ public class VehicleCommandsTests
 {
     public static TheoryData<string> Commands() =>
     [
-        "climate", "climate-temperature", "rear-defroster", "seat-left", "seat-right",
+        "climate", "climate-temperature", "rear-defroster", "seat-left", "seat-right", "steering-wheel-heating",
         "find-my-car", "charge-limit", "charge-target", "charging", "charging-cable-lock",
         "battery-heating", "scheduled-charging", "battery-heating-schedule", "lock", "boot",
         "power-tailgate", "refresh",
@@ -35,7 +35,7 @@ public class VehicleCommandsTests
         Assert.Equal("drivetrain/chargingSchedule", VehicleCommands.TopicFor("scheduled-charging"));
     }
 
-    // The topics saic-python-mqtt-gateway 0.14.0-rc4 registers its handlers on (src/mqtt_topics.py).
+    // The topics saic-python-mqtt-gateway 0.14.0-rc5 registers its handlers on (src/mqtt_topics.py).
     [Theory]
     [InlineData("charge-target", "drivetrain/socTarget")]
     [InlineData("charging", "drivetrain/charging")]
@@ -82,7 +82,6 @@ public class VehicleCommandsTests
     [Theory]
     [InlineData("charging")]
     [InlineData("charging-cable-lock")]
-    [InlineData("battery-heating")]
     [InlineData("boot")]
     [InlineData("lock")]
     public void Supports_CommandsTheCarAnswersItself_OnEveryCar(string command)
@@ -90,16 +89,62 @@ public class VehicleCommandsTests
         Assert.True(VehicleCommands.Supports(command, Car("0"), "true"));
     }
 
-    // Nothing the car reports tells whether it has a power tailgate, so only the user's say counts.
+    // MG answers ptcHeat with a 500 on a car that heats its battery only on a schedule (#849).
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("1", true)]
+    [InlineData("0", false)]
+    public void Supports_BatteryHeating_UnlessTheCodesSayScheduleOnly(string? bhi, bool expected)
+    {
+        var car = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            ConfigJson = JsonSerializer.Serialize(bhi is null
+                ? new Dictionary<string, string> { ["SBH"] = "1" }
+                : new Dictionary<string, string> { ["SBH"] = "1", ["BHI"] = bhi }),
+        };
+
+        Assert.Equal(expected, VehicleCommands.Supports("battery-heating", car, "true"));
+        Assert.Equal(expected, VehicleCommands.Supports("battery-heating", car, "false"));
+        Assert.True(VehicleCommands.Supports("battery-heating-schedule", car, "{}"));
+    }
+
+    // The user's say counts first; without it, the car's codes (none here, and no MG S6 EV series).
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, true)]
-    public void Supports_PowerTailgate_OnlyOnACarTheUserSaysHasOne(bool hasPowerTailgate, bool expected)
+    [InlineData(null, false)]
+    public void Supports_PowerTailgate_OnlyOnACarThatHasOne(bool? hasPowerTailgate, bool expected)
     {
         var car = Car("1");
         car.HasPowerTailgate = hasPowerTailgate;
 
         Assert.Equal(expected, VehicleCommands.Supports("power-tailgate", car, "open"));
+    }
+
+    // A car without it refuses at MG ("The remote control instruction failed"), so it is not sent.
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Supports_SteeringWheelHeating_UnlessTheCarHasNone(bool? hasSteeringWheelHeating, bool expected)
+    {
+        var car = Car("1");
+        car.HasSteeringWheelHeating = hasSteeringWheelHeating;
+
+        Assert.Equal(expected, VehicleCommands.Supports("steering-wheel-heating", car, "true"));
+    }
+
+    [Fact]
+    public void Supports_PowerTailgate_OnACarWhoseCodesReportOne()
+    {
+        var car = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            ConfigJson = """{"hw_version":"EH32 S","CTRLBOOT":"2"}""",
+        };
+
+        Assert.True(VehicleCommands.Supports("power-tailgate", car, "open"));
     }
 
     // Charging until the target is dropped, like the target itself, on a car that takes none;
@@ -114,6 +159,26 @@ public class VehicleCommandsTests
         var value = $$"""{"mode":"{{mode}}","startTime":"23:00","endTime":"07:00"}""";
 
         Assert.Equal(expected, VehicleCommands.Supports("scheduled-charging", Car(batteryType), value));
+    }
+
+    // The gateway drops a seat command on a car without remote seat heating (switching off too),
+    // and fails a level above 1 on one that only switches on and off.
+    [Theory]
+    [InlineData("seat-left", "1", "3", true)]
+    [InlineData("seat-right", "2", "1", true)]
+    [InlineData("seat-right", "2", "2", false)]
+    [InlineData("seat-left", "0", "1", false)]
+    [InlineData("seat-left", "0", "0", false)]
+    [InlineData("seat-left", null, "3", true)]
+    public void Supports_SeatHeating_UpToTheCarsOwnLevel(string command, string? heatedSeat, string level, bool expected)
+    {
+        var car = new Vehicle
+        {
+            Vin = "FAKEVN00000000001",
+            ConfigJson = heatedSeat is null ? null : $$"""{"HeatedSeat":"{{heatedSeat}}"}""",
+        };
+
+        Assert.Equal(expected, VehicleCommands.Supports(command, car, level));
     }
 }
 

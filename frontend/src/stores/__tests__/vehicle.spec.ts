@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
+import { flushPromises } from '@vue/test-utils'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { vehicleApi } from '@/services/vehicleApi'
@@ -11,7 +13,25 @@ import type {
   DailyStat,
   Trip,
   TripSummary,
+  VehicleSettings,
+  VehicleSettingsValues,
 } from '@/services/vehicleApi'
+import type { Equipment } from '@/utils/equipment'
+
+const { noSettings } = vi.hoisted(() => ({
+  noSettings: {
+    hvBatteryCapacityKwh: null,
+    tyreLowBar: null,
+    tyreGoodBar: null,
+    tyreHighBar: null,
+    tyreDropBar: null,
+    auxBatteryLowVolt: null,
+    lowFuelPercent: null,
+    lowEvPercent: null,
+    climateRunMinutes: null,
+    vehicleType: null,
+  },
+}))
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: {
@@ -23,9 +43,13 @@ vi.mock('@/services/vehicleApi', () => ({
     tripSummaries: vi.fn<() => Promise<TripSummary[]>>().mockResolvedValue([]),
     latestTrip: vi.fn<() => Promise<Trip | undefined>>().mockResolvedValue(undefined),
     sendCommand: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    setPowerTailgate: vi
-      .fn<(vin: string, enabled: boolean) => Promise<{ enabled: boolean }>>()
-      .mockImplementation((_vin, enabled) => Promise.resolve({ enabled })),
+    settings: vi.fn<(vin: string) => Promise<VehicleSettings>>(),
+    updateSettings: vi
+      .fn<(vin: string, changes: Partial<VehicleSettingsValues>) => Promise<VehicleSettings>>()
+      .mockResolvedValue({ values: noSettings, defaults: noSettings }),
+    setEquipment: vi
+      .fn<(vin: string, equipment: Equipment, enabled: boolean) => Promise<{ enabled: boolean }>>()
+      .mockImplementation((_vin, _equipment, enabled) => Promise.resolve({ enabled })),
   },
 }))
 
@@ -37,9 +61,13 @@ function vehicle(vehicleType: Vehicle['vehicleType']): Vehicle {
     series: null,
     createdAt: '2026-01-01T00:00:00Z',
     vehicleType,
+    vehicleTypeOverride: null,
     hvBatteryCapacityKwh: null,
     supportsTargetSoc: false,
     hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
+    hasSteeringWheelHeating: true,
+    canHeatBatteryNow: true,
   }
 }
 
@@ -66,7 +94,7 @@ describe('useVehicleStore - detectedVehicleType', () => {
   })
 })
 
-describe('useVehicleStore - setPowerTailgate', () => {
+describe('useVehicleStore - setEquipment', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
   })
@@ -75,11 +103,21 @@ describe('useVehicleStore - setPowerTailgate', () => {
     const store = useVehicleStore()
     store.vehicles = [vehicle('bev')]
 
-    await store.setPowerTailgate('FAKEVN00000000001', true)
+    await store.setEquipment('FAKEVN00000000001', 'powerTailgate', true)
 
-    expect(vehicleApi.setPowerTailgate).toHaveBeenCalledWith('FAKEVN00000000001', true)
+    expect(vehicleApi.setEquipment).toHaveBeenCalledWith('FAKEVN00000000001', 'powerTailgate', true)
     expect(store.activeVehicle?.hasPowerTailgate).toBe(true)
     expect(vehicleApi.list).not.toHaveBeenCalled()
+  })
+
+  it('updates only the field of the equipment saved', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [vehicle('bev')]
+
+    await store.setEquipment('FAKEVN00000000001', 'steeringWheelHeating', false)
+
+    expect(store.activeVehicle?.hasSteeringWheelHeating).toBe(false)
+    expect(store.activeVehicle?.hasPowerTailgate).toBe(false)
   })
 })
 
@@ -120,6 +158,99 @@ describe('useVehicleStore - effectiveVehicleType', () => {
     store.vehicles = [vehicle('phev')]
     ui.vehicleTypeOverride = 'hev'
     expect(store.effectiveVehicleType).toBe('hev')
+  })
+
+  it("takes the type set in the car's settings over the browser's older one", () => {
+    const store = useVehicleStore()
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+    store.vehicles = [{ ...vehicle('bev'), vehicleTypeOverride: 'phev' }]
+    expect(store.effectiveVehicleType).toBe('phev')
+  })
+
+  // The browser's older choice belongs to no car in particular, so it means nothing with two.
+  it("ignores the browser's older type once there is more than one car", () => {
+    const store = useVehicleStore()
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+    store.vehicles = [vehicle('bev'), { ...vehicle('phev'), id: 2, vin: 'FAKEVN00000000002' }]
+    expect(store.effectiveVehicleType).toBe('bev')
+  })
+
+  it('saves settings with the car and fetches the list again for the values in effect', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [vehicle('bev')]
+    vi.mocked(vehicleApi.list).mockResolvedValueOnce([
+      { ...vehicle('bev'), vehicleTypeOverride: 'phev', hvBatteryCapacityKwh: 21 },
+    ])
+
+    await store.saveSettings('FAKEVN00000000001', { vehicleType: 'phev' })
+
+    expect(vehicleApi.updateSettings).toHaveBeenCalledWith('FAKEVN00000000001', {
+      vehicleType: 'phev',
+    })
+    expect(store.effectiveVehicleType).toBe('phev')
+    expect(store.hvBatteryCapacityKwh).toBe(21)
+  })
+})
+
+// A type chosen in the browser before the type moved to the car, saved to the car once.
+describe('useVehicleStore - moving the browser type to the car', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    vi.mocked(vehicleApi.updateSettings).mockClear()
+  })
+
+  afterEach(() => {
+    vi.mocked(vehicleApi.list).mockResolvedValue([])
+  })
+
+  async function listed(...cars: Vehicle[]) {
+    vi.mocked(vehicleApi.list).mockResolvedValue(cars)
+    const store = useVehicleStore()
+    await store.fetchVehicles(true)
+    await flushPromises()
+    return store
+  }
+
+  it("saves a one-car install's browser type to the car and clears the browser one", async () => {
+    useUiSettingsStore().vehicleTypeOverride = 'phev'
+
+    await listed(vehicle('hev'))
+
+    expect(vehicleApi.updateSettings).toHaveBeenCalledExactlyOnceWith('FAKEVN00000000001', {
+      vehicleType: 'phev',
+    })
+    expect(useUiSettingsStore().vehicleTypeOverride).toBe('auto')
+  })
+
+  it('clears the battery size along with it when the type is a plain hybrid', async () => {
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+
+    await listed(vehicle('phev'))
+
+    expect(vehicleApi.updateSettings).toHaveBeenCalledExactlyOnceWith('FAKEVN00000000001', {
+      vehicleType: 'hev',
+      hvBatteryCapacityKwh: null,
+    })
+  })
+
+  it('leaves it alone with auto, two cars, or a type the car already has', async () => {
+    await listed(vehicle('hev'))
+    useUiSettingsStore().vehicleTypeOverride = 'phev'
+    await listed(vehicle('hev'), { ...vehicle('bev'), id: 2, vin: 'FAKEVN00000000002' })
+    await listed({ ...vehicle('hev'), vehicleTypeOverride: 'bev' })
+
+    expect(vehicleApi.updateSettings).not.toHaveBeenCalled()
+    expect(useUiSettingsStore().vehicleTypeOverride).toBe('phev')
+  })
+
+  it('keeps the browser type when the save fails, to try again later', async () => {
+    useUiSettingsStore().vehicleTypeOverride = 'phev'
+    vi.mocked(vehicleApi.updateSettings).mockRejectedValueOnce(new TypeError('offline'))
+
+    await listed(vehicle('hev'))
+
+    expect(useUiSettingsStore().vehicleTypeOverride).toBe('phev')
   })
 })
 
@@ -183,9 +314,13 @@ describe('useVehicleStore - fetchVehicles', () => {
         series: null,
         createdAt: '',
         vehicleType: 'bev',
+        vehicleTypeOverride: null,
         hvBatteryCapacityKwh: null,
         supportsTargetSoc: false,
         hasPowerTailgate: false,
+        seatHeatingMaxLevel: 3,
+        hasSteeringWheelHeating: true,
+        canHeatBatteryNow: true,
       },
     ])
     const store = useVehicleStore()
@@ -474,5 +609,271 @@ describe('useVehicleStore - the car as last loaded, for when the server cannot b
     useVehicleStore().applyLiveStatus(saved.status)
 
     expect(readLastKnownState()).toBeNull()
+  })
+})
+
+describe('useVehicleStore - choosing a car', () => {
+  const first = { ...vehicle('phev'), id: 1, vin: 'FAKEVN00000000001', model: 'MG HS' }
+  const second = { ...vehicle('bev'), id: 2, vin: 'FAKEVN00000000002', model: 'MG4' }
+
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('follows the first car until another is chosen', () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    expect(store.hasMultipleVehicles).toBe(true)
+    expect(store.activeVin).toBe(first.vin)
+
+    store.selectVehicle(second.vin)
+    expect(store.activeVin).toBe(second.vin)
+    expect(store.detectedVehicleType).toBe('bev')
+  })
+
+  it('remembers the chosen car on this device', () => {
+    useVehicleStore().vehicles = [first, second]
+    useVehicleStore().selectVehicle(second.vin)
+
+    setActivePinia(createPinia())
+    const reloaded = useVehicleStore()
+    reloaded.vehicles = [first, second]
+    expect(reloaded.activeVin).toBe(second.vin)
+  })
+
+  it('falls back to the first car when the remembered one is gone', () => {
+    localStorage.setItem('garagestack-last-vin', 'NOT-ON-THE-ACCOUNT')
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    expect(store.activeVin).toBe(first.vin)
+  })
+
+  it('ignores a car that is not on the account', () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    store.selectVehicle('NOT-ON-THE-ACCOUNT')
+    expect(store.activeVin).toBe(first.vin)
+  })
+
+  it("drops the previous car's data on a switch", () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    store.currentStatus = { isAvailable: true } as TelemetrySnapshot
+    store.latestTrip = { id: 7 } as Trip
+    store.lastUpdated = new Date()
+
+    store.selectVehicle(second.vin)
+    expect(store.currentStatus).toBeNull()
+    expect(store.latestTrip).toBeNull()
+    expect(store.lastUpdated).toBeNull()
+  })
+
+  it('keeps the data when the active car is chosen again', () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    const status = { isAvailable: true } as TelemetrySnapshot
+    store.currentStatus = status
+    store.selectVehicle(first.vin)
+    expect(store.currentStatus).toStrictEqual(status)
+  })
+
+  it('keeps the colour per car in the browser, and each car its own type', async () => {
+    const store = useVehicleStore()
+    const ui = useUiSettingsStore()
+    store.vehicles = [{ ...first, vehicleTypeOverride: 'phev' }, second]
+    await nextTick()
+
+    ui.carColorScheme = 'blue'
+    expect(store.effectiveVehicleType).toBe('phev')
+
+    store.selectVehicle(second.vin)
+    await nextTick()
+    // The second car has no colour of its own yet, and no type set: the detected one stands.
+    expect(ui.carColorScheme).toBe('orange')
+    expect(store.effectiveVehicleType).toBe('bev')
+
+    ui.carColorScheme = 'green'
+    store.selectVehicle(first.vin)
+    await nextTick()
+    expect(ui.carColorScheme).toBe('blue')
+    expect(store.effectiveVehicleType).toBe('phev')
+  })
+
+  it('keeps custom colours per car', async () => {
+    const store = useVehicleStore()
+    const ui = useUiSettingsStore()
+    store.vehicles = [first, second]
+    await nextTick()
+
+    ui.chooseCarColorScheme('custom')
+    ui.carCustomColors = { primary: '#111111', secondary: '#222222' }
+
+    store.selectVehicle(second.vin)
+    await nextTick()
+    ui.chooseCarColorScheme('custom')
+    ui.carCustomColors = { primary: '#333333', secondary: '#444444' }
+
+    store.selectVehicle(first.vin)
+    await nextTick()
+    expect(ui.carColors).toStrictEqual({ primary: '#111111', secondary: '#222222' })
+    store.selectVehicle(second.vin)
+    await nextTick()
+    expect(ui.carColors).toStrictEqual({ primary: '#333333', secondary: '#444444' })
+  })
+
+  // With one car the colour stays account-wide, as before there was a choice of car, so the login
+  // page and the first paint (before the list is in) show the same colour as the dashboard.
+  it('keeps the colour account-wide with a single car', async () => {
+    const store = useVehicleStore()
+    const ui = useUiSettingsStore()
+    store.vehicles = [first]
+    await nextTick()
+
+    ui.carColorScheme = 'blue'
+    expect(ui.vehicleSettings).toStrictEqual({})
+
+    // A second car joins: the first keeps the colour it had, and the new one starts from it.
+    store.vehicles = [first, second]
+    await nextTick()
+    expect(ui.carColorScheme).toBe('blue')
+    store.selectVehicle(second.vin)
+    await nextTick()
+    expect(ui.carColorScheme).toBe('blue')
+  })
+
+  it('ignores a per-car colour once the account is down to one car', async () => {
+    const store = useVehicleStore()
+    const ui = useUiSettingsStore()
+    ui.carColorScheme = 'blue'
+    ui.vehicleSettings = { [first.vin]: { carColorScheme: 'red' } }
+    store.vehicles = [first]
+    await nextTick()
+    expect(ui.carColorScheme).toBe('blue')
+  })
+
+  // A type saved in the browser before it moved to the car belongs to no car in particular.
+  it("leaves out the browser's older type once there are two cars", () => {
+    const store = useVehicleStore()
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+    store.vehicles = [first, second]
+    expect(store.effectiveVehicleType).toBe(first.vehicleType)
+  })
+
+  it("drops the settings on a switch, and a late answer for the previous car's", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    const answer: VehicleSettings = { values: noSettings, defaults: noSettings }
+    let deliver!: (s: VehicleSettings) => void
+    vi.mocked(vehicleApi.settings).mockImplementationOnce(
+      () => new Promise<VehicleSettings>((resolve) => (deliver = resolve)),
+    )
+    store.vehicleSettings = answer
+
+    const pending = store.fetchSettings(first.vin)
+    store.selectVehicle(second.vin)
+    expect(store.vehicleSettings).toBeNull()
+
+    deliver(answer)
+    await pending
+    expect(store.vehicleSettings).toBeNull()
+  })
+
+  it('drops an answer for the car switched away from while it was on its way', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    let answer!: (s: TelemetrySnapshot) => void
+    vi.mocked(vehicleApi.status).mockImplementationOnce(
+      () => new Promise<TelemetrySnapshot>((resolve) => (answer = resolve)),
+    )
+
+    const pending = store.fetchStatus(first.vin)
+    store.selectVehicle(second.vin)
+    answer({ isAvailable: true } as TelemetrySnapshot)
+    await pending
+
+    expect(store.currentStatus).toBeNull()
+  })
+
+  // The statistics page asks for all three. The new car's answer can come first, and the previous
+  // car's slower one must not replace it.
+  it("keeps the new car's statistics when the previous car's answer comes last", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    const late: Array<() => void> = []
+    function slowOnce<T>(fn: (...args: never[]) => Promise<T>, value: T) {
+      vi.mocked(fn).mockImplementationOnce(
+        () => new Promise<T>((resolve) => late.push(() => resolve(value))),
+      )
+    }
+    slowOnce(vehicleApi.dailyStats, [{ date: '2026-11-21' } as DailyStat])
+    slowOnce(vehicleApi.trips, [{ id: 1 } as Trip])
+    slowOnce(vehicleApi.tripSummaries, [{ id: 1 } as unknown as TripSummary])
+
+    const pending = [
+      store.fetchDailyStats(first.vin, '2026-11-21', '2026-11-21'),
+      store.fetchTrips(first.vin),
+      store.fetchTripSummaries(first.vin),
+    ]
+    store.selectVehicle(second.vin)
+    const own = { date: '2026-11-21', evSocPercent: 73 } as DailyStat
+    vi.mocked(vehicleApi.dailyStats).mockResolvedValueOnce([own])
+    vi.mocked(vehicleApi.trips).mockResolvedValueOnce([])
+    vi.mocked(vehicleApi.tripSummaries).mockResolvedValueOnce([])
+    await store.fetchDailyStats(second.vin, '2026-11-21', '2026-11-21')
+    await store.fetchTrips(second.vin)
+    await store.fetchTripSummaries(second.vin)
+
+    late.forEach((deliver) => deliver())
+    await Promise.all(pending)
+
+    expect(store.dailyStats).toEqual([own])
+    expect(store.trips).toEqual([])
+    expect(store.tripSummaries).toEqual([])
+  })
+
+  // A failure for the previous car is dropped as its answer is: the new car's page loaded fine.
+  it("shows no error for the previous car's request that fails last", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    const late: Array<() => void> = []
+    function failsSlowly(fn: (...args: never[]) => Promise<unknown>) {
+      vi.mocked(fn).mockImplementationOnce(
+        () => new Promise((_, reject) => late.push(() => reject(new Error('timed out')))),
+      )
+    }
+    failsSlowly(vehicleApi.status)
+    failsSlowly(vehicleApi.dailyStats)
+    failsSlowly(vehicleApi.trips)
+    failsSlowly(vehicleApi.latestTrip)
+    failsSlowly(vehicleApi.tripSummaries)
+
+    const pending = [
+      store.fetchStatus(first.vin),
+      store.fetchDailyStats(first.vin, '2026-11-21', '2026-11-21'),
+      store.fetchTrips(first.vin),
+      store.fetchLatestTrip(first.vin),
+      store.fetchTripSummaries(first.vin),
+    ]
+    store.selectVehicle(second.vin)
+    late.forEach((fail) => fail())
+    await Promise.all(pending)
+
+    expect(store.statusError).toBeNull()
+    expect(store.dailyStatsError).toBeNull()
+    expect(store.tripsError).toBeNull()
+    expect(store.latestTripError).toBeNull()
+    expect(store.tripSummariesError).toBeNull()
+  })
+
+  it("still shows the shown car's own failure", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    store.selectVehicle(second.vin)
+    vi.mocked(vehicleApi.dailyStats).mockRejectedValueOnce(new Error('timed out'))
+
+    await store.fetchDailyStats(second.vin, '2026-11-21', '2026-11-21')
+
+    expect(store.dailyStatsError?.message).toBe('timed out')
   })
 })

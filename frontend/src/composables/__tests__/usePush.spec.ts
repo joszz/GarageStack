@@ -2,12 +2,22 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { pushApi } from '@/services/pushApi'
-import { usePush, type UsePushOptions } from '@/composables/usePush'
+import { resyncPushSubscription, usePush, type UsePushOptions } from '@/composables/usePush'
 
 vi.mock('@/services/pushApi', () => ({
   pushApi: {
     getVapidPublicKey: vi.fn<() => Promise<{ publicKey: string }>>(),
-    subscribe: vi.fn<(e: string, p: string, a: string, x?: readonly string[]) => Promise<void>>(),
+    subscribe:
+      vi.fn<
+        (
+          e: string,
+          p: string,
+          a: string,
+          x?: readonly string[],
+          i?: readonly string[],
+          v?: Readonly<Record<string, readonly string[]>>,
+        ) => Promise<void>
+      >(),
     unsubscribe: vi.fn<(e: string) => Promise<void>>(),
   },
 }))
@@ -69,7 +79,11 @@ beforeEach(() => {
   vi.stubGlobal('PushManager', class PushManager {})
   Object.defineProperty(navigator, 'serviceWorker', {
     configurable: true,
-    value: { ready: Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration) },
+    value: {
+      ready: Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration),
+      getRegistration: () =>
+        Promise.resolve({ pushManager } as unknown as ServiceWorkerRegistration),
+    },
   })
 
   setPermission('default')
@@ -100,6 +114,8 @@ describe('usePush on load', () => {
       'p256dh-key',
       'auth-key',
       undefined,
+      undefined,
+      undefined,
     )
     expect(pushManager.subscribe).not.toHaveBeenCalled()
     expect(api().pushState.value).toBe('subscribed')
@@ -120,6 +136,8 @@ describe('usePush on load', () => {
       'https://push.example/abc',
       'p256dh-key',
       'auth-key',
+      undefined,
+      undefined,
       undefined,
     )
     expect(api().pushState.value).toBe('subscribed')
@@ -183,6 +201,8 @@ describe('usePush on load', () => {
       'p256dh-key',
       'auth-key',
       undefined,
+      undefined,
+      undefined,
     )
     expect(api().pushState.value).toBe('subscribed')
   })
@@ -240,6 +260,8 @@ describe('usePush togglePush', () => {
       'p256dh-key',
       'auth-key',
       undefined,
+      undefined,
+      undefined,
     )
     expect(api().pushState.value).toBe('subscribed')
     expect(api().pushError.value).toBe(false)
@@ -275,6 +297,8 @@ describe('usePush and the types this device switched off', () => {
       'p256dh-key',
       'auth-key',
       ['engine-start'],
+      undefined,
+      undefined,
     )
   })
 
@@ -293,6 +317,65 @@ describe('usePush and the types this device switched off', () => {
       'p256dh-key',
       'auth-key',
       ['engine-start', 'maintenance'],
+      undefined,
+      undefined,
+    )
+  })
+
+  it('sends the opt-in types this device switched on with them', async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+
+    mountUsePush({ excludedCategories: () => [], includedCategories: () => ['weekly-summary'] })
+    await flush()
+
+    expect(subscribeMock).toHaveBeenCalledWith(
+      'https://push.example/abc',
+      'p256dh-key',
+      'auth-key',
+      [],
+      ['weekly-summary'],
+      undefined,
+    )
+  })
+
+  it('sends the types switched off for one car along with them', async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+
+    mountUsePush({
+      excludedCategories: () => [],
+      excludedCategoriesByVehicle: () => ({ '2': ['doors-open-parked'] }),
+    })
+    await flush()
+
+    expect(subscribeMock).toHaveBeenCalledWith(
+      'https://push.example/abc',
+      'p256dh-key',
+      'auth-key',
+      [],
+      undefined,
+      { '2': ['doors-open-parked'] },
+    )
+  })
+
+  it('registers the subscription again when a car changes', async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+    let byVehicle: Record<string, string[]> = { '2': ['doors-open-parked'] }
+
+    const { api } = mountUsePush({ excludedCategoriesByVehicle: () => byVehicle })
+    await flush()
+    byVehicle = {}
+    await api().syncExclusions()
+
+    expect(subscribeMock).toHaveBeenLastCalledWith(
+      'https://push.example/abc',
+      'p256dh-key',
+      'auth-key',
+      undefined,
+      undefined,
+      {},
     )
   })
 
@@ -304,5 +387,49 @@ describe('usePush and the types this device switched off', () => {
     await api().syncExclusions()
 
     expect(subscribeMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('resyncPushSubscription', () => {
+  const options: UsePushOptions = {
+    excludedCategories: () => ['doors-open-parked'],
+    includedCategories: () => [],
+    excludedCategoriesByVehicle: () => ({}),
+  }
+
+  it("tells the server the device's types again, for a subscription it already has", async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+
+    await resyncPushSubscription(options)
+
+    expect(subscribeMock).toHaveBeenCalledExactlyOnceWith(
+      'https://push.example/abc',
+      'p256dh-key',
+      'auth-key',
+      ['doors-open-parked'],
+      [],
+      {},
+    )
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
+  })
+
+  it('never subscribes or asks: without a subscription, or a permission, nothing is sent', async () => {
+    setPermission('granted')
+    await resyncPushSubscription(options)
+    setPermission('default')
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    await resyncPushSubscription(options)
+
+    expect(subscribeMock).not.toHaveBeenCalled()
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
+  })
+
+  it('says nothing when the server cannot be reached', async () => {
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    setPermission('granted')
+    subscribeMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(resyncPushSubscription(options)).resolves.toBeUndefined()
   })
 })

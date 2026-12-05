@@ -169,6 +169,27 @@ describe('TripRouteMap', () => {
     ])
     expect(wrapper.text()).toContain(en.dawarich.phonePoints)
   })
+  it('dashes the stretches nobody saw the car drive, as the map page does', () => {
+    const anchored = (latitude: number): TripPoint => ({
+      ...fix(latitude, null),
+      source: 'anchored',
+    })
+    const unseen = lines(mountMap({ points: [anchored(52.5), anchored(52.2)] })).filter(
+      (line) => line.props('className') === 'trip-added-line',
+    )
+    const seen = lines(mountMap({ points: [fix(52.5, 40), fix(52.4, 40), fix(52.3, 40)] })).filter(
+      (line) => line.props('className') === 'trip-added-line',
+    )
+
+    expect(unseen).toHaveLength(1)
+    expect(unseen[0]!.props('dashArray')).toBe('6 8')
+    expect(unseen[0]!.props('latLngs')).toEqual([
+      [52.5, 6],
+      [52.2, 6],
+    ])
+    expect(seen).toHaveLength(0)
+  })
+
   it('colours the route by the speed of each stretch', () => {
     const wrapper = mountMap({ points: [fix(52.5, 20), fix(52.4, 140), fix(52.3, 140)] })
 

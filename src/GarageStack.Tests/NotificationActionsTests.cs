@@ -16,8 +16,13 @@ public class NotificationActionsTests
         Assert.Equal(["maintenance-done"], NotificationActions.For(NotificationCategories.MaintenanceDueSoon(4)));
     }
 
+    [Fact]
+    public void ClimateEndingSoon_CanBeExtended() =>
+        Assert.Equal(["climate-extend"], NotificationActions.For(NotificationCategories.ClimateRunEnding));
+
     [Theory]
     [InlineData(null)]
+    [InlineData("climate-run-failed")]
     [InlineData("doors-open-parked")]
     [InlineData("charging-complete")]
     [InlineData("rdw-apk-due-30-20261108")]

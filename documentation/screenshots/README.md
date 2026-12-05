@@ -1,6 +1,6 @@
 # Screenshots
 
-The main pages of GarageStack, on a desktop and on a phone. They were taken in [demo mode](../DEMO.md), so the car, its trips and the addresses are sample data.
+The main pages of GarageStack, on a desktop and on a phone, and the states the menu's status buttons can show. They were taken in [demo mode](../DEMO.md), so the car, its trips and the addresses are sample data. [Taking new ones](#taking-new-ones) says how they are made and kept up to date.
 
 ## Desktop
 
@@ -12,17 +12,37 @@ The main pages of GarageStack, on a desktop and on a phone. They were taken in [
 
 ![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
+### The map behind the dashboard
+
+![The dashboard with the car's map across the whole page and on under the frosted menu: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
+
+### Changing the layout
+
+![The dashboard in edit mode: every card has a handle to drag it and a button to hide it, and Reset sits beside Done in the page header](desktop-dashboard-edit.webp)
+
+### Without a connection
+
+![The dashboard with no connection to GarageStack: a notice above the cards says the page shows what this device last loaded, and the Refresh button is gone](desktop-dashboard-offline.webp)
+
+### High-voltage battery
+
+![The HV Battery dialog of the electric car: the energy in the pack, its capacity, voltage, current and power, the energy used since the last charge, the charger state, the charge current limit buttons and the charge target slider](desktop-hv-battery.webp)
+
 ### Map
 
-![The map: a month of trips listed by where they went, drawn along the roads between Amsterdam, Haarlem, Almere, Utrecht and Amersfoort over a heatmap of the most driven roads](desktop-map.webp)
+![The map: a month of trips listed by where they went, each leaving from where the one before it ended, drawn along the roads from Amsterdam to Haarlem, Almere, Utrecht, Amersfoort, The Hague and Delft over a heatmap of the most driven roads](desktop-map.webp)
 
 ### A single trip
 
-![One trip from Amsterdam to Utrecht, snapped to the roads and coloured green where it kept to the speed limit and red where it went over, with a legend summing up how much of it was over](desktop-map-trip.webp)
+![One trip from Amsterdam to The Hague, snapped to the roads and coloured green where it kept to the speed limit, red where it went over and grey where OpenStreetMap knows no limit, with a legend summing up how much of it was over](desktop-map-trip.webp)
 
 ### Statistics
 
-![The statistics: insight cards for the month's distance, average trip length, peak drive time, 12V trend, parking spots and average speed, above charts of the EV battery and the tyre pressures](desktop-statistics.webp)
+![The statistics: insight cards for the month's distance, average trip length, energy used, efficiency, remote preconditioning, peak drive time, 12V trend, parking spots and average speed, above charts of the EV battery and the tyre pressures](desktop-statistics.webp)
+
+### Energy and efficiency
+
+![Further down the statistics: the energy used per day in kWh as bars, with the efficiency in kWh/100 km as a line over them](desktop-statistics-energy.webp)
 
 ### Trip log
 
@@ -34,27 +54,69 @@ The main pages of GarageStack, on a desktop and on a phone. They were taken in [
 
 ### Charge history
 
-![The charge history: totals for the sessions, the battery energy gained and the time spent charging over the last 90 days, above a list of AC and DC sessions with their charge levels, peak power and energy, the newest one opened on its charging power curve, the distance and energy used since the charge before, and where it charged](desktop-charge-history.webp)
+![The charge history: totals for the sessions, the battery energy gained and the time spent charging over the last 90 days, above a compact list of sessions with their times, duration, charge levels, peak power and energy, and beside it the selected session's details with where it charged on a map and its figures](desktop-charge-history.webp)
 
-### Maintenance
+### Planner
 
-![The maintenance list: service items marked overdue, due soon, OK or not tracked yet](desktop-maintenance.webp)
+![The planner: Add schedule and Add item in the header, the climate schedules and the maintenance items in sections of their own, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
 
-### Climate schedules
+### Keeping climate on longer
 
-![The climate schedules: a weekday schedule at 07:30 with seat heating, and a one-off front defrost at 08:15, each with when it runs next](desktop-climate-schedules.webp)
+The car stops remote climate after 10 minutes by itself. Switching climate on offers how long to keep it on, from 10 to 40 minutes, and GarageStack starts it again each time the car's 10 minutes run out.
+
+![The climate dialog with climate being switched on: the mode chips, then chips for 10, 20, 30 and 40 minutes with 30 chosen](desktop-climate-run-length.webp)
+
+![The climate dialog during a run: a row saying climate is kept on until the run ends, with a +10 min button beside it](desktop-climate-run.webp)
 
 ### Settings
 
 ![The settings dialog on its General tab, with tabs for Vehicle, Map, Phone GPS, Notifications and Data & API, and the appearance (Light, Dark or System), dashboard, language and region settings](desktop-settings.webp)
 
+### Settings for each car
+
+![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate switch, and the car's own battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
+
 ### Logs
 
 ![The log viewer showing the Worker's entries: trips saved, phone GPS added to a trip, a commute arrival, an RDW notification, and a climate command the car refused while busy, then accepted](desktop-logs.webp)
 
+### Notifications
+
+![The notifications dialog on its Active tab, beside an Archived tab: each notification with its icon, title, text and date, a button to archive it and one to delete it, and Archive all and Delete all at the bottom](desktop-notifications.webp)
+
+### Connection
+
+![The Connection dialog: the car online and when it was last seen online, then the links between the car and the page: the gateway signed in to the MG account, the GarageStack server reachable and live updates connected](desktop-connection.webp)
+
+### How fresh the data is
+
+![The Data dialog a day and more after the car last reported: when this app fetched the data, the last report from the car framed in amber, the vehicle and charging states, a warning that the gateway may be down or signed out or the car out of reach, and Refresh now](desktop-data-details.webp)
+
+### Account
+
+![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, the avatar colours with automatic first and the user's own colour last, a button to manage API tokens and calendar feeds, then Sign out other devices in red beside Log out in orange](desktop-account.webp)
+
+### 12V battery
+
+![The 12V battery dialog: where the battery rested each day of the last month, its lowest reading with the car parked, as a line well above a dashed warning line at 12.0 V; under it the lowest day, no days below the warning level, and the battery holding steady](desktop-battery-12v.webp)
+
 ### Light theme
 
 ![The dashboard in the light theme](desktop-dashboard-light.webp)
+
+## The menu's status
+
+The bottom of the menu, beside every page on a desktop and in the menu on a phone: the car's connection, Refresh, and the info button that opens how fresh the data is. Each warns in its own way when something is off.
+
+<!-- markdownlint-disable MD033 -->
+
+| All well | Refreshing | Car offline | MG sign-in failed |
+| -------- | ---------- | ----------- | ----------------- |
+| <img src="status-online.webp" alt="The status row with the car online in green, Refresh, and the info button" width="160"> | <img src="status-refreshing.webp" alt="Refresh turning while the car is asked for fresh data" width="160"> | <img src="status-car-offline.webp" alt="The connection button saying Offline in amber, as the car is out of reach" width="160"> | <img src="status-signed-out.webp" alt="The connection button saying MG sign-in in red, as the gateway cannot sign in to the MG account" width="160"> |
+| **No report for a day** | **No report for two days** | **Live updates paused** | **No connection to GarageStack** |
+| <img src="status-data-aging.webp" alt="The info button turned into an amber warning, the car's last report over 24 hours old" width="160"> | <img src="status-data-stale.webp" alt="The info button turned into a red warning, the car's last report over 48 hours old" width="160"> | <img src="status-live-paused.webp" alt="A red Live updates paused line above the status row" width="160"> | <img src="status-no-server.webp" alt="The connection button saying No connection in amber, and no Refresh, while the server cannot be reached" width="160"> |
+
+<!-- markdownlint-enable MD033 -->
 
 ## Phone
 
@@ -65,21 +127,73 @@ The main pages of GarageStack, on a desktop and on a phone. They were taken in [
 | <img src="mobile-dashboard.webp" alt="The dashboard on a phone" width="180"> | <img src="mobile-map.webp" alt="The map on a phone" width="180"> | <img src="mobile-map-trip.webp" alt="One trip against the speed limits on a phone" width="180"> | <img src="mobile-dashboard-light.webp" alt="The dashboard on a phone in the light theme" width="180"> |
 | **Statistics** | **Trip log** | **Editing a route** | **Charge history** |
 | <img src="mobile-statistics.webp" alt="The statistics on a phone" width="180"> | <img src="mobile-trip-log.webp" alt="The trip log on a phone" width="180"> | <img src="mobile-trip-edit.webp" alt="The route editor on a phone, the map above the controls" width="180"> | <img src="mobile-charge-history.webp" alt="The charge history on a phone: the period's totals above the list of charge sessions" width="180"> |
-| **Maintenance** | **Climate schedules** | **Settings** | **Logs** |
-| <img src="mobile-maintenance.webp" alt="The maintenance list on a phone" width="180"> | <img src="mobile-climate-schedules.webp" alt="The climate schedules on a phone" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> |
-| **Signing in** | | | |
-| <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | | | |
+| **Planner** | **Settings** | **Logs** | **Changing the layout** |
+| <img src="mobile-planner.webp" alt="The planner on a phone: Coming up first, then the climate schedules and the maintenance" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> | <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> |
+| **Without a connection** | **High-voltage battery** | **Energy and efficiency** | **Settings for each car** |
+| <img src="mobile-dashboard-offline.webp" alt="The dashboard on a phone with no connection, showing the car as this device last loaded it" width="180"> | <img src="mobile-hv-battery.webp" alt="The HV Battery dialog on a phone, with the charge current limit and the charge target" width="180"> | <img src="mobile-statistics-energy.webp" alt="The energy used per day and the efficiency on a phone" width="180"> | <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> |
+| **Signing in** | **The menu** | **Notifications** | **Connection** |
+| <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
+| **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
+| <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
+| **12V battery** | | | |
+| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | | | |
 
 <!-- markdownlint-enable MD033 -->
 
 ## Taking new ones
 
-`pnpm screenshots` in `frontend/` takes all of them again from a running demo stack (the sign-in page before it signs in, the route editor opened from the newest trip, the newest charge session opened on a desktop, the settings on their first tab, the log viewer on the Worker's entries), and copies the dashboard, map and statistics ones to the install screenshots in the app's manifest (`frontend/public/screenshot-*.webp`):
+`pnpm screenshots` in `frontend/` takes every screenshot here from a running demo, and copies the dashboard, map and statistics ones to the install screenshots in the app's manifest (`frontend/public/screenshot-*.webp`). The website's [screenshots page](https://joszz.github.io/GarageStack/screenshots.html) shows the same files, with the finer points (the dialogs behind the menu's status and the close-ups of its states) folded behind a "More detail" line, and follows with its next deploy.
+
+### When
+
+- **Before a release whose changes show**: a page, a dialog or the menu that looks different, or a new one. Retake the gallery in a pull request of its own and merge it before tagging (see [RELEASING.md](../RELEASING.md#before-tagging)), so the README, the website and the install screenshots show what the release ships.
+- **With a pull request that adds a page, a dialog or a state worth showing**: add a shot for it in that pull request (see [Adding a shot](#adding-a-shot)).
+
+`pnpm screenshots:check` (part of `pnpm check` and CI) fails while a shot's file is missing, a file belongs to no shot, this README or the website's screenshots page leaves one out, or an install screenshot differs from the gallery's it is copied from.
+
+### How
+
+Against the demo Docker stack, the same one CI's browser tests use:
 
 ```bash
 cp .env.demo.example .env.demo
 docker compose --env-file .env.demo -f docker-compose.demo.yml up -d --build   # repository root
-cd frontend && pnpm screenshots                                                 # or: pnpm screenshots http://localhost:5173
+cd frontend
+pnpm screenshots                                                 # all, from http://localhost:8080
+pnpm screenshots http://localhost:8080 menu status-signed-out    # only these
+pnpm screenshots --list                                          # every shot's files
+pnpm screenshots:check                                           # is everything in place?
 ```
 
-It signs in as `demo`, and takes the desktop screenshots at 1280 x 800 and the phone screenshots at 390 x 844 at twice the pixel density, in the dark theme with the date filter on 30 days and the region set to the Netherlands, plus the dashboard in the light theme. The maps need the internet for their tiles; behind a proxy, `HTTPS_PROXY` is used for them. `CHROMIUM_PATH` points it at a Chromium other than Playwright's own. Keep the manifest's `sizes` in `frontend/vite.config.ts` in step if the sizes change.
+Or against a local demo API and the Vite dev server, which picks up a frontend change without a build:
+
+```bash
+dotnet run --project src/GarageStack.Api --launch-profile Demo   # repository root, port 5000
+cd frontend && VITE_DEMO_MODE=false pnpm dev                     # port 5173, in a second terminal
+pnpm screenshots http://localhost:5173
+```
+
+`VITE_DEMO_MODE=false` keeps the demo banner and Demo Controls out of the pictures; the API stays in demo mode. A full run takes about 15 minutes, half a minute a shot, and prints each file as it writes it. Look through the changed pictures in the pull request before merging: GitHub shows the old and the new side by side.
+
+What every shot has in common:
+
+- It signs in as `demo` (`DEMO_USERNAME` and `DEMO_PASSWORD` for another account) with Remember me on, and saves the theme, English, the last 30 days on the map and the statistics, and the speed-limit colours on a selected trip to that account.
+- Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the pixel density, and the close-ups of the menu's status 220 x 340 at twice the density. All are in the dark theme apart from the light-theme dashboards, in English with the region of the Netherlands (the browser's time zone is Europe/Amsterdam).
+- The states come from the demo's own controls where it has them (the car offline, the gateway signed out) and from the browser for the rest: taken offline for no connection, the live updates hub refused, and the browser's clock moved a day or two ahead for data that has aged.
+- The maps need the internet for their tiles; behind a proxy, `HTTPS_PROXY` is used for them. `CHROMIUM_PATH` points at a Chromium other than Playwright's own. Keep the manifest's `sizes` in `frontend/vite.config.ts` in step if the sizes change.
+
+### Adding a shot
+
+1. Add it to `SHOTS` in [`frontend/scripts/screenshots/shots.mjs`](../../frontend/scripts/screenshots/shots.mjs): its file name, the page it starts on, and a `prepare` step that opens what it shows. The comments there describe every option: the devices it is taken on, the theme, a clock moved ahead, live updates refused, a close-up of the menu, and an `after` step that undoes what `prepare` saved on the demo server.
+2. Take it: `pnpm screenshots http://localhost:8080 <file>`.
+3. Show it here and on the website's `site/screenshots.html`, with alt text that says what the picture shows. The website leads with the main pages: a shot marked `detail` (a dialog behind a button, a close-up of one state) goes in the folded "More detail" section at the bottom of that page, the others in its galleries above. This README shows every shot.
+4. `pnpm screenshots:check` passes once all three agree.
+
+The steps find controls by their accessible names and by the classes the app's own tests use, so a change of layout rarely breaks them. A control that has gone fails the run within 30 seconds, naming it.
+
+### When a run goes wrong
+
+- **The sign-in page is stuck on "Loading..."**: the API's rate limit. The demo stack allows 2,000 requests a minute; a local API wants `RateLimits__GlobalPerMinute=5000` in front of `dotnet run`. Sign-ins are limited to 10 in 5 minutes, and a full run signs in five times (once per device and theme), so wait a few minutes before a third run in a row.
+- **A map stays blank**: its tiles did not arrive in time. Take that shot again on its own.
+- **The single trip shows the trip in progress**: the demo's trips changed and the drive from Amsterdam to The Hague is no longer in the list. Pick another in `selectTrip`.
+- **A shot failed half way**: its `after` step still runs, so the demo car comes back online and the gateway signs in again. Restarting the demo resets everything else.

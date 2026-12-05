@@ -2,4 +2,6 @@
 ignored:
   # OS packages are left unpinned on purpose: every image build runs the distribution's upgrade
   # (see OS_PATCH_DATE in each Dockerfile), so security fixes land without a pin to bump.
+  # DL3008 is apt-get install (Debian, Ubuntu), DL3018 apk add (Alpine).
   - DL3008
+  - DL3018

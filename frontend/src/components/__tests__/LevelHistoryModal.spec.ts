@@ -39,7 +39,7 @@ function day(date: string, values: Partial<DailyStat> = {}): DailyStat {
     tyrePressureFrontRight: null,
     tyrePressureRearLeft: null,
     tyrePressureRearRight: null,
-    batteryVoltage: null,
+    batteryVoltageLow: null,
     counterTotal: null,
     sinceChargeTotal: null,
     counterUnbacked: false,

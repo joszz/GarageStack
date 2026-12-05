@@ -53,7 +53,27 @@ public sealed class PushSenderService : IPushSender, IDisposable
 
     public bool IsConfigured => _pushClient is not null;
 
-    public async Task SendToAllAsync(string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null)
+    /// <summary>
+    /// The push title with the car in front ("MG4 · Engine started") when the account has more
+    /// than one car, named as the app names it (frontend/src/utils/vehicleLabels.ts): its model,
+    /// with the end of the VIN when another car shares that model. Unchanged with one car.
+    /// </summary>
+    internal static string TitleWithCar(string title, IReadOnlyList<Vehicle> vehicles, int? vehicleId)
+    {
+        if (vehicles.Count < 2 || vehicles.FirstOrDefault(v => v.Id == vehicleId) is not { } car) return title;
+        static string Name(Vehicle v) => v.Model ?? v.Series ?? v.Vin;
+        var name = Name(car);
+        var shared = name != car.Vin && vehicles.Count(v => Name(v) == name) > 1;
+        var label = shared ? $"{name} (…{car.Vin[^Math.Min(6, car.Vin.Length)..]})" : name;
+        return $"{label} · {title}";
+    }
+
+    /// <summary>How long a push service holds a message for an offline device, unless the caller asks for less.</summary>
+    internal static readonly TimeSpan DefaultTimeToLive = TimeSpan.FromHours(1);
+
+    public async Task SendToAllAsync(
+        string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null,
+        TimeSpan? timeToLive = null)
     {
         int? unreadCount = null;
 
@@ -88,23 +108,29 @@ public sealed class PushSenderService : IPushSender, IDisposable
 
         using var scope = _scopeFactory.CreateScope();
         var subscriptionRepository = scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>();
-        // Each device switched its own types off. The in-app record above is shared and kept
-        // regardless; only the push to a device that does not want this type is left out.
+        // Each device switched its own types off, for every car or for one. The in-app record above
+        // is shared and kept regardless; only the push to a device that does not want this type
+        // for this car is left out.
         var subscriptions = (await subscriptionRepository.ListAsync(ct))
-            .Where(s => NotificationCategories.IsWanted(category, s.ExcludedCategories))
+            .Where(s => NotificationCategories.IsWanted(
+                category, s.ExcludedCategories, s.IncludedCategories, s.ExcludedCategoriesFor(vehicleId)))
             .ToList();
         if (subscriptions.Count == 0) return;
 
         // Only re-queried if persistence above failed before it could compute this itself.
         unreadCount ??= await scope.ServiceProvider.GetRequiredService<INotificationRepository>().CountUnreadAsync(ct);
         // The service worker (frontend/src/sw.ts) shows it; it picks the icon itself from the
-        // app's own assets. Buttons on the notification need the car they act on.
-        var vin = vehicleId is { } id && NotificationActions.For(category).Count > 0
-            ? (await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct))
-                .FirstOrDefault(v => v.Id == id)?.Vin
+        // app's own assets. Buttons on the notification need the car they act on, and with more
+        // than one car on the account the title says which car it is about.
+        var vehicles = vehicleId is null
+            ? []
+            : await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
+        var vin = NotificationActions.For(category).Count > 0
+            ? vehicles.FirstOrDefault(v => v.Id == vehicleId)?.Vin
             : null;
-        var webPushPayload = PushPayload.Serialize(PushPayload.For(title, body, category, unreadCount, vin, _strings));
-        var message = new PushMessage(webPushPayload) { TimeToLive = 3600 };
+        var pushTitle = TitleWithCar(title, vehicles, vehicleId);
+        var webPushPayload = PushPayload.Serialize(PushPayload.For(pushTitle, body, category, unreadCount, vin, _strings));
+        var message = new PushMessage(webPushPayload) { TimeToLive = (int)(timeToLive ?? DefaultTimeToLive).TotalSeconds };
         var dead = new ConcurrentBag<ModelPushSubscription>();
 
         // Deliver concurrently (bounded) so one slow/unreachable subscriber can't delay

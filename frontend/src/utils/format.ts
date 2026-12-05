@@ -90,9 +90,15 @@ export function formatNumber(value: number, decimals = 1, grouped = false): stri
   })
 }
 
-/** A monetary amount in the interface language's number format. */
-export function formatCurrency(value: number, currency: string): string {
-  return value.toLocaleString(numberLocale(), { style: 'currency', currency })
+/**
+ * A value marked as approximate, "≈ 21", when it was worked out rather than reported by the car.
+ * Nothing (null) stays nothing.
+ */
+export function approximately<T extends string | number>(
+  value: T | null,
+  approximate: boolean,
+): T | string | null {
+  return approximate && value !== null ? `≈ ${value}` : value
 }
 
 function toDate(value: string | Date): Date {

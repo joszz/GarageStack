@@ -8,7 +8,8 @@ import {
   type CounterScale,
 } from '@/utils/energy'
 import { DAY_MONTH } from '@/utils/format'
-import { parseLocalDate, type StatsGrouping } from '@/utils/statsPeriod'
+import { parseLocalDate } from '@/utils/period'
+import type { StatsGrouping } from '@/utils/statsPeriod'
 
 /**
  * The trip figures the statistics page shows, read from trip summaries rather than from every
@@ -151,6 +152,17 @@ export function bucketAverages(
   return buckets.map((bucket) => average(bucket.days.map(read)))
 }
 
+/** Each point's lowest of a daily lowest, null for a point without any. */
+export function bucketLowest(
+  buckets: readonly StatsBucket[],
+  read: (day: DailyStat) => number | null,
+): (number | null)[] {
+  return buckets.map((bucket) => {
+    const values = bucket.days.map(read).filter((v): v is number => v !== null)
+    return values.length ? Math.min(...values) : null
+  })
+}
+
 /** Each point's sum of a daily total, null for a point without any. */
 export function bucketTotals(
   buckets: readonly StatsBucket[],
@@ -183,7 +195,7 @@ export function hasDailyReadings(stats: readonly DailyStat[]): boolean {
     (s) =>
       s.evSocPercent !== null ||
       s.fuelLevelPercent !== null ||
-      s.batteryVoltage !== null ||
+      s.batteryVoltageLow !== null ||
       s.counterTotal !== null ||
       s.tyrePressureFrontLeft !== null,
   )
@@ -193,14 +205,42 @@ export function roundTo2(value: number): number {
   return Math.round(value * 100) / 100
 }
 
+// A day's lowest moves a tenth of a volt either way with the night's cold, so the trend weighs up
+// to a week of days at each end of the period rather than a single day.
+const BATTERY_TREND_DAYS = 7
+
+function batteryLows(stats: readonly DailyStat[]): number[] {
+  return stats.map((s) => s.batteryVoltageLow).filter((v): v is number => v !== null)
+}
+
 /**
- * How far the 12 V battery's daily average moved from the first day with a reading to the last,
- * in volts to two decimals. Null with fewer than two such days.
+ * How far the 12 V battery's resting voltage moved over the period: the average daily lowest of its
+ * last days with one against that of its first, up to a week at each end (half the days, for a
+ * shorter period), in volts to two decimals. Null with fewer than two such days.
  */
 export function batteryVoltageChange(stats: readonly DailyStat[]): number | null {
-  const voltages = stats.map((s) => s.batteryVoltage).filter((v): v is number => v !== null)
-  if (voltages.length < 2) return null
-  return roundTo2(voltages[voltages.length - 1]! - voltages[0]!)
+  const lows = batteryLows(stats)
+  if (lows.length < 2) return null
+  const days = Math.min(BATTERY_TREND_DAYS, Math.floor(lows.length / 2))
+  return roundTo2(average(lows.slice(-days))! - average(lows.slice(0, days))!)
+}
+
+/** The period's lowest resting voltage of the 12 V battery and its day, null without any. */
+export function lowestBatteryDay(
+  stats: readonly DailyStat[],
+): { volts: number; date: string } | null {
+  let lowest: { volts: number; date: string } | null = null
+  for (const stat of stats) {
+    const volts = stat.batteryVoltageLow
+    if (volts !== null && (lowest === null || volts < lowest.volts))
+      lowest = { volts, date: stat.date }
+  }
+  return lowest
+}
+
+/** How many days of the period the 12 V battery rested below `volts`. */
+export function batteryDaysBelow(stats: readonly DailyStat[], volts: number): number {
+  return batteryLows(stats).filter((low) => low < volts).length
 }
 
 /** The energy (or fuel) counter's total over the period, in its own unit, or null without any. */
@@ -290,4 +330,42 @@ export function monthlyTotals(
 export function roundedRange(min: number, max: number): { min: number; max: number } {
   const step = 10 ** Math.floor(Math.log10(max - min)) / 2
   return { min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step }
+}
+
+/** How wide a band of outside temperatures is, in degrees Celsius. */
+export const TEMPERATURE_BAND_C = 5
+
+/** The days of a period whose mean outside temperature fell in one band, and what they used. */
+export interface TemperatureBand {
+  /** The band's lower bound in degrees Celsius; it runs up to `fromC + TEMPERATURE_BAND_C`. */
+  fromC: number
+  /** The energy (or fuel) counter's total and the distance over those days. */
+  used: CounterOverDistance
+  days: number
+}
+
+/**
+ * The period's days by their mean outside temperature, five degrees to a band, coldest first,
+ * each with what its days used over the distance they counted: how much more the car takes in
+ * winter. A day without a temperature, or without both counters, is left out; a band only shows
+ * once it holds a day.
+ */
+export function temperatureBands(
+  stats: readonly DailyStat[],
+  scale: CounterScale,
+): TemperatureBand[] {
+  const bands = new Map<number, TemperatureBand>()
+  for (const day of stats) {
+    const temperature = day.exteriorTemperature ?? null
+    const counter = dailyCounterTotal(day, scale)
+    if (temperature === null || counter === null || day.distanceKm === null) continue
+    const fromC = Math.floor(temperature / TEMPERATURE_BAND_C) * TEMPERATURE_BAND_C
+    const band = bands.get(fromC)
+    const used = { counter, distanceKm: day.distanceKm }
+    if (band) {
+      band.used = addCounterOverDistance(band.used, used)!
+      band.days += 1
+    } else bands.set(fromC, { fromC, used, days: 1 })
+  }
+  return [...bands.values()].sort((a, b) => a.fromC - b.fromC)
 }

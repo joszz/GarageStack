@@ -290,6 +290,68 @@ public partial class AuthenticationFlowTests
         Assert.Null(response.Headers.Location);
     }
 
+    // A subject of its own: the demo database outlives each host, and raising the generation of an
+    // account other tests sign in as would sign those out too.
+    [Fact]
+    public async Task SignOutOthers_KeepsThisSession_AndSignsOutTheAccountsOtherDevices()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var idp = new FakeIdentityProvider { Subject = $"subject-{Guid.NewGuid():N}" };
+        await using var factory = CreateOidcFactory(idp);
+        using var laptop = CreateClient(factory);
+        using var phone = CreateClient(factory);
+        await SignInAsync(laptop, idp, "/", ct);
+        await SignInAsync(phone, idp, "/", ct);
+        var before = await laptop.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+
+        var signOut = await laptop.PostAsync("/api/auth/sessions/sign-out-others", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+        var after = await laptop.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+        // Still signed in, and still until the same moment the page was told at sign-in.
+        Assert.Equal(before!.ExpiresAtUtc, after!.ExpiresAtUtc);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await phone.GetAsync("/api/auth/me", ct)).StatusCode);
+
+        // Signing in again on the phone works as before.
+        await SignInAsync(phone, idp, "/", ct);
+        Assert.Equal(HttpStatusCode.OK, (await phone.GetAsync("/api/auth/me", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOutOthers_IsRefusedToAnApiToken()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var session = CreateClient(factory);
+        await PasswordLoginAsync(session, ct);
+        var created = await session.PostAsJsonAsync("/api/tokens", new { name = "Script" }, ct);
+        var token = (await created.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("token").GetString()!;
+        using var bearer = CreateClient(factory, handleCookies: false);
+        bearer.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var signOut = await bearer.PostAsync("/api/auth/sessions/sign-out-others", content: null, ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, signOut.StatusCode);
+        Assert.Equal("token.readOnly", await ProblemCodeAsync(signOut, ct));
+        Assert.Equal(HttpStatusCode.OK, (await session.GetAsync("/api/auth/me", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Me_NamesTheProvider_AndWarnsWhenEveryProviderAccountMaySignIn()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var idp = new FakeIdentityProvider();
+        await using var factory = CreateOidcFactory(idp, settings => settings["Oidc__ProviderName"] = "Authentik");
+        using var client = CreateClient(factory);
+        await SignInAsync(client, idp, "/", ct);
+
+        var me = await client.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
+
+        Assert.Equal(SignInMethods.Oidc, me!.SignInMethod);
+        Assert.Equal("Authentik", me.ProviderName);
+        Assert.Equal([AuthNotices.OidcOpenAccess], me.Notices);
+    }
+
     // ── Sign-in method discovery ──────────────────────────────────────────────
 
     [Fact]
@@ -330,6 +392,55 @@ public partial class AuthenticationFlowTests
         Assert.Equal(
             """{"status":"healthy","checks":{"database":"healthy"}}""",
             await response.Content.ReadAsStringAsync(ct));
+    }
+
+    // Through the whole stack: a demo trip's elevation profile is its own fixes' heights, in its
+    // time span, and a trip the car does not have has none.
+    [Fact]
+    public async Task TripElevation_IsTheTripsOwnProfile_AndUnknownTripsHaveNone()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { username = DemoUsername, password = DemoPassword, rememberMe = false },
+            ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var vin = (await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct))[0].GetProperty("vin").GetString();
+        var logUrl = $"/api/vehicles/{vin}/trips/log?from={DateTimeOffset.UtcNow.AddDays(-60):O}&to={DateTimeOffset.UtcNow:O}"
+            .Replace("+", "%2B", StringComparison.Ordinal);
+        var trip = (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))![0];
+
+        var heights = await client.GetFromJsonAsync<List<ElevationReading>>($"/api/vehicles/{vin}/trips/{trip.Id}/elevation", ct);
+        var missing = await client.GetAsync($"/api/vehicles/{vin}/trips/999999/elevation", ct);
+
+        Assert.NotNull(heights);
+        Assert.True(heights.Count > 1);
+        Assert.All(heights, h => Assert.InRange(h.RecordedAt, trip.StartedAt, trip.EndedAt));
+        Assert.Equal(heights.OrderBy(h => h.RecordedAt), heights);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    // The demo runs no Worker, so it seeds the weekly summary the Worker would have sent, from
+    // the same demo data the statistics show.
+    [Fact]
+    public async Task Demo_HoldsTheWeeklySummaryTheWorkerWouldHaveSent()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { username = DemoUsername, password = DemoPassword, rememberMe = false },
+            ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+
+        var notifications = await client.GetFromJsonAsync<JsonElement>("/api/notifications", ct);
+        var summary = notifications.EnumerateArray().Single(n => n.GetProperty("category").GetString() == "weekly-summary");
+
+        Assert.StartsWith("Your week: ", summary.GetProperty("title").GetString());
+        Assert.Contains(" kWh", summary.GetProperty("body").GetString());
     }
 
     // Through the whole stack: setting home and work labels an unclassified demo trip between them
@@ -596,6 +707,9 @@ public partial class AuthenticationFlowTests
 
         var me = await client.GetFromJsonAsync<MeResponse>("/api/auth/me", ct);
         Assert.Equal(DemoUsername, me!.Username);
+        Assert.Equal(SignInMethods.Password, me.SignInMethod);
+        Assert.Null(me.ProviderName);
+        Assert.Empty(me.Notices);
     }
 
     [Fact]
@@ -893,6 +1007,153 @@ public partial class AuthenticationFlowTests
         }
     }
 
+    // The demo ZS EV reports SWH 1. Switched off, as the owner of a Marvel R (no code, no heated
+    // wheel) would: the list says so, the status leaves the reading out and the command is refused.
+    // Switched back on at the end, since every host in this run shares the demo car.
+    [Fact]
+    public async Task SteeringWheelHeating_SwitchedOff_HidesTheReadingAndRefusesTheCommand()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var settingUrl = $"/api/vehicles/{DemoVin}/steering-wheel-heating";
+        var commandUrl = $"/api/vehicles/{DemoVin}/commands/steering-wheel-heating";
+
+        try
+        {
+            var before = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var statusBefore = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+
+            Assert.True(before[0].GetProperty("hasSteeringWheelHeating").GetBoolean());
+            Assert.Equal(JsonValueKind.False, statusBefore.GetProperty("steeringWheelHeating").ValueKind);
+
+            var switched = await client.PutAsJsonAsync(settingUrl, new { enabled = false }, ct);
+            var after = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var statusAfter = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+            var refused = await client.PostAsJsonAsync(commandUrl, new { value = "true" }, ct);
+
+            Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+            Assert.False((await switched.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("enabled").GetBoolean());
+            Assert.False(after[0].GetProperty("hasSteeringWheelHeating").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, statusAfter.GetProperty("steeringWheelHeating").ValueKind);
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            Assert.Equal("command.unsupported", await ProblemCodeAsync(refused, ct));
+        }
+        finally
+        {
+            await client.PutAsJsonAsync(settingUrl, new { enabled = true }, ct);
+        }
+    }
+
+    // The demo ZS EV, with no settings of its own and no deployment defaults configured: every
+    // A run's whole life: started at the car's default, extended, stopped by switching climate off,
+    // and then nothing left to extend.
+    [Fact]
+    public async Task ClimateRun_StartsAtTheCarsDefault_Extends_AndEndsWhenClimateGoesOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var runUrl = $"/api/vehicles/{DemoVin}/climate-run";
+        var settingsUrl = $"/api/vehicles/{DemoVin}/settings";
+
+        try
+        {
+            var settings = await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = 20 }, ct);
+            var notAStep = await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = 25 }, ct);
+            Assert.Equal(HttpStatusCode.OK, settings.StatusCode);
+            Assert.Equal(10, (await settings.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("defaults").GetProperty("climateRunMinutes").GetDouble());
+            Assert.Equal(VehicleSettingsRules.ClimateRunStepCode, await ProblemCodeAsync(notAStep, ct));
+
+            var started = await client.PutAsJsonAsync(runUrl, new { mode = "front" }, ct);
+            var run = await started.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+            Assert.Equal("front", run.GetProperty("mode").GetString());
+            Assert.True(run.GetProperty("active").GetBoolean());
+            var startedAt = run.GetProperty("startedAt").GetDateTime();
+            Assert.Equal(startedAt.AddMinutes(20), run.GetProperty("until").GetDateTime());
+            Assert.Equal(startedAt.AddMinutes(10).AddSeconds(15), run.GetProperty("nextRestartAt").GetDateTime());
+
+            var extended = await client.PostAsync($"{runUrl}/extend", null, ct);
+            Assert.Equal(startedAt.AddMinutes(30), (await extended.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("until").GetDateTime());
+
+            var off = await client.PostAsJsonAsync($"/api/vehicles/{DemoVin}/commands/climate", new { value = "off" }, ct);
+            var after = await client.GetFromJsonAsync<JsonElement>(runUrl, ct);
+            var tooLate = await client.PostAsync($"{runUrl}/extend", null, ct);
+            Assert.Equal(HttpStatusCode.OK, off.StatusCode);
+            Assert.False(after.GetProperty("active").GetBoolean());
+            Assert.Equal("stopped", after.GetProperty("endReason").GetString());
+            Assert.Equal(HttpStatusCode.Conflict, tooLate.StatusCode);
+            Assert.Equal(ClimateRunEndpoints.NoRunCode, await ProblemCodeAsync(tooLate, ct));
+
+            var badLength = await client.PutAsJsonAsync(runUrl, new { mode = "on", minutes = 15 }, ct);
+            Assert.Equal(ClimateRunEndpoints.MinutesInvalidCode, await ProblemCodeAsync(badLength, ct));
+            Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(runUrl, ct)).StatusCode);
+        }
+        finally
+        {
+            await client.PatchAsJsonAsync(settingsUrl, new { climateRunMinutes = (double?)null }, ct);
+            await client.DeleteAsync(runUrl, ct);
+        }
+    }
+
+    // value is what the API answered before per-car settings existed.
+    [Fact]
+    public async Task VehicleSettings_EmptyGiveTodaysValues_AndAPerCarValueReachesTheApi()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var settingsUrl = $"/api/vehicles/{DemoVin}/settings";
+        var thresholdsUrl = $"/api/vehicles/{DemoVin}/tyre-pressure-thresholds";
+
+        try
+        {
+            var before = await client.GetFromJsonAsync<JsonElement>(settingsUrl, ct);
+            var listBefore = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var tyresBefore = await client.GetFromJsonAsync<TyrePressureThresholds>(thresholdsUrl, ct);
+
+            Assert.Equal(JsonValueKind.Null, before.GetProperty("values").GetProperty("tyreLowBar").ValueKind);
+            Assert.Equal(2.2, before.GetProperty("defaults").GetProperty("tyreLowBar").GetDouble());
+            Assert.Equal("bev", before.GetProperty("defaults").GetProperty("vehicleType").GetString());
+            Assert.Equal(JsonValueKind.Null, listBefore[0].GetProperty("hvBatteryCapacityKwh").ValueKind);
+            Assert.Equal(JsonValueKind.Null, listBefore[0].GetProperty("vehicleTypeOverride").ValueKind);
+            Assert.Equal(TyrePressureThresholds.Default, tyresBefore);
+
+            var saved = await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = 2.4, hvBatteryCapacityKwh = 51.0, vehicleType = "phev" }, ct);
+            var listAfter = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+            var tyresAfter = await client.GetFromJsonAsync<TyrePressureThresholds>(thresholdsUrl, ct);
+            var deployment = await client.GetFromJsonAsync<TyrePressureThresholds>("/api/vehicles/tyre-pressure-thresholds", ct);
+
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+            Assert.Equal(2.4, (await saved.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("values").GetProperty("tyreLowBar").GetDouble());
+            Assert.Equal(51.0, listAfter[0].GetProperty("hvBatteryCapacityKwh").GetDouble());
+            Assert.Equal("phev", listAfter[0].GetProperty("vehicleTypeOverride").GetString());
+            Assert.Equal("bev", listAfter[0].GetProperty("vehicleType").GetString());
+            Assert.Equal(TyrePressureThresholds.Default with { LowBar = 2.4 }, tyresAfter);
+            Assert.Equal(TyrePressureThresholds.Default, deployment);
+
+            // A field left out stays; a plain hybrid takes no battery size of its own.
+            var hybrid = await client.PatchAsJsonAsync(settingsUrl, new { vehicleType = "hev" }, ct);
+            var outOfRange = await client.PatchAsJsonAsync(settingsUrl, new { lowFuelPercent = 120 }, ct);
+            var unknown = await client.PatchAsJsonAsync(settingsUrl, new { colour = "red" }, ct);
+            var unknownCar = await client.GetAsync("/api/vehicles/FAKEVN00000000001/tyre-pressure-thresholds", ct);
+
+            Assert.Equal(HttpStatusCode.BadRequest, hybrid.StatusCode);
+            Assert.Equal(VehicleSettingsRules.BatteryOnHybridCode, await ProblemCodeAsync(hybrid, ct));
+            Assert.Equal(VehicleSettingsRules.OutOfRangeCode, await ProblemCodeAsync(outOfRange, ct));
+            Assert.Equal(VehicleSettingsEndpoints.UnknownFieldCode, await ProblemCodeAsync(unknown, ct));
+            Assert.Equal(HttpStatusCode.NotFound, unknownCar.StatusCode);
+        }
+        finally
+        {
+            await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = (double?)null, hvBatteryCapacityKwh = (double?)null, vehicleType = (string?)null }, ct);
+        }
+    }
+
     [Fact]
     public async Task Notifications_ListAndRefuseAnUnknownOne()
     {
@@ -1100,7 +1361,7 @@ public partial class AuthenticationFlowTests
         var folder = $"vehicles/{DemoVin}";
         Assert.Contains("export.json", names);
         Assert.Contains("notifications.json", names);
-        foreach (var file in new[] { "vehicle.json", "trips.json", "maintenance.json", "climate-schedules.json", "commute-places.json", "telemetry.csv", "phone-trackers.json" })
+        foreach (var file in new[] { "vehicle.json", "trips.json", "maintenance.json", "climate-schedules.json", "commute-places.json", "telemetry.csv", "phone-trackers.json", "phone-positions.json" })
             Assert.Contains($"{folder}/{file}", names);
 
         using var csv = new StreamReader(zip.GetEntry($"{folder}/telemetry.csv")!.Open());
@@ -1702,6 +1963,52 @@ public partial class AuthenticationFlowTests
         }
     }
 
+    // The installed app's positions: stored once however often a batch is sent, refused when
+    // malformed, and only from a signed-in session, never a read-only token.
+    [Fact]
+    public async Task PhonePositions_AreStoredOnce_AndNeedASession()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        var path = $"/api/vehicles/{DemoVin}/phone-positions";
+        var now = DateTimeOffset.UtcNow;
+        var batch = new
+        {
+            trackerId = "fake-device-0001",
+            positions = new[]
+            {
+                new { recordedAt = now.AddMinutes(-2), latitude = 52.0, longitude = 5.0, accuracyM = 5.0, speedKmh = 40.0 },
+                new { recordedAt = now.AddMinutes(-1), latitude = 52.005, longitude = 5.0, accuracyM = 5.0, speedKmh = 40.0 },
+            },
+        };
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync(path, batch, ct)).StatusCode);
+        await PasswordLoginAsync(client, ct);
+
+        var first = await client.PostAsJsonAsync(path, batch, ct);
+        Assert.Equal(new(2), await first.Content.ReadFromJsonAsync<PhonePositionsStored>(ct));
+        var again = await client.PostAsJsonAsync(path, batch, ct);
+        Assert.Equal(new(0), await again.Content.ReadFromJsonAsync<PhonePositionsStored>(ct));
+
+        var badTracker = await client.PostAsJsonAsync(path, batch with { trackerId = "x" }, ct);
+        Assert.Equal(HttpStatusCode.BadRequest, badTracker.StatusCode);
+        Assert.Equal("phone.invalidTracker", (await badTracker.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("code").GetString());
+        var badPosition = await client.PostAsJsonAsync(path, new
+        {
+            batch.trackerId,
+            positions = new[] { new { recordedAt = now, latitude = 95.0, longitude = 5.0, accuracyM = 5.0, speedKmh = 40.0 } },
+        }, ct);
+        Assert.Equal(HttpStatusCode.BadRequest, badPosition.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await client.PostAsJsonAsync("/api/vehicles/FAKEVN00000000009/phone-positions", batch, ct)).StatusCode);
+
+        var created = await client.PostAsJsonAsync("/api/tokens", new { name = "Phone positions read-only test" }, ct);
+        var token = (await created.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("token").GetString()!;
+        using var bearer = CreateClient(factory, handleCookies: false);
+        bearer.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        Assert.Equal(HttpStatusCode.Forbidden, (await bearer.PostAsJsonAsync(path, batch, ct)).StatusCode);
+    }
+
     // The demo answers for the RDW itself: a plate goes in as typed, comes back as the RDW keys it,
     // and is looked up straight away. A read-only token reads it but cannot change it. The demo
     // car's plate is put back at the end, since every host in this run shares it.
@@ -1875,8 +2182,12 @@ public partial class AuthenticationFlowTests
     private static Dictionary<string, string?> BaseSettingsByKey() => new()
     {
         ["ASPNETCORE_ENVIRONMENT"] = "Production",
-        // Per-request info logging from a host started for every test drowns the test output.
-        ["Serilog__MinimumLevel__Default"] = "Warning",
+        // A host starts for every test, and its startup warnings (localhost CORS, no trusted
+        // proxies) are expected here, so only errors reach the test output. appsettings.json
+        // lets Microsoft warnings through, so those namespaces are raised as well.
+        ["Serilog__MinimumLevel__Default"] = "Error",
+        ["Serilog__MinimumLevel__Override__Microsoft"] = "Error",
+        ["Serilog__MinimumLevel__Override__Microsoft.AspNetCore"] = "Error",
         // No database, MQTT or SAIC gateway needed.
         ["DEMO_MODE"] = "true",
         // A test never asks GitHub for the latest release.

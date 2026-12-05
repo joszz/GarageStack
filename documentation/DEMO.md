@@ -1,24 +1,28 @@
 # Demo Mode
 
-Demo mode uses the local telemetry CSV for vehicle history, charging sessions, and trips when it is present. If it is absent, the original generated demo data is used. It requires no MG iSmart credentials, database, or MQTT broker.
+Demo mode runs GarageStack with realistic fake data and requires no MG iSmart credentials, no database, and no MQTT broker.
 
 ## What you get
 
-- Vehicle telemetry, charging sessions, and trip routes from `telemetry/telemetry.csv` when present; otherwise the original generated mock data
+- MG ZS EV with 400 days of history (including occasional home AC and public DC charging sessions with battery and power curves), 21 finished trips from the last five weeks, each leaving from where the one before it ended (out and back from Amsterdam, with day trips to Utrecht and Amersfoort, Den Haag and Delft, and Tilburg and Breda), and one in progress
+- Optionally a second car, an MG HS plug-in hybrid parked at home in Utrecht, with its own trips, history, charging, maintenance and live state (`DEMO_SECOND_VEHICLE`, below)
 - Dashboard, Statistics, and Map views fully populated
-- A **Demo Controls** panel (bottom-right button) to toggle vehicle states live: doors, windows, lights, lock, engine, charging, SOC, temperature
+- **Demo Controls** (in the sidebar) to change the car live: doors, windows, lights, lock, driving, charging, battery and fuel, 12 V, temperatures and tyres
 - A demo banner across the top reminding you that data is not real
 
 ## Docker (quickest start)
 
 ```bash
 cp .env.demo.example .env.demo
-mkdir -p telemetry
-# Copy your telemetry.csv into ./telemetry/telemetry.csv
 docker compose --env-file .env.demo -f docker-compose.demo.yml up --build
 ```
 
 Open [http://localhost:8080](http://localhost:8080) and log in with **demo / demo**.
+
+To replay a telemetry export instead of generated history, put it at `telemetry/telemetry.csv`
+before starting the stack. The API mounts that folder read-only; when the file is absent, the
+generated demo data is used. Set `DEMO_TELEMETRY_CSV` in `.env.demo` to select another path inside
+the container.
 
 The API reference is at [http://localhost:8080/api/reference/](http://localhost:8080/api/reference/): it sends you to sign in first, and then *Test Request* tries any endpoint on the demo car. The API itself also listens on `http://localhost:5001`. See [API.md](API.md).
 
@@ -34,7 +38,11 @@ This stack is also what the Playwright smoke tests run against, in CI and locall
 
 Opens Windows Terminal with three panes: a menu on the left, and the API above the frontend on the right. Without Windows Terminal it opens the API and the frontend in two separate windows and runs the menu in the current one.
 
-The script auto-creates `frontend/.env.development.local` from the example file on first run.
+The script auto-creates `frontend/.env.development.local` and `.env.demo` from their example files on first run. It starts the API with the settings in `.env.demo`, the same file the Docker stack reads, so the second car, the RDW card or other credentials are set in one place for both. Only the ports and the CORS origin there are the Docker stack's: the script always uses :5000 for the API and :5173 for the frontend. A change to `.env.demo` takes effect when the API starts again.
+
+### Any OS: VS Code task
+
+Open the repository folder in VS Code (or in its dev container, see [CONTRIBUTING.md](../.github/CONTRIBUTING.md#getting-started)) and run the **Demo** task from **Terminal > Run Task**. It starts the API with the `Demo` launch profile, waits until it listens, then starts the frontend with `VITE_DEMO_MODE=true`, so no `.env.development.local` is needed. Open [http://localhost:5173](http://localhost:5173) and log in with **demo / demo**. The **API (demo)** entry under **Run and Debug** debugs the API instead; start the **Frontend (demo)** task next to it.
 
 ### Manual start
 
@@ -45,7 +53,7 @@ cd src/GarageStack.Api
 dotnet run --launch-profile Demo
 ```
 
-This starts the API at `http://localhost:5000` with `DEMO_MODE=true`, `Auth:Username=demo`, and `Auth:Password=demo` pre-configured. No database or MQTT connection is made.
+This starts the API at `http://localhost:5000` with `DEMO_MODE=true`, `AUTH_USERNAME=demo`, and `AUTH_PASSWORD=demo` pre-configured. No database or MQTT connection is made. Started this way it does not read `.env.demo`: pass a setting with `-e`, which beats the launch profile, for example `dotnet run --launch-profile Demo -e DEMO_SECOND_VEHICLE=true`.
 
 Open the API reference through the frontend, at [http://localhost:5173/api/reference/](http://localhost:5173/api/reference/) once the frontend below runs: Vite passes `/api` on to the API, so the page shares the app's session and *Test Request* works after signing in. Straight from the API, at `http://localhost:5000/api/reference/`, it cannot sign you in (the login page is the app's), and a change sent from there is refused: that address is not an allowed origin.
 
@@ -59,7 +67,7 @@ pnpm dev
 
 Open [http://localhost:5173](http://localhost:5173) and log in with **demo / demo**.
 
-The `.env.development.local` file sets `VITE_DEMO_MODE=true` so the demo banner and Demo Controls panel are visible. This file is git-ignored by Vite, so it will not be committed.
+The `.env.development.local` file sets `VITE_DEMO_MODE=true` so the demo banner and the Demo Controls are visible. This file is git-ignored by Vite, so it will not be committed.
 
 ## Logging in
 
@@ -68,24 +76,23 @@ The `.env.development.local` file sets `VITE_DEMO_MODE=true` so the demo banner 
 | Docker | [http://localhost:8080](http://localhost:8080) | `demo` | `demo` |
 | Local dev | [http://localhost:5173](http://localhost:5173) | `demo` | `demo` |
 
-The credentials come from `AUTH_USERNAME` / `AUTH_PASSWORD` in `.env.demo` (Docker) or the `Auth__Username` / `Auth__Password` values in the `Demo` launch profile (local). Change them in either place if you want different credentials.
+The credentials come from `AUTH_USERNAME` / `AUTH_PASSWORD` in `.env.demo`, for Docker and for `start-demo.ps1` alike. A bare `dotnet run --launch-profile Demo` uses the `Demo` launch profile's demo / demo instead.
 
 Demo mode deliberately sticks to the built-in password login. Configuring `OIDC_AUTHORITY` would switch the demo over to single sign-on as well -- see [`AUTHENTICATION.md`](AUTHENTICATION.md).
 
-## Demo Controls panel
+## Demo Controls
 
-Click the flask icon in the bottom-right corner to open the panel. Changes take effect immediately and refresh the dashboard. Available controls:
+Open them with **Demo Controls** in the sidebar (in the menu on a phone). They open in the app's usual dialog and change the car shown, and only that car: with two cars, the title names the one you are changing. A switch takes effect at once, a slider when you let go, and the dashboard follows. Close the dialog (or press Escape) to look at the result.
 
-| Section | Controls |
+| Tab | Controls |
 | --- | --- |
-| Doors / Bonnet / Trunk | Toggle each opening open/closed |
-| Windows | Toggle each window open/closed |
-| Lights | Main beam, dipped beam, sidelights |
-| State | Locked, engine running, climate |
-| Charging | Charger connected, actively charging |
-| Battery SOC | Slider 10-100% |
-| Speed | Slider 0-200 km/h |
-| Temperature | Interior and exterior (°C) |
+| Car | Each door, the bonnet and the boot; each window; locked; lights (off, side, dipped, main beam) |
+| Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway |
+| Energy | Cable connected, charging, AC or DC, charging power; battery level, fuel level (on a car with a tank), 12 V battery |
+| Climate | Climate on, interior and exterior temperature |
+| Tyres | Each tyre's pressure |
+
+The car's state stays in one piece: starting a charge plugs the cable in, pulling the cable ends the charge, a charge shows the power of the car's own wall box until you set another, and driving unplugs the car. Readings show in your units; what is sent is metric.
 
 ## How it works
 
@@ -94,14 +101,12 @@ Click the flask icon in the bottom-right corner to open the panel. Changes take 
 | Interface | Demo implementation |
 | --- | --- |
 | `AppDbContext` | An in-memory database for everything you add yourself: settings, maintenance, climate schedules, home and work places, API tokens, notifications |
-| `IVehicleRepository` | Returns one static MG ZS EV |
-| `ITelemetryRepository` | Serves the CSV snapshots; mutable via `/api/demo/status/{vin}` |
-| `ITripRepository` | Derives trips and odometer readings from the CSV |
+| `IVehicleRepository` | Returns the MG ZS EV, and the MG HS PHEV when `DEMO_SECOND_VEHICLE` is on |
+| `ITelemetryRepository` | Serves the optional CSV capture for the ZS EV, or each car's generated snapshots, and its own live state; mutable per car via `/api/demo/status/{vin}` |
+| `ITripRepository` | Rebuilds the ZS EV's trips from the optional CSV capture, or serves each car's generated trips, and keeps what you change on one car apart from the other |
 | `IRdwClient` | Answers for the RDW with any plate: an APK due in three weeks, one open recall and one repaired, so the RDW card shows without a car and without a request leaving the machine. The demo seeds the two notifications the Worker would have sent about it. `RDW_ENABLED=false` leaves the card, the plate field and those notifications out |
 | `IMqttPublisher` | Carries commands out on the demo car: after two seconds the car's state changes and the answer arrives, as from the gateway. Starting to charge without the cable plugged in (Demo Controls) is refused, to show a refusal |
 | `LogFiles:WorkerDirectory` | When `WORKER_LOG_DIRECTORY` is not set, a folder under the temp directory holding a day of sample Worker log entries (`DemoWorkerLog`), so the log viewer shows both services instead of asking for the Worker's folder |
-
-The demo Compose file mounts the `telemetry/` directory read-only and sets `DEMO_TELEMETRY_CSV` for the API. Put your capture at `telemetry/telemetry.csv`; the file is local-only and is not included in the repository or image. If the file is absent, the demo uses its generated telemetry, charge history, trip routes, and phone fixes instead. A present but invalid CSV fails explicitly rather than silently switching to mock data.
 
 No PostgreSQL, Mosquitto, Worker, or SAIC gateway containers are started.
 
@@ -126,7 +131,7 @@ Demo mode is the quickest way to see a change working, for a coding agent as muc
   ```
 
 - **Learn the API from [`openapi.json`](openapi.json)**, the committed OpenAPI document: every path, what it takes and answers, and the refusals with their codes. A running API serves the same at `/api/openapi/v1.json`, and as a page at `/api/reference/`.
-- **The demo car is `DEMOVIN0000012345`.** Change its state as the Demo Controls panel does, with `POST /api/demo/status/DEMOVIN0000012345` and any of the fields of `DemoStatusOverrideDto`, such as `{"isLocked": false, "evSocPercent": 35}`. A command (`POST /api/vehicles/{vin}/commands/{command}`) is carried out two seconds later, as the gateway would.
+- **The demo car is `DEMOVIN0000012345`.** Change its state as the Demo Controls do, with `POST /api/demo/status/DEMOVIN0000012345` and any of the fields of `DemoStatusOverrideDto`, such as `{"isLocked": false, "evSocPercent": 35}`. A command (`POST /api/vehicles/{vin}/commands/{command}`) is carried out two seconds later, as the gateway would. With `DEMO_SECOND_VEHICLE=true` the second car is `DEMOVIN0000067890`; both calls change only the car they name.
 - **Nothing is kept.** What you add lives in memory and is gone when the API stops; the seeded data is the same on every start.
 - **A new field or feature needs demo data as well**, in `src/GarageStack.Data/Demo/`, or it never shows here. A change to trips also needs its step in `TripRepositoryContractTests`, which holds `DemoTripRepository` to the same results as the database.
 - **To see a page**, run the API and the app and point a throwaway Playwright script at `http://localhost:5173` (the frontend's own `@playwright/test`, with the Chromium it installed): sign in at `/login` with demo / demo, then capture what you need. The tests in `frontend/e2e` run against the Docker stack instead.
@@ -141,4 +146,8 @@ Demo mode is the quickest way to see a change working, for a coding agent as muc
 | `FRONTEND_PORT` | `8080` | Host port for the frontend container |
 | `API_PORT` | `5001` | Host port for the API container |
 | `CORS_ORIGIN` | `http://localhost:8080` | Allowed CORS origin |
+| `DEBUG_LOGS` | `false` | `true` logs debug detail from the API |
+| `RATE_LIMIT_GLOBAL_PER_MINUTE` | `2000` | Requests per minute from one address. Higher than a real deployment's 120, so the browser tests can drive several pages at once |
 | `RDW_ENABLED` | `true` in demo mode | `false` leaves out the RDW card, the licence plate field and the seeded RDW notifications. Unlike a real deployment, where it is off unless set, the demo shows it: its stand-in RDW sends nothing anywhere. |
+| `DEMO_SECOND_VEHICLE` | `false` | `true` adds a second car, an MG HS PHEV (`DEMOVIN0000067890`), next to the ZS EV, to try the car picker and notifications that name their car. It tells its own story, so switching cars is plain to see: parked and plugged in at home in Utrecht instead of driving around Amsterdam, its own trips (numbered from 101), a smaller battery it charges every evening on a slower wall box and never at a fast charger, fuel it burns once the battery runs out, its own maintenance and climate schedule, and no licence plate, so its RDW card offers the field to enter one. The demo's phone (the Phone GPS layer) rides with the ZS. |
+| `DEMO_TELEMETRY_CSV` | Automatic discovery; Docker uses `/app/telemetry/telemetry.csv` | Optional path to a telemetry CSV capture. Docker mounts `./telemetry` read-only. When no capture is found, the generated demo data is used. |

@@ -77,7 +77,8 @@ describe('DashboardCardContent', () => {
     )
   })
 
-  it('warns about a 12V battery below 12 V', () => {
+  // The level the low-12V notification warns below: 12 V until the car's own settings are in.
+  it('warns about a 12V battery below its warning level', () => {
     expect(render('battery12v', status({ batteryVoltage: 11.8 })).variant).toBe('danger')
     expect(render('battery12v', status({ batteryVoltage: 12.6 })).variant).toBe('success')
   })
@@ -120,6 +121,61 @@ describe('DashboardCardContent', () => {
       expect(render('efficiencyRatio', snapshot, 'bev').text).toBe(
         `${en.vehicle.efficiency.efficiency}|21.8|kWh/100 km`,
       )
+    })
+
+    // The API works the distance out from the odometer for a car that does not report it, and says
+    // so: it is shown approximate, where the car's own figure is not.
+    it('shows the distance since the last charge as the car reports it', () => {
+      const card = render('efficiencyCharge', status({ mileageSinceLastCharge: 46 }), 'bev')
+
+      expect(card.text).toBe(`${en.vehicle.efficiency.sinceCharge}|46.0|km`)
+    })
+
+    it('shows a distance the API worked out as approximate', () => {
+      const card = render(
+        'efficiencyCharge',
+        status({ mileageSinceLastCharge: 46, mileageSinceLastChargeCalculated: true }),
+        'bev',
+      )
+
+      expect(card.text).toBe(`${en.vehicle.efficiency.sinceCharge}|≈ 46.0|km`)
+    })
+
+    // #570: an HS that reports its rated range has it worked out from the state of charge.
+    it('shows an electric range the API estimated as approximate', () => {
+      const card = render(
+        'electricRange',
+        status({ electricRangeKm: 21, electricRangeEstimated: true }),
+        'phev',
+      )
+
+      expect(card.text).toBe(`${en.vehicle.electricRange}|≈ 21|km`)
+    })
+
+    it('shows a calculated distance of nothing as nothing, not as approximately nothing', () => {
+      const card = render(
+        'efficiencyCharge',
+        status({ mileageSinceLastCharge: null, mileageSinceLastChargeCalculated: true }),
+        'bev',
+      )
+
+      expect(card.text).toBeNull()
+    })
+
+    // The energy counter is the car's own and starts where the car says; the distance GarageStack
+    // worked out starts where GarageStack found a charge. The two are not the same driving.
+    it("does not divide the car's energy counter by a distance that was worked out", () => {
+      const card = render(
+        'efficiencySinceCharge',
+        status({
+          powerUsageSinceLastCharge: 11.12,
+          mileageSinceLastCharge: 46,
+          mileageSinceLastChargeCalculated: true,
+        }),
+        'bev',
+      )
+
+      expect(card.text).toBeNull()
     })
 
     it('is also shown since the last charge, off the since-last-charge counters', () => {

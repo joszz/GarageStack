@@ -44,6 +44,15 @@ export interface TripLogEntry {
   /** The highest speed a fix reported, and the mean while moving; null when no fix carried one. */
   maxSpeedKmh: number | null
   avgMovingSpeedKmh: number | null
+  /**
+   * What the car's day counter rose by over the trip, in the counter's own unit: fuel in
+   * hundredths of a litre on a plain hybrid (see utils/energy). Null without readings.
+   */
+  counterUsed?: number | null
+  /** Joined from two trips, and the join can be undone. */
+  isJoined?: boolean
+  /** No poll caught the car driving it: its route is a line between where it stood. */
+  isUnseen?: boolean
 }
 
 /**
@@ -98,6 +107,12 @@ export interface TripPlacesResult {
   hasMore: boolean
 }
 
+/** The height the car's GPS reported at one moment of a trip, in metres above sea level. */
+export interface ElevationReading {
+  recordedAt: string
+  elevationM: number
+}
+
 export const tripLogApi = {
   log: (vin: string, from: string, to: string) =>
     request<TripLogEntry[]>(`/api/vehicles/${vin}/trips/log${buildQuery({ from, to })}`),
@@ -108,11 +123,16 @@ export const tripLogApi = {
   // Joins the trip with the saved trip after it; the joined trip keeps this one's id.
   mergeWithNext: (vin: string, id: number) =>
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/merge-next`, 'POST'),
+  // Undoes the last join that made this trip; the answer is the two trips put back, oldest first.
+  unjoin: (vin: string, id: number) =>
+    requestJson<TripLogEntry[]>(`/api/vehicles/${vin}/trips/${id}/unjoin`, 'POST'),
   setPurpose: (vin: string, ids: number[], purpose: TripPurpose | null) =>
     requestJson<{ changed: number }>(`/api/vehicles/${vin}/trips/purpose`, 'POST', {
       ids,
       purpose,
     }),
+  elevation: (vin: string, id: number) =>
+    request<ElevationReading[]>(`/api/vehicles/${vin}/trips/${id}/elevation`),
   editor: (vin: string, id: number) =>
     request<TripEditor>(`/api/vehicles/${vin}/trips/${id}/editor`),
   // The whole route at once; the answer is the editor as the trip now is.

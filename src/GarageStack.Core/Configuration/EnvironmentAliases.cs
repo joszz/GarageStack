@@ -42,6 +42,9 @@ public static class EnvironmentAliases
         ["LOW_EV_PERCENT"] = "Alerts:LowEvPercent",
         ["STALE_DATA_HOURS"] = "Alerts:StaleDataHours",
 
+        // How long climate runs when started, unless chosen otherwise.
+        ["CLIMATE_RUN_MINUTES"] = "Climate:RunMinutes",
+
         // How much detail old telemetry keeps.
         ["TELEMETRY_FULL_DETAIL_DAYS"] = "TelemetryRetention:FullDetailDays",
         ["LOG_RETAINED_FILES"] = "LogFiles:Retained",
@@ -86,6 +89,12 @@ public static class EnvironmentAliases
         ["DAWARICH_URL"] = "Dawarich:Url",
         ["DAWARICH_API_KEY"] = "Dawarich:ApiKey",
         ["DAWARICH_FUSION_DELAY_MINUTES"] = "Dawarich:FusionDelayMinutes",
+
+        // How often the SAIC gateway asks the car, handed to it over MQTT; unset leaves it alone.
+        ["GATEWAY_REFRESH_DRIVING_SECONDS"] = "GatewayRefresh:DrivingSeconds",
+        ["GATEWAY_REFRESH_PARKED_SECONDS"] = "GatewayRefresh:ParkedSeconds",
+        ["GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS"] = "GatewayRefresh:AfterSwitchOffSeconds",
+        ["GATEWAY_REFRESH_GRACE_SECONDS"] = "GatewayRefresh:GraceSeconds",
     };
 
     /// <summary>

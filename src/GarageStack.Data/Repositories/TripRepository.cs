@@ -102,6 +102,29 @@ public class TripRepository(
         return trips.Count;
     }
 
+    public async Task<int> FillCounterUseAsync(int batchSize, CancellationToken ct = default)
+    {
+        var trips = await db.Trips
+            .Where(t => t.CounterReadings == null)
+            .OrderBy(t => t.Id)
+            .Take(batchSize)
+            .ToListAsync(ct);
+
+        // Read up to where the Worker reads a new trip's counter (TripRecorder). Old telemetry is
+        // folded into quarter-hour rows, which still holds the counter's rise, if more coarsely.
+        foreach (var trip in trips)
+        {
+            var readings = await telemetry.GetDayCounterReadingsAsync(
+                trip.VehicleId, trip.StartedAt, trip.EndedAt + TripSegmenter.ParkThreshold, ct);
+            trip.CounterUsed = TripCounterUse.Rise(readings);
+            trip.CounterReadings = readings.Count;
+        }
+
+        await db.SaveChangesAsync(ct);
+        db.ChangeTracker.Clear();
+        return trips.Count;
+    }
+
     // How far back the newest unsaved trip is looked for. The Worker saves a finished trip within
     // minutes, so the fixes past the recording line only span more than this while it is down.
     private static readonly TimeSpan LatestTripLookback = TimeSpan.FromDays(7);
@@ -159,12 +182,15 @@ public class TripRepository(
                 DistanceKm = trip.DistanceKm,
                 PointCount = trip.PointCount,
                 PointsJson = JsonSerializer.Serialize(trip.Points),
+                IsUnseen = UnseenTrip.IsUnseen(trip.Points),
                 StartLatitude = trip.Points[0].Latitude,
                 StartLongitude = trip.Points[0].Longitude,
                 EndLatitude = trip.Points[^1].Latitude,
                 EndLongitude = trip.Points[^1].Longitude,
                 OdometerStartKm = recorded.OdometerStartKm,
                 OdometerEndKm = recorded.OdometerEndKm,
+                CounterUsed = recorded.CounterUsed,
+                CounterReadings = recorded.CounterReadings,
                 MaxSpeedKmh = trip.MaxSpeedKmh,
                 AvgMovingSpeedKmh = trip.AvgMovingSpeedKmh,
                 MovingSpeedSamples = trip.MovingSpeedSamples,
@@ -287,13 +313,19 @@ public class TripRepository(
             : await db.CommutePlaces.AsNoTracking().Where(p => p.VehicleId == vehicleId).ToListAsync(ct);
         var joined = TripJoin.Join(Part(first, before.Points, firstOriginal), Part(second, after.Points, secondOriginal), places);
 
+        // Both as they are now, before the first changes, so the join can be undone.
+        first.JoinedFromJson = JsonSerializer.Serialize(
+            new TripJoinSnapshot(TripSnapshot.From(first), TripSnapshot.From(second)));
         first.DistanceKm = joined.DistanceKm;
         first.EndedAt = second.EndedAt;
         first.PointCount = joined.Points.Count;
         first.PointsJson = JsonSerializer.Serialize(joined.Points);
+        first.IsUnseen = UnseenTrip.IsUnseen(joined.Points);
         first.EndLatitude = second.EndLatitude;
         first.EndLongitude = second.EndLongitude;
         first.OdometerEndKm = second.OdometerEndKm;
+        first.CounterUsed = joined.CounterUsed;
+        first.CounterReadings = (first.CounterReadings ?? 0) + (second.CounterReadings ?? 0);
         first.EndPlaceJson = second.EndPlaceJson;
         first.MaxSpeedKmh = joined.MaxSpeedKmh;
         first.AvgMovingSpeedKmh = joined.AvgMovingSpeedKmh;
@@ -313,6 +345,52 @@ public class TripRepository(
         db.Trips.Remove(second);
         await db.SaveChangesAsync(ct);
         return new(TripMergeOutcome.Merged, (await GetLogEntriesAsync(vehicleId, [id], ct)).SingleOrDefault());
+    }
+
+    public Task<TripUnjoinResult> UnjoinAsync(int vehicleId, long id, CancellationToken ct = default) =>
+        InEditTransactionAsync(() => UnjoinCoreAsync(vehicleId, id, ct), new TripUnjoinResult(TripUnjoinOutcome.Conflict), ct);
+
+    private async Task<TripUnjoinResult> UnjoinCoreAsync(int vehicleId, long id, CancellationToken ct)
+    {
+        var trip = await db.Trips.FirstOrDefaultAsync(t => t.Id == id && t.VehicleId == vehicleId, ct);
+        if (trip is null) return new(TripUnjoinOutcome.NotFound);
+        if (trip.JoinedFromJson is null) return new(TripUnjoinOutcome.NotJoined);
+
+        var snapshot = SafeJson.TryDeserialize<TripJoinSnapshot>(
+            trip.JoinedFromJson,
+            ex => logger?.LogWarning(ex, "Trip {Id} has an unreadable join, it cannot be undone", trip.Id));
+        if (snapshot is null || snapshot.First.Id != trip.Id ||
+            await db.Trips.AnyAsync(t => t.Id == snapshot.Second.Id, ct))
+            return new(TripUnjoinOutcome.Unreadable);
+
+        // An edit since the join can have shortened the joined trip and let the next or previous
+        // trip move into the time the two would take again.
+        var (from, until) = (snapshot.First.StartedAt, snapshot.Second.EndedAt);
+        if (await db.Trips.AnyAsync(t => t.VehicleId == vehicleId && t.Id != trip.Id && t.StartedAt < until && t.EndedAt > from, ct))
+            return new(TripUnjoinOutcome.Overlaps);
+
+        // The second trip's id was never handed out again, so it comes back under its own.
+        var second = new Trip { VehicleId = vehicleId };
+        snapshot.First.ApplyTo(trip);
+        snapshot.Second.ApplyTo(second);
+
+        IReadOnlyList<CommutePlace> places = trip.PurposeIsManual && second.PurposeIsManual
+            ? []
+            : await db.CommutePlaces.AsNoTracking().Where(p => p.VehicleId == vehicleId).ToListAsync(ct);
+        foreach (var restored in (Trip[])[trip, second])
+            restored.Purpose = TripUnjoin.Purpose(
+                restored.Purpose, restored.PurposeIsManual,
+                restored.StartLatitude, restored.StartLongitude, restored.EndLatitude, restored.EndLongitude, places);
+
+        // A phone backfill pages through the trips by id, and may already be past the one coming
+        // back under its old id: it goes back to take that one too.
+        if (await db.PhoneBackfillRequests.FindAsync([vehicleId], ct) is { } backfill && backfill.AfterTripId >= second.Id)
+            backfill.AfterTripId = second.Id - 1;
+
+        // One SaveChanges: the second trip comes back in the same transaction that shortens the first.
+        db.Trips.Add(second);
+        await db.SaveChangesAsync(ct);
+        return new(TripUnjoinOutcome.Unjoined, [.. (await GetLogEntriesAsync(vehicleId, [trip.Id, second.Id], ct)).OrderBy(e => e.StartedAt)]);
     }
 
     public async IAsyncEnumerable<TripRoute> GetRoutesAsync(
@@ -494,7 +572,7 @@ public class TripRepository(
     private static TripJoinPart Part(Trip trip, IReadOnlyList<TripPoint> points, IReadOnlyList<TripPoint>? original) => new(
         trip.DistanceKm, trip.StartLatitude, trip.StartLongitude, trip.EndLatitude, trip.EndLongitude,
         points, original, trip.IsHidden, trip.Notes, trip.Purpose, trip.PurposeIsManual,
-        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt);
+        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt, trip.CounterUsed);
 
     public async Task SavePlacesAsync(int vehicleId, IReadOnlyList<TripPlaces> places, CancellationToken ct = default)
     {
@@ -520,14 +598,15 @@ public class TripRepository(
         t.StartLatitude, t.StartLongitude, t.EndLatitude, t.EndLongitude,
         t.OdometerStartKm, t.OdometerEndKm,
         t.StartPlaceJson, t.EndPlaceJson, t.Purpose, t.Notes, t.PurposeIsManual, t.IsHidden, t.EditedAt != null,
-        t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt);
+        t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt, t.CounterUsed, t.JoinedFromJson != null, t.IsUnseen);
 
     private sealed record LogRow(
         long Id, DateTime StartedAt, DateTime EndedAt, double DistanceKm,
         double StartLatitude, double StartLongitude, double EndLatitude, double EndLongitude,
         double? OdometerStartKm, double? OdometerEndKm,
         string? StartPlaceJson, string? EndPlaceJson, TripPurpose? Purpose, string? Notes, bool PurposeIsManual, bool IsHidden,
-        bool IsEdited, double? MaxSpeedKmh, double? AvgMovingSpeedKmh, DateTime? PhoneFusionAt);
+        bool IsEdited, double? MaxSpeedKmh, double? AvgMovingSpeedKmh, DateTime? PhoneFusionAt, double? CounterUsed,
+        bool IsJoined, bool IsUnseen);
 
     private TripLogEntry ToEntry(LogRow r) => new(
         r.Id, r.StartedAt, r.EndedAt, r.DistanceKm,
@@ -536,7 +615,7 @@ public class TripRepository(
         ReadPlace(r.Id, r.StartPlaceJson), ReadPlace(r.Id, r.EndPlaceJson),
         r.Purpose, r.Notes, PurposeIsAutomatic: r.Purpose is not null && !r.PurposeIsManual, IsHidden: r.IsHidden,
         IsEdited: r.IsEdited, MaxSpeedKmh: r.MaxSpeedKmh, AvgMovingSpeedKmh: r.AvgMovingSpeedKmh,
-        PhoneFusionAt: r.PhoneFusionAt);
+        PhoneFusionAt: r.PhoneFusionAt, CounterUsed: r.CounterUsed, IsJoined: r.IsJoined, IsUnseen: r.IsUnseen);
 
     // An unreadable place is as good as none: the trip log looks it up again.
     private PlaceAddress? ReadPlace(long tripId, string? json) =>

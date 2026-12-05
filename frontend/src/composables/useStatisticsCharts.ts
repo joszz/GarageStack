@@ -14,13 +14,16 @@ import {
   MIN_EFFICIENCY_DISTANCE_KM,
   type CounterScale,
 } from '@/utils/energy'
-import { formatDate, numberLocale } from '@/utils/format'
+import { formatDate, formatNumber, numberLocale } from '@/utils/format'
 import {
   bucketAverages,
+  bucketLowest,
   bucketTickFormat,
   bucketTotals,
   roundedRange,
   roundTo2,
+  TEMPERATURE_BAND_C,
+  temperatureBands,
   type StatsBucket,
 } from '@/utils/statistics'
 import type { StatsGrouping } from '@/utils/statsPeriod'
@@ -47,7 +50,15 @@ const CHART_ICONS: Record<StatsChartId, string> = {
   tyreChart: 'gauge',
   hybridSocChart: 'wave-square',
   dailyKwhChart: 'bolt-lightning',
+  temperatureChart: 'temperature-half',
+  battery12vChart: 'battery-three-quarters',
 }
+
+const BATTERY_12V_COLOR = '#14b8a6'
+const WARNING_COLOR = '#ef4444'
+
+// The 12 V axis spans at least this many volts, so a calm week does not look like a storm.
+const MIN_VOLT_SPAN = 1.5
 
 // Named in the legend by their short translated position (FL in English, LV in Dutch, DI in Spanish, DE in Portuguese).
 const TYRE_SERIES: {
@@ -140,6 +151,7 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
     legend: boolean,
     y: { min: number; max?: number },
     y1?: { min: number },
+    xLabels?: Ref<string[]>,
   ) {
     const { text, grid } = chartTheme.value
     const axis = { grid: { color: grid }, border: { color: grid } }
@@ -168,7 +180,8 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
             autoSkip: true,
             maxTicksLimit: 8,
             // On a category axis a tick's value is the index of its label.
-            callback: (value: string | number) => tickLabels.value[Number(value)] ?? value,
+            callback: (value: string | number) =>
+              (xLabels ?? tickLabels).value[Number(value)] ?? value,
           },
         },
         y: { ...y, ...axis, ticks: { color: text } },
@@ -192,15 +205,17 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
 
 /**
  * The statistics view's charts, one point per day, week or month of the period: the traction
- * battery, the tyres, a hybrid's battery against its tank, and the energy (or fuel) used. Levels
- * average over a point's days; energy adds up. Each carries whether it applies to this drivetrain
- * and whether there is anything to draw yet.
+ * battery, the tyres, a hybrid's battery against its tank, the energy (or fuel) used and the 12 V
+ * battery. Levels average over a point's days; energy adds up; the 12 V battery takes a point's
+ * lowest day. Each carries whether it applies to this drivetrain and whether there is anything to
+ * draw yet. `auxBatteryWarning` is the 12 V warning level drawn across its chart, if any.
  */
 export function useStatisticsCharts(
   buckets: Ref<StatsBucket[]>,
   grouping: Ref<StatsGrouping>,
   vehicleType: Ref<VehicleType>,
   counterScale: Ref<CounterScale>,
+  auxBatteryWarning: Ref<number | null> = computed(() => null),
 ): Ref<ChartDef[]> {
   const { t } = useI18n()
   const units = useUnits()
@@ -296,6 +311,90 @@ export function useStatisticsCharts(
     ],
   }))
 
+  // Every day of the period in temperature bands, coldest first, each with what its days used
+  // per distance. A band with too little driving to say anything is left off the chart.
+  const bands = computed(() =>
+    temperatureBands(
+      buckets.value.flatMap((b) => b.days),
+      counterScale.value,
+    ).flatMap((band) => {
+      const used = efficiency(band.used, energyUnit(vehicleType.value))
+      return used
+        ? [{ ...band, value: roundTo2(units.value.convert(used.quantity, used.metric)) }]
+        : []
+    }),
+  )
+  const bandLabels = computed(() => {
+    const u = units.value
+    const degrees = (c: number) => Math.round(u.convert('temperature', c))
+    return bands.value.map((band) =>
+      t('statistics.temperatureBand', {
+        from: degrees(band.fromC),
+        to: degrees(band.fromC + TEMPERATURE_BAND_C),
+        unit: u.symbol('temperature'),
+      }),
+    )
+  })
+  const temperatureChartData = computed(() => ({
+    labels: bandLabels.value,
+    datasets: [
+      {
+        label: units.value.symbol(efficiencyQuantity.value),
+        data: bands.value.map((band) => band.value),
+        borderColor: '#0ea5e9',
+        backgroundColor: 'rgba(14,165,233,0.7)',
+      },
+    ],
+  }))
+  const temperatureOptions = computed(() =>
+    chartOptions(2.6, false, { min: 0 }, undefined, bandLabels),
+  )
+
+  // Where the 12 V battery rested each point: its lowest parked reading, a point's lowest day.
+  const batteryLows = computed(() =>
+    bucketLowest(buckets.value, (d) => d.batteryVoltageLow).map((v) =>
+      v === null ? null : roundTo2(v),
+    ),
+  )
+  const hasBatteryLows = computed(() => batteryLows.value.some((v) => v !== null))
+  const battery12vChartData = computed(() => {
+    const warning = auxBatteryWarning.value
+    return {
+      labels: labels.value,
+      datasets: [
+        lineDataset(t('statistics.battery12vChart.lowest'), batteryLows.value, BATTERY_12V_COLOR),
+        // The level the low-12V notification warns below, straight across, without points.
+        ...(warning !== null
+          ? [
+              {
+                ...lineDataset(
+                  t('statistics.battery12vChart.warning', { volts: formatNumber(warning) }),
+                  labels.value.map(() => warning),
+                  WARNING_COLOR,
+                ),
+                borderDash: [6, 4],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                tension: 0,
+              },
+            ]
+          : []),
+      ],
+    }
+  })
+  const voltOptions = computed(() => {
+    const warning = auxBatteryWarning.value
+    const values = [
+      ...batteryLows.value.filter((v): v is number => v !== null),
+      ...(warning !== null ? [warning] : []),
+    ]
+    // Half volts around what is drawn, a fifth of a volt clear of it.
+    const min = values.length ? Math.floor((Math.min(...values) - 0.2) * 2) / 2 : 11.5
+    const max = values.length ? Math.ceil((Math.max(...values) + 0.2) * 2) / 2 : 13
+    return chartOptions(2.6, warning !== null, { min, max: Math.max(max, min + MIN_VOLT_SPAN) })
+  })
+
   const percentOptions = computed(() => chartOptions(2.6, false, PERCENT_AXIS))
   const pressureOptions = computed(() => {
     const u = units.value
@@ -370,6 +469,36 @@ export function useStatisticsCharts(
       type: 'bar',
       data: dailyEnergyChartData.value,
       options: kwhOptions.value,
+    },
+    {
+      id: 'temperatureChart',
+      icon: CHART_ICONS.temperatureChart,
+      title: t(
+        reportsFuelCounter.value
+          ? 'statistics.temperatureChart.fuel'
+          : 'statistics.temperatureChart.energy',
+      ),
+      description: t('statistics.chartDesc.temperatureChart', {
+        unit: units.value.symbol(efficiencyQuantity.value),
+        min: units.value.format('distance', MIN_EFFICIENCY_DISTANCE_KM, { decimals: 0 }),
+      }),
+      vehicleApplicable: countsDailyEnergy.value,
+      applicable:
+        countsDailyEnergy.value && counterScale.value.factor !== null && bands.value.length > 0,
+      type: 'bar',
+      data: temperatureChartData.value,
+      options: temperatureOptions.value,
+    },
+    {
+      id: 'battery12vChart',
+      icon: CHART_ICONS.battery12vChart,
+      title: t('statistics.battery12vChart.title'),
+      description: t('statistics.chartDesc.battery12vChart'),
+      vehicleApplicable: true,
+      applicable: hasBatteryLows.value,
+      type: 'line',
+      data: battery12vChartData.value,
+      options: voltOptions.value,
     },
   ])
 }

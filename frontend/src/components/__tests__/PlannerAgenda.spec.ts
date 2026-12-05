@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
+import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createI18n } from 'vue-i18n'
+import en from '@/locales/en.json'
+import PlannerAgenda from '../PlannerAgenda.vue'
+import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
+import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
+import { schedule } from '@/services/__tests__/climateScheduleFixtures'
+
+const connection = vi.hoisted(() => ({ value: null as { reachable: boolean } | null }))
+vi.mock('@/composables/useConnection', () => ({ useConnection: () => connection.value }))
+
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+
+const NOW = new Date(2026, 11, 2, 9, 0)
+
+const ENTRIES = buildAgenda(
+  {
+    schedules: [schedule({ id: 1, name: 'Work', nextRunUtc: '2026-12-03T06:30:00Z' })],
+    items: [
+      maintenanceItem({ id: 2, name: 'Oil', dueStatus: 'overdue', nextDueDate: '2026-11-20' }),
+      maintenanceItem({ id: 3, name: 'Tyres', dueStatus: 'dueSoon', nextDueOdometerKm: 45000 }),
+    ],
+    apkExpiresOn: '2027-03-01',
+  },
+  NOW,
+)
+
+function mountAgenda(entries: readonly AgendaEntry[] = ENTRIES) {
+  return mount(PlannerAgenda, {
+    props: { entries, licensePlate: 'AB-123-C' },
+    global: { plugins: [i18n], stubs: { FontAwesomeIcon: true } },
+  })
+}
+
+const rows = (wrapper: ReturnType<typeof mountAgenda>) => wrapper.findAll('.planner-agenda__entry')
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  connection.value = reactive({ reachable: true })
+  // The agenda says "Tomorrow" from the browser's clock.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(NOW)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('PlannerAgenda', () => {
+  it('says when, what and a line more about each, the overdue marked', () => {
+    const [oil, work, apk, tyres] = rows(mountAgenda())
+
+    expect(oil!.classes()).toContain('planner-agenda__entry--overdue')
+    expect(oil!.text()).toContain('Oil')
+    expect(oil!.text()).toContain('Overdue')
+    expect(work!.get('.planner-agenda__title').text()).toBe('Work')
+    expect(work!.get('.planner-agenda__when').text()).toMatch(/^Tomorrow/)
+    expect(apk!.text()).toContain('APK expires')
+    expect(apk!.text()).toContain('AB-123-C')
+    expect(apk!.get('.planner-agenda__when').text()).toMatch(/2027/)
+    // Due by distance alone: at the odometer reading it comes due at.
+    expect(tyres!.get('.planner-agenda__when').text()).toMatch(/^At 45,000/)
+  })
+
+  it('opens a schedule or a maintenance item, and leaves the APK a plain line', async () => {
+    const wrapper = mountAgenda()
+    const [oil, work, apk] = rows(wrapper)
+
+    await oil!.trigger('click')
+    await work!.trigger('click')
+    await apk!.trigger('click')
+
+    expect(apk!.element.tagName).toBe('DIV')
+    expect(wrapper.emitted('select')!.map(([entry]) => (entry as AgendaEntry).key)).toEqual([
+      'maintenance-2',
+      'climate-1',
+    ])
+  })
+
+  it('leaves a schedule closed without the server, which changing it needs', async () => {
+    connection.value!.reachable = false
+    const wrapper = mountAgenda()
+    const work = rows(wrapper)[1]!
+
+    await work.trigger('click')
+
+    expect(work.element.tagName).toBe('DIV')
+    expect(wrapper.emitted('select')).toBeUndefined()
+  })
+
+  it('says so when nothing is planned', () => {
+    expect(mountAgenda([]).text()).toContain(en.planner.nothingComingUp)
+  })
+})

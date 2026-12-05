@@ -115,7 +115,7 @@ describe('useUiSettingsStore', () => {
   it('falls back to defaults when localStorage is empty', () => {
     const store = useUiSettingsStore()
     expect(store.vehicleTypeOverride).toBe('auto')
-    expect(store.filterDays).toBe(7)
+    expect(store.mapPeriod).toEqual({ preset: 'last30', from: null, to: null })
   })
 
   it('loads settings from its own localStorage key on init', () => {
@@ -125,14 +125,31 @@ describe('useUiSettingsStore', () => {
         vehicleTypeOverride: 'bev',
         theme: 'light',
         locale: 'nl',
-        filterDays: 14,
+        mapPeriod: { preset: 'lastMonth', from: null, to: null },
       }),
     )
     const store = useUiSettingsStore()
     expect(store.theme).toBe('light')
     expect(store.locale).toBe('nl')
     expect(store.vehicleTypeOverride).toBe('bev')
-    expect(store.filterDays).toBe(14)
+    expect(store.mapPeriod).toEqual({ preset: 'lastMonth', from: null, to: null })
+  })
+
+  it('carries the map days an older build stored over, but not its old default of 7', () => {
+    localStorage.setItem(UI_KEY, JSON.stringify({ filterDays: 90 }))
+    expect(useUiSettingsStore().mapPeriod.preset).toBe('last90')
+
+    setActivePinia(createPinia())
+    localStorage.setItem(UI_KEY, JSON.stringify({ filterDays: 7 }))
+    expect(useUiSettingsStore().mapPeriod.preset).toBe('last30')
+  })
+
+  it('keeps the map off periods longer than it can draw', () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ mapPeriod: { preset: 'lastYear', from: null, to: null } }),
+    )
+    expect(useUiSettingsStore().mapPeriod.preset).toBe('last30')
   })
 
   it.each(['pt', 'pt-PT'] as const)('keeps a stored %s locale when loading settings', (locale) => {
@@ -185,7 +202,7 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().statsPeriod.preset).toBe('last30')
   })
 
-  it('saves the statistics period apart from the map days', async () => {
+  it('saves the statistics period apart from the map period', async () => {
     const store = useUiSettingsStore()
     store.statsPeriod = { preset: 'lastYear', from: null, to: null }
     await nextTick()
@@ -193,7 +210,91 @@ describe('useUiSettingsStore', () => {
 
     const saved = JSON.parse(localStorage.getItem(UI_KEY)!)
     expect(saved.statsPeriod.preset).toBe('lastYear')
-    expect(saved.filterDays).toBe(7)
+    expect(saved.mapPeriod.preset).toBe('last30')
+  })
+
+  it('opens the trip log on the current month, without hidden trips', () => {
+    const store = useUiSettingsStore()
+    expect(store.tripLogPeriod).toBeNull()
+    expect(store.tripLogShowHidden).toBe(false)
+  })
+
+  it('loads a stored trip log period, and drops one it cannot show', () => {
+    vi.setSystemTime(new Date(2026, 10, 15))
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ tripLogPeriod: { year: 2025, month: null }, tripLogShowHidden: true }),
+    )
+    let store = useUiSettingsStore()
+    expect(store.tripLogPeriod).toEqual({ year: 2025, month: null })
+    expect(store.tripLogShowHidden).toBe(true)
+
+    for (const period of [{ year: 2015, month: 3 }, { year: 2026, month: 12 }, 'soon']) {
+      setActivePinia(createPinia())
+      localStorage.setItem(UI_KEY, JSON.stringify({ tripLogPeriod: period }))
+      store = useUiSettingsStore()
+      expect(store.tripLogPeriod).toBeNull()
+    }
+  })
+
+  it('opens the charge history on 90 days and the logs on everything from Information', () => {
+    const store = useUiSettingsStore()
+    expect(store.chargeHistoryPeriod).toEqual({ preset: 'last90', from: null, to: null })
+    expect(store.logSource).toBe('all')
+    expect(store.logLevel).toBe('Information')
+  })
+
+  it('loads the stored charge history and log filters, and falls back on unknown ones', () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({
+        chargeHistoryPeriod: { preset: 'lastYear', from: null, to: null },
+        logSource: 'worker',
+        logLevel: 'Error',
+      }),
+    )
+    let store = useUiSettingsStore()
+    expect(store.chargeHistoryPeriod.preset).toBe('lastYear')
+    expect(store.logSource).toBe('worker')
+    expect(store.logLevel).toBe('Error')
+
+    setActivePinia(createPinia())
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ chargeHistoryDays: 14, logSource: 'mqtt', logLevel: 'Verbose' }),
+    )
+    store = useUiSettingsStore()
+    expect(store.chargeHistoryPeriod.preset).toBe('last90')
+    expect(store.logSource).toBe('all')
+    expect(store.logLevel).toBe('Information')
+  })
+
+  it('carries the charge history days an older build stored over where a preset has them', () => {
+    localStorage.setItem(UI_KEY, JSON.stringify({ chargeHistoryDays: 30 }))
+    expect(useUiSettingsStore().chargeHistoryPeriod.preset).toBe('last30')
+
+    setActivePinia(createPinia())
+    localStorage.setItem(UI_KEY, JSON.stringify({ chargeHistoryDays: 365 }))
+    expect(useUiSettingsStore().chargeHistoryPeriod.preset).toBe('last90')
+  })
+
+  it('saves the trip log, charge history and log filters', async () => {
+    vi.setSystemTime(new Date(2026, 10, 15))
+    const store = useUiSettingsStore()
+    store.tripLogPeriod = { year: 2026, month: 2 }
+    store.tripLogShowHidden = true
+    store.chargeHistoryPeriod = { preset: 'thisYear', from: null, to: null }
+    store.logLevel = 'Warning'
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+
+    const saved = JSON.parse(localStorage.getItem(UI_KEY)!)
+    expect(saved).toMatchObject({
+      tripLogPeriod: { year: 2026, month: 2 },
+      tripLogShowHidden: true,
+      chargeHistoryPeriod: { preset: 'thisYear', from: null, to: null },
+      logLevel: 'Warning',
+    })
   })
 
   it('persists placeNamesEnabled being turned off, and loads it back', async () => {
@@ -223,6 +324,194 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().colorfulMaps).toBe(true)
   })
 
+  it('colours the avatar after the name until a colour is chosen', () => {
+    expect(useUiSettingsStore().avatarColor).toBe('auto')
+  })
+
+  it('keeps a chosen avatar colour, and falls back on one it does not know', async () => {
+    const store = useUiSettingsStore()
+    store.avatarColor = 'teal'
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    expect(JSON.parse(localStorage.getItem(UI_KEY)!).avatarColor).toBe('teal')
+
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarColor).toBe('teal')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ avatarColor: 'chartreuse' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarColor).toBe('auto')
+  })
+
+  it("keeps the avatar's own colour, lower-cased, and drops one that is not a colour", () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ avatarColor: 'custom', avatarCustomColor: '#FFCC00' }),
+    )
+    expect(useUiSettingsStore().avatarCustomColor).toBe('#ffcc00')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ avatarCustomColor: 'red' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().avatarCustomColor).toBeNull()
+  })
+
+  describe('car colour', () => {
+    const paint = () => {
+      const style = document.documentElement.style
+      return {
+        primary: style.getPropertyValue('--car-primary'),
+        secondary: style.getPropertyValue('--car-secondary'),
+      }
+    }
+
+    it('paints the car orange until another colour is chosen', () => {
+      const store = useUiSettingsStore()
+
+      expect(store.carColorScheme).toBe('orange')
+      expect(store.carCustomColors).toBeNull()
+      expect(paint()).toStrictEqual({ primary: '#f9b233', secondary: '#f39200' })
+    })
+
+    it('paints the document in a chosen preset at once', async () => {
+      const store = useUiSettingsStore()
+
+      store.chooseCarColorScheme('black')
+      await nextTick()
+
+      expect(paint()).toStrictEqual({ primary: '#2c2f35', secondary: '#1b1d21' })
+    })
+
+    it('starts the custom colours from the paints on screen, the first time only', async () => {
+      const store = useUiSettingsStore()
+      store.chooseCarColorScheme('blue')
+
+      store.chooseCarColorScheme('custom')
+      await nextTick()
+      expect(store.carCustomColors).toStrictEqual({ primary: '#2f80dc', secondary: '#1c5fb0' })
+
+      store.carCustomColors = { primary: '#123456', secondary: '#abcdef' }
+      store.chooseCarColorScheme('green')
+      store.chooseCarColorScheme('custom')
+      await nextTick()
+      expect(paint()).toStrictEqual({ primary: '#123456', secondary: '#abcdef' })
+    })
+
+    it('saves the custom colours, and loads them back', async () => {
+      const store = useUiSettingsStore()
+      store.chooseCarColorScheme('custom')
+      store.carCustomColors = { primary: '#102030', secondary: '#405060' }
+      await nextTick()
+      vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+
+      setActivePinia(createPinia())
+      const loaded = useUiSettingsStore()
+      expect(loaded.carColorScheme).toBe('custom')
+      expect(loaded.carColors).toStrictEqual({ primary: '#102030', secondary: '#405060' })
+    })
+
+    it.each([
+      ['not a colour', { primary: 'red', secondary: '#405060' }],
+      ['an injected value', { primary: '#102030; background: url(x)', secondary: '#405060' }],
+      ['a short hex', { primary: '#123', secondary: '#405060' }],
+      ['half a pair', { primary: '#102030' }],
+    ])('ignores stored custom colours that are %s', (_, carCustomColors) => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ carColorScheme: 'custom', carCustomColors }))
+
+      const store = useUiSettingsStore()
+      expect(store.carCustomColors).toBeNull()
+      // Custom without a pair falls back to the default paints rather than none.
+      expect(store.carColors).toStrictEqual({ primary: '#f9b233', secondary: '#f39200' })
+    })
+
+    it('keeps stored custom colours in lower case', () => {
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({ carCustomColors: { primary: '#ABCDEF', secondary: '#0A0B0C' } }),
+      )
+
+      expect(useUiSettingsStore().carCustomColors).toStrictEqual({
+        primary: '#abcdef',
+        secondary: '#0a0b0c',
+      })
+    })
+
+    it('falls back to orange for a scheme it does not know', () => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ carColorScheme: 'tartan' }))
+
+      expect(useUiSettingsStore().carColorScheme).toBe('orange')
+    })
+
+    it('keeps a car stored on the retired purple preset looking as it did', () => {
+      const purple = { primary: '#9348c4', secondary: '#6d2d9b' }
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({
+          carColorScheme: 'purple',
+          carCustomColors: { primary: '#000000', secondary: '#000000' },
+        }),
+      )
+
+      const store = useUiSettingsStore()
+      expect(store.carColorScheme).toBe('custom')
+      expect(store.carCustomColors).toStrictEqual(purple)
+      expect(paint()).toStrictEqual(purple)
+    })
+
+    // While orange was retired, every car on it (the default) was moved to custom orange.
+    it("puts a car on custom colours in exactly a preset's paints back on that preset", () => {
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({
+          carColorScheme: 'custom',
+          carCustomColors: { primary: '#f9b233', secondary: '#f39200' },
+        }),
+      )
+
+      const store = useUiSettingsStore()
+      expect(store.carColorScheme).toBe('orange')
+      expect(paint()).toStrictEqual({ primary: '#f9b233', secondary: '#f39200' })
+    })
+
+    it('keeps custom colours that only come close to a preset', () => {
+      const almost = { primary: '#f9b233', secondary: '#f39201' }
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({ carColorScheme: 'custom', carCustomColors: almost }),
+      )
+
+      const store = useUiSettingsStore()
+      expect(store.carColorScheme).toBe('custom')
+      expect(store.carCustomColors).toStrictEqual(almost)
+    })
+
+    it('moves each car on a retired preset to custom on its own', () => {
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({
+          carColorScheme: 'blue',
+          vehicleSettings: {
+            FAKEVN00000000001: { carColorScheme: 'purple' },
+            FAKEVN00000000002: { carColorScheme: 'black' },
+          },
+        }),
+      )
+
+      expect(useUiSettingsStore().vehicleSettings).toStrictEqual({
+        FAKEVN00000000001: {
+          carColorScheme: 'custom',
+          carCustomColors: { primary: '#9348c4', secondary: '#6d2d9b' },
+        },
+        FAKEVN00000000002: { carColorScheme: 'black', carCustomColors: null },
+      })
+    })
+
+    it('does not mistake an inherited property name for a retired preset', () => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ carColorScheme: 'constructor' }))
+
+      expect(useUiSettingsStore().carColorScheme).toBe('orange')
+    })
+  })
+
   it('defaults notificationTypeExclusions to an empty array (no exclusions, show all)', () => {
     const store = useUiSettingsStore()
     expect(store.notificationTypeExclusions).toEqual([])
@@ -245,6 +534,48 @@ describe('useUiSettingsStore', () => {
     const store = useUiSettingsStore()
     expect(store.notificationTypeExclusions).toEqual(['charging-complete'])
   })
+
+  it('defaults the types switched off per car to none', () => {
+    expect(useUiSettingsStore().notificationTypeExclusionsByVehicle).toEqual({})
+  })
+
+  it('persists the types switched off per car to its own localStorage key', async () => {
+    const store = useUiSettingsStore()
+    store.notificationTypeExclusionsByVehicle = { '2': ['doors-open-parked'] }
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    const saved = JSON.parse(localStorage.getItem(UI_KEY)!)
+    expect(saved.notificationTypeExclusionsByVehicle).toEqual({ '2': ['doors-open-parked'] })
+  })
+
+  it('loads the types switched off per car, keeping only a vehicle id with types in a list', () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({
+        notificationTypeExclusionsByVehicle: {
+          '2': ['low-tyre', 'low-tyre', 7, 'engine-start'],
+          '3': [],
+          '4': 'low-tyre',
+          '0': ['low-tyre'],
+          abc: ['low-tyre'],
+          '-5': ['low-tyre'],
+          '5': null,
+        },
+      }),
+    )
+
+    expect(useUiSettingsStore().notificationTypeExclusionsByVehicle).toEqual({
+      '2': ['low-tyre', 'engine-start'],
+    })
+  })
+
+  it.each([null, 'low-tyre', ['low-tyre'], 3])(
+    'reads %j as no types switched off per car',
+    (stored) => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ notificationTypeExclusionsByVehicle: stored }))
+      expect(useUiSettingsStore().notificationTypeExclusionsByVehicle).toEqual({})
+    },
+  )
 
   it('leaves the region, the clock and every unit on automatic until one is chosen', () => {
     localStorage.setItem(UI_KEY, JSON.stringify({ theme: 'light' }))
@@ -408,6 +739,22 @@ describe('useMapSettingsStore', () => {
     setActivePinia(createPinia())
 
     expect(useMapSettingsStore().legendExpanded).toBe(false)
+  })
+
+  it('remembers whether the trip list was folded, and leaves it open until then', async () => {
+    expect(useMapSettingsStore().tripListExpanded).toBeNull()
+
+    useMapSettingsStore().tripListExpanded = false
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    setActivePinia(createPinia())
+
+    expect(useMapSettingsStore().tripListExpanded).toBe(false)
+  })
+
+  it('reads a stored trip list state that is not true or false as not chosen yet', () => {
+    localStorage.setItem(MAP_KEY, JSON.stringify({ tripListExpanded: 'yes' }))
+    expect(useMapSettingsStore().tripListExpanded).toBeNull()
   })
 })
 
@@ -586,7 +933,7 @@ describe('legacy combined-blob migration', () => {
     expect(ui.theme).toBe('light')
     expect(ui.locale).toBe('nl')
     expect(ui.vehicleTypeOverride).toBe('bev')
-    expect(ui.filterDays).toBe(14)
+    expect(ui.mapPeriod.preset).toBe('last30')
 
     const dashboard = useDashboardSettingsStore()
     expect(dashboard.showLocationMap).toBe(false)

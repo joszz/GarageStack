@@ -10,6 +10,7 @@ import { deventer, logEntry, zwolle } from '@/services/__tests__/tripLogFixtures
 import type { CommutePlace } from '@/services/commutePlacesApi'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 
 // The map and the chart draw on canvases and tiles jsdom has none of; their own specs cover them.
 vi.mock('../TripRouteMap.vue', () => ({
@@ -19,6 +20,8 @@ vi.mock('../TripRouteMap.vue', () => ({
     template: '<div class="route-map" />',
   },
 }))
+const downloadGpx = vi.hoisted(() => vi.fn<(filename: string, gpx: string) => void>())
+vi.mock('@/utils/download', () => ({ downloadGpx }))
 vi.mock('../StatsChartCard.vue', () => ({
   default: {
     name: 'StatsChartCard',
@@ -50,6 +53,7 @@ function mountDetail(
     saving: boolean
     commutePlaces: CommutePlace[]
     canJoinNext: boolean
+    elevation: { recordedAt: string; elevationM: number }[]
   }> = {},
 ) {
   return mount(TripLogDetail, {
@@ -90,7 +94,7 @@ function button(wrapper: Wrapper, text: string) {
 
 function figure(wrapper: Wrapper, label: string) {
   return wrapper
-    .findAll('.trip-log-detail__figure')
+    .findAll('.detail-figure')
     .find((f) => f.find('dt').text() === label)!
     .find('dd')
     .text()
@@ -108,12 +112,10 @@ describe('TripLogDetail', () => {
   })
 
   it('shows the odometer at either end under the distance', () => {
-    expect(mountDetail(logEntry()).find('.trip-log-detail__figure-note').text()).toBe(
-      '24010.0 - 24052.5',
-    )
+    expect(mountDetail(logEntry()).find('.detail-figure__note').text()).toBe('24010.0 - 24052.5')
     expect(
       mountDetail(logEntry({ odometerEndKm: null }))
-        .find('.trip-log-detail__figure-note')
+        .find('.detail-figure__note')
         .exists(),
     ).toBe(false)
   })
@@ -123,6 +125,53 @@ describe('TripLogDetail', () => {
 
     expect(badge.text()).toBe('Private')
     expect(badge.classes()).toContain('badge-success')
+  })
+
+  it('shows the fuel a hybrid burned on the trip, and its consumption', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+    const wrapper = mountDetail(logEntry({ counterUsed: 255 }))
+
+    expect(figure(wrapper, 'Fuel used')).toBe('2.55L')
+    expect(figure(wrapper, 'Consumption')).toBe('6.0L/100km')
+  })
+
+  it('shows no fuel on a car whose counter holds energy', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
+    const wrapper = mountDetail(logEntry({ counterUsed: 255 }))
+
+    expect(wrapper.findAll('.detail-figure')).toHaveLength(4)
+  })
+
+  it('saves the route it shows as a GPX file, named after the trip', async () => {
+    const wrapper = mountDetail(logEntry({ startPlace: null, endPlace: null }), {
+      placesShown: false,
+      routePoints: [fix(50), fix(80)],
+    })
+
+    await button(wrapper, en.tripLog.gpx.download)!.trigger('click')
+
+    expect(downloadGpx).toHaveBeenCalledOnce()
+    const [filename, gpx] = downloadGpx.mock.calls[0]!
+    expect(filename).toMatch(/^trip-2026-09-24-\d{4}\.gpx$/)
+    expect(gpx.match(/<trkpt /g)).toHaveLength(2)
+    expect(gpx).toContain('52.51230, 6.09210 to 52.25540, 6.16390')
+  })
+
+  it('offers no GPX file without a route to put in it', () => {
+    expect(button(mountDetail(logEntry()), en.tripLog.gpx.download)).toBeUndefined()
+  })
+
+  it('draws the elevation profile once there are heights to draw', () => {
+    expect(mountDetail(logEntry()).findAll('.speed-chart')).toHaveLength(0)
+
+    const charts = mountDetail(logEntry(), {
+      elevation: [
+        { recordedAt: '2026-09-24T12:32:00.000Z', elevationM: 2 },
+        { recordedAt: '2026-09-24T12:50:00.000Z', elevationM: 9 },
+      ],
+    }).findAllComponents({ name: 'StatsChartCard' })
+
+    expect(charts.map((c) => c.props('title'))).toEqual([en.tripLog.detail.elevationChart])
   })
 
   it('shows a dash for speeds the car did not report', () => {
@@ -267,12 +316,21 @@ describe('TripLogDetail', () => {
     ).toBeUndefined()
   })
 
+  it('asks to undo a join, only on a trip that was joined', async () => {
+    const wrapper = mountDetail(logEntry({ isJoined: true }))
+
+    await button(wrapper, 'Undo join')!.trigger('click')
+
+    expect(wrapper.emitted('unjoin')).toHaveLength(1)
+    expect(button(mountDetail(logEntry()), 'Undo join')).toBeUndefined()
+  })
+
   it('says when a commute was marked automatically', () => {
     const automatic = mountDetail(logEntry({ purpose: 'commute', purposeIsAutomatic: true }))
     const chosen = mountDetail(logEntry({ purpose: 'commute' }))
 
-    expect(automatic.find('.trip-log-detail__mark').text()).toBe(en.tripLog.places.automaticHint)
-    expect(chosen.find('.trip-log-detail__mark').exists()).toBe(false)
+    expect(automatic.find('.list-detail-item__mark').text()).toBe(en.tripLog.places.automaticHint)
+    expect(chosen.find('.list-detail-item__mark').exists()).toBe(false)
   })
 
   it('marks a trip whose route was edited', () => {
@@ -281,6 +339,15 @@ describe('TripLogDetail', () => {
         .find('.trip-log-detail__edited')
         .text(),
     ).toBe(en.tripLog.editedHint)
+  })
+
+  it('says when no poll caught the trip, and nothing for one the car reported', () => {
+    expect(
+      mountDetail(logEntry({ isUnseen: true }))
+        .find('.trip-log-detail__unseen')
+        .text(),
+    ).toBe(en.tripLog.unseenHint)
+    expect(mountDetail(logEntry()).find('.trip-log-detail__unseen').exists()).toBe(false)
   })
 })
 

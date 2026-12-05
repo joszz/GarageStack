@@ -19,13 +19,14 @@ import WindowsCard from './WindowsCard.vue'
 import ClimateDetailCard from './ClimateDetailCard.vue'
 import HvBatteryCard from './HvBatteryCard.vue'
 import FindMyCarCard from './FindMyCarCard.vue'
+import Battery12vCard from './Battery12vCard.vue'
 import LightsCard from './LightsCard.vue'
 import ChargingSessionCard from './ChargingSessionCard.vue'
 import BatteryHeatingCard from './BatteryHeatingCard.vue'
 import MaintenanceSummaryCard from './MaintenanceSummaryCard.vue'
 import RdwCard from './RdwCard.vue'
 import ClimateScheduleSummaryCard from './ClimateScheduleSummaryCard.vue'
-import { formatNumber } from '@/utils/format'
+import { approximately, formatNumber } from '@/utils/format'
 import {
   chargeEndPercent,
   energyUnit,
@@ -76,6 +77,15 @@ function measured(
 ): Pick<SimpleCardConfig, 'value' | 'unit'> {
   const m: Measure | null = units.value.measure(quantity, metric, options)
   return { value: m?.value ?? null, unit: m?.unit ?? units.value.symbol(quantity) }
+}
+
+// A figure the API worked out rather than the car reported is shown with an approximate sign, so a
+// calculated distance since the last charge is not taken for a measured one.
+function approximate(
+  card: Pick<SimpleCardConfig, 'value' | 'unit'>,
+  calculated: boolean,
+): Pick<SimpleCardConfig, 'value' | 'unit'> {
+  return { ...card, value: approximately(card.value, calculated) }
 }
 
 // The trip being driven, or when parked the last one, which then opens on the map.
@@ -141,7 +151,10 @@ const simpleCards = computed((): SimpleCardConfig[] => {
     {
       id: 'electricRange',
       label: t('vehicle.electricRange'),
-      ...measured('distance', s.electricRangeKm, { decimals: 0 }),
+      ...approximate(
+        measured('distance', s.electricRangeKm, { decimals: 0 }),
+        s.electricRangeEstimated === true,
+      ),
     },
     {
       id: 'charging',
@@ -153,13 +166,6 @@ const simpleCards = computed((): SimpleCardConfig[] => {
       id: 'odometer',
       label: t('vehicle.odometer'),
       ...measured('distance', s.odometerKm, ODOMETER_FORMAT),
-    },
-    {
-      id: 'battery12v',
-      label: t('vehicle.battery'),
-      value: s.batteryVoltage !== null ? formatNumber(s.batteryVoltage) : null,
-      unit: 'V',
-      variant: s.batteryVoltage !== null && s.batteryVoltage < 12 ? 'danger' : 'success',
     },
     {
       id: 'sunRoof',
@@ -191,7 +197,10 @@ const simpleCards = computed((): SimpleCardConfig[] => {
     {
       id: 'efficiencyCharge',
       label: t('vehicle.efficiency.sinceCharge'),
-      ...measured('distance', s.mileageSinceLastCharge),
+      ...approximate(
+        measured('distance', s.mileageSinceLastCharge),
+        s.mileageSinceLastChargeCalculated === true,
+      ),
     },
     {
       id: 'efficiencySinceCharge',
@@ -306,6 +315,7 @@ const activeSimpleCard = computed(() => {
       :heated-seat-front-left="status.heatedSeatFrontLeft"
       :heated-seat-front-right="status.heatedSeatFrontRight"
       :rear-window-defroster="status.rearWindowDefroster"
+      :steering-wheel-heating="status.steeringWheelHeating"
     />
 
     <!-- hvBattery -->
@@ -330,6 +340,9 @@ const activeSimpleCard = computed(() => {
       :can-set-charge-limit="supportsExternalCharge"
       :can-set-charge-target="supportsExternalCharge && supportsTargetSoc"
     />
+
+    <!-- battery12v: opens where the 12 V battery rested over the last month -->
+    <Battery12vCard v-else-if="cardId === 'battery12v'" :voltage="status.batteryVoltage" />
 
     <!-- findMyCar -->
     <FindMyCarCard v-else-if="cardId === 'findMyCar'" :vin="vin" />

@@ -1,6 +1,12 @@
 import type { AppNotification } from '@/services/notificationsApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
-import { notificationCategoryId } from '@/utils/notificationCategories'
+import {
+  isCategoryShown,
+  notificationCategoryId,
+  vehicleExclusionsOf,
+} from '@/utils/notificationCategories'
+import { useVehicleStore } from '@/stores/vehicle'
+import { titleWithCar } from '@/utils/vehicleLabels'
 
 // The same tag the service worker gives a push, so a newer notice of a kind replaces the last.
 const FALLBACK_TAG = 'garagestack-notification'
@@ -19,20 +25,32 @@ async function hasPushSubscription(): Promise<boolean> {
  */
 export function useBrowserNotifications() {
   const settings = useUiSettingsStore()
+  const vehicles = useVehicleStore()
 
   async function show(notification: AppNotification): Promise<void> {
     if (!('Notification' in window) || Notification.permission !== 'granted') return
 
     const category = notificationCategoryId(notification.category)
-    if (category !== null && settings.notificationTypeExclusions.includes(category)) return
+    if (
+      !isCategoryShown(
+        category,
+        settings.notificationTypeExclusions,
+        settings.notificationTypeInclusions,
+        vehicleExclusionsOf(settings.notificationTypeExclusionsByVehicle, notification.vehicleId),
+      )
+    )
+      return
     if (await hasPushSubscription()) return
 
     try {
-      new Notification(notification.title, {
-        body: notification.body,
-        icon: '/pwa-192x192.png',
-        tag: notification.category ?? FALLBACK_TAG,
-      })
+      new Notification(
+        titleWithCar(notification.title, vehicles.carLabelFor(notification.vehicleId)),
+        {
+          body: notification.body,
+          icon: '/pwa-192x192.png',
+          tag: notification.category ?? FALLBACK_TAG,
+        },
+      )
     } catch {
       // Some platforms only allow notifications from a service worker.
     }

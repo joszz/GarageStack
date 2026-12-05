@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { climateModeOf, climateModeOptions } from '../climate'
+import {
+  climateModeOf,
+  climateModeOptions,
+  climateRunMinutesOf,
+  climateRunOptions,
+} from '../climate'
 
 describe('climateModeOf', () => {
   it('reads off from climateOn, whatever mode was last named', () => {
@@ -19,6 +24,22 @@ describe('climateModeOf', () => {
   it('falls back to the mode alone, or null, when on/off is unknown', () => {
     expect(climateModeOf({ climateOn: null, climateMode: 'front' })).toBe('front')
     expect(climateModeOf({ climateOn: null, climateMode: null })).toBeNull()
+  })
+})
+
+describe('climate run lengths', () => {
+  it('offers whole cycles of ten minutes up to forty', () => {
+    const options = climateRunOptions((minutes) => `${minutes} min`)
+
+    expect(options.map((o) => o.value)).toEqual([10, 20, 30, 40])
+    expect(options[1]!.label).toBe('20 min')
+  })
+
+  it("takes a length the run offers, and the car's own ten minutes for anything else", () => {
+    expect(climateRunMinutesOf(30)).toBe(30)
+    expect(climateRunMinutesOf(25)).toBe(10)
+    expect(climateRunMinutesOf(null)).toBe(10)
+    expect(climateRunMinutesOf(undefined)).toBe(10)
   })
 })
 

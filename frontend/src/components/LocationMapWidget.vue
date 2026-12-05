@@ -29,9 +29,9 @@ const mapOptions = {
 
 const mapWrapperRef = ref<HTMLElement | null>(null)
 const { mapInstance, bindMapReady, unbindMap } = useLeafletMap(mapWrapperRef)
-// A preview that cannot be panned or zoomed: raster tiles show the same streets without pulling
-// the vector renderer into the dashboard, the page most visits start on.
-useBasemap(mapInstance, { vector: false })
+// The dashboard is the page most visits start on, so its cards come first and the basemap fills
+// in once the page has loaded.
+useBasemap(mapInstance, { deferred: true })
 let routeLine: L.Polyline | null = null
 let carMarker: L.Marker | null = null
 
@@ -115,22 +115,28 @@ onUnmounted(() => {
 <template>
   <CardInfoWrap :title="t('vehicle.location')" :description="t('dashboard.cardDesc.location')">
     <div class="location-map-card">
-      <p class="card-title">
-        <font-awesome-icon icon="location-dot" />
-        {{ t('vehicle.location') }}
-      </p>
+      <!-- The address shares the title's row, so the map below gets the room a line of its own took. -->
+      <div class="location-map-card__header">
+        <p class="card-title">
+          <font-awesome-icon icon="location-dot" />
+          {{ t('vehicle.location') }}
+        </p>
 
-      <!-- Held to select and copy, so not a long press into the layout editor (useLongPress). -->
-      <p v-if="address" class="location-map-card__address long-press-exempt" :title="address">
-        {{ address }}
-      </p>
-      <p v-else-if="addressPending" class="location-map-card__address">
-        <span
-          class="skeleton skeleton--text skeleton--text-md"
-          role="status"
-          :aria-label="t('vehicle.locatingAddress')"
-        />
-      </p>
+        <!-- Held to select and copy, so not a long press into the layout editor (useLongPress). -->
+        <p v-if="address" class="location-map-card__address long-press-exempt" :title="address">
+          {{ address }}
+        </p>
+        <p
+          v-else-if="addressPending"
+          class="location-map-card__address location-map-card__address--pending"
+        >
+          <span
+            class="skeleton skeleton--text skeleton--text-md"
+            role="status"
+            :aria-label="t('vehicle.locatingAddress')"
+          />
+        </p>
+      </div>
 
       <div ref="mapWrapperRef" class="location-map-card__map" @click="openFullMap">
         <LMap

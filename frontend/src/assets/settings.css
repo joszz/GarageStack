@@ -147,6 +147,19 @@
   line-height: 1.25;
 }
 
+/* A type switched off for all cars, shown under one car: off, and not the car's to change. */
+.notif-type-checklist__item--locked {
+  cursor: default;
+}
+
+.notif-type-checklist__item--locked:hover {
+  background: transparent;
+}
+
+.notif-type-checklist__note {
+  display: block;
+}
+
 /* ── Settings tabs ────────────────────────────────────────── */
 
 /* The row sits beside the dialog title and scrolls sideways where it does not fit. Its width,
@@ -234,7 +247,8 @@
 }
 
 /* Below 360px the title, six icons and the close button do not fit on one line in every language
-   (Portuguese "Configurações" leaves 126px): the tabs take a row of their own under the title. */
+   (Portuguese "Configurações" leaves 126px): the tabs take a row of their own under the title. A
+   dialog with a longer title (one naming the car) does the same on any phone. */
 @media (width <= 359px) {
   .detail-modal--with-navigation .detail-modal__header {
     grid-template-areas:
@@ -248,15 +262,45 @@
   }
 }
 
+@media (width <= 767px) {
+  .detail-modal--navigation-below.detail-modal--with-navigation .detail-modal__header {
+    grid-template-areas:
+      'title close'
+      'navigation navigation';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .detail-modal--navigation-below .settings-tabs {
+    justify-content: flex-start;
+  }
+}
+
 /* The name of the chosen tab needs about 18rem of row with all six tabs in the longest language
    ("Notificaciones"). On most phones the row is narrower, so there the chosen tab is an icon too,
    told apart by its frame. */
 @container (width < 18.5rem) {
-  .settings-tabs__tab[aria-selected='true'] .settings-tabs__label {
+  .settings-tabs:not(.settings-tabs--few)
+    .settings-tabs__tab[aria-selected='true']
+    .settings-tabs__label {
     display: none;
   }
 
-  .settings-tabs__tab[aria-selected='true'] {
+  .settings-tabs:not(.settings-tabs--few) .settings-tabs__tab[aria-selected='true'] {
+    flex: 0 1 44px;
+    justify-content: center;
+    min-width: 24px;
+    padding-inline: 0.25rem;
+  }
+}
+
+/* A row of three tabs (the map's layers) has two icons beside the chosen tab, so its name fits
+   down to about 12rem, the longest short name being Dutch "Plaatsen". */
+@container (width < 12rem) {
+  .settings-tabs--few .settings-tabs__tab[aria-selected='true'] .settings-tabs__label {
+    display: none;
+  }
+
+  .settings-tabs--few .settings-tabs__tab[aria-selected='true'] {
     flex: 0 1 44px;
     justify-content: center;
     min-width: 24px;
@@ -272,26 +316,60 @@
 
 /* ── Car colour picker ────────────────────────────────────── */
 
-/* All eight in one row of the settings' control column (20rem). */
-.car-color-swatches {
+/* The swatches, and under them the custom colours while those are chosen. The whole column
+   wide, so the swatches start where the selects in the rows below do. */
+.car-color-picker {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* One row: the presets, then the user's own. 34px each where the column has the room (the
+   settings' 20rem control column does), narrower on the smallest phones rather than wrapping. */
+.car-color-swatches {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 34px));
   gap: 0.4rem;
 }
 
 /* The rings are drawn inside the swatch, not around it: the settings body scrolls, so anything
    outside the first swatch (an outline, a hover zoom) is cut off at the dialog's edge. The chosen
-   swatch gets a text-coloured ring with a gap of card colour between it and the paint. */
+   swatch gets a text-coloured ring with a gap of card colour between it and the paint. The resting
+   ring is light on the dark card and dark on the light one, so black and white keep their edge. */
 .car-color-swatch {
-  width: 34px;
-  height: 34px;
+  --swatch-ring: rgb(255 255 255 / 22%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   border: none;
   padding: 0;
   cursor: pointer;
   background: linear-gradient(135deg, var(--swatch-s) 50%, var(--swatch-p) 50%);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
   transition: box-shadow 0.15s;
+}
+
+[data-theme='light'] .car-color-swatch {
+  --swatch-ring: rgb(0 0 0 / 18%);
+}
+
+/* Custom before a pair is picked: every colour at once. */
+.car-color-swatch--unset {
+  background: conic-gradient(#e53935, #f9b233, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+
+/* White with a dark halo, legible on any paint the user picks. */
+.car-color-swatch__icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: #fff;
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 85%));
 }
 
 .car-color-swatch:hover {
@@ -308,6 +386,75 @@
 .car-color-swatch:focus-visible {
   outline: var(--focus-ring);
   outline-offset: -2px;
+}
+
+/* The custom pair: the car in it, and beside it a colour well and its name for each paint, one
+   under the other. */
+.car-color-custom {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.car-color-custom__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* As tall as the two wells, in the silhouette's own proportions (108 by 208). */
+.car-color-preview {
+  flex: none;
+  height: calc(var(--control-height) * 2 + 0.5rem);
+  aspect-ratio: 108 / 208;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
+}
+
+.car-color-preview .car-svg-body {
+  stroke: var(--car-outline);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+.car-color-custom__field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* The browser's colour well, sized and framed like a field. Its swatch is drawn by the browser
+   in a box of its own, which only these pseudo-elements reach. */
+.car-color-input {
+  flex: none;
+  width: calc(var(--control-height) * 1.5);
+  height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  cursor: pointer;
+}
+
+.car-color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.car-color-input::-webkit-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+.car-color-input::-moz-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+.car-color-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
 }
 
 /* ── API tokens ───────────────────────────────────────────── */
@@ -350,4 +497,94 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* ── Vehicle settings ─────────────────────────────────────── */
+
+/* The car's own values, two to a row where there is room for a label and its field. */
+.vehicle-settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+}
+
+.vehicle-settings-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+
+/* ── Dutch licence plate field (LicensePlateInput) */
+
+/* The colours of the plate itself, the same in either theme: reflective yellow with black
+   characters, and the EU's blue and yellow on the band. */
+.nl-plate {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 15rem;
+  height: var(--touch-target);
+  overflow: hidden;
+  background: #f5c400;
+  border: 2px solid #111;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 40%),
+    0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.nl-plate:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nl-plate__band {
+  display: flex;
+  flex: 0 0 1.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0 0.15rem;
+  color: #fff;
+  background: #039;
+}
+
+.nl-plate__stars {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: #fc0;
+}
+
+.nl-plate__country {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nl-plate__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font-family:
+    Kenteken, 'DIN 1451 Mittelschrift', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-stretch: condensed;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.nl-plate__input:focus {
+  outline: none;
+}
+
+.nl-plate__input::placeholder {
+  color: rgb(0 0 0 / 35%);
 }

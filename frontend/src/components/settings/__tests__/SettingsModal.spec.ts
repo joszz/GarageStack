@@ -16,6 +16,7 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { useRdwStore } from '@/stores/rdw'
 import SettingsModal from '../SettingsModal.vue'
+import type { SettingsTab } from '@/composables/useSettingsDialog'
 import PhoneGpsSettings from '../PhoneGpsSettings.vue'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
@@ -54,9 +55,13 @@ const car: Vehicle = {
   series: null,
   createdAt: '2026-01-01T00:00:00Z',
   vehicleType: 'hev',
+  vehicleTypeOverride: null,
   hvBatteryCapacityKwh: null,
   supportsTargetSoc: false,
   hasPowerTailgate: false,
+  seatHeatingMaxLevel: 3,
+  hasSteeringWheelHeating: true,
+  canHeatBatteryNow: true,
 }
 let pinia: Pinia
 const scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>()
@@ -93,14 +98,14 @@ beforeEach(() => {
   })
 })
 
-async function render(open = true) {
+async function render(open = true, initialTab: SettingsTab | null = null) {
   const i18n = createI18n({
     legacy: false,
     locale: 'en',
     messages: { en, nl, es, pt, 'pt-PT': ptPT },
   })
   const wrapper = mount(SettingsModal, {
-    props: { open },
+    props: { open, initialTab },
     attachTo: document.body,
     global: { plugins: [pinia, i18n], stubs: { Teleport: true, FontAwesomeIcon: true } },
   })
@@ -308,6 +313,20 @@ describe('SettingsModal tabs', () => {
     expect(apiTokensApi.list).toHaveBeenCalledOnce()
   })
 
+  it('opens on the tab asked for, each time it is opened for it', async () => {
+    const { wrapper } = await render(false, 'data')
+
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(tab(wrapper, 'data').attributes('aria-selected')).toBe('true')
+
+    await tab(wrapper, 'general').trigger('click')
+    await wrapper.setProps({ open: false })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(tab(wrapper, 'data').attributes('aria-selected')).toBe('true')
+  })
+
   it('localizes tab names and resets to General when reopened', async () => {
     vi.mocked(dawarichApi.status).mockResolvedValue({ configured: true, status: 'ok' })
     const { wrapper, i18n } = await render()
@@ -383,5 +402,61 @@ describe('SettingsModal appearance', () => {
 
     await toggle.setValue(false)
     expect(settings.mapBackdrop).toBe(false)
+  })
+  describe('this device', () => {
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, 'wakeLock')
+      Reflect.deleteProperty(navigator, 'geolocation')
+      vi.unstubAllGlobals()
+    })
+
+    function runAs(installed: boolean) {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: installed && query === '(display-mode: standalone)',
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: { request: vi.fn<() => Promise<never>>() },
+      })
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { watchPosition: vi.fn<() => number>(), clearWatch: vi.fn<() => void>() },
+      })
+    }
+
+    it('is offered in the installed app and switches the setting', async () => {
+      runAs(true)
+      const { wrapper } = await render()
+      const toggle = panel(wrapper, 'general').get('#footer-toggle-keep-screen-on')
+      expect(panel(wrapper, 'general').text()).toContain(en.settings.keepScreenOn.label)
+
+      await toggle.setValue(true)
+      expect(useUiSettingsStore(pinia).keepScreenOn).toBe(true)
+    })
+
+    it('is not offered in a browser tab', async () => {
+      runAs(false)
+      const { wrapper } = await render()
+      expect(panel(wrapper, 'general').find('#footer-toggle-keep-screen-on').exists()).toBe(false)
+      expect(panel(wrapper, 'general').find('#footer-toggle-record-phone-gps').exists()).toBe(false)
+    })
+
+    it('offers recording GPS only once the screen is kept on', async () => {
+      runAs(true)
+      const { wrapper } = await render()
+      const general = panel(wrapper, 'general')
+      const gps = general.get<HTMLInputElement>('#footer-toggle-record-phone-gps')
+      expect(gps.element.disabled).toBe(true)
+      expect(general.text()).toContain(en.settings.phoneGps.needsScreen)
+
+      await general.get('#footer-toggle-keep-screen-on').setValue(true)
+      expect(gps.element.disabled).toBe(false)
+      await gps.setValue(true)
+
+      expect(useUiSettingsStore(pinia).recordPhoneGps).toBe(true)
+      expect(general.text()).not.toContain(en.settings.phoneGps.needsScreen)
+    })
   })
 })

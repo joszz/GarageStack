@@ -25,10 +25,19 @@ public interface ITelemetryRepository
     /// <summary>
     /// Builds a single "current state" snapshot by merging the most recent rows for
     /// <paramref name="vehicleId"/> field-by-field (first non-null value per field wins,
-    /// newest row first) - this is what the dashboard, widget endpoint, and SignalR live
-    /// updates all read, since no single MQTT message carries every field at once.
+    /// newest row first), since no single MQTT message carries every field at once. Only what
+    /// the readings say: <see cref="GetCurrentStateAsync"/> is what a screen shows.
     /// </summary>
     Task<TelemetrySnapshot?> GetMergedLatestAsync(int vehicleId, CancellationToken ct = default);
+
+    /// <summary>
+    /// The merged state as the dashboard, the widget endpoint and the SignalR live updates show
+    /// it: <see cref="GetMergedLatestAsync"/>, with the distance since the last charge worked out
+    /// from the odometer for a plug-in car that does not report it
+    /// (<see cref="TelemetrySnapshot.MileageSinceLastChargeCalculated"/>). Nothing else needs that
+    /// figure, so the Worker reads the merged state and never pays for the lookup.
+    /// </summary>
+    Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);
 
     /// <summary>The newest GPS fix of <paramref name="vehicleId"/>, however long ago; null when it never sent one.</summary>
     Task<PositionFix?> GetLatestPositionAsync(int vehicleId, CancellationToken ct = default);
@@ -71,6 +80,25 @@ public interface ITelemetryRepository
     /// reading at that moment.
     /// </summary>
     Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
+
+    /// <summary>
+    /// The 12V battery voltage as last reported at or before <paramref name="at"/>, or null when
+    /// the vehicle had not reported one by then.
+    /// </summary>
+    Task<double?> GetBatteryVoltageAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
+
+    /// <summary>
+    /// The day counter's (powerUsageOfDay) readings over a trip, oldest first: the last one at or
+    /// before <paramref name="from"/>, then every one after it up to <paramref name="to"/>. Empty
+    /// when the car reports no such counter. See <see cref="Helpers.TripCounterUse"/>.
+    /// </summary>
+    Task<IReadOnlyList<double>> GetDayCounterReadingsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default);
+
+    /// <summary>
+    /// The height the car's GPS reported from <paramref name="from"/> to <paramref name="to"/>,
+    /// oldest first, leaving out readings no road could be at (see <see cref="ElevationReading.IsPlausible"/>).
+    /// </summary>
+    Task<IReadOnlyList<ElevationReading>> GetElevationsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default);
 
     /// <summary>
     /// The car's last <paramref name="count"/> status polls (lock, doors, windows), newest first.

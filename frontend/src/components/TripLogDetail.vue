@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import {
   TRIP_NOTES_MAX_LENGTH,
   TRIP_PURPOSES,
+  type ElevationReading,
   type TripLogEntry,
   type TripPurpose,
 } from '@/services/tripLogApi'
@@ -16,16 +17,23 @@ import {
   odometerDistanceKm,
   PURPOSE_BADGE_CLASSES,
   PURPOSE_ICONS,
+  tripFuel,
 } from '@/utils/tripLog'
+import { useVehicleStore } from '@/stores/vehicle'
 import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
 import type { ChipOption } from '@/utils/chips'
+import type { DetailFigure } from '@/utils/detailFigures'
 import { useUnits } from '@/composables/useUnits'
 import { useTripEnds } from '@/composables/useTripEnds'
 import { useTripSpeedChart } from '@/composables/useTripSpeedChart'
+import { useTripElevationChart } from '@/composables/useTripElevationChart'
 import ChipGroup from './ChipGroup.vue'
 import StatsChartCard from './StatsChartCard.vue'
 import TripRouteMap from './TripRouteMap.vue'
+import DetailFigureList from './DetailFigureList.vue'
 import { useConnection } from '@/composables/useConnection'
+import { tripGpx, tripGpxFileName } from '@/utils/gpx'
+import { downloadGpx } from '@/utils/download'
 
 const props = defineProps<{
   entry: TripLogEntry
@@ -43,6 +51,8 @@ const props = defineProps<{
   commutePlaces: readonly CommutePlace[]
   /** A saved trip follows this one, so it can be joined with it. */
   canJoinNext: boolean
+  /** The heights the car reported during the trip; empty when it reported none. */
+  elevation?: readonly ElevationReading[]
 }>()
 
 const emit = defineEmits<{
@@ -50,8 +60,10 @@ const emit = defineEmits<{
   /** One of the trip's ends, to set as home or work. */
   (e: 'pickPlace', latitude: number, longitude: number): void
   (e: 'setHidden', hidden: boolean): void
-  /** Asks to join with the trip after it; the page confirms, since it cannot be undone. */
+  /** Asks to join with the trip after it; the page confirms first. */
   (e: 'joinNext'): void
+  /** Asks to undo the join that made this trip; the page confirms, since later changes are lost. */
+  (e: 'unjoin'): void
 }>()
 
 const { t } = useI18n()
@@ -94,7 +106,32 @@ const odometerLabel = computed(() => {
   return start && finish ? `${start.value} - ${finish.value}` : null
 })
 
-const figures = computed(() => [
+const vehicleStore = useVehicleStore()
+// Only a plain hybrid's counter holds fuel; on another car the trip shows no fuel at all.
+const fuel = computed(() => tripFuel(props.entry, vehicleStore.effectiveVehicleType))
+
+const fuelFigures = computed((): DetailFigure[] =>
+  fuel.value
+    ? [
+        {
+          key: 'fuel',
+          icon: 'gas-pump',
+          label: t('tripLog.detail.fuelUsed'),
+          measure: units.value.measure('volume', fuel.value.litres, { decimals: 2 }),
+          title: t('tripLog.detail.fuelUsedHint'),
+        },
+        {
+          key: 'consumption',
+          icon: 'leaf',
+          label: t('tripLog.detail.consumption'),
+          measure: units.value.measure('fuelConsumption', fuel.value.litresPer100Km),
+          title: t('tripLog.detail.consumptionHint'),
+        },
+      ]
+    : [],
+)
+
+const figures = computed((): DetailFigure[] => [
   {
     key: 'distance',
     icon: 'road',
@@ -104,15 +141,15 @@ const figures = computed(() => [
       odometerDistanceKm(props.entry) !== null
         ? t('tripLog.distanceFromOdometer')
         : t('tripLog.distanceFromGps'),
-    note: odometerLabel.value,
+    note: odometerLabel.value
+      ? { icon: 'gauge', text: odometerLabel.value, title: t('tripLog.odometer') }
+      : null,
   },
   {
     key: 'duration',
     icon: 'clock',
     label: t('tripLog.detail.duration'),
     measure: { value: durationLabel.value, unit: '' },
-    title: undefined,
-    note: null,
   },
   {
     key: 'avgSpeed',
@@ -120,19 +157,18 @@ const figures = computed(() => [
     label: t('tripLog.detail.averageSpeed'),
     measure: units.value.measure('speed', props.entry.avgMovingSpeedKmh, { decimals: 0 }),
     title: t('tripLog.detail.averageSpeedHint'),
-    note: null,
   },
   {
     key: 'topSpeed',
     icon: 'gauge-high',
     label: t('tripLog.detail.topSpeed'),
     measure: units.value.measure('speed', props.entry.maxSpeedKmh, { decimals: 0 }),
-    title: undefined,
-    note: null,
   },
+  ...fuelFigures.value,
 ])
 
 const speedChart = useTripSpeedChart(toRef(props, 'routePoints'))
+const elevationChart = useTripElevationChart(computed(() => props.elevation ?? []))
 
 // The field is edited locally and sent when it loses focus, rather than on every keystroke.
 const notesDraft = ref(props.entry.notes ?? '')
@@ -170,34 +206,58 @@ function saveNotes() {
 }
 
 const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
+
+// The route as the preview draws it, fixes the phone added and points placed by hand included.
+// It is built from what the page already holds, so it downloads without the server too.
+const canDownloadGpx = computed(() => (props.routePoints?.length ?? 0) > 1)
+
+function downloadRoute() {
+  const points = props.routePoints
+  if (!points || points.length < 2) return
+  const name = t('tripLog.gpx.name', {
+    date: formatDate(props.entry.startedAt),
+    from: from.value.label ?? '',
+    to: to.value.label ?? '',
+  })
+  downloadGpx(tripGpxFileName(props.entry.startedAt), tripGpx(name, points))
+}
 </script>
 
 <template>
   <article
-    class="trip-log-detail"
+    class="list-detail-item trip-log-detail"
     :class="{ 'trip-log-detail--saving': saving, 'trip-log-detail--hidden': entry.isHidden }"
   >
-    <header class="trip-log-detail__header">
-      <h2 class="trip-log-detail__title">{{ dateLabel }}</h2>
-      <div class="trip-log-detail__status">
-        <span class="trip-log-detail__time text-sm text-muted">{{ timeLabel }}</span>
+    <header class="list-detail-item__header">
+      <h2 class="list-detail-item__title">{{ dateLabel }}</h2>
+      <div class="list-detail-item__status">
+        <span class="list-detail-item__time text-sm text-muted">{{ timeLabel }}</span>
         <span
           v-if="routePoints?.some((point) => point.source === 'phone')"
-          class="trip-log-detail__mark text-xs text-muted"
+          class="list-detail-item__mark text-xs text-muted"
         >
           <font-awesome-icon icon="route" />{{ t('dawarich.fused') }}
         </span>
-        <span class="trip-log-detail__badge" :class="PURPOSE_BADGE_CLASSES[purposeKey]">
+        <span
+          class="list-detail-item__badge trip-log-detail__badge"
+          :class="PURPOSE_BADGE_CLASSES[purposeKey]"
+        >
           <font-awesome-icon :icon="PURPOSE_ICONS[purposeKey]" />{{
             t(`tripLog.purpose.${purposeKey}`)
           }}
         </span>
-        <span v-if="entry.purposeIsAutomatic" class="trip-log-detail__mark text-xs text-muted">
+        <span v-if="entry.purposeIsAutomatic" class="list-detail-item__mark text-xs text-muted">
           <font-awesome-icon icon="wand-magic-sparkles" />{{ t('tripLog.places.automaticHint') }}
         </span>
         <span
+          v-if="entry.isUnseen"
+          class="list-detail-item__mark trip-log-detail__unseen text-xs text-muted"
+        >
+          <font-awesome-icon icon="eye-slash" />{{ t('tripLog.unseenHint') }}
+        </span>
+        <span
           v-if="entry.isEdited"
-          class="trip-log-detail__mark trip-log-detail__edited text-xs text-muted"
+          class="list-detail-item__mark trip-log-detail__edited text-xs text-muted"
         >
           <font-awesome-icon icon="pen-to-square" />{{ t('tripLog.editedHint') }}
         </span>
@@ -244,40 +304,27 @@ const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
       {{ t('tripLog.detail.routeUnavailable') }}
     </p>
 
-    <dl class="trip-log-detail__figures">
-      <div
-        v-for="figure in figures"
-        :key="figure.key"
-        class="trip-log-detail__figure"
-        :title="figure.title"
-      >
-        <dt class="trip-log-detail__figure-label">
-          <font-awesome-icon :icon="figure.icon" aria-hidden="true" />{{ figure.label }}
-        </dt>
-        <dd class="trip-log-detail__figure-value">
-          {{ figure.measure?.value ?? '-'
-          }}<span v-if="figure.measure?.unit" class="trip-log-detail__figure-unit">
-            {{ figure.measure.unit }}</span
-          >
-        </dd>
-        <dd
-          v-if="figure.note"
-          class="trip-log-detail__figure-note text-xs text-muted"
-          :title="t('tripLog.odometer')"
-        >
-          <font-awesome-icon icon="gauge" aria-hidden="true" /> {{ figure.note }}
-        </dd>
-      </div>
-    </dl>
+    <DetailFigureList :figures="figures" />
 
     <StatsChartCard
       v-if="speedChart"
-      class="trip-log-detail__chart"
+      class="list-detail-item__chart"
       :title="t('tripLog.detail.speedChart')"
       icon="chart-line"
       type="line"
       :data="speedChart.data"
       :options="speedChart.options"
+      :show-info="false"
+    />
+
+    <StatsChartCard
+      v-if="elevationChart"
+      class="list-detail-item__chart"
+      :title="t('tripLog.detail.elevationChart')"
+      icon="mountain"
+      type="line"
+      :data="elevationChart.data"
+      :options="elevationChart.options"
       :show-info="false"
     />
 
@@ -307,9 +354,18 @@ const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
     </section>
 
     <!-- Editing the route and opening it on the map are buttons on the route preview. -->
-    <div v-if="connection.reachable" class="trip-log-detail__actions">
+    <div v-if="connection.reachable || canDownloadGpx" class="trip-log-detail__actions">
       <button
-        v-if="canJoinNext"
+        v-if="canDownloadGpx"
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        :title="t('tripLog.gpx.hint')"
+        @click="downloadRoute"
+      >
+        <font-awesome-icon icon="download" />{{ t('tripLog.gpx.download') }}
+      </button>
+      <button
+        v-if="connection.reachable && canJoinNext"
         type="button"
         class="btn btn-outline-secondary btn-sm"
         :disabled="saving"
@@ -319,6 +375,17 @@ const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
         <font-awesome-icon icon="link" />{{ t('tripLog.joinNext') }}
       </button>
       <button
+        v-if="connection.reachable && entry.isJoined"
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        :disabled="saving"
+        :title="t('tripLog.unjoinHint')"
+        @click="emit('unjoin')"
+      >
+        <font-awesome-icon icon="link-slash" />{{ t('tripLog.unjoin') }}
+      </button>
+      <button
+        v-if="connection.reachable"
         type="button"
         class="btn btn-outline-secondary btn-sm trip-log-detail__hide"
         :disabled="saving"

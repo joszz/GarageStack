@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Models;
 
 namespace GarageStack.Core.Helpers;
@@ -46,8 +47,17 @@ public static class VehicleCommands
                 : "'climate' value must be 'on', 'off', 'front' or 'blowingonly'"),
         ["climate-temperature"] = new("climate/remoteTemperature", value => IntegerBetween("climate-temperature", value, 16, 28)),
         ["rear-defroster"] = new("climate/rearWindowDefrosterHeating", value => OnOff("rear-defroster", value)),
-        ["seat-left"] = new("climate/heatedSeatsFrontLeftLevel", value => IntegerBetween("seat-left", value, 0, 3)),
-        ["seat-right"] = new("climate/heatedSeatsFrontRightLevel", value => IntegerBetween("seat-right", value, 0, 3)),
+        // The gateway drops a seat command on a car without remote seat heating, answering "Success"
+        // all the same, and fails a level above 1 on a car that only switches them on and off.
+        ["seat-left"] = new("climate/heatedSeatsFrontLeftLevel",
+            value => IntegerBetween("seat-left", value, 0, VehicleEquipment.SeatHeatingLevelMax), SeatLevelFits),
+        ["seat-right"] = new("climate/heatedSeatsFrontRightLevel",
+            value => IntegerBetween("seat-right", value, 0, VehicleEquipment.SeatHeatingLevelMax), SeatLevelFits),
+        // On or off only: the gateway reads the car's heating level, but switches it with a boolean.
+        // The gateway sends it to any car, and one without it refuses: only sent to a car that has
+        // it, by its codes or the user's say.
+        ["steering-wheel-heating"] = new("climate/steeringWheelHeating", value => TrueFalse("steering-wheel-heating", value),
+            (vehicle, _) => VehicleEquipment.HasSteeringWheelHeating(vehicle)),
         ["find-my-car"] = new("location/findMyCar", value =>
             value is "activate" or "stop" ? null : "'find-my-car' value must be 'activate' or 'stop'"),
         ["charge-limit"] = new("drivetrain/chargeCurrentLimit", value =>
@@ -63,7 +73,10 @@ public static class VehicleCommands
             (vehicle, _) => VehicleTypeHelper.SupportsTargetSoc(vehicle)),
         ["charging"] = new("drivetrain/charging", value => TrueFalse("charging", value)),
         ["charging-cable-lock"] = new("drivetrain/chargingCableLock", value => TrueFalse("charging-cable-lock", value)),
-        ["battery-heating"] = new("drivetrain/batteryHeating", value => TrueFalse("battery-heating", value)),
+        // MG fails it with a 500 on a car that heats its battery only on a schedule (BHI 0), so
+        // such a car is refused here. The schedule below still goes out.
+        ["battery-heating"] = new("drivetrain/batteryHeating", value => TrueFalse("battery-heating", value),
+            (vehicle, _) => VehicleEquipment.CanHeatBatteryNow(vehicle)),
         // The gateway reads both times whatever the mode, so even switching the schedule off needs
         // them. Charging until the target is dropped like a target, on a car that takes none.
         ["scheduled-charging"] = new("drivetrain/chargingSchedule", ChargingSchedule,
@@ -78,10 +91,10 @@ public static class VehicleCommands
         ["boot"] = new("doors/boot", value =>
             value == "false" ? null : "'boot' value must be 'false': the latch can only be opened"),
         // Moves a power tailgate open or shut; its state still arrives on doors/boot. The gateway
-        // sends it to any car, so it is only sent to a car the user says has one.
+        // sends it to any car, so it is only sent to a car that has one, by its codes or the user's say.
         ["power-tailgate"] = new("doors/boot/powerTailgate", value =>
             value is "open" or "close" ? null : "'power-tailgate' value must be 'open' or 'close'",
-            (vehicle, _) => vehicle.HasPowerTailgate),
+            (vehicle, _) => VehicleEquipment.HasPowerTailgate(vehicle)),
         ["refresh"] = new("refresh/mode", value =>
             value == "force" ? null : "'refresh' value must be 'force'"),
     };
@@ -118,6 +131,13 @@ public static class VehicleCommands
         && IsTimeOfDay(fields.GetValueOrDefault("startTime"))
             ? null
             : "'battery-heating-schedule' value must be a JSON object with mode ('on' or 'off') and startTime (HH:mm)";
+
+    // Switching off counts as well: on a car without remote seat heating the gateway drops that too.
+    private static bool SeatLevelFits(Vehicle vehicle, string value)
+    {
+        var max = VehicleEquipment.SeatHeatingMaxLevel(vehicle);
+        return max > 0 && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var level) && level <= max;
+    }
 
     private static string? IntegerBetween(string command, string value, int min, int max) =>
         int.TryParse(value, out var number) && number >= min && number <= max

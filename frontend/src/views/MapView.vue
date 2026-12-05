@@ -30,10 +30,18 @@ import { distanceWeightedSamples } from '@/utils/heatSamples'
 import type { GeoPoint } from '@/services/mapApi'
 import { DEFAULT_MAP_CENTER, type LeafletMap } from '@/utils/leaflet'
 import '@/assets/map.css'
+import '@/assets/tripLines.css'
 import '@/assets/tripMarkers.css'
 import type { Trip } from '@/services/vehicleApi'
 import { speedLimitSummary } from '@/utils/speedLimits'
-import { daysAgoIso, MS_PER_DAY, startOfLocalDay } from '@/utils/dates'
+import { startOfLocalDay } from '@/utils/dates'
+import {
+  formatPeriodRange,
+  MAP_PERIOD,
+  periodIncludes,
+  periodQuery,
+  resolvePeriod,
+} from '@/utils/period'
 import { DAY_MONTH, formatDate } from '@/utils/format'
 import { isPhoneViewport } from '@/utils/viewport'
 import { useUnits } from '@/composables/useUnits'
@@ -41,6 +49,7 @@ import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
 import { burnsFuel, plugsIn } from '@/utils/vehicleType'
 import { latLngsOf } from '@/utils/geo'
+import { hasPhonePoints, withoutPhonePoints } from '@/utils/tripSources'
 import ViewHeader from '@/components/ViewHeader.vue'
 
 const { t } = useI18n()
@@ -56,7 +65,13 @@ const uiSettingsStore = useUiSettingsStore()
 const vin = computed(() => store.activeVin)
 const status = computed(() => store.currentStatus)
 const location = computed(() => carLocation(store.activeVehicle, status.value))
-const trips = computed(() => store.trips)
+// Phone GPS is a layer: off, the map draws every trip as the car recorded it, without the points
+// a phone (Dawarich or the installed app) added. The sidebar keeps the trips as saved. Offered
+// only once a phone added something to one of them.
+const phoneGpsAvailable = computed(() => store.trips.some(hasPhonePoints))
+const trips = computed(() =>
+  settingsStore.phoneGpsEnabled ? store.trips : store.trips.map(withoutPhonePoints),
+)
 const vehicleType = computed(() => store.effectiveVehicleType)
 // Which of the two cars' rows either panel offers. Until vehicleType resolves from 'unknown',
 // neither flag is true, so both cars' layer rows and both their filters would appear and then
@@ -68,7 +83,9 @@ const carTakesFuel = computed(() => burnsFuel(vehicleType.value))
 const carTakesCharge = computed(() => plugsIn(vehicleType.value))
 const selectedTripIndex = ref<number | null>(null)
 const { speedOverlayEnabled, speedLimitOverlayEnabled } = storeToRefs(settingsStore)
-const { filterDays: dateRangeDays } = storeToRefs(uiSettingsStore)
+const { mapPeriod } = storeToRefs(uiSettingsStore)
+const period = computed(() => resolvePeriod(mapPeriod.value, new Date(), MAP_PERIOD.maxDays))
+const periodLabel = computed(() => formatPeriodRange(period.value))
 
 let shouldSelectLatest = route.query.selectLatest === '1'
 
@@ -82,7 +99,7 @@ function dayOf(at: unknown): { from: string; to: string } | null {
   if (pendingTripId === null || typeof at !== 'string') return null
   const startedAt = new Date(at)
   if (Number.isNaN(startedAt.getTime())) return null
-  if (+startedAt >= Date.now() - dateRangeDays.value * MS_PER_DAY) return null
+  if (periodIncludes(period.value, startedAt)) return null
   const from = startOfLocalDay(startedAt)
   const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1)
   return { from: from.toISOString(), to: new Date(Math.min(+to, Date.now())).toISOString() }
@@ -96,9 +113,9 @@ const shownDayLabel = computed(() =>
 
 function fetchShownTrips(v: string) {
   const day = shownDay.value
-  return day
-    ? store.fetchTrips(v, day.from, day.to)
-    : store.fetchTrips(v, daysAgoIso(dateRangeDays.value))
+  if (day) return store.fetchTrips(v, day.from, day.to)
+  const { fromIso, toIso } = periodQuery(period.value)
+  return store.fetchTrips(v, fromIso, toIso)
 }
 const LOAD_MORE_SIZE = 10
 
@@ -155,7 +172,7 @@ const activeCarLatLng = computed<[number, number] | null>(() => {
   const s = status.value
   if (s?.latitude != null && s?.longitude != null) return [s.latitude, s.longitude]
   const idx = activeTripIndex.value
-  const trip = idx !== null ? store.trips[idx] : undefined
+  const trip = idx !== null ? trips.value[idx] : undefined
   const last = trip?.points[trip.points.length - 1]
   return last ? [last.latitude, last.longitude] : null
 })
@@ -167,7 +184,7 @@ const activeCarLatLng = computed<[number, number] | null>(() => {
 const { requestMatch, matchFor, snapEnabled, matching: tripMatching } = useTripMatch()
 
 const selectedTrip = computed<Trip | null>(() =>
-  selectedTripIndex.value === null ? null : (store.trips[selectedTripIndex.value] ?? null),
+  selectedTripIndex.value === null ? null : (trips.value[selectedTripIndex.value] ?? null),
 )
 const selectedMatch = computed(() => matchFor(selectedTrip.value))
 
@@ -198,7 +215,7 @@ watch(
  * that have been selected at some point and cuts corners like the raw fixes do for the rest.
  */
 const heatLines = computed<[number, number][][]>(() =>
-  store.trips.map((trip) => matchFor(trip)?.coordinates ?? latLngsOf(trip.points)),
+  trips.value.map((trip) => matchFor(trip)?.coordinates ?? latLngsOf(trip.points)),
 )
 
 const heatPoints = computed(() => distanceWeightedSamples(heatLines.value, MAX_HEATMAP_POINTS))
@@ -221,9 +238,10 @@ const limitColoursShown = computed(
   () => (speedLimitSummaryOfTrip.value?.knownKm ?? 0) > 0 && selectedMatch.value !== null,
 )
 
-// Points a phone logged (Dawarich) are drawn dotted, which the legend explains.
-const tripHasPhonePoints = computed(
-  () => selectedTrip.value?.points.some((point) => point.source === 'phone') ?? false,
+// Points a phone logged (Dawarich or the app) are drawn dotted, which the legend explains. With
+// the layer off the selected trip has none, so the key goes with them.
+const tripHasPhonePoints = computed(() =>
+  selectedTrip.value ? hasPhonePoints(selectedTrip.value) : false,
 )
 
 // Every key the map shows sits in one legend behind one button. A phone's map is too short to
@@ -233,6 +251,15 @@ const legendExpanded = computed({
   get: () => settingsStore.legendExpanded ?? !isPhoneViewport(),
   set: (expanded: boolean) => {
     settingsStore.legendExpanded = expanded
+  },
+})
+
+// Above the map, the trip list folds to its title to give the map its height. Open until it is
+// folded, and then it stays that way on this device.
+const tripListExpanded = computed({
+  get: () => settingsStore.tripListExpanded ?? true,
+  set: (expanded: boolean) => {
+    settingsStore.tripListExpanded = expanded
   },
 })
 
@@ -351,7 +378,7 @@ async function showPeriod() {
   if (vin.value) await fetchShownTrips(vin.value)
 }
 
-watch(dateRangeDays, showPeriod)
+watch(() => `${period.value.first.getTime()}-${period.value.last.getTime()}`, showPeriod)
 
 // Back from offline: the server's car and trips replace the saved ones, keeping the selection.
 useReconnect(async () => {
@@ -359,12 +386,15 @@ useReconnect(async () => {
 })
 
 // Trip just finished: silently prepend without resetting selection or page. A day shown from
-// the trip log is in the past, so a new trip is not one of its own.
+// the trip log, or a period that ended before today, is in the past, so a new trip is not one
+// of its own.
 watch(
   () => store.tripJustCompleted,
   async (completed) => {
     if (!completed || !vin.value || shownDay.value) return
-    await store.fetchTrips(vin.value, daysAgoIso(dateRangeDays.value))
+    const { fromIso, toIso } = periodQuery(period.value)
+    if (toIso) return
+    await store.fetchTrips(vin.value, fromIso)
   },
 )
 
@@ -398,9 +428,9 @@ onMounted(async () => {
 
 <template>
   <div class="view-container view-container--map">
-    <ViewHeader :title="t('nav.map')">
+    <ViewHeader :title="t('nav.map')" :caption="periodLabel" :subtitle="t('trips.subtitle')">
       <template #actions>
-        <!-- Filters narrow what the map draws; the layer panel beside it decides what it draws
+        <!-- Filters narrow what the map draws; the layer button on the map decides what it draws
              at all. -->
         <MapFilterPanel
           :car-takes-fuel="carTakesFuel"
@@ -408,21 +438,13 @@ onMounted(async () => {
           :fuel-brands="availableFuelBrands"
           :brands-loading="brandsLoading"
         />
-        <MapLayerPanel
-          :car-takes-fuel="carTakesFuel"
-          :car-takes-charge="carTakesCharge"
-          :speed-cameras-available="speedCamerasAvailable"
-        />
-        <button class="btn btn-outline-secondary" :disabled="!location" @click="flyToStatus">
-          <font-awesome-icon icon="location-dot" />
-          {{ t('trips.findCar') }}
-        </button>
       </template>
     </ViewHeader>
 
     <div class="map-layout">
       <TripSidebar
         ref="sidebar"
+        v-model:expanded="tripListExpanded"
         :rows="displayRows"
         :loading="store.loading"
         :empty="!store.trips.length"
@@ -457,6 +479,25 @@ onMounted(async () => {
             </LPopup>
           </LMarker>
         </LMap>
+
+        <div class="map-controls-end">
+          <button
+            type="button"
+            class="map-control-btn"
+            :disabled="!location"
+            :title="t('trips.findCar')"
+            :aria-label="t('trips.findCar')"
+            @click="flyToStatus"
+          >
+            <font-awesome-icon icon="location-dot" />
+          </button>
+          <MapLayerPanel
+            :car-takes-fuel="carTakesFuel"
+            :car-takes-charge="carTakesCharge"
+            :speed-cameras-available="speedCamerasAvailable"
+            :phone-gps-available="phoneGpsAvailable"
+          />
+        </div>
 
         <div v-if="poiLoading || snapStatus" class="map-pill-stack">
           <div v-if="poiLoading" class="map-pill" role="status" :aria-label="t('trips.poiLoading')">

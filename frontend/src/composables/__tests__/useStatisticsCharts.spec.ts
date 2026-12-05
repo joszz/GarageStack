@@ -8,7 +8,7 @@ import nl from '@/locales/nl.json'
 import type { DailyStat } from '@/services/vehicleApi'
 import type { VehicleType } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
-import type { StatsBucket } from '@/utils/statistics'
+import { bucketDays, type StatsBucket } from '@/utils/statistics'
 import { counterScale, energyUnit, type CounterScale } from '@/utils/energy'
 import {
   useLevelChart,
@@ -25,7 +25,7 @@ function day(date: string, values: Partial<DailyStat> = {}): DailyStat {
     tyrePressureFrontRight: null,
     tyrePressureRearLeft: null,
     tyrePressureRearRight: null,
-    batteryVoltage: null,
+    batteryVoltageLow: null,
     counterTotal: null,
     sinceChargeTotal: null,
     counterUnbacked: false,
@@ -44,13 +44,20 @@ function chartsFor(
   locale: 'en' | 'nl' = 'en',
   // Counters already on the car's real pack, unless a test says otherwise.
   scale: CounterScale = { unit: energyUnit(type), factor: 1 },
+  auxBatteryWarning: number | null = null,
 ) {
   const i18n = createI18n({ legacy: false, locale, messages: { en, nl } })
   const result: { charts: ReturnType<typeof useStatisticsCharts> | null } = { charts: null }
   mount(
     defineComponent({
       setup() {
-        result.charts = useStatisticsCharts(ref(buckets), ref('day'), ref(type), ref(scale))
+        result.charts = useStatisticsCharts(
+          ref(buckets),
+          ref('day'),
+          ref(type),
+          ref(scale),
+          ref(auxBatteryWarning),
+        )
         return () => h('div')
       },
     }),
@@ -160,15 +167,112 @@ describe('useStatisticsCharts', () => {
     })
   })
 
+  describe('temperature chart', () => {
+    // Three cold days and a mild one: 7.0 L/100 km below freezing, 5.0 at 12 degrees.
+    const WINTER_AND_SPRING = [
+      bucket('2026-01-14', [
+        day('2026-01-14', { counterTotal: 210, distanceKm: 30, exteriorTemperature: -2.5 }),
+        day('2026-01-15', { counterTotal: 140, distanceKm: 20, exteriorTemperature: -0.4 }),
+        day('2026-01-16', { counterTotal: 5, distanceKm: 1, exteriorTemperature: 3 }),
+      ]),
+      bucket('2026-04-14', [
+        day('2026-04-14', { counterTotal: 250, distanceKm: 50, exteriorTemperature: 12.1 }),
+        day('2026-04-15', { counterTotal: 90, distanceKm: 30 }),
+      ]),
+    ]
+
+    it("draws a hybrid's consumption per band of outside temperature, coldest first", () => {
+      const c = chart('hev', 'temperatureChart', WINTER_AND_SPRING)
+
+      expect(c.applicable).toBe(true)
+      expect(c.title).toBe(en.statistics.temperatureChart.fuel)
+      expect(c.data.labels).toEqual(['-5 to 0 °C', '10 to 15 °C'])
+      expect(c.data.datasets[0]!.label).toBe('L/100 km')
+      expect(c.data.datasets[0]!.data).toEqual([7, 5])
+    })
+
+    it('names the bands in the chosen temperature unit', () => {
+      useUiSettingsStore().units = { ...useUiSettingsStore().units, temperature: 'fahrenheit' }
+
+      expect(chart('hev', 'temperatureChart', WINTER_AND_SPRING).data.labels).toEqual([
+        '23 to 32 °F',
+        '50 to 59 °F',
+      ])
+    })
+
+    it('reads as efficiency on a car that counts energy', () => {
+      expect(chart('bev', 'temperatureChart').title).toBe(en.statistics.temperatureChart.energy)
+    })
+
+    it('has nothing to draw without a day that reports its temperature', () => {
+      expect(chart('hev', 'temperatureChart', TWO_DAYS).applicable).toBe(false)
+    })
+  })
+
   it('offers each drivetrain only the charts that mean something for it', () => {
     const offered = (type: VehicleType) =>
       chartsFor(type)
         .filter((c) => c.vehicleApplicable)
         .map((c) => c.id)
 
-    expect(offered('bev')).toEqual(['evChart', 'tyreChart', 'dailyKwhChart'])
-    expect(offered('phev')).toEqual(['evChart', 'tyreChart', 'hybridSocChart', 'dailyKwhChart'])
-    expect(offered('hev')).toEqual(['tyreChart', 'hybridSocChart', 'dailyKwhChart'])
+    expect(offered('bev')).toEqual([
+      'evChart',
+      'tyreChart',
+      'dailyKwhChart',
+      'temperatureChart',
+      'battery12vChart',
+    ])
+    expect(offered('phev')).toEqual([
+      'evChart',
+      'tyreChart',
+      'hybridSocChart',
+      'dailyKwhChart',
+      'temperatureChart',
+      'battery12vChart',
+    ])
+    expect(offered('hev')).toEqual([
+      'tyreChart',
+      'hybridSocChart',
+      'dailyKwhChart',
+      'temperatureChart',
+      'battery12vChart',
+    ])
+  })
+
+  // Where the 12 V battery rested each point, against the level it is warned below.
+  it("draws the 12 V battery's daily lowest against the warning level", () => {
+    const buckets = bucketDays(
+      [
+        day('2026-11-24', { batteryVoltageLow: 12.2 }),
+        day('2026-11-25', { batteryVoltageLow: 11.7 }),
+        day('2026-11-26'),
+      ],
+      'day',
+    )
+    const chart = chartsFor('bev', buckets, 'en', undefined, 12).find(
+      (c) => c.id === 'battery12vChart',
+    )!
+    const [lows, warning] = chart.data.datasets
+
+    expect(chart.applicable).toBe(true)
+    expect(lows!.data).toEqual([12.2, 11.7, null])
+    expect(warning!.data).toEqual([12, 12, 12])
+    expect((warning as { borderDash?: number[] }).borderDash).toEqual([6, 4])
+    // Half volts a fifth of a volt clear of what is drawn (from 11.5 V), and at least a volt and a
+    // half tall, so to 13 V rather than 12.5 V.
+    const y = (chart.options.scales as Record<string, { min: number; max: number }>).y!
+    expect([y.min, y.max]).toEqual([11.5, 13])
+  })
+
+  it('leaves the warning line out while the low-12V warning is off, and the chart without lows', () => {
+    const buckets = bucketDays([day('2026-11-24', { batteryVoltageLow: 12.4 })], 'day')
+    const chart = chartsFor('bev', buckets).find((c) => c.id === 'battery12vChart')!
+    expect(chart.data.datasets).toHaveLength(1)
+
+    const empty = chartsFor('bev', bucketDays([day('2026-11-24')], 'day')).find(
+      (c) => c.id === 'battery12vChart',
+    )!
+    expect(empty.applicable).toBe(false)
   })
 
   // A canvas draws in whatever colours it is given; left alone, Chart.js greys suit neither theme.

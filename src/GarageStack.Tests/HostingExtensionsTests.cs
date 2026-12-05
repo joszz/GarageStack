@@ -2,6 +2,7 @@ using System.Globalization;
 using GarageStack.Core.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog.Events;
 
 namespace GarageStack.Tests;
 
@@ -90,6 +91,48 @@ public class HostingExtensionsTests
         Assert.Equal(AlertThresholds.Default with { AuxBatteryLowVolt = 11.8 }, thresholds);
     }
 
+    [Fact]
+    public void VehicleDefaults_WithNothingConfigured_AreTheBuiltInDefaults()
+    {
+        var defaults = new ServiceCollection()
+            .AddVehicleDefaults(Config())
+            .BuildServiceProvider()
+            .GetRequiredService<VehicleDefaults>();
+
+        Assert.Equal(VehicleDefaults.Default, defaults);
+    }
+
+    [Fact]
+    public void VehicleDefaults_GatherEachConfiguredDefault()
+    {
+        var defaults = new ServiceCollection()
+            .AddVehicleDefaults(Config(("TyrePressure:LowBar", "2.4"), ("Alerts:LowFuelPercent", "10"), ("HvBattery:CapacityKwh", "1.83")))
+            .BuildServiceProvider()
+            .GetRequiredService<VehicleDefaults>();
+
+        Assert.Equal(2.4, defaults.Tyres.LowBar);
+        Assert.Equal(10, defaults.Alerts.LowFuelPercent);
+        Assert.Equal(1.83, defaults.Battery.Kwh);
+    }
+
+    [Theory]
+    [InlineData(null, 10)]
+    [InlineData("", 10)]
+    [InlineData("30", 30)]
+    [InlineData("40", 40)]
+    [InlineData("25", 10)]
+    [InlineData("60", 10)]
+    [InlineData("soon", 10)]
+    public void ClimateRunMinutes_TakesOnlyWholeCyclesUpToForty(string? configured, int expected)
+    {
+        var defaults = new ServiceCollection()
+            .AddVehicleDefaults(Config(("Climate:RunMinutes", configured)))
+            .BuildServiceProvider()
+            .GetRequiredService<VehicleDefaults>();
+
+        Assert.Equal(expected, defaults.ClimateRunMinutes);
+    }
+
     private static HvBatteryCapacity ResolveCapacity(IConfiguration configuration) =>
         new ServiceCollection()
             .AddHvBatteryCapacity(configuration)
@@ -117,6 +160,34 @@ public class HostingExtensionsTests
 
         Assert.Equal(HvBatteryCapacity.Unknown, capacity);
         Assert.Null(capacity.Kwh);
+    }
+
+    [Fact]
+    public void BootstrapLogger_WithoutConfiguration_LogsFromInformation()
+    {
+        var logger = HostingExtensions.CreateBootstrapLogger();
+
+        Assert.True(logger.IsEnabled(LogEventLevel.Information));
+        Assert.False(logger.IsEnabled(LogEventLevel.Debug));
+    }
+
+    // Startup logs its warnings before the host's logger exists, so a raised level has to reach
+    // the bootstrap logger as well, or they still come through.
+    [Fact]
+    public void BootstrapLogger_FollowsTheConfiguredMinimumLevel()
+    {
+        var logger = HostingExtensions.CreateBootstrapLogger(Config(("Serilog:MinimumLevel:Default", "Error")));
+
+        Assert.False(logger.IsEnabled(LogEventLevel.Warning));
+        Assert.True(logger.IsEnabled(LogEventLevel.Error));
+    }
+
+    [Fact]
+    public void BootstrapLogger_WithDebugLogs_LogsDebug()
+    {
+        var logger = HostingExtensions.CreateBootstrapLogger(Config(("DEBUG_LOGS", "true")));
+
+        Assert.True(logger.IsEnabled(LogEventLevel.Debug));
     }
 
     [Theory]

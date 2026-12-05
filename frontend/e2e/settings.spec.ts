@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { test, expect, open } from './fixtures'
+import { test, expect, open, DEMO_VIN } from './fixtures'
 
 // Service-worker-owned requests bypass Playwright's API mocks.
 test.use({ serviceWorkers: 'block' })
@@ -20,6 +20,24 @@ async function configureSettings(page: Page, dawarich = true, rdw = true) {
     route.fulfill({ json: { ui: { locale: 'en', vehicleTypeOverride: 'hev' } } }),
   )
   await page.route('**/api/settings/*', (route) => route.fulfill({ status: 204 }))
+  // The car's own settings (its type, among them) are the demo server's, shared with every test
+  // running alongside: a change is answered here, from the car's real settings, and never saved.
+  // Saved, a type left on plain hybrid took the charge history from the tests after it.
+  const carSettings = await (await page.request.get(`/api/vehicles/${DEMO_VIN}/settings`)).json()
+  await page.route('**/api/vehicles/*/settings', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback()
+    carSettings.values = { ...carSettings.values, ...route.request().postDataJSON() }
+    await route.fulfill({ json: carSettings })
+  })
+  // The page reads the car's type back from the list of cars after saving it.
+  await page.route('**/api/vehicles', async (route) => {
+    const vehicles = (await (await route.fetch()).json()) as { vin: string }[]
+    await route.fulfill({
+      json: vehicles.map((v) =>
+        v.vin === DEMO_VIN ? { ...v, vehicleTypeOverride: carSettings.values.vehicleType } : v,
+      ),
+    })
+  })
   await page.route('**/hubs/telemetry/negotiate**', (route) =>
     route.fulfill({ status: 503, body: 'Live updates disabled for this test' }),
   )
@@ -60,7 +78,9 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await configureSettings(page)
     await open(page, '/')
-    const opener = page.locator('.app-footer__btn:has(svg[data-icon="gear"])')
+    // Settings is in the menu, which a phone opens from the top bar first.
+    if (viewport.width < 768) await page.locator('.hamburger').click()
+    const opener = page.locator('.sidebar-settings-btn')
     await opener.focus()
     await opener.press('Enter')
     const dialog = page.getByRole('dialog')
@@ -218,6 +238,8 @@ test.describe('on a touch phone', () => {
     test.skip(browserName !== 'chromium', 'Touch gestures use Chrome DevTools Protocol')
     await configureSettings(page)
     await open(page, '/')
+    // Settings is in the menu, which the top bar's menu button opens.
+    await page.locator('.hamburger').tap()
     await page.getByRole('button', { name: 'Settings', exact: true }).tap()
     const dialog = page.getByRole('dialog', { name: 'Settings' })
     await expect(dialog).toHaveCSS('transform', 'none')

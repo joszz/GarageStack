@@ -29,28 +29,29 @@
     "map": "Map",
     "tripLog": "Trip log",
     "chargeHistory": "Charge history",
-    "climateSchedules": "Climate schedules",
-    "maintenance": "Maintenance",
+    "planner": "Planner",
     "logs": "Logs",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "vehicle": "Car"
   },
   "chargeHistory": {
     "title": "Charge history",
-    "subtitle": "Sessions reconstructed from recorded charging-state telemetry. Battery energy is the change in the car's reported battery kWh; power and other readings depend on available telemetry.",
-    "period": "Period",
-    "lastDays": "Last {days} days",
+    "subtitle": "Every charge in the period under Filters, rebuilt from what the car reported while it charged. Open a session for its power curve, where it charged, and the distance and energy since the charge before. The kWh are the change in the car's own battery reading, not what the charger delivered.",
+    "periodDesc": "The days whose charge sessions are listed and totalled.",
     "sessions": "Sessions",
-    "defaultRate": "Default price per kWh (€)",
+    "defaultRate": "Default price per kWh",
     "costOfRefills": "Cost of refills",
     "pricedSessions": "{count} sessions priced",
     "setRate": "Enter a rate",
-    "fullSessionPrice": "Full session price (€)",
+    "fullSessionPrice": "Full session price",
     "estimatedCost": "Estimated cost",
     "sessionCost": "Session cost",
     "savePrice": "Save price",
     "clearPrice": "Remove override",
     "timeCharging": "Time charging",
     "ongoing": "In progress",
+    "unseen": "Not seen charging",
+    "unseenHint": "No reading caught this charge. It is rebuilt from the times the car reported afterwards, with the battery level from just before and just after it. Its power is not known.",
     "stateOfCharge": "State of charge",
     "odometer": "Odometer",
     "batteryEnergyGained": "Battery energy gained",
@@ -58,13 +59,20 @@
     "power": "Charging power",
     "locationMap": "Charge location map",
     "locationUnavailable": "Location was not reported for this session.",
-    "distanceSincePreviousCharge": "Distance since last charge",
-    "energyUsedSincePreviousCharge": "Energy used since last charge",
-    "consumptionSincePreviousCharge": "Consumption since last charge",
+    "session": "Charge session",
+    "kindCharge": "{kind} charge",
+    "energyAdded": "Energy added",
+    "duration": "Duration",
+    "peakPower": "Peak power",
+    "sinceLastCharge": "Since the last charge",
+    "distance": "Distance",
+    "energyUsed": "Energy used",
+    "consumption": "Consumption",
     "noPowerData": "No charging-power readings were recorded for this session.",
     "notReported": "Not reported",
     "empty": "No charge sessions are available yet.",
     "cardDesc": {
+      "withPurpose": "How much of this period's distance has a purpose: business, commute or private. The bar shows each purpose's share in its own colour, and what is still unclassified in amber. Tap the card for the distance per purpose.",
       "sessions": "The number of charging sessions in the chosen period, reconstructed from the charging state the car reported. A session still in progress counts too.",
       "costOfRefills": "The total for this period. A manually entered session price takes precedence; otherwise, the default rate is multiplied by reported battery energy. Sessions without usable energy are excluded, and the charger may deliver more energy than reaches the battery.",
       "batteryEnergyGained": "The rise in battery energy, added up over the sessions: the energy that reached the battery, which is less than what the charger delivered. Shown only when the battery's capacity is known: on a BEV from the car, on a plug-in hybrid once the pack's real capacity is configured.",
@@ -74,10 +82,13 @@
   "dashboard": {
     "title": "Dashboard",
     "noData": "No data available",
+    "firstRunHint": "Nothing has arrived from the car yet. After the first start the gateway signs in to your MG account and asks the car for its status, which takes a few minutes; a car that is asleep reports when it next wakes up. Still nothing after an hour?",
     "cardWithoutData": "Hidden until your car reports this",
     "editLayout": "Edit layout",
     "doneEditing": "Done",
+    "editingLayout": "Editing layout",
     "resetLayout": "Reset to defaults",
+    "resetLayoutShort": "Reset",
     "hideCard": "Hide card",
     "showCard": "Show card",
     "cardInfoBtn": "Card information",
@@ -100,7 +111,7 @@
       "lights": "On or off status of high beam, low beam and sidelights.",
       "efficiencyDistance": "Total distance driven so far today.",
       "efficiencyEnergy": "What the car has used since midnight. On a BEV or PHEV that is electrical energy through the high-voltage battery, in kilowatt-hours. On an HEV the same counter carries the trip computer's fuel total instead, so it is shown in litres.",
-      "efficiencyCharge": "Distance driven since the last charge session.",
+      "efficiencyCharge": "Distance driven since the last charge ended. Where the car reports this itself, that figure is shown. Where it does not, or reports more than the odometer moved since the charge (some cars send the distance since delivery), GarageStack works it out: the odometer now, less the odometer where the last charge ended. That charge is one a reading caught, one the car says when it ended, or, for a charge between two readings, a climb of 2 points or more in the battery level while the car stood still. It appears once such a charge is known, and a figure worked out this way is shown with ≈ in front of it. Only relevant for PHEV and BEV.",
       "efficiencySinceCharge": "Energy used per distance since the last charge, in {energyPerDistance}, where {energyBetter}. It comes from the battery's own since-last-charge counters, which start again at every charge. Only relevant for PHEV and BEV.",
       "efficiencyRatio": "How much the car used for the distance driven today. On a BEV or PHEV that is {energyPerDistance}, where {energyBetter}, and it translates directly to electricity cost per {distance}. On an HEV it is fuel consumption in {fuelConsumption}, where {fuelBetter}: motorway driving gives a better figure than short stop-start trips from cold. When no driving data is available yet, HEV and PHEV fall back to estimated fuel economy ({distancePerPercent}) derived from the car's own range computer, where higher is more efficient.",
       "speed": "Current vehicle speed as reported by the gateway.",
@@ -112,7 +123,8 @@
       "maintenance": "Upcoming and overdue maintenance items based on the service intervals you define. Click through to the Maintenance page to add items or log a completed service.",
       "rdw": "The APK expiry date and the days left, open recalls and the WAM insurance, as the RDW has them on record for the car's Dutch plate. Click for each recall's risk and repair.",
       "climateSchedule": "When a climate schedule warms or cools the car next"
-    }
+    },
+    "subtitle": "What the car last reported. A parked car only checks in now and then, so the menu shows when these readings were recorded, and Refresh asks the car for fresh ones. Tap a tyre pressure, or the charge or fuel level on the car, for its history, and the (i) on a card for what it shows. Press and hold a card, or use Edit layout, to move, hide or show cards. Which cards appear follows the car's type, which you can set by hand under Settings > Vehicle."
   },
   "statistics": {
     "insightsSectionLabel": "Statistics insights",
@@ -129,7 +141,10 @@
       "batteryVoltageTrend": "12V trend",
       "parkingLocations": "Parking locations",
       "electricShare": "Electric share today",
-      "avgSpeed": "Avg speed"
+      "avgSpeed": "Avg speed",
+      "fullBatteryRange": "Range on a full battery",
+      "distancePerCharge": "Distance per charge",
+      "chargeHabit": "Typical charge"
     },
     "cardDesc": {
       "distanceInRange": "Distance the car counted over the selected period, from its own day counter, so it matches the energy used. A car that reports no such counter gets the total of its trips instead.",
@@ -139,17 +154,22 @@
       "periodEfficiency": "What the car used per distance over the selected period: the energy (or fuel) it counted, divided by the distance it counted on the same days. Lower is better. Standby losses while parked count too, so a car that mostly stands still reads higher. Shown once the period holds at least {min} of driving.",
       "climateUsage": "Percentage of recorded snapshots during which remote climate preconditioning was active. Does not reflect in-car A/C usage while driving.",
       "commutePattern": "The hour of day with the most trip starts in the selected period - your most common time to drive.",
-      "batteryVoltageTrend": "Change in average 12V battery voltage from the start to the end of the selected period. Shows current voltage when less than two days of data are available.",
+      "batteryVoltageTrend": "How far the 12V battery's resting voltage moved over the period: the average of each day's lowest parked reading over the last week against the first week. Falling means the battery is weakening or being drained. Shows the current voltage with less than two days of readings.",
       "parkingLocations": "Number of distinct parking spots used across all trips in the selected period, based on rounded GPS coordinates.",
       "electricShare": "Estimated share of today's driving on electric power, derived from the distance since the last charge versus the total distance today. Only meaningful for PHEV, where the battery can be charged from the grid.",
-      "avgSpeed": "Average moving speed across all recorded GPS points in the selected period, excluding stopped moments."
+      "avgSpeed": "Average moving speed across all recorded GPS points in the selected period, excluding stopped moments.",
+      "fullBatteryRange": "How far the car goes on a full battery at the way you drive, worked out from the charges in the period: the distance driven per percent of battery used between one charge and the next, times 100. Pairs too short to read, and pairs far off the rest because a charge went unseen between them, are left out. It needs at least three usable pairs, and is only for a BEV, as a hybrid's distance includes petrol.",
+      "distancePerCharge": "The distance usually driven from the end of one charge to the end of the next, as the middle value over the charges in the period, so one very long stretch (a charge the app did not see) does not pull it up. It needs at least three charges after the first. A plug-in hybrid's distance includes what it drove on petrol.",
+      "chargeHabit": "The average battery level the finished charges in the period started from and ended at, over those that reported both. It needs at least three charges."
     },
     "chartDesc": {
       "evChart": "Daily average EV battery state-of-charge over the selected period.",
       "tyreChart": "Daily average tyre pressure per wheel over the selected period. Typical passenger-car range is {low} – {high} {unit}.",
       "hybridSocChart": "Daily average EV battery and fuel level over the selected period. Lets you compare how both energy sources change together.",
       "dailyKwhChart": "The bars are the kWh taken from the battery per day, week or month, as the car's own counter reports it, standby losses while parked included. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the efficiency over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
-      "dailyFuelChart": "The bars are the fuel burned per day, week or month, from the trip computer's own counter. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the consumption over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none."
+      "dailyFuelChart": "The bars are the fuel burned per day, week or month, from the trip computer's own counter. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the consumption over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
+      "temperatureChart": "What the car used per distance, in {unit}, on the days of the selected period grouped by their average outside temperature, coldest on the left. Lower is better. It shows how much more the car takes in the cold. A band whose days hold less than {min} of driving is left out.",
+      "battery12vChart": "The 12V battery's lowest reading each day with the car parked, which is where it rests: about 12.6 V full, 12.4 V three quarters, 12.2 V half and below 12.0 V low. While driving the car holds it near 14 V, so those readings are left out. A week or a month shows its lowest day. A line that keeps sinking, or dips below the warning level, points to a weak battery or something draining it."
     },
     "hybridSocChart": "EV & Fuel Levels",
     "weekOf": "Week of {date}",
@@ -163,22 +183,12 @@
       "week": "Fuel Use per Week ({unit})",
       "month": "Fuel Use per Month ({unit})"
     },
-    "period": {
-      "label": "Period",
-      "desc": "The days the statistics cover. Longer periods are charted per week, and per month beyond a year.",
-      "preset": {
-        "last7": "Last 7 days",
-        "last30": "Last 30 days",
-        "last90": "Last 90 days",
-        "thisMonth": "This month",
-        "lastMonth": "Last month",
-        "thisYear": "This year",
-        "lastYear": "Last year",
-        "custom": "Custom dates"
-      },
-      "from": "From",
-      "to": "To"
+    "temperatureChart": {
+      "fuel": "Consumption by Outside Temperature",
+      "energy": "Efficiency by Outside Temperature"
     },
+    "temperatureBand": "{from} to {to} {unit}",
+    "periodDesc": "The days the statistics cover. Longer periods are charted per week, and per month beyond a year.",
     "months": {
       "title": "Per month",
       "month": "Month",
@@ -189,7 +199,28 @@
       "efficiency": "Efficiency ({unit})",
       "total": "Total",
       "needsLongerPeriod": "Shown for a period of more than one month"
+    },
+    "subtitle": "Figures for the period under Filters, worked out from the trips and readings the car reported. Charts show a point per day up to about three months, per week up to a year and per month beyond, and a period over a month adds a table per month. The (i) on a card says how its figure is worked out. Press and hold a card, or use Edit layout, to move or hide cards.",
+    "battery12vChart": {
+      "title": "12V battery",
+      "lowest": "Lowest parked (V)",
+      "warning": "Warning level, {volts} V"
     }
+  },
+  "battery12vHistory": {
+    "title": "12V battery",
+    "chartDesc": "Where the 12V battery rested each day of the last month: its lowest reading with the car parked. While driving the car holds it near 14 V, so those readings are left out.",
+    "noData": "No parked 12V readings in the last month yet.",
+    "monthTitle": "Last month",
+    "lowest": "Lowest, on {date}",
+    "belowWarning": "Days below {volts}",
+    "days": "{count} day | {count} days",
+    "trend": {
+      "steady": "Holding steady",
+      "dropping": "Dropping",
+      "rising": "Rising"
+    },
+    "guide": "Parked, a healthy 12V battery rests at about 12.4 to 12.8 V; 12.2 V is about half charged and below 12.0 V is low. One cold night can take a tenth off. A battery that keeps dropping, or rests low night after night, is worth having tested."
   },
   "directions": {
     "google": "Walking directions in Google Maps",
@@ -217,7 +248,7 @@
     "wentOnline": "Vehicle is online",
     "wentOffline": "Vehicle went offline",
     "gatewaySignedOut": "MG sign-in failed",
-    "gatewaySignedOutHint": "The gateway cannot sign in to the MG account, so no new data arrives from the car. It tries again every 15 minutes.",
+    "gatewaySignedOutHint": "The gateway cannot sign in to the MG account, so no new data arrives from the car. It tries again every 15 minutes. Most often the MG app or another program signed in with the same account, as MG allows one session at a time, or the password changed.",
     "fuel": "Fuel",
     "range": "Range",
     "odometer": "Odometer",
@@ -308,7 +339,8 @@
     },
     "climateDetail": {
       "seatLeft": "Driver seat heat",
-      "seatRight": "Passenger seat heat"
+      "seatRight": "Passenger seat heat",
+      "seatNotRemote": "MG doesn't offer remote seat heating for this car, so it can only be switched on in the car."
     },
     "speed": "Speed",
     "topSpeed": "Top speed (last trip)",
@@ -356,7 +388,8 @@
     "batteryHeating": {
       "title": "Battery heating",
       "schedule": "Schedule",
-      "startTime": "Start time"
+      "startTime": "Start time",
+      "scheduleOnly": "This car heats its battery on a schedule only: MG does not take a request to start now."
     },
     "windowsOpenCount": "{n} open"
   },
@@ -364,6 +397,7 @@
     "climate": "Climate control",
     "seat": {
       "off": "Off",
+      "on": "On",
       "low": "Low",
       "medium": "Medium",
       "high": "High"
@@ -373,11 +407,21 @@
     "unlock": "Unlock",
     "temperature": "AC temperature",
     "rearDefroster": "Rear defroster",
+    "steeringWheelHeating": "Steering wheel heating",
     "mode": {
       "label": "Climate mode",
       "on": "Climate",
       "blowingonly": "Fan only",
       "front": "Front defrost"
+    },
+    "climateRun": {
+      "length": "Keep climate on for",
+      "minutes": "{minutes} min",
+      "until": "Keeps climate on until {time}",
+      "untilShort": "until {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "Climate stopped early: the car would not start it again. {detail}",
+      "restartUnanswered": "Climate may have stopped early: the car did not answer when it was to start again."
     },
     "findMyCar": "Find my car",
     "findMyCarActivate": "Activate",
@@ -394,6 +438,8 @@
     "stopCharging": "Stop",
     "plugInFirst": "Plug the car in to start charging.",
     "confirmUnlockCable": "Tap again to unlock",
+    "confirmUnlock": "Tap again to unlock",
+    "confirmStopCharging": "Tap again to stop",
     "openBoot": "Open",
     "confirmOpenBoot": "Tap again to open",
     "openTailgate": "Open",
@@ -410,6 +456,8 @@
     "saveSchedule": "Save schedule",
     "refresh": "Refresh",
     "pending": "Sent - waiting for car...",
+    "accepted": "Done by the car - waiting for its new status...",
+    "noAnswer": "No answer from the car yet. It may still do it; check again in a minute.",
     "error": "Command failed",
     "rejected": "The car did not carry out the command"
   },
@@ -418,11 +466,7 @@
     "shownDay": "Showing {day}",
     "showPeriod": "Back to the period",
     "noTrips": "No trips recorded",
-    "dateRange": "Period",
-    "last7days": "Last 7 days",
-    "last30days": "Last 30 days",
-    "last90days": "Last 90 days",
-    "dateRangeDesc": "Filters trips shown on the map and in the list",
+    "periodDesc": "Filters trips shown on the map and in the list",
     "heatmap": "Heatmap",
     "heatmapDesc": "Shows how often each road was driven, measured by distance rather than by time spent standing on it",
     "routeOutline": "Route outline",
@@ -435,6 +479,14 @@
     "speedOverlayDesc": "Visible when a single trip is selected",
     "speedLimitOverlay": "Speed limits",
     "speedLimitOverlayDesc": "Colour the selected trip by what OpenStreetMap says was signposted along it.",
+    "layerTabs": {
+      "label": "Layer groups",
+      "routes": "All trips",
+      "routesShort": "Routes",
+      "trip": "Selected trip",
+      "tripShort": "Trip",
+      "places": "Places"
+    },
     "speedLimitUnder": "Within the limit",
     "speedLimitOver": "Over the limit",
     "speedLimitUnknown": "No limit in OSM",
@@ -455,6 +507,8 @@
     "chargingStalls": "stalls",
     "fuelStations": "Fuel stations",
     "fuelStationsDesc": "Shows fuel stations near your position.",
+    "phoneGps": "Phone GPS",
+    "phoneGpsDesc": "Adds the stretches a phone recorded (through Dawarich or the app) to the trips, drawn dotted. Off, the map shows only what the car recorded itself.",
     "serviceAreas": "Motorway service areas",
     "serviceAreasDesc": "Shows motorway service areas and rest stops near your position.",
     "speedCameras": "Speed cameras",
@@ -492,7 +546,8 @@
     "inProgress": "Trip in progress",
     "durationMinutes": "{n} min",
     "durationHoursMinutes": "{h}h {m}m",
-    "editRoute": "Edit route"
+    "editRoute": "Edit route",
+    "subtitle": "Every trip in the period under Filters, with a heatmap of the roads you drive most. Pick a trip in the list or on the map to see its route along the roads it took. The buttons on the map centre it on the car and choose what it draws, such as speed colours, speed limits, and charging or fuel stations. Dotted stretches were recorded by a phone rather than the car, and the pencil on a selected trip fixes a route the car got wrong."
   },
   "pwa": {
     "install": {
@@ -524,6 +579,7 @@
     "empty": "No notifications",
     "active": "Active",
     "archived": "Archived",
+    "listsLabel": "Notification lists",
     "archive": "Archive",
     "archiveAll": "Archive all",
     "delete": "Delete",
@@ -535,9 +591,13 @@
     "minutesAgo": "{n} min ago",
     "hoursAgo": "{n}h ago",
     "typeFilter": "Type filter",
-    "typeFilterDesc": "Choose which notification types this device shows and gets pushed.",
+    "typeFilterDesc": "Choose which notification types this device shows and gets pushed. The weekly and monthly summaries are off until you switch them on, and come only to a device with push on.",
     "selectAll": "Select all",
     "deselectAll": "Deselect all",
+    "scope": "Car",
+    "scopeDesc": "Choose which car the list below is for. A type switched off for all cars stays off for every car.",
+    "scopeAll": "All cars",
+    "offForAllCars": "Off for all cars",
     "categories": {
       "lowTyre": "Low tyre pressure",
       "highTyre": "High tyre pressure",
@@ -552,6 +612,7 @@
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
       "climateSchedule": "Scheduled climate",
+      "climateRun": "Climate kept on longer (ending soon, stopped early)",
       "maintenance": "Maintenance reminders",
       "rdw": "APK, recalls and insurance (RDW)",
       "low12v": "Low 12V battery",
@@ -559,7 +620,9 @@
       "gatewayLogin": "MG sign-in failed",
       "dataStale": "No data from the car",
       "placeArrival": "Arrived at home or work",
-      "placeDeparture": "Left home or work"
+      "placeDeparture": "Left home or work",
+      "weeklySummary": "Weekly summary (Monday morning)",
+      "monthlySummary": "Monthly summary (on the 1st)"
     }
   },
   "auth": {
@@ -582,6 +645,44 @@
     "ssoFailed": "Single sign-on failed, please try again",
     "noSignInMethod": "No sign-in method is configured. Set a password login or an OIDC provider.",
     "apiUnreachable": "Could not reach the API. It may still be starting."
+  },
+  "account": {
+    "title": "Account",
+    "open": "Account of {name}",
+    "sessionSection": "Session",
+    "signInMethod": "Signed in with",
+    "methodPassword": "Password",
+    "methodProvider": "Single sign-on",
+    "sessionEnds": "Session ends",
+    "signOutOthersHint": "Each device has a session of its own. Signing out the other devices ends every session of this account but this one. API tokens and calendar feeds are not sessions and keep working.",
+    "signOutOthers": "Sign out other devices",
+    "confirmSignOutOthers": "Tap again to sign out other devices",
+    "othersSignedOut": "Every other device is signed out.",
+    "signOutOthersFailed": "Could not sign out the other devices. Try again.",
+    "securitySection": "Security",
+    "notices": {
+      "sharedMgPassword": "The login uses your MG account's password, as AUTH_PASSWORD is not set. Anyone who learns it also has your MG account, and with it the car. Set AUTH_USERNAME and AUTH_PASSWORD to a login of its own.",
+      "oidcOpenAccess": "Every account your identity provider accepts can sign in and control the car. Restrict access at the provider, or set OIDC_ALLOWED_GROUPS or OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "The built-in password login is on beside single sign-on: a second way in that your provider knows nothing about. Give it a strong password of its own, or switch it off."
+    },
+    "noticesHelp": "How to set up sign-in",
+    "avatarColor": "Avatar colour",
+    "avatarColorDesc": "How your initials are drawn in the menu.",
+    "customColor": "Colour",
+    "accessSection": "Access for apps",
+    "accessHint": "API tokens let scripts and dashboards read your data, and a calendar feed shows what is due in a calendar app.",
+    "manageAccess": "Manage tokens and calendar feeds",
+    "colors": {
+      "auto": "Automatic",
+      "blue": "Blue",
+      "teal": "Teal",
+      "green": "Green",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "purple": "Purple",
+      "custom": "Your own colour"
+    }
   },
   "settings": {
     "tabs": {
@@ -646,12 +747,29 @@
       "silver": "Silver",
       "white": "Pearl white",
       "anthracite": "Anthracite",
+      "black": "Black",
       "green": "Green",
-      "purple": "Purple"
+      "custom": "Your own colours",
+      "primary": "Primary colour",
+      "secondary": "Secondary colour"
+    },
+    "device": {
+      "title": "This device"
+    },
+    "phoneGps": {
+      "label": "Record GPS during drives",
+      "desc": "Sends this phone's location to GarageStack while the app is open on screen, to fill in the gaps between the car's own positions in its trips. Only while GarageStack is in front: a navigation app on top stops it. Positions are kept 30 days.",
+      "needsScreen": "Needs the screen kept on, so the app stays on screen during the drive.",
+      "denied": "Location access is blocked for GarageStack. Allow it in the phone's settings, then switch this on again.",
+      "recording": "Recording the phone's position."
+    },
+    "keepScreenOn": {
+      "label": "Keep the screen on",
+      "desc": "Stops the screen from dimming or locking while the app is open, for a phone in a holder or a tablet on the wall. Uses more battery."
     },
     "dashboard": {
       "cardInfoIcons": "Show info icons",
-      "cardInfoIconsDesc": "Adds a button to each dashboard and statistics card that explains what the card shows.",
+      "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
       "mapBackdrop": "Map behind the dashboard",
       "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card."
     },
@@ -670,6 +788,25 @@
       "phev": "PHEV (Plug-in Hybrid)",
       "bev": "BEV (Full Electric)"
     },
+    "vehicleSettings": {
+      "title": "Settings for {car}",
+      "desc": "This car's own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the server's default, shown greyed out. The dashboard colours and the notifications follow them.",
+      "noDefault": "Not set",
+      "save": "Save",
+      "undo": "Undo changes",
+      "saved": "Saved.",
+      "fields": {
+        "hvBatteryCapacityKwh": "Battery capacity (kWh)",
+        "tyreLowBar": "Low tyre pressure ({unit})",
+        "tyreGoodBar": "Good tyre pressure ({unit})",
+        "tyreHighBar": "High tyre pressure ({unit})",
+        "tyreDropBar": "Slow puncture margin ({unit})",
+        "auxBatteryLowVolt": "Low 12V battery (V)",
+        "lowFuelPercent": "Low fuel (%)",
+        "lowEvPercent": "Low charge (%)",
+        "climateRunMinutes": "Climate run (minutes)"
+      }
+    },
     "licensePlate": {
       "title": "Licence plate",
       "desc": "The car's Dutch licence plate, for the APK date, recalls and insurance the RDW has on record. Only the plate is sent to the RDW.",
@@ -682,7 +819,11 @@
     },
     "powerTailgate": {
       "label": "Power tailgate",
-      "desc": "Switch this on if the car's boot opens and closes by itself. The Doors card can then open and close it, instead of only unlocking it. A car without a power tailgate refuses the command."
+      "desc": "Switch this on if the car's boot opens and closes by itself. The Doors card can then open and close it, instead of only unlocking it. It starts on when the car reports a power tailgate. A car without a power tailgate refuses the command."
+    },
+    "steeringWheelHeating": {
+      "label": "Steering wheel heating",
+      "desc": "Switch this off if the car has no heated steering wheel, or MG can't switch it remotely. The climate controls then leave out its switch. It starts on unless the car reports it has none. A car without it refuses the command."
     },
     "commutePlaces": {
       "title": "Home and work",
@@ -696,6 +837,8 @@
       "regionDesc": "Sets the date order, and the clock and units left on automatic.",
       "clock": "Clock",
       "clockDesc": "How times of day are written.",
+      "currency": "Currency",
+      "currencyDesc": "What maintenance costs are shown in. Changing it relabels the amounts; it does not convert them.",
       "clockOptions": {
         "h23": "24-hour ({example})",
         "h12": "12-hour ({example})"
@@ -774,7 +917,7 @@
     },
     "tripLogExport": {
       "title": "Trip log",
-      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year.",
+      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. GarageStack is not certified by any tax authority: check the log before you hand it in.",
       "download": "Download CSV",
       "lookingUp": "Looking up addresses: {n} trip to go | Looking up addresses: {n} trips to go",
       "empty": "No trips in this period."
@@ -807,10 +950,14 @@
     "mpg": "mpg",
     "litre": "L",
     "gallon": "gal",
+    "metre": "m",
+    "foot": "ft",
     "lowerIsBetter": "lower is better",
     "higherIsBetter": "higher is better"
   },
   "common": {
+    "troubleshooting": "See the troubleshooting guide",
+    "aboutPage": "About this page",
     "apply": "Apply",
     "kwh": "kWh",
     "on": "On",
@@ -830,12 +977,26 @@
     "online": "Online",
     "offline": "Offline",
     "min": "min",
-    "fetched": "Fetched",
-    "recorded": "Recorded",
     "retry": "Try again",
     "hour": "Hour",
     "minute": "Minute",
     "dayPeriod": "AM or PM"
+  },
+  "period": {
+    "label": "Period",
+    "preset": {
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "lastYear": "Last year",
+      "custom": "Custom dates"
+    },
+    "from": "From",
+    "to": "To",
+    "maxDays": "At most {days} days."
   },
   "demo": {
     "banner": "Demo mode - displaying sample data only",
@@ -848,7 +1009,6 @@
     "state": "State",
     "charging": "Charging",
     "soc": "Battery SOC",
-    "temperature": "Temperature",
     "driver": "Driver",
     "passenger": "Passenger",
     "rearLeft": "Rear L",
@@ -866,19 +1026,40 @@
     "isCharging": "Charging",
     "interior": "Interior",
     "exterior": "Exterior",
-    "speed": "Speed"
+    "speed": "Speed",
+    "tabs": {
+      "label": "Demo control groups",
+      "car": "Car",
+      "driving": "Driving",
+      "energy": "Energy",
+      "climate": "Climate",
+      "tyres": "Tyres"
+    },
+    "motion": "Parked or driving",
+    "parked": "Parked",
+    "driving": "Driving",
+    "chargingType": "Charger type",
+    "chargingPower": "Charging power",
+    "levels": "Levels",
+    "fuel": "Fuel",
+    "auxBattery": "12 V battery",
+    "frontLeft": "Front L",
+    "frontRight": "Front R",
+    "failed": "The demo car did not take that change. Try again."
   },
   "tripLog": {
     "title": "Trip log",
-    "subtitle": "Record what each trip was for, with the addresses and odometer readings a tax trip log asks for, and export it as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks.",
+    "subtitle": "Record what each trip was for, with the addresses and odometer readings a tax trip log asks for, and export it as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks. Trips between home and work are marked as commutes: set the places under Settings > Vehicle > Home and work, or from a trip's start or end.",
     "year": "Year",
     "month": "Month",
     "wholeYear": "Whole year",
-    "moreFigures": "Show the purposes",
-    "fewerFigures": "Hide the purposes",
     "totalsLabel": "Distance per purpose",
+    "withPurpose": "With a purpose",
+    "purposesOpen": "Show the distance per purpose",
     "totalLabel": "{purpose} ({n})",
     "classifyAll": "{n} trip ({distance}) has no purpose yet. Mark it as: | {n} trips ({distance}) have no purpose yet. Mark them all as:",
+    "classifyTitle": "Mark trips without a purpose",
+    "classifyOpen": "Mark them all with a purpose",
     "allTrips": "All trips ({n})",
     "allTripsTitle": "All trips",
     "shareOfDistance": "{percent}% of the distance",
@@ -888,6 +1069,8 @@
       "averageTrip": "Average trip",
       "longestTrip": "Longest trip",
       "averageSpeed": "Average speed",
+      "fuelUsed": "Fuel used",
+      "consumption": "Average consumption",
       "open": "Show driving time, average and longest trip, and average speed"
     },
     "cardDesc": {
@@ -895,11 +1078,13 @@
       "business": "The distance of the trips marked as business, with the number of trips in brackets and their share of the period's distance below.",
       "commute": "The distance of the trips marked as commute, with the number of trips in brackets and their share of the period's distance below. Once home and work are set under Settings > Vehicle > Home and work, trips between them are marked as commutes automatically.",
       "private": "The distance of the trips marked as private, with the number of trips in brackets and their share of the period's distance below.",
-      "unclassified": "The distance of the trips that have no purpose yet. Choose a purpose for each trip in the list, or mark them all at once with the buttons below these figures.",
+      "unclassified": "The distance of the trips that have no purpose yet. Choose a purpose for each trip in the list, or tap this card to mark them all at once.",
       "drivingTime": "The time from departure to arrival, added up over every trip in this period. Stops in traffic count; the time parked between trips does not.",
       "averageTrip": "The period's distance divided by the number of trips.",
       "longestTrip": "The distance of the longest single trip in this period.",
-      "averageSpeed": "The period's distance divided by the driving time, so stops in traffic and at lights lower it. A trip's own average speed in its details uses the speeds the car reported while moving instead."
+      "averageSpeed": "The period's distance divided by the driving time, so stops in traffic and at lights lower it. A trip's own average speed in its details uses the speeds the car reported while moving instead.",
+      "fuelUsed": "The fuel the car's trip computer counted over the trips in this period. Trips it sent no readings for are left out.",
+      "consumption": "The fuel used over the distance of the same trips. Lower is better. Shown once those trips cover at least {min}."
     },
     "detail": {
       "title": "Trip details",
@@ -910,8 +1095,14 @@
       "averageSpeed": "Avg speed",
       "averageSpeedHint": "The mean of the speeds the car reported while moving",
       "topSpeed": "Top speed",
+      "fuelUsed": "Fuel used",
+      "fuelUsedHint": "What the car's trip computer counted from leaving until it had parked",
+      "consumption": "Consumption",
+      "consumptionHint": "The fuel used over the trip's distance. Left out on a trip shorter than 1 km, where it is mostly rounding.",
       "speed": "Speed",
-      "speedChart": "Speed during the trip"
+      "speedChart": "Speed during the trip",
+      "elevation": "Elevation",
+      "elevationChart": "Elevation during the trip"
     },
     "purposeLabel": "Purpose",
     "purpose": {
@@ -937,8 +1128,14 @@
       "odometerStart": "Odometer start ({unit})",
       "odometerEnd": "Odometer end ({unit})",
       "distance": "Distance ({unit})",
+      "fuel": "Fuel ({unit})",
       "purpose": "Purpose",
       "notes": "Notes"
+    },
+    "gpx": {
+      "download": "GPX",
+      "hint": "Save the route as a GPX file, for a route planner, a sports app or geotagging photos",
+      "name": "{date}: {from} to {to}"
     },
     "places": {
       "title": "Home and work",
@@ -983,7 +1180,10 @@
     "hideHint": "Leave this trip out of the map, the statistics, the dashboard and these totals, for a positioning glitch. It stays listed under the hidden trips.",
     "joinNext": "Join with next trip",
     "joinNextConfirm": "Join trips",
-    "joinNextHint": "Joins this trip with the one after it, for a drive a short stop such as a fuel station split in two. Cannot be undone.",
+    "joinNextHint": "Joins this trip with the one after it, for a drive a short stop such as a fuel station split in two. You can undo it from the joined trip.",
+    "unjoin": "Undo join",
+    "unjoinConfirm": "Split trips",
+    "unjoinHint": "Puts back the two trips this one was joined from, as they were before the join. Changes made to this trip since are lost.",
     "filter": {
       "period": "Period",
       "periodDesc": "The month, or the whole year, whose trips are listed and totalled.",
@@ -992,7 +1192,9 @@
     "showHidden": "Show hidden trip | Show {n} hidden trips",
     "editRoute": "Edit route",
     "edited": "Edited",
-    "editedHint": "The route was edited by hand. The distance still comes from the odometer."
+    "editedHint": "The route was edited by hand. The distance still comes from the odometer.",
+    "unseen": "Not seen driving",
+    "unseenHint": "The car reported no position while it drove this trip. The route is drawn dashed, as a straight line between where it stood, and the distance comes from the odometer."
   },
   "tripEdit": {
     "title": "Edit route",
@@ -1035,7 +1237,7 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "subtitle": "Track recurring service items for your car and get notified when they come due.",
+    "subtitle": "Keep the car's service items, each with a distance interval, a time interval or both, whichever comes first. An item is due soon at 90 % of its interval, and a notification comes then and once it is overdue. Logging a service starts its interval again, and its cost adds up at the top.",
     "addItem": "Add item",
     "editItem": "Edit item",
     "delete": "Delete",
@@ -1069,8 +1271,14 @@
     "logForm": {
       "performedAt": "Service date",
       "odometer": "Odometer ({unit})",
+      "cost": "Cost ({currency})",
       "notes": "Notes",
       "submit": "Log service"
+    },
+    "costs": {
+      "thisYear": "Spent this year",
+      "note": "Last year {lastYear} · All time {allTime}",
+      "hint": "What the services you logged with a cost add up to, by the year they were done."
     },
     "status": {
       "unknown": "Not tracked yet",
@@ -1083,9 +1291,20 @@
       "moreCount": "+{count} more"
     }
   },
+  "planner": {
+    "title": "Planner",
+    "subtitle": "Coming up lists what is next for the car, soonest first: each climate schedule's next run, the maintenance coming due and the APK, with anything overdue at the top. Choose a schedule or an item to open it.",
+    "comingUp": "Coming up",
+    "nothingComingUp": "Nothing planned yet. Add a climate schedule or a maintenance item, and what comes up next shows here.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "atDistance": "At {distance}",
+    "climate": "Climate on",
+    "apk": "APK expires"
+  },
   "climateSchedules": {
     "title": "Climate schedules",
-    "subtitle": "Warm or cool the car before you leave. Schedules run on the GarageStack server, so your phone can stay off.",
+    "subtitle": "Warm or cool the car before you leave. Schedules run on the GarageStack server, so your phone can stay off. A schedule can run only on cold or warm days, going by the car's outside temperature. Each run sends a notification saying whether the car started climate, and a run the server finds more than 10 minutes late is skipped.",
     "addSchedule": "Add schedule",
     "editSchedule": "Edit schedule",
     "delete": "Delete",
@@ -1180,7 +1399,8 @@
         "intervalKmOutOfRange": "The distance interval is outside the range GarageStack accepts.",
         "intervalMonthsOutOfRange": "The time interval must be between 1 and 120 months.",
         "serviceDateInFuture": "The service date cannot be in the future.",
-        "odometerNegative": "The odometer reading cannot be negative."
+        "odometerNegative": "The odometer reading cannot be negative.",
+        "costOutOfRange": "The cost must be between 0 and 1,000,000, in cents at most."
       },
       "climateSchedule": {
         "limitReached": "A car can have at most 20 schedules.",
@@ -1206,7 +1426,10 @@
         "overlapsNext": "The trip cannot end after the next trip started.",
         "pointTooFast": "A stretch of this route would mean driving faster than 250 km/h.",
         "changed": "This trip changed while you were editing it, for example by adding your phone's GPS. Nothing was saved. Reload the page and make the change again.",
-        "routeUnreadable": "This trip's route cannot be read, so it cannot be edited."
+        "routeUnreadable": "This trip's route cannot be read, so it cannot be edited.",
+        "notJoined": "This trip was not joined, or was joined before a join could be undone.",
+        "joinUnreadable": "What this trip was joined from cannot be read, so the join cannot be undone.",
+        "unjoinOverlaps": "Another trip now runs into the time of one of the two trips, so the join cannot be undone. Change that trip first."
       },
       "push": {
         "notConfigured": "Push notifications are not set up on this server.",
@@ -1236,6 +1459,15 @@
       "rdw": {
         "disabled": "RDW lookups are switched off on this server.",
         "invalidPlate": "A plate is letters and digits, at most 8 without the dashes."
+      },
+      "vehicleSettings": {
+        "outOfRange": "A value is outside the range it may take.",
+        "tyreOrder": "The tyre pressures must run from low to good to high.",
+        "batteryOnHybrid": "A hybrid without a plug takes no battery capacity of its own.",
+        "vehicleTypeUnknown": "Choose HEV, PHEV or BEV.",
+        "bodyNotObject": "The settings could not be read.",
+        "unknownField": "One of the settings sent does not exist.",
+        "wrongType": "A setting must be a number, or empty."
       }
     }
   },
@@ -1331,9 +1563,81 @@
     "lastAttemptFailed": "The last attempt to ask the RDW failed; trying again later.",
     "source": "Source: RDW open data"
   },
+  "carStatus": {
+    "unknown": "Status unknown",
+    "noServer": "No connection",
+    "connectionLabel": "Connection: {status}",
+    "connectionTitle": "Connection",
+    "carSection": "Car",
+    "status": "Car status",
+    "lastOnline": "Last seen online",
+    "offlineHint": "The gateway calls the car offline after a few failed polls in a row. The app only says so once that has lasted 2 minutes, so a short drop in signal while driving does not show.",
+    "noServerHint": "GarageStack cannot be reached, so this is the car and its MG account as this device last heard. New data shows again once the server answers.",
+    "linksSection": "Between the car and this page",
+    "gateway": "MG account",
+    "signedIn": "Signed in",
+    "notKnown": "Not known yet",
+    "server": "GarageStack server",
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "liveUpdates": "Live updates",
+    "connected": "Connected",
+    "paused": "Paused",
+    "linksHint": "New data goes from the car through the gateway's MG account to the server, and from there to this page. Any link that fails stops it.",
+    "dataDetails": "Data details",
+    "dataDetailsStale": "Data details: no report from the car for over {hours} hours",
+    "dataTitle": "Data",
+    "fetched": "Fetched by this app",
+    "reported": "Last report from the car",
+    "vehicleState": "Vehicle state",
+    "chargeState": "Charging state",
+    "staleWarning": "No report from the car for over {hours} hours. The gateway may be down or signed out, or the car out of reach. Refresh asks it now.",
+    "staleNotice": "Last report from the car: {time}. What this page shows may be out of date.",
+    "pollingHint": "While the car drives or charges, the gateway asks it for news often. A parked car that has gone to sleep it asks about once a day, so data some hours old is normal then.",
+    "refreshNow": "Refresh now",
+    "withRelative": "{time} ({relative})"
+  },
   "offline": {
     "savedState": "No connection to GarageStack. This is the car as last seen, {time}.",
     "savedPage": "No connection to GarageStack. This page shows what this device last loaded, {time}.",
     "savedPageUnknown": "No connection to GarageStack. This page shows what this device last loaded."
+  },
+  "poi": {
+    "fee": {
+      "paid": "Paid",
+      "free": "Free"
+    },
+    "parking": {
+      "title": "Car park",
+      "layer": "Car parks",
+      "layerDesc": "Multi-storey and underground car parks, park and ride, and car parks with a name, from OpenStreetMap. Popups show the fee, height limit and spaces where they are known.",
+      "kind": {
+        "multiStorey": "Multi-storey",
+        "underground": "Underground",
+        "surface": "Open air"
+      },
+      "parkRide": "Park and ride",
+      "maxHeight": "Height limit {height}",
+      "capacity": "{count} spaces"
+    },
+    "carWash": {
+      "title": "Car wash",
+      "layer": "Car washes",
+      "layerDesc": "Car washes from OpenStreetMap.",
+      "selfService": "Self-service",
+      "automated": "Automatic"
+    },
+    "air": {
+      "title": "Air pump",
+      "layer": "Air pumps",
+      "layerDesc": "Places to pump up your tyres, at fuel stations and on their own, from OpenStreetMap.",
+      "atFuelStation": "At the fuel station"
+    },
+    "repair": {
+      "title": "Garage",
+      "layer": "Garages",
+      "layerDesc": "Car repair shops and tyre shops from OpenStreetMap.",
+      "tyres": "Tyre shop"
+    }
   }
 }

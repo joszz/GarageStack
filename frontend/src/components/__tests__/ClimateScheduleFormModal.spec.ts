@@ -6,6 +6,8 @@ import en from '@/locales/en.json'
 import ClimateScheduleFormModal from '../ClimateScheduleFormModal.vue'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useVehicleStore } from '@/stores/vehicle'
+import type { Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { DetailModalStub } from './stubs'
 
@@ -17,6 +19,35 @@ vi.mock('@/services/climateScheduleApi', () => ({
     delete: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   },
 }))
+
+const carSettings = vi.hoisted(() => ({ defaultMinutes: 10 }))
+
+vi.mock('@/services/vehicleApi', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/services/vehicleApi')>()
+  const none = {
+    hvBatteryCapacityKwh: null,
+    tyreLowBar: null,
+    tyreGoodBar: null,
+    tyreHighBar: null,
+    tyreDropBar: null,
+    auxBatteryLowVolt: null,
+    lowFuelPercent: null,
+    lowEvPercent: null,
+    climateRunMinutes: null,
+    vehicleType: null,
+  }
+  return {
+    ...original,
+    vehicleApi: {
+      ...original.vehicleApi,
+      settings: () =>
+        Promise.resolve({
+          values: none,
+          defaults: { ...none, climateRunMinutes: carSettings.defaultMinutes },
+        }),
+    },
+  }
+})
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -45,6 +76,27 @@ describe('ClimateScheduleFormModal', () => {
     vi.clearAllMocks()
     vi.mocked(climateScheduleApi.create).mockResolvedValue(schedule())
     vi.mocked(climateScheduleApi.update).mockResolvedValue(schedule())
+    carSettings.defaultMinutes = 10
+  })
+
+  it("starts a new schedule on the car's default length, and saves the one chosen", async () => {
+    carSettings.defaultMinutes = 20
+    const wrapper = await openForm()
+    await flushPromises()
+
+    expect(button(wrapper, '20 min').attributes('aria-pressed')).toBe('true')
+    await button(wrapper, '40 min').trigger('click')
+    await save(wrapper)
+
+    expect(vi.mocked(climateScheduleApi.create).mock.calls[0]![1].durationMinutes).toBe(40)
+  })
+
+  it('keeps the length an existing schedule has', async () => {
+    carSettings.defaultMinutes = 20
+    const wrapper = await openForm(schedule({ durationMinutes: 30 }))
+    await flushPromises()
+
+    expect(button(wrapper, '30 min').attributes('aria-pressed')).toBe('true')
   })
 
   it('saves a new schedule in the browser time zone, with its days as ISO weekdays in order', async () => {
@@ -67,6 +119,7 @@ describe('ClimateScheduleFormModal', () => {
       seatRightLevel: 0,
       onlyBelowC: null,
       onlyAboveC: null,
+      durationMinutes: 10,
     })
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
@@ -116,6 +169,35 @@ describe('ClimateScheduleFormModal', () => {
 
     expect(climateScheduleApi.create).not.toHaveBeenCalled()
     expect(wrapper.find('[role="alert"]').text()).toBe('Enter at least one outside temperature.')
+  })
+
+  describe('seat heating', () => {
+    const driverSeat = 'input[aria-label="Driver seat heat"]'
+
+    function carWithSeats(seatHeatingMaxLevel: number) {
+      useVehicleStore().vehicles = [{ vin: 'FAKEVN00000000001', seatHeatingMaxLevel } as Vehicle]
+    }
+
+    it('offers off and on for seats that only switch on and off, and saves a level above as on', async () => {
+      carWithSeats(1)
+      const wrapper = await openForm(schedule({ id: 5, seatLeftLevel: 3, seatRightLevel: 0 }))
+
+      expect(wrapper.find(driverSeat).attributes('max')).toBe('1')
+      await save(wrapper)
+
+      expect(vi.mocked(climateScheduleApi.update).mock.calls[0]![2].seatLeftLevel).toBe(1)
+    })
+
+    it('offers no seat heating where MG offers none remotely, and clears the levels a schedule had', async () => {
+      carWithSeats(0)
+      const wrapper = await openForm(schedule({ id: 6, seatLeftLevel: 2, seatRightLevel: 2 }))
+
+      expect(wrapper.find(driverSeat).exists()).toBe(false)
+      await save(wrapper)
+
+      const [, , request] = vi.mocked(climateScheduleApi.update).mock.calls[0]!
+      expect([request.seatLeftLevel, request.seatRightLevel]).toEqual([0, 0])
+    })
   })
 
   it('asks before deleting a schedule', async () => {

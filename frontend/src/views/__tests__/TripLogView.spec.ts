@@ -11,6 +11,7 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
+import { InlineTeleport } from '@/__tests__/inlineTeleport'
 
 vi.mock('@/services/tripLogApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/tripLogApi')>()
@@ -22,6 +23,7 @@ vi.mock('@/services/tripLogApi', async (importOriginal) => {
       setPurpose: vi.fn<typeof actual.tripLogApi.setPurpose>(),
       setHidden: vi.fn<typeof actual.tripLogApi.setHidden>(),
       mergeWithNext: vi.fn<typeof actual.tripLogApi.mergeWithNext>(),
+      unjoin: vi.fn<typeof actual.tripLogApi.unjoin>(),
       resolvePlaces: vi.fn<typeof actual.tripLogApi.resolvePlaces>(),
       editor: vi.fn<typeof actual.tripLogApi.editor>(),
     },
@@ -67,7 +69,7 @@ async function mountView() {
         TripRouteMap: true,
         StatsChartCard: true,
         RouterLink: true,
-        teleport: true,
+        teleport: InlineTeleport,
       },
     },
   })
@@ -76,7 +78,7 @@ async function mountView() {
 }
 
 function listedIds(wrapper: Awaited<ReturnType<typeof mountView>>) {
-  return wrapper.findAll('.trip-log-item').map((item) => item.find('.trip-log-item__date').text())
+  return wrapper.findAll('.trip-log-item').map((item) => item.find('.list-row__date').text())
 }
 
 function button(wrapper: Awaited<ReturnType<typeof mountView>>, text: string) {
@@ -85,7 +87,7 @@ function button(wrapper: Awaited<ReturnType<typeof mountView>>, text: string) {
 
 // Picks the trip at this place in the list, which opens its detail.
 async function pickTrip(wrapper: Awaited<ReturnType<typeof mountView>>, index: number) {
-  await wrapper.findAll('.trip-log-item__select')[index]!.trigger('click')
+  await wrapper.findAll('.list-row__select')[index]!.trigger('click')
   await flushPromises()
 }
 
@@ -119,6 +121,8 @@ let pinia: Pinia
 
 describe('TripLogView', () => {
   beforeEach(() => {
+    // The filters are saved, so one test's choice would otherwise open the next one's page.
+    localStorage.clear()
     pinia = createPinia()
     setActivePinia(pinia)
     vi.clearAllMocks()
@@ -161,22 +165,30 @@ describe('TripLogView', () => {
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
   })
 
-  it('folds the purposes behind one button, which says what it does', async () => {
+  it('sums the purposes up in a card that opens their distances in a dialog', async () => {
     const wrapper = await mountView()
-    const toggle = wrapper.get('.trip-log-figures__toggle')
+    const card = wrapper.get('.trip-log-totals__purposes .status-card')
 
-    expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.text()).toBe(en.tripLog.moreFigures)
-    expect(wrapper.find('.trip-log-figures--open').exists()).toBe(false)
+    // One business and one private trip of the same distance, and nothing left to classify.
+    expect(card.get('.status-card__label').text()).toBe(en.tripLog.withPurpose)
+    expect(card.get('.status-card__value').text()).toBe('100%')
+    expect(card.get('.status-card__segments').attributes('aria-label')).toBe(
+      'Business 50% of the distance, Commute 0% of the distance, ' +
+        'Private 50% of the distance, Unclassified 0% of the distance',
+    )
+    expect(card.findAll('.status-card__segment').map((part) => part.classes())).toEqual([
+      ['status-card__segment'],
+      ['status-card__segment', 'status-card__segment--info'],
+      ['status-card__segment', 'status-card__segment--success'],
+      ['status-card__segment'],
+    ])
 
-    await toggle.trigger('click')
-
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(toggle.text()).toBe(en.tripLog.fewerFigures)
-    expect(wrapper.find('.trip-log-figures--open').exists()).toBe(true)
-    // The folded section is named as what the button controls.
-    const id = toggle.attributes('aria-controls')!
-    expect(wrapper.find(`[id="${id}"]`).classes()).toContain('trip-log-totals')
+    await card.trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.get('.detail-modal__title').text()).toBe(en.tripLog.totalsLabel)
+    expect(
+      dialog.findAll('.trip-log-purpose-card .status-card__label').map((l) => l.text()),
+    ).toEqual(['Business (1)', 'Commute (0)', 'Private (1)', 'Unclassified (0)'])
   })
 
   it('lists the hidden trips once asked to, and counts them on the switch', async () => {
@@ -247,6 +259,32 @@ describe('TripLogView', () => {
     expect(button(wrapper, 'Join trips')).toHaveLength(0)
   })
 
+  it('undoes a join once confirmed, listing both trips again', async () => {
+    const restored = [
+      { ...trips[2]!, isJoined: false },
+      logEntry({ id: 4, startedAt: '2026-10-03T08:00:00Z' }),
+    ]
+    vi.mocked(tripLogApi.log).mockResolvedValue([trips[0]!, { ...trips[2]!, isJoined: true }])
+    vi.mocked(tripLogApi.unjoin).mockResolvedValue(restored)
+    const wrapper = await mountView()
+    expect(wrapper.findAll('.trip-log-item')).toHaveLength(2)
+
+    await pickTrip(wrapper, 0)
+    await button(wrapper, 'Undo join')[0]!.trigger('click')
+    expect(tripLogApi.unjoin).not.toHaveBeenCalled()
+
+    // The log is loaded again after the undo, since the second trip may start in another month.
+    vi.mocked(tripLogApi.log).mockResolvedValue([trips[0]!, ...restored])
+    const loads = vi.mocked(tripLogApi.log).mock.calls.length
+    await button(wrapper, 'Split trips')[0]!.trigger('click')
+    await flushPromises()
+
+    expect(tripLogApi.unjoin).toHaveBeenCalledWith(car.vin, 3)
+    expect(tripLogApi.log).toHaveBeenCalledTimes(loads + 1)
+    expect(button(wrapper, 'Split trips')).toHaveLength(0)
+    expect(wrapper.findAll('.trip-log-item')).toHaveLength(3)
+  })
+
   it('hides a trip, which then leaves the list', async () => {
     vi.mocked(tripLogApi.setHidden).mockResolvedValue({ ...trips[2]!, isHidden: true })
     const wrapper = await mountView()
@@ -285,6 +323,38 @@ describe('TripLogView', () => {
     expect(new Date(from).getMonth()).toBe(0)
     expect(new Date(to).getFullYear()).toBe(2027)
     expect(wrapper.get('.view-header__caption').text()).toBe('2026')
+  })
+
+  it('comes back on the period and the hidden trips it was left on', async () => {
+    const first = await mountView()
+    const dialog = await openFilters(first)
+    const month = dialog.findAll('select')[1]!
+    ;(month.element as HTMLSelectElement).selectedIndex = 0
+    await month.trigger('change')
+    await dialog.get('input[role="switch"]').setValue(true)
+    await flushPromises()
+    first.unmount()
+
+    const wrapper = await mountView()
+
+    expect(wrapper.get('.view-header__caption').text()).toBe('2026')
+    const [, from] = vi.mocked(tripLogApi.log).mock.lastCall!
+    expect(new Date(from).getMonth()).toBe(0)
+    expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Fri, 2 Oct', 'Thu, 1 Oct'])
+    expect(useUiSettingsStore(pinia).tripLogPeriod).toEqual({ year: 2026, month: null })
+  })
+
+  it('keeps no period for the current month, so it follows the calendar', async () => {
+    const wrapper = await mountView()
+    const dialog = await openFilters(wrapper)
+    const month = dialog.findAll('select')[1]!
+    ;(month.element as HTMLSelectElement).selectedIndex = 0
+    await month.trigger('change')
+    await month.setValue('9')
+    await flushPromises()
+
+    expect(wrapper.get('.view-header__caption').text()).toBe('October 2026')
+    expect(useUiSettingsStore(pinia).tripLogPeriod).toBeNull()
   })
 
   it('asks for no addresses while place names are switched off', async () => {
@@ -334,8 +404,9 @@ describe('TripLogView', () => {
   it('explains every total behind its info button', async () => {
     const wrapper = await mountView()
 
-    // All trips and four purposes; the driving figures explain themselves in their dialog.
-    expect(wrapper.findAll('.trip-log-figures .card-info-btn')).toHaveLength(5)
+    // All trips, the phone's sum of the purposes and the four purposes; the driving figures
+    // explain themselves in their dialog.
+    expect(wrapper.findAll('.trip-log-totals .card-info-btn')).toHaveLength(6)
 
     await wrapper.find('.trip-log-totals__all .card-info-btn').trigger('click')
     const dialog = wrapper.find('[role="dialog"]')
@@ -343,13 +414,39 @@ describe('TripLogView', () => {
     expect(dialog.text()).toContain(en.tripLog.cardDesc.allTrips)
   })
 
-  it('says how far the unclassified trips went', async () => {
+  it('marks every unclassified trip at once from a dialog behind the unclassified card', async () => {
     vi.mocked(tripLogApi.log).mockResolvedValue([logEntry({ id: 1 }), logEntry({ id: 2 })])
     const wrapper = await mountView()
+    const clickable = () => wrapper.findAll('.trip-log-totals .status-card--clickable')
 
-    expect(wrapper.find('.trip-log-bulk').text()).toContain(
-      '2 trips (85.0 km) have no purpose yet. Mark them all as:',
-    )
+    // All trips, the phone's sum of the purposes and the unclassified card; no row of buttons.
+    expect(clickable()).toHaveLength(3)
+    expect(wrapper.find('.trip-log-classify').exists()).toBe(false)
+
+    await clickable()[2]!.trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.get('.detail-modal__title').text()).toBe(en.tripLog.classifyTitle)
+    expect(dialog.text()).toContain('2 trips (85.0 km) have no purpose yet. Mark them all as:')
+
+    await dialog.findAll('.trip-log-classify button')[1]!.trigger('click')
+    await flushPromises()
+
+    expect(tripLogApi.setPurpose).toHaveBeenCalledWith(car.vin, [1, 2], 'commute')
+    expect(wrapper.find('.trip-log-classify').exists()).toBe(false)
+    expect(wrapper.find('.trip-log-totals').text()).toContain('Unclassified (0)')
+    expect(clickable()).toHaveLength(2)
+  })
+
+  it('opens the marking dialog in place of the purposes dialog on a phone', async () => {
+    vi.mocked(tripLogApi.log).mockResolvedValue([logEntry({ id: 1 })])
+    const wrapper = await mountView()
+
+    await wrapper.get('.trip-log-totals__purposes .status-card').trigger('click')
+    await wrapper.get('[role="dialog"] .status-card--clickable').trigger('click')
+
+    const dialogs = wrapper.findAll('[role="dialog"]')
+    expect(dialogs).toHaveLength(1)
+    expect(dialogs[0]!.get('.detail-modal__title').text()).toBe(en.tripLog.classifyTitle)
   })
 
   it('shows no detail on a narrow screen until a trip is picked, then in a dialog', async () => {
@@ -360,13 +457,13 @@ describe('TripLogView', () => {
 
     expect(wrapper.find('.detail-modal .trip-log-detail').exists()).toBe(true)
     expect(tripLogApi.editor).toHaveBeenCalledWith(car.vin, 1)
-    expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('trip-log-item--selected')
+    expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('list-row--selected')
   })
 
   it('shows the newest trip beside the list on a wide screen, until another is picked', async () => {
     wideWindow()
     const wrapper = await mountView()
-    const detail = () => wrapper.find('.trip-log-layout__detail .trip-log-detail')
+    const detail = () => wrapper.find('.list-detail__panel .trip-log-detail')
 
     expect(detail().exists()).toBe(true)
     expect(wrapper.find('.detail-modal .trip-log-detail').exists()).toBe(false)
@@ -375,6 +472,6 @@ describe('TripLogView', () => {
     await pickTrip(wrapper, 1)
 
     expect(tripLogApi.editor).toHaveBeenLastCalledWith(car.vin, 1)
-    expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('trip-log-item--selected')
+    expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('list-row--selected')
   })
 })

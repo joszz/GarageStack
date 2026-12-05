@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import { createPinia, setActivePinia } from 'pinia'
+import { useVehicleStore } from '@/stores/vehicle'
+import type { Vehicle } from '@/services/vehicleApi'
 import en from '@/locales/en.json'
 import NotificationPanel from '../NotificationPanel.vue'
 import type { AppNotification } from '@/services/notificationsApi'
@@ -10,6 +13,27 @@ import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
+// jsdom has no IntersectionObserver: this one reports the sentinel in view when a test says so.
+const observers: IntersectionObserverCallback[] = []
+class FakeIntersectionObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    observers.push(callback)
+  }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+
+async function scrollToTheEnd() {
+  for (const callback of observers)
+    callback(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as unknown as IntersectionObserver,
+    )
+  await flushPromises()
+}
+
 const notification: AppNotification = {
   id: 1,
   title: 'Low tyre pressure',
@@ -17,6 +41,24 @@ const notification: AppNotification = {
   category: 'low-tyre',
   createdAt: '2026-10-15T08:00:00Z',
   isArchived: false,
+}
+
+function car(id: number, vin: string, model: string): Vehicle {
+  return {
+    id,
+    vin,
+    model,
+    series: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    vehicleType: 'bev',
+    vehicleTypeOverride: null,
+    hvBatteryCapacityKwh: null,
+    supportsTargetSoc: false,
+    hasPowerTailgate: false,
+    seatHeatingMaxLevel: 3,
+    hasSteeringWheelHeating: true,
+    canHeatBatteryNow: true,
+  }
 }
 
 function mountPanel(props: Partial<InstanceType<typeof NotificationPanel>['$props']> = {}) {
@@ -28,6 +70,29 @@ function mountPanel(props: Partial<InstanceType<typeof NotificationPanel>['$prop
 }
 
 describe('NotificationPanel', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('names the car a notification is about when the account has more than one', () => {
+    useVehicleStore().vehicles = [
+      car(1, 'VIN00000000000001', 'MG HS'),
+      car(2, 'VIN00000000000002', 'MG4'),
+    ]
+    const wrapper = mountPanel({ notifications: [{ ...notification, vehicleId: 2 }] })
+
+    expect(wrapper.find('.notif-item__car').text()).toBe('MG4')
+    wrapper.unmount()
+  })
+
+  it('leaves the car out with one car on the account', () => {
+    useVehicleStore().vehicles = [car(1, 'VIN00000000000001', 'MG4')]
+    const wrapper = mountPanel({ notifications: [{ ...notification, vehicleId: 1 }] })
+
+    expect(wrapper.find('.notif-item__car').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('says the list could not be loaded instead of claiming there is nothing, and offers a retry', async () => {
     const wrapper = mountPanel({ fetchError: new TypeError('Failed to fetch') })
 
@@ -74,8 +139,199 @@ describe('NotificationPanel', () => {
   })
 })
 
+describe('NotificationPanel tabs and bulk actions', () => {
+  const archived: AppNotification = {
+    ...notification,
+    id: 2,
+    title: 'Charging complete',
+    isArchived: true,
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  function footerButton(wrapper: ReturnType<typeof mountPanel>, text: string) {
+    return wrapper
+      .find('.detail-modal__footer')
+      .findAll('button')
+      .find((b) => b.text() === text)
+  }
+
+  it('shows the active notifications first and the archived ones on their own tab', async () => {
+    const wrapper = mountPanel({ notifications: [notification, archived] })
+    const tabs = wrapper.findAll('[role=tab]')
+
+    expect(tabs.map((tab) => tab.attributes('aria-label'))).toEqual([
+      en.notifications.active,
+      en.notifications.archived,
+    ])
+    expect(wrapper.findAll('.notif-item__title').map((n) => n.text())).toEqual([notification.title])
+
+    await tabs[1]!.trigger('click')
+
+    expect(wrapper.findAll('.notif-item__title').map((n) => n.text())).toEqual([archived.title])
+    expect(wrapper.get('[role=tabpanel]').attributes('aria-labelledby')).toBe(
+      tabs[1]!.attributes('id'),
+    )
+    wrapper.unmount()
+  })
+
+  it('shows a tab a page at a time, and the next page as the list scrolls to its end', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...notification, id: i + 10 }))
+    const wrapper = mountPanel({ notifications: many })
+    await flushPromises()
+
+    expect(wrapper.findAll('.notif-item')).toHaveLength(10)
+    await scrollToTheEnd()
+    expect(wrapper.findAll('.notif-item')).toHaveLength(12)
+    wrapper.unmount()
+  })
+
+  it('asks in the footer before deleting them all, and deletes on Confirm', async () => {
+    const wrapper = mountPanel({ notifications: [notification] })
+
+    await footerButton(wrapper, en.notifications.deleteAll)!.trigger('click')
+    expect(wrapper.text()).toContain(en.notifications.confirmDeleteAll)
+    expect(wrapper.emitted('deleteAll')).toBeUndefined()
+
+    await footerButton(wrapper, en.common.confirm)!.trigger('click')
+    expect(wrapper.emitted('deleteAll')).toEqual([[null]])
+    expect(wrapper.text()).not.toContain(en.notifications.confirmDeleteAll)
+    wrapper.unmount()
+  })
+
+  it('archives nothing when the question is cancelled', async () => {
+    const wrapper = mountPanel({ notifications: [notification] })
+
+    await footerButton(wrapper, en.notifications.archiveAll)!.trigger('click')
+    await footerButton(wrapper, en.common.cancel)!.trigger('click')
+
+    expect(wrapper.emitted('archiveAll')).toBeUndefined()
+    expect(footerButton(wrapper, en.notifications.archiveAll)).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('offers no Archive all on the archived tab, and drops a question asked on the other tab', async () => {
+    const wrapper = mountPanel({ notifications: [notification, archived] })
+
+    await footerButton(wrapper, en.notifications.archiveAll)!.trigger('click')
+    await wrapper.findAll('[role=tab]')[1]!.trigger('click')
+
+    expect(wrapper.text()).not.toContain(en.notifications.confirmArchiveAll)
+    expect(footerButton(wrapper, en.notifications.archiveAll)).toBeUndefined()
+    expect(footerButton(wrapper, en.notifications.deleteAll)).toBeDefined()
+    wrapper.unmount()
+  })
+})
+
+describe('NotificationPanel car filter', () => {
+  const first = car(1, 'VIN00000000000001', 'MG HS')
+  const second = car(2, 'VIN00000000000002', 'MG4')
+  const hs = { ...notification, id: 11, title: 'HS tyre', vehicleId: 1 }
+  const mg4 = { ...notification, id: 12, title: 'MG4 tyre', vehicleId: 2 }
+  const account = { ...notification, id: 13, title: 'MG sign-in failed', vehicleId: null }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  const titles = (wrapper: ReturnType<typeof mountPanel>) =>
+    wrapper.findAll('.notif-item__title').map((n) => n.text())
+
+  function chip(wrapper: ReturnType<typeof mountPanel>, label: string) {
+    return wrapper.findAll('.toggle-chip').find((b) => b.text() === label)
+  }
+
+  async function confirmInFooter(wrapper: ReturnType<typeof mountPanel>, action: string) {
+    const footer = () => wrapper.find('.detail-modal__footer').findAll('button')
+    await footer()
+      .find((b) => b.text() === action)!
+      .trigger('click')
+    await footer()
+      .find((b) => b.text() === en.common.confirm)!
+      .trigger('click')
+  }
+
+  it('offers no filter with one car, and lists every notification', () => {
+    useVehicleStore().vehicles = [first]
+    const wrapper = mountPanel({ notifications: [hs, account] })
+
+    expect(wrapper.find('.notif-panel__cars').exists()).toBe(false)
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('archives and deletes everything with one car, as before the filter existed', async () => {
+    useVehicleStore().vehicles = [first]
+    const wrapper = mountPanel({ notifications: [hs, account] })
+
+    await confirmInFooter(wrapper, en.notifications.archiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll)
+
+    expect(wrapper.emitted('archiveAll')).toEqual([[null]])
+    expect(wrapper.emitted('deleteAll')).toEqual([[null]])
+    wrapper.unmount()
+  })
+
+  it("starts on all cars, and shows one car's notifications with the account's own", async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+
+    expect(chip(wrapper, en.notifications.scopeAll)!.attributes('aria-pressed')).toBe('true')
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
+
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    expect(titles(wrapper)).toEqual(['MG4 tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('archives and deletes only what it shows for the chosen car', async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+
+    await chip(wrapper, 'MG HS')!.trigger('click')
+    await confirmInFooter(wrapper, en.notifications.archiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll)
+
+    expect(wrapper.emitted('archiveAll')).toEqual([[1]])
+    expect(wrapper.emitted('deleteAll')).toEqual([[1]])
+    wrapper.unmount()
+  })
+
+  it('shows everything again once the account is down to one car, whatever was chosen', async () => {
+    const vehicles = useVehicleStore()
+    vehicles.vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4, account] })
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    vehicles.vehicles = [first]
+    await flushPromises()
+
+    expect(wrapper.find('.notif-panel__cars').exists()).toBe(false)
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  it('opens on all cars again', async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4] })
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    await wrapper.setProps({ open: false })
+    await wrapper.setProps({ open: true })
+
+    expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre'])
+    wrapper.unmount()
+  })
+})
+
 describe('NotificationPanel without the server', () => {
-  beforeEach(() => setBrowserOnline(false))
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    setBrowserOnline(false)
+  })
   afterEach(() => {
     vi.restoreAllMocks()
     resetConnection()
@@ -86,7 +342,7 @@ describe('NotificationPanel without the server', () => {
 
     expect(wrapper.text()).toContain(notification.title)
     expect(wrapper.find('.notif-item__actions').exists()).toBe(false)
-    expect(wrapper.find('.notif-panel__footer').exists()).toBe(false)
+    expect(wrapper.find('.detail-modal__footer').findAll('button')).toHaveLength(0)
     wrapper.unmount()
   })
 })

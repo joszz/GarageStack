@@ -29,28 +29,29 @@
     "map": "Mapa",
     "tripLog": "Registro de viaje",
     "chargeHistory": "Historial de carga",
-    "climateSchedules": "Programación del climatizador",
-    "maintenance": "Mantenimiento",
+    "planner": "Planificador",
     "logs": "Registros",
-    "menuLabel": "Menú"
+    "menuLabel": "Menú",
+    "vehicle": "Coche"
   },
   "chargeHistory": {
     "title": "Historial de carga",
-    "subtitle": "Sesiones reconstruidas a partir de los estados de carga registrados. La energía es el cambio en los kWh de batería comunicados por el coche; los demás datos dependen de la telemetría disponible.",
-    "period": "Periodo",
-    "lastDays": "Últimos {days} días",
+    "subtitle": "Cada carga del periodo elegido en Filtros, reconstruida a partir de lo que comunicó el coche mientras cargaba. Abre una sesión para ver su curva de potencia, dónde cargó y la distancia y la energía desde la carga anterior. Los kWh son el cambio en la lectura de batería del propio coche, no lo que entregó el cargador.",
+    "periodDesc": "Los días cuyas sesiones de carga se muestran y suman.",
     "sessions": "Sesiones",
-    "defaultRate": "Precio predeterminado por kWh (€)",
+    "defaultRate": "Precio predeterminado por kWh",
     "costOfRefills": "Coste de las recargas",
     "pricedSessions": "{count} sesiones con precio",
     "setRate": "Introduce una tarifa",
-    "fullSessionPrice": "Precio total de la sesión (€)",
+    "fullSessionPrice": "Precio total de la sesión",
     "estimatedCost": "Coste estimado",
     "sessionCost": "Coste de la sesión",
     "savePrice": "Guardar precio",
     "clearPrice": "Quitar precio manual",
     "timeCharging": "Tiempo de carga",
     "ongoing": "En curso",
+    "unseen": "Carga no vista",
+    "unseenHint": "Ninguna lectura captó esta carga. Se reconstruye a partir de las horas que el coche comunicó después, con el nivel de batería de justo antes y justo después. Su potencia no se conoce.",
     "stateOfCharge": "Nivel de batería",
     "odometer": "Odómetro",
     "batteryEnergyGained": "Energía ganada en la batería",
@@ -58,13 +59,20 @@
     "power": "Potencia de carga",
     "locationMap": "Mapa del lugar de carga",
     "locationUnavailable": "No se comunicó la ubicación de esta sesión.",
-    "distanceSincePreviousCharge": "Distancia desde la última carga",
-    "energyUsedSincePreviousCharge": "Energía consumida desde la última carga",
-    "consumptionSincePreviousCharge": "Consumo desde la última carga",
+    "session": "Sesión de carga",
+    "kindCharge": "Carga {kind}",
+    "energyAdded": "Energía añadida",
+    "duration": "Duración",
+    "peakPower": "Potencia máxima",
+    "sinceLastCharge": "Desde la última carga",
+    "distance": "Distancia",
+    "energyUsed": "Energía consumida",
+    "consumption": "Consumo",
     "noPowerData": "No se registraron lecturas de potencia de carga para esta sesión.",
     "notReported": "No comunicado",
     "empty": "Todavía no hay sesiones de carga disponibles.",
     "cardDesc": {
+      "withPurpose": "Qué parte de la distancia de este periodo tiene un motivo: negocios, conmutación o privado. La barra muestra la parte de cada motivo en su color, y lo que queda sin clasificar en ámbar. Toca la tarjeta para ver la distancia por propósito.",
       "sessions": "El número de sesiones de carga en el periodo elegido, reconstruidas a partir del estado de carga que envió el coche. Una sesión en curso también cuenta.",
       "costOfRefills": "El total de este periodo. El precio manual de una sesión tiene prioridad; de lo contrario, se multiplica la tarifa predeterminada por la energía de batería comunicada. Se excluyen las sesiones sin energía utilizable; el cargador puede suministrar más energía de la que llega a la batería.",
       "batteryEnergyGained": "El aumento de energía en la batería, sumado en todas las sesiones: la energía que llegó a la batería, menor que la que entregó el cargador. Solo se muestra cuando se conoce la capacidad de la batería: en un BEV por el propio coche, en un híbrido enchufable cuando se configura la capacidad real del paquete.",
@@ -74,10 +82,13 @@
   "dashboard": {
     "title": "Panel",
     "noData": "No hay datos disponibles",
+    "firstRunHint": "Todavía no ha llegado nada del coche. Tras el primer arranque, la pasarela inicia sesión en tu cuenta de MG y pide al coche su estado, lo que tarda unos minutos; un coche dormido informa cuando vuelve a despertarse. ¿Sigue sin llegar nada después de una hora?",
     "cardWithoutData": "Oculta hasta que tu coche envíe este dato",
     "editLayout": "Editar diseño",
     "doneEditing": "Hecho",
+    "editingLayout": "Editando el diseño",
     "resetLayout": "Restablecer los valores predeterminados",
+    "resetLayoutShort": "Restablecer",
     "hideCard": "Ocultar tarjeta",
     "showCard": "Mostrar tarjeta",
     "cardInfoBtn": "Información de la tarjeta",
@@ -100,7 +111,7 @@
       "lights": "Estado de encendido o apagado de las luces altas, bajas y de posición.",
       "efficiencyDistance": "Distancia total recorrida hasta el momento hoy.",
       "efficiencyEnergy": "Lo que ha usado el coche desde medianoche. En un BEV o PHEV que es energía eléctrica a través de la batería de alto voltaje, en kilovatios-hora. En un HEV, el mismo contador lleva el total de combustible de la computadora de viaje, por lo que se muestra en litros.",
-      "efficiencyCharge": "Distancia recorrida desde la última sesión de carga.",
+      "efficiencyCharge": "Distancia recorrida desde que terminó la última carga. Si el coche la informa por sí mismo, se muestra esa cifra. Si no, o si informa más de lo que avanzó el cuentakilómetros desde la carga (algunos coches envían la distancia desde la entrega), GarageStack la calcula: el cuentakilómetros actual menos el cuentakilómetros en el que terminó la última carga. Esa carga es una que una lectura captó, una de la que el coche indica cuándo terminó o, para una carga entre dos lecturas, una subida de 2 puntos o más del nivel de batería con el coche parado. Aparece cuando se conoce una carga así, y una cifra calculada de este modo se muestra con ≈ delante. Solo relevante para PHEV y BEV.",
       "efficiencySinceCharge": "Energía consumida por distancia desde la última carga, en {energyPerDistance}; un valor {energyBetter}. Procede de los contadores propios de la batería desde la última carga, que empiezan de nuevo en cada carga. Solo aplica a PHEV y BEV.",
       "efficiencyRatio": "Consumo de energía o combustible para la distancia recorrida hoy. En BEV y PHEV se muestra como {energyPerDistance}; un valor {energyBetter} y permite calcular el coste eléctrico por {distance}. En HEV se muestra el consumo de combustible como {fuelConsumption}; {fuelBetter}: conducir por autopista suele dar un consumo mejor que los trayectos cortos con paradas y arranques, especialmente con el motor frío. Si aún no hay datos de conducción, los HEV y PHEV muestran una estimación del consumo ({distancePerPercent}) calculada a partir de la autonomía que indica el coche.",
       "speed": "Velocidad actual del vehículo según lo informado por la puerta de enlace.",
@@ -112,7 +123,8 @@
       "maintenance": "Elementos de mantenimiento próximos y vencidos según los intervalos de servicio que usted defina. Haga clic en la página Mantenimiento para añadir elementos o registrar un servicio completado.",
       "rdw": "Fecha de vencimiento de la APK y días restantes, llamadas a revisión pendientes y seguro WAM, según los datos de la RDW para la matrícula neerlandesa del coche. Pulsa para consultar el riesgo y la reparación de cada llamada a revisión.",
       "climateSchedule": "Cuándo se encenderá la calefacción o la refrigeración del coche según la próxima programación."
-    }
+    },
+    "subtitle": "Lo último que comunicó el coche. Un coche aparcado solo se comunica de vez en cuando, así que el menú muestra cuándo se registraron estos datos, y Actualizar le pide datos nuevos. Toca la presión de un neumático, o el nivel de carga o de combustible junto al coche, para ver su historial, y la (i) de una tarjeta para saber qué muestra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover, ocultar o mostrar tarjetas. Las tarjetas que aparecen dependen del tipo de coche, que puedes ajustar a mano en Ajustes > Vehículo."
   },
   "statistics": {
     "insightsSectionLabel": "Información estadística",
@@ -129,7 +141,10 @@
       "batteryVoltageTrend": "Tendencia de 12 V",
       "parkingLocations": "Ubicaciones de estacionamiento",
       "electricShare": "Electric share hoy",
-      "avgSpeed": "Velocidad media"
+      "avgSpeed": "Velocidad media",
+      "fullBatteryRange": "Autonomía con la batería llena",
+      "distancePerCharge": "Distancia por carga",
+      "chargeHabit": "Carga habitual"
     },
     "cardDesc": {
       "distanceInRange": "Distancia que el coche ha contado en el período seleccionado, según su propio contador diario, para que coincida con la energía consumida. Si el coche no tiene ese contador, se usa el total de sus viajes.",
@@ -139,17 +154,22 @@
       "periodEfficiency": "Lo que el coche ha consumido por distancia en el período seleccionado: la energía (o el combustible) que ha contado, dividida por la distancia que ha contado en los mismos días. Un valor más bajo es mejor. Las pérdidas mientras está aparcado también cuentan, así que un coche que pasa mucho tiempo parado muestra un valor más alto. Se muestra cuando el período tiene al menos {min} de conducción.",
       "climateUsage": "Porcentaje de lecturas registradas en las que estaba activo el preacondicionamiento remoto del climatizador. No incluye el uso del aire acondicionado durante la conducción.",
       "commutePattern": "La hora del día con más inicios de viaje en el período seleccionado: su hora más común para conducir.",
-      "batteryVoltageTrend": "Cambio en el voltaje medio de la batería de 12 V entre el inicio y el final del período seleccionado. Si hay menos de dos días de datos, muestra el voltaje actual.",
+      "batteryVoltageTrend": "Cuánto cambió la tensión en reposo de la batería de 12V en el periodo: la media de la lectura más baja aparcado de cada día en la última semana frente a la primera. Si baja, la batería se debilita o algo la descarga. Muestra la tensión actual con menos de dos días de lecturas.",
       "parkingLocations": "Número de lugares de estacionamiento distintos utilizados en todos los viajes en el período seleccionado, según coordenadas GPS redondeadas.",
       "electricShare": "Porcentaje estimado de la conducción reciente realizada con energía eléctrica. Se calcula a partir de la distancia recorrida desde la última carga y la distancia total. Solo es útil para PHEV, cuya batería se puede cargar desde la red.",
-      "avgSpeed": "Velocidad media durante el período seleccionado, calculada con todos los puntos GPS registrados y excluyendo las paradas."
+      "avgSpeed": "Velocidad media durante el período seleccionado, calculada con todos los puntos GPS registrados y excluyendo las paradas.",
+      "fullBatteryRange": "Cuánto recorre el coche con la batería llena según tu forma de conducir, calculado con las cargas del período: la distancia recorrida por cada porcentaje de batería usado entre una carga y la siguiente, por 100. Se descartan los pares demasiado cortos para leer y los que se alejan del resto porque entre ellos hubo una carga que no se vio. Hacen falta al menos tres pares utilizables, y solo vale para un BEV, porque la distancia de un híbrido incluye gasolina.",
+      "distancePerCharge": "La distancia que se recorre normalmente desde el final de una carga hasta el final de la siguiente, como valor central de las cargas del período, de modo que un tramo muy largo (una carga que la app no vio) no la sube. Hacen falta al menos tres cargas después de la primera. La distancia de un híbrido enchufable incluye lo recorrido con gasolina.",
+      "chargeHabit": "El nivel medio de batería con el que empezaron y terminaron las cargas completadas del período, entre las que informaron ambos. Hacen falta al menos tres cargas."
     },
     "chartDesc": {
       "evChart": "Nivel de carga medio diario de la batería eléctrica durante el período seleccionado.",
       "tyreChart": "Presión media diaria de cada neumático durante el período seleccionado. El intervalo habitual para un turismo es de {low} a {high} {unit}.",
       "hybridSocChart": "Nivel medio diario de la batería eléctrica y del combustible durante el período seleccionado. Permite comparar cómo cambian ambas fuentes de energía.",
       "dailyKwhChart": "Las barras son los kWh tomados de la batería por día, semana o mes, según el propio contador del coche, incluidas las pérdidas mientras está aparcado. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio del contador. La línea es la eficiencia en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
-      "dailyFuelChart": "Las barras son el combustible consumido por día, semana o mes, según el contador del ordenador de a bordo. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio. La línea es el consumo en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor."
+      "dailyFuelChart": "Las barras son el combustible consumido por día, semana o mes, según el contador del ordenador de a bordo. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio. La línea es el consumo en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
+      "temperatureChart": "Lo que usó el coche por distancia, en {unit}, en los días del periodo elegido agrupados por su temperatura exterior media, los más fríos a la izquierda. Cuanto más bajo, mejor. Muestra cuánto más necesita el coche con frío. Se omite un grupo cuyos días suman menos de {min} de conducción.",
+      "battery12vChart": "La lectura más baja de la batería de 12V cada día con el coche aparcado, que es donde reposa: unos 12,6 V llena, 12,4 V tres cuartos, 12,2 V a la mitad y por debajo de 12,0 V baja. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera. Una semana o un mes muestra su día más bajo. Una línea que no deja de bajar, o que cae por debajo del nivel de aviso, apunta a una batería débil o a algo que la descarga."
     },
     "hybridSocChart": "EV y niveles de combustible",
     "weekOf": "Semana de {date}",
@@ -163,22 +183,12 @@
       "week": "Uso de combustible por semana ({unit})",
       "month": "Uso de combustible por mes ({unit})"
     },
-    "period": {
-      "label": "Período",
-      "desc": "Los días que cubren las estadísticas. Los períodos más largos se registran por semana y por mes más allá de un año.",
-      "preset": {
-        "last7": "Últimos 7 días",
-        "last30": "Últimos 30 días",
-        "last90": "Últimos 90 días",
-        "thisMonth": "Este mes",
-        "lastMonth": "El mes pasado",
-        "thisYear": "Este año",
-        "lastYear": "El año pasado",
-        "custom": "Fechas personalizadas"
-      },
-      "from": "De",
-      "to": "A"
+    "temperatureChart": {
+      "fuel": "Consumo según la temperatura exterior",
+      "energy": "Eficiencia según la temperatura exterior"
     },
+    "temperatureBand": "{from} a {to} {unit}",
+    "periodDesc": "Los días que cubren las estadísticas. Los períodos más largos se registran por semana y por mes más allá de un año.",
     "months": {
       "title": "Por mes",
       "month": "Mes",
@@ -189,7 +199,28 @@
       "efficiency": "Eficiencia ({unit})",
       "total": "Total",
       "needsLongerPeriod": "Se muestra con un periodo de más de un mes"
+    },
+    "subtitle": "Cifras del periodo elegido en Filtros, calculadas a partir de los trayectos y datos que comunicó el coche. Los gráficos muestran un punto por día hasta unos tres meses, por semana hasta un año y por mes a partir de ahí, y un periodo de más de un mes añade una tabla por mes. La (i) de una tarjeta explica cómo se calcula su cifra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover u ocultar tarjetas.",
+    "battery12vChart": {
+      "title": "Batería de 12V",
+      "lowest": "Mínima aparcado (V)",
+      "warning": "Nivel de aviso, {volts} V"
     }
+  },
+  "battery12vHistory": {
+    "title": "Batería de 12V",
+    "chartDesc": "Dónde reposó la batería de 12V cada día del último mes: su lectura más baja con el coche aparcado. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera.",
+    "noData": "Aún no hay lecturas de 12V aparcado en el último mes.",
+    "monthTitle": "Último mes",
+    "lowest": "Mínima, el {date}",
+    "belowWarning": "Días por debajo de {volts}",
+    "days": "{count} día | {count} días",
+    "trend": {
+      "steady": "Se mantiene estable",
+      "dropping": "Bajando",
+      "rising": "Subiendo"
+    },
+    "guide": "Aparcada, una batería de 12V sana reposa entre unos 12,4 y 12,8 V; 12,2 V es aproximadamente media carga y por debajo de 12,0 V es baja. Una noche fría puede restarle una décima. Conviene revisar una batería que no deja de bajar o que reposa baja noche tras noche."
   },
   "directions": {
     "google": "Ruta a pie en Google Maps",
@@ -217,7 +248,7 @@
     "wentOnline": "El vehículo está en línea",
     "wentOffline": "El vehículo se desconectó",
     "gatewaySignedOut": "Error al iniciar sesión en MG",
-    "gatewaySignedOutHint": "La pasarela no puede iniciar sesión en la cuenta de MG, así que no llegan datos nuevos del coche. Lo vuelve a intentar cada 15 minutos.",
+    "gatewaySignedOutHint": "La pasarela no puede iniciar sesión en la cuenta de MG, así que no llegan datos nuevos del coche. Lo vuelve a intentar cada 15 minutos. Lo más habitual es que la app de MG u otro programa haya iniciado sesión con la misma cuenta, ya que MG solo permite una sesión a la vez, o que haya cambiado la contraseña.",
     "fuel": "Combustible",
     "range": "Alcance",
     "odometer": "Odómetro",
@@ -308,7 +339,8 @@
     },
     "climateDetail": {
       "seatLeft": "Calefacción del asiento del conductor",
-      "seatRight": "Calefacción del asiento del pasajero"
+      "seatRight": "Calefacción del asiento del pasajero",
+      "seatNotRemote": "MG no ofrece la calefacción de los asientos a distancia para este coche, así que solo se enciende desde el propio coche."
     },
     "speed": "Velocidad",
     "topSpeed": "Velocidad máxima (último viaje)",
@@ -356,7 +388,8 @@
     "batteryHeating": {
       "title": "Calefacción por batería",
       "schedule": "Programación",
-      "startTime": "Hora de inicio"
+      "startTime": "Hora de inicio",
+      "scheduleOnly": "Este coche solo calienta su batería según una programación: MG no acepta una orden para empezar ahora."
     },
     "windowsOpenCount": "{n} abierto"
   },
@@ -364,6 +397,7 @@
     "climate": "Climatización",
     "seat": {
       "off": "Apagado",
+      "on": "Encendido",
       "low": "Bajo",
       "medium": "Medio",
       "high": "Alto"
@@ -373,11 +407,21 @@
     "unlock": "Desbloqueo",
     "temperature": "Temperatura del aire acondicionado",
     "rearDefroster": "Descongelador trasero",
+    "steeringWheelHeating": "Volante calefactado",
     "mode": {
       "label": "Modo del climatizador",
       "on": "Clima",
       "blowingonly": "Solo ventilador",
       "front": "Descongelador frontal"
+    },
+    "climateRun": {
+      "length": "Mantener el climatizador",
+      "minutes": "{minutes} min",
+      "until": "Mantiene el climatizador hasta las {time}",
+      "untilShort": "hasta las {time}",
+      "extend": "+{minutes} min",
+      "restartFailed": "El climatizador se ha parado antes: el coche no lo ha vuelto a activar. {detail}",
+      "restartUnanswered": "Puede que el climatizador se haya parado antes: el coche no ha respondido cuando debía volver a activarse."
     },
     "findMyCar": "Encontrar mi auto",
     "findMyCarActivate": "Activar",
@@ -394,6 +438,8 @@
     "stopCharging": "Detener",
     "plugInFirst": "Conecta el coche para empezar a cargar.",
     "confirmUnlockCable": "Toque nuevamente para desbloquear",
+    "confirmUnlock": "Toque nuevamente para desbloquear",
+    "confirmStopCharging": "Toque nuevamente para detener",
     "openBoot": "Abrir el maletero",
     "confirmOpenBoot": "Toque nuevamente para abrir",
     "openTailgate": "Abrir",
@@ -410,6 +456,8 @@
     "saveSchedule": "Guardar programación",
     "refresh": "Actualizar",
     "pending": "Enviado - esperando auto...",
+    "accepted": "Hecho por el auto - esperando su nuevo estado...",
+    "noAnswer": "Aún no hay respuesta del auto. Puede que todavía lo haga; vuelva a comprobarlo en un minuto.",
     "error": "Comando fallido",
     "rejected": "El auto no ejecutó el comando"
   },
@@ -418,11 +466,7 @@
     "shownDay": "Mostrando {day}",
     "showPeriod": "Volver al período",
     "noTrips": "No hay viajes registrados",
-    "dateRange": "Período",
-    "last7days": "Últimos 7 días",
-    "last30days": "Últimos 30 días",
-    "last90days": "Últimos 90 días",
-    "dateRangeDesc": "Filtra los viajes mostrados en el mapa y en la lista",
+    "periodDesc": "Filtra los viajes mostrados en el mapa y en la lista",
     "heatmap": "Mapa de calor",
     "heatmapDesc": "Muestra la frecuencia con la que se condujo cada carretera, medida por distancia en lugar de por tiempo de permanencia en ella",
     "routeOutline": "Esquema de ruta",
@@ -435,6 +479,14 @@
     "speedOverlayDesc": "Visible cuando se selecciona un solo viaje",
     "speedLimitOverlay": "Límites de velocidad",
     "speedLimitOverlayDesc": "Colorea el viaje seleccionado según lo que OpenStreetMap dice que está señalizado a lo largo de él.",
+    "layerTabs": {
+      "label": "Grupos de capas",
+      "routes": "Todos los viajes",
+      "routesShort": "Rutas",
+      "trip": "Viaje seleccionado",
+      "tripShort": "Viaje",
+      "places": "Lugares"
+    },
     "speedLimitUnder": "Dentro del límite",
     "speedLimitOver": "Por encima del límite",
     "speedLimitUnknown": "Sin límite en OSM",
@@ -455,6 +507,8 @@
     "chargingStalls": "puesto",
     "fuelStations": "Estaciones de combustible",
     "fuelStationsDesc": "Muestra las estaciones de combustible cercanas a su posición.",
+    "phoneGps": "GPS del teléfono",
+    "phoneGpsDesc": "Añade a los trayectos los tramos que registró un teléfono (con Dawarich o la aplicación), dibujados con puntos. Desactivado, el mapa muestra solo lo que registró el propio coche.",
     "serviceAreas": "Áreas de servicio de autopistas",
     "serviceAreasDesc": "Muestra las áreas de servicio de autopistas y paradas de descanso cercanas a su posición.",
     "speedCameras": "Radares de tráfico",
@@ -492,7 +546,8 @@
     "inProgress": "Viaje en curso",
     "durationMinutes": "{n} min",
     "durationHoursMinutes": "{h}h {m}m",
-    "editRoute": "Editar ruta"
+    "editRoute": "Editar ruta",
+    "subtitle": "Todos los trayectos del periodo elegido en Filtros, con un mapa de calor de las carreteras por las que más conduces. Elige un trayecto en la lista o en el mapa para ver su ruta por las carreteras que recorrió. Los botones del mapa lo centran en el coche y eligen qué dibuja, como los colores de velocidad, los límites de velocidad y las estaciones de carga o de servicio. Los tramos punteados los registró un teléfono y no el coche, y el lápiz de un trayecto seleccionado corrige una ruta que el coche registró mal."
   },
   "pwa": {
     "install": {
@@ -524,6 +579,7 @@
     "empty": "Sin notificaciones",
     "active": "Activa",
     "archived": "Archivado",
+    "listsLabel": "Listas de notificaciones",
     "archive": "Archivo",
     "archiveAll": "Archivar todo",
     "delete": "Eliminar",
@@ -535,9 +591,13 @@
     "minutesAgo": "Hace {n} min",
     "hoursAgo": "Hace {n} h",
     "typeFilter": "Tipo de filtro",
-    "typeFilterDesc": "Elija qué tipos de notificaciones muestra y recibe este dispositivo.",
+    "typeFilterDesc": "Elija qué tipos de notificaciones muestra y recibe este dispositivo. Los resúmenes semanal y mensual están desactivados hasta que los actives, y solo llegan a un dispositivo con las notificaciones push activadas.",
     "selectAll": "Seleccionar todo",
     "deselectAll": "Deseleccionar todo",
+    "scope": "Coche",
+    "scopeDesc": "Elija para qué coche es la lista de abajo. Un tipo desactivado para todos los coches sigue desactivado para cada coche.",
+    "scopeAll": "Todos los coches",
+    "offForAllCars": "Desactivado para todos los coches",
     "categories": {
       "lowTyre": "Baja presión de neumáticos",
       "highTyre": "Alta presión de neumáticos",
@@ -552,6 +612,7 @@
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
       "climateSchedule": "Clima programado",
+      "climateRun": "Climatizador durante más tiempo (se para pronto, parado antes)",
       "maintenance": "Recordatorios de mantenimiento",
       "rdw": "APK, llamadas a revisión y seguro (RDW)",
       "low12v": "Batería baja de 12 V",
@@ -559,7 +620,9 @@
       "gatewayLogin": "Error al iniciar sesión en MG",
       "dataStale": "No hay datos del coche",
       "placeArrival": "Llegó a casa o al trabajo",
-      "placeDeparture": "Salió de casa o del trabajo"
+      "placeDeparture": "Salió de casa o del trabajo",
+      "weeklySummary": "Resumen semanal (lunes por la mañana)",
+      "monthlySummary": "Resumen mensual (el día 1)"
     }
   },
   "auth": {
@@ -582,6 +645,44 @@
     "ssoFailed": "Error en el inicio de sesión único, inténtalo de nuevo",
     "noSignInMethod": "No hay ningún método de inicio de sesión configurado. Establezca una contraseña de inicio de sesión o un proveedor de OIDC.",
     "apiUnreachable": "No se pudo acceder a la API. Puede que todavía esté empezando."
+  },
+  "account": {
+    "title": "Cuenta",
+    "open": "Cuenta de {name}",
+    "sessionSection": "Sesión",
+    "signInMethod": "Sesión iniciada con",
+    "methodPassword": "Contraseña",
+    "methodProvider": "Inicio de sesión único",
+    "sessionEnds": "La sesión termina",
+    "signOutOthersHint": "Cada dispositivo tiene su propia sesión. Cerrar la sesión en los demás dispositivos termina todas las sesiones de esta cuenta salvo esta. Los tokens API y los calendarios no son sesiones y siguen funcionando.",
+    "signOutOthers": "Cerrar sesión en otros dispositivos",
+    "confirmSignOutOthers": "Toca de nuevo para cerrar sesión en otros dispositivos",
+    "othersSignedOut": "Se ha cerrado la sesión en todos los demás dispositivos.",
+    "signOutOthersFailed": "No se pudo cerrar la sesión en los demás dispositivos. Inténtalo de nuevo.",
+    "securitySection": "Seguridad",
+    "notices": {
+      "sharedMgPassword": "El inicio de sesión usa la contraseña de tu cuenta MG, porque AUTH_PASSWORD no está definido. Quien la conozca también tiene tu cuenta MG, y con ella el coche. Define AUTH_USERNAME y AUTH_PASSWORD para un inicio de sesión propio.",
+      "oidcOpenAccess": "Cualquier cuenta que acepte tu proveedor de identidad puede iniciar sesión y controlar el coche. Restringe el acceso en el proveedor, o define OIDC_ALLOWED_GROUPS u OIDC_ALLOWED_EMAILS.",
+      "passwordLoginAlongsideOidc": "El inicio de sesión con contraseña integrado está activo junto al inicio de sesión único: una segunda entrada que tu proveedor desconoce. Dale una contraseña segura propia, o desactívalo."
+    },
+    "noticesHelp": "Cómo configurar el inicio de sesión",
+    "avatarColor": "Color del avatar",
+    "avatarColorDesc": "Cómo se dibujan tus iniciales en el menú.",
+    "customColor": "Color",
+    "accessSection": "Acceso para aplicaciones",
+    "accessHint": "Los tokens API permiten a scripts y paneles leer tus datos, y un calendario muestra lo pendiente en una aplicación de calendario.",
+    "manageAccess": "Gestionar tokens y calendarios",
+    "colors": {
+      "auto": "Automático",
+      "blue": "Azul",
+      "teal": "Verde azulado",
+      "green": "Verde",
+      "orange": "Naranja",
+      "red": "Rojo",
+      "pink": "Rosa",
+      "purple": "Morado",
+      "custom": "Tu propio color"
+    }
   },
   "settings": {
     "tabs": {
@@ -646,12 +747,29 @@
       "silver": "Plata",
       "white": "Blanco perla",
       "anthracite": "Antracita",
+      "black": "Negro",
       "green": "Verde",
-      "purple": "Púrpura"
+      "custom": "Tus propios colores",
+      "primary": "Color principal",
+      "secondary": "Color secundario"
+    },
+    "device": {
+      "title": "Este dispositivo"
+    },
+    "phoneGps": {
+      "label": "Registrar el GPS durante los trayectos",
+      "desc": "Envía la ubicación de este teléfono a GarageStack mientras la aplicación está abierta en pantalla, para rellenar los huecos entre las posiciones del propio coche en sus trayectos. Solo mientras GarageStack está delante: una aplicación de navegación encima lo detiene. Las posiciones se guardan 30 días.",
+      "needsScreen": "Necesita la pantalla encendida, para que la aplicación siga en pantalla durante el trayecto.",
+      "denied": "El acceso a la ubicación está bloqueado para GarageStack. Permítelo en los ajustes del teléfono y vuelve a activar esto.",
+      "recording": "Registrando la posición del teléfono."
+    },
+    "keepScreenOn": {
+      "label": "Mantener la pantalla encendida",
+      "desc": "Evita que la pantalla se atenúe o se bloquee mientras la aplicación está abierta, para un teléfono en un soporte o una tableta en la pared. Gasta más batería."
     },
     "dashboard": {
       "cardInfoIcons": "Mostrar iconos de información",
-      "cardInfoIconsDesc": "Añade a cada tarjeta del panel y de las estadísticas un botón que explica lo que muestra.",
+      "cardInfoIconsDesc": "Añade junto al título de cada página, y a cada tarjeta del panel y de las estadísticas, un botón que explica lo que muestra.",
       "mapBackdrop": "Mapa detrás del panel",
       "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación."
     },
@@ -670,6 +788,25 @@
       "phev": "PHEV (híbrido enchufable)",
       "bev": "BEV (completamente eléctrico)"
     },
+    "vehicleSettings": {
+      "title": "Ajustes de {car}",
+      "desc": "La capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado del servidor, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
+      "noDefault": "Sin definir",
+      "save": "Guardar",
+      "undo": "Deshacer cambios",
+      "saved": "Guardado.",
+      "fields": {
+        "hvBatteryCapacityKwh": "Capacidad de batería (kWh)",
+        "tyreLowBar": "Presión baja de neumáticos ({unit})",
+        "tyreGoodBar": "Presión correcta de neumáticos ({unit})",
+        "tyreHighBar": "Presión alta de neumáticos ({unit})",
+        "tyreDropBar": "Margen de pinchazo lento ({unit})",
+        "auxBatteryLowVolt": "Batería de 12 V baja (V)",
+        "lowFuelPercent": "Combustible bajo (%)",
+        "lowEvPercent": "Carga baja (%)",
+        "climateRunMinutes": "Duración del climatizador (minutos)"
+      }
+    },
     "licensePlate": {
       "title": "Matrícula",
       "desc": "La matrícula neerlandesa del coche, necesaria para consultar la fecha de vencimiento de la APK, las llamadas a revisión y el seguro registrados por la RDW. Solo se envía la matrícula a la RDW.",
@@ -682,7 +819,11 @@
     },
     "powerTailgate": {
       "label": "Portón trasero eléctrico",
-      "desc": "Actívelo si el maletero del coche se abre y se cierra solo. La tarjeta Puertas podrá entonces abrirlo y cerrarlo, en lugar de solo desbloquearlo. Un coche sin portón trasero eléctrico rechaza la orden."
+      "desc": "Actívelo si el maletero del coche se abre y se cierra solo. La tarjeta Puertas podrá entonces abrirlo y cerrarlo, en lugar de solo desbloquearlo. Ya está activado si el coche indica que tiene portón trasero eléctrico. Un coche sin portón trasero eléctrico rechaza la orden."
+    },
+    "steeringWheelHeating": {
+      "label": "Volante calefactado",
+      "desc": "Desactívelo si el coche no tiene volante calefactado o MG no puede activarlo a distancia. Los controles de climatización dejan entonces de mostrar su interruptor. Está activado salvo que el coche indique que no lo tiene. Un coche sin volante calefactado rechaza la orden."
     },
     "commutePlaces": {
       "title": "Hogar y trabajo",
@@ -696,6 +837,8 @@
       "regionDesc": "Establece el orden de las fechas, y el reloj y las unidades que quedan en automático.",
       "clock": "Reloj",
       "clockDesc": "Cómo se escriben las horas del día.",
+      "currency": "Moneda",
+      "currencyDesc": "En qué se muestran los costes de mantenimiento. Cambiarla solo cambia el signo de los importes; no los convierte.",
       "clockOptions": {
         "h23": "24 horas ({example})",
         "h12": "12 horas ({example})"
@@ -774,7 +917,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viaje",
-      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero.",
+      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero. GarageStack no está certificado por ninguna autoridad fiscal: revisa el registro antes de entregarlo.",
       "download": "Descargar CSV",
       "lookingUp": "Buscando direcciones: falta {n} viaje | Buscando direcciones: faltan {n} viajes",
       "empty": "No hay viajes en este período."
@@ -807,10 +950,14 @@
     "mpg": "mpg",
     "litre": "L",
     "gallon": "gal",
+    "metre": "m",
+    "foot": "ft",
     "lowerIsBetter": "más bajo es mejor",
     "higherIsBetter": "más alto es mejor"
   },
   "common": {
+    "troubleshooting": "Consulta la guía de solución de problemas",
+    "aboutPage": "Acerca de esta página",
     "apply": "Aplicar",
     "kwh": "kWh",
     "on": "Encendido",
@@ -830,12 +977,26 @@
     "online": "En línea",
     "offline": "Sin conexión",
     "min": "min",
-    "fetched": "Obtenido",
-    "recorded": "Registrado",
     "retry": "Inténtalo de nuevo",
     "hour": "Hora",
     "minute": "Minuto",
     "dayPeriod": "AM o PM"
+  },
+  "period": {
+    "label": "Período",
+    "preset": {
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "last90": "Últimos 90 días",
+      "thisMonth": "Este mes",
+      "lastMonth": "El mes pasado",
+      "thisYear": "Este año",
+      "lastYear": "El año pasado",
+      "custom": "Fechas personalizadas"
+    },
+    "from": "De",
+    "to": "A",
+    "maxDays": "Como máximo {days} días."
   },
   "demo": {
     "banner": "Modo de demostración: muestra solo datos de muestra",
@@ -848,7 +1009,6 @@
     "state": "Estado",
     "charging": "Cargando",
     "soc": "Batería SOC",
-    "temperature": "Temperatura",
     "driver": "Conductor",
     "passenger": "Pasajero",
     "rearLeft": "Trasero L",
@@ -866,19 +1026,40 @@
     "isCharging": "Cargando",
     "interior": "Interior",
     "exterior": "Exterior",
-    "speed": "Velocidad"
+    "speed": "Velocidad",
+    "tabs": {
+      "label": "Grupos de controles de demostración",
+      "car": "Coche",
+      "driving": "Conducción",
+      "energy": "Energía",
+      "climate": "Climatización",
+      "tyres": "Neumáticos"
+    },
+    "motion": "Aparcado o en marcha",
+    "parked": "Aparcado",
+    "driving": "En marcha",
+    "chargingType": "Tipo de cargador",
+    "chargingPower": "Potencia de carga",
+    "levels": "Niveles",
+    "fuel": "Combustible",
+    "auxBattery": "Batería de 12 V",
+    "frontLeft": "Del. izq.",
+    "frontRight": "Del. der.",
+    "failed": "El coche de demostración no aceptó ese cambio. Inténtalo de nuevo."
   },
   "tripLog": {
     "title": "Registro de viaje",
-    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar.",
+    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar. Los trayectos entre el hogar y el trabajo se marcan como conmutación: define los lugares en Ajustes > Vehículo > Hogar y trabajo, o desde el inicio o el final de un trayecto.",
     "year": "Año",
     "month": "Mes",
     "wholeYear": "Año completo",
-    "moreFigures": "Mostrar los motivos",
-    "fewerFigures": "Ocultar los motivos",
     "totalsLabel": "Distancia por propósito",
+    "withPurpose": "Con motivo",
+    "purposesOpen": "Mostrar la distancia por propósito",
     "totalLabel": "{purpose} ({n})",
     "classifyAll": "Hay {n} trayecto ({distance}) sin clasificar. Asígnale un propósito: | Hay {n} trayectos ({distance}) sin clasificar. Asígnales un propósito:",
+    "classifyTitle": "Clasificar trayectos sin propósito",
+    "classifyOpen": "Asígnales a todos un propósito",
     "allTrips": "Todos los viajes ({n})",
     "allTripsTitle": "Todos los viajes",
     "shareOfDistance": "{percent}% de la distancia",
@@ -888,6 +1069,8 @@
       "averageTrip": "Duración media del trayecto",
       "longestTrip": "Viaje más largo",
       "averageSpeed": "Velocidad media",
+      "fuelUsed": "Combustible usado",
+      "consumption": "Consumo medio",
       "open": "Mostrar tiempo de conducción, trayecto medio y más largo, y velocidad media"
     },
     "cardDesc": {
@@ -895,11 +1078,13 @@
       "business": "La distancia de los viajes marcados como negocios, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
       "commute": "La distancia de los viajes marcados como conmutación, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo. Una vez que defines casa y trabajo en Ajustes > Vehículo > Hogar y trabajo, los viajes entre ambos se marcan solos como conmutación.",
       "private": "La distancia de los viajes marcados como privados, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
-      "unclassified": "La distancia de los viajes que aún no tienen propósito. Elige un propósito para cada viaje en la lista, o márcalos todos a la vez con los botones bajo estas cifras.",
+      "unclassified": "La distancia de los viajes que aún no tienen propósito. Elige un propósito para cada viaje en la lista, o toca esta tarjeta para marcarlos todos a la vez.",
       "drivingTime": "El tiempo desde la salida hasta la llegada, sumado en todos los viajes de este periodo. Las paradas en el tráfico cuentan; el tiempo aparcado entre viajes no.",
       "averageTrip": "La distancia del periodo dividida por el número de viajes.",
       "longestTrip": "La distancia del viaje más largo de este periodo.",
-      "averageSpeed": "La distancia del periodo dividida por el tiempo de conducción, así que las paradas en el tráfico y en los semáforos la reducen. La velocidad media en los detalles de un viaje usa en cambio las velocidades que el coche envió mientras se movía."
+      "averageSpeed": "La distancia del periodo dividida por el tiempo de conducción, así que las paradas en el tráfico y en los semáforos la reducen. La velocidad media en los detalles de un viaje usa en cambio las velocidades que el coche envió mientras se movía.",
+      "fuelUsed": "El combustible que contó el ordenador de a bordo en los viajes de este periodo. Los viajes sin lecturas no se cuentan.",
+      "consumption": "El combustible usado sobre la distancia de esos mismos viajes. Cuanto más bajo, mejor. Se muestra cuando esos viajes suman al menos {min}."
     },
     "detail": {
       "title": "Detalles del viaje",
@@ -910,8 +1095,14 @@
       "averageSpeed": "Velocidad media",
       "averageSpeedHint": "La media de las velocidades que reportó el auto mientras se movía",
       "topSpeed": "Velocidad máxima",
+      "fuelUsed": "Combustible usado",
+      "fuelUsedHint": "Lo que contó el ordenador de a bordo desde la salida hasta que el coche quedó aparcado",
+      "consumption": "Consumo",
+      "consumptionHint": "El combustible usado sobre la distancia del viaje. Se omite en un viaje de menos de 1 km, donde es sobre todo redondeo.",
       "speed": "Velocidad",
-      "speedChart": "Velocidad durante el viaje"
+      "speedChart": "Velocidad durante el viaje",
+      "elevation": "Altitud",
+      "elevationChart": "Altitud durante el viaje"
     },
     "purposeLabel": "Propósito",
     "purpose": {
@@ -937,8 +1128,14 @@
       "odometerStart": "Inicio odómetro ({unit})",
       "odometerEnd": "Fin odómetro ({unit})",
       "distance": "Distancia ({unit})",
+      "fuel": "Combustible ({unit})",
       "purpose": "Propósito",
       "notes": "Notas"
+    },
+    "gpx": {
+      "download": "GPX",
+      "hint": "Guardar la ruta como archivo GPX, para un planificador de rutas, una app deportiva o geoetiquetar fotos",
+      "name": "{date}: de {from} a {to}"
     },
     "places": {
       "title": "Hogar y trabajo",
@@ -983,7 +1180,10 @@
     "hideHint": "Deje este viaje fuera del mapa, las estadísticas, el tablero y estos totales, por un problema de posicionamiento. Permanece en la lista de viajes ocultos.",
     "joinNext": "Unirse al próximo viaje",
     "joinNextConfirm": "Unirse a viajes",
-    "joinNextHint": "Une este viaje con el siguiente, para conducir una breve parada, como una estación de combustible dividida en dos. No se puede deshacer.",
+    "joinNextHint": "Une este viaje con el siguiente, para un trayecto que una parada corta, como en una gasolinera, dividió en dos. Se puede deshacer desde el viaje unido.",
+    "unjoin": "Deshacer unión",
+    "unjoinConfirm": "Separar viajes",
+    "unjoinHint": "Restaura los dos viajes con los que se formó este, tal como estaban antes de unirlos. Se pierden los cambios hechos en este viaje desde entonces.",
     "filter": {
       "period": "Período",
       "periodDesc": "El mes, o el año completo, cuyos trayectos se muestran y suman.",
@@ -992,7 +1192,9 @@
     "showHidden": "Mostrar trayecto oculto | Mostrar {n} trayectos ocultos",
     "editRoute": "Editar ruta",
     "edited": "Editado",
-    "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros."
+    "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros.",
+    "unseen": "Viaje no visto",
+    "unseenHint": "El coche no comunicó ninguna posición durante este viaje. La ruta se dibuja discontinua, como una línea recta entre donde estaba, y la distancia se basa en el cuentakilómetros."
   },
   "tripEdit": {
     "title": "Editar ruta",
@@ -1035,7 +1237,7 @@
   },
   "maintenance": {
     "title": "Mantenimiento",
-    "subtitle": "Controla las revisiones periódicas del coche y recibe avisos cuando se acerquen.",
+    "subtitle": "Controla las revisiones del coche, cada una con un intervalo de distancia, de tiempo o ambos, lo que llegue antes. Una revisión está próxima al llegar al 90 % de su intervalo; recibes un aviso entonces y otra vez cuando vence. Registrar una revisión reinicia su intervalo, y su coste se suma arriba.",
     "addItem": "Añadir elemento",
     "editItem": "Editar elemento",
     "delete": "Eliminar",
@@ -1069,8 +1271,14 @@
     "logForm": {
       "performedAt": "Fecha de servicio",
       "odometer": "Odómetro ({unit})",
+      "cost": "Coste ({currency})",
       "notes": "Notas",
       "submit": "Servicio de registro"
+    },
+    "costs": {
+      "thisYear": "Gastado este año",
+      "note": "El año pasado {lastYear} · En total {allTime}",
+      "hint": "Lo que suman los mantenimientos que registraste con un coste, por el año en que se hicieron."
     },
     "status": {
       "unknown": "Aún no rastreado",
@@ -1083,9 +1291,20 @@
       "moreCount": "+{count} más"
     }
   },
+  "planner": {
+    "title": "Planificador",
+    "subtitle": "Próximamente muestra lo siguiente para el coche, lo más cercano primero: la próxima vez que se ejecuta cada programación del climatizador, el mantenimiento que vence y la ITV, con lo vencido arriba del todo. Elige una programación o un elemento para abrirlo.",
+    "comingUp": "Próximamente",
+    "nothingComingUp": "Nada planificado todavía. Añade una programación del climatizador o un elemento de mantenimiento y aquí verás lo próximo.",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "atDistance": "A los {distance}",
+    "climate": "Climatización encendida",
+    "apk": "Vence la ITV"
+  },
   "climateSchedules": {
     "title": "Programación del climatizador",
-    "subtitle": "Programa el climatizador para calentar o enfriar el coche antes de salir. Las programaciones se ejecutan en el servidor de GarageStack; no hace falta mantener el teléfono encendido.",
+    "subtitle": "Programa el climatizador para calentar o enfriar el coche antes de salir. Las programaciones se ejecutan en el servidor de GarageStack; no hace falta mantener el teléfono encendido. Una programación puede ejecutarse solo los días fríos o cálidos, según la temperatura exterior del coche. Cada ejecución envía un aviso indicando si el coche encendió el climatizador, y una ejecución que el servidor detecta con más de 10 minutos de retraso se omite.",
     "addSchedule": "Añadir programación",
     "editSchedule": "Editar programación",
     "delete": "Eliminar",
@@ -1180,7 +1399,8 @@
         "intervalKmOutOfRange": "El intervalo de distancia está fuera del rango que acepta GarageStack.",
         "intervalMonthsOutOfRange": "El intervalo de tiempo debe estar entre 1 y 120 meses.",
         "serviceDateInFuture": "La fecha del servicio no puede ser futura.",
-        "odometerNegative": "La lectura del odómetro no puede ser negativa."
+        "odometerNegative": "La lectura del odómetro no puede ser negativa.",
+        "costOutOfRange": "El coste debe estar entre 0 y 1.000.000, con dos decimales como mucho."
       },
       "climateSchedule": {
         "limitReached": "Cada coche puede tener hasta 20 programaciones.",
@@ -1206,7 +1426,10 @@
         "overlapsNext": "El viaje no puede finalizar después de que haya comenzado el siguiente viaje.",
         "pointTooFast": "Un tramo de esta ruta supondría circular a más de 250 km/h.",
         "changed": "Este viaje cambió mientras lo editabas, por ejemplo al añadir el GPS de tu teléfono. No se ha guardado nada. Vuelve a cargar la página y repite el cambio.",
-        "routeUnreadable": "La ruta de este viaje no se puede leer, por lo que no se puede editar."
+        "routeUnreadable": "La ruta de este viaje no se puede leer, por lo que no se puede editar.",
+        "notJoined": "Este viaje no se unió, o se unió antes de que una unión pudiera deshacerse.",
+        "joinUnreadable": "No se puede leer de qué viajes se formó este, así que la unión no se puede deshacer.",
+        "unjoinOverlaps": "Otro viaje ocupa ahora el tiempo de uno de los dos viajes, así que la unión no se puede deshacer. Cambia ese viaje primero."
       },
       "push": {
         "notConfigured": "Las notificaciones push no están configuradas en este servidor.",
@@ -1236,6 +1459,15 @@
       "rdw": {
         "disabled": "RDW están desactivadas en este servidor.",
         "invalidPlate": "Una placa consta de letras y dígitos, como máximo 8 sin guiones."
+      },
+      "vehicleSettings": {
+        "outOfRange": "Un valor está fuera del rango permitido.",
+        "tyreOrder": "Las presiones de neumáticos deben ir de baja a correcta a alta.",
+        "batteryOnHybrid": "Un híbrido sin enchufe no admite una capacidad de batería propia.",
+        "vehicleTypeUnknown": "Elija HEV, PHEV o BEV.",
+        "bodyNotObject": "No se pudieron leer los ajustes.",
+        "unknownField": "Uno de los ajustes enviados no existe.",
+        "wrongType": "Un ajuste debe ser un número, o estar vacío."
       }
     }
   },
@@ -1331,9 +1563,81 @@
     "lastAttemptFailed": "El último intento de preguntar al RDW falló; intentarlo de nuevo más tarde.",
     "source": "Fuente: datos abiertos de RDW"
   },
+  "carStatus": {
+    "unknown": "Estado desconocido",
+    "noServer": "Sin conexión",
+    "connectionLabel": "Conexión: {status}",
+    "connectionTitle": "Conexión",
+    "carSection": "Coche",
+    "status": "Estado del coche",
+    "lastOnline": "Última vez en línea",
+    "offlineHint": "La pasarela considera el coche desconectado tras varios sondeos fallidos seguidos. La app solo lo indica cuando dura 2 minutos, para que una breve pérdida de señal al conducir no aparezca.",
+    "noServerHint": "No se puede contactar con GarageStack, así que esto es el coche y su cuenta de MG tal como este dispositivo los oyó por última vez. Los datos nuevos vuelven en cuanto responda el servidor.",
+    "linksSection": "Entre el coche y esta página",
+    "gateway": "Cuenta de MG",
+    "signedIn": "Sesión iniciada",
+    "notKnown": "Aún no se sabe",
+    "server": "Servidor de GarageStack",
+    "reachable": "Accesible",
+    "unreachable": "No accesible",
+    "liveUpdates": "Actualizaciones en vivo",
+    "connected": "Conectadas",
+    "paused": "En pausa",
+    "linksHint": "Los datos nuevos van del coche, a través de la cuenta de MG de la pasarela, al servidor y de ahí a esta página. Si falla un enlace, se detienen.",
+    "dataDetails": "Detalles de los datos",
+    "dataDetailsStale": "Detalles de los datos: el coche no ha informado en más de {hours} horas",
+    "dataTitle": "Datos",
+    "fetched": "Obtenido por esta app",
+    "reported": "Último informe del coche",
+    "vehicleState": "Estado del vehículo",
+    "chargeState": "Estado de carga",
+    "staleWarning": "El coche no ha informado en más de {hours} horas. La pasarela puede estar caída o sin sesión, o el coche fuera de alcance. Actualizar se lo pide ahora.",
+    "staleNotice": "Último informe del coche: {time}. Lo que muestra esta página puede no estar al día.",
+    "pollingHint": "Mientras el coche circula o carga, la pasarela le pide datos a menudo. A un coche aparcado y dormido se los pide una vez al día, así que entonces es normal que los datos tengan unas horas.",
+    "refreshNow": "Actualizar ahora",
+    "withRelative": "{time} ({relative})"
+  },
   "offline": {
     "savedState": "Sin conexión con GarageStack. Así estaba el coche la última vez que se vio, {time}.",
     "savedPage": "Sin conexión con GarageStack. Esta página muestra lo que este dispositivo cargó por última vez, {time}.",
     "savedPageUnknown": "Sin conexión con GarageStack. Esta página muestra lo que este dispositivo cargó por última vez."
+  },
+  "poi": {
+    "fee": {
+      "paid": "De pago",
+      "free": "Gratis"
+    },
+    "parking": {
+      "title": "Aparcamiento",
+      "layer": "Aparcamientos",
+      "layerDesc": "Aparcamientos de varias plantas y subterráneos, de disuasión y aparcamientos con nombre, de OpenStreetMap. Las ventanas muestran la tarifa, la altura máxima y las plazas cuando se conocen.",
+      "kind": {
+        "multiStorey": "De varias plantas",
+        "underground": "Subterráneo",
+        "surface": "Al aire libre"
+      },
+      "parkRide": "Aparcamiento disuasorio",
+      "maxHeight": "Altura máxima {height}",
+      "capacity": "{count} plazas"
+    },
+    "carWash": {
+      "title": "Lavadero",
+      "layer": "Lavaderos",
+      "layerDesc": "Lavaderos de coches de OpenStreetMap.",
+      "selfService": "Autoservicio",
+      "automated": "Automático"
+    },
+    "air": {
+      "title": "Inflador",
+      "layer": "Infladores",
+      "layerDesc": "Sitios para inflar los neumáticos, en gasolineras y sueltos, de OpenStreetMap.",
+      "atFuelStation": "En la gasolinera"
+    },
+    "repair": {
+      "title": "Taller",
+      "layer": "Talleres",
+      "layerDesc": "Talleres de coches y tiendas de neumáticos de OpenStreetMap.",
+      "tyres": "Tienda de neumáticos"
+    }
   }
 }

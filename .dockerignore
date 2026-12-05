@@ -16,6 +16,14 @@ garagestack-data
 **/dist
 **/.pnpm-store
 
+# Test and lint output, and the signed-in session the browser tests save. No image needs them,
+# and a local test run would otherwise change the all-in-one's frontend layers.
+**/coverage
+**/playwright-report
+**/test-results
+frontend/playwright
+**/.eslintcache
+
 **/bin
 **/obj
 

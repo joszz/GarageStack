@@ -44,6 +44,48 @@ public class RequestLogLevelTests
         Assert.Equal(LogEventLevel.Debug, LevelFor("/hubs/telemetry", 101, elapsedMs: 600_000));
     }
 
+    // A reload in the middle of a request: Serilog hands over a 500 and keeps the exception to itself.
+    [Fact]
+    public void AClientHangingUp_IsInformationAsA499_NotAFailure()
+    {
+        var context = HungUpContext();
+
+        Assert.Equal(LogEventLevel.Information,
+            ApiHostingExtensions.RequestLogLevel(context, 120, new OperationCanceledException()));
+        Assert.Equal(LogEventLevel.Information,
+            ApiHostingExtensions.RequestLogLevel(context, 120, new IOException("The client reset the request stream.")));
+        Assert.Equal(499, StatusIn(ApiHostingExtensions.RequestLogProperties(context, "/api/settings", 120, 500)));
+    }
+
+    [Fact]
+    public void AFailure_WhileTheClientHangsUp_IsStillAnError()
+    {
+        var context = HungUpContext();
+
+        Assert.Equal(LogEventLevel.Error,
+            ApiHostingExtensions.RequestLogLevel(context, 120, new InvalidOperationException()));
+    }
+
+    [Fact]
+    public void ACancellationTheClientDidNotAskFor_IsAFailure()
+    {
+        var context = new DefaultHttpContext();
+
+        Assert.Equal(LogEventLevel.Error,
+            ApiHostingExtensions.RequestLogLevel(context, 120, new OperationCanceledException()));
+        Assert.Equal(500, StatusIn(ApiHostingExtensions.RequestLogProperties(context, "/api/settings", 120, 500)));
+    }
+
+    private static DefaultHttpContext HungUpContext()
+    {
+        var context = new DefaultHttpContext { RequestAborted = new CancellationToken(canceled: true) };
+        context.Request.Method = "GET";
+        return context;
+    }
+
+    private static object? StatusIn(IEnumerable<LogEventProperty> properties) =>
+        ((ScalarValue)properties.Single(p => p.Name == "StatusCode").Value).Value;
+
     [Fact]
     public void RequestLine_NamesTheCarByItsLastCharactersOnly()
     {

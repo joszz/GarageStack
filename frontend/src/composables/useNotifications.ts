@@ -2,7 +2,12 @@ import { ref, computed, watch, onUnmounted, getCurrentInstance } from 'vue'
 import { notificationsApi, type AppNotification } from '@/services/notificationsApi'
 import { useAuthStore } from '@/stores/auth'
 import { useUiSettingsStore } from '@/stores/settingsUi'
-import { notificationCategoryId } from '@/utils/notificationCategories'
+import {
+  isCategoryShown,
+  notificationCategoryId,
+  shownForCar,
+  vehicleExclusionsOf,
+} from '@/utils/notificationCategories'
 import { asError } from '@/utils/errors'
 
 const notifications = ref<AppNotification[]>([])
@@ -54,11 +59,16 @@ export function useNotifications() {
   // category (never selectable in the checklist) is always shown, even while a filter is active.
   const visibleNotifications = computed(() => {
     const excluded = uiSettings.notificationTypeExclusions
-    if (excluded.length === 0) return notifications.value
-    return notifications.value.filter((n) => {
-      const categoryId = notificationCategoryId(n.category)
-      return categoryId === null || !excluded.includes(categoryId)
-    })
+    const included = uiSettings.notificationTypeInclusions
+    const byVehicle = uiSettings.notificationTypeExclusionsByVehicle
+    return notifications.value.filter((n) =>
+      isCategoryShown(
+        notificationCategoryId(n.category),
+        excluded,
+        included,
+        vehicleExclusionsOf(byVehicle, n.vehicleId),
+      ),
+    )
   })
 
   const unreadCount = computed(() => visibleNotifications.value.filter((n) => !n.isArchived).length)
@@ -123,11 +133,14 @@ export function useNotifications() {
       if (n) n.isArchived = true
     })
 
-  const archiveAllNotifications = () =>
+  // Null for every car; a car's id for what the bell shows filtered to it.
+  const archiveAllNotifications = (vehicleId: number | null = null) =>
     act('archive all notifications', async () => {
-      await notificationsApi.archiveAll()
-      notifications.value.forEach((n) => (n.isArchived = true))
-      syncBadge(0)
+      await notificationsApi.archiveAll(vehicleId ?? undefined)
+      notifications.value.forEach((n) => {
+        if (shownForCar(n, vehicleId)) n.isArchived = true
+      })
+      syncBadge(unreadCount.value)
     })
 
   const deleteNotification = (id: number) =>
@@ -137,11 +150,11 @@ export function useNotifications() {
       syncBadge(unreadCount.value)
     })
 
-  const deleteAllNotifications = () =>
+  const deleteAllNotifications = (vehicleId: number | null = null) =>
     act('delete all notifications', async () => {
-      await notificationsApi.deleteAll()
-      notifications.value = []
-      syncBadge(0)
+      await notificationsApi.deleteAll(vehicleId ?? undefined)
+      notifications.value = notifications.value.filter((n) => !shownForCar(n, vehicleId))
+      syncBadge(unreadCount.value)
     })
 
   function togglePanel() {

@@ -269,6 +269,9 @@ async function carryOut(action: PushAction, data: NotificationData): Promise<boo
     switch (action.name) {
       case 'lock':
         return await postJson(`${car}/commands/lock`, { value: 'True' })
+      // Refused once the run is over: the app then opens, where climate can be switched on again.
+      case 'climate-extend':
+        return await postJson(`${car}/climate-run/extend`, {})
       case 'maintenance-done': {
         if (data.maintenanceItemId == null) return false
         // The odometer as the car reports it now, as the maintenance page fills it in.

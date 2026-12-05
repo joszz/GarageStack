@@ -22,22 +22,122 @@ export type ThemeChoice = Theme | 'system'
  */
 export type Locale = 'en' | 'nl' | 'es' | 'pt' | 'pt-PT'
 
-export interface CarColorScheme {
-  id: string
+/**
+ * The car's two paints as `#rrggbb`: the body (its sides, and the stripes between the roof ribs)
+ * and the roof and bonnet over it. The presets make the second a shade darker.
+ */
+export interface CarColors {
   primary: string
   secondary: string
 }
 
+export interface CarColorScheme extends CarColors {
+  id: string
+}
+
+/**
+ * The paints offered, neutrals first and then the colours. Each keeps a mid enough tone to stand
+ * apart from both the dark and the light card and road; the theme's --car-outline (main.css)
+ * gives the darkest and lightest an edge where they meet a background of their own tone. Eight, so
+ * they and the custom swatch fit one row on a phone. An id is stored in the settings, so one is
+ * never renamed; a dropped one goes to RETIRED_CAR_COLOR_SCHEMES.
+ */
 export const CAR_COLOR_SCHEMES: CarColorScheme[] = [
+  { id: 'white', primary: '#f4f5f6', secondary: '#d3d8dd' },
+  { id: 'silver', primary: '#bfc6cd', secondary: '#959ea8' },
+  { id: 'anthracite', primary: '#5a636d', secondary: '#434a53' },
+  { id: 'black', primary: '#2c2f35', secondary: '#1b1d21' },
+  { id: 'red', primary: '#d93030', secondary: '#b01f24' },
   { id: 'orange', primary: '#f9b233', secondary: '#f39200' },
-  { id: 'red', primary: '#e53935', secondary: '#c62828' },
-  { id: 'blue', primary: '#1e88e5', secondary: '#1565c0' },
-  { id: 'silver', primary: '#cfd8dc', secondary: '#90a4ae' },
-  { id: 'white', primary: '#eceff1', secondary: '#b0bec5' },
-  { id: 'anthracite', primary: '#455a64', secondary: '#263238' },
-  { id: 'green', primary: '#43a047', secondary: '#2e7d32' },
-  { id: 'purple', primary: '#8e24aa', secondary: '#6a1b9a' },
+  { id: 'green', primary: '#2f9e5e', secondary: '#207646' },
+  { id: 'blue', primary: '#2f80dc', secondary: '#1c5fb0' },
 ]
+
+/**
+ * Presets no longer offered, with the paints they had. A car stored on one is moved to the
+ * custom scheme in those same paints, so it looks as it did.
+ */
+const RETIRED_CAR_COLOR_SCHEMES: ReadonlyMap<string, CarColors> = new Map([
+  ['purple', { primary: '#9348c4', secondary: '#6d2d9b' }],
+])
+
+/** The scheme a car starts on, and falls back to: the orange of the app's own car. */
+export const DEFAULT_CAR_COLOR_SCHEME = 'orange'
+
+/** The scheme that paints the car in the user's own two colours rather than a preset. */
+export const CUSTOM_CAR_COLOR_SCHEME = 'custom'
+
+export const CAR_COLOR_SCHEME_IDS: readonly string[] = [
+  ...CAR_COLOR_SCHEMES.map((s) => s.id),
+  CUSTOM_CAR_COLOR_SCHEME,
+]
+
+/** A car's colour as stored: the scheme, and the custom pair it uses when custom is chosen. */
+export interface CarColorChoice {
+  carColorScheme: string
+  carCustomColors: CarColors | null
+}
+
+/**
+ * A stored colour choice, checked: an unknown scheme falls back, a malformed pair is dropped, and
+ * a retired preset becomes the custom scheme in its old paints. A custom pair in exactly a
+ * preset's paints is that preset: orange was retired for a while, and every car on it, the
+ * default, was moved to custom orange in that time.
+ */
+export function parseCarColorChoice(
+  rawScheme: unknown,
+  rawCustom: unknown,
+  fallbackScheme: string,
+): CarColorChoice {
+  const retired = typeof rawScheme === 'string' ? RETIRED_CAR_COLOR_SCHEMES.get(rawScheme) : null
+  if (retired) return { carColorScheme: CUSTOM_CAR_COLOR_SCHEME, carCustomColors: { ...retired } }
+  const carCustomColors = parseCarColors(rawCustom)
+  if (rawScheme === CUSTOM_CAR_COLOR_SCHEME && carCustomColors) {
+    const preset = CAR_COLOR_SCHEMES.find(
+      (s) => s.primary === carCustomColors.primary && s.secondary === carCustomColors.secondary,
+    )
+    if (preset) return { carColorScheme: preset.id, carCustomColors }
+  }
+  return {
+    carColorScheme:
+      typeof rawScheme === 'string' && CAR_COLOR_SCHEME_IDS.includes(rawScheme)
+        ? rawScheme
+        : fallbackScheme,
+    carCustomColors,
+  }
+}
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+
+/**
+ * A stored colour, lower-cased, or null when it is not one: a colour input only ever gives
+ * `#rrggbb`, so anything else was edited by hand or saved by another build, and is not applied
+ * to the page as it is.
+ */
+export function parseHexColor(raw: unknown): string | null {
+  return typeof raw === 'string' && HEX_COLOR.test(raw) ? raw.toLowerCase() : null
+}
+
+/** A stored pair of custom paints, or null when either is not a colour (parseHexColor). */
+export function parseCarColors(raw: unknown): CarColors | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const { primary, secondary } = raw as Record<string, unknown>
+  const p = parseHexColor(primary)
+  const s = parseHexColor(secondary)
+  return p && s ? { primary: p, secondary: s } : null
+}
+
+/**
+ * The paints a scheme stands for: a preset's own, or the custom pair. Custom without a pair, and
+ * an id no preset has, fall back to the default scheme.
+ */
+export function resolveCarColors(schemeId: string, custom: CarColors | null): CarColors {
+  if (schemeId === CUSTOM_CAR_COLOR_SCHEME && custom) return { ...custom }
+  const scheme =
+    CAR_COLOR_SCHEMES.find((s) => s.id === schemeId) ??
+    CAR_COLOR_SCHEMES.find((s) => s.id === DEFAULT_CAR_COLOR_SCHEME)!
+  return { primary: scheme.primary, secondary: scheme.secondary }
+}
 
 export type StatsInsightId =
   | 'periodDistance'
@@ -50,8 +150,17 @@ export type StatsInsightId =
   | 'parkingLocations'
   | 'electricShare'
   | 'avgSpeed'
+  | 'fullBatteryRange'
+  | 'distancePerCharge'
+  | 'chargeHabit'
 
-export type StatsChartId = 'evChart' | 'tyreChart' | 'hybridSocChart' | 'dailyKwhChart'
+export type StatsChartId =
+  | 'evChart'
+  | 'tyreChart'
+  | 'hybridSocChart'
+  | 'dailyKwhChart'
+  | 'temperatureChart'
+  | 'battery12vChart'
 
 export interface StatsItemConfig<T extends string> {
   id: T
@@ -69,6 +178,9 @@ export const ALL_STATS_INSIGHT_IDS: StatsInsightId[] = [
   'parkingLocations',
   'electricShare',
   'avgSpeed',
+  'fullBatteryRange',
+  'distancePerCharge',
+  'chargeHabit',
 ]
 
 export const ALL_STATS_CHART_IDS: StatsChartId[] = [
@@ -76,6 +188,8 @@ export const ALL_STATS_CHART_IDS: StatsChartId[] = [
   'tyreChart',
   'hybridSocChart',
   'dailyKwhChart',
+  'temperatureChart',
+  'battery12vChart',
 ]
 
 export function defaultStatsInsights(): StatsItemConfig<StatsInsightId>[] {

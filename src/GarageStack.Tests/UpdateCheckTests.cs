@@ -100,7 +100,7 @@ public class GitHubReleaseClientTests
         Assert.Null(await Client(new UnreachableHandler()).GetLatestAsync(TestContext.Current.CancellationToken));
     }
 
-    // The link the footer opens is built from the version, never taken from GitHub's answer.
+    // The link the menu opens is built from the version, never taken from GitHub's answer.
     [Fact]
     public void ReleasePageUrl_PointsAtTheReleaseOnGitHub()
     {

@@ -5,28 +5,22 @@
  * items come from and how they are drawn differs, which is what the options below describe.
  */
 import { watch, type Ref } from 'vue'
+import { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import { L, type LeafletMap } from '@/utils/leaflet'
-import 'leaflet.markercluster'
-import 'leaflet.markercluster/dist/MarkerCluster.css'
 
 type MarkerClusterGroup = L.FeatureGroup & {
   addLayers: (layers: L.Layer[]) => MarkerClusterGroup
 }
-type ClusterFactory = {
-  markerClusterGroup: (options?: {
-    iconCreateFunction?: (cluster: { getChildCount: () => number }) => L.DivIcon
-    maxClusterRadius?: number
-    animate?: boolean
-    chunkedLoading?: boolean
-  }) => MarkerClusterGroup
-}
-const leafWithCluster = L as typeof L & ClusterFactory
 
 const MARKER_SIZE: L.PointExpression = [28, 28]
 const MARKER_ANCHOR: L.PointExpression = [14, 14]
 
+// No stylesheet: the plugin animates clusters itself, and these layers draw their own cluster
+// icons, so MarkerCluster.Default.css would have nothing to style.
 function createMarkerCluster(clusterClassName: string): MarkerClusterGroup {
-  return leafWithCluster.markerClusterGroup({
+  // leaflet.markercluster ships types for Leaflet 2, which do not line up with @types/leaflet 1.9;
+  // at run time it extends the Leaflet 1.9 FeatureGroup this app uses.
+  return new ClusterGroup({
     maxClusterRadius: 60,
     animate: true,
     // A viewport can hold thousands of stations; clustering them in slices keeps the page
@@ -41,7 +35,7 @@ function createMarkerCluster(clusterClassName: string): MarkerClusterGroup {
         iconAnchor: [18, 18],
       })
     },
-  })
+  }) as unknown as MarkerClusterGroup
 }
 
 /**

@@ -5,9 +5,19 @@ export interface LoginResponse {
   expiresAtUtc: string
 }
 
+/** How a session signed in: the password login, an identity provider, or (a script) an API token. */
+export type SignInMethod = 'password' | 'oidc' | 'token'
+
+/** A weakness in how sign-in is set up, which the account dialog explains. */
+export type AuthNotice = 'sharedMgPassword' | 'oidcOpenAccess' | 'passwordLoginAlongsideOidc'
+
 export interface MeResponse {
   username: string
   expiresAtUtc: string | null
+  signInMethod: SignInMethod
+  /** The identity provider's name, for a provider sign-in only. */
+  providerName: string | null
+  notices: AuthNotice[]
 }
 
 export interface AuthConfigResponse {
@@ -23,6 +33,8 @@ export const authApi = {
     requestJson<LoginResponse>('/api/auth/login', 'POST', { username, password, rememberMe }),
   logout: () => send('/api/auth/logout', 'POST'),
   me: (signal?: AbortSignal) => request<MeResponse>('/api/auth/me', { signal }),
+  /** Signs out every other session of the account; this one stays signed in. */
+  signOutOthers: () => send('/api/auth/sessions/sign-out-others', 'POST'),
 }
 
 /**

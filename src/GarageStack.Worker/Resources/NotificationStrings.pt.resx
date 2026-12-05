@@ -198,6 +198,30 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>O carro não respondeu a {0}.</value>
   </data>
+  <data name="ClimateRunFailedTitle" xml:space="preserve">
+    <value>A climatização parou mais cedo</value>
+  </data>
+  <data name="ClimateRunFailedBody" xml:space="preserve">
+    <value>O carro não voltou a ligar a climatização, então ela parou após os 10 minutos.</value>
+  </data>
+  <data name="ClimateRunFailedBodyWithDetail" xml:space="preserve">
+    <value>O carro não voltou a ligar a climatização, então ela parou após os 10 minutos: {0}</value>
+  </data>
+  <data name="ClimateRunNoAnswerBody" xml:space="preserve">
+    <value>O carro não respondeu quando a climatização devia voltar a ligar, então ela pode ter parado.</value>
+  </data>
+  <data name="ClimateRunEndingTitle" xml:space="preserve">
+    <value>A climatização vai parar</value>
+  </data>
+  <data name="ClimateRunEndingBody" xml:space="preserve">
+    <value>A climatização desliga em cerca de {0} min. Estenda para manter o carro quente ou fresco.</value>
+  </data>
+  <data name="ActionClimateExtendTitle" xml:space="preserve">
+    <value>+10 min</value>
+  </data>
+  <data name="ActionClimateExtendSent" xml:space="preserve">
+    <value>Climatização ligada por mais 10 minutos.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar a temperatura</value>
   </data>
@@ -299,5 +323,29 @@
   </data>
   <data name="ActionMaintenanceDoneSent" xml:space="preserve">
     <value>Registrado como feito hoje.</value>
+  </data>
+  <data name="WeeklySummaryTitle" xml:space="preserve">
+    <value>Sua semana: {0} km</value>
+  </data>
+  <data name="MonthlySummaryTitle" xml:space="preserve">
+    <value>Seu {0}: {1} km</value>
+  </data>
+  <data name="SummaryOneTrip" xml:space="preserve">
+    <value>1 viagem</value>
+  </data>
+  <data name="SummaryTrips" xml:space="preserve">
+    <value>{0} viagens</value>
+  </data>
+  <data name="SummaryFuel" xml:space="preserve">
+    <value>{0} L de combustível</value>
+  </data>
+  <data name="SummaryFuelConsumption" xml:space="preserve">
+    <value>{0} L/100 km</value>
+  </data>
+  <data name="SummaryEnergy" xml:space="preserve">
+    <value>{0} kWh</value>
+  </data>
+  <data name="SummaryEnergyConsumption" xml:space="preserve">
+    <value>{0} kWh/100 km</value>
   </data>
 </root>

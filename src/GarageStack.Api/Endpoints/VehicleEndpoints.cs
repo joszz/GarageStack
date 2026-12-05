@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using GarageStack.Api.Authentication;
 using GarageStack.Api.Reference;
+using GarageStack.Api.Services;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
@@ -15,33 +17,55 @@ public static class VehicleEndpoints
     // What the tyre history dialog charts.
     private const int TyreHistoryDays = 30;
 
+    /// <summary>The log category of the line each command sent from the app writes.</summary>
+    internal const string CommandLogCategory = "GarageStack.Commands";
+
     public static IEndpointRouteBuilder MapVehicleEndpoints(this IEndpointRouteBuilder app)
     {
+        // Every command says who sent it: with several accounts, or an SSO group that takes in
+        // more people than meant to, the log is where an unlock nobody owns up to is traced.
+        var commandLog = app.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(CommandLogCategory);
+
         var group = app.MapGroup("/api/vehicles")
             .WithTags("Vehicles")
             .RequireAuthorization();
 
         // Resolved once here rather than taken as a handler parameter: it is deployment
         // configuration, not request input.
-        var hvBatteryCapacity = app.ServiceProvider.GetRequiredService<HvBatteryCapacity>();
+        var defaults = app.ServiceProvider.GetRequiredService<VehicleDefaults>();
         var clock = app.ServiceProvider.GetRequiredService<TimeProvider>();
-        var tyreThresholds = app.ServiceProvider.GetRequiredService<TyrePressureThresholds>();
 
         group.MapGet("/", async (IVehicleRepository vehicles, CancellationToken ct) =>
         {
             var all = await vehicles.GetAllAsync(ct);
-            return Results.Ok(all.Select(v => new VehicleListItemDto(
-                v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, VehicleTypeHelper.GetVehicleType(v),
-                hvBatteryCapacity.Kwh, VehicleTypeHelper.SupportsTargetSoc(v), v.HasPowerTailgate)));
+            return Results.Ok(all.Select(v =>
+            {
+                var effective = VehicleSettingsResolver.Resolve(v, defaults);
+                return new VehicleListItemDto(
+                    v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, effective.DetectedVehicleType,
+                    v.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
+                    VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v),
+                    VehicleEquipment.SeatHeatingMaxLevel(v), VehicleEquipment.HasSteeringWheelHeating(v),
+                    VehicleEquipment.CanHeatBatteryNow(v));
+            }));
         })
         .Produces<VehicleListItemDto[]>()
         .WithSummary("List all vehicles");
 
-        group.MapGet("/tyre-pressure-thresholds", (TyrePressureThresholds thresholds) => Results.Ok(thresholds))
+        // The deployment's own thresholds: what a car with no settings of its own gets. A car's
+        // own are under /{vin}/tyre-pressure-thresholds.
+        group.MapGet("/tyre-pressure-thresholds", () => Results.Ok(defaults.Tyres))
         .Produces<TyrePressureThresholds>()
-        .WithSummary("Get configured tyre pressure colour-coding thresholds");
+        .WithSummary("Get the deployment's tyre pressure colour-coding thresholds, which a vehicle without settings of its own uses");
 
         var vehicleGroup = group.MapGroup("/{vin}").ResolvesVehicle();
+
+        vehicleGroup.MapGet("/tyre-pressure-thresholds", (HttpContext httpContext) =>
+            Results.Ok(VehicleSettingsResolver.Resolve(httpContext.ResolvedVehicle(), defaults).Tyres))
+        .Produces<TyrePressureThresholds>()
+        .WithSummary("Get the vehicle's tyre pressure colour-coding thresholds: its own settings, else the deployment's");
+
+        vehicleGroup.MapVehicleSettings(defaults);
 
         vehicleGroup.MapGet("/config", (HttpContext httpContext) =>
         {
@@ -54,29 +78,22 @@ public static class VehicleEndpoints
         .Produces<Dictionary<string, string>>()
         .WithSummary("Get vehicle capability config");
 
-        // The user's say, not the car's: nothing the car reports tells whether it has one.
-        vehicleGroup.MapPut("/power-tailgate", async (
-            HttpContext httpContext,
-            PowerTailgateSetting req,
-            IVehicleRepository vehicles,
-            CancellationToken ct) =>
-        {
-            var vehicle = httpContext.ResolvedVehicle();
-            await vehicles.SetHasPowerTailgateAsync(vehicle.Id, req.Enabled, ct);
-            return Results.Ok(new PowerTailgateSetting(req.Enabled));
-        })
-        .Produces<PowerTailgateSetting>()
-        .WithSummary("Say whether the vehicle has a power tailgate, which the tailgate open and close commands need");
+        MapEquipmentSetting(vehicleGroup, "/power-tailgate", Equipment.PowerTailgate,
+            "Say whether the vehicle has a power tailgate, which the tailgate open and close commands need");
+        MapEquipmentSetting(vehicleGroup, "/steering-wheel-heating", Equipment.SteeringWheelHeating,
+            "Say whether the vehicle's steering wheel heating can be switched remotely, which the steering-wheel-heating command needs. Without it the status leaves steeringWheelHeating null");
 
         vehicleGroup.MapGet("/status", async (HttpContext httpContext, ITelemetryRepository telemetry, CancellationToken ct) =>
         {
             var vehicle = httpContext.ResolvedVehicle();
-            var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
-            return snapshot is null ? Results.NoContent() : Results.Ok(snapshot);
+            var snapshot = await telemetry.GetCurrentStateAsync(vehicle.Id, ct);
+            return snapshot is null
+                ? Results.NoContent()
+                : Results.Ok(VehicleEquipment.WithoutMissingEquipment(snapshot, vehicle));
         })
         .Produces<TelemetrySnapshot>()
         .Produces(StatusCodes.Status204NoContent)
-        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything)");
+        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set");
 
         // A plain hybrid gets none: see ChargeSessionHistory.Applies.
         vehicleGroup.MapGet("/charge-sessions", async (
@@ -90,14 +107,14 @@ public static class VehicleEndpoints
             var rangeError = DateRange.TryResolve(from, to, TimeSpan.FromDays(90), TimeSpan.FromDays(366),
                 clock.GetUtcNow().UtcDateTime, out var start, out var end);
             if (rangeError is not null) return rangeError;
-            if (!ChargeSessionHistory.Applies(VehicleTypeHelper.GetVehicleType(vehicle)))
+            if (!ChargeSessionHistory.Applies(VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType))
                 return Results.Ok(Array.Empty<ChargeSession>());
 
             return Results.Ok(await telemetry.GetChargeSessionsAsync(vehicle.Id, start, end, ct));
         })
         .Produces<ChargeSession[]>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, without their power curves");
+        .WithSummary("Get the charge sessions in a period (default the last 90 days, at most 366), rebuilt from recorded charging-state transitions, and a charge no reading caught from the car's own last start and end times, without their power curves. A finished one that left the battery no fuller (climate run on the plug) is left out");
 
         // One session's power curve, read when someone opens it rather than for every session.
         vehicleGroup.MapGet("/charge-sessions/power", async (
@@ -118,7 +135,7 @@ public static class VehicleEndpoints
                 return ApiProblems.BadRequest("range.inverted", "from must be before to");
             if (end - start > ChargeSessionHistory.LongestPowerSpan)
                 end = start + ChargeSessionHistory.LongestPowerSpan;
-            if (!ChargeSessionHistory.Applies(VehicleTypeHelper.GetVehicleType(vehicle)))
+            if (!ChargeSessionHistory.Applies(VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType))
                 return Results.Ok(Array.Empty<ChargeSessionPowerPoint>());
 
             return Results.Ok(await telemetry.GetChargePowerAsync(vehicle.Id, start, end, ct));
@@ -175,7 +192,7 @@ public static class VehicleEndpoints
 
             // Decided here, by the same rule the Worker's alert uses, so the dialog never says a
             // tyre is losing air when no alert would say so, or the other way round.
-            var losing = trend?.Losing(tyreThresholds.DropBar)
+            var losing = trend?.Losing(VehicleSettingsResolver.Resolve(vehicle, defaults).Tyres.DropBar)
                 .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.ToString()))
                 .ToList() ?? [];
             return Results.Ok(new TyreHistoryDto(days, trend, TyreTrend.WindowDays, losing));
@@ -189,6 +206,9 @@ public static class VehicleEndpoints
             string command,
             JsonElement body,
             VehicleCommandSender sender,
+            IClimateRunRepository climateRuns,
+            ClimateRunBroadcaster climateRunBroadcaster,
+            TimeProvider clock,
             CancellationToken ct) =>
         {
             var vehicle = httpContext.ResolvedVehicle();
@@ -213,6 +233,17 @@ public static class VehicleEndpoints
             var outcome = await sender.SendAsync(vehicle, command, value, ct);
             if (outcome.Refusal is { } refusal)
                 return ApiProblems.BadRequest(refusal);
+
+            // The command name and value come from the request: kept to one line, so they cannot
+            // forge a log entry of their own.
+            commandLog.LogInformation("Command {Command}={Value} sent for VIN={Vin} by {User}",
+                LogRedaction.OneLine(command), LogRedaction.OneLine(value), LogRedaction.Vin(vehicle.Vin),
+                LogRedaction.Account(SessionPrincipal.ResolveDisplayName(httpContext.User)));
+
+            // Switched off here, climate is not to be started again by the run keeping it on.
+            if (command == ClimateSchedulePlan.ClimateCommand && value == "off"
+                && await ClimateRunEndpoints.StopAsync(vehicle.Id, climateRuns, clock, ct))
+                await climateRunBroadcaster.ChangedAsync(vehicle.Id, ct);
 
             return Results.Ok(new VehicleCommandSent(outcome.Topic!, value));
         })
@@ -260,6 +291,21 @@ public static class VehicleEndpoints
         return app;
     }
 
+    // The user's say, which wins over the car's codes: few cars report whether they have it.
+    private static void MapEquipmentSetting(RouteGroupBuilder vehicleGroup, string route, Equipment equipment, string summary) =>
+        vehicleGroup.MapPut(route, async (
+            HttpContext httpContext,
+            EquipmentSetting req,
+            IVehicleRepository vehicles,
+            CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+            await vehicles.SetEquipmentAsync(vehicle.Id, equipment, req.Enabled, ct);
+            return Results.Ok(new EquipmentSetting(req.Enabled));
+        })
+        .Produces<EquipmentSetting>()
+        .WithSummary(summary);
+
     // A browser that does not say its zone gets UTC days.
     private static bool TryFindZone(string? timeZone, out TimeZoneInfo zone)
     {
@@ -277,10 +323,19 @@ public static class VehicleEndpoints
 /// A vehicle as the list endpoint returns it. <c>VehicleType</c> is the drivetrain detected from
 /// the vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported
 /// one), served here so every client reads the same answer instead of parsing it themselves.
-/// <c>HvBatteryCapacityKwh</c> rides along for the same reason: it decides how a client turns a
-/// state of charge into kWh, and is null when the deployment has not configured one.
+/// <c>VehicleTypeOverride</c> is the type set in the vehicle's settings, null when the detected
+/// one stands. <c>HvBatteryCapacityKwh</c> rides along for the same reason: it decides how a
+/// client turns a state of charge into kWh. It is the car's own setting, else the deployment's,
+/// and null when neither says.
 /// <c>SupportsTargetSoc</c> says whether the car takes a charge target, by the gateway's own test.
-/// <c>HasPowerTailgate</c> is what the user set: whether the boot can be opened and closed.
+/// <c>HasPowerTailgate</c> says whether the boot can be opened and closed: what the user set, else
+/// what the car's codes report.
+/// <c>SeatHeatingMaxLevel</c> is the highest level the front seats' heating can be switched to
+/// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
+/// <c>HasSteeringWheelHeating</c> says whether the steering wheel heating can be switched remotely:
+/// what the user set, else what the car's codes report.
+/// <c>CanHeatBatteryNow</c> says whether the battery heating can be switched on now: false for a car
+/// whose codes say it heats its battery only on a schedule.
 /// </summary>
 public record VehicleListItemDto(
     int Id,
@@ -289,12 +344,16 @@ public record VehicleListItemDto(
     string? Series,
     DateTime CreatedAt,
     string VehicleType,
+    string? VehicleTypeOverride,
     double? HvBatteryCapacityKwh,
     bool SupportsTargetSoc,
-    bool HasPowerTailgate);
+    bool HasPowerTailgate,
+    int SeatHeatingMaxLevel,
+    bool HasSteeringWheelHeating,
+    bool CanHeatBatteryNow);
 
-/// <summary>Whether the vehicle has a power tailgate. See <see cref="Vehicle.HasPowerTailgate"/>.</summary>
-public record PowerTailgateSetting(bool Enabled);
+/// <summary>Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report.</summary>
+public record EquipmentSetting(bool Enabled);
 
 /// <summary>A command's value, always as text: "on", "True", "80", or a small JSON object for a schedule.</summary>
 public record VehicleCommandRequest(string Value);

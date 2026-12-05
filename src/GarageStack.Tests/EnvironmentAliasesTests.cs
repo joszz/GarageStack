@@ -100,7 +100,7 @@ public class EnvironmentAliasesTests
 
     // Read by the services under exactly these names.
     private static readonly HashSet<string> ReadDirectly =
-        ["ASPNETCORE_ENVIRONMENT", "ASPNETCORE_URLS", "DEBUG_LOGS", "DEMO_MODE", "DEMO_TELEMETRY_CSV", "SAIC_USER", "SAIC_PASSWORD"];
+        ["ASPNETCORE_ENVIRONMENT", "ASPNETCORE_URLS", "DEBUG_LOGS", "DEMO_MODE", "DEMO_SECOND_VEHICLE", "DEMO_TELEMETRY_CSV", "SAIC_USER", "SAIC_PASSWORD"];
 
     // Consumed by the deployment itself (compose, the entrypoint, the gateway, Mosquitto,
     // Postgres) and never meant to reach .NET.
@@ -113,6 +113,9 @@ public class EnvironmentAliasesTests
         // The tag of the published images docker-compose.yml runs.
         "GARAGESTACK_TAG",
         "SAIC_REGION", "SAIC_REST_URI",
+        // The gateway's own settings, which the configuration reference tells how to hand it
+        // through an override file: the compose file does not pass them on.
+        "CACHED_STATUS_INTERVAL", "BATTERY_CAPACITY_MAPPING", "SAIC_RELOGIN_DELAY",
         "POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD",
         "MQTT_EXTERNAL_PORT", "MQTT_BIND_ADDRESS", "HA_MQTT_USERNAME", "HA_MQTT_PASSWORD",
         // Build arguments and Vite variables, baked into the frontend bundle at build time.

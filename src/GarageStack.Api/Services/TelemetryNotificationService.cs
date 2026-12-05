@@ -19,6 +19,7 @@ internal sealed class TelemetryNotificationService(
     VehicleCommandRequestHandler commandRequests,
     WorkerHeartbeatMonitor workerHeartbeats,
     GatewaySignInMonitor gatewaySignIn,
+    ClimateRunBroadcaster climateRuns,
     ILogger<TelemetryNotificationService> logger) : BackgroundService
 {
     // Trailing-edge debounce per vehicle: coalesces rapid MQTT bursts (multiple
@@ -58,6 +59,10 @@ internal sealed class TelemetryNotificationService(
                     break;
                 case PgChannels.CommandResult:
                     _ = HandleCommandResultAsync(evt.Payload, stoppingToken);
+                    break;
+                case PgChannels.ClimateRunChanged:
+                    if (int.TryParse(evt.Payload, out var runVehicleId))
+                        _ = climateRuns.ChangedAsync(runVehicleId, stoppingToken);
                     break;
                 case PgChannels.VehicleCommandRequested:
                     // Detached like the rest: a request can wait up to its deadline for the
@@ -156,8 +161,13 @@ internal sealed class TelemetryNotificationService(
         {
             using var scope = scopeFactory.CreateScope();
             var repo = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
-            var snapshot = await repo.GetMergedLatestAsync(vehicleId, ct);
+            var snapshot = await repo.GetCurrentStateAsync(vehicleId, ct);
             if (snapshot is null) return;
+
+            // Shaped as /status answers it, so the page shows the same either way.
+            var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
+            if (vehicles.FirstOrDefault(v => v.Id == vehicleId) is { } vehicle)
+                snapshot = VehicleEquipment.WithoutMissingEquipment(snapshot, vehicle);
 
             await hubContext.Clients.Group(TelemetryHub.GroupFor(vehicleId))
                 .SendAsync("telemetryUpdated", snapshot, ct);

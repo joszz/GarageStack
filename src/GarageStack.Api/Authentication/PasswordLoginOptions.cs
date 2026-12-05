@@ -23,6 +23,23 @@ public sealed class PasswordLoginOptions
     public bool ExplicitlyConfigured { get; init; }
 
     /// <summary>
+    /// True when the password is the MG account's, as AUTH_PASSWORD is not set: whoever learns
+    /// the GarageStack password then has the MG account too.
+    /// </summary>
+    public bool UsesMgPassword { get; init; }
+
+    /// <summary>
+    /// The startup warning for a login that is on with the MG account's password, or null when
+    /// the login is off or has a password of its own.
+    /// </summary>
+    internal string? SharedPasswordWarning() =>
+        Enabled && UsesMgPassword
+            ? "The built-in login uses the MG account's password (SAIC_PASSWORD), as AUTH_PASSWORD is not set. " +
+              "Set AUTH_USERNAME and AUTH_PASSWORD to a login of its own: anyone who learns the GarageStack " +
+              "password then also has the MG account, and with it the car."
+            : null;
+
+    /// <summary>
     /// Reads the credentials, preferring dedicated ones (AUTH_USERNAME and AUTH_PASSWORD fill
     /// Auth:Username and Auth:Password) and falling back to the MG account so existing installs
     /// keep working without touching their .env.
@@ -51,6 +68,7 @@ public sealed class PasswordLoginOptions
             Password = password ?? string.Empty,
             Enabled = configured && (requested ?? !oidcEnabled),
             ExplicitlyConfigured = requested.HasValue,
+            UsesMgPassword = configured && string.IsNullOrWhiteSpace(config["Auth:Password"]),
         };
     }
 

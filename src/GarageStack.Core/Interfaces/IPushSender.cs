@@ -9,5 +9,16 @@ namespace GarageStack.Core.Interfaces;
 /// </summary>
 public interface IPushSender
 {
-    Task SendToAllAsync(string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null);
+    /// <param name="title">The notification's title.</param>
+    /// <param name="body">Its text.</param>
+    /// <param name="ct">Cancels the delivery.</param>
+    /// <param name="category">Its type (NotificationCategories), which devices can switch off.</param>
+    /// <param name="vehicleId">The car it is about, or null for the account.</param>
+    /// <param name="timeToLive">
+    /// How long a push service may hold the message for a device that is offline; an hour when
+    /// left out. A notice that is worthless once its moment passed asks for less.
+    /// </param>
+    Task SendToAllAsync(
+        string title, string body, CancellationToken ct = default, string? category = null, int? vehicleId = null,
+        TimeSpan? timeToLive = null);
 }

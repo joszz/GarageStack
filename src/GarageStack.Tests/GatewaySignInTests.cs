@@ -85,4 +85,20 @@ public class GatewaySignInTests
              (RecordingHub.AllGroup, GatewaySignInMonitor.ChangedEvent, new GatewayStatus(false))],
             hub.Sent);
     }
+
+    [Fact]
+    public async Task Monitor_Assume_SetsTheStartWithoutTellingAnyone()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var hub = new RecordingHub();
+        var monitor = new GatewaySignInMonitor(hub, NullLogger<GatewaySignInMonitor>.Instance);
+
+        monitor.Assume(true);
+        Assert.Equal(true, monitor.SignedIn);
+        Assert.Empty(hub.Sent);
+
+        // The same answer from the gateway afterwards is no change either.
+        await monitor.UpdateAsync(true, ct);
+        Assert.Empty(hub.Sent);
+    }
 }

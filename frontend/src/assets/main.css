@@ -46,6 +46,10 @@
   --poi-charging: #22c55e;
   --poi-charging-cluster: #16a34a;
   --poi-unknown: #6b7280;
+  --poi-parking: #2563eb;
+  --poi-car-wash: #0891b2;
+  --poi-air: #0d9488;
+  --poi-garage: #ea580c;
 
   /* The status colours strong enough for text on a card, and for white text on them. On a dark
      surface that is the status colour itself; the light theme needs deeper shades (about 5:1). */
@@ -84,24 +88,24 @@
   --content-padding: 2rem;
   --title-top: 1rem;
   --page-title-height: 2rem;
-
-  /* Tall enough for a regular control with 8px above and below it. */
-  --footer-height: 52px;
   --radius: 10px;
 
   /* Inside a card, between its border and what it holds. */
   --card-padding: 1.25rem;
   --demo-banner-height: 2.2rem;
 
+  /* How much of the top of the page fixed bars cover (the phone's top bar, see the phone rules).
+     None on a larger screen, where the sidebar holds what the top bar does. */
+  --chrome-top: 0px;
+
   /* Stacking layers, lowest first. Every map is its own layer (see .leaflet-container), so
      Leaflet's panes and controls (up to 1000) stay inside it, and whatever sits on a map only needs
      --z-map-overlay to clear them. */
   --z-map-overlay: 1;
-  --z-footer: 100;
   --z-demo-banner: 199;
   --z-topbar: 200;
+  --z-edit-bar: 250;
   --z-drawer: 300;
-  --z-demo-panel: 999;
   --z-drawer-backdrop: 1000;
   --z-drawer-open: 1001;
   --z-modal: 1100;
@@ -113,9 +117,9 @@
   --shadow-card: none;
 
   /* Two control heights for the whole app. The regular one is every button, field, select and
-     segmented choice, the page header's actions and the footer's buttons alike, so whatever stands
-     side by side lines up. The small one is for a button inside a card or a list row. A touch
-     screen raises both to --touch-target. */
+     segmented choice and the page header's actions alike, so whatever stands side by side lines
+     up. The small one is for a button inside a card or a list row. A touch screen raises both to
+     --touch-target. */
   --control-height: 2.25rem;
   --control-height-sm: 1.75rem;
 
@@ -147,6 +151,16 @@
      each theme's surface is, so the mix follows the theme. */
   --glass-bg: color-mix(in srgb, var(--color-surface) 60%, transparent);
   --glass-blur: blur(12px) saturate(1.4);
+
+  /* The phone's top bar, with the page scrolling on under it: the same frosted glass, with more of
+     the surface in it, as the bar's buttons and title lie on it rather than on cards. */
+  --topbar-bg: color-mix(in srgb, var(--color-surface) 75%, transparent);
+
+  /* The car's contour: its own paint at a lightness set per theme, lighter than anything dark
+     theme puts behind it and darker than anything light theme does, so a black car on the dark
+     card and a white one on the light card both keep an edge. --car-primary and --car-secondary
+     are set on the document by the settings (settingsUi). */
+  --car-outline: oklch(from var(--car-secondary, #f39200) 62% min(c, 0.1) h);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -154,6 +168,7 @@
     --overlay-blur: none;
     --glass-bg: var(--color-surface);
     --glass-blur: none;
+    --topbar-bg: var(--color-surface);
   }
 }
 
@@ -194,6 +209,7 @@
   --chart-grid: var(--color-border);
   --shadow-card: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 8%);
   --field-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath fill='%235a6a7e' d='M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z'/%3E%3C/svg%3E");
+  --car-outline: oklch(from var(--car-secondary, #f39200) 32% min(c, 0.1) h);
 }
 
 *,
@@ -289,6 +305,10 @@ body,
   color: var(--color-info-text);
 }
 
+.text-warning {
+  color: var(--color-warning-text);
+}
+
 /* ── Utility spacing ──────────────────────────────────────── */
 
 .mt-2 {
@@ -340,9 +360,19 @@ body,
   flex-wrap: wrap;
 }
 
-/* The page shows the car as this browser saved it, as the server could not be reached. */
-.offline-notice {
+/* An empty state that explains: a heading, what is going on, and a link, one under the other. */
+.empty-state--guide {
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 40rem;
+}
+
+/* A line under a page's heading about the data on it: the server could not be reached, so it is
+   what this browser saved (OfflineNotice), or the car has not reported for a while
+   (StaleDataNotice). */
+.page-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem;
   margin-bottom: 1rem;
@@ -355,19 +385,42 @@ body,
   font-size: 0.875rem;
 }
 
-.offline-notice > svg {
+.page-notice > svg {
   flex-shrink: 0;
   margin-top: 0.2rem;
   color: var(--color-warning-text);
 }
 
+/* The text takes the room the icon leaves; a button follows it, and on a narrow screen goes onto
+   a line of its own. */
+.page-notice__text {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.page-notice__action {
+  flex: none;
+  margin-left: auto;
+}
+
 /* ── Status card grid ─────────────────────────────────────── */
 
-/* Status cards as a single-column list of items (maintenance, climate schedules). */
+/* Status cards as a list of items (maintenance, climate schedules): as many columns as fit at 18rem
+   or wider, the dashboard's gap between them, and one column on a phone. The columns stay when a
+   row is not full, so a single item keeps a card's width rather than stretching across the page. */
 .status-card-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+/* Beside the sidebar every row is as tall as the list's tallest card, so a card with one line less
+   (a row of its own under a fuller one) does not stand out shorter than the cards above it. A
+   phone's single column keeps each card its own height. */
+@media (width >= 768px) {
+  .status-card-list {
+    grid-auto-rows: 1fr;
+  }
 }
 
 /* Beside the sidebar, as many tiles to a row as fit at 13rem or wider: room for a reading such as
@@ -534,6 +587,37 @@ body,
 
 .status-card--danger .status-card__share {
   --share-color: var(--color-danger);
+}
+
+/* A whole in parts under the value (StatusCard's segments), as tall as the share bar, each part in
+   its variant's colour. */
+.status-card__segments {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 0.15rem;
+  border-radius: 2px;
+  background: var(--color-surface-2);
+}
+
+.status-card__segment {
+  fill: var(--color-primary);
+}
+
+.status-card__segment--success {
+  fill: var(--color-success);
+}
+
+.status-card__segment--warning {
+  fill: var(--color-warning);
+}
+
+.status-card__segment--info {
+  fill: var(--color-info);
+}
+
+.status-card__segment--danger {
+  fill: var(--color-danger);
 }
 
 .status-card__unit {
@@ -774,7 +858,10 @@ body,
   height: 46px;
   pointer-events: none;
   transform-origin: center;
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 50%));
+
+  /* A hairline in the contour colour, too fine for an outline to draw at this size, keeps a dark
+     car apart from the dark map. */
+  filter: drop-shadow(0 0 0.75px var(--car-outline)) drop-shadow(0 1px 3px rgb(0 0 0 / 50%));
 }
 
 .trip-marker-car-svg {
@@ -966,20 +1053,10 @@ body,
     display: flex;
   }
 
-  /* The footer's row goes back to the page: AppFooter moves Refresh and Settings into the top
-     bar and the copyright and update notice into the menu. */
-  .app-footer {
-    display: none;
-  }
-
-  .mobile-topbar .app-footer__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--topbar-gap);
-  }
-
-  /* Drawn like the bell beside them: an icon, no box. */
-  .mobile-topbar .app-footer__btn {
+  /* The top bar's buttons (the page's own, from ViewHeader) are drawn like the bell: an icon in a
+     touch-sized square, no box. A page button's words stay for screen readers and in its
+     tooltip. */
+  .mobile-topbar .view-header__actions .btn {
     width: var(--touch-target);
     height: var(--touch-target);
     padding: 0;
@@ -987,36 +1064,55 @@ body,
     background: none;
     border: none;
     border-radius: 6px;
+    color: var(--color-text-muted);
     font-size: var(--topbar-icon-size);
   }
 
-  .mobile-topbar .app-footer__btn:hover {
+  .mobile-topbar .view-header__actions .btn:hover {
     background: var(--color-surface-2);
+    color: var(--color-text);
   }
 
-  .mobile-topbar .app-footer__btn-label {
+  /* Add keeps the accent it has as a page's main button, and Live its green while on. */
+  .mobile-topbar .view-header__actions .btn-primary {
+    color: var(--color-primary-light);
+  }
+
+  .mobile-topbar .view-header__actions .btn[aria-pressed='true'] {
+    color: var(--color-success);
+  }
+
+  /* In the bar an add button has no box of its own: its plus is cut out in the bar's colour. */
+  .mobile-topbar .add-icon {
+    --add-icon-cutout: var(--color-surface);
+  }
+
+  .mobile-topbar .btn:hover .add-icon {
+    --add-icon-cutout: var(--color-surface-2);
+  }
+
+  .mobile-topbar .btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The dashboard's refresh spinner floats beside the actions, which in the top bar would put it
+     on the title; Refresh in the menu spins instead. */
+  .mobile-topbar .refresh-indicator {
     display: none;
   }
 
-  /* The page's actions keep the small button's text and padding (their height stays the touch
-     target), so three of them still fit beside a short title such as the map's. */
-  .view-header__actions .btn {
-    font-size: 0.78rem;
-    padding-inline: 0.65rem;
+  /* With its heading, caption and actions in the top bar, a page's own row would be an empty band
+     above the first card. */
+  .view-header:not(:has(.view-header__caption, .view-header__actions > *)) {
+    display: none;
   }
 
-  .sidebar-meta .app-footer__meta {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
-  }
-
-  /* Push body below fixed topbar on mobile */
-  .app-body {
-    margin-top: var(--topbar-height);
-  }
-
-  /* When demo banner is present, fix it below the topbar and extend the body offset */
+  /* When demo banner is present, fix it below the topbar and count it in the page's offset */
   .demo-banner {
     position: fixed;
     top: var(--topbar-height);
@@ -1025,8 +1121,8 @@ body,
     z-index: var(--z-demo-banner);
   }
 
-  .has-demo-banner .app-body {
-    margin-top: calc(var(--topbar-height) + var(--demo-banner-height));
+  .has-demo-banner {
+    --chrome-top: calc(var(--topbar-height) + var(--demo-banner-height));
   }
 
   .sidebar-backdrop {
@@ -1034,6 +1130,9 @@ body,
   }
 
   /* Sidebar becomes a fixed left drawer */
+
+  /* Its right edge is the only one against the page: the others are the screen's, so the top
+     border the sidebar has beside the page goes, and with it the pixel its padding left for it. */
   .sidebar {
     position: fixed;
     top: 0;
@@ -1042,6 +1141,8 @@ body,
     z-index: var(--z-drawer);
     transform: translateX(-100%);
     transition: transform 0.25s ease;
+    border-top-width: 0;
+    padding-top: var(--title-top);
   }
 
   /* Above its own backdrop only while the drawer is open; GPU layer promotion is limited to the
@@ -1053,9 +1154,8 @@ body,
     box-shadow: 4px 0 24px var(--shadow-pop);
   }
 
-  /* The same gutter as the topbar, so the page title and cards line up under the menu button and
-     the footer under both. The title starts a gutter below the topbar, and the drawer's logo opens
-     level with the topbar's. */
+  /* The same gutter as the topbar, so the page title and cards line up under the menu button. The
+     title starts a gutter below the topbar, and the drawer's logo opens level with the topbar's. */
   :root {
     --content-padding: 0.75rem;
     --title-top: 0.75rem;
@@ -1063,6 +1163,11 @@ body,
     /* A step more than the gutter rather than nearly twice it, so a card's content keeps the
        width of a narrow screen. */
     --card-padding: 1rem;
+
+    /* The fixed bars over the top of the page: the top bar, and the demo banner under it. The
+       page scrolls on under them (see .main-content), so the top bar's frosted surface has
+       something to show. */
+    --chrome-top: var(--topbar-height);
   }
 
   .main-content {
@@ -1072,6 +1177,10 @@ body,
   /* Status cards: 2 columns on mobile */
   .status-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .status-card-list {
     gap: 0.5rem;
   }
 
@@ -1161,4 +1270,92 @@ body,
 .availability-toast-leave-to {
   opacity: 0;
   transform: translateX(-50%) translateY(8px);
+}
+
+/* ── Skeleton status card (SkeletonCard) */
+
+/*
+ * Use the same font-size as the real elements so the browser computes
+ * the line-box height from actual font metrics, so no manual calc is needed.
+ * The &nbsp; provides the content that drives that height; color:transparent
+ * hides it behind the shimmer gradient.
+ */
+.card-skel__label {
+  font-size: 0.72rem;
+  color: transparent;
+}
+
+.card-skel__value {
+  font-size: 1.05rem;
+  color: transparent;
+}
+
+/* ── Skeleton chart (SkeletonChart) */
+
+/* Stands in for the card title, the same way the overview and location skeletons do. */
+.chart-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+/* aspect-ratio matches Chart.js aspectRatio: 2.6 so no height jump on load */
+.chart-skel__body {
+  width: 100%;
+  aspect-ratio: 2.6;
+}
+
+/* ── Skeleton location map (SkeletonLocationMap) */
+
+.map-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+  max-width: 5rem;
+}
+
+.map-skel__map {
+  flex: 1;
+  min-height: 180px;
+  border-radius: var(--radius);
+}
+
+/* ── Skeleton car diagram (SkeletonCarDiagram) */
+
+.tyre-skel__title {
+  height: 0.85rem;
+  margin-bottom: 1rem;
+  max-width: 5rem;
+}
+
+.tyre-skel__car {
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 340 / 480;
+  border-radius: var(--radius);
+}
+
+.tyre-skel__legend {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.tyre-skel__legend-item {
+  height: 0.9rem;
+  width: 5rem;
+  border-radius: 4px;
+}
+
+/* ── A command the car refused or did not answer (CommandFailure) */
+
+.command-failure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.command-failure__detail {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
 }

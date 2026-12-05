@@ -48,6 +48,7 @@ PR opened
   CI (project rules, lint, typecheck, test, build, e2e, container-build for amd64 and arm64, infra-lint)
   CodeQL (actions, C#, JS/TS analysis)
   Security (Trivy filesystem scan)
+  Pull request labels (area labels by changed paths)
   docker-publish (only when the PR changes docker-publish.yml itself; pushes nothing)
 
 PR labelled test-build (see PREVIEW_BUILDS.md)
@@ -90,6 +91,7 @@ A release is cut by hand: tag a commit on `main`, then publish a GitHub release 
 ### Before tagging
 
 - **CI is green on the commit you release.** `gh run list --branch main --limit 5` shows the latest runs.
+- **The screenshots show the release.** When the release changes how a page, a dialog or the menu looks, retake the gallery from the release's commit (`pnpm screenshots` in `frontend/`, see [Taking new ones](screenshots/README.md#taking-new-ones)) and merge that pull request first, then tag its merge commit. The README, the website and the install screenshots in the app's manifest all come from that gallery. `pnpm screenshots:check` in CI already guarantees every shot exists and is shown; only a retake keeps them current.
 - **Pick the version.** A release that carries upgrade notes, new configuration options or database migrations is a minor bump (`0.x.0`), even when every commit in it is a fix or a refactor. A patch (`0.x.y`) is for fix-only releases that drop in without anyone doing anything. `1.0.0` is for the first public release.
 
 ### Tag and publish
@@ -160,9 +162,15 @@ The `ci` workflow runs on every PR and push to `main`. All jobs must pass before
 | `container-build` | Docker build (no push) for all four images, each for amd64 and for arm64 on its own runner. The amd64 jobs keep the names the ruleset requires; the arm64 jobs are named `Container build (<image>, arm64)`. Pull requests only: on `main`, `docker-publish` builds and pushes them |
 | `infra-lint` | shellcheck on every `*.sh`, hadolint on every Dockerfile (deliberate exceptions in `.hadolint.yaml` and inline `# hadolint ignore` comments), actionlint on the workflows |
 
+`pnpm check` in `frontend/` runs the three frontend jobs locally, with the same scripts, and the **Check** task in `.vscode/tasks.json` adds the backend tests and format check to it.
+
 ### Code Analysis (CodeQL)
 
 The `codeql` workflow runs alongside CI on every PR, every push to `main`, and weekly on Mondays at 07:00 UTC. It analyzes three language targets: `actions` (workflow files), `csharp` (backend), and `javascript-typescript` (frontend). Results appear in the GitHub Security tab.
+
+### Pull Request Labels
+
+The `labeler` workflow adds an `area: ...` label (frontend, backend, locales, docs, ci, docker, site, dev setup) for each part of the repository a pull request changes, by the paths in `.github/labeler.yml`. It runs on `pull_request_target`, so a fork's pull request is labelled too, and never checks out the pull request's code. GitHub blocks that event on public repositories unless an Actions policy allows it, see [Required Secrets and Permissions](#required-secrets-and-permissions). It runs the copy on `main`, so a change to the label paths shows from the next pull request after it merges.
 
 ---
 
@@ -256,7 +264,7 @@ The `dependency-submission` workflow runs on every push to `main`. It uses the `
 The `stale` workflow runs every Monday at 08:00 UTC:
 
 - Issues and PRs inactive for **60 days** are labelled `stale`
-- Issues and PRs still inactive after a further **14 days** are closed
+- Issues still inactive after a further **14 days** are closed. PRs never are: a quiet PR often waits on review, not on its author
 - Exempt labels for issues: `pinned`, `security`, `bug`, `enhancement`
 - Exempt labels for PRs: `pinned`, `security`, `do-not-merge`
 - Issues and PRs attached to a milestone are always exempt
@@ -265,7 +273,7 @@ The `stale` workflow runs every Monday at 08:00 UTC:
 
 ## Versioning (MinVer)
 
-GarageStack uses MinVer for .NET assembly version metadata and for the version shown in the UI footer.
+GarageStack uses MinVer for .NET assembly version metadata and for the version shown at the bottom of the menu.
 
 - Source of truth is git history + tags with `v` prefix (e.g. `v1.2.3`)
 - On non-tag commits, MinVer produces prerelease versions using `preview.0` as the identifier (e.g. `0.5.1-preview.0.12`, so `edge` images built from `main` show that instead of the last release)
@@ -292,6 +300,7 @@ Use `0.x.y` while in active development, `1.0.0` for the first public release.
 | `id-token: write` | Merge job of `docker-publish.yml` (and the `preview-build.yml` job that calls it, since a called workflow cannot ask for more than its caller grants) | Cosign keyless signing via OIDC |
 | Allow auto-merge | Repo settings > General | `auto-merge` queues Dependabot PRs with `gh pr merge --auto` |
 | Allow GitHub Actions to create and approve pull requests | Repo settings > Actions > General | `auto-merge` approves Dependabot PRs so branch protection's review rule is met |
+| An Actions policy allowing `pull_request_target` and `workflow_dispatch` for `.github/workflows/labeler.yml` and `.github/workflows/preview-cleanup.yml` | Repo settings > Actions > Policies | GitHub blocks `pull_request_target` on public repositories by default since 2 December 2026; without the policy both workflows fail to start ("startup failure"). `auto-merge` runs on `pull_request` and needs none |
 
 ---
 

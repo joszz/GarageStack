@@ -7,31 +7,43 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
-import AppFooter from '@/components/AppFooter.vue'
+import AccountModal from '@/components/AccountModal.vue'
+import AppMeta from '@/components/AppMeta.vue'
+import SettingsButton from '@/components/SettingsButton.vue'
+import SidebarStatus from '@/components/SidebarStatus.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import NotificationPanel from '@/components/NotificationPanel.vue'
+import CountBadge from '@/components/CountBadge.vue'
 import DemoBanner from '@/components/DemoBanner.vue'
 import PwaInstallModal from '@/components/PwaInstallModal.vue'
+import VehicleSwitcher from '@/components/VehicleSwitcher.vue'
+import RefreshBar from '@/components/RefreshBar.vue'
 
-const DemoControlPanel = defineAsyncComponent(() => import('@/components/DemoControlPanel.vue'))
+const DemoControlsModal = defineAsyncComponent(() => import('@/components/DemoControlsModal.vue'))
 import { useNotifications, prependNotification } from '@/composables/useNotifications'
 import { useBrowserNotifications } from '@/composables/useBrowserNotifications'
 import { useSignalR } from '@/composables/useSignalR'
 import { useGatewayStatus } from '@/composables/useGatewayStatus'
+import { useClimateRunStore } from '@/stores/climateRun'
 import { useSettledAvailability } from '@/composables/useSettledAvailability'
 import { useFavicon } from '@/composables/useFavicon'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { useRelativeTime } from '@/composables/useRelativeTime'
+import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
+import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
+import { useVehicleNotificationTidy } from '@/composables/useVehicleNotificationTidy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
-import { formatDateTime, formatTime } from '@/utils/format'
+import { useAvatarPaint } from '@/composables/useAvatarPaint'
 import { mayPlugIn } from '@/utils/vehicleType'
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
 const demoControlsOpen = ref(false)
+const accountOpen = ref(false)
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+useAvatarPaint(() => auth.username)
 // The log viewer reads the server's log files as they are: nothing of it is saved for offline use,
 // so its menu entry is not offered without the server.
 const connection = useConnection()
@@ -48,35 +60,9 @@ const isAvailable = useSettledAvailability(
 )
 // A gateway that cannot sign in to MG gets nothing from any car: that, not the car, is the news.
 const gateway = useGatewayStatus()
+const climateRun = useClimateRunStore()
 const gatewaySignedOut = computed(() => gateway.signedIn.value === false)
 
-const onlineStatusText = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return t('vehicle.gatewaySignedOut')
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? t('common.online') : t('common.offline')
-})
-
-const onlineStatusTitle = computed(() =>
-  gatewaySignedOut.value ? t('vehicle.gatewaySignedOutHint') : onlineStatusText.value,
-)
-
-const onlineStatusVariant = computed(() => {
-  if (!vehicleStatus.value) return null
-  if (gatewaySignedOut.value) return 'offline'
-  if (isAvailable.value === null) return null
-  return isAvailable.value ? 'online' : 'offline'
-})
-
-const { relativeTime } = useRelativeTime()
-
-// Left out beside a failed MG sign-in, which needs the room: the Recorded line below still says
-// how old the data is.
-const onlineStatusTime = computed(() => {
-  if (gatewaySignedOut.value) return undefined
-  const iso = vehicleStatus.value?.lastVehicleStateAt
-  return iso ? relativeTime(iso) : undefined
-})
 const {
   notifications,
   unreadCount,
@@ -102,7 +88,6 @@ const notificationsLabel = computed(() =>
     : t('notifications.title'),
 )
 
-const carModel = computed(() => vehicleStore.activeVehicle?.model ?? null)
 const vehicleId = computed(() => vehicleStore.activeVehicle?.id ?? null)
 
 const availabilityToast = ref<'online' | 'offline' | null>(null)
@@ -124,6 +109,10 @@ onBeforeUnmount(() => {
 
 useFavicon()
 usePageTitle()
+useScreenWakeLock()
+usePhoneGpsRecorder()
+// Per-car notification types follow the cars on the account.
+useVehicleNotificationTidy()
 const browserNotifications = useBrowserNotifications()
 
 const {
@@ -139,9 +128,11 @@ const {
   onTripCompleted: () => vehicleStore.notifyTripCompleted(),
   onCommandResult: (result) => vehicleStore.applyCommandResult(result),
   onGatewayStatus: (status) => gateway.apply(status),
+  onClimateRunChanged: (id) => climateRun.onChanged(id),
   // Telemetry that arrived while the connection was down never reached this page.
   onReconnected: () => {
     if (vehicleStore.activeVin) void vehicleStore.fetchStatus(vehicleStore.activeVin)
+    if (vehicleStore.activeVehicle) climateRun.onChanged(vehicleStore.activeVehicle.id)
     void gateway.refresh()
   },
 })
@@ -171,23 +162,6 @@ watch(
 )
 
 const isInitialLoading = computed(() => vehicleStore.loading && !vehicleStore.currentStatus)
-
-const lastFetched = computed(() => {
-  const d = vehicleStore.lastUpdated
-  if (!d) return null
-  return formatTime(d)
-})
-
-const lastRecorded = computed(() => {
-  const ts = vehicleStore.currentStatus?.recordedAt
-  if (!ts) return null
-  return formatDateTime(ts, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-})
 
 const menuOpen = ref(false)
 const isLoginRoute = computed(() => route.name === 'login')
@@ -219,6 +193,7 @@ useEscapeKey(
 )
 
 async function logout() {
+  accountOpen.value = false
   await stopSignalR()
   await auth.logout()
   // loggedOut tells the login page this was deliberate, so OIDC auto-login does not
@@ -253,26 +228,24 @@ watch(
       >
         <font-awesome-icon :icon="menuOpen ? 'xmark' : 'bars'" />
       </button>
-      <RouterLink to="/" class="mobile-brand">
-        <font-awesome-icon icon="car" />
-        GarageStack
-      </RouterLink>
+      <!-- The page's heading, info button and caption, which ViewHeader moves here on a phone. -->
+      <div id="mobile-topbar-title" class="mobile-topbar__title" />
       <div class="mobile-topbar__actions">
-        <!-- Refresh and Settings, which AppFooter moves here on a phone. -->
-        <div id="mobile-topbar-actions" class="mobile-topbar__slot" />
+        <!-- The page's own buttons, which ViewHeader moves here on a phone. -->
+        <div id="mobile-topbar-page-actions" class="mobile-topbar__slot" />
         <button class="notif-bell" :aria-label="notificationsLabel" @click="togglePanel">
           <font-awesome-icon icon="bell" />
-          <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
-            unreadCount
-          }}</span>
+          <CountBadge :count="unreadCount" alert corner />
         </button>
       </div>
+      <!-- The car's data being fetched; the open menu shows it on its Refresh button instead. -->
+      <RefreshBar v-if="!menuOpen" :active="vehicleStore.loading" />
     </header>
 
     <!-- Backdrop (mobile only) -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
 
-    <!-- Sidebar + main body (fills space between topbar and footer) -->
+    <!-- Sidebar + main body (fills the space below the topbar) -->
     <div class="app-body">
       <!-- Sidebar / drawer -->
       <nav
@@ -317,15 +290,9 @@ watch(
             </RouterLink>
           </li>
           <li>
-            <RouterLink to="/climate-schedules" active-class="active">
-              <font-awesome-icon icon="calendar-days" />
-              <span>{{ t('nav.climateSchedules') }}</span>
-            </RouterLink>
-          </li>
-          <li>
-            <RouterLink to="/maintenance" active-class="active">
-              <font-awesome-icon icon="screwdriver-wrench" />
-              <span>{{ t('nav.maintenance') }}</span>
+            <RouterLink to="/planner" active-class="active">
+              <font-awesome-icon icon="calendar-check" />
+              <span>{{ t('nav.planner') }}</span>
             </RouterLink>
           </li>
           <li v-if="connection.reachable">
@@ -337,10 +304,7 @@ watch(
         </ul>
 
         <div class="sidebar-footer">
-          <div v-if="carModel" class="sidebar-car-model">
-            <font-awesome-icon icon="car" />
-            <span>{{ carModel }}</span>
-          </div>
+          <VehicleSwitcher />
           <div
             v-if="signalRAttempted && !signalRConnected"
             class="sidebar-online-status sidebar-online-status--offline"
@@ -348,60 +312,17 @@ watch(
             <font-awesome-icon icon="triangle-exclamation" aria-hidden="true" />
             <span class="sidebar-footer__text">{{ t('common.liveUpdatesPaused') }}</span>
           </div>
-          <div
-            v-if="isInitialLoading || onlineStatusText"
-            class="sidebar-online-status"
-            :class="
-              !isInitialLoading && onlineStatusVariant
-                ? `sidebar-online-status--${onlineStatusVariant}`
-                : ''
-            "
-          >
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-md" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="wifi" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="onlineStatusTitle ?? undefined">{{
-                onlineStatusText
-              }}</span>
-              <span
-                v-if="onlineStatusTime"
-                class="sidebar-online-status__time"
-                :title="onlineStatusTime"
-                >{{ onlineStatusTime }}</span
-              >
-            </template>
+          <div v-if="isInitialLoading" class="sidebar-timestamp">
+            <span class="skeleton skeleton--icon" />
+            <span class="skeleton skeleton--text skeleton--text-md" />
           </div>
-          <div v-if="isInitialLoading || lastFetched" class="sidebar-timestamp">
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-sm" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="rotate" :spin="vehicleStore.loading" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="`${t('common.fetched')} ${lastFetched}`"
-                >{{ t('common.fetched') }} {{ lastFetched }}</span
-              >
-            </template>
-          </div>
-          <div v-if="isInitialLoading || lastRecorded" class="sidebar-timestamp">
-            <template v-if="isInitialLoading">
-              <span class="skeleton skeleton--icon" />
-              <span class="skeleton skeleton--text skeleton--text-lg" />
-            </template>
-            <template v-else>
-              <font-awesome-icon icon="clock" aria-hidden="true" />
-              <span class="sidebar-footer__text" :title="`${t('common.recorded')} ${lastRecorded}`"
-                >{{ t('common.recorded') }} {{ lastRecorded }}</span
-              >
-            </template>
-          </div>
-          <div class="sidebar-user">
-            <font-awesome-icon icon="user" aria-hidden="true" />
-            <span class="sidebar-user__email" :title="auth.username">{{ auth.username }}</span>
-          </div>
+          <!-- The car's connection, Refresh and the data's age, each opening its details. -->
+          <SidebarStatus
+            v-else
+            :available="isAvailable"
+            :gateway-signed-out="gatewaySignedOut"
+            :live-updates="signalRAttempted ? signalRConnected : null"
+          />
           <button
             v-if="isDemoMode"
             class="sidebar-action sidebar-demo-btn"
@@ -418,22 +339,31 @@ watch(
           >
             <font-awesome-icon icon="bell" />
             <span>{{ t('notifications.title') }}</span>
-            <span v-if="unreadCount > 0" class="notif-bell__badge" aria-hidden="true">{{
-              unreadCount
-            }}</span>
+            <CountBadge :count="unreadCount" alert />
           </button>
 
-          <button class="sidebar-action sidebar-logout-btn" @click="logout">
-            <font-awesome-icon icon="arrow-right-from-bracket" />
-            <span>{{ t('auth.logout') }}</span>
+          <SettingsButton />
+          <!-- Who is signed in; opens the account, where Log out is. -->
+          <button
+            type="button"
+            class="sidebar-action sidebar-account-btn"
+            :title="auth.username"
+            :aria-label="t('account.open', { name: auth.username })"
+            @click="accountOpen = true"
+          >
+            <UserAvatar :name="auth.username" />
+            <span class="sidebar-account-btn__name">{{ auth.username }}</span>
           </button>
-          <!-- The copyright and the update notice, which AppFooter moves here on a phone. -->
-          <div id="sidebar-meta" class="sidebar-meta" />
+          <AppMeta />
         </div>
       </nav>
 
       <main ref="mainContent" class="main-content">
-        <RouterView />
+        <!-- Keyed on the user's switches of car, so the page mounts afresh and loads the new car.
+             Not on the VIN itself: that arrives after a sign-in and would mount every page twice. -->
+        <RouterView v-slot="{ Component }">
+          <component :is="Component" :key="vehicleStore.switchCount" />
+        </RouterView>
       </main>
     </div>
 
@@ -453,8 +383,6 @@ watch(
       </Transition>
     </div>
 
-    <AppFooter />
-
     <NotificationPanel
       :open="panelOpen"
       :notifications="notifications"
@@ -469,7 +397,12 @@ watch(
       @delete-all="deleteAllNotifications"
     />
 
-    <DemoControlPanel v-if="isDemoMode" :open="demoControlsOpen" />
+    <DemoControlsModal
+      v-if="isDemoMode"
+      :open="demoControlsOpen"
+      @close="demoControlsOpen = false"
+    />
+    <AccountModal :open="accountOpen" @close="accountOpen = false" @logout="logout" />
     <PwaInstallModal />
   </div>
 </template>

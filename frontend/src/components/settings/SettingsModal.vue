@@ -10,23 +10,31 @@ import SettingsToggle from '../SettingsToggle.vue'
 import RegionalSettings from '../RegionalSettings.vue'
 import SettingsSelect from '../SettingsSelect.vue'
 import SettingsSection from './SettingsSection.vue'
+import SettingsTabs from '../SettingsTabs.vue'
 import ChipGroup from '../ChipGroup.vue'
 import CarColorPicker from './CarColorPicker.vue'
 import VehicleTypeSetting from './VehicleTypeSetting.vue'
+import VehicleSettingsForm from './VehicleSettingsForm.vue'
 import LicensePlateSetting from './LicensePlateSetting.vue'
-import PowerTailgateSetting from './PowerTailgateSetting.vue'
+import EquipmentSetting from './EquipmentSetting.vue'
 import CommutePlacesSetting from './CommutePlacesSetting.vue'
 import TripLogExportSetting from './TripLogExportSetting.vue'
 import NotificationTypeSettings from './NotificationTypeSettings.vue'
 import ApiTokenSettings from './ApiTokenSettings.vue'
 import CalendarFeedSetting from './CalendarFeedSetting.vue'
 import PhoneGpsSettings from './PhoneGpsSettings.vue'
+import DeviceSettings from './DeviceSettings.vue'
 import { apiUrl } from '@/services/apiCore'
 import { useConnection } from '@/composables/useConnection'
+import type { SettingsTab } from '@/composables/useSettingsDialog'
 import type { ChipOption } from '@/utils/chips'
 import type { ThemeChoice } from '@/stores/settingsShared'
 
-const props = defineProps<{ open: boolean }>()
+const props = defineProps<{
+  open: boolean
+  /** The tab to open on, instead of the first. */
+  initialTab?: SettingsTab | null
+}>()
 defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
@@ -36,7 +44,10 @@ const rdw = useRdwStore()
 const vehicleStore = useVehicleStore()
 const connection = useConnection()
 const id = useId()
-const tablist = useTemplateRef<HTMLElement>('tablist')
+const tabStrip = useTemplateRef<{
+  select: (tab: SettingsTab, focus?: boolean) => void
+  $el: HTMLElement
+}>('tabStrip')
 const panels = useTemplateRef<HTMLElement>('panels')
 const phoneGpsVisible = ref(false)
 const tabDefinitions = [
@@ -46,8 +57,7 @@ const tabDefinitions = [
   { id: 'phone', icon: 'mobile-screen' },
   { id: 'notifications', icon: 'bell' },
   { id: 'data', icon: 'database' },
-] as const
-type SettingsTab = (typeof tabDefinitions)[number]['id']
+] as const satisfies readonly { id: SettingsTab; icon: string }[]
 const activeTab = ref<SettingsTab>('general')
 // The tabs that only talk to the server (phone trackers, tokens, the calendar feed, exports) are
 // not offered without it. The rest are this browser's own settings, which reach the account
@@ -61,46 +71,24 @@ const tabs = computed(() =>
   ),
 )
 
-function selectTab(tab: SettingsTab, focus = false) {
-  activeTab.value = tab
-  const body = panels.value?.parentElement
-  if (body) body.scrollTop = 0
-  const button = tablist.value?.querySelector<HTMLButtonElement>(`[data-tab="${tab}"]`)
-  if (focus) button?.focus({ preventScroll: true })
-  button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-}
-
-function onTabKeydown(event: KeyboardEvent) {
-  const index = tabs.value.findIndex((tab) => tab.id === activeTab.value)
-  let next: number
-  switch (event.key) {
-    case 'ArrowRight':
-      next = (index + 1) % tabs.value.length
-      break
-    case 'ArrowLeft':
-      next = (index - 1 + tabs.value.length) % tabs.value.length
-      break
-    case 'Home':
-      next = 0
-      break
-    case 'End':
-      next = tabs.value.length - 1
-      break
-    default:
-      return
-  }
-  event.preventDefault()
-  selectTab(tabs.value[next]!.id, true)
-}
+const tabItems = computed(() =>
+  tabs.value.map((tab) => ({
+    ...tab,
+    label: t(`settings.tabs.${tab.id}`),
+    shortLabel: tab.id === 'phone' ? t('settings.tabs.phoneShort') : undefined,
+  })),
+)
 
 watch(tabs, async (visibleTabs) => {
   if (visibleTabs.some((tab) => tab.id === activeTab.value)) return
   const focused = document.activeElement
   const restoreFocus =
-    focused === document.body || tablist.value?.contains(focused) || panels.value?.contains(focused)
+    focused === document.body ||
+    !!tabStrip.value?.$el.contains(focused) ||
+    !!panels.value?.contains(focused)
   activeTab.value = 'general'
   await nextTick()
-  if (props.open) selectTab('general', restoreFocus)
+  if (props.open) tabStrip.value?.select('general', restoreFocus)
 })
 
 // The plate field only exists where the deployment looks plates up, which only the API knows.
@@ -110,6 +98,15 @@ watch(
     phoneGpsVisible.value = false
     if (!open) activeTab.value = 'general'
     if (open && vin) rdw.ensureLoaded(vin)
+  },
+  { immediate: true },
+)
+
+// Opened for one tab (the account dialog's link to the tokens): that tab, on each opening only.
+watch(
+  () => props.open,
+  (open) => {
+    if (open && props.initialTab) activeTab.value = props.initialTab
   },
   { immediate: true },
 )
@@ -133,36 +130,13 @@ const languageOptions = [
 <template>
   <DetailModal :open="open" :title="t('settings.title')" wide @close="$emit('close')">
     <template #navigation>
-      <div class="settings-tabs-viewport">
-        <div
-          ref="tablist"
-          class="settings-tabs"
-          role="tablist"
-          :aria-label="t('settings.tabs.label')"
-          @keydown="onTabKeydown"
-        >
-          <button
-            v-for="tab in tabs"
-            :id="`${id}-tab-${tab.id}`"
-            :key="tab.id"
-            type="button"
-            role="tab"
-            class="settings-tabs__tab"
-            :data-tab="tab.id"
-            :aria-selected="activeTab === tab.id"
-            :aria-controls="`${id}-panel-${tab.id}`"
-            :aria-label="t(`settings.tabs.${tab.id}`)"
-            :title="t(`settings.tabs.${tab.id}`)"
-            :tabindex="activeTab === tab.id ? 0 : -1"
-            @click="selectTab(tab.id)"
-          >
-            <font-awesome-icon :icon="tab.icon" aria-hidden="true" />
-            <span class="settings-tabs__label">{{
-              t(`settings.tabs.${tab.id === 'phone' ? 'phoneShort' : tab.id}`)
-            }}</span>
-          </button>
-        </div>
-      </div>
+      <SettingsTabs
+        ref="tabStrip"
+        v-model="activeTab"
+        :tabs="tabItems"
+        :label="t('settings.tabs.label')"
+        :id-prefix="id"
+      />
     </template>
     <div ref="panels" class="settings-panels">
       <div
@@ -205,6 +179,8 @@ const languageOptions = [
           </div>
         </SettingsSection>
 
+        <DeviceSettings />
+
         <SettingsSection :title="t('settings.units.title')">
           <div class="settings-toggles">
             <SettingsSelect
@@ -231,7 +207,9 @@ const languageOptions = [
           <VehicleTypeSetting />
           <!-- Saved on the server as soon as they change, so not offered without it. -->
           <template v-if="connection.reachable">
-            <PowerTailgateSetting />
+            <EquipmentSetting equipment="powerTailgate" />
+            <EquipmentSetting equipment="steeringWheelHeating" />
+            <VehicleSettingsForm v-if="vehicleStore.activeVin" />
             <CommutePlacesSetting />
             <LicensePlateSetting v-if="rdw.available" />
           </template>

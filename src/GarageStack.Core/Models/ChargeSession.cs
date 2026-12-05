@@ -8,7 +8,9 @@ namespace GarageStack.Core.Models;
 /// drivetrain/soc_kwh as reported: MG's nominal 72.5 kWh pack scaled by the state of charge on
 /// anything but a BEV series the gateway knows, so the browser decides whether to show them.
 /// The power curve is fetched separately (<see cref="ChargeSessionPowerPoint"/>), only for the
-/// session someone opens.
+/// session someone opens. <paramref name="IsUnseen"/> marks a charge no reading caught charging,
+/// rebuilt from the times the car reported afterwards: its levels are those just before and after
+/// it, and its power is not known.
 /// </summary>
 public sealed record ChargeSession(
     DateTime StartedAt,
@@ -22,7 +24,8 @@ public sealed record ChargeSession(
     double? StartBatteryKwh,
     double? EndBatteryKwh,
     double? BatteryEnergyGainedKwh,
-    double? MaxPowerKw);
+    double? MaxPowerKw,
+    bool IsUnseen = false);
 
 public sealed record ChargeSessionPowerPoint(DateTime RecordedAt, double PowerKw);
 

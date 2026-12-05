@@ -1,15 +1,35 @@
 import { computed, watch } from 'vue'
 import { useUiSettingsStore } from '@/stores/settingsUi'
-import { usePush } from '@/composables/usePush'
+import { usePush, type UsePushOptions } from '@/composables/usePush'
+import type { VehicleExclusions } from '@/utils/notificationCategories'
+
+/** What this device tells the server about the notification types it wants, read as they are now. */
+export function notificationPushOptions(
+  settings: ReturnType<typeof useUiSettingsStore>,
+): UsePushOptions {
+  return {
+    excludedCategories: () => settings.notificationTypeExclusions,
+    includedCategories: () => settings.notificationTypeInclusions,
+    excludedCategoriesByVehicle: () => settings.notificationTypeExclusionsByVehicle,
+  }
+}
+
+// The types off for each car as one sorted string, whatever order they were switched in.
+function vehicleExclusionsKey(byVehicle: VehicleExclusions): string {
+  return Object.keys(byVehicle)
+    .sort()
+    .map((vehicleId) => `${vehicleId}:${[...(byVehicle[vehicleId] ?? [])].sort().join()}`)
+    .join(';')
+}
 
 // Keeps this device's push subscription in step with its settings. The push switch subscribes and
 // unsubscribes; the notification-type checklist only tells the server which types to leave out,
 // so ticking a box never brings up a permission prompt or turns push back on.
 export function useNotificationPushSync() {
   const settings = useUiSettingsStore()
-  const { pushSupported, pushState, pushError, togglePush, syncExclusions } = usePush({
-    excludedCategories: () => settings.notificationTypeExclusions,
-  })
+  const { pushSupported, pushState, pushError, togglePush, syncExclusions } = usePush(
+    notificationPushOptions(settings),
+  )
 
   const showPermissionDeniedNotice = computed(() => pushSupported && pushState.value === 'denied')
   const showSubscribeFailedNotice = computed(() => pushSupported && pushError.value)
@@ -28,9 +48,10 @@ export function useNotificationPushSync() {
   )
 
   if (pushSupported) {
-    // As a sorted string, so only a change in which types are off reaches the server.
+    // As a sorted string, so only a change in which types are off, or on, reaches the server.
     watch(
-      () => [...settings.notificationTypeExclusions].sort().join(),
+      () =>
+        `${[...settings.notificationTypeExclusions].sort().join()}|${[...settings.notificationTypeInclusions].sort().join()}|${vehicleExclusionsKey(settings.notificationTypeExclusionsByVehicle)}`,
       () => void syncExclusions(),
     )
   }

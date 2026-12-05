@@ -107,6 +107,9 @@ public static class ClimateScheduleEndpoints
         // condition would never skip a run.
         if (req.OnlyBelowC >= req.OnlyAboveC)
             return Refuse("conditionAlwaysTrue", "The 'colder than' temperature must be below the 'warmer than' one");
+        if (req.DurationMinutes is { } minutes && !ClimateRunLimits.IsValidMinutes(minutes))
+            return Refuse("durationInvalid",
+                $"Duration must be {ClimateRunLimits.MinMinutes} to {ClimateRunLimits.MaxMinutes} minutes, in steps of {ClimateRunLimits.StepMinutes}");
 
         return (new ValidSchedule(start, days, zone), null);
 
@@ -132,6 +135,8 @@ public static class ClimateScheduleEndpoints
         schedule.SeatRightLevel = req.SeatRightLevel;
         schedule.OnlyBelowC = req.OnlyBelowC;
         schedule.OnlyAboveC = req.OnlyAboveC;
+        // Left out by a caller from before durations, the car's own 10 minutes.
+        schedule.DurationMinutes = req.DurationMinutes ?? ClimateRunLimits.MinMinutes;
         schedule.NextRunUtc = req.Enabled
             ? ClimateScheduleCalendar.NextRunUtc(valid.StartTime, valid.Days, valid.Zone, nowUtc)
             : null;
@@ -141,7 +146,7 @@ public static class ClimateScheduleEndpoints
         s.Id, s.Name, s.Enabled,
         TimeOfDayText.ToText(s.StartTime), s.Days.ToIsoDays(), s.TimeZoneId,
         s.Mode, s.TemperatureC, s.RearDefroster, s.SeatLeftLevel, s.SeatRightLevel,
-        s.OnlyBelowC, s.OnlyAboveC,
+        s.OnlyBelowC, s.OnlyAboveC, s.DurationMinutes,
         AsUtc(s.NextRunUtc), AsUtc(s.LastRunAt), s.LastRunOutcome, s.LastRunFailedCommand, s.LastRunDetail);
 
     // Postgres hands timestamps back as UTC, the in-memory demo database without a kind; either
@@ -153,16 +158,17 @@ public static class ClimateScheduleEndpoints
 /// <summary>
 /// A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,
 /// such as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs
-/// the schedule once.
+/// the schedule once. DurationMinutes is how long climate stays on: 10 to 40 in steps of 10, 10
+/// when left out.
 /// </summary>
 public record ClimateScheduleRequest(
     string? Name, bool Enabled, string StartTime, int[]? Days, string TimeZoneId,
     ClimateScheduleMode Mode, int TemperatureC, bool RearDefroster, int SeatLeftLevel, int SeatRightLevel,
-    double? OnlyBelowC, double? OnlyAboveC);
+    double? OnlyBelowC, double? OnlyAboveC, int? DurationMinutes = null);
 
 public record ClimateScheduleDto(
     int Id, string? Name, bool Enabled, string StartTime, int[] Days, string TimeZoneId,
     ClimateScheduleMode Mode, int TemperatureC, bool RearDefroster, int SeatLeftLevel, int SeatRightLevel,
-    double? OnlyBelowC, double? OnlyAboveC,
+    double? OnlyBelowC, double? OnlyAboveC, int DurationMinutes,
     DateTime? NextRunUtc, DateTime? LastRunAt, ClimateScheduleOutcome? LastRunOutcome,
     string? LastRunFailedCommand, string? LastRunDetail);

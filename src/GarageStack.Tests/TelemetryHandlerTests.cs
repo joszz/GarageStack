@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 
 namespace GarageStack.Tests;
 
@@ -41,12 +42,16 @@ file sealed class SlowFakeTelemetryRepository : ITelemetryRepository
     }
 
     public Task<TelemetrySnapshot?> GetMergedLatestAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<TripPoint>> GetGpsFixesAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<DateTime?> GetFirstGpsFixAtAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<TripPoint?> GetLastGpsFixBeforeAsync(int vehicleId, DateTime before, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<DateTime>> GetReportTimesAsync(int vehicleId, DateTime after, DateTime before, int limit, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<double?> GetBatteryVoltageAtAsync(int vehicleId, DateTime at, CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<IReadOnlyList<double>> GetDayCounterReadingsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<IReadOnlyList<ElevationReading>> GetElevationsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default) => throw new NotImplementedException();
     public IAsyncEnumerable<TelemetrySnapshot> StreamAllAsync(int vehicleId, DateTime? since = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<PositionFix?> GetLatestPositionAsync(int vehicleId, CancellationToken ct = default) => throw new NotImplementedException();
@@ -73,7 +78,7 @@ public class TelemetryHandlerTests
             .Options);
 
     // A handler over a real (in-memory) database, for tests that feed it MQTT messages end to end.
-    private static ServiceProvider CreateMqttServices()
+    internal static ServiceProvider CreateMqttServices()
     {
         var databaseName = Guid.NewGuid().ToString();
         return new ServiceCollection()
@@ -317,6 +322,51 @@ public class TelemetryHandlerTests
         await using var scope = services.CreateAsyncScope();
         var latest = await scope.ServiceProvider.GetRequiredService<ITelemetryRepository>().GetMergedLatestAsync(1, ct);
         Assert.Equal(expected, latest?.ElectricRangeKm);
+    }
+
+    // A message can wait in the consumer's queue for minutes while the database is down; the
+    // reading belongs to the moment it arrived, not to the moment it was finally stored.
+    [Fact]
+    public async Task Reading_IsStoredAtTheTimeItArrived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var services = CreateMqttServices();
+        var handler = CreateMqttHandler(services);
+        var arrived = new DateTime(2026, 11, 30, 8, 0, 0, DateTimeKind.Utc);
+
+        await handler.TryHandleAsync(
+            new MqttMessage("saic/user@example.com/vehicles/FAKEVN00000000001/drivetrain/range", "41.5", Retain: false) { ReceivedAt = arrived }, ct);
+
+        await using var scope = services.CreateAsyncScope();
+        var row = await scope.ServiceProvider.GetRequiredService<AppDbContext>().TelemetrySnapshots.SingleAsync(ct);
+        Assert.Equal(arrived, row.RecordedAt);
+    }
+
+    // The consumer keeps the message and tries again; swallowing the error here would lose it.
+    [Fact]
+    public async Task DatabaseNotTakingConnections_IsLeftToTheConsumer()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var services = CreateMqttServices();
+        var handler = new TelemetryHandler(
+            NullLogger.Instance,
+            new VehicleResolver(new DatabaseDownScopeFactory(services.GetRequiredService<IServiceScopeFactory>(), failures: 1)),
+            new FakePushSender(),
+            WorkerLocalizer.Notifications());
+
+        await Assert.ThrowsAsync<NpgsqlException>(() => handler.TryHandleAsync(
+            new MqttMessage("saic/user@example.com/vehicles/FAKEVN00000000001/drivetrain/range", "41.5", Retain: false), ct));
+    }
+
+    // Any other failure is no better on a second try: logged, and the message counts as handled.
+    [Fact]
+    public async Task OtherFailure_IsLoggedAndTheMessageHandled()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var handler = CreateHandler(new FakePushSender());
+
+        Assert.True(await handler.TryHandleAsync(
+            new MqttMessage("saic/user@example.com/vehicles/FAKEVN00000000001/drivetrain/range", "41.5", Retain: false), ct));
     }
 }
 

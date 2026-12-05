@@ -81,6 +81,29 @@ public class ClimateSchedulePlanTests
         Assert.Equal([new ScheduledCommand("climate", gatewayValue)], ClimateSchedulePlan.For(schedule));
     }
 
+    // A schedule saved with levels before the car's codes were known still runs: on/off seats are
+    // switched on, and seats the car cannot switch are left out.
+    [Theory]
+    [InlineData("1", "3", "1")]
+    [InlineData("2", "1", "1")]
+    [InlineData("0", null, null)]
+    public void SeatLevels_AreHeldToWhatTheCarTakes(string heatedSeat, string? left, string? right)
+    {
+        var schedule = new ClimateSchedule
+        {
+            Mode = ClimateScheduleMode.FanOnly,
+            SeatLeftLevel = 3,
+            SeatRightLevel = 1,
+            Vehicle = new Vehicle { Vin = "FAKEVN00000000001", ConfigJson = $$"""{"HeatedSeat":"{{heatedSeat}}"}""" },
+        };
+
+        var plan = ClimateSchedulePlan.For(schedule);
+
+        Assert.Equal(left, plan.FirstOrDefault(s => s.Command == "seat-left").Value);
+        Assert.Equal(right, plan.FirstOrDefault(s => s.Command == "seat-right").Value);
+        Assert.All(plan, step => Assert.True(VehicleCommands.Supports(step.Command, schedule.Vehicle, step.Value)));
+    }
+
     [Fact]
     public void EveryPlannedCommand_IsOneTheGatewayTakes()
     {

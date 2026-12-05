@@ -77,13 +77,15 @@ internal static class ApiReferenceText
     public static readonly IReadOnlyDictionary<string, string> Tags = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["Authentication"] = "Signing in and out, and which sign-in methods this install offers.",
-        ["Vehicles"] = "The cars: their latest telemetry, statistics, charge sessions and tyre pressures, and the commands sent to them.",
+        ["Vehicles"] = "The cars: their latest telemetry, statistics, charge sessions and tyre pressures, their own settings, and the commands sent to them.",
         ["Trips"] = "Trips as recorded, and the trip log: purposes, notes, hiding, joining and editing a route.",
         ["Maintenance"] = "Service items with their intervals and when they are due, and each item's service history.",
-        ["Climate schedules"] = "Climate runs the Worker starts at set times on set days.",
+        ["Climate schedules"] = "Climate the Worker switches on at set times on set days.",
+        ["Climate runs"] = "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out.",
         ["Commute places"] = "Home and work places. Trips between them are labelled as commutes, unless someone chose a purpose.",
         ["RDW"] = "The Dutch registration: APK, insurance and recalls. Answers 404 `rdw.disabled` unless RDW_ENABLED is set.",
         ["Dawarich"] = "Phone GPS from Dawarich, merged into trips. Answers 404 `dawarich.disabled` unless Dawarich is configured.",
+        ["Phone GPS"] = "Positions the installed app records on a phone in the car while it is open on screen, merged into trips like Dawarich's. Kept 30 days. Needs a signed-in session.",
         ["Map"] = "Charging stations (Open Charge Map), points of interest, addresses and map matching (OpenStreetMap services), all cached.",
         ["Notifications"] = "The alerts the Worker raised, as the bell lists them.",
         ["Push Notifications"] = "Browser push subscriptions (Web Push).",

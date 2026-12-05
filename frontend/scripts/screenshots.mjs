@@ -1,46 +1,50 @@
 // Takes the screenshot gallery (documentation/screenshots) and the install screenshots in the
-// manifest (public/screenshot-*.webp) from a running demo stack, so they show the app as it is.
+// app's manifest (public/screenshot-*.webp) from a running demo, so they show the app as it is.
+// documentation/screenshots/README.md says when and how to run it; the shots themselves, and the
+// steps that set each one up, are in scripts/screenshots/shots.mjs.
 //
-//   docker compose --env-file .env.demo -f docker-compose.demo.yml up -d --build   (repository root)
-//   cd frontend && pnpm screenshots [base URL, http://localhost:8080 by default]
+//   pnpm screenshots [base URL] [file ...]     take them all, or only the shots named
+//   pnpm screenshots --list                    print the shots' names
 //
-// Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the density, in the dark theme with
-// the date filter on 30 days, in the Netherlands, and one of each in the light theme. CHROMIUM_PATH points at a
-// browser other than Playwright's own; HTTPS_PROXY, when set, is where the map's tiles are fetched.
+// The base URL is http://localhost:8080 (the demo Docker stack) when left out. Names are the
+// `file` of a shot (dashboard-edit, status-signed-out) and take it on each device it has.
+//
+// Environment: DEMO_USERNAME and DEMO_PASSWORD (demo/demo by default), CHROMIUM_PATH for a
+// browser other than Playwright's own, HTTPS_PROXY for the map tiles behind a proxy.
 import { copyFile, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
+import {
+  DEVICES,
+  MANIFEST,
+  SHOTS,
+  closeUpClip,
+  saveSettings,
+  settled,
+  shotFiles,
+} from './screenshots/shots.mjs'
 
-const base = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '')
-const docs = new URL('../../documentation/screenshots/', import.meta.url)
-const publicDir = new URL('../public/', import.meta.url)
-
-const DESKTOP = { name: 'desktop', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }
-const PHONE = {
-  name: 'mobile',
-  viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 2,
-  isMobile: true,
-  hasTouch: true,
+const args = process.argv.slice(2)
+if (args.includes('--list')) {
+  for (const shot of SHOTS)
+    console.log(
+      shotFiles(shot)
+        .map((file) => file.name)
+        .join('  '),
+    )
+  process.exit(0)
 }
 
-// The pages of the gallery, each with what has to have happened before it is worth a picture.
-const PAGES = [
-  { file: 'login', path: '/login', signedOut: true },
-  { file: 'dashboard', path: '/' },
-  { file: 'map', path: '/map' },
-  { file: 'map-trip', path: '/map', prepare: selectTrip },
-  { file: 'statistics', path: '/statistics' },
-  { file: 'trip-log', path: '/trip-log' },
-  { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
-  { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
-  { file: 'maintenance', path: '/maintenance' },
-  { file: 'climate-schedules', path: '/climate-schedules' },
-  { file: 'settings', path: '/', prepare: openSettings },
-  { file: 'logs', path: '/logs', prepare: showWorkerLog },
-]
+const base = (args[0] ?? 'http://localhost:8080').replace(/\/$/, '')
+const only = new Set(args.slice(1))
+const unknown = [...only].filter((name) => !SHOTS.some((shot) => shot.file === name))
+if (unknown.length > 0) {
+  console.error(`screenshots: no shot called ${unknown.join(', ')} (see pnpm screenshots --list)`)
+  process.exit(1)
+}
 
-// The install screenshots in the manifest (vite.config.ts), copied from the gallery's.
-const MANIFEST = { dashboard: 'home', map: 'map', statistics: 'statistics' }
+const docs = new URL('../../documentation/screenshots/', import.meta.url)
+const publicDir = new URL('../public/', import.meta.url)
+const HOUR_MS = 3_600_000
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -53,24 +57,58 @@ const browser = await chromium.launch({
 })
 
 try {
-  for (const device of [DESKTOP, PHONE]) {
-    await shoot(device, 'dark', PAGES)
-    await shoot(device, 'light', [{ file: 'dashboard-light', path: '/' }])
-  }
-  for (const [page, name] of Object.entries(MANIFEST)) {
-    for (const device of ['desktop', 'mobile']) {
-      await copyFile(
-        new URL(`${device}-${page}.webp`, docs),
-        new URL(`screenshot-${device}-${name}.webp`, publicDir),
+  const wanted = SHOTS.filter((shot) => only.size === 0 || only.has(shot.file))
+  // One browser context per device and theme, signed in once, and a fresh page per shot, so a
+  // connection refused for one shot never reaches the next.
+  for (const device of Object.keys(DEVICES)) {
+    for (const theme of ['dark', 'light']) {
+      const shots = wanted.filter(
+        (shot) =>
+          (shot.theme ?? 'dark') === theme &&
+          shotFiles(shot).some((file) => file.device === device),
       )
+      if (shots.length > 0) await shoot(device, theme, shots)
     }
   }
+  await copyManifestShots(wanted)
 } finally {
   await browser.close()
 }
 
-async function shoot(device, theme, pages) {
-  const { name, ...options } = device
+async function shoot(device, theme, shots) {
+  const { prefix } = DEVICES[device]
+  const context = await newContext(device, theme)
+  try {
+    // The sign-in page first, while no one is signed in; it follows the browser's theme.
+    for (const shot of shots.filter((shot) => shot.signedOut)) {
+      await capture(context, `${prefix}${shot.file}.webp`, shot)
+    }
+    const signedIn = shots.filter((shot) => !shot.signedOut)
+    if (signedIn.length === 0) return
+    await signIn(context, theme)
+    const session = await context.storageState()
+    for (const shot of signedIn) {
+      const file = `${prefix}${shot.file}.webp`
+      if (!shot.hoursLater && !shot.fakeClock) {
+        await capture(context, file, shot)
+        continue
+      }
+      // A clock is the whole context's, not one page's, so a shot that moves it gets a context of
+      // its own, signed in with the same session; the shots after it keep the real time.
+      const own = await newContext(device, theme, session)
+      try {
+        await capture(own, file, shot)
+      } finally {
+        await own.close()
+      }
+    }
+  } finally {
+    await context.close()
+  }
+}
+
+async function newContext(device, theme, storageState) {
+  const { prefix: _prefix, ...options } = DEVICES[device]
   // The region follows the browser's time zone: Amsterdam gives the gallery's kilometres, bar and
   // 24-hour clock whatever machine runs this.
   const context = await browser.newContext({
@@ -78,106 +116,89 @@ async function shoot(device, theme, pages) {
     colorScheme: theme,
     locale: 'en-GB',
     timezoneId: 'Europe/Amsterdam',
+    storageState,
   })
   // The install offer would cover the phone screenshots.
   await context.addInitScript(() => {
     localStorage.setItem('garagestack-pwa-install-dismissed', 'never')
   })
+  return context
+}
+
+async function capture(context, file, shot) {
   const page = await context.newPage()
-  // The sign-in page first, while there is no one signed in; it follows the browser's theme.
-  for (const shot of pages.filter((shot) => shot.signedOut)) await capture(page, name, shot)
-  await signIn(page)
-  // Saved to the demo account, which every page then takes: the theme, English, the gallery's
-  // 30 days, and a selected trip coloured against the speed limits.
-  await saveSettings(page, 'ui', { theme, locale: 'en', filterDays: 30 })
-  await saveSettings(page, 'map', { speedLimitOverlayEnabled: true })
-
-  for (const shot of pages.filter((shot) => !shot.signedOut)) await capture(page, name, shot)
-  await context.close()
+  // A control that is not there fails the run instead of waiting for ever.
+  page.setDefaultTimeout(30_000)
+  try {
+    if (shot.hoursLater || shot.fakeClock) {
+      await context.clock.install({ time: Date.now() + (shot.hoursLater ?? 0) * HOUR_MS })
+    }
+    if (shot.noLiveUpdates) await page.route('**/hubs/**', (route) => route.abort())
+    await page.goto(base + shot.path)
+    await settled(page)
+    let png
+    try {
+      if (shot.prepare) await shot.prepare(page)
+      // A focused control scrolls the page a little on its way in; the gallery shows it from the
+      // top.
+      if (!shot.scrolled) {
+        await page.evaluate(() => document.querySelector('.main-content')?.scrollTo({ top: 0 }))
+      }
+      const device = shotFiles(shot).find((candidate) => candidate.name === file).device
+      png = await page.screenshot(shot.closeUp ? { clip: closeUpClip(device) } : {})
+    } finally {
+      // Undone even when the shot failed, so a signed-out gateway or an offline car is not left
+      // behind for the shots after it.
+      if (shot.after) await shot.after(page)
+    }
+    await writeFile(new URL(file, docs), await webp(page, png))
+    console.log(`screenshots: ${file}`)
+  } finally {
+    await page.close()
+  }
 }
 
-async function capture(page, device, shot) {
-  await page.goto(base + shot.path)
-  await settled(page)
-  if (shot.prepare) await shot.prepare(page)
-  // A focused control scrolls the page a little on its way in; the gallery shows it from the top.
-  await page.evaluate(() => document.querySelector('.main-content')?.scrollTo({ top: 0 }))
-  const file = `${device}-${shot.file}.webp`
-  await writeFile(new URL(file, docs), await webp(page, await page.screenshot()))
-  console.log(`screenshots: ${file}`)
+// Signs in with "Remember me", so the session outlasts the shots that move the clock a day or two
+// ahead (hoursLater), then saves what every shot takes to the demo account: the theme, English,
+// 30 days on the map and the statistics, the trip log on a month with trips in it, and a selected
+// trip coloured against the speed limits.
+async function signIn(context, theme) {
+  const page = await context.newPage()
+  try {
+    await page.goto(`${base}/login`)
+    await page.fill('#username', process.env.DEMO_USERNAME ?? 'demo')
+    await page.fill('#password', process.env.DEMO_PASSWORD ?? 'demo')
+    await page.locator('#remember-me').check()
+    await Promise.all([page.waitForURL(`${base}/`), page.click('button[type="submit"]')])
+    const last30 = { preset: 'last30', from: null, to: null }
+    // The trip log opens on the current month, which early in a month holds hardly a trip yet:
+    // the month as it was two weeks ago always has a fortnight of the demo car's drives.
+    const fortnightAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+    const tripLogPeriod = { year: fortnightAgo.getFullYear(), month: fortnightAgo.getMonth() }
+    await saveSettings(page, 'ui', {
+      theme,
+      locale: 'en',
+      mapPeriod: last30,
+      statsPeriod: last30,
+      tripLogPeriod,
+    })
+    await saveSettings(page, 'map', { speedLimitOverlayEnabled: true })
+  } finally {
+    await page.close()
+  }
 }
 
-async function signIn(page) {
-  await page.goto(`${base}/login`)
-  await page.fill('#username', process.env.DEMO_USERNAME ?? 'demo')
-  await page.fill('#password', process.env.DEMO_PASSWORD ?? 'demo')
-  await Promise.all([page.waitForURL(`${base}/`), page.click('button[type="submit"]')])
-}
-
-async function saveSettings(page, section, changes) {
-  const status = await page.evaluate(
-    async ({ section, changes }) => {
-      const response = await fetch(`/api/settings/${section}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(changes),
-      })
-      return response.status
-    },
-    { section, changes },
-  )
-  if (status >= 300) throw new Error(`Saving the screenshot settings answered ${status}`)
-}
-
-// Loaded, skeletons gone, and a moment for the map's tiles and the charts' animations.
-async function settled(page) {
-  await page.waitForLoadState('networkidle').catch(() => {})
-  await page
-    .waitForFunction(() => !document.querySelector('.skeleton'), null, { timeout: 20_000 })
-    .catch(() => {})
-  await page.waitForTimeout(3000)
-}
-
-// One trip, snapped to the roads and coloured against the speed limits, as the gallery shows it.
-async function selectTrip(page) {
-  const trips = page.locator('.trip-list__button')
-  const toUtrecht = trips.filter({ hasText: 'Utrecht' }).first()
-  await ((await toUtrecht.count()) > 0 ? toUtrecht : trips.first()).click()
-  await settled(page)
-}
-
-// The route editor for the newest trip, opened the way a driver opens it: from the trip's details.
-async function openTripEditor(page) {
-  await page.locator('.trip-log-item__select').first().click()
-  await page.getByRole('link', { name: 'Edit route' }).first().click()
-  await page.waitForURL(/\/trips\/\d+\/edit$/)
-  await settled(page)
-  // The map is new here, so its vector basemap starts from nothing: give its tiles time to draw.
-  await page.waitForTimeout(5000)
-}
-
-// On a desktop the newest charge session opened on its power curve and where it charged; a phone
-// has no room for both that and the list, so it shows the list.
-async function openChargeSession(page) {
-  if (page.viewportSize().width < 768) return
-  await page.locator('.charge-history-item__toggle').first().click()
-  await settled(page)
-  // The session's map is new, so give its tiles time to draw.
-  await page.waitForTimeout(5000)
-}
-
-// The settings dialog on its first tab.
-async function openSettings(page) {
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
-  await page.getByRole('tablist').waitFor()
-  await page.waitForTimeout(500)
-}
-
-// The Worker's entries: the newest of all are the requests this script itself just made.
-async function showWorkerLog(page) {
-  await page.getByRole('button', { name: 'Worker', exact: true }).click()
-  await settled(page)
+// The manifest's install screenshots are copies of the gallery's, refreshed with them.
+async function copyManifestShots(wanted) {
+  for (const [shot, name] of Object.entries(MANIFEST)) {
+    if (!wanted.some((candidate) => candidate.file === shot)) continue
+    for (const device of ['desktop', 'mobile']) {
+      await copyFile(
+        new URL(`${device}-${shot}.webp`, docs),
+        new URL(`screenshot-${device}-${name}.webp`, publicDir),
+      )
+    }
+  }
 }
 
 // The browser encodes WebP itself, so the script needs no image library.

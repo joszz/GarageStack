@@ -44,6 +44,8 @@ public static partial class LogRedaction
     public static string Account(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "***";
+        // The provider's display name is whatever the account holder typed there.
+        name = OneLine(name);
         var at = name.IndexOf('@');
         return at <= 0 ? name : $"{name[0]}***{name[at..]}";
     }
@@ -60,6 +62,13 @@ public static partial class LogRedaction
     /// other topic: GarageStack's own state topic (garagestack/{vin}/state) and its Home Assistant
     /// discovery topics (homeassistant/sensor/garagestack_{vin}/...) carry it too.
     /// </summary>
+    /// <summary>
+    /// Text a request sent, such as a command's value, put on one line: a line break in it would
+    /// start what reads as a log entry of its own, which anyone who can send a request could forge.
+    /// </summary>
+    public static string OneLine(string text) =>
+        text.Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
+
     public static string MqttTopic(string topic)
     {
         var sanitized = topic.ReplaceLineEndings(" ");
