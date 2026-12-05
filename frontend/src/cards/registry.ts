@@ -164,6 +164,8 @@ export const CARD_DEFINITIONS = [
   { id: 'rdw', icon: 'clipboard-check', hasData: ({ rdwPlateSet }) => rdwPlateSet },
   // Off until asked for: most cars have no schedule, and the climate card links to them anyway.
   { id: 'climateSchedule', icon: 'calendar-days', defaultVisible: () => false },
+  // Off until asked for: a car needs a saved route first, from a trip in the trip log.
+  { id: 'favouriteRoutes', icon: 'route', defaultVisible: () => false },
 ] as const satisfies readonly CardDefinition[]
 
 export type CardId = (typeof CARD_DEFINITIONS)[number]['id']

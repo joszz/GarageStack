@@ -113,7 +113,8 @@
       "batteryHeating": "Estado y programación del precalentamiento de la batería de alto voltaje. Calentar la batería antes de cargar mejora la velocidad de carga con frío. Solo es relevante para PHEV y BEV.",
       "maintenance": "Elementos de mantenimiento próximos y vencidos según los intervalos de servicio que usted defina. Haga clic en la página Mantenimiento para añadir elementos o registrar un servicio completado.",
       "rdw": "Fecha de vencimiento de la APK y días restantes, llamadas a revisión pendientes y seguro WAM, según los datos de la RDW para la matrícula neerlandesa del coche. Pulsa para consultar el riesgo y la reparación de cada llamada a revisión.",
-      "climateSchedule": "Cuándo se encenderá la calefacción o la refrigeración del coche según la próxima programación."
+      "climateSchedule": "Cuándo se encenderá la calefacción o la refrigeración del coche según la próxima programación.",
+      "favouriteRoutes": "La ruta favorita que más recorres: cuánto suele tardar, qué distancia tiene y si la autonomía restante alcanza"
     },
     "subtitle": "Lo último que comunicó el coche. Un coche aparcado solo se comunica de vez en cuando, así que el menú muestra cuándo se registraron estos datos, y Actualizar le pide datos nuevos. Toca la presión de un neumático, o el nivel de carga o de combustible junto al coche, para ver su historial, y la (i) de una tarjeta para saber qué muestra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover, ocultar o mostrar tarjetas. Las tarjetas que aparecen dependen del tipo de coche, que puedes ajustar a mano en Ajustes > Vehículo."
   },
@@ -728,7 +729,8 @@
       "batteryHeating": "Calefacción de batería",
       "maintenance": "Mantenimiento",
       "rdw": "APK y llamadas a revisión",
-      "climateSchedule": "Próxima programación del climatizador"
+      "climateSchedule": "Próxima programación del climatizador",
+      "favouriteRoutes": "Ruta favorita"
     },
     "carColor": {
       "title": "Color del coche",
@@ -1240,6 +1242,16 @@
       "confirmRemove": "¿Eliminar?",
       "removeHint": "Los trayectos siguen en el registro.",
       "save": "Guardar"
+    },
+    "card": {
+      "none": "Aún no hay rutas",
+      "add": "Guarda una desde un trayecto del registro",
+      "range": {
+        "covers": "La autonomía alcanza",
+        "chargeFirst": "Carga primero",
+        "needsFuel": "Necesita combustible también",
+        "refuelFirst": "Reposta primero"
+      }
     }
   },
   "tripEdit": {

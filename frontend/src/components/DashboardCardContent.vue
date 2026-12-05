@@ -26,6 +26,7 @@ import BatteryHeatingCard from './BatteryHeatingCard.vue'
 import MaintenanceSummaryCard from './MaintenanceSummaryCard.vue'
 import RdwCard from './RdwCard.vue'
 import ClimateScheduleSummaryCard from './ClimateScheduleSummaryCard.vue'
+import FavouriteRoutesCard from './FavouriteRoutesCard.vue'
 import { approximately, formatNumber } from '@/utils/format'
 import {
   chargeEndPercent,
@@ -404,5 +405,6 @@ const activeSimpleCard = computed(() => {
     <!-- the Dutch registration (RDW) -->
     <RdwCard v-else-if="cardId === 'rdw'" />
     <ClimateScheduleSummaryCard v-else-if="cardId === 'climateSchedule'" />
+    <FavouriteRoutesCard v-else-if="cardId === 'favouriteRoutes'" />
   </template>
 </template>

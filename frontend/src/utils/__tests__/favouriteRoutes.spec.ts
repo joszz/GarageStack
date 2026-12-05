@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
+  featuredRoute,
   isRunOf,
+  rangeCheck,
   routeDraftFromTrip,
   routeInput,
   routeOfTrip,
@@ -82,6 +84,46 @@ describe('favourite routes', () => {
       radiusMeters: 250,
       bothWays: true,
     })
+  })
+
+  it('checks a route against the battery on a car that plugs in, and the fuel on a hybrid', () => {
+    const range = (electricRangeKm: number | null, fuelRangeKm: number | null) => ({
+      electricRangeKm,
+      fuelRangeKm,
+    })
+    // 40 km usually, so 48 km with the margin.
+    expect(rangeCheck(40, 'bev', range(48, null))).toBe('covers')
+    expect(rangeCheck(40, 'bev', range(47, null))).toBe('chargeFirst')
+    expect(rangeCheck(40, 'phev', range(30, 500))).toBe('needsFuel')
+    expect(rangeCheck(40, 'phev', range(60, 500))).toBe('covers')
+    expect(rangeCheck(40, 'hev', range(null, 47))).toBe('refuelFirst')
+    expect(rangeCheck(40, 'hev', range(null, 600))).toBe('covers')
+  })
+
+  it('says nothing about the range without a distance, a reading or a known drivetrain', () => {
+    expect(rangeCheck(null, 'bev', { electricRangeKm: 300, fuelRangeKm: null })).toBeNull()
+    expect(rangeCheck(40, 'bev', { electricRangeKm: null, fuelRangeKm: null })).toBeNull()
+    expect(rangeCheck(40, 'bev', null)).toBeNull()
+    expect(rangeCheck(40, 'unknown', { electricRangeKm: 300, fuelRangeKm: 600 })).toBeNull()
+  })
+
+  it('features the route driven most, the newest run settling a tie', () => {
+    const a = favouriteRoute({
+      id: 1,
+      summary: runSummary({ runs: 3, lastRunAt: '2026-11-01T08:00:00Z' }),
+    })
+    const b = favouriteRoute({
+      id: 2,
+      summary: runSummary({ runs: 5, lastRunAt: '2026-10-01T08:00:00Z' }),
+    })
+    const c = favouriteRoute({
+      id: 3,
+      summary: runSummary({ runs: 5, lastRunAt: '2026-11-20T08:00:00Z' }),
+    })
+
+    expect(featuredRoute([a, b])?.id).toBe(2)
+    expect(featuredRoute([a, b, c])?.id).toBe(3)
+    expect(featuredRoute([])).toBeNull()
   })
 
   it("shows a plain hybrid's fuel per distance, and nothing off a plug-in car's counter", () => {

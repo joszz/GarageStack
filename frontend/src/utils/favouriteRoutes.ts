@@ -1,4 +1,7 @@
 import type { TripLogEntry } from '@/services/tripLogApi'
+import type { TelemetrySnapshot } from '@/services/vehicleApi'
+import type { VehicleType } from '@/stores/vehicle'
+import { plugsIn } from '@/utils/vehicleType'
 import {
   FAVOURITE_ROUTE_NAME_MAX_LENGTH,
   FAVOURITE_ROUTE_RADIUS,
@@ -88,6 +91,57 @@ function scaledEfficiency(
   const scaled = scaledCounter(counter, scale)
   if (scaled === null || distanceKm === null) return null
   return efficiency({ counter: scaled, distanceKm }, scale.unit)
+}
+
+/**
+ * How much range a route is taken to need over its usual distance: a detour, a cold morning or a
+ * jam on the way, so "covers it" still holds on a bad day.
+ */
+export const RANGE_MARGIN = 1.2
+
+/** Whether the range left covers a route: on the battery for a car that plugs in, on fuel for a hybrid. */
+export type RangeCheck = 'covers' | 'chargeFirst' | 'needsFuel' | 'refuelFirst'
+
+/**
+ * Whether the car can drive a route's usual distance on what it has left. A car that plugs in is
+ * asked about its battery, since that is what its driver plans with: a BEV has to charge first, a
+ * plug-in hybrid goes on on fuel. A plain hybrid is asked about its fuel. Null when the distance or
+ * the range reading is not known.
+ */
+export function rangeCheck(
+  distanceKm: number | null,
+  vehicleType: VehicleType,
+  status: Pick<TelemetrySnapshot, 'electricRangeKm' | 'fuelRangeKm'> | null,
+): RangeCheck | null {
+  if (distanceKm === null || !status) return null
+  const needed = distanceKm * RANGE_MARGIN
+  if (plugsIn(vehicleType)) {
+    const left = status.electricRangeKm
+    if (left === null) return null
+    if (left >= needed) return 'covers'
+    return vehicleType === 'bev' ? 'chargeFirst' : 'needsFuel'
+  }
+  if (vehicleType !== 'hev' || status.fuelRangeKm === null) return null
+  return status.fuelRangeKm >= needed ? 'covers' : 'refuelFirst'
+}
+
+/**
+ * The route the dashboard shows: the one driven most, the newest run settling a tie, so the card
+ * follows the drive actually made most. Null without routes.
+ */
+export function featuredRoute(routes: readonly FavouriteRoute[]): FavouriteRoute | null {
+  let best: FavouriteRoute | null = null
+  for (const route of routes) {
+    if (!best) {
+      best = route
+      continue
+    }
+    const a = route.summary
+    const b = best.summary
+    if (a.runs > b.runs || (a.runs === b.runs && (a.lastRunAt ?? '') > (b.lastRunAt ?? '')))
+      best = route
+  }
+  return best
 }
 
 /** A saved route as the form edits it: everything but its id and what its runs add up to. */
