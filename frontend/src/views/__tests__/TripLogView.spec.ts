@@ -220,12 +220,12 @@ describe('TripLogView', () => {
     await toggle.get('input[role="switch"]').setValue(true)
 
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct'])
-    expect(useUiSettingsStore().tripLogOnlyFavourites).toBe(true)
+    expect(useUiSettingsStore(pinia).tripLogOnlyFavourites).toBe(true)
     expect(wrapper.get('.trip-log-totals').text()).toBe(totalsBefore)
   })
 
   it('says so when no trip in the period is starred while only starred ones are listed', async () => {
-    useUiSettingsStore().tripLogOnlyFavourites = true
+    useUiSettingsStore(pinia).tripLogOnlyFavourites = true
     const wrapper = await mountView()
 
     expect(wrapper.get('.empty-state').text()).toBe(en.tripLog.emptyFavourites)
