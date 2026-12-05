@@ -140,6 +140,21 @@ public static class DistanceSinceCharge
         return found;
     }
 
+    // Room for a counter and an odometer reported a few tenths apart, or from different polls, and
+    // for a charge the car counts as ending a little later than the readings show.
+    private const double CounterToleranceKm = 2;
+
+    /// <summary>
+    /// Whether the odometer's figure stands in for the counter the car reports. Always when the car
+    /// sends none, and when it sends more than the odometer moved since the charge ended: no car
+    /// drives further than its odometer moves, so that counter has not started again from zero.
+    /// Some cars fill it with the distance since delivery (a 2026 MG HS plug-in hybrid, issue #848),
+    /// as they do the day counter (see <see cref="DayDistance"/>).
+    /// </summary>
+    public static bool UseOdometer(double? reportedKm, double odometerSinceChargeKm) =>
+        reportedKm is not { } reported || !double.IsFinite(reported)
+        || reported > odometerSinceChargeKm + CounterToleranceKm;
+
     /// <summary>
     /// The kilometres between the odometer at the end of the last charge and the odometer now, to a
     /// tenth. Null when either is unknown, or when the odometer went backwards: a reading that says
