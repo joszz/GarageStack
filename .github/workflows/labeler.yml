@@ -7,6 +7,11 @@ name: Pull request labels
 # under pull_request and could not be labelled. It runs this file and the label config as they
 # are on main and never checks out the pull request's code, so nothing from the fork runs with
 # that permission.
+#
+# GitHub blocks pull_request_target on public repositories unless an Actions policy allows it
+# (since 2 December 2026). This repository's policy (Settings > Actions > Policies) allows it,
+# with workflow_dispatch, for labeler.yml and preview-cleanup.yml only. A renamed or new
+# workflow on this event needs adding there, or it fails to start.
 on:
   pull_request_target:
     branches: [main]

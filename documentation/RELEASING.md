@@ -170,7 +170,7 @@ The `codeql` workflow runs alongside CI on every PR, every push to `main`, and w
 
 ### Pull Request Labels
 
-The `labeler` workflow adds an `area: ...` label (frontend, backend, locales, docs, ci, docker, site, dev setup) for each part of the repository a pull request changes, by the paths in `.github/labeler.yml`. It runs on `pull_request_target`, so a fork's pull request is labelled too, and never checks out the pull request's code. It runs the copy on `main`, so a change to the label paths shows from the next pull request after it merges.
+The `labeler` workflow adds an `area: ...` label (frontend, backend, locales, docs, ci, docker, site, dev setup) for each part of the repository a pull request changes, by the paths in `.github/labeler.yml`. It runs on `pull_request_target`, so a fork's pull request is labelled too, and never checks out the pull request's code. GitHub blocks that event on public repositories unless an Actions policy allows it, see [Required Secrets and Permissions](#required-secrets-and-permissions). It runs the copy on `main`, so a change to the label paths shows from the next pull request after it merges.
 
 ---
 
@@ -300,6 +300,7 @@ Use `0.x.y` while in active development, `1.0.0` for the first public release.
 | `id-token: write` | Merge job of `docker-publish.yml` (and the `preview-build.yml` job that calls it, since a called workflow cannot ask for more than its caller grants) | Cosign keyless signing via OIDC |
 | Allow auto-merge | Repo settings > General | `auto-merge` queues Dependabot PRs with `gh pr merge --auto` |
 | Allow GitHub Actions to create and approve pull requests | Repo settings > Actions > General | `auto-merge` approves Dependabot PRs so branch protection's review rule is met |
+| An Actions policy allowing `pull_request_target` and `workflow_dispatch` for `.github/workflows/labeler.yml` and `.github/workflows/preview-cleanup.yml` | Repo settings > Actions > Policies | GitHub blocks `pull_request_target` on public repositories by default since 2 December 2026; without the policy both workflows fail to start ("startup failure"). `auto-merge` runs on `pull_request` and needs none |
 
 ---
 
