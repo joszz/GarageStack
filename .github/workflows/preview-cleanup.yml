@@ -7,6 +7,11 @@ name: Preview cleanup
 # preview-build.yml), and only pull_request_target gives its close the packages permission to
 # delete those images. It runs this file as it is on main and never checks out the pull
 # request's code, so nothing from the fork runs with that permission.
+#
+# GitHub blocks pull_request_target on public repositories unless an Actions policy allows it
+# (since 2 December 2026). This repository's policy (Settings > Actions > Policies) allows it,
+# with workflow_dispatch, for labeler.yml and preview-cleanup.yml only. A renamed or new
+# workflow on this event needs adding there, or it fails to start.
 on:
   pull_request_target:
     branches: [main]
