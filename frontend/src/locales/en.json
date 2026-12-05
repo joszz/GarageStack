@@ -378,7 +378,8 @@
     "batteryHeating": {
       "title": "Battery heating",
       "schedule": "Schedule",
-      "startTime": "Start time"
+      "startTime": "Start time",
+      "scheduleOnly": "This car heats its battery on a schedule only: MG does not take a request to start now."
     },
     "windowsOpenCount": "{n} open"
   },

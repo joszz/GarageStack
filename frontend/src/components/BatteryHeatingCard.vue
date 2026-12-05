@@ -8,6 +8,7 @@ import CommandFeedback from './CommandFeedback.vue'
 import BatteryHeatingScheduleForm from './BatteryHeatingScheduleForm.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useConnection } from '@/composables/useConnection'
+import { useVehicleStore } from '@/stores/vehicle'
 import { formatTimeOfDay } from '@/utils/format'
 import StatusBadge from '@/components/StatusBadge.vue'
 
@@ -32,6 +33,10 @@ const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
+
+// A car that heats its battery only on a schedule gets no switch: MG refuses the command there.
+const vehicleStore = useVehicleStore()
+const canHeatNow = computed(() => vehicleStore.activeVehicle?.canHeatBatteryNow !== false)
 
 function setHeating(on: boolean) {
   send(props.vin, 'battery-heating', String(on), { isConfirmed: (s) => s.batteryHeating === on })
@@ -63,6 +68,7 @@ const scheduleModeLabel = computed(() => {
           </StatusBadge>
         </span>
         <CommandButton
+          v-if="canHeatNow"
           class="btn-sm"
           :class="batteryHeating ? 'btn-outline-secondary' : 'btn-primary'"
           :pending="isPending('battery-heating')"
@@ -74,6 +80,7 @@ const scheduleModeLabel = computed(() => {
         />
       </div>
       <CommandFeedback
+        v-if="canHeatNow"
         command="battery-heating"
         :pending="pendingState('battery-heating')"
         :last-result="lastResult"
@@ -96,6 +103,9 @@ const scheduleModeLabel = computed(() => {
         :label="t('vehicle.batteryHeating.startTime')"
       />
     </div>
+    <p v-if="!canHeatNow" class="detail-modal__hint">
+      {{ t('vehicle.batteryHeating.scheduleOnly') }}
+    </p>
 
     <BatteryHeatingScheduleForm
       v-if="vin && canSend"

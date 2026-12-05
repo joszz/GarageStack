@@ -29,6 +29,7 @@ public static class VehicleEquipment
     private const string PowerTailgateCode = "CTRLBOOT";
     private const string HeatedSeatCode = "HeatedSeat";
     private const string SteeringWheelHeatingCode = "SWH";
+    private const string BatteryHeatingNowCode = "BHI";
 
     /// <summary>The highest seat heating level there is: off, then three levels.</summary>
     public const int SeatHeatingLevelMax = 3;
@@ -85,6 +86,14 @@ public static class VehicleEquipment
     /// the car reports. See <see cref="Vehicle.HasSteeringWheelHeating"/>.
     /// </summary>
     public static bool HasSteeringWheelHeating(Vehicle v) => HasSteeringWheelHeatingBy(v, Config(v));
+
+    /// <summary>
+    /// Whether the battery heating can be switched on now, rather than only on a schedule. BHI 0
+    /// says it cannot: MG answers the gateway's ptcHeat call with a 500 on such a car (a Marvel R,
+    /// issue #849), while its schedule (SBH 1) works. A plug-in HS reports BHI 1. Without the code
+    /// it is offered, as before. The gateway itself never reads the code.
+    /// </summary>
+    public static bool CanHeatBatteryNow(Vehicle v) => CanHeatBatteryNow(Config(v));
 
     /// <summary>What the user said about the equipment: null while they never did.</summary>
     public static bool? Setting(Vehicle v, Equipment equipment) => equipment switch
@@ -185,6 +194,9 @@ public static class VehicleEquipment
 
     private static bool ReportsSteeringWheelHeating(Dictionary<string, string>? config) =>
         config?.GetValueOrDefault(SteeringWheelHeatingCode)?.Trim() != "0";
+
+    private static bool CanHeatBatteryNow(Dictionary<string, string>? config) =>
+        config?.GetValueOrDefault(BatteryHeatingNowCode)?.Trim() != "0";
 
     private static bool HasSunroof(Dictionary<string, string>? config) =>
         !int.TryParse(config?.GetValueOrDefault(SunroofCode)?.Trim(), out var value) || (value & ~2) != 0;

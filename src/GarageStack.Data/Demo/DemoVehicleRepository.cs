@@ -40,7 +40,9 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         // power tailgate, so its controls show without switching it on in the settings. HeatedSeat 2:
         // its seat heating only switches on and off, so the demo shows that control too. SWH 0, as
         // the HS reports: no steering wheel heating, so the demo shows a car without that switch.
-        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0"}""",
+        // SBH 1 and BHI 0: its battery heats on a schedule only, as a Marvel R reports (issue #849;
+        // a real plug-in HS reports BHI 1), so the demo shows a car without the Heat button too.
+        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0","SBH":"1","BHI":"0"}""",
         // GarageStack takes a plug-in hybrid's battery size only from its settings, as the gateway's
         // figure for one is MG's nominal pack. Set, as an owner would, so its kWh figures show.
         Settings = new VehicleSettings { HvBatteryCapacityKwh = 24.7 },

@@ -132,6 +132,21 @@ public class VehicleEquipmentTests
         Assert.Equal(expected, VehicleEquipment.ReportsSteeringWheelHeating(Car(("SWH", code))));
     }
 
+    // BHI 0 on the Marvel R, whose battery heats only on a schedule (issue #849); 1 on a plug-in HS.
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("0", false)]
+    [InlineData(" 0 ", false)]
+    [InlineData("", true)]
+    public void CanHeatBatteryNow_FollowsTheBhiCode(string code, bool expected)
+    {
+        Assert.Equal(expected, VehicleEquipment.CanHeatBatteryNow(Car(("SBH", "1"), ("BHI", code))));
+    }
+
+    [Fact]
+    public void CanHeatBatteryNow_WithoutTheCode() =>
+        Assert.True(VehicleEquipment.CanHeatBatteryNow(Car(("hw_version", "EP21"))));
+
     [Fact]
     public void ReportsSteeringWheelHeating_WithoutTheCode()
     {

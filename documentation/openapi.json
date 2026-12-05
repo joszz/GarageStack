@@ -11397,7 +11397,8 @@
           "supportsTargetSoc",
           "hasPowerTailgate",
           "seatHeatingMaxLevel",
-          "hasSteeringWheelHeating"
+          "hasSteeringWheelHeating",
+          "canHeatBatteryNow"
         ],
         "type": "object",
         "properties": {
@@ -11452,9 +11453,12 @@
           },
           "hasSteeringWheelHeating": {
             "type": "boolean"
+          },
+          "canHeatBatteryNow": {
+            "type": "boolean"
           }
         },
-        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.\n`HasSteeringWheelHeating` says whether the steering wheel heating can be switched remotely:\nwhat the user set, else what the car's codes report."
+        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.\n`HasSteeringWheelHeating` says whether the steering wheel heating can be switched remotely:\nwhat the user set, else what the car's codes report.\n`CanHeatBatteryNow` says whether the battery heating can be switched on now: false for a car\nwhose codes say it heats its battery only on a schedule."
       },
       "VehicleSettings": {
         "type": "object",

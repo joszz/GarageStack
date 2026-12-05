@@ -378,7 +378,8 @@
     "batteryHeating": {
       "title": "Calefacción por batería",
       "schedule": "Programación",
-      "startTime": "Hora de inicio"
+      "startTime": "Hora de inicio",
+      "scheduleOnly": "Este coche solo calienta su batería según una programación: MG no acepta una orden para empezar ahora."
     },
     "windowsOpenCount": "{n} abierto"
   },
