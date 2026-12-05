@@ -26,9 +26,21 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     {
         var car = DemoCars.For(vehicleId);
         if (!_current.TryGetValue(car.Vehicle.Id, out var current))
-            _current[car.Vehicle.Id] = current = BuildDefaultSnapshot(car);
+        {
+            current = HasCapturedTelemetry(car)
+                ? DemoTelemetryCapture.MergeLatest(HistoryFor(car))
+                : BuildDefaultSnapshot(car);
+            current.VehicleId = car.Vehicle.Id;
+            _current[car.Vehicle.Id] = current;
+        }
         return current;
     }
+
+    private static bool HasCapturedTelemetry(DemoCar car) =>
+        car.Vehicle.Id == DemoCars.ZsEv.Vehicle.Id && DemoTelemetryCapture.Snapshots is not null;
+
+    private static IReadOnlyList<TelemetrySnapshot> HistoryFor(DemoCar car) =>
+        HasCapturedTelemetry(car) ? DemoTelemetryCapture.Snapshots! : car.History.Snapshots;
 
     public Task<long> AddAsync(TelemetrySnapshot snapshot, CancellationToken ct = default) =>
         Task.FromResult(Interlocked.Increment(ref _nextId));
@@ -50,7 +62,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {
         var builder = new DailyStatsBuilder(zone, from, to, today);
-        foreach (var snapshot in DemoCars.For(vehicleId).History.Snapshots.OrderBy(s => s.RecordedAt))
+        foreach (var snapshot in HistoryFor(DemoCars.For(vehicleId)).OrderBy(s => s.RecordedAt))
             builder.Add(TelemetryHistoryPoint.FromSnapshot(snapshot));
         return Task.FromResult(builder.Build());
     }
@@ -58,24 +70,67 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     // DemoTripRepository serves the demo's trips from each car's DemoTrips directly, so nothing asks the demo
     // telemetry for the fixes to cut them from.
     public Task<IReadOnlyList<TripPoint>> GetGpsFixesAsync(
-        int vehicleId, DateTime from, DateTime to, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<TripPoint>>([]);
+        int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)
+    {
+        var car = DemoCars.For(vehicleId);
+        if (!HasCapturedTelemetry(car)) return Task.FromResult<IReadOnlyList<TripPoint>>([]);
 
-    public Task<DateTime?> GetFirstGpsFixAtAsync(int vehicleId, CancellationToken ct = default) =>
-        Task.FromResult<DateTime?>(null);
+        IReadOnlyList<TripPoint> fixes = HistoryFor(car)
+            .Where(s => s.RecordedAt >= from && s.RecordedAt < to && s.Latitude is not null && s.Longitude is not null)
+            .OrderBy(s => s.RecordedAt)
+            .Select(s => new TripPoint(s.RecordedAt, s.Latitude!.Value, s.Longitude!.Value, s.Speed, null))
+            .ToArray();
+        return Task.FromResult(fixes);
+    }
+
+    public Task<DateTime?> GetFirstGpsFixAtAsync(int vehicleId, CancellationToken ct = default)
+    {
+        var car = DemoCars.For(vehicleId);
+        return Task.FromResult(HasCapturedTelemetry(car)
+            ? HistoryFor(car).Where(s => s.Latitude is not null && s.Longitude is not null)
+                .Select(s => (DateTime?)s.RecordedAt).Min()
+            : null);
+    }
 
     // Only the Worker's recorder anchors trips, and demo mode runs no Worker.
-    public Task<TripPoint?> GetLastGpsFixBeforeAsync(int vehicleId, DateTime before, CancellationToken ct = default) =>
-        Task.FromResult<TripPoint?>(null);
+    public Task<TripPoint?> GetLastGpsFixBeforeAsync(int vehicleId, DateTime before, CancellationToken ct = default)
+    {
+        var car = DemoCars.For(vehicleId);
+        var fix = HasCapturedTelemetry(car)
+            ? HistoryFor(car)
+                .Where(s => s.RecordedAt < before && s.Latitude is not null && s.Longitude is not null)
+                .OrderByDescending(s => s.RecordedAt)
+                .Select(s => new TripPoint(s.RecordedAt, s.Latitude!.Value, s.Longitude!.Value, s.Speed, null))
+                .FirstOrDefault()
+            : null;
+        return Task.FromResult(fix);
+    }
 
     public Task<IReadOnlyList<DateTime>> GetReportTimesAsync(
-        int vehicleId, DateTime after, DateTime before, int limit, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<DateTime>>([]);
+        int vehicleId, DateTime after, DateTime before, int limit, CancellationToken ct = default)
+    {
+        var car = DemoCars.For(vehicleId);
+        IReadOnlyList<DateTime> times = HasCapturedTelemetry(car)
+            ? HistoryFor(car).Where(s => s.RecordedAt > after && s.RecordedAt < before)
+                .OrderByDescending(s => s.RecordedAt).Take(limit).Select(s => s.RecordedAt).ToArray()
+            : [];
+        return Task.FromResult(times);
+    }
 
     // Maintenance asks for the reading now, which is the live snapshot's. Past readings are only
     // asked for by the Worker's recorder, and demo mode runs no Worker: DemoTrips carries those.
     public Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
     {
+        var car = DemoCars.For(vehicleId);
+        if (HasCapturedTelemetry(car))
+        {
+            var odometer = HistoryFor(car)
+                .Where(s => s.RecordedAt <= at && s.OdometerKm is not null)
+                .OrderByDescending(s => s.RecordedAt)
+                .Select(s => s.OdometerKm)
+                .FirstOrDefault();
+            return Task.FromResult(odometer);
+        }
         lock (_lock) { return Task.FromResult(Current(vehicleId).OdometerKm); }
     }
 
@@ -108,8 +163,22 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         Math.Round(4 + 3 * Math.Sin(latitude * 120) + 2 * Math.Cos(longitude * 90), 1);
 
     // Only the Worker's parked alerts weigh past polls, and demo mode runs no Worker.
-    public Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<StatusReading>>([]);
+    public Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default)
+    {
+        var car = DemoCars.For(vehicleId);
+        if (!HasCapturedTelemetry(car)) return Task.FromResult<IReadOnlyList<StatusReading>>([]);
+
+        IReadOnlyList<StatusReading> readings = HistoryFor(car)
+            .Where(s => s.IsLocked is not null || s.DriverDoorOpen is not null || s.PassengerDoorOpen is not null ||
+                s.RearLeftDoorOpen is not null || s.RearRightDoorOpen is not null || s.TrunkOpen is not null ||
+                s.BonnetOpen is not null || s.DriverWindowOpen is not null || s.PassengerWindowOpen is not null ||
+                s.RearLeftWindowOpen is not null || s.RearRightWindowOpen is not null)
+            .OrderByDescending(s => s.RecordedAt)
+            .Take(count)
+            .Select(s => new StatusReading(s.RecordedAt, s))
+            .ToArray();
+        return Task.FromResult(readings);
+    }
 
     public Task<string?> GetChargingStopReasonAsync(int vehicleId, CancellationToken ct = default) =>
         Task.FromResult<string?>(null);
@@ -130,11 +199,15 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     private async Task<List<ChargeSessionReading>> ChargeReadingsAsync(
         int vehicleId, DateTime from, DateTime to, CancellationToken ct)
     {
-        var readings = DemoCars.For(vehicleId).History.Snapshots
+        var car = DemoCars.For(vehicleId);
+        var history = HistoryFor(car);
+        var readings = history
             .Where(s => s.RecordedAt >= from && s.RecordedAt <= to)
             .Select(ChargeSessionReading.FromSnapshot)
             .ToList();
-        if (await GetMergedLatestAsync(vehicleId, ct) is { } current && current.RecordedAt >= from && current.RecordedAt <= to)
+        if (await GetMergedLatestAsync(vehicleId, ct) is { } current &&
+            current.RecordedAt >= from && current.RecordedAt <= to &&
+            history.Count > 0 && current.RecordedAt > history[^1].RecordedAt)
             readings.Add(ChargeSessionReading.FromSnapshot(current));
         return readings;
     }
@@ -143,18 +216,31 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     public async IAsyncEnumerable<TelemetrySnapshot> StreamAllAsync(
         int vehicleId, DateTime? since = null, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
-        foreach (var snapshot in DemoCars.For(vehicleId).History.Snapshots.Where(s => since is null || s.RecordedAt >= since).OrderBy(s => s.RecordedAt))
+        var history = HistoryFor(DemoCars.For(vehicleId));
+        var latest = (await GetMergedLatestAsync(vehicleId, ct))!;
+        foreach (var snapshot in history
+            .Where(s => s.RecordedAt < latest.RecordedAt && (since is null || s.RecordedAt >= since))
+            .OrderBy(s => s.RecordedAt))
         {
             ct.ThrowIfCancellationRequested();
             yield return snapshot;
         }
-        var latest = (await GetMergedLatestAsync(vehicleId, ct))!;
         if (since is null || latest.RecordedAt >= since)
             yield return latest;
     }
 
     public Task<PositionFix?> GetLatestPositionAsync(int vehicleId, CancellationToken ct = default)
     {
+        var car = DemoCars.For(vehicleId);
+        if (HasCapturedTelemetry(car))
+        {
+            var fix = HistoryFor(car)
+                .Where(s => s.Latitude is not null && s.Longitude is not null)
+                .OrderByDescending(s => s.RecordedAt)
+                .FirstOrDefault();
+            if (fix is not null)
+                return Task.FromResult<PositionFix?>(new(fix.Latitude!.Value, fix.Longitude!.Value, fix.Heading));
+        }
         lock (_lock)
         {
             var current = Current(vehicleId);
@@ -169,7 +255,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     public Task<VehicleAggregateStats> GetAggregateStatsAsync(
         int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)
     {
-        var history = DemoCars.For(vehicleId).History.Snapshots.Where(s => s.RecordedAt >= from && s.RecordedAt <= to).ToList();
+        var history = HistoryFor(DemoCars.For(vehicleId)).Where(s => s.RecordedAt >= from && s.RecordedAt <= to).ToList();
         var known = history.Count(s => s.ClimateOn != null);
         var on = history.Count(s => s.ClimateOn == true);
         var pct = known > 0 ? (int?)Math.Round((double)on / known * 100) : null;
@@ -209,9 +295,14 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             if (dto.LightsSide.HasValue) current.LightsSide = dto.LightsSide;
             if (dto.EvSocPercent.HasValue)
             {
+                var previousRange = current.ElectricRangeKm is { } range &&
+                    current.EvSocPercent is { } currentSoc && currentSoc > 0
+                        ? Math.Round(range / currentSoc * dto.EvSocPercent.Value)
+                        : ElectricRangeAt(car, dto.EvSocPercent.Value);
                 current.EvSocPercent = dto.EvSocPercent;
-                current.HvSocKwh = Math.Round(dto.EvSocPercent.Value / 100.0 * car.CapacityKwh, 1);
-                current.ElectricRangeKm = ElectricRangeAt(car, dto.EvSocPercent.Value);
+                current.HvSocKwh = Math.Round(
+                    dto.EvSocPercent.Value / 100.0 * (current.HvTotalCapacityKwh ?? car.CapacityKwh), 1);
+                current.ElectricRangeKm = previousRange;
             }
             if (dto.InteriorTemperature.HasValue) current.InteriorTemperature = dto.InteriorTemperature;
             if (dto.ExteriorTemperature.HasValue) current.ExteriorTemperature = dto.ExteriorTemperature;

@@ -39,6 +39,15 @@
     "subtitle": "Cada carga del periodo elegido en Filtros, reconstruida a partir de lo que comunicó el coche mientras cargaba. Abre una sesión para ver su curva de potencia, dónde cargó y la distancia y la energía desde la carga anterior. Los kWh son el cambio en la lectura de batería del propio coche, no lo que entregó el cargador.",
     "periodDesc": "Los días cuyas sesiones de carga se muestran y suman.",
     "sessions": "Sesiones",
+    "defaultRate": "Precio predeterminado por kWh",
+    "costOfRefills": "Coste de las recargas",
+    "pricedSessions": "{count} sesiones con precio",
+    "setRate": "Introduce una tarifa",
+    "fullSessionPrice": "Precio total de la sesión",
+    "estimatedCost": "Coste estimado",
+    "sessionCost": "Coste de la sesión",
+    "savePrice": "Guardar precio",
+    "clearPrice": "Quitar precio manual",
     "timeCharging": "Tiempo de carga",
     "ongoing": "En curso",
     "unseen": "Carga no vista",
@@ -65,6 +74,7 @@
     "cardDesc": {
       "withPurpose": "Qué parte de la distancia de este periodo tiene un motivo: negocios, conmutación o privado. La barra muestra la parte de cada motivo en su color, y lo que queda sin clasificar en ámbar. Toca la tarjeta para ver la distancia por propósito.",
       "sessions": "El número de sesiones de carga en el periodo elegido, reconstruidas a partir del estado de carga que envió el coche. Una sesión en curso también cuenta.",
+      "costOfRefills": "El total de este periodo. El precio manual de una sesión tiene prioridad; de lo contrario, se multiplica la tarifa predeterminada por la energía de batería comunicada. Se excluyen las sesiones sin energía utilizable; el cargador puede suministrar más energía de la que llega a la batería.",
       "batteryEnergyGained": "El aumento de energía en la batería, sumado en todas las sesiones: la energía que llegó a la batería, menor que la que entregó el cargador. Solo se muestra cuando se conoce la capacidad de la batería: en un BEV por el propio coche, en un híbrido enchufable cuando se configura la capacidad real del paquete.",
       "timeCharging": "El tiempo desde el inicio hasta el final de la carga, sumado en las sesiones terminadas. Una sesión en curso cuenta cuando termina."
     }

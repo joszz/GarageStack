@@ -39,6 +39,15 @@
     "subtitle": "Cada carregamento do período escolhido em Filtros, reconstruído a partir do que o carro comunicou enquanto carregava. Abra uma sessão para ver a curva de potência, onde carregou e a distância e a energia desde o carregamento anterior. Os kWh são a variação na leitura da bateria do próprio carro, não o que o carregador forneceu.",
     "periodDesc": "Os dias cujas sessões de carregamento são listadas e somadas.",
     "sessions": "Sessões",
+    "defaultRate": "Preço por kWh predefinido",
+    "costOfRefills": "Custo dos carregamentos",
+    "pricedSessions": "{count} sessões com preço",
+    "setRate": "Introduza um preço",
+    "fullSessionPrice": "Preço total da sessão",
+    "estimatedCost": "Custo estimado",
+    "sessionCost": "Custo da sessão",
+    "savePrice": "Guardar preço",
+    "clearPrice": "Remover preço manual",
     "timeCharging": "Tempo de carregamento",
     "ongoing": "Em andamento",
     "unseen": "Carregamento não visto",
@@ -65,6 +74,7 @@
     "cardDesc": {
       "withPurpose": "Quanto da distância deste período tem uma finalidade: trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação a âmbar. Toque no cartão para ver a distância por finalidade.",
       "sessions": "O número de sessões de carregamento no período escolhido, reconstruídas a partir do estado de carga que o carro enviou. Uma sessão em andamento também conta.",
+      "costOfRefills": "O total deste período. O preço manual de uma sessão tem prioridade; caso contrário, o preço predefinido é multiplicado pela energia comunicada pela bateria. As sessões sem energia utilizável são excluídas; o carregador pode fornecer mais energia do que chega à bateria.",
       "batteryEnergyGained": "O aumento de energia na bateria, somado nas sessões: a energia que chegou à bateria, menor do que a entregue pelo carregador. Mostrado apenas quando a capacidade da bateria é conhecida: num BEV pelo próprio carro, num híbrido plug-in quando a capacidade real do pacote estiver configurada.",
       "timeCharging": "O tempo do início ao fim do carregamento, somado nas sessões concluídas. Uma sessão em andamento conta quando termina."
     }

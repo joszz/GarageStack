@@ -39,6 +39,15 @@
     "subtitle": "Elke laadbeurt in de periode onder Filters, samengesteld uit wat de auto tijdens het laden meldde. Open een sessie voor het laadvermogen in de tijd, waar er geladen werd, en de afstand en energie sinds de laadbeurt ervoor. De kWh zijn de verandering in de batterijstand die de auto zelf meldt, niet wat de laadpaal leverde.",
     "periodDesc": "De dagen waarvan de laadsessies worden getoond en opgeteld.",
     "sessions": "Sessies",
+    "defaultRate": "Standaardprijs per kWh",
+    "costOfRefills": "Laadkosten",
+    "pricedSessions": "{count} sessies geprijsd",
+    "setRate": "Vul een tarief in",
+    "fullSessionPrice": "Totale prijs van de sessie",
+    "estimatedCost": "Geschatte kosten",
+    "sessionCost": "Kosten van de sessie",
+    "savePrice": "Prijs opslaan",
+    "clearPrice": "Handmatige prijs verwijderen",
     "timeCharging": "Laadtijd",
     "ongoing": "Bezig",
     "unseen": "Laadbeurt niet gezien",
@@ -65,6 +74,7 @@
     "cardDesc": {
       "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "sessions": "Het aantal laadsessies in de gekozen periode, samengesteld uit de laadstatus die de auto doorgaf. Een sessie die nog bezig is telt ook mee.",
+      "costOfRefills": "Het totaal voor deze periode. Een handmatig ingevoerde sessieprijs heeft voorrang; anders wordt het standaardtarief vermenigvuldigd met de gemelde batterij-energie. Sessies zonder bruikbare energie tellen niet mee; de lader kan meer energie leveren dan de batterij opslaat.",
       "batteryEnergyGained": "De toename van de energie in de batterij, opgeteld over de sessies: de energie die de batterij bereikte, minder dan wat de lader leverde. Alleen zichtbaar als de capaciteit van de batterij bekend is: bij een BEV van de auto zelf, bij een plug-in hybride zodra de echte capaciteit van het accupakket is ingesteld.",
       "timeCharging": "De tijd van begin tot eind van het laden, opgeteld over de afgeronde sessies. Een sessie die nog bezig is telt mee zodra hij klaar is."
     }
