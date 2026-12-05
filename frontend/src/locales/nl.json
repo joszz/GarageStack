@@ -113,7 +113,8 @@
       "batteryHeating": "Voorverwarmingsstatus en schema van de hoogspanningsaccu. Opwarmen voor een laadsessie verbetert de laadsnelheid bij koud weer. Alleen relevant voor PHEV en BEV.",
       "maintenance": "Aankomende en verlopen onderhoudsitems op basis van de servicetermijnen die je zelf instelt. Klik door naar de onderhoudspagina om items toe te voegen of een uitgevoerde service te registreren.",
       "rdw": "De vervaldatum van de APK en de dagen die resten, openstaande terugroepacties en de WAM-verzekering, zoals de RDW ze voor het Nederlandse kenteken heeft geregistreerd. Klik voor de gevolgen en het herstel van elke terugroepactie.",
-      "climateSchedule": "Wanneer een klimaatschema de auto weer voorverwarmt of koelt"
+      "climateSchedule": "Wanneer een klimaatschema de auto weer voorverwarmt of koelt",
+      "favouriteRoutes": "De favoriete route die je het vaakst rijdt: hoe lang hij meestal duurt, hoe ver hij is en of de resterende actieradius volstaat"
     },
     "subtitle": "Wat de auto het laatst meldde. Een geparkeerde auto meldt zich maar af en toe, dus het menu toont wanneer deze waarden zijn vastgelegd, en Vernieuwen vraagt de auto om nieuwe. Tik op een bandenspanning, of op het laad- of brandstofniveau bij de auto, voor de geschiedenis, en op de (i) van een kaart voor wat die toont. Houd een kaart ingedrukt, of gebruik Indeling bewerken, om kaarten te verplaatsen, te verbergen of te tonen. Welke kaarten er zijn hangt af van het type auto, dat je zelf kunt instellen onder Instellingen > Voertuig."
   },
@@ -728,7 +729,8 @@
       "batteryHeating": "Accuverwarming",
       "maintenance": "Onderhoud",
       "rdw": "APK & terugroepacties",
-      "climateSchedule": "Volgende klimaatstart"
+      "climateSchedule": "Volgende klimaatstart",
+      "favouriteRoutes": "Favoriete route"
     },
     "carColor": {
       "title": "Autokleur",
@@ -1240,6 +1242,16 @@
       "confirmRemove": "Verwijderen?",
       "removeHint": "De ritten blijven in het rittenlogboek.",
       "save": "Opslaan"
+    },
+    "card": {
+      "none": "Nog geen routes",
+      "add": "Sla er een op vanuit een rit in het rittenlogboek",
+      "range": {
+        "covers": "Actieradius volstaat",
+        "chargeFirst": "Eerst laden",
+        "needsFuel": "Ook brandstof nodig",
+        "refuelFirst": "Eerst tanken"
+      }
     }
   },
   "tripEdit": {

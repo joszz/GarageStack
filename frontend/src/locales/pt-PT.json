@@ -113,7 +113,8 @@
       "batteryHeating": "Estado e agendamento do pré-aquecimento da bateria de alta tensão. Aquecer a bateria antes de carregar melhora a velocidade de carregamento no frio. Relevante apenas para PHEV e BEV.",
       "maintenance": "Itens de manutenção próximos e em atraso, com base nos intervalos de revisão que definiu. Clique para ir à página de Manutenção, onde pode adicionar itens ou registar uma revisão concluída.",
       "rdw": "A data de validade da APK e os dias restantes, os recalls em aberto e o seguro WAM, tal como constam no RDW para a matrícula neerlandesa do carro. Clique para ver o risco e a reparação de cada recall.",
-      "climateSchedule": "Quando um agendamento de climatização vai aquecer ou arrefecer o carro da próxima vez"
+      "climateSchedule": "Quando um agendamento de climatização vai aquecer ou arrefecer o carro da próxima vez",
+      "favouriteRoutes": "A rota favorita que mais faz: quanto costuma demorar, a distância e se a autonomia restante chega"
     },
     "subtitle": "O que o carro comunicou por último. Um carro estacionado só comunica de vez em quando, por isso o menu mostra quando estes dados foram registados, e Atualizar pede dados novos ao carro. Toque na pressão de um pneu, ou no nível de carga ou de combustível junto ao carro, para ver o histórico, e no (i) de um cartão para saber o que mostra. Mantenha um cartão premido, ou use Editar disposição, para mover, ocultar ou mostrar cartões. Os cartões que aparecem dependem do tipo de carro, que pode definir manualmente em Definições > Veículo."
   },
@@ -728,7 +729,8 @@
       "batteryHeating": "Aquecimento da bateria",
       "maintenance": "Manutenção",
       "rdw": "APK e recalls",
-      "climateSchedule": "Próxima climatização"
+      "climateSchedule": "Próxima climatização",
+      "favouriteRoutes": "Rota favorita"
     },
     "carColor": {
       "title": "Cor do carro",
@@ -1240,6 +1242,16 @@
       "confirmRemove": "Remover?",
       "removeHint": "As viagens continuam no registo.",
       "save": "Guardar"
+    },
+    "card": {
+      "none": "Ainda não há rotas",
+      "add": "Guarde uma a partir de uma viagem do registo",
+      "range": {
+        "covers": "A autonomia chega",
+        "chargeFirst": "Carregue primeiro",
+        "needsFuel": "Precisa também de combustível",
+        "refuelFirst": "Abasteça primeiro"
+      }
     }
   },
   "tripEdit": {
