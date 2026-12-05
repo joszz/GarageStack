@@ -64,6 +64,9 @@ public sealed class DemoTripRepository : ITripRepository
     public Task<TripLogEntry?> SetFavouriteAsync(int vehicleId, long id, bool favourite, CancellationToken ct = default) =>
         For(vehicleId).SetFavouriteAsync(vehicleId, id, favourite, ct);
 
+    public Task<IReadOnlyList<TripLogEntry>> GetRouteRunsAsync(int vehicleId, FavouriteRoute route, CancellationToken ct = default) =>
+        For(vehicleId).GetRouteRunsAsync(vehicleId, route, ct);
+
     public Task<TripMergeResult> MergeWithNextAsync(int vehicleId, long id, CancellationToken ct = default) =>
         For(vehicleId).MergeWithNextAsync(vehicleId, id, ct);
 

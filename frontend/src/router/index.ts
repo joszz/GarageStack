@@ -56,6 +56,13 @@ const router = createRouter({
       component: () => import('@/views/TripLogView.vue'),
     },
     {
+      // The favourite routes, and a link to one of them (the dashboard's card).
+      path: '/routes/:id(\\d+)?',
+      name: 'routes',
+      meta: { titleKey: 'nav.routes' },
+      component: () => import('@/views/RoutesView.vue'),
+    },
+    {
       path: '/charge-history',
       name: 'chargeHistory',
       meta: { titleKey: 'nav.chargeHistory' },

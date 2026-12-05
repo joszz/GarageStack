@@ -560,6 +560,69 @@ public partial class AuthenticationFlowTests
         Assert.DoesNotContain(logAfter, e => e.Id == second.Id);
     }
 
+    // The demo car's favourite routes come with their runs; one is saved, changed and removed again,
+    // and what does not fit is refused with its code.
+    [Fact]
+    public async Task FavouriteRoutes_AreListedWithTheirRuns_AndCanBeSavedChangedAndRemoved()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { username = DemoUsername, password = DemoPassword, rememberMe = false },
+            ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var vin = (await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct))[0].GetProperty("vin").GetString();
+        var url = $"/api/vehicles/{vin}/favourite-routes";
+
+        var seeded = (await client.GetFromJsonAsync<List<JsonElement>>(url, ct))!;
+        var firstId = seeded[0].GetProperty("id").GetInt32();
+        var runs = await client.GetFromJsonAsync<JsonElement>($"{url}/{firstId}/runs", ct);
+        var unknownRuns = await client.GetAsync($"{url}/999999/runs", ct);
+
+        var unnamed = await client.PostAsJsonAsync(url, new { name = " ", startLatitude = 52.0, startLongitude = 5.0, endLatitude = 52.1, endLongitude = 5.0 }, ct);
+        var tooWide = await client.PostAsJsonAsync(url, new { name = "Wide", startLatitude = 52.0, startLongitude = 5.0, endLatitude = 52.1, endLongitude = 5.0, radiusMeters = 5000 }, ct);
+        var offEarth = await client.PostAsJsonAsync(url, new { name = "Nowhere", startLatitude = 95.0, startLongitude = 5.0, endLatitude = 52.1, endLongitude = 5.0 }, ct);
+        var created = await (await client.PostAsJsonAsync(url, new
+        {
+            name = "  Back roads  ",
+            startLatitude = 52.0,
+            startLongitude = 5.0,
+            endLatitude = 52.1,
+            endLongitude = 5.0,
+        }, ct)).Content.ReadFromJsonAsync<JsonElement>(ct);
+        var id = created.GetProperty("id").GetInt32();
+        var changed = await (await client.PutAsJsonAsync($"{url}/{id}", new
+        {
+            name = "Back roads",
+            startLatitude = 52.0,
+            startLongitude = 5.0,
+            endLatitude = 52.1,
+            endLongitude = 5.0,
+            radiusMeters = 500,
+            bothWays = false,
+        }, ct)).Content.ReadFromJsonAsync<JsonElement>(ct);
+        var removed = await client.DeleteAsync($"{url}/{id}", ct);
+        var removedAgain = await client.DeleteAsync($"{url}/{id}", ct);
+        var after = (await client.GetFromJsonAsync<List<JsonElement>>(url, ct))!;
+
+        Assert.Equal(2, seeded.Count);
+        Assert.All(seeded, route => Assert.True(route.GetProperty("summary").GetProperty("runs").GetInt32() >= 2));
+        Assert.Equal(seeded[0].GetProperty("summary").GetProperty("runs").GetInt32(), runs.GetProperty("runs").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound, unknownRuns.StatusCode);
+        Assert.Equal("favouriteRoute.nameRequired", await ProblemCodeAsync(unnamed, ct));
+        Assert.Equal("favouriteRoute.invalidRadius", await ProblemCodeAsync(tooWide, ct));
+        Assert.Equal("favouriteRoute.invalidPosition", await ProblemCodeAsync(offEarth, ct));
+        Assert.Equal("Back roads", created.GetProperty("name").GetString());
+        Assert.Equal((250, true), (created.GetProperty("radiusMeters").GetInt32(), created.GetProperty("bothWays").GetBoolean()));
+        Assert.Equal(0, created.GetProperty("summary").GetProperty("runs").GetInt32());
+        Assert.Equal((500, false), (changed.GetProperty("radiusMeters").GetInt32(), changed.GetProperty("bothWays").GetBoolean()));
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, removedAgain.StatusCode);
+        Assert.Equal(seeded.Select(r => r.GetProperty("id").GetInt32()), after.Select(r => r.GetProperty("id").GetInt32()));
+    }
+
     // A star is set and taken off through the API, and the log shows it; a request without a
     // value, or for a trip the car does not have, is refused.
     [Fact]

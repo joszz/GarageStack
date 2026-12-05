@@ -158,6 +158,15 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         }
     }
 
+    public Task<IReadOnlyList<TripLogEntry>> GetRouteRunsAsync(int vehicleId, FavouriteRoute route, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            return Task.FromResult<IReadOnlyList<TripLogEntry>>(
+                [.. _log.Values.Where(e => !e.IsHidden && FavouriteRouteRule.Matches(route, e)).OrderBy(e => e.StartedAt)]);
+        }
+    }
+
     // The joined trip is what TripJoin makes of the two, as for a real join.
     public Task<TripMergeResult> MergeWithNextAsync(int vehicleId, long id, CancellationToken ct = default)
     {

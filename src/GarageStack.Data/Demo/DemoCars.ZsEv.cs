@@ -61,6 +61,12 @@ internal static partial class DemoCars
         Notes = new Dictionary<long, string> { [4] = "Client meeting" },
         // The start of the day out to Tilburg and the drive to the coast, starred to find again.
         Favourites = new HashSet<long> { 12, 19 },
+        // Utrecht twice and back once (the way back no poll caught), Haarlem there and back.
+        FavouriteRoutes =
+        [
+            new("Home to Utrecht", (52.3676, 4.9041), (52.0907, 5.1215)),
+            new("Home to Haarlem", (52.3676, 4.9041), (52.3871, 4.6458)),
+        ],
         // Trips a phone travelled in, fused as the Worker fuses them (Dawarich or the installed
         // app), so the map's dotted phone stretches and its Phone GPS layer show in the demo too.
         PhoneTrips = new HashSet<long> { 4, 10 },

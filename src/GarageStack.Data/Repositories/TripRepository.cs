@@ -298,6 +298,33 @@ public class TripRepository(
         return (await GetLogEntriesAsync(vehicleId, [id], ct)).SingleOrDefault();
     }
 
+    public async Task<IReadOnlyList<TripLogEntry>> GetRouteRunsAsync(int vehicleId, FavouriteRoute route, CancellationToken ct = default)
+    {
+        // A box around each end narrows years of trips down in the database; the exact circles are
+        // checked after, by the rule the demo uses too.
+        var a = GeoHelper.BoundingBox(route.StartLatitude, route.StartLongitude, route.RadiusMeters);
+        var b = GeoHelper.BoundingBox(route.EndLatitude, route.EndLongitude, route.RadiusMeters);
+        var bothWays = route.BothWays;
+
+        var rows = await db.Trips.AsNoTracking()
+            .Where(t => t.VehicleId == vehicleId && !t.IsHidden)
+            .Where(t =>
+                (t.StartLatitude >= a.MinLatitude && t.StartLatitude <= a.MaxLatitude
+                    && t.StartLongitude >= a.MinLongitude && t.StartLongitude <= a.MaxLongitude
+                    && t.EndLatitude >= b.MinLatitude && t.EndLatitude <= b.MaxLatitude
+                    && t.EndLongitude >= b.MinLongitude && t.EndLongitude <= b.MaxLongitude)
+                || (bothWays
+                    && t.StartLatitude >= b.MinLatitude && t.StartLatitude <= b.MaxLatitude
+                    && t.StartLongitude >= b.MinLongitude && t.StartLongitude <= b.MaxLongitude
+                    && t.EndLatitude >= a.MinLatitude && t.EndLatitude <= a.MaxLatitude
+                    && t.EndLongitude >= a.MinLongitude && t.EndLongitude <= a.MaxLongitude))
+            .OrderBy(t => t.StartedAt)
+            .Select(ToLogRow)
+            .ToListAsync(ct);
+
+        return [.. rows.Select(ToEntry).Where(e => FavouriteRouteRule.Matches(route, e))];
+    }
+
     public Task<TripMergeResult> MergeWithNextAsync(int vehicleId, long id, CancellationToken ct = default) =>
         InEditTransactionAsync(() => MergeWithNextCoreAsync(vehicleId, id, ct), new TripMergeResult(TripMergeOutcome.Conflict), ct);
 

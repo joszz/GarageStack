@@ -40,6 +40,8 @@ public static class DemoSeeder
         {
             if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.WeeklySummary && n.VehicleId == vehicle.Id, ct))
                 await SeedWeeklySummaryAsync(db, DemoCars.For(vehicle.Id), ct);
+            if (!await db.FavouriteRoutes.AnyAsync(r => r.VehicleId == vehicle.Id, ct))
+                await SeedFavouriteRoutesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
         }
 
         if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id)
@@ -53,6 +55,20 @@ public static class DemoSeeder
         await SeedZsEvMaintenanceAsync(db, ct);
         if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id))
             await SeedHsPhevMaintenanceAsync(db, ct);
+    }
+
+    private static async Task SeedFavouriteRoutesAsync(AppDbContext db, DemoCar car, int vehicleId, CancellationToken ct)
+    {
+        db.FavouriteRoutes.AddRange(car.FavouriteRoutes.Select(route => new FavouriteRoute
+        {
+            VehicleId = vehicleId,
+            Name = route.Name,
+            StartLatitude = route.Start.Latitude,
+            StartLongitude = route.Start.Longitude,
+            EndLatitude = route.End.Latitude,
+            EndLongitude = route.End.Longitude,
+        }));
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task SeedZsEvMaintenanceAsync(AppDbContext db, CancellationToken ct)

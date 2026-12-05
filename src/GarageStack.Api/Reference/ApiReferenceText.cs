@@ -83,6 +83,7 @@ internal static class ApiReferenceText
         ["Climate schedules"] = "Climate the Worker switches on at set times on set days.",
         ["Climate runs"] = "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out.",
         ["Commute places"] = "Home and work places. Trips between them are labelled as commutes, unless someone chose a purpose.",
+        ["Favourite routes"] = "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared.",
         ["RDW"] = "The Dutch registration: APK, insurance and recalls. Answers 404 `rdw.disabled` unless RDW_ENABLED is set.",
         ["Dawarich"] = "Phone GPS from Dawarich, merged into trips. Answers 404 `dawarich.disabled` unless Dawarich is configured.",
         ["Phone GPS"] = "Positions the installed app records on a phone in the car while it is open on screen, merged into trips like Dawarich's. Kept 30 days. Needs a signed-in session.",

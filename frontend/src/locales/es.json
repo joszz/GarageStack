@@ -28,6 +28,7 @@
     "statistics": "Estadísticas",
     "map": "Mapa",
     "tripLog": "Registro de viaje",
+    "routes": "Rutas",
     "chargeHistory": "Historial de carga",
     "planner": "Planificador",
     "logs": "Registros",
@@ -1196,6 +1197,51 @@
     "unseen": "Viaje no visto",
     "unseenHint": "El coche no comunicó ninguna posición durante este viaje. La ruta se dibuja discontinua, como una línea recta entre donde estaba, y la distancia se basa en el cuentakilómetros."
   },
+  "routes": {
+    "title": "Rutas favoritas",
+    "subtitle": "Trayectos que haces una y otra vez, guardados por sus dos extremos. Cada trayecto entre ellos cuenta como una vez, para ver cuánto suele tardar y qué consume.",
+    "route": "Ruta",
+    "empty": "Aún no hay rutas favoritas. Abre un trayecto en el registro y elige Guardar como ruta.",
+    "openTripLog": "Abrir el registro de trayectos",
+    "runs": "{n} vez | {n} veces",
+    "typical": "Normalmente",
+    "typicalHint": "El trayecto del medio: uno atascado en un embotellamiento no lo mueve.",
+    "usually": "Normalmente {distance}",
+    "fastest": "Más rápido",
+    "slowest": "Más lento",
+    "distance": "Distancia",
+    "consumption": "Consumo",
+    "consumptionHint": "Sobre los trayectos de los que el coche informó su consumo.",
+    "bothWays": "Ida y vuelta",
+    "oneWay": "Solo ida",
+    "lastDriven": "Último trayecto {date}",
+    "noRuns": "Aún no hay trayectos entre estos dos extremos. Aparecerán aquí cuando el coche los recorra, o con un radio mayor.",
+    "runList": "Trayectos",
+    "edit": "Editar ruta",
+    "save": "Guardar como ruta",
+    "saveHint": "Guarda dónde empezó y terminó este trayecto, para comparar cada viaje entre ellos.",
+    "runOf": "Ruta: {name}",
+    "runOfHint": "Este trayecto es parte de una ruta favorita. Ábrela para comparar los trayectos.",
+    "defaultName": "{from} a {to}",
+    "chart": {
+      "duration": "Tiempo por trayecto",
+      "consumption": "Consumo por trayecto"
+    },
+    "form": {
+      "saveTitle": "Guardar como ruta",
+      "editTitle": "Editar ruta",
+      "name": "Nombre",
+      "namePlaceholder": "p. ej. Casa a la oficina",
+      "nameRequired": "Ponle un nombre a la ruta.",
+      "radius": "Radio",
+      "radiusHint": "A qué distancia de cada extremo puede empezar o terminar un trayecto y seguir contando.",
+      "bothWaysDesc": "La vuelta también cuenta.",
+      "remove": "Eliminar",
+      "confirmRemove": "¿Eliminar?",
+      "removeHint": "Los trayectos siguen en el registro.",
+      "save": "Guardar"
+    }
+  },
   "tripEdit": {
     "title": "Editar ruta",
     "panelLabel": "Editor de rutas",
@@ -1417,6 +1463,7 @@
         "notesTooLong": "Las notas pueden tener como máximo 500 caracteres.",
         "tooManyIds": "Demasiados viajes a la vez. Elija un período más corto.",
         "hiddenRequired": "Indica si el viaje está oculto.",
+        "favouriteRequired": "Indica si el viaje está destacado.",
         "noNextTrip": "Aún no hay otro trayecto guardado después de este para unirlo.",
         "unreadable": "Uno de los dos viajes no se puede leer, por lo que no se pueden unir.",
         "pointCount": "Una ruta necesita al menos 2 puntos, y puede tener como máximo 200 más que el coche registrado.",
@@ -1442,6 +1489,13 @@
         "invalidPosition": "Coloque el marcador en el mapa.",
         "invalidRadius": "El radio debe estar entre 50 y 1000 metros.",
         "labelTooLong": "El nombre puede tener como máximo 60 caracteres."
+      },
+      "favouriteRoute": {
+        "nameRequired": "Ponle un nombre a la ruta.",
+        "nameTooLong": "El nombre puede tener como máximo 60 caracteres.",
+        "invalidPosition": "La ruta necesita dos extremos en el mapa.",
+        "invalidRadius": "El radio debe estar entre 50 y 1000 metros.",
+        "limitReached": "Un coche puede tener como máximo 20 rutas favoritas."
       },
       "token": {
         "nameRequired": "Asigne un nombre al token para conocerlo más tarde.",

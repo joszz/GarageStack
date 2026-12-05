@@ -28,6 +28,7 @@
     "statistics": "Statistics",
     "map": "Map",
     "tripLog": "Trip log",
+    "routes": "Routes",
     "chargeHistory": "Charge history",
     "planner": "Planner",
     "logs": "Logs",
@@ -1196,6 +1197,51 @@
     "unseen": "Not seen driving",
     "unseenHint": "The car reported no position while it drove this trip. The route is drawn dashed, as a straight line between where it stood, and the distance comes from the odometer."
   },
+  "routes": {
+    "title": "Favourite routes",
+    "subtitle": "Drives you make again and again, saved by their two ends. Every trip between them is a run of the route, so you can see how long it usually takes and what it uses.",
+    "route": "Route",
+    "empty": "No favourite routes yet. Open a trip in the trip log and choose Save as route.",
+    "openTripLog": "Open the trip log",
+    "runs": "{n} run | {n} runs",
+    "typical": "Usually",
+    "typicalHint": "The middle run: one drive stuck in a jam does not move it.",
+    "usually": "Usually {distance}",
+    "fastest": "Fastest",
+    "slowest": "Slowest",
+    "distance": "Distance",
+    "consumption": "Consumption",
+    "consumptionHint": "Over the runs the car reported its use for.",
+    "bothWays": "Both ways",
+    "oneWay": "One way",
+    "lastDriven": "Last driven {date}",
+    "noRuns": "No trip between these two ends yet. Runs show here once the car drives it, or after a wider radius.",
+    "runList": "Runs",
+    "edit": "Edit route",
+    "save": "Save as route",
+    "saveHint": "Save where this trip started and ended, to compare every drive between them.",
+    "runOf": "Route: {name}",
+    "runOfHint": "This trip is a run of a favourite route. Open it to compare the runs.",
+    "defaultName": "{from} to {to}",
+    "chart": {
+      "duration": "Time per run",
+      "consumption": "Use per run"
+    },
+    "form": {
+      "saveTitle": "Save as route",
+      "editTitle": "Edit route",
+      "name": "Name",
+      "namePlaceholder": "e.g. Home to the office",
+      "nameRequired": "Give the route a name.",
+      "radius": "Radius",
+      "radiusHint": "How far from either end a trip may start or stop and still count.",
+      "bothWaysDesc": "The way back counts as a run too.",
+      "remove": "Remove",
+      "confirmRemove": "Remove?",
+      "removeHint": "The trips stay in the trip log.",
+      "save": "Save"
+    }
+  },
   "tripEdit": {
     "title": "Edit route",
     "panelLabel": "Route editor",
@@ -1417,6 +1463,7 @@
         "notesTooLong": "The notes can be at most 500 characters.",
         "tooManyIds": "Too many trips at once. Choose a shorter period.",
         "hiddenRequired": "Say whether the trip is hidden.",
+        "favouriteRequired": "Say whether the trip is starred.",
         "noNextTrip": "There is no saved trip after this one to join it with yet.",
         "unreadable": "One of the two trips cannot be read, so they cannot be joined.",
         "pointCount": "A route needs at least 2 points, and can have at most 200 more than the car recorded.",
@@ -1442,6 +1489,13 @@
         "invalidPosition": "Place the pin on the map.",
         "invalidRadius": "The radius must be between 50 and 1000 metres.",
         "labelTooLong": "The name can be at most 60 characters."
+      },
+      "favouriteRoute": {
+        "nameRequired": "Give the route a name.",
+        "nameTooLong": "The name can be at most 60 characters.",
+        "invalidPosition": "The route needs two ends on the map.",
+        "invalidRadius": "The radius must be between 50 and 1000 metres.",
+        "limitReached": "A car can have at most 20 favourite routes."
       },
       "token": {
         "nameRequired": "Give the token a name, to know it by later.",

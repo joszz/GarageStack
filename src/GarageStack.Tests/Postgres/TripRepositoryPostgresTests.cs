@@ -54,6 +54,40 @@ public class TripRepositoryPostgresTests
         Assert.Equal(T0.AddHours(1), await Repository(check).GetRecordedUntilAsync(vehicleId, ct));
     }
 
+    // The box around each end runs as SQL; trips out of it, or just outside the circle, are no runs.
+    [Fact]
+    public async Task AFavouriteRoutesRuns_AreFoundEitherWay_AndNothingElse()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct);
+        await Repository(db).SaveRecordedAsync(vehicleId,
+        [
+            Leg(T0, 52.0, 52.1),
+            Leg(T0.AddHours(1), 52.1, 52.0),
+            Leg(T0.AddHours(2), 52.0, 52.2),
+            // Stops about 330 m past the end, outside the 250 m around it.
+            Leg(T0.AddHours(3), 52.0, 52.103),
+        ], T0.AddHours(4), ct);
+
+        var route = new FavouriteRoute
+        {
+            Name = "Out and back",
+            StartLatitude = 52.0,
+            StartLongitude = 5.0,
+            EndLatitude = 52.1,
+            EndLongitude = 5.0,
+        };
+        await using var read = database.CreateContext();
+        var both = await Repository(read).GetRouteRunsAsync(vehicleId, route, ct);
+        route.BothWays = false;
+        var oneWay = await Repository(read).GetRouteRunsAsync(vehicleId, route, ct);
+
+        Assert.Equal([T0, T0.AddHours(1)], both.Select(r => r.StartedAt));
+        Assert.Equal([T0], oneWay.Select(r => r.StartedAt));
+    }
+
     [Fact]
     public async Task HiddenTrips_AreLeftOutByTheQueries_AndListedInTheLog()
     {

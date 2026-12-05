@@ -6,6 +6,8 @@ import en from '@/locales/en.json'
 import TripLogView from '../TripLogView.vue'
 import { tripLogApi, type TripLogEntry } from '@/services/tripLogApi'
 import { commutePlacesApi } from '@/services/commutePlacesApi'
+import { favouriteRoutesApi } from '@/services/favouriteRoutesApi'
+import { favouriteRoute } from '@/services/__tests__/favouriteRouteFixtures'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
@@ -38,6 +40,18 @@ vi.mock('@/services/commutePlacesApi', async (importOriginal) => {
     commutePlacesApi: {
       ...actual.commutePlacesApi,
       list: vi.fn<typeof actual.commutePlacesApi.list>(),
+    },
+  }
+})
+
+vi.mock('@/services/favouriteRoutesApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/favouriteRoutesApi')>()
+  return {
+    ...actual,
+    favouriteRoutesApi: {
+      ...actual.favouriteRoutesApi,
+      list: vi.fn<typeof actual.favouriteRoutesApi.list>(),
+      create: vi.fn<typeof actual.favouriteRoutesApi.create>(),
     },
   }
 })
@@ -131,6 +145,7 @@ describe('TripLogView', () => {
     vi.setSystemTime(new Date('2026-10-19T12:00:00Z'))
     vi.mocked(vehicleApi.list).mockResolvedValue([car])
     vi.mocked(commutePlacesApi.list).mockResolvedValue([])
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([])
     vi.mocked(tripLogApi.log).mockResolvedValue(trips)
     vi.mocked(tripLogApi.editor).mockResolvedValue({
       id: 1,
@@ -503,5 +518,40 @@ describe('TripLogView', () => {
 
     expect(tripLogApi.editor).toHaveBeenLastCalledWith(car.vin, 1)
     expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('list-row--selected')
+  })
+
+  it("saves a trip's two ends as a route, after which the trip links to it", async () => {
+    wideWindow()
+    const newest = trips[2]!
+    vi.mocked(favouriteRoutesApi.create).mockImplementation(async (_vin, input) =>
+      favouriteRoute({ ...input, id: 7 }),
+    )
+    const wrapper = await mountView()
+
+    await wrapper
+      .findAll('.list-detail__panel button')
+      .find((b) => b.text() === en.routes.save)!
+      .trigger('click')
+    await wrapper.get('#favourite-route-name').setValue('Weekly shop')
+    await wrapper
+      .findAll('[role="dialog"] button')
+      .find((b) => b.text() === en.routes.form.save)!
+      .trigger('click')
+    await flushPromises()
+
+    expect(favouriteRoutesApi.create).toHaveBeenCalledWith(car.vin, {
+      name: 'Weekly shop',
+      startLatitude: newest.startLatitude,
+      startLongitude: newest.startLongitude,
+      endLatitude: newest.endLatitude,
+      endLongitude: newest.endLongitude,
+      radiusMeters: 250,
+      bothWays: true,
+    })
+    // RouterLink is stubbed here; TripLogDetail's own spec reads the link's text and target.
+    expect(wrapper.find('.list-detail__panel .trip-log-detail__route').exists()).toBe(true)
+    expect(
+      wrapper.findAll('.list-detail__panel button').some((b) => b.text() === en.routes.save),
+    ).toBe(false)
   })
 })
