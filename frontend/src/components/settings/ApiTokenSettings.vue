@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { API_TOKEN_NAME_MAX_LENGTH, apiTokensApi, type ApiToken } from '@/services/apiTokensApi'
 import { apiUrl } from '@/services/apiCore'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
 import { formatDateTime } from '@/utils/format'
 import SettingsToggle from '../SettingsToggle.vue'
+import ConfirmButton from '../ConfirmButton.vue'
 
 // Read-only tokens for scripts, dashboards and gadgets. A new token is shown once, to be copied;
 // the list only ever shows how each one starts.
@@ -21,8 +21,6 @@ const created = ref<string | null>(null)
 const copied = ref(false)
 const error = ref<string | null>(null)
 const busy = ref(false)
-const { armed: confirmingId, tap: tapRevoke } = useTwoTapConfirm<number>()
-
 onMounted(async () => {
   void apiTokensApi
     .reference()
@@ -65,7 +63,6 @@ async function copy() {
 
 // The first tap asks, the second revokes: a script using the token stops working at once.
 async function revoke(id: number) {
-  if (!tapRevoke(id)) return
   error.value = null
   try {
     await apiTokensApi.revoke(id)
@@ -125,32 +122,20 @@ function usage(token: ApiToken): string {
       <p v-if="error" class="text-danger text-sm" role="alert">{{ error }}</p>
 
       <div v-if="tokens.length" class="detail-list">
-        <div v-for="token in tokens" :key="token.id" class="detail-list__item">
+        <div v-for="token in tokens" :key="token.id" class="detail-list__item api-token-item">
           <font-awesome-icon icon="key" class="detail-list__item-icon" />
           <div class="api-token-row">
             <span class="detail-list__item-label">{{ token.name }}</span>
             <span class="settings-toggle__desc">{{ token.prefix }}… · {{ usage(token) }}</span>
           </div>
-          <button
-            type="button"
-            class="btn btn-sm"
-            :class="confirmingId === token.id ? 'btn-danger' : 'btn-outline-secondary'"
-            :aria-label="
-              t(
-                confirmingId === token.id
-                  ? 'settings.apiTokens.confirmRevokeNamed'
-                  : 'settings.apiTokens.revokeNamed',
-                { name: token.name },
-              )
-            "
-            @click="revoke(token.id)"
-          >
-            {{
-              confirmingId === token.id
-                ? t('settings.apiTokens.confirmRevoke')
-                : t('settings.apiTokens.revoke')
-            }}
-          </button>
+          <ConfirmButton
+            class="btn-sm btn-outline-secondary api-token-revoke"
+            :label="t('settings.apiTokens.revoke')"
+            :aria-label="t('settings.apiTokens.revokeNamed', { name: token.name })"
+            :confirm-label="t('settings.apiTokens.confirmRevoke')"
+            :confirm-aria-label="t('settings.apiTokens.confirmRevokeNamed', { name: token.name })"
+            @confirm="revoke(token.id)"
+          />
         </div>
       </div>
       <p v-else class="settings-toggle__desc">{{ t('settings.apiTokens.none') }}</p>

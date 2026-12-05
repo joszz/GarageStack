@@ -47,11 +47,21 @@
   cursor: not-allowed;
 }
 
-/* A command waiting for its second tap (CommandButton's confirmLabel). */
+/* A ConfirmButton waiting for its second tap. */
 .btn.btn--armed {
   border-color: transparent;
   background: var(--color-danger);
   color: #fff;
+}
+
+/* What a waiting ConfirmButton's action brings about: a line of its own, above the buttons of the
+   footer or row (a wrapping flex row) it sits in. */
+.confirm-hint {
+  flex-basis: 100%;
+  order: -1;
+  color: var(--color-danger-text);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .btn:not(:disabled):hover {

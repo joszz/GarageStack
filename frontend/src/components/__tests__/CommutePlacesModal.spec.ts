@@ -183,7 +183,7 @@ describe('CommutePlacesModal', () => {
 
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Confirm')!
+      .find((b) => b.text() === 'Remove?')!
       .trigger('click')
     await flushPromises()
 

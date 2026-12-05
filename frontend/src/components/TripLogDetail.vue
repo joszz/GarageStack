@@ -28,6 +28,7 @@ import { useTripEnds } from '@/composables/useTripEnds'
 import { useTripSpeedChart } from '@/composables/useTripSpeedChart'
 import { useTripElevationChart } from '@/composables/useTripElevationChart'
 import ChipGroup from './ChipGroup.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import StatsChartCard from './StatsChartCard.vue'
 import TripRouteMap from './TripRouteMap.vue'
 import DetailFigureList from './DetailFigureList.vue'
@@ -60,9 +61,9 @@ const emit = defineEmits<{
   /** One of the trip's ends, to set as home or work. */
   (e: 'pickPlace', latitude: number, longitude: number): void
   (e: 'setHidden', hidden: boolean): void
-  /** Asks to join with the trip after it; the page confirms first. */
+  /** Joins it with the trip after it, once a second tap confirmed. */
   (e: 'joinNext'): void
-  /** Asks to undo the join that made this trip; the page confirms, since later changes are lost. */
+  /** Undoes the join that made this trip, once a second tap confirmed: later changes are lost. */
   (e: 'unjoin'): void
 }>()
 
@@ -364,26 +365,28 @@ function downloadRoute() {
       >
         <font-awesome-icon icon="download" />{{ t('tripLog.gpx.download') }}
       </button>
-      <button
+      <ConfirmButton
         v-if="connection.reachable && canJoinNext"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
+        class="btn-outline-secondary btn-sm"
         :disabled="saving"
         :title="t('tripLog.joinNextHint')"
-        @click="emit('joinNext')"
-      >
-        <font-awesome-icon icon="link" />{{ t('tripLog.joinNext') }}
-      </button>
-      <button
+        icon="link"
+        :label="t('tripLog.joinNext')"
+        :confirm-label="t('tripLog.joinNextConfirm')"
+        :confirm-hint="t('tripLog.joinNextHint')"
+        @confirm="emit('joinNext')"
+      />
+      <ConfirmButton
         v-if="connection.reachable && entry.isJoined"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
+        class="btn-outline-secondary btn-sm"
         :disabled="saving"
         :title="t('tripLog.unjoinHint')"
-        @click="emit('unjoin')"
-      >
-        <font-awesome-icon icon="link-slash" />{{ t('tripLog.unjoin') }}
-      </button>
+        icon="link-slash"
+        :label="t('tripLog.unjoin')"
+        :confirm-label="t('tripLog.unjoinConfirm')"
+        :confirm-hint="t('tripLog.unjoinHint')"
+        @confirm="emit('unjoin')"
+      />
       <button
         v-if="connection.reachable"
         type="button"

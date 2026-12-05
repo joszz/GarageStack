@@ -1,35 +1,41 @@
-import { onUnmounted, ref, type Ref } from 'vue'
+import { computed, onScopeDispose, shallowRef } from 'vue'
 
 // How long a first tap waits for the second before it lapses.
 export const CONFIRM_WINDOW_MS = 4000
 
+// The one button waiting for its second tap, anywhere in the app. Arming another disarms it, so
+// two can never wait at once: a phone moves no focus on a tap, so a blur alone would not catch it.
+const armedOwner = shallowRef<symbol | null>(null)
+let timer: ReturnType<typeof setTimeout> | undefined
+
 /**
- * A two-tap confirmation for something that cannot be undone: the first tap on an item arms it
- * (its button then asks), a second tap on the same item within a few seconds goes ahead. Waiting,
- * or arming another item, disarms. One instance covers a whole list, keyed by item.
+ * A two-tap confirmation for something hard to undo: the first tap arms the caller (its button
+ * then asks), a second tap within a few seconds goes ahead. Waiting, or arming any other caller,
+ * disarms. ConfirmButton is the one caller; a page uses that.
  */
-export function useTwoTapConfirm<K>(windowMs = CONFIRM_WINDOW_MS) {
-  const armed = ref(null) as Ref<K | null>
-  let timer: ReturnType<typeof setTimeout> | undefined
+export function useTwoTapConfirm(windowMs = CONFIRM_WINDOW_MS) {
+  const owner = Symbol('two-tap-confirm')
+  const armed = computed(() => armedOwner.value === owner)
 
   function disarm() {
+    if (!armed.value) return
     clearTimeout(timer)
-    armed.value = null
+    armedOwner.value = null
   }
 
-  /** True when this tap confirms `key`; false when it only armed it. */
-  function tap(key: K): boolean {
-    if (armed.value === key) {
+  /** True when this tap confirms; false when it only armed. */
+  function tap(): boolean {
+    if (armed.value) {
       disarm()
       return true
     }
     clearTimeout(timer)
-    armed.value = key
+    armedOwner.value = owner
     timer = setTimeout(disarm, windowMs)
     return false
   }
 
-  onUnmounted(() => clearTimeout(timer))
+  onScopeDispose(disarm)
 
   return { armed, tap, disarm }
 }

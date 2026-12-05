@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { LCircle, LMap, LMarker } from '@vue-leaflet/vue-leaflet'
 import type { LatLng as LeafletLatLng, LeafletMouseEvent } from 'leaflet'
 import DetailModal from './DetailModal.vue'
-import ConfirmFooter from './ConfirmFooter.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import ChipGroup from './ChipGroup.vue'
 import RangeControl from './RangeControl.vue'
 import SettingsToggle from './SettingsToggle.vue'
@@ -58,7 +58,6 @@ interface Draft {
 
 // Null shows the list; a draft shows the editor for a new or an existing place.
 const draft = ref<Draft | null>(null)
-const pendingRemove = ref(false)
 const lastChange = ref<CommutePlaceChange | null>(null)
 // Fixed while a place is edited: moving the pin should not pan the map out from under the pointer.
 const mapCenter = ref<[number, number]>(DEFAULT_MAP_CENTER)
@@ -69,7 +68,6 @@ useBasemap(mapInstance)
 function startDraft(next: Draft) {
   draft.value = next
   mapCenter.value = [next.latitude, next.longitude]
-  pendingRemove.value = false
 }
 
 const hasHome = computed(() => store.places.some((p) => p.kind === 'home'))
@@ -165,7 +163,6 @@ function done(change: CommutePlaceChange | null) {
   if (!change) return
   lastChange.value = change
   draft.value = null
-  pendingRemove.value = false
   emit('changed', change)
 }
 
@@ -190,7 +187,6 @@ async function remove() {
 
 function close() {
   draft.value = null
-  pendingRemove.value = false
   emit('close')
 }
 </script>
@@ -303,22 +299,17 @@ function close() {
           <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.work" />{{ t('tripLog.places.addWork') }}
         </button>
       </template>
-      <ConfirmFooter
-        v-else-if="pendingRemove"
-        :question="t('tripLog.places.removeConfirm')"
-        :busy="store.loading"
-        @cancel="pendingRemove = false"
-        @confirm="remove"
-      />
       <template v-else>
-        <button
+        <ConfirmButton
           v-if="draft.id !== undefined"
-          type="button"
-          class="btn btn-outline-secondary"
-          @click="pendingRemove = true"
-        >
-          <font-awesome-icon icon="trash" />{{ t('tripLog.places.remove') }}
-        </button>
+          class="btn-outline-secondary"
+          :disabled="store.loading"
+          icon="trash"
+          :label="t('tripLog.places.remove')"
+          :confirm-label="t('tripLog.places.confirmRemove')"
+          :confirm-hint="t('tripLog.places.removeHint')"
+          @confirm="remove"
+        />
         <button type="button" class="btn btn-outline-secondary" @click="draft = null">
           {{ t('common.cancel') }}
         </button>

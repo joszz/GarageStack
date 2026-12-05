@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
-import ConfirmFooter from './ConfirmFooter.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import SettingsSection from './settings/SettingsSection.vue'
 import SettingsToggle from './SettingsToggle.vue'
 import ChipGroup from './ChipGroup.vue'
@@ -83,8 +83,6 @@ const warmerThan = useMeasureField(units, 'temperature')
 const validationError = ref<string | null>(null)
 const { busy: saving, error: actionError, run } = useStoreAction(() => store.actionError)
 const formError = computed(() => validationError.value ?? actionError.value)
-const pendingDelete = ref(false)
-
 const isEdit = computed(() => props.schedule !== null)
 const title = computed(() =>
   isEdit.value ? t('climateSchedules.editSchedule') : t('climateSchedules.addSchedule'),
@@ -126,7 +124,6 @@ watch(
     if (!isOpen) return
     validationError.value = null
     actionError.value = null
-    pendingDelete.value = false
     const s = props.schedule
     name.value = s?.name ?? ''
     startTime.value = s?.startTime ?? '07:30'
@@ -241,11 +238,10 @@ async function submit() {
   if (saved) emit('close')
 }
 
-async function confirmDelete() {
+async function deleteSchedule() {
   const schedule = props.schedule
   if (!schedule) return
   const deleted = await run(() => store.deleteSchedule(props.vin, schedule.id))
-  pendingDelete.value = false
   if (deleted) emit('close')
 }
 </script>
@@ -400,29 +396,21 @@ async function confirmDelete() {
     </form>
 
     <template #footer>
-      <ConfirmFooter
-        v-if="pendingDelete"
-        :question="t('climateSchedules.deleteConfirm')"
-        :busy="saving"
-        @cancel="pendingDelete = false"
-        @confirm="confirmDelete"
+      <ConfirmButton
+        v-if="isEdit"
+        class="btn-outline-secondary me-auto"
+        :disabled="saving"
+        icon="trash"
+        :label="t('climateSchedules.delete')"
+        :confirm-label="t('climateSchedules.confirmDelete')"
+        @confirm="deleteSchedule"
       />
-      <template v-else>
-        <button
-          v-if="isEdit"
-          class="btn btn-outline-secondary me-auto"
-          :disabled="saving"
-          @click="pendingDelete = true"
-        >
-          <font-awesome-icon icon="trash" />{{ t('climateSchedules.delete') }}
-        </button>
-        <button class="btn btn-outline-secondary" :disabled="saving" @click="close">
-          {{ t('common.cancel') }}
-        </button>
-        <button class="btn btn-primary" :disabled="saving" @click="submit">
-          {{ t('climateSchedules.form.save') }}
-        </button>
-      </template>
+      <button class="btn btn-outline-secondary" :disabled="saving" @click="close">
+        {{ t('common.cancel') }}
+      </button>
+      <button class="btn btn-primary" :disabled="saving" @click="submit">
+        {{ t('climateSchedules.form.save') }}
+      </button>
     </template>
   </DetailModal>
 </template>

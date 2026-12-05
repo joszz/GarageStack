@@ -59,7 +59,7 @@ function button(wrapper: Awaited<ReturnType<typeof openModal>>, label: string) {
 
 async function deleteItem(wrapper: Awaited<ReturnType<typeof openModal>>) {
   await button(wrapper, 'Delete').trigger('click')
-  await button(wrapper, 'Confirm').trigger('click')
+  await button(wrapper, 'Delete?').trigger('click')
   await flushPromises()
 }
 
@@ -98,7 +98,7 @@ describe('MaintenanceItemDetailModal', () => {
     await button.trigger('click')
     await flushPromises()
     expect(maintenanceApi.deleteLogEntry).not.toHaveBeenCalled()
-    expect(button.classes()).toContain('btn-danger')
+    expect(button.classes()).toContain('btn--armed')
     expect(button.attributes('aria-label')).toBe(en.maintenance.confirmDeleteLogEntryLabel)
 
     await button.trigger('click')

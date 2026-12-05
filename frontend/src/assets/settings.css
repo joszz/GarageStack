@@ -474,11 +474,21 @@
   min-width: 0;
 }
 
+/* On a narrow phone the Revoke button goes under the token rather than squeeze its name into a
+   column a word wide. */
+.api-token-item {
+  flex-wrap: wrap;
+}
+
 .api-token-row {
   display: flex;
-  flex: 1;
+  flex: 1 1 10rem;
   flex-direction: column;
   min-width: 0;
+}
+
+.api-token-revoke {
+  margin-left: auto;
 }
 
 /* A link, not the panel's main action: as wide as its text, under the token list. */

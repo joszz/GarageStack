@@ -155,7 +155,7 @@ describe('ChargingSessionCard', () => {
     await button(wrapper, 'Stop').trigger('click')
     expect(send).not.toHaveBeenCalled()
 
-    await button(wrapper, 'Tap again to stop').trigger('click')
+    await button(wrapper, 'Stop?').trigger('click')
     expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'charging', 'false'])
   })
 
@@ -182,7 +182,7 @@ describe('ChargingSessionCard', () => {
     await button(wrapper, 'Unlock').trigger('click')
     expect(send).not.toHaveBeenCalled()
 
-    await button(wrapper, 'Tap again to unlock').trigger('click')
+    await button(wrapper, 'Unlock?').trigger('click')
     expect(send.mock.lastCall?.slice(0, 3)).toEqual([VIN, 'charging-cable-lock', 'false'])
   })
 
