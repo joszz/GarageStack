@@ -14,4 +14,23 @@ public static class GeoHelper
                 Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
         return EarthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
+
+    /// <summary>Whether a point lies within <paramref name="radiusMeters"/> of a centre.</summary>
+    public static bool IsWithin(double centreLatitude, double centreLongitude, int radiusMeters, double latitude, double longitude) =>
+        Haversine(centreLatitude, centreLongitude, latitude, longitude) * 1000 <= radiusMeters;
+
+    /// <summary>
+    /// A box around a centre that holds every point within <paramref name="radiusMeters"/> of it, a
+    /// little more at the corners: cheap for a database to filter on before the exact check.
+    /// </summary>
+    public static (double MinLatitude, double MaxLatitude, double MinLongitude, double MaxLongitude) BoundingBox(
+        double latitude, double longitude, int radiusMeters)
+    {
+        var radiusKm = radiusMeters / 1000.0;
+        var latitudeDegrees = radiusKm / (EarthRadiusKm * Math.PI / 180);
+        // Degrees of longitude shrink towards the poles; near one, take every longitude.
+        var cos = Math.Cos(latitude * Math.PI / 180);
+        var longitudeDegrees = cos < 0.01 ? 180 : latitudeDegrees / cos;
+        return (latitude - latitudeDegrees, latitude + latitudeDegrees, longitude - longitudeDegrees, longitude + longitudeDegrees);
+    }
 }

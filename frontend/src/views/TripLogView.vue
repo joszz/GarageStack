@@ -17,8 +17,12 @@ import TripLogFilterPanel from '@/components/TripLogFilterPanel.vue'
 import TripLogSummaryModal from '@/components/TripLogSummaryModal.vue'
 import TripLogPurposeCards, { type PurposeCard } from '@/components/TripLogPurposeCards.vue'
 import TripLogClassifyModal from '@/components/TripLogClassifyModal.vue'
+import FavouriteRouteDialog from '@/components/FavouriteRouteDialog.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
-import { type TripPurpose } from '@/services/tripLogApi'
+import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
+import { type TripLogEntry, type TripPurpose } from '@/services/tripLogApi'
+import type { FavouriteRouteInput } from '@/services/favouriteRoutesApi'
+import { routeDraftFromTrip, routeOfTrip } from '@/utils/favouriteRoutes'
 import { formatNumber } from '@/utils/format'
 import {
   currentMonthPeriod,
@@ -47,6 +51,7 @@ const store = useTripLogStore()
 // Classifying needs the server: without it the log is only read.
 const connection = useConnection()
 const commutePlaces = useCommutePlacesStore()
+const favouriteRoutes = useFavouriteRoutesStore()
 const uiSettings = useUiSettingsStore()
 const units = useUnits()
 
@@ -177,8 +182,10 @@ const detail = computed(() => {
       saving: store.saving.has(entry.id),
       commutePlaces: commutePlaces.places,
       canJoinNext: entry.id !== newestId.value,
+      favouriteRoute: routeOfTrip(favouriteRoutes.routes, entry),
     },
     on: {
+      saveRoute: () => openSaveRoute(entry),
       save: (purpose: TripPurpose | null, notes: string | null) => save(entry.id, purpose, notes),
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
@@ -200,6 +207,7 @@ async function load() {
   await vehicleStore.fetchVehicles()
   if (!vin.value) return
   void commutePlaces.fetchPlaces(vin.value)
+  void favouriteRoutes.fetchRoutes(vin.value)
   await store.fetchLog(vin.value, period.value)
   lookUpPlaces()
 }
@@ -220,6 +228,15 @@ const pick = ref<{ latitude: number; longitude: number } | null>(null)
 function openPlaces(latitude: number, longitude: number) {
   pick.value = { latitude, longitude }
   placesOpen.value = true
+}
+
+// ── Favourite routes ──────────────────────────────────────
+
+// A trip's two ends saved as a route; once saved, the trip's detail links to it instead.
+const routeDraft = ref<FavouriteRouteInput | null>(null)
+
+function openSaveRoute(entry: TripLogEntry) {
+  routeDraft.value = routeDraftFromTrip(entry, (from, to) => t('routes.defaultName', { from, to }))
 }
 
 // A place changed, here or in the settings, so trips may have been labelled or unlabelled: show
@@ -414,6 +431,16 @@ async function classifyAll(purpose: TripPurpose) {
       :pick="pick"
       :fallback-center="vehicleStore.currentPosition"
       @close="placesOpen = false"
+    />
+
+    <FavouriteRouteDialog
+      v-if="vin"
+      :open="routeDraft !== null"
+      :vin="vin"
+      :draft="routeDraft"
+      :route-id="null"
+      @close="routeDraft = null"
+      @saved="routeDraft = null"
     />
   </div>
 </template>

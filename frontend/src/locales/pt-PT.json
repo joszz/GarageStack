@@ -28,6 +28,7 @@
     "statistics": "Estatísticas",
     "map": "Mapa",
     "tripLog": "Registo de viagens",
+    "routes": "Rotas",
     "chargeHistory": "Histórico de carregamento",
     "planner": "Planeador",
     "logs": "Registos",
@@ -1196,6 +1197,51 @@
     "unseen": "Viagem não vista",
     "unseenHint": "O carro não comunicou nenhuma posição durante esta viagem. A rota é desenhada a tracejado, como uma linha reta entre onde estava, e a distância vem do conta-quilómetros."
   },
+  "routes": {
+    "title": "Rotas favoritas",
+    "subtitle": "Viagens que faz vezes sem conta, guardadas pelos dois extremos. Cada viagem entre eles conta como uma vez, para ver quanto costuma demorar e quanto consome.",
+    "route": "Rota",
+    "empty": "Ainda não há rotas favoritas. Abra uma viagem no registo e escolha Guardar como rota.",
+    "openTripLog": "Abrir o registo de viagens",
+    "runs": "{n} vez | {n} vezes",
+    "typical": "Normalmente",
+    "typicalHint": "A viagem do meio: uma presa no trânsito não a altera.",
+    "usually": "Normalmente {distance}",
+    "fastest": "Mais rápida",
+    "slowest": "Mais lenta",
+    "distance": "Distância",
+    "consumption": "Consumo",
+    "consumptionHint": "Nas viagens em que o carro indicou o consumo.",
+    "bothWays": "Ida e volta",
+    "oneWay": "Só ida",
+    "lastDriven": "Última vez {date}",
+    "noRuns": "Ainda não há viagens entre estes dois extremos. Aparecem aqui quando o carro fizer o trajeto, ou com um raio maior.",
+    "runList": "Viagens",
+    "edit": "Editar rota",
+    "save": "Guardar como rota",
+    "saveHint": "Guarde onde esta viagem começou e terminou, para comparar cada viagem entre eles.",
+    "runOf": "Rota: {name}",
+    "runOfHint": "Esta viagem faz parte de uma rota favorita. Abra-a para comparar as viagens.",
+    "defaultName": "{from} para {to}",
+    "chart": {
+      "duration": "Tempo por viagem",
+      "consumption": "Consumo por viagem"
+    },
+    "form": {
+      "saveTitle": "Guardar como rota",
+      "editTitle": "Editar rota",
+      "name": "Nome",
+      "namePlaceholder": "p. ex. Casa para o escritório",
+      "nameRequired": "Dê um nome à rota.",
+      "radius": "Raio",
+      "radiusHint": "A que distância de cada extremo uma viagem pode começar ou terminar e ainda contar.",
+      "bothWaysDesc": "A volta também conta.",
+      "remove": "Remover",
+      "confirmRemove": "Remover?",
+      "removeHint": "As viagens continuam no registo.",
+      "save": "Guardar"
+    }
+  },
   "tripEdit": {
     "title": "Editar rota",
     "panelLabel": "Editor de rota",
@@ -1417,6 +1463,7 @@
         "notesTooLong": "As observações podem ter no máximo 500 caracteres.",
         "tooManyIds": "Demasiadas viagens de uma vez. Escolha um período mais curto.",
         "hiddenRequired": "Informe se a viagem está oculta.",
+        "favouriteRequired": "Indique se a viagem é favorita.",
         "noNextTrip": "Ainda não há uma viagem guardada depois desta para unir.",
         "unreadable": "Não foi possível ler uma das duas viagens, por isso não é possível uni-las.",
         "pointCount": "Um trajeto precisa de pelo menos 2 pontos e pode ter no máximo 200 a mais do que o carro registou.",
@@ -1442,6 +1489,13 @@
         "invalidPosition": "Posicione o marcador no mapa.",
         "invalidRadius": "O raio deve ficar entre 50 e 1000 metros.",
         "labelTooLong": "O nome pode ter no máximo 60 caracteres."
+      },
+      "favouriteRoute": {
+        "nameRequired": "Dê um nome à rota.",
+        "nameTooLong": "O nome pode ter no máximo 60 caracteres.",
+        "invalidPosition": "A rota precisa de dois extremos no mapa.",
+        "invalidRadius": "O raio deve estar entre 50 e 1000 metros.",
+        "limitReached": "Um carro pode ter no máximo 20 rotas favoritas."
       },
       "token": {
         "nameRequired": "Dê um nome ao token para reconhecê-lo depois.",

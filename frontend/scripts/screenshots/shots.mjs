@@ -85,6 +85,7 @@ export const SHOTS = [
   { file: 'statistics-energy', path: '/statistics', prepare: scrollToEnergy, scrolled: true },
   { file: 'trip-log', path: '/trip-log' },
   { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
+  { file: 'routes', path: '/routes', prepare: openFavouriteRoute },
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
   // The climate schedules and the maintenance, with what comes up next of both.
   { file: 'planner', path: '/planner' },
@@ -317,6 +318,16 @@ async function openTripEditor(page) {
   await settled(page)
   // The map is new here, so its vector basemap starts from nothing: give its tiles time to draw.
   await page.waitForTimeout(5000)
+}
+
+// The first favourite route with its runs and the time each took: beside the list on a desktop,
+// in its dialog on a phone, where the list alone would leave most of the screen empty.
+async function openFavouriteRoute(page) {
+  await page.locator('.favourite-route-item').first().waitFor()
+  if (page.viewportSize().width < 768)
+    await page.locator('.favourite-route-item .list-row__select').first().click()
+  await page.locator('.favourite-route-run').first().waitFor()
+  await settled(page)
 }
 
 // On a desktop the newest charge session shows beside the list, with where it charged and its

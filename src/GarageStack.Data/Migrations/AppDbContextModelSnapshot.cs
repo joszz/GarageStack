@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205223916_AddTripIsFavourite";
+    public override string LastMigrationId => "20261205225200_AddFavouriteRoutes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -323,6 +323,50 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("VehicleId");
 
                 b.ToTable("CommutePlaces");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.FavouriteRoute", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<bool>("BothWays")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double>("EndLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("EndLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<int>("RadiusMeters")
+                    .HasColumnType("integer");
+
+                b.Property<double>("StartLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("StartLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("FavouriteRoutes");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.GeocodeCacheEntry", b =>
@@ -1345,6 +1389,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.CommutePlace", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.FavouriteRoute", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()

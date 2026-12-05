@@ -52,6 +52,10 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ![The route editor: a trip from Amsterdam to Schiphol on a map with green start and red end markers, and beside it the distance, the addresses, the choice of moving the start, the end or points in between, and Undo, Reset to recorded, Cancel and Save](desktop-trip-edit.webp)
 
+### Favourite routes
+
+![The favourite routes: Home to Utrecht and Home to Haarlem listed with how often each was driven, the usual time and distance, and beside them Home to Utrecht's usual, fastest and slowest time and its distance, a chart of the time each run took, and the runs newest first with the fastest and slowest marked](desktop-routes.webp)
+
 ### Charge history
 
 ![The charge history: totals for the sessions, the battery energy gained and the time spent charging over the last 90 days, above a compact list of sessions with their times, duration, charge levels, peak power and energy, and beside it the selected session's details with where it charged on a map and its figures](desktop-charge-history.webp)
@@ -135,8 +139,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
 | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
-| **12V battery** | | | |
-| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | | | |
+| **12V battery** | **Favourite routes** | | |
+| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-routes.webp" alt="A favourite route opened on a phone: its usual, fastest and slowest time, the distance, the time each run took and the runs" width="180"> | | |
 
 <!-- markdownlint-enable MD033 -->
 

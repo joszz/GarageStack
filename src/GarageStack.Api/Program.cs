@@ -190,6 +190,7 @@ try
     app.MapClimateScheduleEndpoints();
     app.MapClimateRunEndpoints();
     app.MapCommutePlaceEndpoints();
+    app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();
     app.MapPhonePositionEndpoints();

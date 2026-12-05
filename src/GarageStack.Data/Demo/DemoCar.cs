@@ -131,6 +131,12 @@ internal sealed class DemoCar
     /// <summary>Trips a visitor finds starred, by id.</summary>
     public IReadOnlySet<long> Favourites { get; init; } = new HashSet<long>();
 
+    /// <summary>
+    /// The favourite routes a visitor finds saved, from home to where a few of the car's trips go,
+    /// so the routes page has runs to compare.
+    /// </summary>
+    public IReadOnlyList<DemoRoute> FavouriteRoutes { get; init; } = [];
+
     /// <summary>Trips a phone travelled in, fused as the Worker fuses them.</summary>
     public IReadOnlySet<long> PhoneTrips { get; init; } = new HashSet<long>();
 
@@ -141,3 +147,6 @@ internal sealed class DemoCar
 
     public DemoHistory History => _history.Value;
 }
+
+/// <summary>A favourite route the demo starts with: its name and two ends.</summary>
+public sealed record DemoRoute(string Name, (double Latitude, double Longitude) Start, (double Latitude, double Longitude) End);

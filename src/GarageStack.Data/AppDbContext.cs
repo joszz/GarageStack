@@ -24,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ClimateSchedule> ClimateSchedules => Set<ClimateSchedule>();
     public DbSet<ClimateRun> ClimateRuns => Set<ClimateRun>();
     public DbSet<CommutePlace> CommutePlaces => Set<CommutePlace>();
+    public DbSet<FavouriteRoute> FavouriteRoutes => Set<FavouriteRoute>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<RdwVehicleInfo> RdwVehicleInfos => Set<RdwVehicleInfo>();
     public DbSet<VehiclePhoneTracker> VehiclePhoneTrackers => Set<VehiclePhoneTracker>();
@@ -306,6 +307,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(p => p.Vehicle)
              .WithMany()
              .HasForeignKey(p => p.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<FavouriteRoute>(e =>
+        {
+            e.HasKey(r => r.Id);
+            e.HasIndex(r => r.VehicleId);
+            e.Property(r => r.Name).HasMaxLength(FavouriteRouteLimits.NameMaxLength).IsRequired();
+            e.HasOne(r => r.Vehicle)
+             .WithMany()
+             .HasForeignKey(r => r.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
         });
 

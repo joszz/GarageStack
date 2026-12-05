@@ -231,6 +231,57 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         await AssertSameAsync(ct);
     }
 
+    // The demo's own favourite routes, each way and one way, find the same runs on both sides,
+    // at least two each so the routes page has something to compare; a hidden run drops out of both.
+    [Fact]
+    public async Task FavouriteRoutes_FindTheSameRuns()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+
+        List<FavouriteRoute> routes = [];
+        foreach (var demo in DemoCars.For(_vehicleId).FavouriteRoutes)
+        {
+            var route = new FavouriteRoute
+            {
+                Name = demo.Name,
+                StartLatitude = demo.Start.Latitude,
+                StartLongitude = demo.Start.Longitude,
+                EndLatitude = demo.End.Latitude,
+                EndLongitude = demo.End.Longitude,
+            };
+            routes.Add(route);
+            routes.Add(new FavouriteRoute
+            {
+                Name = route.Name,
+                StartLatitude = route.StartLatitude,
+                StartLongitude = route.StartLongitude,
+                EndLatitude = route.EndLatitude,
+                EndLongitude = route.EndLongitude,
+                BothWays = false,
+            });
+        }
+        Assert.NotEmpty(routes);
+
+        async Task<(IReadOnlyList<TripLogEntry> Demo, IReadOnlyList<TripLogEntry> Real)> RunsAsync(FavouriteRoute route) =>
+            (await _demo.GetRouteRunsAsync(_vehicleId, route, ct), await _real.GetRouteRunsAsync(_vehicleId, route, ct));
+
+        foreach (var route in routes)
+        {
+            var (demo, real) = await RunsAsync(route);
+            Assert.Equal(demo.Select(Shown), real.Select(Shown));
+            if (route.BothWays) Assert.True(demo.Count >= 2, $"{route.Name} has {demo.Count} runs");
+        }
+
+        var first = routes[0];
+        var runs = (await RunsAsync(first)).Demo;
+        var hiddenIndex = _demoIds.ToList().IndexOf(runs[0].Id);
+        await OnBothAsync(hiddenIndex, (repo, id) => repo.SetHiddenAsync(_vehicleId, id, true, ct));
+        var (demoAfter, realAfter) = await RunsAsync(first);
+        Assert.Equal(runs.Count - 1, demoAfter.Count);
+        Assert.Equal(demoAfter.Select(Shown), realAfter.Select(Shown));
+    }
+
     // A drive no poll caught is marked so in the log; joined with one the car reported, the trip
     // has fixes of its own and is not, and undone it is again.
     [Fact]
@@ -509,6 +560,7 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         nameof(ITripRepository.RelabelCommutesAsync),
         nameof(ITripRepository.SetHiddenAsync),
         nameof(ITripRepository.SetFavouriteAsync),
+        nameof(ITripRepository.GetRouteRunsAsync),
         nameof(ITripRepository.MergeWithNextAsync),
         nameof(ITripRepository.UnjoinAsync),
         nameof(ITripRepository.GetRoutesAsync),

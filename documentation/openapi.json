@@ -6290,6 +6290,398 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/favourite-routes": {
+      "get": {
+        "tags": [
+          "Favourite routes"
+        ],
+        "summary": "List the vehicle's favourite routes, each with what its runs add up to",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FavouriteRouteDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Favourite routes"
+        ],
+        "summary": "Save a favourite route by its two ends",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavouriteRouteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouriteRouteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/favourite-routes/{id}/runs": {
+      "get": {
+        "tags": [
+          "Favourite routes"
+        ],
+        "summary": "Get a favourite route with every run of it, oldest first, as the trip log shows them",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouriteRouteRuns"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/favourite-routes/{id}": {
+      "put": {
+        "tags": [
+          "Favourite routes"
+        ],
+        "summary": "Rename a favourite route, move its ends, or change how near a run has to start and stop",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavouriteRouteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavouriteRouteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Favourite routes"
+        ],
+        "summary": "Remove a favourite route; its runs stay in the trip log",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/rdw": {
       "get": {
         "tags": [
@@ -8765,6 +9157,142 @@
         },
         "description": "Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report."
       },
+      "FavouriteRouteDto": {
+        "required": [
+          "id",
+          "name",
+          "startLatitude",
+          "startLongitude",
+          "endLatitude",
+          "endLongitude",
+          "radiusMeters",
+          "bothWays",
+          "summary"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startLatitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "startLongitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "endLatitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "endLongitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "radiusMeters": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bothWays": {
+            "type": "boolean"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RouteRunSummary"
+          }
+        },
+        "description": "A favourite route, with what its runs add up to: how long it usually takes, the fastest and\nslowest run, the usual distance and the day counter over the runs."
+      },
+      "FavouriteRouteRequest": {
+        "required": [
+          "name",
+          "startLatitude",
+          "startLongitude",
+          "endLatitude",
+          "endLongitude"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the driver calls it; at most 60 characters."
+          },
+          "startLatitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the route starts.",
+            "format": "double"
+          },
+          "startLongitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the route starts.",
+            "format": "double"
+          },
+          "endLatitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the route ends.",
+            "format": "double"
+          },
+          "endLongitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Where the route ends.",
+            "format": "double"
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "How far from either end a run may start or stop, 50 to 1000; 250 when left out.",
+            "format": "int32"
+          },
+          "bothWays": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the way back counts as a run too; true when left out."
+          }
+        },
+        "description": "A favourite route as saved or changed."
+      },
+      "FavouriteRouteRuns": {
+        "required": [
+          "route",
+          "runs"
+        ],
+        "type": "object",
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/FavouriteRouteDto"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TripLogEntry"
+            }
+          }
+        },
+        "description": "A favourite route and every run of it, oldest first."
+      },
       "GatewayStatus": {
         "required": [
           "signedIn"
@@ -9984,6 +10512,91 @@
             "description": "True while some points are still unresolved and a later request may fill them in."
           }
         }
+      },
+      "RouteRunSummary": {
+        "required": [
+          "runs",
+          "typicalSeconds",
+          "fastestSeconds",
+          "slowestSeconds",
+          "fastestTripId",
+          "slowestTripId",
+          "typicalDistanceKm",
+          "counterUsed",
+          "counterDistanceKm",
+          "lastRunAt"
+        ],
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "typicalSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fastestSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "slowestSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fastestTripId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "slowestTripId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "typicalDistanceKm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "counterUsed": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "counterDistanceKm": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "What the runs of a favourite route add up to: how long it usually takes, the fastest and slowest\nrun, the usual distance, and the day counter over the runs that report it, which the app turns\ninto kWh or litres per distance as the trip log does. Typical is the median, so one drive stuck\nin a jam does not move it. Every figure is null without runs."
       },
       "SavePhoneTrackersRequest": {
         "required": [
@@ -12448,6 +13061,10 @@
     {
       "name": "Export",
       "description": "Everything GarageStack keeps, as one zip."
+    },
+    {
+      "name": "Favourite routes",
+      "description": "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared."
     },
     {
       "name": "Gateway",

@@ -28,6 +28,7 @@
     "statistics": "Statistieken",
     "map": "Kaart",
     "tripLog": "Rittenregistratie",
+    "routes": "Routes",
     "chargeHistory": "Laadgeschiedenis",
     "planner": "Planning",
     "logs": "Logboek",
@@ -1196,6 +1197,51 @@
     "unseen": "Rit niet gezien",
     "unseenHint": "De auto meldde tijdens deze rit geen positie. De route is met streepjes getekend, als rechte lijn tussen waar hij stond, en de afstand komt van de kilometerteller."
   },
+  "routes": {
+    "title": "Favoriete routes",
+    "subtitle": "Ritten die je steeds weer maakt, opgeslagen met hun twee uiteinden. Elke rit daartussen telt mee, zodat je ziet hoe lang hij meestal duurt en wat hij verbruikt.",
+    "route": "Route",
+    "empty": "Nog geen favoriete routes. Open een rit in het rittenlogboek en kies Opslaan als route.",
+    "openTripLog": "Rittenlogboek openen",
+    "runs": "{n} keer | {n} keer",
+    "typical": "Meestal",
+    "typicalHint": "De middelste rit: één rit in de file verschuift hem niet.",
+    "usually": "Meestal {distance}",
+    "fastest": "Snelste",
+    "slowest": "Langzaamste",
+    "distance": "Afstand",
+    "consumption": "Verbruik",
+    "consumptionHint": "Over de ritten waarvan de auto zijn verbruik doorgaf.",
+    "bothWays": "Heen en terug",
+    "oneWay": "Eén richting",
+    "lastDriven": "Laatst gereden {date}",
+    "noRuns": "Nog geen rit tussen deze twee punten. Ritten verschijnen hier zodra de auto hem rijdt, of met een grotere straal.",
+    "runList": "Ritten",
+    "edit": "Route bewerken",
+    "save": "Opslaan als route",
+    "saveHint": "Bewaar waar deze rit begon en eindigde, om elke rit daartussen te vergelijken.",
+    "runOf": "Route: {name}",
+    "runOfHint": "Deze rit hoort bij een favoriete route. Open hem om de ritten te vergelijken.",
+    "defaultName": "{from} naar {to}",
+    "chart": {
+      "duration": "Tijd per rit",
+      "consumption": "Verbruik per rit"
+    },
+    "form": {
+      "saveTitle": "Opslaan als route",
+      "editTitle": "Route bewerken",
+      "name": "Naam",
+      "namePlaceholder": "bijv. Thuis naar kantoor",
+      "nameRequired": "Geef de route een naam.",
+      "radius": "Straal",
+      "radiusHint": "Hoe ver van elk uiteinde een rit mag beginnen of stoppen en toch meetelt.",
+      "bothWaysDesc": "De terugweg telt ook mee.",
+      "remove": "Verwijderen",
+      "confirmRemove": "Verwijderen?",
+      "removeHint": "De ritten blijven in het rittenlogboek.",
+      "save": "Opslaan"
+    }
+  },
   "tripEdit": {
     "title": "Route bewerken",
     "panelLabel": "Routebewerker",
@@ -1417,6 +1463,7 @@
         "notesTooLong": "De notities mogen hoogstens 500 tekens lang zijn.",
         "tooManyIds": "Te veel ritten tegelijk. Kies een kortere periode.",
         "hiddenRequired": "Geef aan of de rit verborgen is.",
+        "favouriteRequired": "Geef aan of de rit een ster heeft.",
         "noNextTrip": "Er is nog geen opgeslagen rit na deze om hem mee samen te voegen.",
         "unreadable": "Een van de twee ritten kan niet worden gelezen, dus ze kunnen niet worden samengevoegd.",
         "pointCount": "Een route heeft minstens 2 punten nodig, en mag er hoogstens 200 meer hebben dan de auto opnam.",
@@ -1442,6 +1489,13 @@
         "invalidPosition": "Zet de speld op de kaart.",
         "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
         "labelTooLong": "De naam mag maximaal 60 tekens zijn."
+      },
+      "favouriteRoute": {
+        "nameRequired": "Geef de route een naam.",
+        "nameTooLong": "De naam mag hoogstens 60 tekens lang zijn.",
+        "invalidPosition": "De route heeft twee uiteinden op de kaart nodig.",
+        "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
+        "limitReached": "Een auto kan hoogstens 20 favoriete routes hebben."
       },
       "token": {
         "nameRequired": "Geef het token een naam, om het later te herkennen.",

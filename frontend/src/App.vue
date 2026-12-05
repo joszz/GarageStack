@@ -283,6 +283,12 @@ watch(
               <span>{{ t('nav.tripLog') }}</span>
             </RouterLink>
           </li>
+          <li>
+            <RouterLink to="/routes" active-class="active">
+              <font-awesome-icon icon="route" />
+              <span>{{ t('nav.routes') }}</span>
+            </RouterLink>
+          </li>
           <li v-if="showsChargeHistory">
             <RouterLink to="/charge-history" active-class="active">
               <font-awesome-icon icon="plug-circle-bolt" />

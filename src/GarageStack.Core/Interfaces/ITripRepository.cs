@@ -92,6 +92,13 @@ public interface ITripRepository
     Task<TripLogEntry?> SetFavouriteAsync(int vehicleId, long id, bool favourite, CancellationToken ct = default);
 
     /// <summary>
+    /// Every saved trip that is a run of <paramref name="route"/> (<see cref="Helpers.FavouriteRouteRule"/>),
+    /// oldest first, as the trip log shows it. Hidden trips are left out, as they are of everything
+    /// that counts.
+    /// </summary>
+    Task<IReadOnlyList<TripLogEntry>> GetRouteRunsAsync(int vehicleId, FavouriteRoute route, CancellationToken ct = default);
+
+    /// <summary>
     /// Joins a saved trip with the saved trip after it, into one from the first one's start to the
     /// second one's end: two trips a short stop (a fuel station, a drop-off) split. The joined trip
     /// keeps the first one's id; the second is removed. A purpose someone chose is kept, the first

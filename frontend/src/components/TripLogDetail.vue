@@ -9,6 +9,7 @@ import {
   type TripPurpose,
 } from '@/services/tripLogApi'
 import type { CommutePlace } from '@/services/commutePlacesApi'
+import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
 import type { TripPoint } from '@/services/vehicleApi'
 import { formatDate, formatTime } from '@/utils/format'
 import { formatTripDuration } from '@/utils/tripRows'
@@ -52,6 +53,8 @@ const props = defineProps<{
   commutePlaces: readonly CommutePlace[]
   /** A saved trip follows this one, so it can be joined with it. */
   canJoinNext: boolean
+  /** The favourite route this trip is a run of, linked from the detail; null for none. */
+  favouriteRoute?: Pick<FavouriteRoute, 'id' | 'name'> | null
   /** The heights the car reported during the trip; empty when it reported none. */
   elevation?: readonly ElevationReading[]
 }>()
@@ -62,6 +65,8 @@ const emit = defineEmits<{
   (e: 'pickPlace', latitude: number, longitude: number): void
   (e: 'setHidden', hidden: boolean): void
   (e: 'setFavourite', favourite: boolean): void
+  /** Asks to save the trip's two ends as a favourite route; the page opens the dialog. */
+  (e: 'saveRoute'): void
   /** Joins it with the trip after it, once a second tap confirmed. */
   (e: 'joinNext'): void
   /** Undoes the join that made this trip, once a second tap confirmed: later changes are lost. */
@@ -370,6 +375,24 @@ function downloadRoute() {
         <font-awesome-icon icon="star" />{{
           entry.isFavourite ? t('tripLog.unstar') : t('tripLog.star')
         }}
+      </button>
+      <RouterLink
+        v-if="favouriteRoute"
+        :to="{ name: 'routes', params: { id: favouriteRoute.id } }"
+        class="btn btn-outline-secondary btn-sm trip-log-detail__route"
+        :title="t('routes.runOfHint')"
+      >
+        <font-awesome-icon icon="route" />{{ t('routes.runOf', { name: favouriteRoute.name }) }}
+      </RouterLink>
+      <button
+        v-else-if="connection.reachable"
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        :disabled="saving"
+        :title="t('routes.saveHint')"
+        @click="emit('saveRoute')"
+      >
+        <font-awesome-icon icon="route" />{{ t('routes.save') }}
       </button>
       <button
         v-if="canDownloadGpx"

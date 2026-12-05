@@ -26,5 +26,5 @@ public static class CommuteRule
         IsCommute(startLatitude, startLongitude, endLatitude, endLongitude, places) ? TripPurpose.Commute : null;
 
     public static bool IsWithin(CommutePlace place, double latitude, double longitude) =>
-        GeoHelper.Haversine(place.Latitude, place.Longitude, latitude, longitude) * 1000 <= place.RadiusMeters;
+        GeoHelper.IsWithin(place.Latitude, place.Longitude, place.RadiusMeters, latitude, longitude);
 }
