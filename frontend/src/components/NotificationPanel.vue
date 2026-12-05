@@ -4,7 +4,7 @@ import { ref, computed, watch, nextTick, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import SettingsTabs from './SettingsTabs.vue'
-import ConfirmFooter from './ConfirmFooter.vue'
+import ConfirmButton from './ConfirmButton.vue'
 import ChipGroup from './ChipGroup.vue'
 import type { AppNotification } from '@/services/notificationsApi'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
@@ -80,7 +80,6 @@ const { relativeTime } = useRelativeTime()
 const id = useId()
 
 type NotificationTab = 'active' | 'archived'
-type BulkAction = 'archiveAll' | 'deleteAll'
 
 // The settings dialog's row of tabs, one list each.
 const tabs = computed(() => [
@@ -88,12 +87,6 @@ const tabs = computed(() => [
   { id: 'archived' as const, icon: 'box-archive', label: t('notifications.archived') },
 ])
 const activeTab = ref<NotificationTab>('active')
-const pendingAction = ref<BulkAction | null>(null)
-
-const BULK_QUESTIONS: Record<BulkAction, string> = {
-  archiveAll: 'notifications.confirmArchiveAll',
-  deleteAll: 'notifications.confirmDeleteAll',
-}
 
 // With two or more cars the list can show one car: its notifications and those about no car,
 // such as the MG sign-in failing. With one car there is nothing to choose, and none is in force
@@ -122,12 +115,6 @@ const hasUnarchived = computed(() => carNotifications.value.some((n) => !n.isArc
 const canChange = computed(
   () => !props.loading && carNotifications.value.length > 0 && connection.reachable,
 )
-
-function confirmBulkAction() {
-  if (pendingAction.value === 'archiveAll') emit('archiveAll', carFilter.value)
-  else if (pendingAction.value === 'deleteAll') emit('deleteAll', carFilter.value)
-  pendingAction.value = null
-}
 
 const filteredNotifications = computed(() =>
   carNotifications.value.filter((n) => n.isArchived === (activeTab.value === 'archived')),
@@ -163,14 +150,12 @@ watch(
     if (!open) return
     activeTab.value = 'active'
     carChoice.value = ALL_CARS
-    pendingAction.value = null
     reset()
   },
 )
 
-// A tab or car starts on its first page, and a question asked for another list no longer stands.
+// A tab or car starts on its first page.
 watch([activeTab, carFilter], async () => {
-  pendingAction.value = null
   reset()
   await nextTick()
   observeList()
@@ -273,25 +258,28 @@ watch([activeTab, carFilter], async () => {
       </template>
     </div>
 
-    <!-- Archiving or deleting them all asks first, in the footer, as every dialog does. -->
+    <!-- Archiving or deleting them all (of the chosen car) asks first, with a second tap. Keyed by
+         the car, so a first tap made for another car is forgotten, never carried over. -->
     <template #footer>
-      <ConfirmFooter
-        v-if="pendingAction"
-        :question="t(BULK_QUESTIONS[pendingAction])"
-        @cancel="pendingAction = null"
-        @confirm="confirmBulkAction"
-      />
-      <template v-else-if="canChange">
-        <button
+      <template v-if="canChange">
+        <ConfirmButton
           v-if="activeTab === 'active' && hasUnarchived"
-          class="btn btn-outline-secondary"
-          @click="pendingAction = 'archiveAll'"
-        >
-          <font-awesome-icon icon="box-archive" />{{ t('notifications.archiveAll') }}
-        </button>
-        <button class="btn btn-outline-secondary" @click="pendingAction = 'deleteAll'">
-          <font-awesome-icon icon="trash" />{{ t('notifications.deleteAll') }}
-        </button>
+          :key="`archive-${carFilter}`"
+          class="btn-outline-secondary"
+          icon="box-archive"
+          :label="t('notifications.archiveAll')"
+          :confirm-label="t('notifications.confirmArchiveAll')"
+          @confirm="emit('archiveAll', carFilter)"
+        />
+        <ConfirmButton
+          :key="`delete-${carFilter}`"
+          class="btn-outline-secondary"
+          icon="trash"
+          :label="t('notifications.deleteAll')"
+          :confirm-label="t('notifications.confirmDeleteAll')"
+          :confirm-hint="t('notifications.deleteAllHint')"
+          @confirm="emit('deleteAll', carFilter)"
+        />
       </template>
     </template>
   </DetailModal>

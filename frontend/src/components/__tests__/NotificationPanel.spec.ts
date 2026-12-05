@@ -188,27 +188,27 @@ describe('NotificationPanel tabs and bulk actions', () => {
     wrapper.unmount()
   })
 
-  it('asks in the footer before deleting them all, and deletes on Confirm', async () => {
+  it('deletes them all only at a second tap, saying there is no way back', async () => {
     const wrapper = mountPanel({ notifications: [notification] })
 
     await footerButton(wrapper, en.notifications.deleteAll)!.trigger('click')
-    expect(wrapper.text()).toContain(en.notifications.confirmDeleteAll)
+    expect(wrapper.get('.confirm-hint').text()).toBe(en.notifications.deleteAllHint)
     expect(wrapper.emitted('deleteAll')).toBeUndefined()
 
-    await footerButton(wrapper, en.common.confirm)!.trigger('click')
+    await footerButton(wrapper, en.notifications.confirmDeleteAll)!.trigger('click')
     expect(wrapper.emitted('deleteAll')).toEqual([[null]])
-    expect(wrapper.text()).not.toContain(en.notifications.confirmDeleteAll)
+    expect(wrapper.find('.confirm-hint').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('archives nothing when the question is cancelled', async () => {
+  it('archives them all only at a second tap', async () => {
     const wrapper = mountPanel({ notifications: [notification] })
 
     await footerButton(wrapper, en.notifications.archiveAll)!.trigger('click')
-    await footerButton(wrapper, en.common.cancel)!.trigger('click')
-
     expect(wrapper.emitted('archiveAll')).toBeUndefined()
-    expect(footerButton(wrapper, en.notifications.archiveAll)).toBeDefined()
+
+    await footerButton(wrapper, en.notifications.confirmArchiveAll)!.trigger('click')
+    expect(wrapper.emitted('archiveAll')).toEqual([[null]])
     wrapper.unmount()
   })
 
@@ -243,14 +243,19 @@ describe('NotificationPanel car filter', () => {
     return wrapper.findAll('.toggle-chip').find((b) => b.text() === label)
   }
 
-  async function confirmInFooter(wrapper: ReturnType<typeof mountPanel>, action: string) {
-    const footer = () => wrapper.find('.detail-modal__footer').findAll('button')
-    await footer()
-      .find((b) => b.text() === action)!
-      .trigger('click')
-    await footer()
-      .find((b) => b.text() === en.common.confirm)!
-      .trigger('click')
+  const footer = (wrapper: ReturnType<typeof mountPanel>, text: string) =>
+    wrapper
+      .find('.detail-modal__footer')
+      .findAll('button')
+      .find((b) => b.text() === text)
+
+  async function confirmInFooter(
+    wrapper: ReturnType<typeof mountPanel>,
+    action: string,
+    question: string,
+  ) {
+    await footer(wrapper, action)!.trigger('click')
+    await footer(wrapper, question)!.trigger('click')
   }
 
   it('offers no filter with one car, and lists every notification', () => {
@@ -266,8 +271,8 @@ describe('NotificationPanel car filter', () => {
     useVehicleStore().vehicles = [first]
     const wrapper = mountPanel({ notifications: [hs, account] })
 
-    await confirmInFooter(wrapper, en.notifications.archiveAll)
-    await confirmInFooter(wrapper, en.notifications.deleteAll)
+    await confirmInFooter(wrapper, en.notifications.archiveAll, en.notifications.confirmArchiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll, en.notifications.confirmDeleteAll)
 
     expect(wrapper.emitted('archiveAll')).toEqual([[null]])
     expect(wrapper.emitted('deleteAll')).toEqual([[null]])
@@ -292,8 +297,8 @@ describe('NotificationPanel car filter', () => {
     const wrapper = mountPanel({ notifications: [hs, mg4, account] })
 
     await chip(wrapper, 'MG HS')!.trigger('click')
-    await confirmInFooter(wrapper, en.notifications.archiveAll)
-    await confirmInFooter(wrapper, en.notifications.deleteAll)
+    await confirmInFooter(wrapper, en.notifications.archiveAll, en.notifications.confirmArchiveAll)
+    await confirmInFooter(wrapper, en.notifications.deleteAll, en.notifications.confirmDeleteAll)
 
     expect(wrapper.emitted('archiveAll')).toEqual([[1]])
     expect(wrapper.emitted('deleteAll')).toEqual([[1]])
@@ -311,6 +316,20 @@ describe('NotificationPanel car filter', () => {
 
     expect(wrapper.find('.notif-panel__cars').exists()).toBe(false)
     expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
+    wrapper.unmount()
+  })
+
+  // Otherwise a second tap would delete for the car chosen since, not the one the first tap saw.
+  it('forgets a first tap made for another car', async () => {
+    useVehicleStore().vehicles = [first, second]
+    const wrapper = mountPanel({ notifications: [hs, mg4] })
+
+    await footer(wrapper, en.notifications.deleteAll)!.trigger('click')
+    await chip(wrapper, 'MG4')!.trigger('click')
+
+    expect(footer(wrapper, en.notifications.confirmDeleteAll)).toBeUndefined()
+    await footer(wrapper, en.notifications.deleteAll)!.trigger('click')
+    expect(wrapper.emitted('deleteAll')).toBeUndefined()
     wrapper.unmount()
   })
 

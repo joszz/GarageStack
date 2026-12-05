@@ -21,42 +21,42 @@ describe('CommandButton', () => {
   it('sends at one tap', async () => {
     const wrapper = mountButton()
 
-    await wrapper.trigger('click')
+    await wrapper.get('button').trigger('click')
 
     expect(wrapper.emitted('click')).toHaveLength(1)
   })
 
   it('asks for a second tap when it has a confirm label', async () => {
-    const wrapper = mountButton({ confirmLabel: 'Tap again to open' })
+    const wrapper = mountButton({ confirmLabel: 'Open?' })
 
-    await wrapper.trigger('click')
+    await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('click')).toBeUndefined()
-    expect(wrapper.text()).toBe('Tap again to open')
-    expect(wrapper.classes()).toContain('btn--armed')
+    expect(wrapper.text()).toBe('Open?')
+    expect(wrapper.get('button').classes()).toContain('btn--armed')
 
-    await wrapper.trigger('click')
+    await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('click')).toHaveLength(1)
     expect(wrapper.text()).toBe('Open')
   })
 
   it('forgets the first tap after a few seconds', async () => {
     vi.useFakeTimers()
-    const wrapper = mountButton({ confirmLabel: 'Tap again to open' })
+    const wrapper = mountButton({ confirmLabel: 'Open?' })
 
-    await wrapper.trigger('click')
+    await wrapper.get('button').trigger('click')
     vi.advanceTimersByTime(4000)
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toBe('Open')
 
-    await wrapper.trigger('click')
+    await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('click')).toBeUndefined()
   })
 
   it('forgets the first tap when focus moves on', async () => {
-    const wrapper = mountButton({ confirmLabel: 'Tap again to open' })
+    const wrapper = mountButton({ confirmLabel: 'Open?' })
 
-    await wrapper.trigger('click')
-    await wrapper.trigger('blur')
+    await wrapper.get('button').trigger('click')
+    await wrapper.get('button').trigger('blur')
 
     expect(wrapper.text()).toBe('Open')
   })
