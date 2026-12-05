@@ -1109,6 +1109,7 @@
     "resolvingPlaces": "Looking up the address",
     "placesOff": "Place names are switched off, so addresses show as coordinates. Switch them on under Settings > Map.",
     "empty": "No saved trips in this period.",
+    "emptyFavourites": "No starred trips in this period.",
     "csv": {
       "date": "Date",
       "departed": "Departure",
@@ -1165,6 +1166,10 @@
       "useEnd": "Set {place} as home or work"
     },
     "showOnMap": "Show on map",
+    "star": "Star",
+    "unstar": "Remove star",
+    "starHint": "Star this trip to find it again with the starred trips filter.",
+    "favourite": "Starred",
     "hide": "Hide",
     "show": "Show again",
     "hideHint": "Leave this trip out of the map, the statistics, the dashboard and these totals, for a positioning glitch. It stays listed under the hidden trips.",
@@ -1177,9 +1182,11 @@
     "filter": {
       "period": "Period",
       "periodDesc": "The month, or the whole year, whose trips are listed and totalled.",
-      "hiddenDesc": "Hidden trips count nowhere. List them to show one again."
+      "hiddenDesc": "Hidden trips count nowhere. List them to show one again.",
+      "favouritesDesc": "List only the trips you starred. The totals still count every trip."
     },
     "showHidden": "Show hidden trip | Show {n} hidden trips",
+    "onlyFavourites": "Only the starred trip | Only the {n} starred trips",
     "editRoute": "Edit route",
     "edited": "Edited",
     "editedHint": "The route was edited by hand. The distance still comes from the odometer.",

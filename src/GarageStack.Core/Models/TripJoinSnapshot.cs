@@ -48,7 +48,9 @@ public sealed record TripSnapshot(
     string? Notes,
     bool IsHidden,
     DateTime CreatedAt,
-    [property: JsonConverter(typeof(RawJsonConverter))] string? JoinedFromJson)
+    [property: JsonConverter(typeof(RawJsonConverter))] string? JoinedFromJson,
+    // Missing from a snapshot taken before stars existed, which reads as not starred.
+    bool IsFavourite = false)
 {
     public static TripSnapshot From(Trip trip) => new(
         trip.Id, trip.StartedAt, trip.EndedAt, trip.DistanceKm, trip.PointCount,
@@ -57,7 +59,7 @@ public sealed record TripSnapshot(
         trip.MaxSpeedKmh, trip.AvgMovingSpeedKmh, trip.MovingSpeedSamples,
         trip.OdometerStartKm, trip.OdometerEndKm, trip.CounterUsed, trip.CounterReadings,
         trip.StartPlaceJson, trip.EndPlaceJson, trip.Purpose, trip.PurposeIsManual, trip.Notes, trip.IsHidden,
-        trip.CreatedAt, trip.JoinedFromJson);
+        trip.CreatedAt, trip.JoinedFromJson, trip.IsFavourite);
 
     /// <summary>Puts every column back onto <paramref name="trip"/>, its id included.</summary>
     public void ApplyTo(Trip trip)
@@ -89,6 +91,7 @@ public sealed record TripSnapshot(
         trip.PurposeIsManual = PurposeIsManual;
         trip.Notes = Notes;
         trip.IsHidden = IsHidden;
+        trip.IsFavourite = IsFavourite;
         trip.CreatedAt = CreatedAt;
         trip.JoinedFromJson = JoinedFromJson;
         // Read off the points rather than kept, so a snapshot from before it existed comes back right.

@@ -103,6 +103,11 @@ public class Trip
     public bool IsHidden { get; set; }
 
     /// <summary>
+    /// Starred by the driver, a drive worth finding again: the trip log can list only these.
+    /// </summary>
+    public bool IsFavourite { get; set; }
+
+    /// <summary>
     /// The two trips this one was joined from, as a JSON <see cref="TripJoinSnapshot"/>, so the join
     /// can be undone. Null for a trip that was never joined, or joined before this was kept.
     /// </summary>

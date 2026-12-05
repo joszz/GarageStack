@@ -67,6 +67,7 @@ internal static partial class DemoCars
             [105] = "Supplier visit",
             [111] = "Cheese market",
         },
+        Favourites = new HashSet<long> { 111 },
         // A plug-in hybrid's counter is the battery's kWh: between 18.0 and 22.9 per 100 km by trip.
         CounterPer100Km = id => 18.0 + id * 7 % 50 / 10.0,
     };

@@ -288,6 +288,16 @@ public class TripRepository(
         return (await GetLogEntriesAsync(vehicleId, [id], ct)).SingleOrDefault();
     }
 
+    public async Task<TripLogEntry?> SetFavouriteAsync(int vehicleId, long id, bool favourite, CancellationToken ct = default)
+    {
+        var trip = await db.Trips.FirstOrDefaultAsync(t => t.Id == id && t.VehicleId == vehicleId, ct);
+        if (trip is null) return null;
+
+        trip.IsFavourite = favourite;
+        await db.SaveChangesAsync(ct);
+        return (await GetLogEntriesAsync(vehicleId, [id], ct)).SingleOrDefault();
+    }
+
     public Task<TripMergeResult> MergeWithNextAsync(int vehicleId, long id, CancellationToken ct = default) =>
         InEditTransactionAsync(() => MergeWithNextCoreAsync(vehicleId, id, ct), new TripMergeResult(TripMergeOutcome.Conflict), ct);
 
@@ -331,6 +341,7 @@ public class TripRepository(
         first.AvgMovingSpeedKmh = joined.AvgMovingSpeedKmh;
         first.MovingSpeedSamples = joined.MovingSpeedSamples;
         first.IsHidden = joined.IsHidden;
+        first.IsFavourite = joined.IsFavourite;
         first.Notes = joined.Notes;
         first.PhoneFusion = joined.PhoneFusion;
         first.PhoneFusionAt = joined.PhoneFusionAt;
@@ -572,7 +583,7 @@ public class TripRepository(
     private static TripJoinPart Part(Trip trip, IReadOnlyList<TripPoint> points, IReadOnlyList<TripPoint>? original) => new(
         trip.DistanceKm, trip.StartLatitude, trip.StartLongitude, trip.EndLatitude, trip.EndLongitude,
         points, original, trip.IsHidden, trip.Notes, trip.Purpose, trip.PurposeIsManual,
-        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt, trip.CounterUsed);
+        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt, trip.CounterUsed, trip.IsFavourite);
 
     public async Task SavePlacesAsync(int vehicleId, IReadOnlyList<TripPlaces> places, CancellationToken ct = default)
     {
@@ -598,7 +609,8 @@ public class TripRepository(
         t.StartLatitude, t.StartLongitude, t.EndLatitude, t.EndLongitude,
         t.OdometerStartKm, t.OdometerEndKm,
         t.StartPlaceJson, t.EndPlaceJson, t.Purpose, t.Notes, t.PurposeIsManual, t.IsHidden, t.EditedAt != null,
-        t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt, t.CounterUsed, t.JoinedFromJson != null, t.IsUnseen);
+        t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt, t.CounterUsed, t.JoinedFromJson != null, t.IsUnseen,
+        t.IsFavourite);
 
     private sealed record LogRow(
         long Id, DateTime StartedAt, DateTime EndedAt, double DistanceKm,
@@ -606,7 +618,7 @@ public class TripRepository(
         double? OdometerStartKm, double? OdometerEndKm,
         string? StartPlaceJson, string? EndPlaceJson, TripPurpose? Purpose, string? Notes, bool PurposeIsManual, bool IsHidden,
         bool IsEdited, double? MaxSpeedKmh, double? AvgMovingSpeedKmh, DateTime? PhoneFusionAt, double? CounterUsed,
-        bool IsJoined, bool IsUnseen);
+        bool IsJoined, bool IsUnseen, bool IsFavourite);
 
     private TripLogEntry ToEntry(LogRow r) => new(
         r.Id, r.StartedAt, r.EndedAt, r.DistanceKm,
@@ -615,7 +627,8 @@ public class TripRepository(
         ReadPlace(r.Id, r.StartPlaceJson), ReadPlace(r.Id, r.EndPlaceJson),
         r.Purpose, r.Notes, PurposeIsAutomatic: r.Purpose is not null && !r.PurposeIsManual, IsHidden: r.IsHidden,
         IsEdited: r.IsEdited, MaxSpeedKmh: r.MaxSpeedKmh, AvgMovingSpeedKmh: r.AvgMovingSpeedKmh,
-        PhoneFusionAt: r.PhoneFusionAt, CounterUsed: r.CounterUsed, IsJoined: r.IsJoined, IsUnseen: r.IsUnseen);
+        PhoneFusionAt: r.PhoneFusionAt, CounterUsed: r.CounterUsed, IsJoined: r.IsJoined, IsUnseen: r.IsUnseen,
+        IsFavourite: r.IsFavourite);
 
     // An unreadable place is as good as none: the trip log looks it up again.
     private PlaceAddress? ReadPlace(long tripId, string? json) =>

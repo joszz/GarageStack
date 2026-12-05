@@ -89,7 +89,8 @@ internal sealed class DemoTrips
                 _car.Notes.GetValueOrDefault(id),
                 MaxSpeedKmh: trip.MaxSpeedKmh, AvgMovingSpeedKmh: trip.AvgMovingSpeedKmh,
                 CounterUsed: Math.Round(trip.DistanceKm * RoadFactor * _car.CounterPer100Km(id), 2),
-                IsUnseen: UnseenTrip.IsUnseen(trip.Points));
+                IsUnseen: UnseenTrip.IsUnseen(trip.Points),
+                IsFavourite: _car.Favourites.Contains(id));
             odometer = start;
         }
 

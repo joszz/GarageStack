@@ -128,6 +128,9 @@ internal sealed class DemoCar
 
     public IReadOnlyDictionary<long, string> Notes { get; init; } = new Dictionary<long, string>();
 
+    /// <summary>Trips a visitor finds starred, by id.</summary>
+    public IReadOnlySet<long> Favourites { get; init; } = new HashSet<long>();
+
     /// <summary>Trips a phone travelled in, fused as the Worker fuses them.</summary>
     public IReadOnlySet<long> PhoneTrips { get; init; } = new HashSet<long>();
 

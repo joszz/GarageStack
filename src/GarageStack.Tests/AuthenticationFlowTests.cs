@@ -560,6 +560,40 @@ public partial class AuthenticationFlowTests
         Assert.DoesNotContain(logAfter, e => e.Id == second.Id);
     }
 
+    // A star is set and taken off through the API, and the log shows it; a request without a
+    // value, or for a trip the car does not have, is refused.
+    [Fact]
+    public async Task Trips_CanBeStarredAndUnstarred()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { username = DemoUsername, password = DemoPassword, rememberMe = false },
+            ct);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var vin = (await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct))[0].GetProperty("vin").GetString();
+        var logUrl = $"/api/vehicles/{vin}/trips/log?from={DateTimeOffset.UtcNow.AddDays(-60):O}&to={DateTimeOffset.UtcNow:O}"
+            .Replace("+", "%2B", StringComparison.Ordinal);
+        var trip = (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!.First(e => !e.IsFavourite);
+
+        var unsaid = await client.PutAsJsonAsync($"/api/vehicles/{vin}/trips/{trip.Id}/favourite", new { }, ct);
+        var unknown = await client.PutAsJsonAsync($"/api/vehicles/{vin}/trips/999999/favourite", new { favourite = true }, ct);
+        var starred = await (await client.PutAsJsonAsync($"/api/vehicles/{vin}/trips/{trip.Id}/favourite", new { favourite = true }, ct))
+            .Content.ReadFromJsonAsync<TripLogEntry>(ct);
+        var logWhileStarred = (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!;
+        var unstarred = await (await client.PutAsJsonAsync($"/api/vehicles/{vin}/trips/{trip.Id}/favourite", new { favourite = false }, ct))
+            .Content.ReadFromJsonAsync<TripLogEntry>(ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, unsaid.StatusCode);
+        Assert.Equal("trip.favouriteRequired", await ProblemCodeAsync(unsaid, ct));
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.True(starred!.IsFavourite);
+        Assert.True(logWhileStarred.Single(e => e.Id == trip.Id).IsFavourite);
+        Assert.False(unstarred!.IsFavourite);
+    }
+
 
 
     // The statistics page asks for its period by local day, however long it is.

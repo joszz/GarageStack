@@ -14,6 +14,7 @@ vi.mock('@/services/tripLogApi', async (importOriginal) => {
       update: vi.fn<typeof actual.tripLogApi.update>(),
       setPurpose: vi.fn<typeof actual.tripLogApi.setPurpose>(),
       setHidden: vi.fn<typeof actual.tripLogApi.setHidden>(),
+      setFavourite: vi.fn<typeof actual.tripLogApi.setFavourite>(),
       mergeWithNext: vi.fn<typeof actual.tripLogApi.mergeWithNext>(),
       unjoin: vi.fn<typeof actual.tripLogApi.unjoin>(),
       resolvePlaces: vi.fn<typeof actual.tripLogApi.resolvePlaces>(),
@@ -166,6 +167,24 @@ describe('useTripLogStore', () => {
     expect(api.setHidden).toHaveBeenCalledWith('VIN1', 1, true)
     expect(store.entries[0]).toMatchObject({ isHidden: true, startPlace: zwolle })
     expect(store.totals.unclassified.trips).toBe(0)
+  })
+
+  it('stars a trip, keeping the places it has, and says so when that fails', async () => {
+    api.log.mockResolvedValue([logEntry({ id: 1, startPlace: zwolle })])
+    api.setFavourite.mockResolvedValueOnce(logEntry({ id: 1, isFavourite: true }))
+    api.setFavourite.mockRejectedValueOnce(new Error('offline'))
+    const store = useTripLogStore()
+    await store.fetchLog('VIN1', { year: 2026, month: 8 })
+
+    const starred = await store.setFavourite('VIN1', 1, true)
+    const unstarred = await store.setFavourite('VIN1', 1, false)
+
+    expect(api.setFavourite).toHaveBeenCalledWith('VIN1', 1, true)
+    expect(starred).toBe(true)
+    expect(unstarred).toBe(false)
+    expect(store.entries[0]).toMatchObject({ isFavourite: true, startPlace: zwolle })
+    expect(store.actionError?.message).toBe('offline')
+    expect(store.saving.has(1)).toBe(false)
   })
 
   it('joins a trip with the next one: the joined trip stays, the next one goes', async () => {

@@ -286,6 +286,19 @@ describe('TripLogDetail', () => {
     expect(hidden.emitted('setHidden')).toEqual([[false]])
   })
 
+  it('stars a trip, and takes the star off a starred one', async () => {
+    const plain = mountDetail(logEntry())
+    const starred = mountDetail(logEntry({ isFavourite: true }))
+
+    await button(plain, 'Star')!.trigger('click')
+    await button(starred, 'Remove star')!.trigger('click')
+
+    expect(plain.emitted('setFavourite')).toEqual([[true]])
+    expect(starred.emitted('setFavourite')).toEqual([[false]])
+    expect(button(starred, 'Remove star')!.attributes('aria-pressed')).toBe('true')
+    expect(button(starred, 'Remove star')!.classes()).toContain('trip-log-detail__star--on')
+  })
+
   it('leaves the link to the map to the route preview, which offers none for a hidden trip', () => {
     const routeMap = (e: TripLogEntry) => mountDetail(e).findComponent({ name: 'TripRouteMap' })
     const mapLinks = mountDetail(logEntry())

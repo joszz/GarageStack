@@ -22,6 +22,7 @@ vi.mock('@/services/tripLogApi', async (importOriginal) => {
       update: vi.fn<typeof actual.tripLogApi.update>(),
       setPurpose: vi.fn<typeof actual.tripLogApi.setPurpose>(),
       setHidden: vi.fn<typeof actual.tripLogApi.setHidden>(),
+      setFavourite: vi.fn<typeof actual.tripLogApi.setFavourite>(),
       mergeWithNext: vi.fn<typeof actual.tripLogApi.mergeWithNext>(),
       unjoin: vi.fn<typeof actual.tripLogApi.unjoin>(),
       resolvePlaces: vi.fn<typeof actual.tripLogApi.resolvePlaces>(),
@@ -200,6 +201,34 @@ describe('TripLogView', () => {
 
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Fri, 2 Oct', 'Thu, 1 Oct'])
     expect(wrapper.find('.trip-log-item--hidden').exists()).toBe(true)
+  })
+
+  it('lists only the starred trips once asked to, leaving the totals alone', async () => {
+    vi.mocked(tripLogApi.log).mockResolvedValue([
+      trips[0]!,
+      trips[1]!,
+      { ...trips[2]!, isFavourite: true },
+    ])
+    const wrapper = await mountView()
+    const totalsBefore = wrapper.get('.trip-log-totals').text()
+    expect(wrapper.findAll('.trip-log-item__favourite')).toHaveLength(1)
+
+    const dialog = await openFilters(wrapper)
+    const toggle = dialog
+      .findAll('.settings-toggle')
+      .find((row) => row.text().includes('Only the starred trip'))!
+    await toggle.get('input[role="switch"]').setValue(true)
+
+    expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct'])
+    expect(useUiSettingsStore().tripLogOnlyFavourites).toBe(true)
+    expect(wrapper.get('.trip-log-totals').text()).toBe(totalsBefore)
+  })
+
+  it('says so when no trip in the period is starred while only starred ones are listed', async () => {
+    useUiSettingsStore().tripLogOnlyFavourites = true
+    const wrapper = await mountView()
+
+    expect(wrapper.get('.empty-state').text()).toBe(en.tripLog.emptyFavourites)
   })
 
   it('leaves the hidden trip out of the totals', async () => {

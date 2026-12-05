@@ -66,8 +66,14 @@ const period = computed<TripLogPeriod>({
 const caption = computed(() => periodLabel(period.value))
 
 // Hidden trips stay out of the list unless asked for, as they stay out of the totals and export.
-const { tripLogShowHidden: showHidden } = storeToRefs(uiSettings)
-const listed = computed(() => (showHidden.value ? store.entries : store.visibleEntries))
+// The starred-only switch narrows what is left; it leaves the totals alone, as a list filter.
+const { tripLogShowHidden: showHidden, tripLogOnlyFavourites: onlyFavourites } =
+  storeToRefs(uiSettings)
+const shown = computed(() => (showHidden.value ? store.entries : store.visibleEntries))
+const favouriteCount = computed(() => shown.value.filter((entry) => entry.isFavourite).length)
+const listed = computed(() =>
+  onlyFavourites.value ? shown.value.filter((entry) => entry.isFavourite) : shown.value,
+)
 
 // Newest first on screen, where the trips still to classify are; the store keeps date order.
 const newestFirst = computed(() => [...listed.value].reverse())
@@ -176,6 +182,7 @@ const detail = computed(() => {
       save: (purpose: TripPurpose | null, notes: string | null) => save(entry.id, purpose, notes),
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
+      setFavourite: (favourite: boolean) => setFavourite(entry.id, favourite),
       joinNext: () => askJoin(entry.id, 'join'),
       unjoin: () => askJoin(entry.id, 'unjoin'),
     },
@@ -250,6 +257,10 @@ function setHidden(id: number, hidden: boolean) {
   if (vin.value) void store.setHidden(vin.value, id, hidden)
 }
 
+function setFavourite(id: number, favourite: boolean) {
+  if (vin.value) void store.setFavourite(vin.value, id, favourite)
+}
+
 // Joining two trips, and undoing a join, which loses what changed on the joined trip since, are
 // asked for in a dialog rather than done from the trip's own row.
 type JoinAction = 'join' | 'unjoin'
@@ -318,7 +329,9 @@ async function classifyAll(purpose: TripPurpose) {
         <TripLogFilterPanel
           v-model:period="period"
           v-model:show-hidden="showHidden"
+          v-model:only-favourites="onlyFavourites"
           :hidden-count="store.hiddenCount"
+          :favourite-count="favouriteCount"
         />
       </template>
     </ViewHeader>
@@ -370,7 +383,7 @@ async function classifyAll(purpose: TripPurpose) {
       {{ errorMessage(store.loadError) }}
     </div>
     <div v-else-if="!store.loading && listed.length === 0" class="empty-state">
-      {{ t('tripLog.empty') }}
+      {{ onlyFavourites && shown.length > 0 ? t('tripLog.emptyFavourites') : t('tripLog.empty') }}
     </div>
     <div v-else class="list-detail">
       <ul class="list-detail__list">

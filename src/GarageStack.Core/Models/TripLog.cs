@@ -41,7 +41,9 @@ public sealed record TripLogEntry(
     // Joined from two trips, and the join can be undone (Trip.JoinedFromJson).
     bool IsJoined = false,
     // No poll caught the car driving it, so its route is a line between where it stood (Trip.IsUnseen).
-    bool IsUnseen = false);
+    bool IsUnseen = false,
+    // Starred by the driver (Trip.IsFavourite).
+    bool IsFavourite = false);
 
 /// <summary>How joining a trip with the next one went (<see cref="Interfaces.ITripRepository.MergeWithNextAsync"/>).</summary>
 public enum TripMergeOutcome

@@ -12,9 +12,15 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 // The page opens on the current month: November 2026 here.
 const thisMonth: TripLogPeriod = { year: 2026, month: 10 }
 
-function mountPanel(props: { period: TripLogPeriod; showHidden: boolean; hiddenCount: number }) {
+function mountPanel(props: {
+  period: TripLogPeriod
+  showHidden: boolean
+  hiddenCount: number
+  onlyFavourites?: boolean
+  favouriteCount?: number
+}) {
   return mount(TripLogFilterPanel, {
-    props,
+    props: { onlyFavourites: false, favouriteCount: 0, ...props },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, teleport: InlineTeleport } },
   })
 }
@@ -83,5 +89,38 @@ describe('TripLogFilterPanel', () => {
     wrapper = mountPanel({ period: thisMonth, showHidden: true, hiddenCount: 0 })
 
     expect(count()).toBeNull()
+  })
+
+  it('offers the starred trips switch while some are starred, and hands it back', async () => {
+    wrapper = mountPanel({
+      period: thisMonth,
+      showHidden: false,
+      hiddenCount: 0,
+      favouriteCount: 3,
+    })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+
+    expect(wrapper.text()).toContain('Only the 3 starred trips')
+    await wrapper.get('input[role="switch"]').setValue(true)
+
+    expect(wrapper.emitted('update:onlyFavourites')).toEqual([[true]])
+  })
+
+  it('keeps the starred trips switch while it is on, so it can be switched off, and counts it', async () => {
+    wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0 })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+    expect(wrapper.find('input[role="switch"]').exists()).toBe(false)
+    wrapper.unmount()
+
+    wrapper = mountPanel({
+      period: thisMonth,
+      showHidden: false,
+      hiddenCount: 0,
+      onlyFavourites: true,
+      favouriteCount: 0,
+    })
+    expect(count()).toBe('1')
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+    expect(wrapper.find('input[role="switch"]').exists()).toBe(true)
   })
 })
