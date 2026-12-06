@@ -287,17 +287,16 @@ describe('TripLogDetail', () => {
     expect(hidden.emitted('setHidden')).toEqual([[false]])
   })
 
-  it('offers to save the trip as a route, or links to the route it is a run of', async () => {
+  it('offers to save the trip as a route, or to change the route it is a run of', async () => {
     const plain = mountDetail(logEntry())
     const run = mountDetail(logEntry(), { favouriteRoute: { id: 4, name: 'Home to Utrecht' } })
 
     await button(plain, 'Save as route')!.trigger('click')
+    await button(run, 'Route: Home to Utrecht')!.trigger('click')
 
     expect(plain.emitted('saveRoute')).toHaveLength(1)
     expect(button(run, 'Save as route')).toBeUndefined()
-    const link = run.get('.trip-log-detail__route')
-    expect(link.text()).toBe('Route: Home to Utrecht')
-    expect(JSON.parse(link.attributes('data-to')!)).toEqual({ name: 'routes', params: { id: 4 } })
+    expect(run.emitted('editRoute')).toEqual([[4]])
   })
 
   it('stars a trip, and takes the star off a starred one', async () => {

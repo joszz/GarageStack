@@ -18,9 +18,11 @@ function mountPanel(props: {
   hiddenCount: number
   onlyFavourites?: boolean
   favouriteCount?: number
+  routeId?: number | null
+  routes?: { id: number; name: string }[]
 }) {
   return mount(TripLogFilterPanel, {
-    props: { onlyFavourites: false, favouriteCount: 0, ...props },
+    props: { onlyFavourites: false, favouriteCount: 0, routeId: null, routes: [], ...props },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, teleport: InlineTeleport } },
   })
 }
@@ -122,5 +124,38 @@ describe('TripLogFilterPanel', () => {
     expect(count()).toBe('1')
     await wrapper.get('.toolbar-panel__btn').trigger('click')
     expect(wrapper.find('input[role="switch"]').exists()).toBe(true)
+  })
+
+  it('narrows to a favourite route, counts it, and leaves the row out while the car has none', async () => {
+    const routes = [
+      { id: 4, name: 'Home to Utrecht' },
+      { id: 7, name: 'Home to Haarlem' },
+    ]
+    wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0, routes })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+
+    const select = wrapper.get('select[aria-label="Favourite route"]')
+    expect(select.findAll('option').map((o) => o.text())).toEqual([
+      en.routes.filter.all,
+      'Home to Utrecht',
+      'Home to Haarlem',
+    ])
+    await select.setValue('7')
+    expect(wrapper.emitted('update:routeId')).toEqual([[7]])
+    wrapper.unmount()
+
+    wrapper = mountPanel({
+      period: thisMonth,
+      showHidden: false,
+      hiddenCount: 0,
+      routeId: 7,
+      routes,
+    })
+    expect(count()).toBe('1')
+    wrapper.unmount()
+
+    wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0 })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+    expect(wrapper.find('select[aria-label="Favourite route"]').exists()).toBe(false)
   })
 })

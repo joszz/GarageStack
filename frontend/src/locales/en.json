@@ -28,7 +28,6 @@
     "statistics": "Statistics",
     "map": "Map",
     "tripLog": "Trip log",
-    "routes": "Routes",
     "chargeHistory": "Charge history",
     "planner": "Planner",
     "logs": "Logs",
@@ -1197,14 +1196,14 @@
     "edited": "Edited",
     "editedHint": "The route was edited by hand. The distance still comes from the odometer.",
     "unseen": "Not seen driving",
-    "unseenHint": "The car reported no position while it drove this trip. The route is drawn dashed, as a straight line between where it stood, and the distance comes from the odometer."
+    "unseenHint": "The car reported no position while it drove this trip. The route is drawn dashed, as a straight line between where it stood, and the distance comes from the odometer.",
+    "search": {
+      "label": "Search the trips",
+      "placeholder": "Search by route, notes or place",
+      "empty": "No trip in this period matches the search."
+    }
   },
   "routes": {
-    "title": "Favourite routes",
-    "subtitle": "Drives you make again and again, saved by their two ends. Every trip between them is a run of the route, so you can see how long it usually takes and what it uses.",
-    "route": "Route",
-    "empty": "No favourite routes yet. Open a trip in the trip log and choose Save as route.",
-    "openTripLog": "Open the trip log",
     "runs": "{n} run | {n} runs",
     "typical": "Usually",
     "typicalHint": "The middle run: one drive stuck in a jam does not move it.",
@@ -1218,12 +1217,11 @@
     "oneWay": "One way",
     "lastDriven": "Last driven {date}",
     "noRuns": "No trip between these two ends yet. Runs show here once the car drives it, or after a wider radius.",
-    "runList": "Runs",
     "edit": "Edit route",
     "save": "Save as route",
     "saveHint": "Save where this trip started and ended, to compare every drive between them.",
     "runOf": "Route: {name}",
-    "runOfHint": "This trip is a run of a favourite route. Open it to compare the runs.",
+    "runOfHint": "This trip is a run of a favourite route. Rename it, change its radius or remove it.",
     "defaultName": "{from} to {to}",
     "chart": {
       "duration": "Time per run",
@@ -1252,6 +1250,17 @@
         "needsFuel": "Needs fuel too",
         "refuelFirst": "Refuel first"
       }
+    },
+    "filter": {
+      "label": "Favourite route",
+      "all": "Every trip",
+      "tripLogDesc": "List only the runs of one favourite route. The totals still count every trip.",
+      "mapDesc": "Draw only the runs of one favourite route.",
+      "empty": "No run of this route in this period."
+    },
+    "summary": {
+      "title": "Favourite route",
+      "open": "Its figures and the time each run took"
     }
   },
   "tripEdit": {

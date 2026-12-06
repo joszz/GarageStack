@@ -12,8 +12,10 @@ import { FUEL_TYPES } from '@/utils/fuelTypes'
 import { isSamePeriod, MAP_PERIOD } from '@/utils/period'
 import ToolbarPanel from '../ToolbarPanel.vue'
 import PeriodFilter from '../PeriodFilter.vue'
+import FavouriteRouteFilter from '../FavouriteRouteFilter.vue'
+import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
 
-// What narrows the map: the period, and the fuel and charging filters for the POI layers. A
+// What narrows the map: the period, a favourite route's runs, and the fuel and charging filters for the POI layers. A
 // filter belongs to what the car can use rather than to what is switched on right now, so these
 // stay put whether or not their layer is showing; the panel would otherwise look half empty until
 // the layer was found in the other one.
@@ -23,12 +25,14 @@ const props = defineProps<{
   /** The brands the fuel layer knows of, loaded with it. */
   fuelBrands: string[]
   brandsLoading: boolean
+  /** The car's favourite routes, to draw one's runs only. */
+  routes: readonly Pick<FavouriteRoute, 'id' | 'name'>[]
 }>()
 
 const { t } = useI18n()
 const { fuelTypeFilter, fuelBrandFilter, chargingMinPowerKw, chargingMaxPowerKw } =
   storeToRefs(useMapSettingsStore())
-const { mapPeriod } = storeToRefs(useUiSettingsStore())
+const { mapPeriod, mapRouteId } = storeToRefs(useUiSettingsStore())
 
 // Fuel types are a fixed set, unlike brands, so the dropdown is built from the list itself
 // rather than from whatever the loaded stations happen to advertise.
@@ -69,6 +73,7 @@ function formatPowerTooltip(value: number): string {
 const activeCount = computed(() => {
   const active = [
     !isSamePeriod(mapPeriod.value, MAP_PERIOD.fallback),
+    props.routes.some((route) => route.id === mapRouteId.value),
     props.carTakesFuel && fuelTypeFilter.value.length > 0,
     props.carTakesFuel && fuelBrandFilter.value.length > 0,
     // One row, so one count, however many of its two ends have been moved off "any".
@@ -81,6 +86,11 @@ const activeCount = computed(() => {
 <template>
   <ToolbarPanel :count="activeCount">
     <PeriodFilter v-model="mapPeriod" :options="MAP_PERIOD" :desc="t('trips.periodDesc')" />
+    <FavouriteRouteFilter
+      v-model="mapRouteId"
+      :routes="routes"
+      :desc="t('routes.filter.mapDesc')"
+    />
     <template v-if="carTakesFuel">
       <div class="poi-filter">
         <div class="poi-filter__header">

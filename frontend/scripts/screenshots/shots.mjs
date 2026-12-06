@@ -85,7 +85,13 @@ export const SHOTS = [
   { file: 'statistics-energy', path: '/statistics', prepare: scrollToEnergy, scrolled: true },
   { file: 'trip-log', path: '/trip-log' },
   { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
-  { file: 'routes', path: '/routes', prepare: openFavouriteRoute },
+  {
+    file: 'trip-log-route',
+    path: '/trip-log',
+    detail: true,
+    prepare: filterTripLogOnRoute,
+    after: unfilterTripLog,
+  },
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
   // The climate schedules and the maintenance, with what comes up next of both.
   { file: 'planner', path: '/planner' },
@@ -320,14 +326,28 @@ async function openTripEditor(page) {
   await page.waitForTimeout(5000)
 }
 
-// The first favourite route with its runs and the time each took: beside the list on a desktop,
-// in its dialog on a phone, where the list alone would leave most of the screen empty.
-async function openFavouriteRoute(page) {
-  await page.locator('.favourite-route-item').first().waitFor()
-  if (page.viewportSize().width < 768)
-    await page.locator('.favourite-route-item .list-row__select').first().click()
-  await page.locator('.favourite-route-run').first().waitFor()
+// The trip log narrowed to the demo's Home to Utrecht route: its usual time above the totals, and
+// only its runs in the list. Its runs are 12 to 25 days old, so the year they fall in is shown
+// (around New Year that can split them over two years).
+async function filterTripLogOnRoute(page) {
+  const vin = await firstVin(page)
+  const routes = await page.evaluate(async (url) => {
+    const response = await fetch(url, { credentials: 'include' })
+    return response.json()
+  }, `/api/vehicles/${vin}/favourite-routes`)
+  const utrecht = routes.find((route) => route.name === 'Home to Utrecht')
+  const year = new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).getFullYear()
+  await saveSettings(page, 'ui', {
+    tripLogPeriod: { year, month: null },
+    tripLogRouteId: utrecht.id,
+  })
+  await page.reload()
+  await page.locator('.trip-log-route .status-card').waitFor()
   await settled(page)
+}
+
+async function unfilterTripLog(page) {
+  await saveSettings(page, 'ui', { tripLogPeriod: null, tripLogRouteId: null })
 }
 
 // On a desktop the newest charge session shows beside the list, with where it charged and its

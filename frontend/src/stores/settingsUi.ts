@@ -106,6 +106,12 @@ interface UiSettings {
   tripLogShowHidden: boolean
   /** Whether the trip log lists only the starred trips. */
   tripLogOnlyFavourites: boolean
+  /**
+   * The favourite route whose runs the trip log lists, and the one the map draws, by id; null lists
+   * every trip. An id the car has no route for (another car's) filters nothing.
+   */
+  tripLogRouteId: number | null
+  mapRouteId: number | null
   chargeHistoryPeriod: Period
   /** The log viewer's files and the lowest level it shows. */
   logSource: LogSourceChoice
@@ -151,6 +157,8 @@ function defaultsFor(): UiSettings {
     tripLogPeriod: null,
     tripLogShowHidden: false,
     tripLogOnlyFavourites: false,
+    tripLogRouteId: null,
+    mapRouteId: null,
     chargeHistoryPeriod: { ...CHARGE_HISTORY_PERIOD.fallback },
     logSource: 'all',
     logLevel: DEFAULT_LOG_LEVEL,
@@ -185,6 +193,11 @@ const DAYS_PRESETS: Record<number, Exclude<PeriodPreset, 'custom'>> = {
   7: 'last7',
   30: 'last30',
   90: 'last90',
+}
+
+// A route filter as saved: a route's id, or null for none.
+function parseRouteId(raw: unknown): number | null {
+  return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : null
 }
 
 function parsePagePeriod(
@@ -299,6 +312,8 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     tripLogPeriod: parseTripLogPeriod(parsed.tripLogPeriod),
     tripLogShowHidden: parsed.tripLogShowHidden === true,
     tripLogOnlyFavourites: parsed.tripLogOnlyFavourites === true,
+    tripLogRouteId: parseRouteId(parsed.tripLogRouteId),
+    mapRouteId: parseRouteId(parsed.mapRouteId),
     // The old 365 days has no preset of its own, so it falls back to the 90 days it started on.
     chargeHistoryPeriod: parsePagePeriod(
       parsed.chargeHistoryPeriod,

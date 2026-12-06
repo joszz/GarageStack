@@ -28,12 +28,35 @@ function within(
   return distanceKm(centre, [latitude, longitude]) * 1000 <= radiusMeters
 }
 
+/** Where a trip started and stopped: a trip log entry has these, a map trip has its fixes. */
+export interface TripEnds {
+  startLatitude: number
+  startLongitude: number
+  endLatitude: number
+  endLongitude: number
+}
+
+/** A map trip's ends, from its first and last fix; null for a trip without any. */
+export function endsOfPoints(
+  points: readonly { latitude: number; longitude: number }[],
+): TripEnds | null {
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (!first || !last) return null
+  return {
+    startLatitude: first.latitude,
+    startLongitude: first.longitude,
+    endLatitude: last.latitude,
+    endLongitude: last.longitude,
+  }
+}
+
 /**
  * Whether a trip is a run of the route: it starts near one end and stops near the other, or the
  * other way round when the route counts both ways. The API's FavouriteRouteRule decides the same,
- * so a trip the trip log names a run is one the routes page lists.
+ * so the trip log and the map pick the same trips as the route's figures count.
  */
-export function isRunOf(route: RouteEnds, trip: TripLogEntry): boolean {
+export function isRunOf(route: RouteEnds, trip: TripEnds): boolean {
   const start: [number, number] = [route.startLatitude, route.startLongitude]
   const end: [number, number] = [route.endLatitude, route.endLongitude]
   const r = route.radiusMeters
@@ -48,10 +71,7 @@ export function isRunOf(route: RouteEnds, trip: TripLogEntry): boolean {
 }
 
 /** The first of the routes the trip is a run of, or null when it is a run of none. */
-export function routeOfTrip<R extends RouteEnds>(
-  routes: readonly R[],
-  trip: TripLogEntry,
-): R | null {
+export function routeOfTrip<R extends RouteEnds>(routes: readonly R[], trip: TripEnds): R | null {
   return routes.find((route) => isRunOf(route, trip)) ?? null
 }
 

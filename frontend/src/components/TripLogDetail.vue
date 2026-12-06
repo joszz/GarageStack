@@ -67,6 +67,8 @@ const emit = defineEmits<{
   (e: 'setFavourite', favourite: boolean): void
   /** Asks to save the trip's two ends as a favourite route; the page opens the dialog. */
   (e: 'saveRoute'): void
+  /** Asks to rename, resize or remove the favourite route this trip is a run of. */
+  (e: 'editRoute', id: number): void
   /** Joins it with the trip after it, once a second tap confirmed. */
   (e: 'joinNext'): void
   /** Undoes the join that made this trip, once a second tap confirmed: later changes are lost. */
@@ -376,14 +378,16 @@ function downloadRoute() {
           entry.isFavourite ? t('tripLog.unstar') : t('tripLog.star')
         }}
       </button>
-      <RouterLink
+      <button
         v-if="favouriteRoute"
-        :to="{ name: 'routes', params: { id: favouriteRoute.id } }"
+        type="button"
         class="btn btn-outline-secondary btn-sm trip-log-detail__route"
+        :disabled="!connection.reachable"
         :title="t('routes.runOfHint')"
+        @click="emit('editRoute', favouriteRoute.id)"
       >
         <font-awesome-icon icon="route" />{{ t('routes.runOf', { name: favouriteRoute.name }) }}
-      </RouterLink>
+      </button>
       <button
         v-else-if="connection.reachable"
         type="button"

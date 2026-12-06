@@ -4,16 +4,19 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import { featuredRoute, rangeCheck, type RangeCheck } from '@/utils/favouriteRoutes'
 import { formatDurationMs } from '@/utils/tripRows'
 import { useUnits } from '@/composables/useUnits'
 import StatusCard from './StatusCard.vue'
 
 // The route driven most, as the dashboard's one figure: how long it usually takes, how far it is,
-// and whether the range left covers it. The other routes are in the tooltip; a tap opens the route.
+// and whether the range left covers it. The other routes are in the tooltip; a tap opens its runs
+// in the trip log.
 const { t } = useI18n()
 const router = useRouter()
 const vehicleStore = useVehicleStore()
+const uiSettings = useUiSettingsStore()
 const store = useFavouriteRoutesStore()
 const units = useUnits()
 
@@ -74,10 +77,10 @@ const subtitle = computed(() => {
   return [own, ...others].filter(Boolean).join(' · ') || undefined
 })
 
+// The trip log, narrowed to the route's runs; without routes, the trip log to save one from.
 function open() {
-  void router.push(
-    route.value ? { name: 'routes', params: { id: route.value.id } } : { name: 'routes' },
-  )
+  if (route.value) uiSettings.tripLogRouteId = route.value.id
+  void router.push({ name: 'tripLog' })
 }
 </script>
 

@@ -64,6 +64,10 @@ export function installErrorReporting(app: App, isSignedIn: () => boolean): void
     reportError(event.error ?? event.message, where)
   })
   window.addEventListener('unhandledrejection', (event) => {
+    // A rejection without a reason says nothing anyone could act on. vue-leaflet makes them: a map
+    // removed within 50 ms of being moved (a trip's route map when another trip is shown) cancels
+    // its debounced move events by rejecting them with nothing.
+    if (event.reason === undefined) return
     if (isSignedIn()) reportError(event.reason, 'unhandled promise rejection')
   })
 }

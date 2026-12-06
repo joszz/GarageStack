@@ -28,7 +28,6 @@
     "statistics": "Estatísticas",
     "map": "Mapa",
     "tripLog": "Registo de viagens",
-    "routes": "Rotas",
     "chargeHistory": "Histórico de carregamento",
     "planner": "Planeador",
     "logs": "Registos",
@@ -1197,14 +1196,14 @@
     "edited": "Editada",
     "editedHint": "A rota foi editada manualmente. A distância continua a vir do conta-quilómetros.",
     "unseen": "Viagem não vista",
-    "unseenHint": "O carro não comunicou nenhuma posição durante esta viagem. A rota é desenhada a tracejado, como uma linha reta entre onde estava, e a distância vem do conta-quilómetros."
+    "unseenHint": "O carro não comunicou nenhuma posição durante esta viagem. A rota é desenhada a tracejado, como uma linha reta entre onde estava, e a distância vem do conta-quilómetros.",
+    "search": {
+      "label": "Pesquisar viagens",
+      "placeholder": "Pesquisar por rota, notas ou local",
+      "empty": "Nenhuma viagem deste período corresponde à pesquisa."
+    }
   },
   "routes": {
-    "title": "Rotas favoritas",
-    "subtitle": "Viagens que faz vezes sem conta, guardadas pelos dois extremos. Cada viagem entre eles conta como uma vez, para ver quanto costuma demorar e quanto consome.",
-    "route": "Rota",
-    "empty": "Ainda não há rotas favoritas. Abra uma viagem no registo e escolha Guardar como rota.",
-    "openTripLog": "Abrir o registo de viagens",
     "runs": "{n} vez | {n} vezes",
     "typical": "Normalmente",
     "typicalHint": "A viagem do meio: uma presa no trânsito não a altera.",
@@ -1218,12 +1217,11 @@
     "oneWay": "Só ida",
     "lastDriven": "Última vez {date}",
     "noRuns": "Ainda não há viagens entre estes dois extremos. Aparecem aqui quando o carro fizer o trajeto, ou com um raio maior.",
-    "runList": "Viagens",
     "edit": "Editar rota",
     "save": "Guardar como rota",
     "saveHint": "Guarde onde esta viagem começou e terminou, para comparar cada viagem entre eles.",
     "runOf": "Rota: {name}",
-    "runOfHint": "Esta viagem faz parte de uma rota favorita. Abra-a para comparar as viagens.",
+    "runOfHint": "Esta viagem faz parte de uma rota favorita. Mude o nome ou o raio, ou remova-a.",
     "defaultName": "{from} para {to}",
     "chart": {
       "duration": "Tempo por viagem",
@@ -1252,6 +1250,17 @@
         "needsFuel": "Precisa também de combustível",
         "refuelFirst": "Abasteça primeiro"
       }
+    },
+    "filter": {
+      "label": "Rota favorita",
+      "all": "Todas as viagens",
+      "tripLogDesc": "Mostra só as viagens de uma rota favorita. Os totais continuam a contar todas.",
+      "mapDesc": "Desenha só as viagens de uma rota favorita.",
+      "empty": "Nenhuma viagem desta rota neste período."
+    },
+    "summary": {
+      "title": "Rota favorita",
+      "open": "Os números e o tempo de cada viagem"
     }
   },
   "tripEdit": {

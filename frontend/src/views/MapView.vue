@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useMapSettingsStore } from '@/stores/settingsMap'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
 import { LMap, LMarker, LPopup } from '@vue-leaflet/vue-leaflet'
 import MapFilterPanel from '@/components/map/MapFilterPanel.vue'
 import MapLayerPanel from '@/components/map/MapLayerPanel.vue'
@@ -50,6 +51,7 @@ import { useConnection } from '@/composables/useConnection'
 import { burnsFuel, plugsIn } from '@/utils/vehicleType'
 import { latLngsOf } from '@/utils/geo'
 import { hasPhonePoints, withoutPhonePoints } from '@/utils/tripSources'
+import { endsOfPoints, isRunOf } from '@/utils/favouriteRoutes'
 import ViewHeader from '@/components/ViewHeader.vue'
 
 const { t } = useI18n()
@@ -61,6 +63,7 @@ const store = useVehicleStore()
 const connection = useConnection()
 const settingsStore = useMapSettingsStore()
 const uiSettingsStore = useUiSettingsStore()
+const favouriteRoutes = useFavouriteRoutesStore()
 
 const vin = computed(() => store.activeVin)
 const status = computed(() => store.currentStatus)
@@ -68,9 +71,24 @@ const location = computed(() => carLocation(store.activeVehicle, status.value))
 // Phone GPS is a layer: off, the map draws every trip as the car recorded it, without the points
 // a phone (Dawarich or the installed app) added. The sidebar keeps the trips as saved. Offered
 // only once a phone added something to one of them.
-const phoneGpsAvailable = computed(() => store.trips.some(hasPhonePoints))
+// The period's trips, or only the runs of the favourite route chosen under Filters. Everything
+// below reads this list, so a trip's index means the same in the sidebar, the lines and the heatmap.
+// A saved route id the car has no route for draws every trip.
+const { mapRouteId } = storeToRefs(uiSettingsStore)
+const mapRoute = computed(
+  () => favouriteRoutes.routes.find((r) => r.id === mapRouteId.value) ?? null,
+)
+const shownTrips = computed(() => {
+  const chosen = mapRoute.value
+  if (!chosen) return store.trips
+  return store.trips.filter((trip) => {
+    const ends = endsOfPoints(trip.points)
+    return ends !== null && isRunOf(chosen, ends)
+  })
+})
+const phoneGpsAvailable = computed(() => shownTrips.value.some(hasPhonePoints))
 const trips = computed(() =>
-  settingsStore.phoneGpsEnabled ? store.trips : store.trips.map(withoutPhonePoints),
+  settingsStore.phoneGpsEnabled ? shownTrips.value : shownTrips.value.map(withoutPhonePoints),
 )
 const vehicleType = computed(() => store.effectiveVehicleType)
 // Which of the two cars' rows either panel offers. Until vehicleType resolves from 'unknown',
@@ -144,8 +162,8 @@ const { speedCamerasAvailable, availableFuelBrands, brandsLoading, poiLoading, l
 // Static initial centre - controlled by fitAll/flyToStatus after data loads.
 const center = DEFAULT_MAP_CENTER
 
-// Trips displayed newest-first in the sidebar; selectedTripIndex is always the real store.trips index.
-const newestFirstTrips = computed(() => [...store.trips].reverse())
+// Trips displayed newest-first in the sidebar; selectedTripIndex is always the real shownTrips index.
+const newestFirstTrips = computed(() => [...shownTrips.value].reverse())
 
 const {
   displayItems: displayTrips,
@@ -155,17 +173,19 @@ const {
 } = useInfiniteScroll(newestFirstTrips, LOAD_MORE_SIZE)
 
 function realIndex(newestFirstIdx: number): number {
-  return store.trips.length - 1 - newestFirstIdx
+  return shownTrips.value.length - 1 - newestFirstIdx
 }
 
 // The backend always appends the still-open segment as the last trip while the car hasn't
 // been parked for 5+ minutes, so a positive currentJourneyDistance means that last trip is
-// the one currently being driven.
+// the one currently being driven. Narrowed to a route, it is only listed if it runs it so far,
+// and then not necessarily last.
 const activeTripIndex = computed<number | null>(() => {
-  if (store.trips.length === 0) return null
   const dist = status.value?.currentJourneyDistance
   if (dist == null || dist <= 0) return null
-  return store.trips.length - 1
+  const driving = store.trips[store.trips.length - 1]
+  const idx = driving ? shownTrips.value.indexOf(driving) : -1
+  return idx === -1 ? null : idx
 })
 
 const activeCarLatLng = computed<[number, number] | null>(() => {
@@ -280,8 +300,8 @@ const tripLayers = useTripLayers({
     const id = pendingTripId
     shouldSelectLatest = false
     pendingTripId = null
-    if (latest) return store.trips.length - 1
-    const idx = id === null ? -1 : store.trips.findIndex((trip) => trip.id === id)
+    if (latest) return shownTrips.value.length - 1
+    const idx = id === null ? -1 : shownTrips.value.findIndex((trip) => trip.id === id)
     return idx === -1 ? null : idx
   },
 })
@@ -380,6 +400,21 @@ async function showPeriod() {
 
 watch(() => `${period.value.first.getTime()}-${period.value.last.getTime()}`, showPeriod)
 
+// Another route lists other trips: the indexes picked before point at other ones now.
+watch(mapRoute, () => {
+  resetTripScroll()
+  selectedTripIndex.value = null
+})
+
+// The car's routes, for the filter and to pick the chosen one's runs.
+watch(
+  vin,
+  (v) => {
+    if (v) void favouriteRoutes.fetchRoutes(v)
+  },
+  { immediate: true },
+)
+
 // Back from offline: the server's car and trips replace the saved ones, keeping the selection.
 useReconnect(async () => {
   if (vin.value) await Promise.all([store.fetchStatus(vin.value), fetchShownTrips(vin.value)])
@@ -405,10 +440,13 @@ function selectTrip(realIdx: number) {
 // A trip selected on the map, or opened from the trip log, may be further down the list than it
 // has grown yet; its row is shown, so the sidebar can bring it into view.
 watch(selectedTripIndex, (idx) => {
-  if (idx !== null) showTripsAtLeast(store.trips.length - idx)
+  if (idx !== null) showTripsAtLeast(shownTrips.value.length - idx)
 })
 
 onMounted(async () => {
+  // A trip opened from the trip log, or the newest one from the dashboard, is shown whatever route
+  // the map was narrowed to.
+  if (route.query.trip || route.query.selectLatest) mapRouteId.value = null
   if (route.query.selectLatest || route.query.trip) {
     router.replace({ name: 'map' })
   }
@@ -437,6 +475,7 @@ onMounted(async () => {
           :car-takes-charge="carTakesCharge"
           :fuel-brands="availableFuelBrands"
           :brands-loading="brandsLoading"
+          :routes="favouriteRoutes.routes"
         />
       </template>
     </ViewHeader>
@@ -447,7 +486,7 @@ onMounted(async () => {
         v-model:expanded="tripListExpanded"
         :rows="displayRows"
         :loading="store.loading"
-        :empty="!store.trips.length"
+        :empty="!shownTrips.length"
         :selected-index="selectedTripIndex"
         :active-index="activeTripIndex"
         :skeleton-rows="LOAD_MORE_SIZE"
