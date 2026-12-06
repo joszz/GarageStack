@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
-import FavouriteRouteDetail from '../FavouriteRouteDetail.vue'
+import FavouriteRouteSummary from '../FavouriteRouteSummary.vue'
 import en from '@/locales/en.json'
 import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
 import type { TripLogEntry } from '@/services/tripLogApi'
@@ -42,11 +42,12 @@ function mountDetail(
   props: Partial<{
     route: FavouriteRoute
     runs: TripLogEntry[] | null
+    runsLoading: boolean
     runsError: Error | null
     scale: CounterScale
   }> = {},
 ) {
-  return mount(FavouriteRouteDetail, {
+  return mount(FavouriteRouteSummary, {
     props: {
       route: favouriteRoute({ summary }),
       runs,
@@ -65,7 +66,7 @@ function figure(wrapper: ReturnType<typeof mountDetail>, label: string) {
     .find((f) => f.get('.detail-figure__label').text() === label)
 }
 
-describe('FavouriteRouteDetail', () => {
+describe('FavouriteRouteSummary', () => {
   beforeEach(() => setActivePinia(createPinia()))
 
   it('shows the usual, fastest and slowest time and the distance, with when each extreme was', () => {
@@ -90,17 +91,12 @@ describe('FavouriteRouteDetail', () => {
     expect(plugIn.findAll('.chart')).toHaveLength(1)
   })
 
-  it('lists the runs newest first, marking the fastest and the slowest', () => {
-    const rows = mountDetail().findAll('.favourite-route-run')
+  it('leaves the runs themselves to the trip log, and says when they are still on their way', () => {
+    const wrapper = mountDetail({ runs: null, runsLoading: true })
 
-    expect(rows.map((r) => r.get('.favourite-route-run__duration').text())).toEqual([
-      '27 min',
-      '45 min',
-      '29 min',
-    ])
-    expect(rows[0]!.find('.favourite-route-run__mark--fastest').exists()).toBe(true)
-    expect(rows[1]!.find('.favourite-route-run__mark--slowest').exists()).toBe(true)
-    expect(rows[2]!.find('.favourite-route-run__mark').exists()).toBe(false)
+    expect(wrapper.find('.favourite-route-run').exists()).toBe(false)
+    expect(wrapper.find('.detail-figures').exists()).toBe(true)
+    expect(wrapper.text()).toContain(en.common.loading)
   })
 
   it('says so for a route without runs yet', () => {

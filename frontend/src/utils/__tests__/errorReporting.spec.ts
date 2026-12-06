@@ -78,4 +78,17 @@ describe('errorReporting', () => {
     expect(consoleError).toHaveBeenCalledTimes(2)
     consoleError.mockRestore()
   })
+
+  it('reports a rejection nobody caught, but not one without a reason', () => {
+    installErrorReporting(createApp({}), () => true)
+    const reject = (reason: unknown) =>
+      window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason }))
+
+    // What vue-leaflet leaves behind when a map is removed while it is moving.
+    reject(undefined)
+    reject(new Error('lost'))
+
+    expect(sentReports().map((r) => r.message)).toEqual(['Error: lost'])
+    expect(sentReports()[0].source).toBe('unhandled promise rejection')
+  })
 })

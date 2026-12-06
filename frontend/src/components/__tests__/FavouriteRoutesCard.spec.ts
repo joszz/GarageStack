@@ -71,15 +71,17 @@ describe('FavouriteRoutesCard', () => {
     expect(short.classes()).toContain('status-card--warning')
   })
 
-  it('opens the route it shows, or the routes page while there are none', async () => {
+  it("opens the trip log on the route's runs, or as it was while there are no routes", async () => {
     await cardWith([utrecht]).trigger('click')
-    expect(push).toHaveBeenLastCalledWith({ name: 'routes', params: { id: 1 } })
+    expect(push).toHaveBeenLastCalledWith({ name: 'tripLog' })
+    expect(useUiSettingsStore().tripLogRouteId).toBe(1)
 
     setActivePinia(createPinia())
     const empty = cardWith([])
     expect(empty.get('.status-card__value').text()).toBe(en.routes.card.none)
     expect(empty.get('.status-card__note').text()).toBe(en.routes.card.add)
     await empty.trigger('click')
-    expect(push).toHaveBeenLastCalledWith({ name: 'routes' })
+    expect(push).toHaveBeenLastCalledWith({ name: 'tripLog' })
+    expect(useUiSettingsStore().tripLogRouteId).toBeNull()
   })
 })

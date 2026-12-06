@@ -5,13 +5,16 @@ import { currentMonthPeriod, isSamePeriod, type TripLogPeriod } from '@/utils/tr
 import ToolbarPanel from './ToolbarPanel.vue'
 import SettingsToggle from './SettingsToggle.vue'
 import TripLogPeriodFields from './TripLogPeriodFields.vue'
+import FavouriteRouteFilter from './FavouriteRouteFilter.vue'
+import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
 
 // What narrows the trip log, behind the header's filters button as on the map and statistics:
-// the month or year it covers, whether the hidden trips are listed too, and whether only the
-// starred ones are.
+// the month or year it covers, whether the hidden trips are listed too, whether only the starred
+// ones are, and which favourite route's runs.
 const period = defineModel<TripLogPeriod>('period', { required: true })
 const showHidden = defineModel<boolean>('showHidden', { required: true })
 const onlyFavourites = defineModel<boolean>('onlyFavourites', { required: true })
+const routeId = defineModel<number | null>('routeId', { required: true })
 
 const props = defineProps<{
   /** How many trips in the period are hidden; the switch is left out while there are none. */
@@ -21,6 +24,8 @@ const props = defineProps<{
    * unless it is on, so it can still be switched off once the last star is gone.
    */
   favouriteCount: number
+  /** The car's favourite routes, to list one's runs only. */
+  routes: readonly Pick<FavouriteRoute, 'id' | 'name'>[]
 }>()
 
 const { t } = useI18n()
@@ -31,6 +36,7 @@ const activeCount = computed(() => {
     !isSamePeriod(period.value, currentMonthPeriod()),
     showHidden.value && props.hiddenCount > 0,
     onlyFavourites.value,
+    props.routes.some((route) => route.id === routeId.value),
   ]
   return active.filter(Boolean).length
 })
@@ -61,6 +67,11 @@ const activeCount = computed(() => {
       :label="t('tripLog.onlyFavourites', favouriteCount)"
       :desc="t('tripLog.filter.favouritesDesc')"
       icon="star"
+    />
+    <FavouriteRouteFilter
+      v-model="routeId"
+      :routes="routes"
+      :desc="t('routes.filter.tripLogDesc')"
     />
   </ToolbarPanel>
 </template>

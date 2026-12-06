@@ -144,6 +144,42 @@
   }
 }
 
+/* ── Favourite route and search ───────────────────────────── */
+
+/* The route the list is narrowed to, above the totals, as wide as they are. */
+.trip-log-route {
+  margin-bottom: 1rem;
+}
+
+/* The search above the list: an icon inside the field, on its left. */
+.trip-log-search {
+  position: relative;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.trip-log-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.trip-log-search__input.form-control {
+  padding-left: 2.25rem;
+}
+
+/* The route's summary, in the dialog behind its card. */
+.favourite-route-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
 /* ── Trip rows ────────────────────────────────────────────── */
 
 /* The list, its rows and the detail beside it are laid out by listDetail.css; these are what a

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  endsOfPoints,
   featuredRoute,
   isRunOf,
   rangeCheck,
@@ -35,6 +36,20 @@ describe('favourite routes', () => {
     expect(isRunOf(favouriteRoute(), there)).toBe(true)
     expect(isRunOf(favouriteRoute(), back)).toBe(true)
     expect(isRunOf(favouriteRoute({ bothWays: false }), back)).toBe(false)
+  })
+
+  it("reads a map trip's ends off its first and last fix", () => {
+    const fix = (latitude: number, longitude: number) => ({ latitude, longitude })
+    const ends = endsOfPoints([fix(52.3676, 4.9041), fix(52.2, 5.0), fix(52.0907, 5.1215)])
+
+    expect(ends).toEqual({
+      startLatitude: 52.3676,
+      startLongitude: 4.9041,
+      endLatitude: 52.0907,
+      endLongitude: 5.1215,
+    })
+    expect(isRunOf(favouriteRoute(), ends!)).toBe(true)
+    expect(endsOfPoints([])).toBeNull()
   })
 
   it('leaves out a trip that stops outside the radius', () => {

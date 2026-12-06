@@ -18,11 +18,14 @@ import TripLogSummaryModal from '@/components/TripLogSummaryModal.vue'
 import TripLogPurposeCards, { type PurposeCard } from '@/components/TripLogPurposeCards.vue'
 import TripLogClassifyModal from '@/components/TripLogClassifyModal.vue'
 import FavouriteRouteDialog from '@/components/FavouriteRouteDialog.vue'
+import FavouriteRouteSummary from '@/components/FavouriteRouteSummary.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
 import { type TripLogEntry, type TripPurpose } from '@/services/tripLogApi'
-import type { FavouriteRouteInput } from '@/services/favouriteRoutesApi'
-import { routeDraftFromTrip, routeOfTrip } from '@/utils/favouriteRoutes'
+import type { FavouriteRoute, FavouriteRouteInput } from '@/services/favouriteRoutesApi'
+import { isRunOf, routeDraftFromTrip, routeInput, routeOfTrip } from '@/utils/favouriteRoutes'
+import { matchesTripSearch } from '@/utils/tripLogSearch'
+import { formatDurationMs } from '@/utils/tripRows'
 import { formatNumber } from '@/utils/format'
 import {
   currentMonthPeriod,
@@ -71,14 +74,39 @@ const period = computed<TripLogPeriod>({
 const caption = computed(() => periodLabel(period.value))
 
 // Hidden trips stay out of the list unless asked for, as they stay out of the totals and export.
-// The starred-only switch narrows what is left; it leaves the totals alone, as a list filter.
-const { tripLogShowHidden: showHidden, tripLogOnlyFavourites: onlyFavourites } =
-  storeToRefs(uiSettings)
+// The starred-only switch, a favourite route and the search narrow what is left; they leave the
+// totals alone, as list filters.
+const {
+  tripLogShowHidden: showHidden,
+  tripLogOnlyFavourites: onlyFavourites,
+  tripLogRouteId: routeId,
+} = storeToRefs(uiSettings)
+const search = ref('')
 const shown = computed(() => (showHidden.value ? store.entries : store.visibleEntries))
 const favouriteCount = computed(() => shown.value.filter((entry) => entry.isFavourite).length)
-const listed = computed(() =>
-  onlyFavourites.value ? shown.value.filter((entry) => entry.isFavourite) : shown.value,
+// A saved route id the car has no route for (another car's, one removed) narrows nothing.
+const activeRoute = computed(
+  () => favouriteRoutes.routes.find((route) => route.id === routeId.value) ?? null,
 )
+const listed = computed(() =>
+  shown.value.filter(
+    (entry) =>
+      (!onlyFavourites.value || entry.isFavourite) &&
+      (!activeRoute.value || isRunOf(activeRoute.value, entry)) &&
+      matchesTripSearch(
+        entry,
+        search.value,
+        routeOfTrip(favouriteRoutes.routes, entry)?.name ?? null,
+      ),
+  ),
+)
+// Why the list is empty: what narrowed it, the narrowest first, or a period without trips.
+const emptyText = computed(() => {
+  if (shown.value.length === 0) return t('tripLog.empty')
+  if (search.value.trim()) return t('tripLog.search.empty')
+  if (activeRoute.value) return t('routes.filter.empty')
+  return t('tripLog.emptyFavourites')
+})
 
 // Newest first on screen, where the trips still to classify are; the store keeps date order.
 const newestFirst = computed(() => [...listed.value].reverse())
@@ -186,6 +214,7 @@ const detail = computed(() => {
     },
     on: {
       saveRoute: () => openSaveRoute(entry),
+      editRoute: (id: number) => openEditRoute(id),
       save: (purpose: TripPurpose | null, notes: string | null) => save(entry.id, purpose, notes),
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
@@ -232,12 +261,59 @@ function openPlaces(latitude: number, longitude: number) {
 
 // ── Favourite routes ──────────────────────────────────────
 
-// A trip's two ends saved as a route; once saved, the trip's detail links to it instead.
-const routeDraft = ref<FavouriteRouteInput | null>(null)
+// A trip's two ends saved as a route, or a route changed from a trip that runs it or from the
+// summary of the route the list is narrowed to. One dialog for both.
+const routeDialog = ref<{ draft: FavouriteRouteInput; routeId: number | null } | null>(null)
 
 function openSaveRoute(entry: TripLogEntry) {
-  routeDraft.value = routeDraftFromTrip(entry, (from, to) => t('routes.defaultName', { from, to }))
+  const draft = routeDraftFromTrip(entry, (from, to) => t('routes.defaultName', { from, to }))
+  routeDialog.value = { draft, routeId: null }
 }
+
+function openEditRoute(id: number) {
+  const saved = favouriteRoutes.routes.find((route) => route.id === id)
+  if (saved) routeDialog.value = { draft: routeInput(saved), routeId: id }
+}
+
+// A route removed while the list is narrowed to it lists every trip again.
+function routeRemoved(id: number) {
+  routeDialog.value = null
+  if (routeId.value === id) routeId.value = null
+}
+
+// The summary of the route the list is narrowed to: its usual time on a card, its figures and the
+// time each run took in a dialog behind it. Every run counts there, whatever the period.
+const routeSummaryOpen = ref(false)
+const routeRuns = computed(() =>
+  activeRoute.value ? (favouriteRoutes.runs.get(activeRoute.value.id)?.runs ?? null) : null,
+)
+
+function openRouteSummary() {
+  const shownRoute = activeRoute.value
+  routeSummaryOpen.value = true
+  if (shownRoute && vin.value && !favouriteRoutes.runs.has(shownRoute.id))
+    void favouriteRoutes.fetchRuns(vin.value, shownRoute.id)
+}
+
+function retryRouteRuns() {
+  if (activeRoute.value && vin.value)
+    void favouriteRoutes.fetchRuns(vin.value, activeRoute.value.id)
+}
+
+function editShownRoute(route: FavouriteRoute) {
+  routeSummaryOpen.value = false
+  openEditRoute(route.id)
+}
+
+const routeCard = computed(() => {
+  const shownRoute = activeRoute.value
+  if (!shownRoute) return null
+  const s = shownRoute.summary
+  return {
+    value: s.typicalSeconds === null ? null : formatDurationMs(s.typicalSeconds * 1000, t),
+    note: t('routes.runs', s.runs),
+  }
+})
 
 // A place changed, here or in the settings, so trips may have been labelled or unlabelled: show
 // the log as it is now.
@@ -316,11 +392,28 @@ async function classifyAll(purpose: TripPurpose) {
           v-model:period="period"
           v-model:show-hidden="showHidden"
           v-model:only-favourites="onlyFavourites"
+          v-model:route-id="routeId"
           :hidden-count="store.hiddenCount"
           :favourite-count="favouriteCount"
+          :routes="favouriteRoutes.routes"
         />
       </template>
     </ViewHeader>
+
+    <!-- The route the list is narrowed to, above the totals: its usual time, and its figures
+         and the time each run took behind it. -->
+    <div v-if="activeRoute && routeCard" class="trip-log-route">
+      <StatusCard
+        icon="route"
+        :label="activeRoute.name"
+        :value="routeCard.value"
+        :note="routeCard.note"
+        :subtitle="t('routes.summary.open')"
+        variant="info"
+        clickable
+        @click="openRouteSummary"
+      />
+    </div>
 
     <section class="trip-log-totals" :aria-label="t('tripLog.totalsLabel')">
       <CardInfoWrap
@@ -365,11 +458,22 @@ async function classifyAll(purpose: TripPurpose) {
       {{ errorMessage(store.actionError) }}
     </p>
 
+    <label v-if="shown.length > 0" class="trip-log-search">
+      <font-awesome-icon icon="magnifying-glass" class="trip-log-search__icon" aria-hidden="true" />
+      <input
+        v-model="search"
+        type="search"
+        class="form-control trip-log-search__input"
+        :placeholder="t('tripLog.search.placeholder')"
+        :aria-label="t('tripLog.search.label')"
+      />
+    </label>
+
     <div v-if="store.loadError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.loadError) }}
     </div>
     <div v-else-if="!store.loading && listed.length === 0" class="empty-state">
-      {{ onlyFavourites && shown.length > 0 ? t('tripLog.emptyFavourites') : t('tripLog.empty') }}
+      {{ emptyText }}
     </div>
     <div v-else class="list-detail">
       <ul class="list-detail__list">
@@ -433,14 +537,33 @@ async function classifyAll(purpose: TripPurpose) {
       @close="placesOpen = false"
     />
 
+    <DetailModal
+      :open="routeSummaryOpen"
+      :title="t('routes.summary.title')"
+      wide
+      @close="routeSummaryOpen = false"
+    >
+      <FavouriteRouteSummary
+        v-if="routeSummaryOpen && activeRoute"
+        :route="activeRoute"
+        :runs="routeRuns"
+        :runs-loading="favouriteRoutes.runsLoading"
+        :runs-error="favouriteRoutes.runsError"
+        :scale="vehicleStore.energyCounterScale"
+        @edit="editShownRoute(activeRoute)"
+        @retry="retryRouteRuns"
+      />
+    </DetailModal>
+
     <FavouriteRouteDialog
       v-if="vin"
-      :open="routeDraft !== null"
+      :open="routeDialog !== null"
       :vin="vin"
-      :draft="routeDraft"
-      :route-id="null"
-      @close="routeDraft = null"
-      @saved="routeDraft = null"
+      :draft="routeDialog?.draft ?? null"
+      :route-id="routeDialog?.routeId ?? null"
+      @close="routeDialog = null"
+      @saved="routeDialog = null"
+      @removed="routeRemoved"
     />
   </div>
 </template>

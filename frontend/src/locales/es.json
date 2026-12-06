@@ -28,7 +28,6 @@
     "statistics": "Estadísticas",
     "map": "Mapa",
     "tripLog": "Registro de viaje",
-    "routes": "Rutas",
     "chargeHistory": "Historial de carga",
     "planner": "Planificador",
     "logs": "Registros",
@@ -1197,14 +1196,14 @@
     "edited": "Editado",
     "editedHint": "La ruta se ha editado manualmente. La distancia sigue basándose en el cuentakilómetros.",
     "unseen": "Viaje no visto",
-    "unseenHint": "El coche no comunicó ninguna posición durante este viaje. La ruta se dibuja discontinua, como una línea recta entre donde estaba, y la distancia se basa en el cuentakilómetros."
+    "unseenHint": "El coche no comunicó ninguna posición durante este viaje. La ruta se dibuja discontinua, como una línea recta entre donde estaba, y la distancia se basa en el cuentakilómetros.",
+    "search": {
+      "label": "Buscar trayectos",
+      "placeholder": "Buscar por ruta, notas o lugar",
+      "empty": "Ningún trayecto de este período coincide con la búsqueda."
+    }
   },
   "routes": {
-    "title": "Rutas favoritas",
-    "subtitle": "Trayectos que haces una y otra vez, guardados por sus dos extremos. Cada trayecto entre ellos cuenta como una vez, para ver cuánto suele tardar y qué consume.",
-    "route": "Ruta",
-    "empty": "Aún no hay rutas favoritas. Abre un trayecto en el registro y elige Guardar como ruta.",
-    "openTripLog": "Abrir el registro de trayectos",
     "runs": "{n} vez | {n} veces",
     "typical": "Normalmente",
     "typicalHint": "El trayecto del medio: uno atascado en un embotellamiento no lo mueve.",
@@ -1218,12 +1217,11 @@
     "oneWay": "Solo ida",
     "lastDriven": "Último trayecto {date}",
     "noRuns": "Aún no hay trayectos entre estos dos extremos. Aparecerán aquí cuando el coche los recorra, o con un radio mayor.",
-    "runList": "Trayectos",
     "edit": "Editar ruta",
     "save": "Guardar como ruta",
     "saveHint": "Guarda dónde empezó y terminó este trayecto, para comparar cada viaje entre ellos.",
     "runOf": "Ruta: {name}",
-    "runOfHint": "Este trayecto es parte de una ruta favorita. Ábrela para comparar los trayectos.",
+    "runOfHint": "Este trayecto es parte de una ruta favorita. Cámbiale el nombre o el radio, o elimínala.",
     "defaultName": "{from} a {to}",
     "chart": {
       "duration": "Tiempo por trayecto",
@@ -1252,6 +1250,17 @@
         "needsFuel": "Necesita combustible también",
         "refuelFirst": "Reposta primero"
       }
+    },
+    "filter": {
+      "label": "Ruta favorita",
+      "all": "Todos los trayectos",
+      "tripLogDesc": "Muestra solo los trayectos de una ruta favorita. Los totales siguen contando todos.",
+      "mapDesc": "Dibuja solo los trayectos de una ruta favorita.",
+      "empty": "Ningún trayecto de esta ruta en este período."
+    },
+    "summary": {
+      "title": "Ruta favorita",
+      "open": "Sus cifras y el tiempo de cada trayecto"
     }
   },
   "tripEdit": {

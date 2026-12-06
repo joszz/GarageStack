@@ -52,6 +52,8 @@ vi.mock('@/services/favouriteRoutesApi', async (importOriginal) => {
       ...actual.favouriteRoutesApi,
       list: vi.fn<typeof actual.favouriteRoutesApi.list>(),
       create: vi.fn<typeof actual.favouriteRoutesApi.create>(),
+      runs: vi.fn<typeof actual.favouriteRoutesApi.runs>(),
+      remove: vi.fn<typeof actual.favouriteRoutesApi.remove>(),
     },
   }
 })
@@ -548,10 +550,96 @@ describe('TripLogView', () => {
       radiusMeters: 250,
       bothWays: true,
     })
-    // RouterLink is stubbed here; TripLogDetail's own spec reads the link's text and target.
     expect(wrapper.find('.list-detail__panel .trip-log-detail__route').exists()).toBe(true)
     expect(
       wrapper.findAll('.list-detail__panel button').some((b) => b.text() === en.routes.save),
     ).toBe(false)
+  })
+
+  // Zwolle to Deventer, as the newest and oldest listed trips run; a third goes to Utrecht.
+  const deventerRoute = favouriteRoute({
+    id: 4,
+    name: 'Office in Deventer',
+    startLatitude: 52.5123,
+    startLongitude: 6.0921,
+    endLatitude: 52.2554,
+    endLongitude: 6.1639,
+  })
+  const withUtrecht: TripLogEntry[] = [
+    ...trips,
+    logEntry({ id: 9, startedAt: '2026-10-04T07:00:00Z', endLatitude: 52.09, endLongitude: 5.12 }),
+  ]
+
+  it("lists one route's runs, with its usual time above the totals and its figures behind that", async () => {
+    vi.mocked(tripLogApi.log).mockResolvedValue(withUtrecht)
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([deventerRoute])
+    vi.mocked(favouriteRoutesApi.runs).mockResolvedValue({
+      route: deventerRoute,
+      runs: [trips[0]!],
+    })
+    useUiSettingsStore(pinia).tripLogRouteId = 4
+    const wrapper = await mountView()
+
+    expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
+    const card = wrapper.get('.trip-log-route .status-card')
+    expect(card.get('.status-card__label').text()).toBe('Office in Deventer')
+    expect(card.get('.status-card__value').text()).toBe('29 min')
+
+    await card.trigger('click')
+    await flushPromises()
+
+    expect(favouriteRoutesApi.runs).toHaveBeenCalledWith(car.vin, 4)
+    expect(wrapper.get('[role="dialog"] .list-detail-item__title').text()).toBe(
+      'Office in Deventer',
+    )
+  })
+
+  it('says so when no trip in the period runs the chosen route', async () => {
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([
+      { ...deventerRoute, endLatitude: 51.0, endLongitude: 4.0 },
+    ])
+    useUiSettingsStore(pinia).tripLogRouteId = 4
+    const wrapper = await mountView()
+
+    expect(wrapper.get('.empty-state').text()).toBe(en.routes.filter.empty)
+  })
+
+  it('finds trips by their route, notes or places, and says so when none match', async () => {
+    vi.mocked(tripLogApi.log).mockResolvedValue(withUtrecht)
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([deventerRoute])
+    const wrapper = await mountView()
+    const search = wrapper.get('.trip-log-search input')
+
+    await search.setValue('office deventer')
+    expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
+
+    await search.setValue('nowhere')
+    expect(wrapper.get('.empty-state').text()).toBe(en.tripLog.search.empty)
+
+    await search.setValue('')
+    expect(listedIds(wrapper)).toHaveLength(3)
+  })
+
+  it('changes the route a trip runs from its chip, and lists every trip once that route goes', async () => {
+    wideWindow()
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([deventerRoute])
+    vi.mocked(favouriteRoutesApi.remove).mockResolvedValue(undefined)
+    const settings = useUiSettingsStore(pinia)
+    settings.tripLogRouteId = 4
+    const wrapper = await mountView()
+
+    await wrapper.get('.list-detail__panel .trip-log-detail__route').trigger('click')
+    expect((wrapper.get('#favourite-route-name').element as HTMLInputElement).value).toBe(
+      'Office in Deventer',
+    )
+    const remove = () =>
+      wrapper.findAll('[role="dialog"] button').find((b) => b.text().startsWith('Remove'))!
+    await remove().trigger('click')
+    await remove().trigger('click')
+    await flushPromises()
+
+    expect(favouriteRoutesApi.remove).toHaveBeenCalledWith(car.vin, 4)
+    expect(settings.tripLogRouteId).toBeNull()
+    expect(wrapper.find('.trip-log-route').exists()).toBe(false)
   })
 })

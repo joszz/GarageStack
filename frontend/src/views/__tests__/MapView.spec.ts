@@ -15,6 +15,8 @@ import type { TripLayersOptions } from '@/composables/useTripLayers'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { presetPeriod } from '@/utils/period'
+import { favouriteRoutesApi } from '@/services/favouriteRoutesApi'
+import { favouriteRoute } from '@/services/__tests__/favouriteRouteFixtures'
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: {
@@ -24,6 +26,17 @@ vi.mock('@/services/vehicleApi', () => ({
     trips: vi.fn<() => Promise<Trip[]>>(),
   },
 }))
+
+vi.mock('@/services/favouriteRoutesApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/favouriteRoutesApi')>()
+  return {
+    ...actual,
+    favouriteRoutesApi: {
+      ...actual.favouriteRoutesApi,
+      list: vi.fn<typeof actual.favouriteRoutesApi.list>(),
+    },
+  }
+})
 
 const route = { query: {} as Record<string, string> }
 const router = { replace: vi.fn<(to: { name: string }) => void>() }
@@ -191,6 +204,7 @@ describe('MapView', () => {
     vi.mocked(vehicleApi.status).mockResolvedValue(parked)
     vi.mocked(vehicleApi.config).mockResolvedValue({})
     vi.mocked(vehicleApi.trips).mockResolvedValue([trip(0), trip(1), trip(2)])
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -257,6 +271,29 @@ describe('MapView', () => {
     const wrapper = await mountView()
 
     expect(sidebar(wrapper).attributes('data-active')).toBe('2')
+  })
+
+  it('marks no listed trip as being driven when the one on its way is not a run of the route', async () => {
+    // The trip being driven (the last) goes elsewhere; the two before it run the route.
+    const elsewhere = trip(2)
+    elsewhere.points = elsewhere.points.map((p) => ({ ...p, latitude: p.latitude + 1 }))
+    vi.mocked(vehicleApi.trips).mockResolvedValue([trip(0), trip(1), elsewhere])
+    vi.mocked(vehicleApi.status).mockResolvedValue({ ...parked, currentJourneyDistance: 4 })
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([
+      favouriteRoute({
+        id: 5,
+        startLatitude: 52,
+        startLongitude: 5,
+        endLatitude: 52.1,
+        endLongitude: 5.1,
+      }),
+    ])
+    useUiSettingsStore(pinia).mapRouteId = 5
+
+    const wrapper = await mountView()
+
+    expect(sidebar(wrapper).findAll('li')).toHaveLength(2)
+    expect(sidebar(wrapper).attributes('data-active')).toBeUndefined()
   })
 
   it('looks up the street of a parked car, but not of one on its way', async () => {
@@ -542,6 +579,41 @@ describe('MapView', () => {
     // Asked once: a later reload of the trips does not select it again.
     expect(tripLayerOptions.takePendingSelection()).toBeNull()
     expect(sidebar(wrapper).attributes('data-day')).toBeUndefined()
+  })
+
+  it("draws only a favourite route's runs once one is chosen, and every trip again after", async () => {
+    // Trips 0 and 2 run the route; trip 1 goes elsewhere.
+    const elsewhere = trip(1)
+    elsewhere.points = elsewhere.points.map((p) => ({ ...p, latitude: p.latitude + 1 }))
+    vi.mocked(vehicleApi.trips).mockResolvedValue([trip(0), elsewhere, trip(2)])
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([
+      favouriteRoute({
+        id: 5,
+        startLatitude: 52,
+        startLongitude: 5,
+        endLatitude: 52.1,
+        endLongitude: 5.1,
+      }),
+    ])
+    const settings = useUiSettingsStore(pinia)
+    settings.mapRouteId = 5
+    const wrapper = await mountView()
+    const rows = () => sidebar(wrapper).findAll('li')
+
+    expect(rows()).toHaveLength(2)
+
+    settings.mapRouteId = null
+    await flushPromises()
+    expect(rows()).toHaveLength(3)
+  })
+
+  it('shows a trip opened from the trip log whatever route the map was narrowed to', async () => {
+    route.query = { trip: '2', at: trip(1).startedAt }
+    useUiSettingsStore(pinia).mapRouteId = 5
+
+    await mountView()
+
+    expect(useUiSettingsStore(pinia).mapRouteId).toBeNull()
   })
 
   it('shows an older trip with the rest of its day, until the period is asked for again', async () => {

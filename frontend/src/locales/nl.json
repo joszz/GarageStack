@@ -28,7 +28,6 @@
     "statistics": "Statistieken",
     "map": "Kaart",
     "tripLog": "Rittenregistratie",
-    "routes": "Routes",
     "chargeHistory": "Laadgeschiedenis",
     "planner": "Planning",
     "logs": "Logboek",
@@ -1197,14 +1196,14 @@
     "edited": "Bewerkt",
     "editedHint": "De route is met de hand bewerkt. De afstand komt nog steeds van de kilometerteller.",
     "unseen": "Rit niet gezien",
-    "unseenHint": "De auto meldde tijdens deze rit geen positie. De route is met streepjes getekend, als rechte lijn tussen waar hij stond, en de afstand komt van de kilometerteller."
+    "unseenHint": "De auto meldde tijdens deze rit geen positie. De route is met streepjes getekend, als rechte lijn tussen waar hij stond, en de afstand komt van de kilometerteller.",
+    "search": {
+      "label": "Ritten zoeken",
+      "placeholder": "Zoek op route, notities of plaats",
+      "empty": "Geen rit in deze periode past bij de zoekopdracht."
+    }
   },
   "routes": {
-    "title": "Favoriete routes",
-    "subtitle": "Ritten die je steeds weer maakt, opgeslagen met hun twee uiteinden. Elke rit daartussen telt mee, zodat je ziet hoe lang hij meestal duurt en wat hij verbruikt.",
-    "route": "Route",
-    "empty": "Nog geen favoriete routes. Open een rit in het rittenlogboek en kies Opslaan als route.",
-    "openTripLog": "Rittenlogboek openen",
     "runs": "{n} keer | {n} keer",
     "typical": "Meestal",
     "typicalHint": "De middelste rit: één rit in de file verschuift hem niet.",
@@ -1218,12 +1217,11 @@
     "oneWay": "Eén richting",
     "lastDriven": "Laatst gereden {date}",
     "noRuns": "Nog geen rit tussen deze twee punten. Ritten verschijnen hier zodra de auto hem rijdt, of met een grotere straal.",
-    "runList": "Ritten",
     "edit": "Route bewerken",
     "save": "Opslaan als route",
     "saveHint": "Bewaar waar deze rit begon en eindigde, om elke rit daartussen te vergelijken.",
     "runOf": "Route: {name}",
-    "runOfHint": "Deze rit hoort bij een favoriete route. Open hem om de ritten te vergelijken.",
+    "runOfHint": "Deze rit hoort bij een favoriete route. Hernoem hem, wijzig de straal of verwijder hem.",
     "defaultName": "{from} naar {to}",
     "chart": {
       "duration": "Tijd per rit",
@@ -1252,6 +1250,17 @@
         "needsFuel": "Ook brandstof nodig",
         "refuelFirst": "Eerst tanken"
       }
+    },
+    "filter": {
+      "label": "Favoriete route",
+      "all": "Alle ritten",
+      "tripLogDesc": "Toon alleen de ritten van één favoriete route. De totalen tellen nog alle ritten.",
+      "mapDesc": "Teken alleen de ritten van één favoriete route.",
+      "empty": "Geen rit van deze route in deze periode."
+    },
+    "summary": {
+      "title": "Favoriete route",
+      "open": "De cijfers en de tijd van elke rit"
     }
   },
   "tripEdit": {
