@@ -549,6 +549,7 @@ describe('TripLogView', () => {
       endLongitude: newest.endLongitude,
       radiusMeters: 250,
       bothWays: true,
+      notify: false,
     })
     expect(wrapper.find('.list-detail__panel .trip-log-detail__route').exists()).toBe(true)
     expect(

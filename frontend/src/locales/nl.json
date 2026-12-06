@@ -613,6 +613,7 @@
       "dataStale": "Geen data van de auto",
       "placeArrival": "Aangekomen thuis of op het werk",
       "placeDeparture": "Vertrokken van huis of werk",
+      "favouriteRoute": "Favoriete route afgerond",
       "weeklySummary": "Weekoverzicht (maandagochtend)",
       "monthlySummary": "Maandoverzicht (op de 1e)"
     }
@@ -1236,6 +1237,8 @@
       "radius": "Straal",
       "radiusHint": "Hoe ver van elk uiteinde een rit mag beginnen of stoppen en toch meetelt.",
       "bothWaysDesc": "De terugweg telt ook mee.",
+      "notify": "Melden na afloop",
+      "notifyDesc": "Een melding na elke rit, met hoe lang hij duurde tegenover meestal.",
       "remove": "Verwijderen",
       "confirmRemove": "Verwijderen?",
       "removeHint": "De ritten blijven in het rittenlogboek.",

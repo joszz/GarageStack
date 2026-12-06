@@ -119,13 +119,15 @@ public static class FavouriteRouteEndpoints
         route.EndLongitude = req.EndLongitude!.Value;
         route.RadiusMeters = req.RadiusMeters ?? FavouriteRouteLimits.DefaultRadiusMeters;
         route.BothWays = req.BothWays ?? true;
+        // Left out, a change keeps the route's choice, and a new route stays quiet.
+        if (req.Notify is { } notify) route.Notify = notify;
     }
 
     private static async Task<FavouriteRouteDto> ToDtoAsync(int vehicleId, FavouriteRoute route, ITripRepository trips, CancellationToken ct) =>
         ToDto(route, RouteRunSummary.From([.. await trips.GetRouteRunsAsync(vehicleId, route, ct)]));
 
     private static FavouriteRouteDto ToDto(FavouriteRoute r, RouteRunSummary summary) =>
-        new(r.Id, r.Name, r.StartLatitude, r.StartLongitude, r.EndLatitude, r.EndLongitude, r.RadiusMeters, r.BothWays, summary);
+        new(r.Id, r.Name, r.StartLatitude, r.StartLongitude, r.EndLatitude, r.EndLongitude, r.RadiusMeters, r.BothWays, r.Notify, summary);
 }
 
 /// <summary>A favourite route as saved or changed.</summary>
@@ -136,9 +138,10 @@ public static class FavouriteRouteEndpoints
 /// <param name="EndLongitude">Where the route ends.</param>
 /// <param name="RadiusMeters">How far from either end a run may start or stop, 50 to 1000; 250 when left out.</param>
 /// <param name="BothWays">Whether the way back counts as a run too; true when left out.</param>
+/// <param name="Notify">Whether a run of it sends a notification once saved; left out, it stays as it was.</param>
 public record FavouriteRouteRequest(
     string? Name, double? StartLatitude, double? StartLongitude, double? EndLatitude, double? EndLongitude,
-    int? RadiusMeters = null, bool? BothWays = null);
+    int? RadiusMeters = null, bool? BothWays = null, bool? Notify = null);
 
 /// <summary>
 /// A favourite route, with what its runs add up to: how long it usually takes, the fastest and
@@ -146,7 +149,7 @@ public record FavouriteRouteRequest(
 /// </summary>
 public record FavouriteRouteDto(
     int Id, string Name, double StartLatitude, double StartLongitude, double EndLatitude, double EndLongitude,
-    int RadiusMeters, bool BothWays, RouteRunSummary Summary);
+    int RadiusMeters, bool BothWays, bool Notify, RouteRunSummary Summary);
 
 /// <summary>A favourite route and every run of it, oldest first.</summary>
 public record FavouriteRouteRuns(FavouriteRouteDto Route, IReadOnlyList<TripLogEntry> Runs);

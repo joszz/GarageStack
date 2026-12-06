@@ -22,6 +22,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'data-stale',
   'place-arrival',
   'place-departure',
+  'favourite-route',
   'maintenance',
   'rdw',
   'weekly-summary',

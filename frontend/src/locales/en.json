@@ -613,6 +613,7 @@
       "dataStale": "No data from the car",
       "placeArrival": "Arrived at home or work",
       "placeDeparture": "Left home or work",
+      "favouriteRoute": "A favourite route finished",
       "weeklySummary": "Weekly summary (Monday morning)",
       "monthlySummary": "Monthly summary (on the 1st)"
     }
@@ -1236,6 +1237,8 @@
       "radius": "Radius",
       "radiusHint": "How far from either end a trip may start or stop and still count.",
       "bothWaysDesc": "The way back counts as a run too.",
+      "notify": "Notify when finished",
+      "notifyDesc": "A notification after each run, with how long it took against the usual.",
       "remove": "Remove",
       "confirmRemove": "Remove?",
       "removeHint": "The trips stay in the trip log.",

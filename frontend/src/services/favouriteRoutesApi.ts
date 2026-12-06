@@ -36,6 +36,8 @@ export interface FavouriteRoute {
   radiusMeters: number
   /** The way back counts as a run too. */
   bothWays: boolean
+  /** A run of it sends a notification once saved, with its time against the usual. */
+  notify: boolean
   summary: RouteRunSummary
 }
 

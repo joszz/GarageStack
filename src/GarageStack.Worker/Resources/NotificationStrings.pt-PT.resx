@@ -348,4 +348,25 @@
   <data name="SummaryEnergyConsumption" xml:space="preserve">
     <value>{0} kWh/100 km</value>
   </data>
+  <data name="FavouriteRouteTitle" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="FavouriteRouteFirstBody" xml:space="preserve">
+    <value>A primeira viagem desta rota favorita.</value>
+  </data>
+  <data name="FavouriteRouteUsualBody" xml:space="preserve">
+    <value>Mais ou menos o habitual ({0}).</value>
+  </data>
+  <data name="FavouriteRouteFasterBody" xml:space="preserve">
+    <value>{0} min mais rápida do que o habitual ({1}).</value>
+  </data>
+  <data name="FavouriteRouteSlowerBody" xml:space="preserve">
+    <value>{0} min mais lenta do que o habitual ({1}).</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="DurationHoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
 </root>

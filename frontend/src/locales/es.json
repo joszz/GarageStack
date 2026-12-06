@@ -613,6 +613,7 @@
       "dataStale": "No hay datos del coche",
       "placeArrival": "Llegó a casa o al trabajo",
       "placeDeparture": "Salió de casa o del trabajo",
+      "favouriteRoute": "Ruta favorita terminada",
       "weeklySummary": "Resumen semanal (lunes por la mañana)",
       "monthlySummary": "Resumen mensual (el día 1)"
     }
@@ -1236,6 +1237,8 @@
       "radius": "Radio",
       "radiusHint": "A qué distancia de cada extremo puede empezar o terminar un trayecto y seguir contando.",
       "bothWaysDesc": "La vuelta también cuenta.",
+      "notify": "Avisar al terminar",
+      "notifyDesc": "Un aviso tras cada trayecto, con lo que tardó frente a lo habitual.",
       "remove": "Eliminar",
       "confirmRemove": "¿Eliminar?",
       "removeHint": "Los trayectos siguen en el registro.",

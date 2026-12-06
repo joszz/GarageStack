@@ -27,6 +27,7 @@ export function favouriteRoute(overrides: Partial<FavouriteRoute> = {}): Favouri
     endLongitude: 5.1215,
     radiusMeters: 250,
     bothWays: true,
+    notify: false,
     summary: runSummary(),
     ...overrides,
   }

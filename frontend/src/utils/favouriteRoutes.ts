@@ -95,6 +95,7 @@ export function routeDraftFromTrip(
     endLongitude: trip.endLongitude,
     radiusMeters: FAVOURITE_ROUTE_RADIUS.default,
     bothWays: true,
+    notify: false,
   }
 }
 
@@ -174,6 +175,7 @@ export function routeInput(route: FavouriteRoute): FavouriteRouteInput {
     endLongitude: route.endLongitude,
     radiusMeters: route.radiusMeters,
     bothWays: route.bothWays,
+    notify: route.notify,
   }
 }
 

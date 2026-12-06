@@ -56,6 +56,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'data-stale': 'dataStale',
   'place-arrival': 'placeArrival',
   'place-departure': 'placeDeparture',
+  'favourite-route': 'favouriteRoute',
   maintenance: 'maintenance',
   rdw: 'rdw',
   'weekly-summary': 'weeklySummary',

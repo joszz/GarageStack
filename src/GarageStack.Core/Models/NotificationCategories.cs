@@ -42,6 +42,8 @@ public static class NotificationCategories
     // The car parked at, or drove away from, a home or work place that asks for it (CommutePlace.Notify).
     public const string PlaceArrival = "place-arrival";
     public const string PlaceDeparture = "place-departure";
+    // A run of a favourite route that asks for it was saved (FavouriteRoute.Notify), with its time.
+    public const string FavouriteRoute = "favourite-route";
     // What the car did last week or last month: trips, distance and what it used.
     public const string WeeklySummary = "weekly-summary";
     public const string MonthlySummary = "monthly-summary";
@@ -96,7 +98,7 @@ public static class NotificationCategories
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, EngineStart, UnlockedParked, DoorsOpenParked,
         WindowsOpenParked, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
-        PlaceArrival, PlaceDeparture, Maintenance, Rdw, WeeklySummary, MonthlySummary,
+        PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
     };
 
     /// <summary>

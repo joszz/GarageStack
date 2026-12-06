@@ -27,6 +27,12 @@ public class FavouriteRoute
     /// <summary>Whether the way back, from the end to the start, counts as a run too.</summary>
     public bool BothWays { get; set; } = true;
 
+    /// <summary>
+    /// Whether a run of it sends a notification once the trip is saved, with how long it took
+    /// against the usual. Off until asked for: a push on every commute is not what saving a route asks.
+    /// </summary>
+    public bool Notify { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

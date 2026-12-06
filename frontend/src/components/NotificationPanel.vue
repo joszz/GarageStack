@@ -43,6 +43,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'data-stale': ['fas', 'clock'],
   'place-arrival': ['fas', 'house'],
   'place-departure': ['fas', 'arrow-right-from-bracket'],
+  'favourite-route': ['fas', 'route'],
   'weekly-summary': ['fas', 'chart-line'],
   'monthly-summary': ['fas', 'chart-line'],
 }
