@@ -613,6 +613,7 @@
       "dataStale": "Sem dados do carro",
       "placeArrival": "Chegada em casa ou no trabalho",
       "placeDeparture": "Saída de casa ou do trabalho",
+      "favouriteRoute": "Rota favorita concluída",
       "weeklySummary": "Resumo semanal (segunda de manhã)",
       "monthlySummary": "Resumo mensal (no dia 1)"
     }
@@ -1236,6 +1237,8 @@
       "radius": "Raio",
       "radiusHint": "A que distância de cada extremo uma viagem pode começar ou terminar e ainda contar.",
       "bothWaysDesc": "A volta também conta.",
+      "notify": "Avisar ao terminar",
+      "notifyDesc": "Uma notificação após cada viagem, com quanto levou comparado ao normal.",
       "remove": "Remover",
       "confirmRemove": "Remover?",
       "removeHint": "As viagens continuam no registro.",

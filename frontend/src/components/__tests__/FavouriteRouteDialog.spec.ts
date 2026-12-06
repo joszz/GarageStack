@@ -48,13 +48,16 @@ describe('FavouriteRouteDialog', () => {
       'Amsterdam to Utrecht',
     )
     await wrapper.get('#favourite-route-name').setValue('  Office  ')
-    await wrapper.get('input[role="switch"]').setValue(false)
+    // Both ways off, and a notification after each run on.
+    const [bothWays, notify] = wrapper.findAll('input[role="switch"]')
+    await bothWays!.setValue(false)
+    await notify!.setValue(true)
     await button(wrapper, 'Save')!.trigger('click')
     await flushPromises()
 
     expect(save).toHaveBeenCalledWith(
       'VIN1',
-      { ...routeInput(route), name: 'Office', bothWays: false },
+      { ...routeInput(route), name: 'Office', bothWays: false, notify: true },
       undefined,
     )
     expect(wrapper.emitted('saved')).toEqual([[route]])

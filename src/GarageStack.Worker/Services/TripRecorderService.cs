@@ -2,6 +2,7 @@ using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Data;
 using GarageStack.Data.Extensions;
+using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Services;
 
@@ -26,13 +27,18 @@ public class TripRecorderService(
     {
         using var scope = scopeFactory.CreateScope();
         var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
-        var recorder = new TripRecorder(
-            scope.ServiceProvider.GetRequiredService<ITelemetryRepository>(),
-            scope.ServiceProvider.GetRequiredService<ITripRepository>(),
-            logger);
+        var trips = scope.ServiceProvider.GetRequiredService<ITripRepository>();
+        var recorder = new TripRecorder(scope.ServiceProvider.GetRequiredService<ITelemetryRepository>(), trips, logger);
+        var routeAlerts = new FavouriteRouteAlerts(
+            logger,
+            scope.ServiceProvider.GetRequiredService<IPushSender>(),
+            scope.ServiceProvider.GetRequiredService<IStringLocalizer<NotificationStrings>>());
 
         foreach (var vehicle in vehicles)
         {
+            // Where recording stood: what this run saves ends after it. None yet is a fresh install,
+            // whose first run saves the whole history, which is no news to tell.
+            var recordedUntil = await trips.GetRecordedUntilAsync(vehicle.Id, ct);
             var saved = await recorder.RecordAsync(vehicle.Id, UtcNow, ct);
             if (saved == 0) continue;
 
@@ -41,6 +47,31 @@ public class TripRecorderService(
             // spot), or be new to it: a drive no poll caught is only found here.
             await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database
                 .NotifyAsync(PgChannels.TripCompleted, vehicle.Id.ToString(), ct);
+
+            if (recordedUntil is { } line)
+                await TellFavouriteRoutesAsync(scope.ServiceProvider, routeAlerts, trips, vehicle.Id, line, ct);
+        }
+    }
+
+    // The trips this run saved, told for the favourite routes they run. A trip's start can be moved
+    // back to where the car was parked, before the line, so they are picked by where they ended. A
+    // failure is logged rather than thrown: the trips are saved, and the next vehicle still waits.
+    private async Task TellFavouriteRoutesAsync(
+        IServiceProvider services, FavouriteRouteAlerts alerts, ITripRepository trips, int vehicleId, DateTime line,
+        CancellationToken ct)
+    {
+        try
+        {
+            var now = UtcNow;
+            var saved = (await trips.GetLogAsync(vehicleId, line - TimeSpan.FromDays(1), now, ct))
+                .Where(trip => trip.EndedAt > line)
+                .ToList();
+            await alerts.TripsSavedAsync(
+                vehicleId, saved, now, services.GetRequiredService<IFavouriteRouteRepository>(), trips, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not tell the favourite routes of vehicleId={VehicleId}", vehicleId);
         }
     }
 }

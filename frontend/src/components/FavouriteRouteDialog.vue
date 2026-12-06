@@ -40,6 +40,7 @@ const units = useUnits()
 const name = ref('')
 const radiusMeters = ref<number>(FAVOURITE_ROUTE_RADIUS.default)
 const bothWays = ref(true)
+const notify = ref(false)
 const validationError = ref<string | null>(null)
 const { busy, error: actionError, run } = useStoreAction(() => store.actionError)
 const formError = computed(() => validationError.value ?? actionError.value)
@@ -52,6 +53,7 @@ watch(
     name.value = props.draft.name
     radiusMeters.value = props.draft.radiusMeters
     bothWays.value = props.draft.bothWays
+    notify.value = props.draft.notify
     validationError.value = null
     actionError.value = null
   },
@@ -79,7 +81,13 @@ async function submit() {
   const ok = await run(async () => {
     saved = await store.saveRoute(
       props.vin,
-      { ...draft, name: trimmed, radiusMeters: radiusMeters.value, bothWays: bothWays.value },
+      {
+        ...draft,
+        name: trimmed,
+        radiusMeters: radiusMeters.value,
+        bothWays: bothWays.value,
+        notify: notify.value,
+      },
       props.routeId ?? undefined,
     )
   })
@@ -129,6 +137,13 @@ async function remove() {
         icon="right-left"
         :label="t('routes.bothWays')"
         :desc="t('routes.form.bothWaysDesc')"
+      />
+
+      <SettingsToggle
+        v-model="notify"
+        icon="bell"
+        :label="t('routes.form.notify')"
+        :desc="t('routes.form.notifyDesc')"
       />
 
       <p v-if="formError" class="text-danger text-sm" role="alert">{{ formError }}</p>

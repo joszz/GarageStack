@@ -591,6 +591,7 @@ public partial class AuthenticationFlowTests
             startLongitude = 5.0,
             endLatitude = 52.1,
             endLongitude = 5.0,
+            notify = true,
         }, ct)).Content.ReadFromJsonAsync<JsonElement>(ct);
         var id = created.GetProperty("id").GetInt32();
         var changed = await (await client.PutAsJsonAsync($"{url}/{id}", new
@@ -618,6 +619,10 @@ public partial class AuthenticationFlowTests
         Assert.Equal((250, true), (created.GetProperty("radiusMeters").GetInt32(), created.GetProperty("bothWays").GetBoolean()));
         Assert.Equal(0, created.GetProperty("summary").GetProperty("runs").GetInt32());
         Assert.Equal((500, false), (changed.GetProperty("radiusMeters").GetInt32(), changed.GetProperty("bothWays").GetBoolean()));
+        // Asked for when saved, and kept by a change that leaves it out.
+        Assert.True(created.GetProperty("notify").GetBoolean());
+        Assert.True(changed.GetProperty("notify").GetBoolean());
+        Assert.False(seeded[0].GetProperty("notify").GetBoolean());
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, removedAgain.StatusCode);
         Assert.Equal(seeded.Select(r => r.GetProperty("id").GetInt32()), after.Select(r => r.GetProperty("id").GetInt32()));

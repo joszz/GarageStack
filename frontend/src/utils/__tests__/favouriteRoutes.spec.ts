@@ -84,6 +84,7 @@ describe('favourite routes', () => {
       endLongitude: 5.1215,
       radiusMeters: 250,
       bothWays: true,
+      notify: false,
     })
     expect(sameTown.name).toBe('')
     expect(routeDraftFromTrip(there, nameFor).name).toBe('')
@@ -98,6 +99,7 @@ describe('favourite routes', () => {
       endLongitude: 5.1215,
       radiusMeters: 250,
       bothWays: true,
+      notify: false,
     })
   })
 
