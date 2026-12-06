@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@/assets/listDetail.css'
 import '@/assets/chargeHistory.css'
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch, useId } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -17,7 +17,12 @@ import {
   resolvePeriod,
 } from '@/utils/period'
 import { formatNumber } from '@/utils/format'
+import { currencySymbol, formatCurrency } from '@/utils/currency'
 import { formatDurationMs } from '@/utils/tripRows'
+import {
+  chargeSessionPriceKey,
+  useChargeHistorySettingsStore,
+} from '@/stores/chargeHistorySettings'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 import { useListDetail } from '@/composables/useListDetail'
@@ -34,14 +39,25 @@ import PeriodFilterPanel from '@/components/PeriodFilterPanel.vue'
 const { t } = useI18n()
 const router = useRouter()
 const vehicleStore = useVehicleStore()
+const chargeHistorySettings = useChargeHistorySettingsStore()
 const errorMessage = useErrorMessage()
 const sessions = ref<ChargeSession[]>([])
 const loading = ref(false)
 const loadError = ref<unknown>(null)
 // Kept in the settings, as the map's period is, so the page comes back on the one it was left on.
-const { chargeHistoryPeriod } = storeToRefs(useUiSettingsStore())
+const { chargeHistoryPeriod, effectiveCurrency } = storeToRefs(useUiSettingsStore())
 const period = computed(() =>
   resolvePeriod(chargeHistoryPeriod.value, new Date(), CHARGE_HISTORY_PERIOD.maxDays),
+)
+const defaultRateInput = ref<string | number>('')
+const defaultRateInputId = useId()
+
+watch(
+  () => chargeHistorySettings.defaultRatePerKwh,
+  (rate) => {
+    defaultRateInput.value = rate === null ? '' : String(rate)
+  },
+  { immediate: true },
 )
 
 const vin = computed(() => vehicleStore.activeVin)
@@ -67,6 +83,64 @@ const totalTime = computed(() => {
   )
   return ms > 0 ? formatDurationMs(ms, t) : null
 })
+
+const pricedSessionCount = computed(
+  () => sessions.value.filter((session) => sessionCost(session) !== null).length,
+)
+
+const totalCost = computed(() => {
+  let total = 0
+  let count = 0
+  for (const session of sessions.value) {
+    const cost = sessionCost(session)
+    if (cost !== null) {
+      total += cost
+      count++
+    }
+  }
+  return count > 0 ? total : null
+})
+
+function sessionCost(session: ChargeSession): number | null {
+  if (!vin.value) return null
+  const manual =
+    chargeHistorySettings.manualSessionPrices[chargeSessionPriceKey(vin.value, session.startedAt)]
+  if (manual !== undefined) return manual
+  const rate = chargeHistorySettings.defaultRatePerKwh
+  const energy = energyGainedKwh(session, energyContext.value)
+  return rate !== null && energy !== null ? rate * energy : null
+}
+
+function saveDefaultRate(): void {
+  const value = String(defaultRateInput.value).trim()
+  if (value === '') {
+    chargeHistorySettings.defaultRatePerKwh = null
+    return
+  }
+  const rate = Number(value)
+  if (Number.isFinite(rate) && rate >= 0) {
+    chargeHistorySettings.defaultRatePerKwh = rate
+  } else {
+    defaultRateInput.value =
+      chargeHistorySettings.defaultRatePerKwh === null
+        ? ''
+        : String(chargeHistorySettings.defaultRatePerKwh)
+  }
+}
+
+function updateManualPrice(startedAt: string, price: number | null): void {
+  const activeVin = vin.value
+  if (!activeVin) return
+  if (price === null) {
+    chargeHistorySettings.clearManualSessionPrice(activeVin, startedAt)
+  } else {
+    chargeHistorySettings.setManualSessionPrice(activeVin, startedAt, price)
+  }
+}
+
+function updateSelectedManualPrice(price: number | null): void {
+  if (selected.value) updateManualPrice(selected.value.startedAt, price)
+}
 
 // ── The session shown in detail ───────────────────────────
 
@@ -102,6 +176,13 @@ const detail = computed(() => {
     powerPoints: power.points.value,
     powerLoading: power.loading.value,
     powerError: power.error.value,
+    manualPrice: vin.value
+      ? (chargeHistorySettings.manualSessionPrices[
+          chargeSessionPriceKey(vin.value, session.startedAt)
+        ] ?? null)
+      : null,
+    defaultRatePerKwh: chargeHistorySettings.defaultRatePerKwh,
+    currency: effectiveCurrency.value,
   }
 })
 
@@ -163,10 +244,39 @@ watch(charges, (now) => {
           :options="CHARGE_HISTORY_PERIOD"
           :desc="t('chargeHistory.periodDesc')"
         />
+        <label class="charge-history-rate" :for="defaultRateInputId">
+          <span class="text-xs text-muted">{{ t('chargeHistory.defaultRate') }}</span>
+          <input
+            :id="defaultRateInputId"
+            v-model="defaultRateInput"
+            class="form-control"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            @change="saveDefaultRate"
+          />
+          <span aria-hidden="true">{{ currencySymbol(effectiveCurrency) }}/kWh</span>
+        </label>
       </template>
     </ViewHeader>
 
     <div v-if="sessions.length > 0" class="status-grid charge-history-totals">
+      <CardInfoWrap
+        :title="t('chargeHistory.costOfRefills')"
+        :description="t('chargeHistory.cardDesc.costOfRefills')"
+      >
+        <StatusCard
+          icon="euro-sign"
+          :label="t('chargeHistory.costOfRefills')"
+          :value="
+            totalCost === null
+              ? t('chargeHistory.setRate')
+              : formatCurrency(totalCost, effectiveCurrency)
+          "
+          :note="t('chargeHistory.pricedSessions', { count: pricedSessionCount })"
+        />
+      </CardInfoWrap>
       <CardInfoWrap
         :title="t('chargeHistory.sessions')"
         :description="t('chargeHistory.cardDesc.sessions')"
@@ -233,12 +343,21 @@ watch(charges, (now) => {
         class="list-detail__panel"
         :aria-label="t('chargeHistory.session')"
       >
-        <ChargeSessionDetail v-bind="detail" @retry="power.retry" />
+        <ChargeSessionDetail
+          v-bind="detail"
+          @retry="power.retry"
+          @update-manual-price="updateSelectedManualPrice"
+        />
       </aside>
     </div>
 
     <DetailModal :open="inDialog" :title="t('chargeHistory.session')" wide @close="closeDetail">
-      <ChargeSessionDetail v-if="inDialog && detail" v-bind="detail" @retry="power.retry" />
+      <ChargeSessionDetail
+        v-if="inDialog && detail"
+        v-bind="detail"
+        @retry="power.retry"
+        @update-manual-price="updateSelectedManualPrice"
+      />
     </DetailModal>
   </div>
 </template>
