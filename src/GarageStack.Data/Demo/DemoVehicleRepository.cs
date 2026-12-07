@@ -17,7 +17,7 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         // BType 1: a ZS EV takes a charge target, so the demo shows that control. Four doors and
         // no sunroof (S35 0), as most cars report. HeatedSeat 1: three seat heating levels. SWH 1:
         // a heated steering wheel.
-        ConfigJson = """{"hw_version":"MG_BEV_1.0","BType":"1","DOOR":"1111","S35":"0","HeatedSeat":"1","SWH":"1"}""",
+        ConfigJson = """{"hw_version":"MG_BEV_1.0","BType":"1","DOOR":"1111","WINDOW":"1111","S35":"0","HeatedSeat":"1","SWH":"1"}""",
         // A made-up plate in the current Dutch format; the demo's RDW client answers for any plate.
         LicensePlate = "ZZ123Z",
     };
@@ -42,7 +42,7 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         // the HS reports: no steering wheel heating, so the demo shows a car without that switch.
         // SBH 1 and BHI 0: its battery heats on a schedule only, as a Marvel R reports (issue #849;
         // a real plug-in HS reports BHI 1), so the demo shows a car without the Heat button too.
-        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0","SBH":"1","BHI":"0"}""",
+        ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","WINDOW":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0","SBH":"1","BHI":"0"}""",
         // GarageStack takes a plug-in hybrid's battery size only from its settings, as the gateway's
         // figure for one is MG's nominal pack. Set, as an owner would, so its kWh figures show.
         Settings = new VehicleSettings { HvBatteryCapacityKwh = 24.7 },

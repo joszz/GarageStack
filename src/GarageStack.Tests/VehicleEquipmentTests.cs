@@ -35,6 +35,25 @@ public class VehicleEquipmentTests
         Assert.All(Enum.GetValues<Door>(), door => Assert.True(VehicleEquipment.HasDoor(Car(), door)));
     }
 
+    // 1111 on the HS, 1000 on the MG3 (the driver's window only), 0000 on the MG4 and MG S5.
+    [Theory]
+    [InlineData("1111", Door.RearRight, true)]
+    [InlineData("1000", Door.Driver, true)]
+    [InlineData("1000", Door.Passenger, false)]
+    [InlineData("0000", Door.Driver, false)]
+    [InlineData("000", Door.Driver, true)]
+    [InlineData("10x0", Door.RearRight, true)]
+    public void ReportsWindow_FollowsTheMask(string mask, Door door, bool expected)
+    {
+        Assert.Equal(expected, VehicleEquipment.ReportsWindow(Car(("WINDOW", mask)), door));
+    }
+
+    [Fact]
+    public void ReportsWindow_EveryWindow_WithoutCodes()
+    {
+        Assert.All(Enum.GetValues<Door>(), door => Assert.True(VehicleEquipment.ReportsWindow(Car(), door)));
+    }
+
     // 0 on most cars, 3 on the ZS EV and MG S9 that have one; 2 alone is not a sunroof.
     [Theory]
     [InlineData("0", false)]
@@ -214,6 +233,25 @@ public class VehicleEquipmentTests
         Assert.Null(shown.SunRoofOpen);
     }
 
+    // The MG S5 of issue #869 (WINDOW 0000) and the MG3 (1000): the doors stay, the windows the
+    // car does not report go.
+    [Fact]
+    public void WithoutMissingEquipment_ClearsTheWindowsTheCarDoesNotReport()
+    {
+        var noWindows = VehicleEquipment.WithoutMissingEquipment(AllOpen(), Car(("DOOR", "1111"), ("WINDOW", "0000"), ("S35", "3")));
+        var driverOnly = VehicleEquipment.WithoutMissingEquipment(AllOpen(), Car(("DOOR", "1111"), ("WINDOW", "1000"), ("S35", "3")));
+
+        Assert.True(noWindows.RearRightDoorOpen);
+        Assert.True(noWindows.SunRoofOpen);
+        Assert.Null(noWindows.DriverWindowOpen);
+        Assert.Null(noWindows.PassengerWindowOpen);
+        Assert.Null(noWindows.RearLeftWindowOpen);
+        Assert.Null(noWindows.RearRightWindowOpen);
+        Assert.True(driverOnly.DriverWindowOpen);
+        Assert.Null(driverOnly.PassengerWindowOpen);
+        Assert.Null(driverOnly.RearRightWindowOpen);
+    }
+
     // The snapshot may be the repository's cached one, so it is never changed.
     [Fact]
     public void WithoutMissingEquipment_LeavesTheOriginalAlone()
@@ -232,7 +270,7 @@ public class VehicleEquipmentTests
     {
         var snapshot = AllOpen();
 
-        Assert.Same(snapshot, VehicleEquipment.WithoutMissingEquipment(snapshot, Car(("DOOR", "1111"), ("S35", "3"))));
+        Assert.Same(snapshot, VehicleEquipment.WithoutMissingEquipment(snapshot, Car(("DOOR", "1111"), ("WINDOW", "1111"), ("S35", "3"))));
         Assert.Same(snapshot, VehicleEquipment.WithoutMissingEquipment(snapshot, Car()));
     }
 

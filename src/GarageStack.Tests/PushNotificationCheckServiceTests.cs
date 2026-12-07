@@ -145,9 +145,10 @@ public class PushNotificationCheckServiceTests
     // A car left unlocked at parkedAt: the gateway polled it every two and a half minutes for
     // the next ten, then let it sleep.
     private static async Task<(Vehicle Vehicle, DateTime LastPollAt)> LeftUnlockedAsync(
-        AppDbContext db, DateTime parkedAt, CancellationToken ct, int polls = 5)
+        AppDbContext db, DateTime parkedAt, CancellationToken ct, int polls = 5,
+        string? configJson = null, bool windowsOpen = false)
     {
-        var vehicle = new Vehicle { Vin = "FAKEVN00000000001", LastParkedAt = parkedAt };
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001", LastParkedAt = parkedAt, ConfigJson = configJson };
         db.Vehicles.Add(vehicle);
         await db.SaveChangesAsync(ct);
 
@@ -159,6 +160,8 @@ public class PushNotificationCheckServiceTests
             LastVehicleStateAt = at,
             IsLocked = false,
             EngineRunning = false,
+            PassengerWindowOpen = windowsOpen,
+            RearLeftWindowOpen = windowsOpen,
         }));
         await db.SaveChangesAsync(ct);
 
@@ -177,6 +180,26 @@ public class PushNotificationCheckServiceTests
         await CreateService(push: push).CheckParkedAsync(vehicle, Parked(), new TelemetryRepository(db), new VehicleRepository(db), new NotificationRepository(db), now, ct);
 
         Assert.Equal("unlocked-parked", Assert.Single(push.Sent).Category);
+    }
+
+    // WINDOW 0000: the car sends window values that do not follow the windows (issue #869), so
+    // they warn about nothing. With 1111 the same readings do.
+    [Theory]
+    [InlineData("0000", false)]
+    [InlineData("1111", true)]
+    public async Task CheckParkedAsync_WindowsOpen_WarnsOnlyWhenTheCarReportsThem(string windowMask, bool warns)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = DateTime.UtcNow;
+        await using var db = CreateDb();
+        var (vehicle, _) = await LeftUnlockedAsync(
+            db, now.AddHours(-1), ct, configJson: $$"""{"WINDOW":"{{windowMask}}"}""", windowsOpen: true);
+        var push = new FakePushSender();
+
+        await CreateService(push: push).CheckParkedAsync(vehicle, Parked(), new TelemetryRepository(db), new VehicleRepository(db), new NotificationRepository(db), now, ct);
+
+        Assert.Equal(warns, push.Sent.Any(p => p.Category == "windows-open-parked"));
+        Assert.Contains(push.Sent, p => p.Category == "unlocked-parked");
     }
 
     // The overnight case: the alert went out after the car's last poll, over an hour ago, and the
