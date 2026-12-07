@@ -32,7 +32,7 @@
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "@vueform/multiselect": "^2.6.11",
     "@vueform/slider": "^2.1.10",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "leaflet": "^1.9.4",
     "leaflet.heat": "^1.0.1",
     "leaflet.markercluster": "^2.0.0",
