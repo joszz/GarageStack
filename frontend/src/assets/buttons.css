@@ -173,14 +173,20 @@
 /* The number on a button (CountBadge.vue): unread notifications on the bell, settings in use on a
    filter button. One size everywhere, a circle up to two digits. Over a button's corner it wears a
    ring in the colour behind the button (--count-badge-ring), parting it from the icon it overlaps;
-   the ring is a shadow, so it never changes the badge's size. */
+   the ring is a shadow, so it never changes the badge's size.
+   The digits are centred on their own height, not the font's: line-height leaves them a pixel
+   high or low depending on the font. Where text-box is supported the number is trimmed to its
+   digits and its baseline put a whole number of pixels below the badge's top, so the circle and
+   the digits snap to the screen's pixels together wherever the badge lands. */
 .count-badge {
+  --count-badge-size: 1.125rem;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 1.125rem;
-  height: 1.125rem;
+  min-width: var(--count-badge-size);
+  height: var(--count-badge-size);
   padding: 0 0.3rem;
   border-radius: 999px;
   background: var(--color-primary);
@@ -193,6 +199,19 @@
   pointer-events: none;
 }
 
+@supports (text-box: trim-both cap alphabetic) {
+  .count-badge {
+    display: inline-block;
+    text-align: center;
+  }
+
+  .count-badge__number {
+    display: block;
+    text-box: trim-both cap alphabetic;
+    padding-top: calc(round(nearest, (var(--count-badge-size) + 1cap) / 2, 1px) - 1cap);
+  }
+}
+
 .count-badge--alert {
   background: var(--color-danger-badge);
 }
@@ -201,9 +220,12 @@
   --count-badge-ring: var(--color-bg);
 
   position: absolute;
+
+  /* A fixed offset in whole pixels, not a share of the badge's width: a wider count grows to the
+     left over the button instead of further out, and every count sits on the corner alike. */
   top: 0;
   right: 0;
-  transform: translate(35%, -35%);
+  transform: translate(0.375rem, -0.375rem);
 }
 
 /* A toolbar panel's button (ToolbarPanel.vue) is the frame its count sits on. */

@@ -18,6 +18,12 @@ describe('CountBadge', () => {
     expect(badge.attributes('aria-hidden')).toBe('true')
   })
 
+  it('wraps the digits in their own box, which the stylesheet centres on their height', () => {
+    const badge = mount(CountBadge, { props: { count: 12 } }).get('.count-badge')
+
+    expect(badge.get('.count-badge__number').text()).toBe('12')
+  })
+
   it('stops at two digits, so it never outgrows its button', () => {
     expect(mount(CountBadge, { props: { count: 99 } }).text()).toBe('99')
     expect(mount(CountBadge, { props: { count: 100 } }).text()).toBe('99+')
