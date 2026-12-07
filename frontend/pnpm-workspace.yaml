@@ -18,3 +18,14 @@ overrides:
   # js-beautify only globs in its command-line tool, through globSync, which glob 14 keeps in its
   # CommonJS build. Drop this once js-beautify asks for glob 14.
   'js-beautify>glob': '^14.0.7'
+  # workbox-build 7.4.1 (through vite-plugin-pwa, build only) asks for glob 11, and every glob
+  # before 14.0.6 lets an absolute ignore pattern through when the cwd holds braces
+  # (GHSA-c6wh-w8c3-cv3g). workbox-build only calls globSync, which glob 14 keeps. Drop this once
+  # workbox-build asks for glob 14.
+  'workbox-build>glob': '^14.0.7'
+  # editorconfig 3.0.2 (through js-beautify, tests only) and @typescript-eslint/typescript-estree
+  # (lint only) ask for minimatch 10, and minimatch.escape() before 11.0.8 can match more or less
+  # than its input (GHSA-c859-jr93-m5j4). Both only call minimatch(), Minimatch#match and escape(),
+  # which minimatch 11 keeps. Drop these once they ask for minimatch 11.
+  'editorconfig>minimatch': '^11.0.10'
+  '@typescript-eslint/typescript-estree>minimatch': '^11.0.10'
