@@ -24,6 +24,6 @@ const shown = computed(() => (props.count > MAX_SHOWN ? `${MAX_SHOWN}+` : String
     class="count-badge"
     :class="{ 'count-badge--alert': alert, 'count-badge--corner': corner }"
     aria-hidden="true"
-    >{{ shown }}</span
+    ><span class="count-badge__number">{{ shown }}</span></span
   >
 </template>
