@@ -137,7 +137,11 @@ public class PushNotificationCheckService(
         // being unloaded, not left open, so the parked alerts wait out a grace period.
         if (!IsParked(snapshot) || IsWithinParkingGrace(vehicle.LastParkedAt, now)) return;
 
-        var readings = await telemetry.GetStatusReadingsAsync(vehicle.Id, StatusReadingsToWeigh, ct);
+        // Without what the car does not have or report, as the dashboard shows it: an MG4 or MG S5
+        // sends a window value that does not follow the window (issue #869).
+        var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, StatusReadingsToWeigh, ct))
+            .Select(r => r with { State = VehicleEquipment.WithoutMissingEquipment(r.State, vehicle) })
+            .ToList();
         var alerts = new List<(string key, string title, string body)>();
         CheckUnlockedWhileParked(readings, alerts);
         CheckDoorsOpenWhileParked(readings, alerts);

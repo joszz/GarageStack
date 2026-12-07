@@ -10,7 +10,7 @@ namespace GarageStack.Core.Helpers;
 /// </summary>
 public static class VehicleEquipment
 {
-    /// <summary>The door positions, in the order of the DOOR code's mask.</summary>
+    /// <summary>The door positions, in the order of the DOOR and WINDOW codes' masks.</summary>
     public enum Door
     {
         Driver = 0,
@@ -25,6 +25,7 @@ public static class VehicleEquipment
     // Codes are matched exactly. The gateway also publishes every item under its name, and a name
     // can match another code apart from case ("Battery" is BType, "BATTERY" a different code).
     private const string DoorCode = "DOOR";
+    private const string WindowCode = "WINDOW";
     private const string SunroofCode = "S35";
     private const string PowerTailgateCode = "CTRLBOOT";
     private const string HeatedSeatCode = "HeatedSeat";
@@ -42,6 +43,15 @@ public static class VehicleEquipment
     /// rear right) of 1s and 0s: the two-door Cyberster reports 1100.
     /// </summary>
     public static bool HasDoor(Vehicle v, Door door) => HasDoor(Config(v), door);
+
+    /// <summary>
+    /// Whether the car reports whether the window in the door is open. WINDOW is a mask like DOOR:
+    /// the HS, MG S9 and MG4 Urban report 1111, the MG3 and ZS hybrid 1000 (the driver's window
+    /// only), and the MG4, MG5, ZS EV, MG S5 and Cyberster 0000. Those still send a value for every
+    /// window, but one that does not follow the window: an MG S5 reads three windows open for
+    /// days while they are shut (issue #869).
+    /// </summary>
+    public static bool ReportsWindow(Vehicle v, Door door) => ReportsWindow(Config(v), door);
 
     /// <summary>
     /// Whether the car has a sunroof. S35 is 0 without one and 3 on cars with one; a 2 on its own
@@ -130,10 +140,10 @@ public static class VehicleEquipment
 
     /// <summary>
     /// The snapshot with no reading for equipment the car does not have: a missing door and the
-    /// window in it, a missing sunroof and steering wheel heating, so nothing shows them. Some cars
-    /// report a fixed value for these (a sunroof always "open", a steering wheel always off). The
-    /// snapshot itself is left alone, since it may be the cached one: a copy is returned when
-    /// anything changes.
+    /// window in it, a window the car does not report, a missing sunroof and steering wheel
+    /// heating, so nothing shows them. Some cars report a fixed value for these (a sunroof always
+    /// "open", a steering wheel always off). The snapshot itself is left alone, since it may be the
+    /// cached one: a copy is returned when anything changes.
     /// </summary>
     public static TelemetrySnapshot WithoutMissingEquipment(TelemetrySnapshot snapshot, Vehicle v)
     {
@@ -141,42 +151,50 @@ public static class VehicleEquipment
         var hasSunroof = HasSunroof(config);
         var hasSteeringWheelHeating = HasSteeringWheelHeatingBy(v, config);
         var missingDoors = Enum.GetValues<Door>().Where(d => !HasDoor(config, d)).ToList();
-        if (hasSunroof && hasSteeringWheelHeating && missingDoors.Count == 0) return snapshot;
+        var unreportedWindows = Enum.GetValues<Door>().Where(d => !HasDoor(config, d) || !ReportsWindow(config, d)).ToList();
+        if (hasSunroof && hasSteeringWheelHeating && unreportedWindows.Count == 0) return snapshot;
 
         var copy = snapshot.Clone();
         if (!hasSunroof) copy.SunRoofOpen = null;
         if (!hasSteeringWheelHeating) copy.SteeringWheelHeating = null;
-        foreach (var door in missingDoors)
-        {
-            switch (door)
-            {
-                case Door.Driver:
-                    copy.DriverDoorOpen = null;
-                    copy.DriverWindowOpen = null;
-                    break;
-                case Door.Passenger:
-                    copy.PassengerDoorOpen = null;
-                    copy.PassengerWindowOpen = null;
-                    break;
-                case Door.RearLeft:
-                    copy.RearLeftDoorOpen = null;
-                    copy.RearLeftWindowOpen = null;
-                    break;
-                case Door.RearRight:
-                    copy.RearRightDoorOpen = null;
-                    copy.RearRightWindowOpen = null;
-                    break;
-            }
-        }
+        foreach (var door in missingDoors) ClearDoor(copy, door);
+        foreach (var door in unreportedWindows) ClearWindow(copy, door);
         return copy;
+    }
+
+    private static void ClearDoor(TelemetrySnapshot s, Door door)
+    {
+        switch (door)
+        {
+            case Door.Driver: s.DriverDoorOpen = null; break;
+            case Door.Passenger: s.PassengerDoorOpen = null; break;
+            case Door.RearLeft: s.RearLeftDoorOpen = null; break;
+            case Door.RearRight: s.RearRightDoorOpen = null; break;
+        }
+    }
+
+    private static void ClearWindow(TelemetrySnapshot s, Door door)
+    {
+        switch (door)
+        {
+            case Door.Driver: s.DriverWindowOpen = null; break;
+            case Door.Passenger: s.PassengerWindowOpen = null; break;
+            case Door.RearLeft: s.RearLeftWindowOpen = null; break;
+            case Door.RearRight: s.RearRightWindowOpen = null; break;
+        }
     }
 
     private static Dictionary<string, string>? Config(Vehicle v) =>
         SafeJson.TryDeserialize<Dictionary<string, string>>(v.ConfigJson);
 
-    private static bool HasDoor(Dictionary<string, string>? config, Door door)
+    private static bool HasDoor(Dictionary<string, string>? config, Door door) => MaskAllows(config, DoorCode, door);
+
+    private static bool ReportsWindow(Dictionary<string, string>? config, Door door) => MaskAllows(config, WindowCode, door);
+
+    // A four-character mask of 1s and 0s, one per door position. Missing or malformed keeps them all.
+    private static bool MaskAllows(Dictionary<string, string>? config, string code, Door door)
     {
-        var mask = config?.GetValueOrDefault(DoorCode)?.Trim() ?? "";
+        var mask = config?.GetValueOrDefault(code)?.Trim() ?? "";
         if (mask.Length != 4 || mask.Any(c => c is not ('0' or '1'))) return true;
         return mask[(int)door] == '1';
     }
