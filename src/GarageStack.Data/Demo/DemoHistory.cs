@@ -36,6 +36,10 @@ internal sealed class DemoHistory
     // bring the battery home below this.
     private const double ArriveAbovePercent = 20;
 
+    // Not plugged in for less than this: a battery already this close to the target is left as it
+    // is, as a driver would, rather than topped up for a few minutes.
+    private const double MinTopUpPercent = 5;
+
     // Below this outside temperature a drive takes more, by this share per degree: the heater, a
     // cold battery and denser air, so the statistics' temperature chart has a winter to show.
     private const double MildFromCelsius = 15;
@@ -138,7 +142,9 @@ internal sealed class DemoHistory
                 // Plugged in in the evening when the battery is low, unless that charge would
                 // still be running now: the history holds finished charges only.
                 var fast = car.FastChargers.Count > 0 && date < tripsFrom && day - lastFastChargeDay >= DaysBetweenFastCharges;
-                var plugIn = (soc < car.ChargeBelowPercent || soc - PercentNeededNextDay(at) < ArriveAbovePercent) && !AwayFromHome(at);
+                var plugIn = (soc < car.ChargeBelowPercent || soc - PercentNeededNextDay(at) < ArriveAbovePercent)
+                    && soc < car.ChargeTargetPercent - MinTopUpPercent
+                    && !AwayFromHome(at);
                 var plan = hour == ReadingHours[^1] && plugIn ? PlanCharge(at, fast, rng) : null;
                 if (plan is null || plan[^1].At.AddMinutes(2) > now)
                 {
