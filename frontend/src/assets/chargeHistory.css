@@ -3,6 +3,23 @@
 
 /* ── Totals ───────────────────────────────────────────────── */
 
+.charge-history-rate {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.charge-history-rate input {
+  width: 7rem;
+}
+
+.charge-history-detail__price {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 .charge-history-totals {
   margin-bottom: 1.5rem;
 }
@@ -37,6 +54,17 @@
   .charge-history-item__power {
     display: none;
   }
+}
+
+.charge-history-detail__price input {
+  width: 100%;
+}
+
+.charge-history-detail__price-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
 }
 
 /* ── The session in detail ────────────────────────────────── */

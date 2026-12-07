@@ -19,6 +19,11 @@ docker compose --env-file .env.demo -f docker-compose.demo.yml up --build
 
 Open [http://localhost:8080](http://localhost:8080) and log in with **demo / demo**.
 
+To replay a telemetry export instead of generated history, put it at `telemetry/telemetry.csv`
+before starting the stack. The API mounts that folder read-only; when the file is absent, the
+generated demo data is used. Set `DEMO_TELEMETRY_CSV` in `.env.demo` to select another path inside
+the container.
+
 The API reference is at [http://localhost:8080/api/reference/](http://localhost:8080/api/reference/): it sends you to sign in first, and then *Test Request* tries any endpoint on the demo car. The API itself also listens on `http://localhost:5001`. See [API.md](API.md).
 
 This stack is also what the Playwright smoke tests run against, in CI and locally, because it is the production frontend image with the real nginx config. See [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
@@ -97,8 +102,8 @@ The car's state stays in one piece: starting a charge plugs the cable in, pullin
 | --- | --- |
 | `AppDbContext` | An in-memory database for everything you add yourself: settings, maintenance, climate schedules, home and work places, API tokens, notifications |
 | `IVehicleRepository` | Returns the MG ZS EV, and the MG HS PHEV when `DEMO_SECOND_VEHICLE` is on |
-| `ITelemetryRepository` | Serves each car's pre-built snapshots and its own live state; mutable per car via `/api/demo/status/{vin}` |
-| `ITripRepository` | Serves each car's pre-built trips, and keeps what you change on one car apart from the other |
+| `ITelemetryRepository` | Serves the optional CSV capture for the ZS EV, or each car's generated snapshots, and its own live state; mutable per car via `/api/demo/status/{vin}` |
+| `ITripRepository` | Rebuilds the ZS EV's trips from the optional CSV capture, or serves each car's generated trips, and keeps what you change on one car apart from the other |
 | `IRdwClient` | Answers for the RDW with any plate: an APK due in three weeks, one open recall and one repaired, so the RDW card shows without a car and without a request leaving the machine. The demo seeds the two notifications the Worker would have sent about it. `RDW_ENABLED=false` leaves the card, the plate field and those notifications out |
 | `IMqttPublisher` | Carries commands out on the demo car: after two seconds the car's state changes and the answer arrives, as from the gateway. Starting to charge without the cable plugged in (Demo Controls) is refused, to show a refusal |
 | `LogFiles:WorkerDirectory` | When `WORKER_LOG_DIRECTORY` is not set, a folder under the temp directory holding a day of sample Worker log entries (`DemoWorkerLog`), so the log viewer shows both services instead of asking for the Worker's folder |
@@ -145,3 +150,4 @@ Demo mode is the quickest way to see a change working, for a coding agent as muc
 | `RATE_LIMIT_GLOBAL_PER_MINUTE` | `2000` | Requests per minute from one address. Higher than a real deployment's 120, so the browser tests can drive several pages at once |
 | `RDW_ENABLED` | `true` in demo mode | `false` leaves out the RDW card, the licence plate field and the seeded RDW notifications. Unlike a real deployment, where it is off unless set, the demo shows it: its stand-in RDW sends nothing anywhere. |
 | `DEMO_SECOND_VEHICLE` | `false` | `true` adds a second car, an MG HS PHEV (`DEMOVIN0000067890`), next to the ZS EV, to try the car picker and notifications that name their car. It tells its own story, so switching cars is plain to see: parked and plugged in at home in Utrecht instead of driving around Amsterdam, its own trips (numbered from 101), a smaller battery it charges every evening on a slower wall box and never at a fast charger, fuel it burns once the battery runs out, its own maintenance and climate schedule, and no licence plate, so its RDW card offers the field to enter one. The demo's phone (the Phone GPS layer) rides with the ZS. |
+| `DEMO_TELEMETRY_CSV` | Automatic discovery; Docker uses `/app/telemetry/telemetry.csv` | Optional path to a telemetry CSV capture. Docker mounts `./telemetry` read-only. When no capture is found, the generated demo data is used. |

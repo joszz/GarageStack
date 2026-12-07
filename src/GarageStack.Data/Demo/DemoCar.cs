@@ -10,11 +10,15 @@ namespace GarageStack.Data.Demo;
 internal sealed class DemoCar
 {
     private readonly Lazy<DemoTrips> _trips;
+    private readonly Lazy<DemoTrips> _capturedTrips;
     private readonly Lazy<DemoHistory> _history;
 
     public DemoCar()
     {
         _trips = new(() => new DemoTrips(this), LazyThreadSafetyMode.ExecutionAndPublication);
+        _capturedTrips = new(
+            () => new DemoTrips(this, DemoCapturedTrips.All, DemoCapturedTrips.Log),
+            LazyThreadSafetyMode.ExecutionAndPublication);
         _history = new(() => new DemoHistory(this), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
@@ -143,7 +147,12 @@ internal sealed class DemoCar
     /// <summary>What the day counter counts per 100 km on a trip, by trip id: the trip log's figure.</summary>
     public required Func<long, double> CounterPer100Km { get; init; }
 
-    public DemoTrips Trips => _trips.Value;
+    public DemoTrips Trips =>
+        Vehicle.Id == DemoCars.ZsEv.Vehicle.Id &&
+        DemoTelemetryCapture.Snapshots is not null &&
+        DemoCapturedTrips.All.Count > 0
+            ? _capturedTrips.Value
+            : _trips.Value;
 
     public DemoHistory History => _history.Value;
 }

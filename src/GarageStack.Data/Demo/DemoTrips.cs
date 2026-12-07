@@ -21,6 +21,15 @@ internal sealed class DemoTrips
         Log = BuildLog();
     }
 
+    public DemoTrips(DemoCar car, IReadOnlyList<TripDto> all, IReadOnlyList<TripLogEntry> log)
+    {
+        _car = car;
+        All = all;
+        InProgress = All.Count > 0 && All[^1].Id is null ? All[^1] : null;
+        InProgressDistanceKm = InProgress is null ? 0 : PathKm(InProgress.Points);
+        Log = log;
+    }
+
     /// <summary>Every trip, oldest first, ending with the one in progress when the car is driving.</summary>
     public IReadOnlyList<TripDto> All { get; }
 

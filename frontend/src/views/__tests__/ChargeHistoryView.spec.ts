@@ -5,6 +5,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import en from '@/locales/en.json'
 import { formatPeriodRange, presetPeriod, resolvePeriod } from '@/utils/period'
 import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
+import {
+  useChargeHistorySettingsStore,
+  chargeSessionPriceKey,
+} from '@/stores/chargeHistorySettings'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import ChargeHistoryView from '../ChargeHistoryView.vue'
 import {
   vehicleApi,
@@ -76,7 +81,17 @@ const ItemStub = {
 
 const DetailStub = {
   name: 'ChargeSessionDetail',
-  props: ['session', 'previous', 'energyContext', 'powerPoints', 'powerLoading', 'powerError'],
+  props: [
+    'session',
+    'previous',
+    'energyContext',
+    'powerPoints',
+    'powerLoading',
+    'powerError',
+    'manualPrice',
+    'defaultRatePerKwh',
+    'currency',
+  ],
   template:
     '<article class="detail-stub">{{ session.startedAt }}|{{ previous?.startedAt ?? "-" }}</article>',
 }
@@ -128,6 +143,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW)
   localStorage.clear()
   setActivePinia(createPinia())
+  useUiSettingsStore().currency = 'EUR'
   vi.clearAllMocks()
   vi.mocked(vehicleApi.list).mockResolvedValue([vehicle('bev')])
   vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([
@@ -156,7 +172,7 @@ describe('ChargeHistoryView', () => {
       '2026-10-20T08:00:00Z',
       '2026-10-19T10:00:00Z',
     ])
-    expect(wrapper.find('.summary').text()).toBe('Sessions 2')
+    expect(wrapper.findAll('.summary')[1]!.text()).toBe('Sessions 2')
     expect(wrapper.get('.caption').text()).toBe(
       formatPeriodRange(resolvePeriod(presetPeriod('last90'), NOW)),
     )
@@ -168,10 +184,43 @@ describe('ChargeHistoryView', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.summary').map((card) => card.text())).toEqual([
+      `${en.chargeHistory.costOfRefills} ${en.chargeHistory.setRate}`,
       'Sessions 2',
       `${en.chargeHistory.batteryEnergyGained} 56.0`,
       `${en.chargeHistory.timeCharging} 1h 0m`,
     ])
+  })
+
+  it('estimates period cost from the default rate and known battery energy', async () => {
+    useChargeHistorySettingsStore().defaultRatePerKwh = 0.25
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('.summary').text()).toContain('€14.00')
+  })
+
+  it('uses a manual session price instead of the default rate', async () => {
+    const settings = useChargeHistorySettingsStore()
+    settings.defaultRatePerKwh = 0.25
+    settings.manualSessionPrices[
+      chargeSessionPriceKey('FAKEVN00000000001', '2026-10-20T08:00:00Z')
+    ] = 10
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('.summary').text()).toContain('€17.00')
+  })
+
+  it('saves an edited default rate and updates period cost', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    const input = wrapper.find('.charge-history-rate input')
+    await input.setValue('0.5')
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(wrapper.find('.summary').text()).toContain('€28.00')
   })
 
   it('explains each total behind its info button', async () => {
@@ -179,9 +228,9 @@ describe('ChargeHistoryView', () => {
     await flushPromises()
 
     const buttons = wrapper.findAll('.charge-history-totals .card-info-btn')
-    expect(buttons).toHaveLength(3)
+    expect(buttons).toHaveLength(4)
 
-    await buttons[1]!.trigger('click')
+    await buttons[2]!.trigger('click')
     const dialog = wrapper.find('[role="dialog"]')
     expect(dialog.find('.detail-modal__title').text()).toBe(en.chargeHistory.batteryEnergyGained)
     expect(dialog.text()).toContain(en.chargeHistory.cardDesc.batteryEnergyGained)
@@ -208,7 +257,11 @@ describe('ChargeHistoryView', () => {
     await flushPromises()
     await (await periodSelect(first)).setValue('lastYear')
     await flushPromises()
+    await vi.waitFor(() =>
+      expect(localStorage.getItem('garagestack-settings-ui')).toContain('"preset":"lastYear"'),
+    )
     first.unmount()
+    setActivePinia(createPinia())
     vi.mocked(vehicleApi.chargeSessions).mockClear()
 
     const wrapper = mountView()

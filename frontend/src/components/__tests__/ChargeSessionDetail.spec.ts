@@ -57,6 +57,9 @@ function mountDetail(props: Partial<InstanceType<typeof ChargeSessionDetail>['$p
       powerPoints: POWER,
       powerLoading: false,
       powerError: null,
+      manualPrice: null,
+      defaultRatePerKwh: null,
+      currency: 'EUR',
       ...props,
     },
     global: {
@@ -111,6 +114,28 @@ describe('ChargeSessionDetail', () => {
       [en.chargeHistory.peakPower]: '74.5 kW',
       [en.chargeHistory.odometer]: '10,200 km',
     })
+  })
+
+  it('uses a manual session price instead of the default-rate estimate', async () => {
+    const wrapper = mountDetail({ manualPrice: 10, defaultRatePerKwh: 0.25 })
+
+    expect(figures(wrapper)[en.chargeHistory.sessionCost]).toBe('€10.00')
+    await wrapper.get('.charge-history-detail__price input').setValue('12')
+    await wrapper.get('.charge-history-detail__price-actions .btn-primary').trigger('click')
+    expect(wrapper.emitted('update-manual-price')).toEqual([[12]])
+
+    await wrapper.setProps({ manualPrice: null })
+    expect(figures(wrapper)[en.chargeHistory.estimatedCost]).toBe('€7.25')
+  })
+
+  it('clears a manual session price', async () => {
+    const wrapper = mountDetail({ manualPrice: 10, defaultRatePerKwh: 0.25 })
+
+    await wrapper
+      .get('.charge-history-detail__price-actions .btn-outline-secondary')
+      .trigger('click')
+
+    expect(wrapper.emitted('update-manual-price')).toEqual([[null]])
   })
 
   it('works out the driving since the charge before on a BEV', () => {

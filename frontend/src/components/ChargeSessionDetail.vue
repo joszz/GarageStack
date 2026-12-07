@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, ref, toRef, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ChargeSession, ChargeSessionPowerPoint } from '@/services/vehicleApi'
-import { sincePreviousCharge, type ChargeEnergyContext } from '@/utils/chargeSessions'
+import {
+  energyGainedKwh,
+  sincePreviousCharge,
+  type ChargeEnergyContext,
+} from '@/utils/chargeSessions'
 import type { DetailFigure } from '@/utils/detailFigures'
 import { formatNumber } from '@/utils/format'
+import { currencySymbol, formatCurrency, type Currency } from '@/utils/currency'
 import { ODOMETER_FORMAT } from '@/utils/units'
 import { useUnits } from '@/composables/useUnits'
 import { useChargeSession } from '@/composables/useChargeSession'
@@ -23,13 +28,28 @@ const props = defineProps<{
   powerLoading: boolean
   /** Why the power readings could not be loaded, already translated. */
   powerError: string | null
+  manualPrice: number | null
+  defaultRatePerKwh: number | null
+  currency: Currency
 }>()
 
-/** Asks for the power readings again, after they failed to load. */
-const emit = defineEmits<{ (e: 'retry'): void }>()
+const emit = defineEmits<{
+  (e: 'retry'): void
+  (e: 'update-manual-price', price: number | null): void
+}>()
 
 const { t } = useI18n()
 const units = useUnits()
+const priceInputId = useId()
+const priceInput = ref<string | number>('')
+
+watch(
+  () => props.manualPrice,
+  (price) => {
+    priceInput.value = price === null ? '' : String(price)
+  },
+  { immediate: true },
+)
 
 const {
   kind,
@@ -47,6 +67,29 @@ const {
 const timeLabel = computed(() =>
   endTime.value ? `${startTime.value} - ${endTime.value}` : startTime.value,
 )
+
+const energyGained = computed(() => energyGainedKwh(props.session, props.energyContext))
+const displayedCost = computed(
+  () =>
+    props.manualPrice ??
+    (props.defaultRatePerKwh !== null && energyGained.value !== null
+      ? props.defaultRatePerKwh * energyGained.value
+      : null),
+)
+const canSavePrice = computed(() => {
+  if (String(priceInput.value).trim() === '') return false
+  const value = Number(priceInput.value)
+  return Number.isFinite(value) && value >= 0
+})
+
+function savePrice(): void {
+  if (canSavePrice.value) emit('update-manual-price', Number(priceInput.value))
+}
+
+function clearPrice(): void {
+  priceInput.value = ''
+  emit('update-manual-price', null)
+}
 
 // What this charge did. Only what the car reported, as the row shows.
 const figures = computed((): DetailFigure[] => {
@@ -85,6 +128,16 @@ const figures = computed((): DetailFigure[] => {
       measure: odometer,
     },
   ]
+  if (displayedCost.value !== null) {
+    all.push({
+      key: 'cost',
+      icon: 'euro-sign',
+      label: t(
+        props.manualPrice === null ? 'chargeHistory.estimatedCost' : 'chargeHistory.sessionCost',
+      ),
+      measure: { value: formatCurrency(displayedCost.value, props.currency), unit: '' },
+    })
+  }
   return all.filter((figure) => figure.measure !== null)
 })
 
@@ -178,6 +231,40 @@ const powerChart = useChargePowerChart(toRef(props, 'powerPoints'))
     </div>
 
     <DetailFigureList :figures="figures" />
+
+    <section class="charge-history-detail__price">
+      <h3 class="list-detail-item__subtitle">{{ t('chargeHistory.fullSessionPrice') }}</h3>
+      <label :for="priceInputId" class="text-sm text-muted">
+        {{ t('chargeHistory.fullSessionPrice') }} ({{ currencySymbol(currency) }})
+      </label>
+      <input
+        :id="priceInputId"
+        v-model="priceInput"
+        class="form-control"
+        type="number"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+      />
+      <div class="charge-history-detail__price-actions">
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          :disabled="!canSavePrice"
+          @click="savePrice"
+        >
+          {{ t('chargeHistory.savePrice') }}
+        </button>
+        <button
+          v-if="manualPrice !== null"
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          @click="clearPrice"
+        >
+          {{ t('chargeHistory.clearPrice') }}
+        </button>
+      </div>
+    </section>
 
     <section
       v-if="sinceFigures.length > 0"
