@@ -1,8 +1,12 @@
 /* ── Per month ────────────────────────────────────────────── */
 
+/* The distance to the charts sits on the wrap, so the info button lands on the card's corner. */
+.stats-months-wrap {
+  margin-top: 1.5rem;
+}
+
 /* A card like the charts above it; the table scrolls inside it rather than widening the page. */
 .stats-months {
-  margin-top: 1.5rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -17,7 +21,7 @@
   margin-top: 1.5rem;
 }
 
-.stats-months-slot .stats-months {
+.stats-months-slot .stats-months-wrap {
   margin-top: 0;
 }
 

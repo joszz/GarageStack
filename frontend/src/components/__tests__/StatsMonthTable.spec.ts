@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import en from '@/locales/en.json'
 import type { EnergyUnit } from '@/utils/energy'
 import type { MonthTotal } from '@/utils/statistics'
+import { InlineTeleport } from '@/__tests__/inlineTeleport'
 import StatsMonthTable from '../StatsMonthTable.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -35,7 +36,7 @@ function months(usedCounter: number): MonthTotal[] {
 function mountTable(energyUnit: EnergyUnit | null, usedCounter = 180) {
   return mount(StatsMonthTable, {
     props: { months: months(usedCounter), energyUnit },
-    global: { plugins: [i18n] },
+    global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, teleport: InlineTeleport } },
   })
 }
 
@@ -90,5 +91,14 @@ describe('StatsMonthTable', () => {
     expect(cells(wrapper, 'thead tr')[4]).toBe('Efficiency (L/100 km)')
     // 42.5 L over 1,200 km.
     expect(cells(wrapper, 'tbody tr:first-child')[4]).toBe('3.5')
+  })
+
+  it('explains how the table is worked out behind its info button', async () => {
+    const wrapper = mountTable('kwh')
+
+    await wrapper.get('.card-info-btn').trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.get('.detail-modal__title').text()).toBe(en.statistics.months.title)
+    expect(dialog.text()).toContain(en.statistics.months.description)
   })
 })

@@ -6,6 +6,8 @@ import { addCounterOverDistance, efficiency, litres } from '@/utils/energy'
 import type { MonthTotal } from '@/utils/statistics'
 import { formatDate, formatNumber } from '@/utils/format'
 import { useUnits } from '@/composables/useUnits'
+// The info button sits on a wrap around the card: the card scrolls sideways, which would clip it.
+import CardInfoWrap from './CardInfoWrap.vue'
 
 const props = defineProps<{
   months: MonthTotal[]
@@ -83,38 +85,44 @@ const total = computed(() => {
 </script>
 
 <template>
-  <section class="stats-months" :aria-label="t('statistics.months.title')">
-    <h2 class="stats-months__title">{{ t('statistics.months.title') }}</h2>
-    <table class="stats-months__table">
-      <thead>
-        <tr>
-          <th scope="col">{{ t('statistics.months.month') }}</th>
-          <th scope="col" class="stats-months__number">{{ t('statistics.months.trips') }}</th>
-          <th scope="col" class="stats-months__number">{{ distanceHeader }}</th>
-          <th v-if="energyUnit" scope="col" class="stats-months__number">{{ energyHeader }}</th>
-          <th v-if="energyUnit" scope="col" class="stats-months__number">
-            {{ efficiencyHeader }}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="row in rows" :key="row.key">
-          <th scope="row">{{ row.month }}</th>
-          <td class="stats-months__number">{{ row.trips }}</td>
-          <td class="stats-months__number">{{ row.distance }}</td>
-          <td v-if="energyUnit" class="stats-months__number">{{ row.energy }}</td>
-          <td v-if="energyUnit" class="stats-months__number">{{ row.efficiency }}</td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">{{ t('statistics.months.total') }}</th>
-          <td class="stats-months__number">{{ total.trips }}</td>
-          <td class="stats-months__number">{{ total.distance }}</td>
-          <td v-if="energyUnit" class="stats-months__number">{{ total.energy }}</td>
-          <td v-if="energyUnit" class="stats-months__number">{{ total.efficiency }}</td>
-        </tr>
-      </tfoot>
-    </table>
-  </section>
+  <CardInfoWrap
+    class="stats-months-wrap"
+    :title="t('statistics.months.title')"
+    :description="t('statistics.months.description')"
+  >
+    <section class="stats-months" :aria-label="t('statistics.months.title')">
+      <h2 class="stats-months__title">{{ t('statistics.months.title') }}</h2>
+      <table class="stats-months__table">
+        <thead>
+          <tr>
+            <th scope="col">{{ t('statistics.months.month') }}</th>
+            <th scope="col" class="stats-months__number">{{ t('statistics.months.trips') }}</th>
+            <th scope="col" class="stats-months__number">{{ distanceHeader }}</th>
+            <th v-if="energyUnit" scope="col" class="stats-months__number">{{ energyHeader }}</th>
+            <th v-if="energyUnit" scope="col" class="stats-months__number">
+              {{ efficiencyHeader }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.key">
+            <th scope="row">{{ row.month }}</th>
+            <td class="stats-months__number">{{ row.trips }}</td>
+            <td class="stats-months__number">{{ row.distance }}</td>
+            <td v-if="energyUnit" class="stats-months__number">{{ row.energy }}</td>
+            <td v-if="energyUnit" class="stats-months__number">{{ row.efficiency }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{{ t('statistics.months.total') }}</th>
+            <td class="stats-months__number">{{ total.trips }}</td>
+            <td class="stats-months__number">{{ total.distance }}</td>
+            <td v-if="energyUnit" class="stats-months__number">{{ total.energy }}</td>
+            <td v-if="energyUnit" class="stats-months__number">{{ total.efficiency }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  </CardInfoWrap>
 </template>

@@ -182,6 +182,7 @@
     "periodDesc": "The days the statistics cover. Longer periods are charted per week, and per month beyond a year.",
     "months": {
       "title": "Per month",
+      "description": "Each calendar month the selected period touches, so the first and last month may be partial. Distance comes from the car's own day counter, or the total of its trips when it reports none. Energy (or fuel) is what the car's counter reported, and efficiency divides it by the distance counted on the same days, so a month with little driving shows a dash. The bottom row adds up the whole period.",
       "month": "Month",
       "trips": "Trips",
       "distance": "Distance ({unit})",

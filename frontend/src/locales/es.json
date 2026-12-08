@@ -182,6 +182,7 @@
     "periodDesc": "Los días que cubren las estadísticas. Los períodos más largos se registran por semana y por mes más allá de un año.",
     "months": {
       "title": "Por mes",
+      "description": "Cada mes natural que toca el periodo seleccionado, por lo que el primero y el último pueden ser parciales. La distancia sale del contador diario del propio coche, o de la suma de sus viajes cuando no envía ninguno. La energía (o el combustible) es lo que informó el contador del coche, y la eficiencia la divide entre la distancia contada en esos mismos días, por lo que un mes con pocos kilómetros muestra un guion. La fila inferior suma todo el periodo.",
       "month": "Mes",
       "trips": "Viajes",
       "distance": "Distancia ({unit})",

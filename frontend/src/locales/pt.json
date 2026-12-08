@@ -182,6 +182,7 @@
     "periodDesc": "Os dias abrangidos pelas estatísticas. Períodos mais longos aparecem por semana e, acima de um ano, por mês.",
     "months": {
       "title": "Por mês",
+      "description": "Cada mês do calendário que o período selecionado abrange, por isso o primeiro e o último mês podem ser parciais. A distância vem do contador diário do próprio carro, ou do total das viagens dele quando ele não informa nenhum. A energia (ou o combustível) é o que o contador do carro informou, e a eficiência divide esse valor pela distância contada nos mesmos dias; por isso um mês com pouca direção mostra um traço. A linha inferior soma todo o período.",
       "month": "Mês",
       "trips": "Viagens",
       "distance": "Distância ({unit})",
