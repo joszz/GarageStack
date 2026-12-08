@@ -182,6 +182,7 @@
     "periodDesc": "De dagen die de statistieken beslaan. Langere periodes worden per week getoond, en per maand vanaf een jaar.",
     "months": {
       "title": "Per maand",
+      "description": "Elke kalendermaand die de geselecteerde periode raakt, dus de eerste en laatste maand kunnen gedeeltelijk zijn. De afstand komt uit de eigen dagteller van de auto, of uit het totaal van de ritten wanneer de auto niets meldt. Energie (of brandstof) is wat de teller van de auto meldde, en het verbruik deelt dat door de afstand die op dezelfde dagen is geteld, dus een maand met weinig rijden toont een streepje. De onderste regel telt de hele periode op.",
       "month": "Maand",
       "trips": "Ritten",
       "distance": "Afstand ({unit})",
