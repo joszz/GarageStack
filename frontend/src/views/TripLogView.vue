@@ -249,13 +249,18 @@ function reload() {
 
 // ── Home and work ─────────────────────────────────────────
 
-// The places themselves are set under Settings > Vehicle; a trip's end opens the same dialog
-// with a new place started there.
+// The places dialog opens from the header, on the list of places (the same dialog as Settings >
+// Vehicle), or from a trip's end, with a new place started there.
 const placesOpen = ref(false)
 const pick = ref<{ latitude: number; longitude: number } | null>(null)
 
 function openPlaces(latitude: number, longitude: number) {
   pick.value = { latitude, longitude }
+  placesOpen.value = true
+}
+
+function openPlaceList() {
+  pick.value = null
   placesOpen.value = true
 }
 
@@ -388,6 +393,17 @@ async function classifyAll(purpose: TripPurpose) {
   <div class="view-container">
     <ViewHeader :title="t('tripLog.title')" :caption="caption" :subtitle="t('tripLog.subtitle')">
       <template #actions>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          aria-haspopup="dialog"
+          :title="t('tripLog.places.title')"
+          @click="openPlaceList"
+        >
+          <font-awesome-icon icon="location-dot" /><span class="btn__label">{{
+            t('tripLog.places.title')
+          }}</span>
+        </button>
         <TripLogFilterPanel
           v-model:period="period"
           v-model:show-hidden="showHidden"
