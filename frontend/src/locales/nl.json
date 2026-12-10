@@ -821,8 +821,8 @@
       "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
     },
     "commutePlaces": {
-      "title": "Thuis en werk",
-      "desc": "Ritten tussen thuis en een werkplek worden als woon-werk ingedeeld, en een plaats kan een melding geven als de auto aankomt of vertrekt. In de rittenregistratie kun je ook het begin of eind van een rit als plaats instellen.",
+      "title": "Plaatsen",
+      "desc": "Sla thuis, werk en andere plaatsen op waar je vaak komt. Ritten tussen thuis en werk worden als woon-werk ingedeeld, een rit van of naar een andere plaats krijgt het doel dat je daarvoor kiest, en een plaats kan een melding geven als de auto aankomt of vertrekt. In de rittenregistratie kun je ook het begin of eind van een rit als plaats opslaan.",
       "edit": "Plaatsen bewerken"
     },
     "units": {
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Rittenregistratie",
-    "subtitle": "Leg per rit vast waarvoor die was, met de adressen en kilometerstanden die een rittenregistratie vraagt, en exporteer de registratie als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto geparkeerd is. Ritten tussen thuis en werk worden als woon-werk ingedeeld: stel de plaatsen in onder Instellingen > Voertuig > Thuis en werk, of vanaf het begin of eind van een rit.",
+    "subtitle": "Leg per rit vast waarvoor die was, met de adressen en kilometerstanden die een rittenregistratie vraagt, en exporteer de registratie als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto geparkeerd is. Ritten tussen thuis en werk worden als woon-werk ingedeeld: stel de plaatsen in onder Instellingen > Voertuig > Plaatsen, of vanaf het begin of eind van een rit. Ritten van of naar andere opgeslagen plaatsen krijgen het doel dat je daarvoor kiest.",
     "year": "Jaar",
     "month": "Maand",
     "wholeYear": "Heel het jaar",
@@ -1072,7 +1072,7 @@
     "cardDesc": {
       "allTrips": "De afstand van alle ritten in deze periode, met het aantal ritten tussen haakjes. Verborgen ritten tellen niet mee. De afstand van een rit komt van de kilometerstand, of van de GPS-punten als de auto geen kilometerstand doorgaf.",
       "business": "De afstand van de ritten die als zakelijk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
-      "commute": "De afstand van de ritten die als woon-werk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder. Zodra thuis en werk zijn ingesteld onder Instellingen > Voertuig > Thuis en werk, worden ritten daartussen vanzelf als woon-werk ingedeeld.",
+      "commute": "De afstand van de ritten die als woon-werk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder. Zodra thuis en werk zijn ingesteld onder Instellingen > Voertuig > Plaatsen, worden ritten daartussen vanzelf als woon-werk ingedeeld.",
       "private": "De afstand van de ritten die als privé zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
       "unclassified": "De afstand van de ritten die nog geen doel hebben. Kies per rit een doel in de lijst, of tik op deze kaart om ze allemaal tegelijk in te delen.",
       "drivingTime": "De tijd van vertrek tot aankomst, opgeteld over alle ritten in deze periode. Stilstand in het verkeer telt mee, de tijd geparkeerd tussen ritten niet.",
@@ -1135,23 +1135,25 @@
       "name": "{date}: {from} naar {to}"
     },
     "places": {
-      "title": "Thuis en werk",
+      "title": "Plaatsen",
       "addTitle": "Plaats toevoegen",
       "editTitle": "Plaats bewerken",
-      "intro": "Ritten tussen thuis en een werkplek worden als woon-werk gemarkeerd, ook ritten die al in het logboek staan. Ritten die je zelf hebt ingedeeld blijven zoals ze zijn.",
-      "empty": "Nog geen thuis of werk ingesteld.",
+      "intro": "Ritten tussen thuis en een werkplek worden als woon-werk gemarkeerd. Een rit die begint of eindigt bij een andere plaats die je toevoegt, krijgt het doel dat je daarvoor kiest, bijvoorbeeld privé voor het huis van een familielid. Dat geldt ook voor ritten die al in het logboek staan. Ritten die je zelf hebt ingedeeld blijven zoals ze zijn.",
+      "empty": "Nog geen plaatsen opgeslagen.",
       "addHome": "Thuis toevoegen",
       "addWork": "Werk toevoegen",
       "kindLabel": "Soort plaats",
       "homeTaken": "Deze auto heeft al een thuis. Bewerk die plaats om hem te verplaatsen.",
       "kind": {
         "home": "Thuis",
-        "work": "Werk"
+        "work": "Werk",
+        "other": "Overig"
       },
       "label": "Naam (optioneel)",
       "labelPlaceholder": {
         "home": "bijv. Thuis",
-        "work": "bijv. Kantoor Utrecht"
+        "work": "bijv. Kantoor Utrecht",
+        "other": "bijv. Huis van mijn moeder"
       },
       "mapHint": "Klik op de kaart of sleep de speld naar waar de auto parkeert.",
       "radius": "Straal",
@@ -1164,13 +1166,18 @@
       "save": "Opslaan",
       "remove": "Verwijderen",
       "confirmRemove": "Verwijderen?",
-      "removeHint": "Ritten die hierdoor als woon-werk gemarkeerd zijn, worden weer niet ingedeeld.",
-      "marked": "{n} rit als woon-werk gemarkeerd. | {n} ritten als woon-werk gemarkeerd.",
-      "cleared": "{n} rit niet meer als woon-werk gemarkeerd. | {n} ritten niet meer als woon-werk gemarkeerd.",
+      "removeHint": "Ritten die hierdoor automatisch zijn gemarkeerd, worden weer niet ingedeeld.",
+      "marked": "{n} rit automatisch gemarkeerd. | {n} ritten automatisch gemarkeerd.",
+      "cleared": "{n} rit niet meer automatisch gemarkeerd. | {n} ritten niet meer automatisch gemarkeerd.",
       "noChange": "Geen ritten gewijzigd.",
       "automatic": "Automatisch",
-      "automaticHint": "Als woon-werk gemarkeerd omdat de rit tussen thuis en werk loopt. Kies een ander doel om dit te wijzigen.",
-      "useEnd": "{place} instellen als thuis of werk"
+      "automaticHint": "Automatisch gemarkeerd op basis van je plaatsen: een rit tussen thuis en werk, of een rit die begint of eindigt bij een andere opgeslagen plaats. Kies een ander doel om dit te wijzigen.",
+      "useEnd": "{place} opslaan als plaats",
+      "addOther": "Plaats toevoegen",
+      "labelRequired": "Geef de plaats een naam, zodat je hem in de lijst herkent.",
+      "purposeLabel": "Doel van ritten van en naar deze plaats",
+      "purposeHint": "Een rit die hier eindigt krijgt dit doel, en ook een rit die hier begint en bij geen plaats met een doel eindigt. Een rit tussen thuis en werk blijft woon-werk.",
+      "otherSummary": "{purpose}, ritten die beginnen of eindigen binnen {distance}"
     },
     "showOnMap": "Toon op kaart",
     "star": "Ster geven",
@@ -1508,12 +1515,14 @@
         "subscriptionInvalid": "Het pushadres van deze browser werd niet geaccepteerd."
       },
       "commutePlace": {
-        "limitReached": "Een auto kan maximaal 10 plaatsen voor thuis en werk hebben.",
+        "limitReached": "Een auto kan maximaal 30 plaatsen hebben.",
         "homeExists": "Deze auto heeft al een thuis. Bewerk die plaats om hem te verplaatsen.",
-        "kindRequired": "Kies thuis of werk.",
+        "kindRequired": "Kies thuis, werk of overig.",
         "invalidPosition": "Zet de speld op de kaart.",
         "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
-        "labelTooLong": "De naam mag maximaal 60 tekens zijn."
+        "labelTooLong": "De naam mag maximaal 60 tekens zijn.",
+        "labelRequired": "Geef de plaats een naam.",
+        "purposeRequired": "Kies waarvoor ritten van en naar deze plaats zijn."
       },
       "favouriteRoute": {
         "nameRequired": "Geef de route een naam.",

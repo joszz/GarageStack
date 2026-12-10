@@ -472,7 +472,7 @@ public partial class AuthenticationFlowTests
         Assert.True(work!.Marked >= 1);
         Assert.Equal(HttpStatusCode.BadRequest, secondHome.StatusCode);
         Assert.Equal("commutePlace.homeExists", await ProblemCodeAsync(secondHome, ct));
-        Assert.Equal(new CommutePlaceDto(work.Place!.Id, CommutePlaceKind.Work, "Office", open.EndLatitude, open.EndLongitude, 300, false), work.Place);
+        Assert.Equal(new CommutePlaceDto(work.Place!.Id, CommutePlaceKind.Work, "Office", open.EndLatitude, open.EndLongitude, 300, false, null), work.Place);
 
         // A place notifies only once asked to, and a change that does not mention it keeps it.
         var notifying = await (await client.PutAsJsonAsync($"{placesUrl}/{work.Place.Id}",

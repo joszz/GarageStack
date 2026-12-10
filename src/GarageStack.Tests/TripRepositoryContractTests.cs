@@ -352,6 +352,38 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task APlaceWithAPurpose_LabelsTheSameTripsInBoth()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
+
+        // Another place where a trip ends: the trips that end or start there, and nobody labelled, follow.
+        CommutePlace[] places =
+        [
+            new()
+            {
+                VehicleId = _vehicleId, Kind = CommutePlaceKind.Other, Label = "Mum's house", Purpose = TripPurpose.Private,
+                Latitude = log[3].EndLatitude, Longitude = log[3].EndLongitude,
+            },
+        ];
+        _db.CommutePlaces.AddRange(places);
+        await _db.SaveChangesAsync(ct);
+        var demo = await _demo.RelabelCommutesAsync(_vehicleId, places, ct);
+        var real = await _real.RelabelCommutesAsync(_vehicleId, places, ct);
+
+        Assert.Equal(demo, real);
+        Assert.True(real.Marked > 0);
+        await AssertSameAsync(ct);
+
+        // Moving the place away takes the automatic purpose off again, in both.
+        places[0].Latitude = 0;
+        places[0].Longitude = 0;
+        Assert.Equal(await _demo.RelabelCommutesAsync(_vehicleId, places, ct), await _real.RelabelCommutesAsync(_vehicleId, places, ct));
+        await AssertSameAsync(ct);
+    }
+
+    [Fact]
     public async Task AddressesFound_ShowTheSame_AndTheJoinedTripEndsAtTheSecondTripsAddress()
     {
         var ct = TestContext.Current.CancellationToken;

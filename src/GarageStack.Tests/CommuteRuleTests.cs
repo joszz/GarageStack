@@ -56,6 +56,104 @@ public class CommuteRuleTests
     }
 }
 
+public class OtherPlacePurposeTests
+{
+    private const double HomeLat = 52.0000, WorkLat = 52.1000, MumLat = 52.0500, ChurchLat = 52.0700, LunchLat = 52.0950, FarLat = 52.3, Lon = 5.0;
+
+    private static readonly CommutePlace Home = new() { Id = 1, Kind = CommutePlaceKind.Home, Latitude = HomeLat, Longitude = Lon };
+    private static readonly CommutePlace Work = new() { Id = 2, Kind = CommutePlaceKind.Work, Latitude = WorkLat, Longitude = Lon };
+    private static readonly CommutePlace Mum = Other(3, MumLat, TripPurpose.Private);
+    private static readonly CommutePlace Church = Other(4, ChurchLat, TripPurpose.Private);
+    private static readonly CommutePlace Lunch = Other(5, LunchLat, TripPurpose.Business);
+
+    private static CommutePlace Other(int id, double latitude, TripPurpose? purpose, int radius = 250) => new()
+    {
+        Id = id,
+        Kind = CommutePlaceKind.Other,
+        Latitude = latitude,
+        Longitude = Lon,
+        Purpose = purpose,
+        RadiusMeters = radius,
+    };
+
+    private static TripPurpose? Purpose(double fromLat, double toLat, params CommutePlace[] places) =>
+        CommuteRule.AutomaticPurpose(fromLat, Lon, toLat, Lon, places);
+
+    [Fact]
+    public void ATripEndingAtAnotherPlace_TakesItsPurpose()
+    {
+        Assert.Equal(TripPurpose.Private, Purpose(HomeLat, MumLat, Home, Work, Mum, Lunch));
+        Assert.Equal(TripPurpose.Business, Purpose(WorkLat, LunchLat, Home, Work, Mum, Lunch));
+    }
+
+    // The drive back from the church ends at home, which has no purpose, so the start decides.
+    [Fact]
+    public void ATripStartingAtAnotherPlace_TakesItsPurpose_WhenTheEndHasNone()
+    {
+        Assert.Equal(TripPurpose.Private, Purpose(MumLat, HomeLat, Home, Work, Mum));
+        Assert.Equal(TripPurpose.Business, Purpose(LunchLat, WorkLat, Home, Work, Lunch));
+    }
+
+    [Fact]
+    public void WhenBothEndsAreOtherPlaces_TheEndWins()
+    {
+        Assert.Equal(TripPurpose.Business, Purpose(MumLat, LunchLat, Home, Work, Mum, Lunch));
+        Assert.Equal(TripPurpose.Private, Purpose(LunchLat, MumLat, Home, Work, Mum, Lunch));
+    }
+
+    [Fact]
+    public void ACommuteBetweenHomeAndWork_StaysACommute_EvenWithOtherPlacesAround()
+    {
+        var nearWork = Other(6, WorkLat + 0.0005, TripPurpose.Private);
+
+        Assert.Equal(TripPurpose.Commute, Purpose(HomeLat, WorkLat, Home, Work, nearWork));
+    }
+
+    [Fact]
+    public void ATripBetweenPlacesWithNoPurpose_GetsNone()
+    {
+        Assert.Null(Purpose(HomeLat, WorkLat + 0.05, Home, Work, Mum));
+        Assert.Null(Purpose(HomeLat, FarLat, Home, Work, Mum, Church, Lunch));
+        Assert.Null(Purpose(HomeLat, WorkLat, Home));
+    }
+
+    [Fact]
+    public void AnOtherPlaceWithoutAPurpose_LabelsNothing()
+    {
+        Assert.Null(Purpose(HomeLat, MumLat, Home, Work, Other(7, MumLat, purpose: null)));
+    }
+
+    // A car parks down the street: the same radius rule as home and work.
+    [Fact]
+    public void AnEndWithinTheRadius_CountsAsThePlace()
+    {
+        Assert.Equal(TripPurpose.Private, Purpose(HomeLat, MumLat + 0.002, Mum));
+        Assert.Null(Purpose(HomeLat, MumLat + 0.003, Mum));
+        Assert.Equal(TripPurpose.Private, Purpose(HomeLat, MumLat + 0.003, Other(3, MumLat, TripPurpose.Private, radius: 400)));
+    }
+
+    [Fact]
+    public void WherePlacesOverlap_TheNearestWins_ThenTheOldest()
+    {
+        var wide = Other(8, MumLat, TripPurpose.Business, radius: 1000);
+        var near = Other(9, MumLat + 0.001, TripPurpose.Private, radius: 250);
+        var twin = Other(10, MumLat + 0.001, TripPurpose.Business, radius: 250);
+
+        Assert.Equal(TripPurpose.Private, Purpose(HomeLat, MumLat + 0.001, wide, near));
+        // Same distance: the place added first, whatever order the list comes in.
+        Assert.Equal(TripPurpose.Private, CommuteRule.PurposeAt(MumLat + 0.001, Lon, [near, twin]));
+        Assert.Equal(TripPurpose.Private, CommuteRule.PurposeAt(MumLat + 0.001, Lon, [twin, near]));
+    }
+
+    [Fact]
+    public void AHomeOrWorkPlaceWithAStrayPurpose_LabelsNothingByIt()
+    {
+        var home = new CommutePlace { Id = 11, Kind = CommutePlaceKind.Home, Latitude = HomeLat, Longitude = Lon, Purpose = TripPurpose.Private };
+
+        Assert.Null(Purpose(FarLat, HomeLat, home));
+    }
+}
+
 public class CommutePlaceValidationTests
 {
     private static CommutePlaceRequest Valid() => new(CommutePlaceKind.Work, " Office ", 52.1, 5.0, 250);
@@ -79,6 +177,24 @@ public class CommutePlaceValidationTests
     public void AnInvalidPlace_IsRefusedWithItsCode(CommutePlaceKind? kind, double? lat, double? lon, int radius, string code)
     {
         Assert.Equal(code, CommutePlaceEndpoints.Validate(new CommutePlaceRequest(kind, null, lat, lon, radius))?.Code);
+    }
+
+    [Fact]
+    public void AnotherPlace_NeedsANameAndAPurpose()
+    {
+        var other = Valid() with { Kind = CommutePlaceKind.Other, Label = "Mum's house", Purpose = TripPurpose.Private };
+
+        Assert.Null(CommutePlaceEndpoints.Validate(other));
+        Assert.Equal("commutePlace.labelRequired", CommutePlaceEndpoints.Validate(other with { Label = null })?.Code);
+        Assert.Equal("commutePlace.labelRequired", CommutePlaceEndpoints.Validate(other with { Label = "  " })?.Code);
+        Assert.Equal("commutePlace.purposeRequired", CommutePlaceEndpoints.Validate(other with { Purpose = null })?.Code);
+    }
+
+    [Fact]
+    public void HomeAndWork_NeedNeitherANameNorAPurpose()
+    {
+        Assert.Null(CommutePlaceEndpoints.Validate(Valid() with { Kind = CommutePlaceKind.Home, Label = null, Purpose = null }));
+        Assert.Null(CommutePlaceEndpoints.Validate(Valid() with { Label = null, Purpose = TripPurpose.Private }));
     }
 
     [Fact]

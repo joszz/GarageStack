@@ -33,13 +33,19 @@ const home: CommutePlace = {
   id: 1,
   kind: 'home',
   label: null,
+  purpose: null,
   latitude: 52.0,
   longitude: 5.0,
   radiusMeters: 250,
   notify: false,
 }
 
-function mountModal(props: Partial<{ pick: { latitude: number; longitude: number } | null }> = {}) {
+function mountModal(
+  props: Partial<{
+    pick: { latitude: number; longitude: number } | null
+    fallbackCenter: [number, number] | null
+  }> = {},
+) {
   return mount(CommutePlacesModal, {
     props: { open: false, vin: 'VIN1', pick: null, fallbackCenter: null, ...props },
     global: {
@@ -127,6 +133,7 @@ describe('CommutePlacesModal', () => {
       {
         kind: 'home',
         label: 'Home sweet home',
+        purpose: null,
         latitude: 52.3,
         longitude: 4.9,
         radiusMeters: 250,
@@ -135,7 +142,7 @@ describe('CommutePlacesModal', () => {
       undefined,
     )
     expect(wrapper.emitted('changed')).toEqual([[change]])
-    expect(wrapper.find('[role="status"]').text()).toBe('2 trips marked as commute.')
+    expect(wrapper.find('[role="status"]').text()).toBe('2 trips labelled automatically.')
   })
 
   it('saves a place that asks for arrival and departure notifications', async () => {
@@ -188,6 +195,117 @@ describe('CommutePlacesModal', () => {
     await flushPromises()
 
     expect(remove).toHaveBeenCalledWith('VIN1', 1)
-    expect(wrapper.find('[role="status"]').text()).toBe('1 trip no longer marked as commute.')
+    expect(wrapper.find('[role="status"]').text()).toBe('1 trip no longer labelled automatically.')
+  })
+
+  describe('another place', () => {
+    const mum: CommutePlace = {
+      id: 3,
+      kind: 'other',
+      label: "Mum's house",
+      purpose: 'private',
+      latitude: 52.2,
+      longitude: 5.1,
+      radiusMeters: 250,
+      notify: false,
+    }
+
+    function button(wrapper: ReturnType<typeof mountModal>, label: string) {
+      return wrapper.findAll('button').find((b) => b.text() === label)!
+    }
+
+    it('is added from the list, starting as private and needing a name', async () => {
+      const wrapper = mountModal({ pick: null })
+      await open(wrapper)
+
+      await button(wrapper, 'Add place').trigger('click')
+
+      expect(wrapper.find('[aria-pressed="true"]').text()).toBe('Other')
+      expect(kindChip(wrapper, 'Private').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.text()).toContain('Give the place a name')
+      expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
+
+      await wrapper.find('#commute-place-label').setValue('   ')
+      expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
+
+      await wrapper.find('#commute-place-label').setValue("Mum's house")
+      expect(button(wrapper, 'Save').attributes('disabled')).toBeUndefined()
+    })
+
+    it('saves its name and the purpose chosen for it', async () => {
+      const store = useCommutePlacesStore()
+      const save = vi
+        .spyOn(store, 'savePlace')
+        .mockResolvedValue({ place: mum, marked: 4, cleared: 0 })
+      const wrapper = mountModal({ pick: null, fallbackCenter: [52.2, 5.1] })
+      await open(wrapper)
+
+      await button(wrapper, 'Add place').trigger('click')
+      await wrapper.find('#commute-place-label').setValue(" Mum's house ")
+      await kindChip(wrapper, 'Business').trigger('click')
+      await button(wrapper, 'Save').trigger('click')
+      await flushPromises()
+
+      expect(save).toHaveBeenCalledWith(
+        'VIN1',
+        {
+          kind: 'other',
+          label: "Mum's house",
+          purpose: 'business',
+          latitude: 52.2,
+          longitude: 5.1,
+          radiusMeters: 250,
+          notify: false,
+        },
+        undefined,
+      )
+    })
+
+    it('offers a purpose only while the place is another place', async () => {
+      const store = useCommutePlacesStore()
+      const save = vi
+        .spyOn(store, 'savePlace')
+        .mockResolvedValue({ place: home, marked: 0, cleared: 0 })
+      const wrapper = mountModal({ pick: { latitude: 52.3, longitude: 4.9 } })
+      await open(wrapper)
+
+      const purposes = '[aria-label="Purpose of trips to and from here"]'
+      expect(wrapper.find(purposes).exists()).toBe(false)
+
+      await kindChip(wrapper, 'Other').trigger('click')
+      expect(wrapper.find(purposes).exists()).toBe(true)
+
+      await kindChip(wrapper, 'Home').trigger('click')
+      expect(wrapper.find(purposes).exists()).toBe(false)
+
+      await button(wrapper, 'Save').trigger('click')
+      await flushPromises()
+      expect(save.mock.calls[0]![1]).toMatchObject({ kind: 'home', purpose: null })
+    })
+
+    it('says in the list what its trips are for', async () => {
+      useCommutePlacesStore().places = [home, mum]
+      const wrapper = mountModal()
+      await open(wrapper)
+
+      const rows = wrapper.findAll('.detail-list__item--link').map((r) => r.text())
+      expect(rows[0]).toContain('Trips ending within')
+      expect(rows[1]).toContain("Mum's house")
+      expect(rows[1]).toContain('Private, trips starting or ending within')
+    })
+
+    it('opens with its own purpose to edit', async () => {
+      useCommutePlacesStore().places = [mum]
+      const wrapper = mountModal()
+      await open(wrapper)
+
+      await wrapper.find('.detail-list__item--link').trigger('click')
+
+      expect(kindChip(wrapper, 'Other').attributes('aria-pressed')).toBe('true')
+      expect(kindChip(wrapper, 'Private').attributes('aria-pressed')).toBe('true')
+      expect((wrapper.find('#commute-place-label').element as HTMLInputElement).value).toBe(
+        "Mum's house",
+      )
+    })
   })
 })

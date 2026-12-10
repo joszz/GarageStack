@@ -303,6 +303,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(p => p.VehicleId);
             // Stored by name so the column reads the same in a query or a backup as in the API.
             e.Property(p => p.Kind).HasConversion<string>().HasMaxLength(8);
+            e.Property(p => p.Purpose).HasConversion<string>().HasMaxLength(16);
             e.Property(p => p.Label).HasMaxLength(CommutePlaceLimits.LabelMaxLength);
             e.HasOne(p => p.Vehicle)
              .WithMany()

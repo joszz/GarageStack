@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 namespace GarageStack.Core.Models;
 
 /// <summary>
-/// Home or a work place, for labelling trips between them as commutes (<see cref="Helpers.CommuteRule"/>).
+/// Home, a work place or any other place a car goes to, for labelling trips automatically
+/// (<see cref="Helpers.CommuteRule"/>): trips between home and work are commutes, and a trip that
+/// starts or ends at another place takes the purpose chosen for that place.
 /// Kept per car rather than per account: trips belong to the car, and the Worker labels them as
 /// it saves them, with nobody signed in.
 /// </summary>
@@ -15,7 +17,13 @@ public class CommutePlace
 
     public CommutePlaceKind Kind { get; set; }
 
-    /// <summary>An optional name, such as "Office Utrecht".</summary>
+    /// <summary>
+    /// What a trip to or from this place is for. Set for an <see cref="CommutePlaceKind.Other"/>
+    /// place and null for home and work, whose trips are labelled by the commute rule.
+    /// </summary>
+    public TripPurpose? Purpose { get; set; }
+
+    /// <summary>A name, such as "Office Utrecht". Optional for home and work, required for another place.</summary>
     public string? Label { get; set; }
 
     public double Latitude { get; set; }
@@ -44,6 +52,10 @@ public enum CommutePlaceKind
 
     [JsonStringEnumMemberName("work")]
     Work,
+
+    /// <summary>Any other place, such as a relative's home or a place to have lunch, with a purpose of its own.</summary>
+    [JsonStringEnumMemberName("other")]
+    Other,
 }
 
 /// <summary>Reads and writes a kind by name only, as <see cref="TripPurposeJsonConverter"/> does.</summary>
@@ -57,6 +69,6 @@ public static class CommutePlaceLimits
     public const int MaxRadiusMeters = 1000;
     public const int DefaultRadiusMeters = 250;
 
-    // Home, a few offices and a client or two; anything past this is not a commute any more.
-    public const int MaxPerVehicle = 10;
+    // Home, a few offices, and the places a driver goes to again and again.
+    public const int MaxPerVehicle = 30;
 }

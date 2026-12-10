@@ -2,10 +2,13 @@ using GarageStack.Core.Models;
 
 namespace GarageStack.Core.Interfaces;
 
-/// <summary>A vehicle's home and work places, which label trips between them as commutes.</summary>
+/// <summary>
+/// A vehicle's saved places: home and work, which label trips between them as commutes, and other
+/// places with a purpose of their own.
+/// </summary>
 public interface ICommutePlaceRepository
 {
-    /// <summary>The vehicle's places, home first, then in the order they were added.</summary>
+    /// <summary>The vehicle's places: home, then work places, then other places, each in the order they were added.</summary>
     Task<IReadOnlyList<CommutePlace>> ListAsync(int vehicleId, CancellationToken ct = default);
 
     Task<CommutePlace> AddAsync(CommutePlace place, CancellationToken ct = default);
