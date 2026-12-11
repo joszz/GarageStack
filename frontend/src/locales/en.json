@@ -875,8 +875,6 @@
       "create": "Create token",
       "copyNow": "Copy this token now: it is not shown again.",
       "newToken": "New API token",
-      "copy": "Copy",
-      "copied": "Copied",
       "none": "No tokens yet.",
       "createdAt": "made {date}",
       "lastUsed": "last used {date}",
@@ -885,7 +883,10 @@
       "confirmRevoke": "Revoke?",
       "revokeNamed": "Revoke {name}",
       "confirmRevokeNamed": "Revoke {name}? Tap again to confirm",
-      "reference": "API reference"
+      "reference": "API reference",
+      "mcpDesc": "An AI assistant, such as Open WebUI on a local model or Claude Code, can answer questions about the car through GarageStack's MCP server: give it this address and a token. It reads trips with their routes and positions, so think about where the model runs.",
+      "mcpHelp": "How to set it up",
+      "mcpAddress": "MCP server address"
     },
     "calendarFeed": {
       "title": "Calendar feed",
@@ -893,8 +894,6 @@
       "create": "Make a calendar link",
       "copyNow": "Copy this link now: it is not shown again. Your calendar app fetches it by itself every few hours.",
       "link": "Calendar link",
-      "copy": "Copy",
-      "copied": "Copied",
       "subscribe": "Add to calendar",
       "active": "A calendar link is active",
       "createdAt": "made {date}",
@@ -976,7 +975,9 @@
     "retry": "Try again",
     "hour": "Hour",
     "minute": "Minute",
-    "dayPeriod": "AM or PM"
+    "dayPeriod": "AM or PM",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "period": {
     "label": "Period",

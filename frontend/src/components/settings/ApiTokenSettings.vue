@@ -5,8 +5,10 @@ import { API_TOKEN_NAME_MAX_LENGTH, apiTokensApi, type ApiToken } from '@/servic
 import { apiUrl } from '@/services/apiCore'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { formatDateTime } from '@/utils/format'
+import { MCP_URL } from '@/utils/projectLinks'
 import SettingsToggle from '../SettingsToggle.vue'
 import ConfirmButton from '../ConfirmButton.vue'
+import CopyField from './CopyField.vue'
 
 // Read-only tokens for scripts, dashboards and gadgets. A new token is shown once, to be copied;
 // the list only ever shows how each one starts.
@@ -18,9 +20,10 @@ const tokens = ref<ApiToken[]>([])
 const referenceEnabled = ref(false)
 const name = ref('')
 const created = ref<string | null>(null)
-const copied = ref(false)
 const error = ref<string | null>(null)
 const busy = ref(false)
+// What an assistant's MCP client is given, with a token, to answer questions about the car.
+const mcpAddress = new URL(apiUrl('/api/mcp'), window.location.href).href
 onMounted(async () => {
   void apiTokensApi
     .reference()
@@ -41,23 +44,12 @@ async function create() {
   try {
     const result = await apiTokensApi.create(trimmed)
     created.value = result.token
-    copied.value = false
     name.value = ''
     tokens.value = [result.details, ...tokens.value]
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
     busy.value = false
-  }
-}
-
-async function copy() {
-  if (!created.value) return
-  try {
-    await navigator.clipboard.writeText(created.value)
-    copied.value = true
-  } catch {
-    // No clipboard (plain HTTP, or the browser said no): the field is there to copy by hand.
   }
 }
 
@@ -104,19 +96,7 @@ function usage(token: ApiToken): string {
 
       <div v-if="created" class="form-stack" role="status">
         <p class="text-sm">{{ t('settings.apiTokens.copyNow') }}</p>
-        <div class="api-token-form">
-          <input
-            class="form-control"
-            readonly
-            :value="created"
-            :aria-label="t('settings.apiTokens.newToken')"
-            @focus="($event.target as HTMLInputElement).select()"
-          />
-          <button type="button" class="btn btn-outline-secondary" @click="copy">
-            <font-awesome-icon :icon="copied ? 'check' : 'copy'" />
-            {{ copied ? t('settings.apiTokens.copied') : t('settings.apiTokens.copy') }}
-          </button>
-        </div>
+        <CopyField :value="created" :label="t('settings.apiTokens.newToken')" />
       </div>
 
       <p v-if="error" class="text-danger text-sm" role="alert">{{ error }}</p>
@@ -139,6 +119,17 @@ function usage(token: ApiToken): string {
         </div>
       </div>
       <p v-else class="settings-toggle__desc">{{ t('settings.apiTokens.none') }}</p>
+
+      <!-- An AI assistant reads the car through a token too, over the Model Context Protocol. -->
+      <div class="form-stack">
+        <p class="settings-toggle__desc">
+          {{ t('settings.apiTokens.mcpDesc') }}
+          <a :href="MCP_URL" target="_blank" rel="noopener">{{
+            t('settings.apiTokens.mcpHelp')
+          }}</a>
+        </p>
+        <CopyField :value="mcpAddress" :label="t('settings.apiTokens.mcpAddress')" />
+      </div>
 
       <!-- The API's own page: every endpoint, and a way to try each one with this session. -->
       <a

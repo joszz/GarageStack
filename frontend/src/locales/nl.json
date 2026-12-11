@@ -875,8 +875,6 @@
       "create": "Token maken",
       "copyNow": "Kopieer dit token nu: het wordt niet opnieuw getoond.",
       "newToken": "Nieuw API-token",
-      "copy": "Kopiëren",
-      "copied": "Gekopieerd",
       "none": "Nog geen tokens.",
       "createdAt": "gemaakt {date}",
       "lastUsed": "laatst gebruikt {date}",
@@ -885,7 +883,10 @@
       "confirmRevoke": "Intrekken?",
       "revokeNamed": "{name} intrekken",
       "confirmRevokeNamed": "{name} intrekken? Tik nogmaals om te bevestigen",
-      "reference": "API-referentie"
+      "reference": "API-referentie",
+      "mcpDesc": "Een AI-assistent, zoals Open WebUI op een lokaal model of Claude Code, kan vragen over de auto beantwoorden via de MCP-server van GarageStack: geef die het adres en een token. Hij leest ritten met hun routes en posities, dus denk na over waar het model draait.",
+      "mcpHelp": "Hoe je dit instelt",
+      "mcpAddress": "Adres van de MCP-server"
     },
     "calendarFeed": {
       "title": "Agenda-feed",
@@ -893,8 +894,6 @@
       "create": "Agendalink maken",
       "copyNow": "Kopieer deze link nu: hij wordt niet opnieuw getoond. Je agenda-app haalt hem zelf elke paar uur op.",
       "link": "Agendalink",
-      "copy": "Kopiëren",
-      "copied": "Gekopieerd",
       "subscribe": "Toevoegen aan agenda",
       "active": "Er is een agendalink actief",
       "createdAt": "gemaakt {date}",
@@ -976,7 +975,9 @@
     "retry": "Opnieuw proberen",
     "hour": "Uur",
     "minute": "Minuut",
-    "dayPeriod": "Ochtend of middag"
+    "dayPeriod": "Ochtend of middag",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd"
   },
   "period": {
     "label": "Periode",

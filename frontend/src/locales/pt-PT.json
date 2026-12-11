@@ -875,8 +875,6 @@
       "create": "Criar token",
       "copyNow": "Copie este token agora: não voltará a ser mostrado.",
       "newToken": "Novo token de API",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "none": "Nenhum token ainda.",
       "createdAt": "criado em {date}",
       "lastUsed": "último uso em {date}",
@@ -885,7 +883,10 @@
       "confirmRevoke": "Revogar?",
       "revokeNamed": "Revogar {name}",
       "confirmRevokeNamed": "Revogar {name}? Toque de novo para confirmar",
-      "reference": "Referência da API"
+      "reference": "Referência da API",
+      "mcpDesc": "Um assistente de IA, como o Open WebUI num modelo local ou o Claude Code, pode responder a perguntas sobre o carro através do servidor MCP do GarageStack: forneça-lhe este endereço e um token. Lê as viagens com os respetivos percursos e posições, por isso tenha em conta onde o modelo é executado.",
+      "mcpHelp": "Como configurá-lo",
+      "mcpAddress": "Endereço do servidor MCP"
     },
     "calendarFeed": {
       "title": "Calendário",
@@ -893,8 +894,6 @@
       "create": "Criar link do calendário",
       "copyNow": "Copie este link agora: não volta a ser mostrado. A sua aplicação de calendário consulta-o sozinha a cada poucas horas.",
       "link": "Link do calendário",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "subscribe": "Adicionar ao calendário",
       "active": "Há um link de calendário ativo",
       "createdAt": "criado {date}",
@@ -976,7 +975,9 @@
     "retry": "Tentar novamente",
     "hour": "Hora",
     "minute": "Minuto",
-    "dayPeriod": "AM ou PM"
+    "dayPeriod": "AM ou PM",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "period": {
     "label": "Período",

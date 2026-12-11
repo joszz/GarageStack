@@ -106,4 +106,26 @@ public class DrivingSummaryServiceTests
             CultureInfo.CurrentUICulture = before;
         }
     }
+
+    [Theory]
+    [InlineData("hev", 450.0, 4.5)]
+    [InlineData("bev", 7.25, null)]
+    [InlineData("phev", 3.0, null)]
+    [InlineData("unknown", 3.0, null)]
+    public void ATripsFuel_IsInLitres_ForAPlainHybridOnly(string vehicleType, double counterUsed, double? expected)
+    {
+        Assert.Equal(expected, DrivingSummary.TripFuelLitres(counterUsed, vehicleType));
+        Assert.Null(DrivingSummary.TripFuelLitres(null, vehicleType));
+    }
+
+    [Fact]
+    public void ADayOfABev_WithAnUnbackedCounter_UsesTheSinceChargeCounter()
+    {
+        var day = new DailyStat(new DateOnly(2026, 11, 23), null, null, null, null, null, null, null,
+            CounterTotal: 40, SinceChargeTotal: 9, CounterUnbacked: true);
+
+        Assert.Equal(9, DrivingSummary.DayUsed(day, "bev"));
+        Assert.Equal(0.4, DrivingSummary.DayUsed(day, "hev"));
+        Assert.Null(DrivingSummary.DayUsed(day, "phev"));
+    }
 }

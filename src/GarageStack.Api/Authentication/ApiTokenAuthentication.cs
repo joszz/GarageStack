@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using GarageStack.Api.Endpoints;
+using GarageStack.Api.Mcp;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -60,9 +61,14 @@ internal static class ApiTokenAuthentication
     /// GET (or HEAD), and never one to the token endpoints, the export, the logs or the
     /// diagnostics. The middleware enforces it, and the API reference reads it to say which
     /// endpoints a token can call.
+    /// The one POST a token may make is to the MCP server: its protocol sends every call as a POST,
+    /// and what keeps it to reading is the tool set, which holds read-only tools only
+    /// (McpToolsTests pins the list).
     /// </summary>
     public static ValidationError? Refusal(string method, PathString path) =>
-        !HttpMethods.IsGet(method) && !HttpMethods.IsHead(method)
+        HttpMethods.IsPost(method) && path.Equals(McpSetup.Path, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : !HttpMethods.IsGet(method) && !HttpMethods.IsHead(method)
             ? new("token.readOnly", "An API token can only read; sign in to change anything")
             : path.StartsWithSegments(ApiTokenEndpoints.Path) || path.StartsWithSegments(CalendarEndpoints.LinkPath)
                 ? new("token.cannotManageTokens", "API tokens are managed from a signed-in session only")

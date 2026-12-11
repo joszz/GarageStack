@@ -461,6 +461,7 @@
 
 /* A name and its button, or a new token and its copy button, on one line. */
 .api-token-form,
+.copy-field,
 .license-plate-form {
   display: flex;
   gap: 0.5rem;
@@ -469,7 +470,8 @@
   align-items: stretch;
 }
 
-.api-token-form .form-control {
+.api-token-form .form-control,
+.copy-field .form-control {
   flex: 1;
   min-width: 0;
 }

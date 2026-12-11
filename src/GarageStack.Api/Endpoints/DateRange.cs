@@ -29,4 +29,38 @@ internal static class DateRange
 
         return null;
     }
+
+    /// <summary>
+    /// Resolves a period of whole local days, both ends included: the last day defaults to
+    /// <paramref name="today"/> and never goes past it, the first to <paramref name="defaultDays"/>
+    /// days before, and the period is cut to its last <paramref name="maxDays"/> days. The error
+    /// when the first day falls after the last.
+    /// </summary>
+    internal static ValidationError? TryResolveDays(
+        DateOnly? from, DateOnly? to, DateOnly today, int defaultDays, int maxDays,
+        out DateOnly first, out DateOnly last)
+    {
+        last = to is { } end && end < today ? end : today;
+        first = from ?? last.AddDays(-(defaultDays - 1));
+
+        if (first > last)
+            return new("range.inverted", "from must not be after to");
+
+        if (last.DayNumber - first.DayNumber >= maxDays)
+            first = last.AddDays(-(maxDays - 1));
+
+        return null;
+    }
+
+    /// <summary>An IANA time zone by its name, or <paramref name="fallback"/> when none is given; false for a name no zone has.</summary>
+    internal static bool TryFindZone(string? timeZone, TimeZoneInfo fallback, out TimeZoneInfo zone)
+    {
+        if (string.IsNullOrWhiteSpace(timeZone))
+        {
+            zone = fallback;
+            return true;
+        }
+
+        return TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out zone!);
+    }
 }
