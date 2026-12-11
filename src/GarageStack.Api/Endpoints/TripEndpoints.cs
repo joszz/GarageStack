@@ -61,7 +61,7 @@ public static class TripEndpoints
         .Produces(StatusCodes.Status204NoContent)
         .WithSummary("Get the newest trip: the one being driven, or else the last one driven");
 
-        // Without the fixes, so a whole tax year fits in one answer.
+        // Without the fixes, so a whole year fits in one answer.
         group.MapGet("/log", async (
             HttpContext httpContext,
             ITripRepository trips,

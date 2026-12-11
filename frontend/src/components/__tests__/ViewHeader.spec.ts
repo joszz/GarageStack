@@ -55,7 +55,7 @@ describe('ViewHeader', () => {
 
   // The cards' info buttons and the page's go together: "Show info icons" in Settings.
   it('leaves the info button out while info icons are switched off', async () => {
-    const wrapper = mountHeader({ title: 'Trip log', subtitle: 'Every trip, for the taxman.' })
+    const wrapper = mountHeader({ title: 'Trip log', subtitle: 'Every trip and where it went.' })
     expect(wrapper.find('.view-header__info').exists()).toBe(true)
 
     useUiSettingsStore(pinia).showCardInfoIcons = false
@@ -65,16 +65,16 @@ describe('ViewHeader', () => {
   })
 
   it('opens the line about the page from its info button', async () => {
-    const wrapper = mountHeader({ title: 'Trip log', subtitle: 'Every trip, for the taxman.' })
+    const wrapper = mountHeader({ title: 'Trip log', subtitle: 'Every trip and where it went.' })
     const info = wrapper.get('.view-header__info')
     expect(info.attributes('aria-label')).toBe(en.common.aboutPage)
-    expect(document.body.textContent).not.toContain('Every trip, for the taxman.')
+    expect(document.body.textContent).not.toContain('Every trip and where it went.')
 
     await info.trigger('click')
 
     const dialog = document.querySelector('[role="dialog"]')
     expect(dialog?.getAttribute('aria-label')).toBe('Trip log')
-    expect(dialog?.textContent).toContain('Every trip, for the taxman.')
+    expect(dialog?.textContent).toContain('Every trip and where it went.')
   })
 
   it('moves the heading, caption and actions to the top bar on a phone, leaving the row empty', async () => {
@@ -90,7 +90,7 @@ describe('ViewHeader', () => {
     actions.id = 'mobile-topbar-page-actions'
 
     const wrapper = mountHeader(
-      { title: 'Trip log', caption: 'November 2026', subtitle: 'Every trip, for the taxman.' },
+      { title: 'Trip log', caption: 'November 2026', subtitle: 'Every trip and where it went.' },
       () => h('button', { class: 'page-action' }, 'Filters'),
     )
     await flushPromises()
@@ -104,7 +104,7 @@ describe('ViewHeader', () => {
     ;(title.querySelector('.view-header__info') as HTMLButtonElement).click()
     await flushPromises()
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Every trip, for the taxman.',
+      'Every trip and where it went.',
     )
   })
 })

@@ -80,7 +80,7 @@ public class Trip
     /// <summary>
     /// The address at either end, as a JSON <see cref="PlaceAddress"/>. Null until the trip log
     /// has looked it up. Kept here rather than in the geocode cache, which expires: a trip log
-    /// kept for the tax year has to show the same address in twelve months.
+    /// kept for a year has to show the same address in twelve months.
     /// </summary>
     public string? StartPlaceJson { get; set; }
     public string? EndPlaceJson { get; set; }

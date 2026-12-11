@@ -913,7 +913,7 @@
     },
     "tripLogExport": {
       "title": "Trip log",
-      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. GarageStack is not certified by any tax authority: check the log before you hand it in.",
+      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings of every trip, in the columns of a Dutch rittenregistratie. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. The log is only as complete as what the car reported: check it before you rely on it.",
       "download": "Download CSV",
       "lookingUp": "Looking up addresses: {n} trip to go | Looking up addresses: {n} trips to go",
       "empty": "No trips in this period."
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Trip log",
-    "subtitle": "Record what each trip was for, with the addresses and odometer readings a tax trip log asks for, and export it as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks. Trips between home and work are marked as commutes: set the places under Settings > Vehicle > Home and work, or from a trip's start or end.",
+    "subtitle": "Every trip and the places it went, with the addresses and odometer readings at either end. Record what each trip was for, and export the log as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks. Trips between home and work are marked as commutes: set the places under Settings > Vehicle > Home and work, or from a trip's start or end.",
     "year": "Year",
     "month": "Month",
     "wholeYear": "Whole year",

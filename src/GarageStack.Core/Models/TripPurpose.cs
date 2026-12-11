@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace GarageStack.Core.Models;
 
 /// <summary>
-/// What a trip was for, as the trip log records it. Kept apart from private driving because tax
-/// rules treat them differently: a Dutch company car counts commuting as business, while a
+/// What a trip was for, as the trip log records it. Kept apart from private driving because
+/// employers and car schemes treat them differently: a Dutch company car counts commuting as business, while a
 /// mileage allowance for a private car usually does not.
 /// </summary>
 [JsonConverter(typeof(TripPurposeJsonConverter))]

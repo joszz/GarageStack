@@ -913,7 +913,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viagens",
-      "desc": "Um mês ou um ano de viagens como planilha, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados antes, o que pode levar um tempo para um ano inteiro. O GarageStack não é certificado por nenhuma autoridade fiscal: confira o registro antes de entregá-lo.",
+      "desc": "Um mês ou um ano de viagens em uma planilha, com os endereços e as leituras do odômetro de cada viagem, nas colunas de um rittenregistratie holandês. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados primeiro, o que pode demorar para um ano inteiro. O registro só é tão completo quanto o que o carro informou: confira antes de confiar nele.",
       "download": "Baixar CSV",
       "lookingUp": "Pesquisando endereços: falta {n} viagem | Pesquisando endereços: faltam {n} viagens",
       "empty": "Nenhuma viagem neste período."
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Registro de viagens",
-    "subtitle": "Registre a finalidade de cada viagem, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige, e exporte o registro como planilha em Configurações > Dados e API. As viagens aparecem aqui alguns minutos depois que o carro estaciona. As viagens entre casa e trabalho são marcadas como casa-trabalho: defina os locais em Configurações > Veículo > Casa e trabalho, ou a partir do início ou do fim de uma viagem.",
+    "subtitle": "Todas as viagens e os lugares por onde passou, com os endereços e as leituras do odômetro no início e no fim. Registre a finalidade de cada viagem e exporte o registro como planilha em Configurações > Dados e API. As viagens aparecem aqui alguns minutos depois de o carro estacionar. As viagens entre casa e o trabalho são marcadas como trajeto casa-trabalho: defina os lugares em Configurações > Veículo > Casa e trabalho, ou no início ou no fim de uma viagem.",
     "year": "Ano",
     "month": "Mês",
     "wholeYear": "Ano inteiro",

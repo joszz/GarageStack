@@ -913,7 +913,7 @@
     },
     "tripLogExport": {
       "title": "Registo de viagens",
-      "desc": "Um mês ou um ano de viagens como folha de cálculo, com os endereços e as leituras do conta-quilómetros que um registo de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados primeiro, o que pode demorar algum tempo para um ano inteiro. O GarageStack não é certificado por nenhuma autoridade fiscal: verifique o registo antes de o entregar.",
+      "desc": "Um mês ou um ano de viagens numa folha de cálculo, com os endereços e as leituras do conta-quilómetros de cada viagem, nas colunas de um rittenregistratie neerlandês. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são primeiro pesquisados, o que pode demorar algum tempo num ano inteiro. O registo só está completo na medida do que o carro comunicou: verifique-o antes de contar com ele.",
       "download": "Transferir CSV",
       "lookingUp": "A pesquisar endereços: falta {n} viagem | A pesquisar endereços: faltam {n} viagens",
       "empty": "Nenhuma viagem neste período."
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Registo de viagens",
-    "subtitle": "Registe a finalidade de cada viagem, com os endereços e as leituras do conta-quilómetros que um registo de viagens para fins fiscais exige, e exporte o registo como folha de cálculo em Definições > Dados e API. As viagens aparecem aqui alguns minutos depois de o carro estacionar. As viagens entre casa e trabalho são marcadas como casa-trabalho: defina os locais em Definições > Veículo > Casa e trabalho, ou a partir do início ou do fim de uma viagem.",
+    "subtitle": "Cada viagem e os sítios para onde foi, com os endereços e as leituras do conta-quilómetros nas duas extremidades. Registe a finalidade de cada viagem e exporte o registo como folha de cálculo em Definições > Dados e API. As viagens aparecem aqui alguns minutos depois de o carro estacionar. As viagens entre casa e trabalho são marcadas como trajeto casa-trabalho: defina os locais em Definições > Veículo > Casa e trabalho, ou a partir do início ou do fim de uma viagem.",
     "year": "Ano",
     "month": "Mês",
     "wholeYear": "Ano inteiro",
