@@ -39,4 +39,42 @@ public class DateRangeTests
 
         Assert.NotNull(DateRange.TryResolve(to.AddHours(-hoursAfterEnd), to, Week, Year, DateTime.UtcNow, out _, out _));
     }
+
+    private static readonly DateOnly Today = new(2026, 12, 10);
+
+    [Fact]
+    public void Days_DefaultToTheLastDaysUpToToday()
+    {
+        Assert.Null(DateRange.TryResolveDays(null, null, Today, 30, 92, out var first, out var last));
+
+        Assert.Equal(Today, last);
+        Assert.Equal(Today.AddDays(-29), first);
+    }
+
+    [Fact]
+    public void Days_NeverGoPastToday_AndAreCutToTheirLastDays()
+    {
+        Assert.Null(DateRange.TryResolveDays(new DateOnly(2020, 1, 1), Today.AddDays(5), Today, 30, 92, out var first, out var last));
+
+        Assert.Equal(Today, last);
+        Assert.Equal(Today.AddDays(-91), first);
+    }
+
+    [Fact]
+    public void Days_WhoseFirstIsAfterTheLast_AreRefused()
+    {
+        Assert.Equal("range.inverted",
+            DateRange.TryResolveDays(Today, Today.AddDays(-1), Today, 30, 92, out _, out _)?.Code);
+    }
+
+    [Fact]
+    public void AZone_IsFoundByItsIanaName_ElseTheFallback()
+    {
+        Assert.True(DateRange.TryFindZone("Europe/Amsterdam", TimeZoneInfo.Utc, out var amsterdam));
+        Assert.True(DateRange.TryFindZone(" ", TimeZoneInfo.Utc, out var fallback));
+
+        Assert.Equal("Europe/Amsterdam", amsterdam.Id);
+        Assert.Same(TimeZoneInfo.Utc, fallback);
+        Assert.False(DateRange.TryFindZone("Mars/Olympus", TimeZoneInfo.Utc, out _));
+    }
 }

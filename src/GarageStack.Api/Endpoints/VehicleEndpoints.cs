@@ -15,7 +15,16 @@ namespace GarageStack.Api.Endpoints;
 public static class VehicleEndpoints
 {
     // What the tyre history dialog charts.
-    private const int TyreHistoryDays = 30;
+    internal const int TyreHistoryDays = 30;
+
+    /// <summary>The days the daily statistics cover when no period is asked for.</summary>
+    internal const int DefaultStatisticsDays = 30;
+
+    /// <summary>The most days the daily statistics read at once.</summary>
+    internal static readonly int LongestStatisticsDays = (int)DateRange.LongestStatisticsSpan.TotalDays;
+
+    internal static readonly ValidationError UnknownTimeZone =
+        new("stats.timeZoneUnknown", "timeZone must be an IANA time zone, such as Europe/Amsterdam");
 
     /// <summary>The log category of the line each command sent from the app writes.</summary>
     internal const string CommandLogCategory = "GarageStack.Commands";
@@ -38,16 +47,7 @@ public static class VehicleEndpoints
         group.MapGet("/", async (IVehicleRepository vehicles, CancellationToken ct) =>
         {
             var all = await vehicles.GetAllAsync(ct);
-            return Results.Ok(all.Select(v =>
-            {
-                var effective = VehicleSettingsResolver.Resolve(v, defaults);
-                return new VehicleListItemDto(
-                    v.Id, v.Vin, v.Model, v.Series, v.CreatedAt, effective.DetectedVehicleType,
-                    v.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
-                    VehicleTypeHelper.SupportsTargetSoc(v), VehicleEquipment.HasPowerTailgate(v),
-                    VehicleEquipment.SeatHeatingMaxLevel(v), VehicleEquipment.HasSteeringWheelHeating(v),
-                    VehicleEquipment.CanHeatBatteryNow(v));
-            }));
+            return Results.Ok(all.Select(v => VehicleListItemDto.From(v, defaults)));
         })
         .Produces<VehicleListItemDto[]>()
         .WithSummary("List all vehicles");
@@ -154,18 +154,14 @@ public static class VehicleEndpoints
         {
             var vehicle = httpContext.ResolvedVehicle();
 
-            // Days are the browser's: a day's total is from its local midnight to the next.
-            if (!TryFindZone(timeZone, out var zone))
-                return ApiProblems.BadRequest("stats.timeZoneUnknown", "timeZone must be an IANA time zone, such as Europe/Amsterdam");
+            // Days are the browser's: a day's total is from its local midnight to the next. A
+            // browser that does not say its zone gets UTC days.
+            if (!DateRange.TryFindZone(timeZone, TimeZoneInfo.Utc, out var zone))
+                return ApiProblems.BadRequest(UnknownTimeZone);
 
             var today = ZoneTime.DateOf(clock.GetUtcNow().UtcDateTime, zone);
-            var last = to is { } end && end < today ? end : today;
-            var first = from ?? last.AddDays(-29);
-            if (first > last)
-                return ApiProblems.BadRequest("range.inverted", "from must not be after to");
-
-            var longest = (int)DateRange.LongestStatisticsSpan.TotalDays;
-            if (last.DayNumber - first.DayNumber >= longest) first = last.AddDays(-(longest - 1));
+            if (DateRange.TryResolveDays(from, to, today, DefaultStatisticsDays, LongestStatisticsDays, out var first, out var last) is { } rangeError)
+                return ApiProblems.BadRequest(rangeError);
 
             return Results.Ok(await telemetry.GetDailyStatsAsync(vehicle.Id, first, last, zone, today, ct));
         })
@@ -181,21 +177,11 @@ public static class VehicleEndpoints
             string? timeZone,
             CancellationToken ct) =>
         {
-            var vehicle = httpContext.ResolvedVehicle();
-            if (!TryFindZone(timeZone, out var zone))
-                return ApiProblems.BadRequest("stats.timeZoneUnknown", "timeZone must be an IANA time zone, such as Europe/Amsterdam");
+            if (!DateRange.TryFindZone(timeZone, TimeZoneInfo.Utc, out var zone))
+                return ApiProblems.BadRequest(UnknownTimeZone);
 
             var today = ZoneTime.DateOf(clock.GetUtcNow().UtcDateTime, zone);
-            var days = await telemetry.GetDailyStatsAsync(vehicle.Id, today.AddDays(-(TyreHistoryDays - 1)), today, zone, today, ct);
-            var trendFrom = today.AddDays(-(TyreTrend.WindowDays - 1));
-            var trend = TyreTrend.Measure(days.Where(d => d.Date >= trendFrom));
-
-            // Decided here, by the same rule the Worker's alert uses, so the dialog never says a
-            // tyre is losing air when no alert would say so, or the other way round.
-            var losing = trend?.Losing(VehicleSettingsResolver.Resolve(vehicle, defaults).Tyres.DropBar)
-                .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.ToString()))
-                .ToList() ?? [];
-            return Results.Ok(new TyreHistoryDto(days, trend, TyreTrend.WindowDays, losing));
+            return Results.Ok(await GetTyreHistoryAsync(httpContext.ResolvedVehicle(), telemetry, defaults, zone, today, ct));
         })
         .Produces<TyreHistoryDto>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -306,16 +292,22 @@ public static class VehicleEndpoints
         .Produces<EquipmentSetting>()
         .WithSummary(summary);
 
-    // A browser that does not say its zone gets UTC days.
-    private static bool TryFindZone(string? timeZone, out TimeZoneInfo zone)
+    /// <summary>
+    /// A month of daily tyre pressures and each tyre's change against the others, with the
+    /// positions losing air decided by the slow-puncture alert's own rule, so neither the dialog
+    /// nor an MCP client ever says a tyre is losing air when no alert would, or the other way round.
+    /// </summary>
+    internal static async Task<TyreHistoryDto> GetTyreHistoryAsync(
+        Vehicle vehicle, ITelemetryRepository telemetry, VehicleDefaults defaults, TimeZoneInfo zone, DateOnly today,
+        CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(timeZone))
-        {
-            zone = TimeZoneInfo.Utc;
-            return true;
-        }
-
-        return TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out zone!);
+        var days = await telemetry.GetDailyStatsAsync(vehicle.Id, today.AddDays(-(TyreHistoryDays - 1)), today, zone, today, ct);
+        var trendFrom = today.AddDays(-(TyreTrend.WindowDays - 1));
+        var trend = TyreTrend.Measure(days.Where(d => d.Date >= trendFrom));
+        var losing = trend?.Losing(VehicleSettingsResolver.Resolve(vehicle, defaults).Tyres.DropBar)
+            .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.ToString()))
+            .ToList() ?? [];
+        return new TyreHistoryDto(days, trend, TyreTrend.WindowDays, losing);
     }
 }
 
@@ -350,7 +342,19 @@ public record VehicleListItemDto(
     bool HasPowerTailgate,
     int SeatHeatingMaxLevel,
     bool HasSteeringWheelHeating,
-    bool CanHeatBatteryNow);
+    bool CanHeatBatteryNow)
+{
+    public static VehicleListItemDto From(Vehicle vehicle, VehicleDefaults defaults)
+    {
+        var effective = VehicleSettingsResolver.Resolve(vehicle, defaults);
+        return new VehicleListItemDto(
+            vehicle.Id, vehicle.Vin, vehicle.Model, vehicle.Series, vehicle.CreatedAt, effective.DetectedVehicleType,
+            vehicle.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
+            VehicleTypeHelper.SupportsTargetSoc(vehicle), VehicleEquipment.HasPowerTailgate(vehicle),
+            VehicleEquipment.SeatHeatingMaxLevel(vehicle), VehicleEquipment.HasSteeringWheelHeating(vehicle),
+            VehicleEquipment.CanHeatBatteryNow(vehicle));
+    }
+}
 
 /// <summary>Whether the vehicle has the equipment, as the user says: it wins over what the car's codes report.</summary>
 public record EquipmentSetting(bool Enabled);

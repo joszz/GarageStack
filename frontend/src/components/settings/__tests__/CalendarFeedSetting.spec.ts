@@ -113,11 +113,11 @@ describe('CalendarFeedSetting', () => {
     await button(wrapper, en.settings.calendarFeed.create).trigger('click')
     await flushPromises()
 
-    await button(wrapper, en.settings.calendarFeed.copy).trigger('click')
+    await button(wrapper, en.common.copy).trigger('click')
     await flushPromises()
 
     expect(writeText).toHaveBeenCalledWith(wrapper.get('input').element.value)
-    expect(wrapper.text()).toContain(en.settings.calendarFeed.copied)
+    expect(wrapper.text()).toContain(en.common.copied)
     vi.unstubAllGlobals()
   })
 
