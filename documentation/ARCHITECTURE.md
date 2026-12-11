@@ -83,6 +83,17 @@ A climate schedule starts one too (see above). The climate card starts a run (`P
 
 Demo mode runs no Worker, so `DemoClimateRunClock` in the Api asks the same planner: a restart counts as done at once, and an end switches the demo car's climate off.
 
+### Walk-away locking
+
+The car reports no key, so whether the driver walked away from a car left unlocked is inferred. The rule is one `AutoLockRule` per car (table `AutoLockRules`, keyed by the vehicle and loaded with it as `Vehicle.AutoLock`), which the Api saves through `GET/PUT /api/vehicles/{vin}/auto-lock`. `AutoLockPolicy` (Core) decides; `AutoLockService` in the Worker asks it about every car with the rule switched on, every minute.
+
+The car is due to be locked when its engine is off, its newest poll says unlocked with every door, the boot and the bonnet closed, the rule's `DelayMinutes` since `LastParkedAt` have passed, and either of these holds:
+
+- **The polls:** every poll since parking shows the car unlocked over at least 5 minutes (`ParkedProblem.Persists`, the rule behind the "left unlocked" alert). Only polls after `LastParkedAt` count: one from the drive would let the 5 minutes run out with the driver still in the seat. The gateway polls a parked car for about 10 minutes after the engine stops, so this lands 7 to 10 minutes after parking.
+- **The phone,** when `UsePhone` is on: within the first hour after parking, one tracker (the app's own fixes from `PhonePositions`, or a Dawarich tracker linked to the car) has a fix near the parked spot and a newest fix, at most 3 minutes old, further away than `PhoneDistanceMeters` (its accuracy taken off). Near first and then far, so a phone that never was at the car does not lock it. The Worker reads the phone only while the polls alone leave the car waiting.
+
+A due lock is claimed first: `HandledParkedAt` is set to the parking it is for, through the rule's `Version` concurrency token, so it is sent once per parking even across a restart, and recorded as no answer until the car gives one. `AutoLockRunner` then sends `lock` through `IVehicleCommandClient` with `BusyCarRetry`, writes the line every command writes in `GarageStack.Commands` (naming walk-away locking instead of an account), records the outcome and trigger on the rule, and sends one push: `auto-locked` when the car confirmed it, otherwise `unlocked-parked`, whose **Lock** button tries again. `PushNotificationCheckService` holds its own `unlocked-parked` alert back while a lock is still to come, and after a confirmed lock for as long as the newest poll is from before it (`AutoLockPolicy.HoldsUnlockedAlert`).
+
 ## Trips
 
 The gateway reports positions, not trips. `TripSegmenter` in Core cuts GPS fixes into trips. A trip ends when the car stands still for five minutes or no fix arrives for half an hour. A trip containing a jump faster than 250 km/h is thrown out as a positioning glitch, and one under 0.1 km never went anywhere. A trip that ends standing still ends at the first parked fix, which the car reports a poll after its last moving one, unless that fix is within 50 m (drift) or would mean a jump faster than 250 km/h. The Worker and the Api both use this one class, so they cannot disagree about where a trip starts and ends.
