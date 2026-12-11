@@ -346,7 +346,7 @@ public static class DemoSeeder
     }
 
     // The ZS locks itself when left unlocked, and did so last night: nothing runs it in demo mode
-    // (there is no Worker), so the last lock is only what the settings show.
+    // (there is no Worker), so the last lock is what the settings show, with the push it sent.
     private static async Task SeedAutoLockAsync(AppDbContext db, CancellationToken ct)
     {
         var lockedAt = DateTime.UtcNow.AddHours(-14);
@@ -359,6 +359,14 @@ public static class DemoSeeder
             LastRunAt = lockedAt,
             LastOutcome = AutoLockOutcome.Locked,
             LastTrigger = AutoLockTrigger.Polls,
+        });
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Car Locked Automatically",
+            Body = "Your car was left unlocked, so GarageStack locked it",
+            CreatedAt = lockedAt,
+            Category = NotificationCategories.AutoLocked,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
         await db.SaveChangesAsync(ct);
     }
