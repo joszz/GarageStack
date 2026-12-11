@@ -11,10 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GarageStack.Tests;
 
 /// <summary>
-/// The API reference: the OpenAPI document, and Scalar's page that shows it. Part of
-/// <see cref="AuthenticationFlowTests"/>, where every test that starts a host belongs.
+/// The API reference: the OpenAPI document, and Scalar's page that shows it.
 /// </summary>
-public partial class AuthenticationFlowTests
+public sealed class ApiReferenceTests : ApiHostTests
 {
     private const string DocumentPath = "/api/openapi/v1.json";
     private const string ReferencePagePath = "/api/reference/";

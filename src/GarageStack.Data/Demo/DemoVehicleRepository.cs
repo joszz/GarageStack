@@ -6,7 +6,21 @@ namespace GarageStack.Data.Demo;
 
 public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleRepository
 {
-    public static readonly Vehicle DemoVehicle = new()
+    /// <summary>
+    /// The ZS EV as the demo starts it, for its id and VIN. The cars a host shows and changes are
+    /// copies of their own (<see cref="DemoOptions.Vehicles"/>), so this one stays as it is.
+    /// </summary>
+    public static readonly Vehicle DemoVehicle = NewDemoVehicle();
+
+    /// <summary>
+    /// A second car, a plug-in hybrid, for trying the car picker. Only there when
+    /// <see cref="DemoOptions.SecondVehicle"/> is on, so the public demo keeps its one car. It has
+    /// telemetry, trips and history of its own (DemoCars.HsPhev). Like <see cref="DemoVehicle"/>,
+    /// the car as it starts.
+    /// </summary>
+    public static readonly Vehicle SecondDemoVehicle = NewSecondDemoVehicle();
+
+    internal static Vehicle NewDemoVehicle() => new()
     {
         Id = 1,
         Vin = "DEMOVIN0000012345",
@@ -22,12 +36,7 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         LicensePlate = "ZZ123Z",
     };
 
-    /// <summary>
-    /// A second car, a plug-in hybrid, for trying the car picker. Only there when
-    /// <see cref="DemoOptions.SecondVehicle"/> is on, so the public demo keeps its one car. It has
-    /// telemetry, trips and history of its own (DemoCars.HsPhev).
-    /// </summary>
-    public static readonly Vehicle SecondDemoVehicle = new()
+    internal static Vehicle NewSecondDemoVehicle() => new()
     {
         Id = 2,
         Vin = "DEMOVIN0000067890",

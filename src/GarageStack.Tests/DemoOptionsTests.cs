@@ -43,24 +43,36 @@ public class DemoOptionsTests
         Assert.NotNull(await twoCars.GetByVinAsync(DemoVehicleRepository.SecondDemoVehicle.Vin, TestContext.Current.CancellationToken));
     }
 
-    // Only the second car is changed: the first is shared with the host tests running alongside.
     [Fact]
     public async Task Repository_KeepsSettingsForTheCarTheyAreFor()
     {
         var ct = TestContext.Current.CancellationToken;
         var twoCars = new DemoVehicleRepository(From("true"));
         var second = DemoVehicleRepository.SecondDemoVehicle;
-        var before = second.Settings;
-        try
-        {
-            await twoCars.SetSettingsAsync(second.Id, new VehicleSettings { HvBatteryCapacityKwh = 17.6 }, ct);
 
-            Assert.Equal(17.6, (await twoCars.GetByVinAsync(second.Vin, ct))!.Settings?.HvBatteryCapacityKwh);
-        }
-        finally
-        {
-            second.Settings = before;
-        }
+        await twoCars.SetSettingsAsync(second.Id, new VehicleSettings { HvBatteryCapacityKwh = 17.6 }, ct);
+
+        Assert.Equal(17.6, (await twoCars.GetByVinAsync(second.Vin, ct))!.Settings?.HvBatteryCapacityKwh);
+    }
+
+    // Each host has cars of its own: the API tests start many hosts at once, and a plate one of
+    // them enters must not show up in another, nor in the cars as the demo starts them.
+    [Fact]
+    public async Task Repository_ChangesItsOwnCars_NotAnotherHostsOrTheOriginals()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var host = new DemoVehicleRepository(From(null));
+        var otherHost = new DemoVehicleRepository(From(null));
+        var car = DemoVehicleRepository.DemoVehicle;
+        var plate = car.LicensePlate;
+
+        await host.SetLicensePlateAsync(car.Id, "XX999X", ct);
+        await host.SetEquipmentAsync(car.Id, Equipment.SteeringWheelHeating, fitted: false, ct);
+
+        Assert.Equal("XX999X", (await host.GetByVinAsync(car.Vin, ct))!.LicensePlate);
+        Assert.Equal(plate, (await otherHost.GetByVinAsync(car.Vin, ct))!.LicensePlate);
+        Assert.Equal(car.ConfigJson, (await otherHost.GetByVinAsync(car.Vin, ct))!.ConfigJson);
+        Assert.Equal("ZZ123Z", car.LicensePlate);
     }
 
     // It reports what a real plug-in hybrid does (BType 2), not a plain hybrid's 0.
