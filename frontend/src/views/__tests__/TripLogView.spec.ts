@@ -255,16 +255,25 @@ describe('TripLogView', () => {
     expect(wrapper.find('.trip-log-totals').text()).toContain('Unclassified (0)')
   })
 
-  // The export and the list of places live in the settings; a trip's end still opens the places.
-  it('has no export or home and work button of its own', async () => {
+  // The export lives in the settings; the places open from the header and from a trip's end.
+  it('has no export button, but one for the places beside the filters', async () => {
     const wrapper = await mountView()
 
-    // The header holds only the filters button; both live under Settings now.
     const actions = wrapper.findAll('.view-header__actions button')
-    expect(actions.map((b) => b.classes())).toEqual([
-      expect.arrayContaining(['toolbar-panel__btn']),
-    ])
-    expect(button(wrapper, 'Home and work')).toHaveLength(0)
+    expect(actions.map((b) => b.classes().includes('toolbar-panel__btn'))).toEqual([false, true])
+    expect(button(wrapper, en.tripLog.places.title)).toHaveLength(1)
+    expect(button(wrapper, 'Export')).toHaveLength(0)
+  })
+
+  it('opens the list of places from the header, with no place started', async () => {
+    const wrapper = await mountView()
+    const modal = wrapper.findComponent({ name: 'CommutePlacesModal' })
+    expect(modal.props('open')).toBe(false)
+
+    await button(wrapper, en.tripLog.places.title)[0]!.trigger('click')
+
+    expect(modal.props('open')).toBe(true)
+    expect(modal.props('pick')).toBeNull()
   })
 
   it('reloads the trips when a place changes, also from the settings', async () => {
