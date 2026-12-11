@@ -54,6 +54,9 @@ try
     builder.Services.AddHostedService<ClimateScheduleService>();
     // Climate kept on past the car's own 10 minutes, started again by the Worker as each runs out.
     builder.Services.AddHostedService<ClimateRunService>();
+    // Walk-away locking: a car parked and left unlocked is locked by the Worker, through the Api.
+    builder.Services.AddSingleton<AutoLockRunner>();
+    builder.Services.AddHostedService<AutoLockService>();
 
     var retention = TelemetryRetentionOptions.From(builder.Configuration);
     if (retention.FullDetailDays is { } fullDetailDays)

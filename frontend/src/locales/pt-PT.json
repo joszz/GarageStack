@@ -600,6 +600,7 @@
       "chargingInterrupted": "Carregamento interrompido",
       "engineStart": "Arranque do motor",
       "unlockedParked": "Destrancado enquanto estacionado",
+      "autoLocked": "Trancado quando ficou destrancado",
       "doorsOpenParked": "Portas abertas enquanto estacionado",
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
       "movedParked": "Movido enquanto estacionado",
@@ -782,6 +783,31 @@
       "hev": "HEV (híbrido não recarregável)",
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
+    },
+    "autoLock": {
+      "label": "Trancar quando fica destrancado",
+      "desc": "O carro não se tranca sozinho quando se afasta. O GarageStack tranca-o assim que o carro informe que está destrancado há 5 minutos após o estacionamento, com todas as portas, a bagageira e o capô fechados. Uma vez por estacionamento, e uma notificação diz se o fez ou se não conseguiu.",
+      "whenLabel": "Quando trancar",
+      "whenDesc": "O carro informa o estado das trancas durante cerca de 10 minutos depois de o motor parar, e só volta a informar na próxima vez que acorda.",
+      "delay": "Aguardar após estacionar",
+      "noDelay": "Sem espera extra",
+      "delayMinutes": "{n} minuto | {n} minutos",
+      "delayHint": "Passados cerca de 10 minutos, tranca com base no último estado informado pelo carro. Se o trançou você próprio entretanto, a tranca não muda nada.",
+      "usePhone": "Trancar também quando o meu telemóvel se afasta",
+      "usePhoneDesc": "Tranca assim que um telemóvel que estava no carro fique mais longe do que a distância abaixo, sem esperar 5 minutos. Precisa do GPS do telemóvel da aplicação (aberta no ecrã) ou de um rastreador Dawarich ligado a este carro.",
+      "phoneDistance": "Distância do carro",
+      "save": "Guardar",
+      "undo": "Desfazer alterações",
+      "saved": "Guardado.",
+      "trigger": {
+        "polls": "o carro continuou a informar que estava destrancado",
+        "phone": "o seu telemóvel afastou-se dele"
+      },
+      "lastRun": {
+        "locked": "Trancado pela última vez às {time}, porque {how}.",
+        "failed": "Tentou trancar às {time}, porque {how}, mas o carro recusou.",
+        "noAnswer": "Tentou trancar às {time}, porque {how}, mas o carro não respondeu."
+      }
     },
     "vehicleSettings": {
       "title": "Definições de {car}",

@@ -10,6 +10,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'charging-interrupted',
   'engine-start',
   'unlocked-parked',
+  'auto-locked',
   'doors-open-parked',
   'windows-open-parked',
   'moved-parked',

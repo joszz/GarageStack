@@ -143,7 +143,9 @@ public class PushNotificationCheckService(
             .Select(r => r with { State = VehicleEquipment.WithoutMissingEquipment(r.State, vehicle) })
             .ToList();
         var alerts = new List<(string key, string title, string body)>();
-        CheckUnlockedWhileParked(readings, alerts);
+        // Walk-away locking sends its own outcome: the car locked, or this alert when it did not.
+        if (!AutoLockPolicy.HoldsUnlockedAlert(vehicle, readings))
+            CheckUnlockedWhileParked(readings, alerts);
         CheckDoorsOpenWhileParked(readings, alerts);
         CheckWindowsOpenWhileParked(readings, alerts);
         if (alerts.Count > 0)

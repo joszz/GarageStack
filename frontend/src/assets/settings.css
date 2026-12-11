@@ -520,11 +520,21 @@
   gap: 0.75rem;
 }
 
-.vehicle-settings-form__actions {
+.vehicle-settings-form__actions,
+.auto-lock-form__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   grid-column: 1 / -1;
+}
+
+/* ── Walk-away locking ───────────────────────────────────── */
+
+/* Its sliders and the phone switch, one under the other at any width. */
+.auto-lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 /* ── Dutch licence plate field (LicensePlateInput) */

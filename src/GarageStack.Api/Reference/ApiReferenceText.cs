@@ -82,6 +82,7 @@ internal static class ApiReferenceText
         ["Maintenance"] = "Service items with their intervals and when they are due, and each item's service history.",
         ["Climate schedules"] = "Climate the Worker switches on at set times on set days.",
         ["Climate runs"] = "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out.",
+        ["Walk-away locking"] = "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone.",
         ["Commute places"] = "Home and work places. Trips between them are labelled as commutes, unless someone chose a purpose.",
         ["Favourite routes"] = "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared.",
         ["RDW"] = "The Dutch registration: APK, insurance and recalls. Answers 404 `rdw.disabled` unless RDW_ENABLED is set.",

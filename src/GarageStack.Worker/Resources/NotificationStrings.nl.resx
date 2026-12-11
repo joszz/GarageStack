@@ -369,4 +369,13 @@
   <data name="DurationHoursMinutes" xml:space="preserve">
     <value>{0} u {1} min</value>
   </data>
+  <data name="AutoLockedTitle" xml:space="preserve">
+    <value>Auto automatisch vergrendeld</value>
+  </data>
+  <data name="AutoLockedBody" xml:space="preserve">
+    <value>Je auto was niet vergrendeld, dus GarageStack heeft hem vergrendeld</value>
+  </data>
+  <data name="AutoLockFailedBody" xml:space="preserve">
+    <value>Je auto staat geparkeerd en is niet vergrendeld, en automatisch vergrendelen lukte niet</value>
+  </data>
 </root>

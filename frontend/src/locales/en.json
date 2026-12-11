@@ -600,6 +600,7 @@
       "chargingInterrupted": "Charging interrupted",
       "engineStart": "Engine start",
       "unlockedParked": "Unlocked while parked",
+      "autoLocked": "Locked when left unlocked",
       "doorsOpenParked": "Doors open while parked",
       "windowsOpenParked": "Windows open while parked",
       "movedParked": "Moved while parked",
@@ -782,6 +783,31 @@
       "hev": "HEV (Hybrid, no plug)",
       "phev": "PHEV (Plug-in Hybrid)",
       "bev": "BEV (Full Electric)"
+    },
+    "autoLock": {
+      "label": "Lock when left unlocked",
+      "desc": "The car does not lock itself when you walk away. GarageStack locks it once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. Once per parking, and a notification says it did, or that it could not.",
+      "whenLabel": "When to lock",
+      "whenDesc": "The car reports its locks for about 10 minutes after the engine stops, and then not until it next wakes.",
+      "delay": "Wait after parking",
+      "noDelay": "No extra wait",
+      "delayMinutes": "{n} minute | {n} minutes",
+      "delayHint": "Past about 10 minutes it locks on the last state the car reported. If you locked it yourself in the meantime, the lock changes nothing.",
+      "usePhone": "Also lock when my phone walks away",
+      "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
+      "phoneDistance": "Distance from the car",
+      "save": "Save",
+      "undo": "Undo changes",
+      "saved": "Saved.",
+      "trigger": {
+        "polls": "the car kept reporting itself unlocked",
+        "phone": "your phone moved away from it"
+      },
+      "lastRun": {
+        "locked": "Last locked on {time}, because {how}.",
+        "failed": "Tried to lock on {time}, because {how}, but the car refused.",
+        "noAnswer": "Tried to lock on {time}, because {how}, but the car did not answer."
+      }
     },
     "vehicleSettings": {
       "title": "Settings for {car}",

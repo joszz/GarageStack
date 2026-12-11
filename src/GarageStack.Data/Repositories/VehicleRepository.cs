@@ -19,7 +19,8 @@ public class VehicleRepository(AppDbContext db, ILogger<VehicleRepository>? logg
     }
 
     public async Task<IReadOnlyList<Vehicle>> GetAllAsync(CancellationToken ct = default) =>
-        await db.Vehicles.AsNoTracking().OrderBy(v => v.Id).ToListAsync(ct);
+        // With walk-away locking, which the parked alerts read too.
+        await db.Vehicles.AsNoTracking().Include(v => v.AutoLock).OrderBy(v => v.Id).ToListAsync(ct);
 
     public Task<Vehicle?> GetByVinAsync(string vin, CancellationToken ct = default) =>
         FindByVinAsync(vin, track: false, ct);
