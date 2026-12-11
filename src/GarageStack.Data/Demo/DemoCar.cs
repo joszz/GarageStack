@@ -137,6 +137,12 @@ internal sealed class DemoCar
     /// </summary>
     public IReadOnlyList<DemoRoute> FavouriteRoutes { get; init; } = [];
 
+    /// <summary>
+    /// The places a visitor finds saved: home, work and a few others with a purpose of their own,
+    /// set where some of the unclassified trips start or end, so the trip log shows automatic labels.
+    /// </summary>
+    public IReadOnlyList<DemoPlace> Places { get; init; } = [];
+
     /// <summary>Trips a phone travelled in, fused as the Worker fuses them.</summary>
     public IReadOnlySet<long> PhoneTrips { get; init; } = new HashSet<long>();
 
@@ -150,3 +156,7 @@ internal sealed class DemoCar
 
 /// <summary>A favourite route the demo starts with: its name and two ends.</summary>
 public sealed record DemoRoute(string Name, (double Latitude, double Longitude) Start, (double Latitude, double Longitude) End);
+
+/// <summary>A place the demo starts with: its kind, name, position and, for another place, its purpose.</summary>
+public sealed record DemoPlace(
+    CommutePlaceKind Kind, string? Label, (double Latitude, double Longitude) At, TripPurpose? Purpose = null);

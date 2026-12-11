@@ -31,8 +31,9 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
     // The two trips each joined trip was made from, as they were, as Trip.JoinedFromJson keeps them.
     private readonly Dictionary<long, DemoJoin> _unjoin = [];
 
-    // Home and work as the API last passed them (RelabelCommutesAsync), for a join to label by, as
-    // the real repository reads them from the database.
+    // The places as last passed to RelabelCommutesAsync (at start by DemoSeeder.LabelTripsAsync, then
+    // by the API after each change), for a join to label by, as the real repository reads them from
+    // the database.
     private IReadOnlyList<CommutePlace> _places = [];
 
     public Task<IReadOnlyList<TripDto>> GetTripsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)

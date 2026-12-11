@@ -41,7 +41,8 @@ internal static partial class DemoCars
         ChargingSchedule = ("00:00", "07:00"),
         BuildTrips = ZsEvTrips,
         // A few of each purpose, a way back labelled as the way out, with the oldest trips left
-        // unclassified so the demo shows every state a trip log line can be in.
+        // unclassified so the demo shows every state a trip log line can be in. The places below
+        // label some of those automatically.
         Purposes = new Dictionary<long, TripPurpose>
         {
             [1] = TripPurpose.Business,
@@ -66,6 +67,18 @@ internal static partial class DemoCars
         [
             new("Home to Utrecht", (52.3676, 4.9041), (52.0907, 5.1215)),
             new("Home to Haarlem", (52.3676, 4.9041), (52.3871, 4.6458)),
+        ],
+        // Set where the unclassified trips go, so each automatic label shows: the way home from
+        // the office in Amersfoort is a commute, the trips to and from Mum's house in Utrecht are
+        // private, and the day out to the client in Tilburg is business. The way to Utrecht that was
+        // marked as business stays so, and the trips to Amstelveen and home from Breda stay
+        // unclassified.
+        Places =
+        [
+            new(CommutePlaceKind.Home, null, (52.3676, 4.9041)),
+            new(CommutePlaceKind.Work, "Office Amersfoort", (52.1561, 5.3878)),
+            new(CommutePlaceKind.Other, "Mum's house", (52.0907, 5.1215), TripPurpose.Private),
+            new(CommutePlaceKind.Other, "Client Tilburg", (51.5556, 5.0915), TripPurpose.Business),
         ],
         // Trips a phone travelled in, fused as the Worker fuses them (Dawarich or the installed
         // app), so the map's dotted phone stretches and its Phone GPS layer show in the demo too.

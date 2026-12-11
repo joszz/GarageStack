@@ -2,6 +2,7 @@ using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Demo;
+using GarageStack.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarageStack.Tests;
@@ -217,6 +218,49 @@ public class DemoCarsTests
         // Something of its own in the bell, for the bell filtered to the second car.
         Assert.Contains(await db.AppNotifications.ToListAsync(ct),
             n => n.VehicleId == Hs.Id && n.Category == NotificationCategories.ChargingComplete);
+    }
+
+    // Each car's saved places label its unclassified trips at start, every automatic label once,
+    // while the purposes a visitor finds chosen stay as they are.
+    [Fact]
+    public async Task TheSeededPlaces_LabelEachCarsUnclassifiedTrips()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var demo = new DemoOptions(SecondVehicle: true);
+        var trips = new DemoTripRepository();
+
+        await DemoSeeder.SeedAsync(db, rdwEnabled: true, demo, ct);
+        await DemoSeeder.LabelTripsAsync(demo.Vehicles, new CommutePlaceRepository(db), trips, ct);
+
+        async Task<Dictionary<long, TripLogEntry>> LogAsync(int vehicleId) =>
+            (await trips.GetLogAsync(vehicleId, From, To, ct)).ToDictionary(e => e.Id);
+        var zs = await LogAsync(Zs.Id);
+        var hs = await LogAsync(Hs.Id);
+
+        // The ZS: home from the office, to and from Mum's house, the day out to the client.
+        Assert.Equal(TripPurpose.Commute, zs[15].Purpose);
+        Assert.Equal(TripPurpose.Private, zs[14].Purpose);
+        Assert.Equal(TripPurpose.Private, zs[9].Purpose);
+        Assert.Equal(TripPurpose.Business, zs[12].Purpose);
+        Assert.Equal(TripPurpose.Business, zs[10].Purpose);
+        Assert.Null(zs[8].Purpose);
+        Assert.Null(zs[13].Purpose);
+        // A trip to Mum's house a visitor marked as business stays business.
+        Assert.Equal((TripPurpose.Business, false), (zs[4].Purpose, zs[4].PurposeIsAutomatic));
+        // The HS: to the tennis club and on from there; home from the city centre stays open.
+        Assert.Equal(TripPurpose.Private, hs[113].Purpose);
+        Assert.Equal(TripPurpose.Private, hs[114].Purpose);
+        Assert.Null(hs[115].Purpose);
+
+        foreach (var (car, log) in new[] { (DemoCars.ZsEv, zs), (DemoCars.HsPhev, hs) })
+        {
+            Assert.All(log.Values.Where(e => car.Purposes.ContainsKey(e.Id)),
+                e => Assert.Equal((car.Purposes[e.Id], false), (e.Purpose!.Value, e.PurposeIsAutomatic)));
+            Assert.All(log.Values.Where(e => !car.Purposes.ContainsKey(e.Id)),
+                e => Assert.Equal(e.Purpose is not null, e.PurposeIsAutomatic));
+        }
     }
 
     [Fact]

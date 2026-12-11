@@ -1,4 +1,5 @@
 using GarageStack.Core.Helpers;
+using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,8 +7,8 @@ namespace GarageStack.Data.Demo;
 
 /// <summary>
 /// Fills the in-memory demo database with the demo cars and, for each, a handful of maintenance
-/// items in various due states, climate schedules and the weekly summary the Worker would have sent,
-/// so those pages and their dashboard cards have something to show. The first car also gets an RDW
+/// items in various due states, climate schedules, saved places and the weekly summary the Worker
+/// would have sent, so those pages and their dashboard cards have something to show. The first car also gets an RDW
 /// lookup (with the two notifications the Worker would have sent about it); the second has no plate,
 /// so its RDW card shows the field to enter one. Each car's differ, so switching cars shows it.
 /// Telemetry and trips come from the in-memory demo repositories instead.
@@ -42,6 +43,8 @@ public static class DemoSeeder
                 await SeedWeeklySummaryAsync(db, DemoCars.For(vehicle.Id), ct);
             if (!await db.FavouriteRoutes.AnyAsync(r => r.VehicleId == vehicle.Id, ct))
                 await SeedFavouriteRoutesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
+            if (!await db.CommutePlaces.AnyAsync(p => p.VehicleId == vehicle.Id, ct))
+                await SeedPlacesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
         }
 
         if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id)
@@ -55,6 +58,35 @@ public static class DemoSeeder
         await SeedZsEvMaintenanceAsync(db, ct);
         if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id))
             await SeedHsPhevMaintenanceAsync(db, ct);
+    }
+
+    /// <summary>
+    /// Labels each car's demo trips by its saved places, as the API does after every change to them:
+    /// the demo trips start with only the purposes a visitor would have chosen.
+    /// </summary>
+    /// <param name="vehicles">The demo cars running, as <see cref="DemoOptions.Vehicles"/> gives them.</param>
+    /// <param name="places">Reads each car's places, as the API lists them.</param>
+    /// <param name="trips">The demo trip repository, whose unclassified trips get labelled.</param>
+    /// <param name="ct">Cancels the labelling.</param>
+    public static async Task LabelTripsAsync(
+        IEnumerable<Vehicle> vehicles, ICommutePlaceRepository places, ITripRepository trips, CancellationToken ct = default)
+    {
+        foreach (var vehicle in vehicles)
+            await trips.RelabelCommutesAsync(vehicle.Id, await places.ListAsync(vehicle.Id, ct), ct);
+    }
+
+    private static async Task SeedPlacesAsync(AppDbContext db, DemoCar car, int vehicleId, CancellationToken ct)
+    {
+        db.CommutePlaces.AddRange(car.Places.Select(place => new CommutePlace
+        {
+            VehicleId = vehicleId,
+            Kind = place.Kind,
+            Label = place.Label,
+            Purpose = place.Purpose,
+            Latitude = place.At.Latitude,
+            Longitude = place.At.Longitude,
+        }));
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task SeedFavouriteRoutesAsync(AppDbContext db, DemoCar car, int vehicleId, CancellationToken ct)

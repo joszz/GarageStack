@@ -432,9 +432,10 @@ public partial class AuthenticationFlowTests
         Assert.Contains(" kWh", summary.GetProperty("body").GetString());
     }
 
-    // Through the whole stack: setting home and work labels an unclassified demo trip between them
-    // straight away, a second home is refused, and removing them takes the label off again. Places are removed at the end,
-    // since the demo database is shared by every host in this run.
+    // Through the whole stack: the demo starts with places that label some of its trips; with those
+    // removed, setting home and work labels an unclassified demo trip between them straight away, a
+    // second home is refused, and removing them takes the label off again. Places are removed at the
+    // end, since the demo database is shared by every host in this run; the next host seeds them again.
     [Fact]
     public async Task CommutePlaces_LabelTheTripBetweenThem_AndRemovingThemUndoesIt()
     {
@@ -455,9 +456,17 @@ public partial class AuthenticationFlowTests
             .Replace("+", "%2B", StringComparison.Ordinal);
         async Task<TripLogEntry> EntryAsync(long id) =>
             (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!.Single(e => e.Id == id);
+        var placesUrl = $"/api/vehicles/{vin}/commute-places";
+
+        // The seeded places labelled the demo's trips at start, and removing them takes that off.
+        var seeded = (await client.GetFromJsonAsync<List<CommutePlaceDto>>(placesUrl, ct))!;
+        Assert.Contains(seeded, p => p.Kind == CommutePlaceKind.Other);
+        Assert.Contains((await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!, e => e.PurposeIsAutomatic);
+        foreach (var place in seeded)
+            await client.DeleteAsync($"{placesUrl}/{place.Id}", ct);
+        Assert.DoesNotContain((await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!, e => e.PurposeIsAutomatic);
 
         var open = (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!.First(e => e.Purpose is null);
-        var placesUrl = $"/api/vehicles/{vin}/commute-places";
 
         var home = await (await client.PostAsJsonAsync(placesUrl,
             new { kind = "home", latitude = open.StartLatitude, longitude = open.StartLongitude }, ct))
