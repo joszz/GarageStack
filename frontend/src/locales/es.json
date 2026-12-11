@@ -913,7 +913,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viaje",
-      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero. GarageStack no está certificado por ninguna autoridad fiscal: revisa el registro antes de entregarlo.",
+      "desc": "Un mes o un año de viajes como una hoja de cálculo, con las direcciones y las lecturas del odómetro de cada viaje, en las columnas de un rittenregistratie neerlandés. Los viajes ocultos quedan fuera. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato en un año completo. El registro está tan completo como lo que comunicó el coche: consúltelo antes de confiar en él.",
       "download": "Descargar CSV",
       "lookingUp": "Buscando direcciones: falta {n} viaje | Buscando direcciones: faltan {n} viajes",
       "empty": "No hay viajes en este período."
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Registro de viaje",
-    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar. Los trayectos entre el hogar y el trabajo se marcan como conmutación: define los lugares en Ajustes > Vehículo > Hogar y trabajo, o desde el inicio o el final de un trayecto.",
+    "subtitle": "Todos los viajes y los lugares a los que se dirigió, con las direcciones y las lecturas del odómetro en cada extremo. Registre el motivo de cada viaje y exporte el registro como una hoja de cálculo en Ajustes > Datos y API. Los viajes aparecen aquí unos minutos después de que el coche estacione. Los viajes entre el hogar y el trabajo se marcan como desplazamientos: indique los lugares en Ajustes > Vehículo > Hogar y trabajo, o desde el inicio o el final de un viaje.",
     "year": "Año",
     "month": "Mes",
     "wholeYear": "Año completo",

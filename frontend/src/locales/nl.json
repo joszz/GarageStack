@@ -913,7 +913,7 @@
     },
     "tripLogExport": {
       "title": "Rittenregistratie",
-      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden die een rittenregistratie vraagt. Verborgen ritten blijven buiten de export. Adressen die nog niet zijn opgezocht, worden eerst opgezocht; voor een heel jaar kan dat even duren. GarageStack is door geen enkele belastingdienst gecertificeerd: controleer de registratie voordat je die inlevert.",
+      "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden van elke rit, in de kolommen van een Nederlandse rittenregistratie. Verborgen ritten worden weggelaten. Adressen die nog niet opgezocht zijn, worden eerst opgezocht, wat bij een heel jaar even kan duren. Het logboek is zo compleet als wat de auto doorgeeft: controleer het voordat je erop vertrouwt.",
       "download": "CSV downloaden",
       "lookingUp": "Adressen opzoeken: nog {n} rit | Adressen opzoeken: nog {n} ritten",
       "empty": "Geen ritten in deze periode."
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Rittenregistratie",
-    "subtitle": "Leg per rit vast waarvoor die was, met de adressen en kilometerstanden die een rittenregistratie vraagt, en exporteer de registratie als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto geparkeerd is. Ritten tussen thuis en werk worden als woon-werk ingedeeld: stel de plaatsen in onder Instellingen > Voertuig > Thuis en werk, of vanaf het begin of eind van een rit.",
+    "subtitle": "Alle ritten en de plekken waar hij naartoe ging, met de adressen en kilometerstanden aan het begin en eind. Leg vast waar elke rit voor was en exporteer het logboek als spreadsheet onder Instellingen > Data & API. Ritten verschijnen hier een paar minuten nadat de auto parkeert. Ritten tussen thuis en werk worden als woon-werk gemarkeerd: stel de plekken in onder Instellingen > Voertuig > Thuis en werk, of bij het begin of eind van een rit.",
     "year": "Jaar",
     "month": "Maand",
     "wholeYear": "Heel het jaar",

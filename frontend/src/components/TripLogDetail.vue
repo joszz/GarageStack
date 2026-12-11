@@ -108,7 +108,7 @@ const durationLabel = computed(() =>
 
 const purposeKey = computed(() => props.entry.purpose ?? 'unclassified')
 
-// The odometer at either end, which the tax log records; the list leaves it to this detail.
+// The odometer at either end, which the log records; the list leaves it to this detail.
 const odometerLabel = computed(() => {
   const start = units.value.measure('distance', props.entry.odometerStartKm)
   const finish = units.value.measure('distance', props.entry.odometerEndKm)
