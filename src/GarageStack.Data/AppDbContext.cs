@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<ClimateSchedule> ClimateSchedules => Set<ClimateSchedule>();
     public DbSet<ClimateRun> ClimateRuns => Set<ClimateRun>();
+    public DbSet<AutoLockRule> AutoLockRules => Set<AutoLockRule>();
     public DbSet<CommutePlace> CommutePlaces => Set<CommutePlace>();
     public DbSet<FavouriteRoute> FavouriteRoutes => Set<FavouriteRoute>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
@@ -338,6 +339,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(s => s.Vehicle)
              .WithMany()
              .HasForeignKey(s => s.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AutoLockRule>(e =>
+        {
+            // One per car, found by it.
+            e.HasKey(r => r.VehicleId);
+            // Stored by name so the columns read the same in a query or a backup as in the API.
+            e.Property(r => r.LastOutcome).HasConversion<string>().HasMaxLength(16);
+            e.Property(r => r.LastTrigger).HasConversion<string>().HasMaxLength(16);
+            e.Property(r => r.LastDetail).HasMaxLength(AutoLockLimits.DetailMaxLength);
+            e.Property(r => r.Version).IsConcurrencyToken();
+            e.HasOne<Vehicle>()
+             .WithOne(v => v.AutoLock)
+             .HasForeignKey<AutoLockRule>(r => r.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
         });
 

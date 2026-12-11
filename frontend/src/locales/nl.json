@@ -600,6 +600,7 @@
       "chargingInterrupted": "Laden onderbroken",
       "engineStart": "Motor gestart",
       "unlockedParked": "Ontgrendeld terwijl geparkeerd",
+      "autoLocked": "Vergrendeld terwijl opengelaten",
       "doorsOpenParked": "Portier open terwijl geparkeerd",
       "windowsOpenParked": "Raam open terwijl geparkeerd",
       "movedParked": "Verplaatst terwijl geparkeerd",
@@ -782,6 +783,31 @@
       "hev": "HEV (Hybride, geen stekker)",
       "phev": "PHEV (Plug-in hybride)",
       "bev": "BEV (Volledig elektrisch)"
+    },
+    "autoLock": {
+      "label": "Vergrendelen terwijl opengelaten",
+      "desc": "De auto gaat niet vanzelf op slot als je wegloopt. GarageStack vergrendelt hem zodra de auto 5 minuten na het parkeren heeft gemeld dat hij niet op slot is, met elk portier, de kofferbak en de motorkap dicht. Eén keer per parkeerbeurt, en een melding zegt of dat lukte of niet.",
+      "whenLabel": "Wanneer vergrendelen",
+      "whenDesc": "De auto meldt ongeveer 10 minuten na het stoppen van de motor zijn vergrendelstatus, en daarna pas weer als hij de volgende keer wakker wordt.",
+      "delay": "Wachten na parkeren",
+      "noDelay": "Geen extra wachten",
+      "delayMinutes": "{n} minuut | {n} minuten",
+      "delayHint": "Na ongeveer 10 minuten vergrendelt hij op basis van de laatste status die de auto meldde. Als je in de tussentijd zelf op slot deed, verandert vergrendelen niets.",
+      "usePhone": "Ook vergrendelen als mijn telefoon weggaat",
+      "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Heeft Phone GPS uit de app (open op het scherm) of een Dawarich-tracker nodig die aan deze auto is gekoppeld.",
+      "phoneDistance": "Afstand van de auto",
+      "save": "Opslaan",
+      "undo": "Wijzigingen ongedaan maken",
+      "saved": "Opgeslagen.",
+      "trigger": {
+        "polls": "de auto bleef melden dat hij niet op slot is",
+        "phone": "je telefoon bewoog zich van de auto weg"
+      },
+      "lastRun": {
+        "locked": "Voor het laatst vergrendeld op {time}, omdat {how}.",
+        "failed": "Poging tot vergrendelen op {time}, omdat {how}, maar de auto weigerde.",
+        "noAnswer": "Poging tot vergrendelen op {time}, omdat {how}, maar de auto reageerde niet."
+      }
     },
     "vehicleSettings": {
       "title": "Instellingen voor {car}",

@@ -39,7 +39,7 @@ And on a phone, with a single trip snapped to the roads and coloured against the
 
 <!-- markdownlint-enable MD033 -->
 
-The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
+The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
 
 **Want to try it?** Read [MG iSmart account and session limits](#mg-ismart-account-and-session-limits) first, because GarageStack and the MG app cannot be signed in to the same account at once, then pick an [installation option](#installation). A single `docker run` is enough to get going.
 
@@ -49,7 +49,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - [MG iSmart account and session limits](#mg-ismart-account-and-session-limits)
 - [Prerequisites](#prerequisites) and [Installation](#installation)
 - [Updating](#updating), [Monitoring](#monitoring) and [Backup and restore](#backup-and-restore)
-- [Push notifications](#push-notifications)
+- [Push notifications](#push-notifications) and [Walk-away locking](#walk-away-locking)
 - [Trip log](#trip-log), [Charge history](#charge-history) and the [Planner](#planner): [Climate schedules](#climate-schedules) and [Maintenance](#maintenance)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Homepage dashboard widget](#homepage-dashboard-widget), [Read-only API tokens](#read-only-api-tokens) and [Calendar feed](#calendar-feed)
@@ -72,6 +72,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Remote commands** -- Trigger climate pre-conditioning (normal climate, fan only or front defrost) for 10 to 40 minutes, lock or unlock the car, open the boot, and activate the horn and lights remotely from the dashboard. On a plug-in car also start or stop charging, lock or unlock the charging cable, switch battery heating on or off, set the charging and battery heating schedules, and set the charge current limit and, where the car takes one, the charge target. Unlocking the car, opening the boot, stopping a charge and unlocking the cable ask for a second tap. Each command reports whether the car carried it out, and if it refused, the reason the MG servers gave; one the car never answered says so rather than passing for done. The doors show as locked or unlocked only once the car has carried the command out. Each command sent from the app is logged with the account that sent it.
 - **Longer climate** -- The car stops remote climate after 10 minutes by itself. Switching climate on in GarageStack keeps it on for 10, 20, 30 or 40 minutes: the server starts it again each time the car's 10 minutes run out, and the climate card says until when and offers ten minutes more. See [Keeping climate on longer](#keeping-climate-on-longer).
 - **Climate schedules** -- Switch climate on at a set time on chosen weekdays, or once. A schedule sets the temperature or mode, how long it stays on (10 to 40 minutes), seat heating and the rear defroster, and can skip mild days by the car's outside temperature. Schedules run on the server, so no browser needs to be open, and each run sends a push notification saying whether the car started climate.
+- **Walk-away locking** -- MG cars do not lock themselves when you walk away. Switched on per car, GarageStack locks a car left unlocked after parking, once the car's own reports say you have gone or as soon as your phone moves away from it, and tells you it did. See [Walk-away locking](#walk-away-locking).
 - **Push notifications** -- Browser and in-app alerts for key events: engine started, low or high tyre pressure, a slow puncture, low EV battery, low fuel, a weak 12V battery, car left unlocked, doors or windows left open, the car moving while parked, arriving at or leaving home or work, a charge that finished or stopped early, maintenance coming due, the APK running out or a recall on a Dutch plate, a climate schedule that ran, climate about to stop (with a button to keep it on longer), the messages the official MG app receives, and data that stopped arriving because the MG sign-in failed or the car went quiet. Each device chooses which ones it gets.
 - **Homepage widget** -- A read-only API endpoint for the [gethomepage.dev](https://gethomepage.dev) Custom API widget, exposing key vehicle stats at a glance, along with the APK days left, open recalls, the maintenance due next and the last trip.
 - **Log viewer** -- The Logs page shows the entries of the API's and the Worker's log files, newest first and older ones loading as you scroll, filtered by service, level and text, with exceptions folded open on request and a live mode that adds what was written every ten seconds. The files themselves stay on the server, one per day (`LOG_RETAINED_FILES`).
@@ -390,7 +391,8 @@ GarageStack checks your vehicle's state every 5 minutes and sends both a browser
 | Low 12V battery | 12V battery below `AUX_BATTERY_LOW_VOLT` (default 12.0 V) on several polls in a row while the engine is off. Sent once per parking, and again only when the voltage has dropped another 0.3 V since the last warning |
 | No data from the car | Nothing reported for `STALE_DATA_HOURS` (default 48 hours): the MG session, the gateway or the car's connection needs a look |
 | MG sign-in failed | The gateway could not sign in to the MG account, so no new data arrives (sent once per outage, as it happens) |
-| Car left unlocked | `doors/locked = false` while engine is off |
+| Car left unlocked | `doors/locked = false` while engine is off. With [walk-away locking](#walk-away-locking) on and everything closed, sent only when its lock did not go through |
+| Locked when left unlocked | [Walk-away locking](#walk-away-locking) locked the car, and the car confirmed it |
 | Door left open | Any door, boot, or bonnet open while engine is off |
 | Window left open | Any window open while engine is off |
 | Moved while parked | The car reports a position more than 1.5 km from where it parked, with the engine off: towed, lifted onto a truck, or taken on a ferry. Sent once per parking, with the car's first report after the move (a sleeping car only reports now and then) |
@@ -455,6 +457,19 @@ Copy the public key to `VAPID_PUBLIC_KEY` and the private key to `VAPID_PRIVATE_
 Note: "keys left in the car" is not currently supported because the SAIC MQTT gateway does not expose a key-in-vehicle sensor.
 
 ---
+
+## Walk-away locking
+
+MG cars do not lock themselves when you walk away: the official app only warns. With **Lock when left unlocked** switched on in Settings > Vehicle, GarageStack locks the car for you.
+
+The car does not report where its key is, so GarageStack goes by what it does report. It locks the car once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. The gateway polls a parked car every 2.5 minutes or so for about 10 minutes after the engine stops, so this usually happens 7 to 10 minutes after you park. A car with a door open is not locked: **Door left open** tells you about it instead.
+
+Two settings change when it locks:
+
+- **Wait after parking** (0 to 60 minutes) holds the lock back longer, for a car you often leave open while unloading. Past about 10 minutes the car no longer reports, so the lock goes by the last state it reported. If you locked it yourself in the meantime, the lock changes nothing.
+- **Also lock when my phone walks away** locks as soon as a phone that was at the car is further away than the distance you choose (50 to 1000 m), without waiting the 5 minutes. It needs the phone's position: [Phone GPS](documentation/PHONE_GPS.md) from the installed app while it is open on screen, or a Dawarich tracker linked to the car. Only the first hour after parking counts.
+
+It locks at most once per parking. When the car confirms the lock, you get **Locked when left unlocked**. When the car refused or did not answer, you get **Car left unlocked** with its **Lock** button instead, and while a lock is still to come, that alert waits for it. Each lock is logged under `GarageStack.Commands`, like the commands sent from the app, and Settings > Vehicle shows when the last one was and why.
 
 ## Trip log
 

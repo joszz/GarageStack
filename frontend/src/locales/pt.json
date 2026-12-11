@@ -600,6 +600,7 @@
       "chargingInterrupted": "Carregamento interrompido",
       "engineStart": "Partida do motor",
       "unlockedParked": "Destrancado enquanto estacionado",
+      "autoLocked": "Trancado quando ficou destrancado",
       "doorsOpenParked": "Portas abertas enquanto estacionado",
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
       "movedParked": "Movido enquanto estacionado",
@@ -782,6 +783,31 @@
       "hev": "HEV (híbrido, sem plugue)",
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
+    },
+    "autoLock": {
+      "label": "Trancar quando ficar destrancado",
+      "desc": "O carro não se tranca sozinho quando você se afasta. O GarageStack o tranca depois que o carro informar destrancado por 5 minutos após estacionar, com todas as portas, o porta-malas e o capô fechados. Uma vez por estacionamento, e uma notificação avisa se conseguiu ou não.",
+      "whenLabel": "Quando trancar",
+      "whenDesc": "O carro informa o estado das trancas por cerca de 10 minutos após o motor parar, e depois só volta a informar quando acordar de novo.",
+      "delay": "Esperar após estacionar",
+      "noDelay": "Sem espera extra",
+      "delayMinutes": "{n} minuto | {n} minutos",
+      "delayHint": "Depois de cerca de 10 minutos, ele tranca com base no último estado informado pelo carro. Se você mesmo trancou nesse meio tempo, a trancada não muda nada.",
+      "usePhone": "Trancar também quando meu celular se afastar",
+      "usePhoneDesc": "Tranca assim que um celular que estava no carro fique mais longe que a distância abaixo, sem esperar 5 minutos. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
+      "phoneDistance": "Distância do carro",
+      "save": "Salvar",
+      "undo": "Desfazer alterações",
+      "saved": "Salvo.",
+      "trigger": {
+        "polls": "o carro continuou informando que estava destrancado",
+        "phone": "seu celular se afastou dele"
+      },
+      "lastRun": {
+        "locked": "Última trancada às {time}, porque {how}.",
+        "failed": "Tentou trancar às {time}, porque {how}, mas o carro recusou.",
+        "noAnswer": "Tentou trancar às {time}, porque {how}, mas o carro não respondeu."
+      }
     },
     "vehicleSettings": {
       "title": "Configurações de {car}",

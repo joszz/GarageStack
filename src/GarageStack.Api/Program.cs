@@ -191,6 +191,7 @@ try
     app.MapMaintenanceEndpoints();
     app.MapClimateScheduleEndpoints();
     app.MapClimateRunEndpoints();
+    app.MapAutoLockEndpoints();
     app.MapCommutePlaceEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();

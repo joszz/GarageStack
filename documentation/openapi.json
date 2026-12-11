@@ -5944,6 +5944,147 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/auto-lock": {
+      "get": {
+        "tags": [
+          "Walk-away locking"
+        ],
+        "summary": "Whether the car is locked when left unlocked, how, and how the last lock went",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoLockDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Walk-away locking"
+        ],
+        "summary": "Switch walk-away locking on or off and set when it locks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoLockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/commute-places": {
       "get": {
         "tags": [
@@ -7966,6 +8107,185 @@
             "type": "boolean"
           }
         }
+      },
+      "AutoLockDto": {
+        "required": [
+          "enabled",
+          "delayMinutes",
+          "usePhone",
+          "phoneDistanceMeters",
+          "lastRunAt",
+          "lastOutcome",
+          "lastTrigger",
+          "lastDetail"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean"
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastOutcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockOutcome"
+              }
+            ]
+          },
+          "lastTrigger": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockTrigger"
+              }
+            ]
+          },
+          "lastDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The rule, with how the last lock went: when, what made it lock, and the car's answer."
+      },
+      "AutoLockOutcome": {
+        "enum": [
+          "locked",
+          "failed",
+          "noAnswer",
+          null
+        ]
+      },
+      "AutoLockRequest": {
+        "required": [
+          "enabled",
+          "delayMinutes",
+          "usePhone",
+          "phoneDistanceMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean"
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Walk-away locking as the user sets it. DelayMinutes (0 to 60) is how long after parking it waits\nat least; UsePhone also locks as soon as a phone seen at the car is PhoneDistanceMeters (50 to\n1000) away from it."
+      },
+      "AutoLockRule": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "description": "How long after parking it waits at least, in minutes. The polls alone already take five\nminutes; this holds a lock the phone would send sooner, or waits longer than the polls.",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean",
+            "description": "Also lock as soon as the phone is seen moving away from the parked car."
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "description": "How far the phone has to be from the parked car to count as gone, in metres.",
+            "format": "int32"
+          },
+          "handledParkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The parking (DateTime? Vehicle.LastParkedAt) the last lock was sent for: one lock per\nparking, and claimed before it is sent, so a restarting Worker never sends it twice.",
+            "format": "date-time"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastOutcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockOutcome"
+              }
+            ]
+          },
+          "lastTrigger": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What locked it on the last run: the polls, or the phone.",
+                "$ref": "#/components/schemas/AutoLockTrigger"
+              }
+            ]
+          },
+          "lastDetail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The gateway's reason when the last lock failed, as it gave it."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Bumped on every save. The Api (settings) and the Worker (claiming a lock, recording how it\nwent) both write the row, and this keeps either from overwriting the other unseen.",
+            "format": "int32"
+          }
+        },
+        "description": "Walk-away locking for one car: when it is parked and left unlocked, the Worker locks it. The car\nreports no key, so walking away is read from the gateway's polls (still unlocked for a while),\nand from the phone moving away from the car when bool AutoLockRule.UsePhone is on. One row per car,\nmade on the first save; no row is switched off. See AutoLockPolicy."
+      },
+      "AutoLockTrigger": {
+        "enum": [
+          "polls",
+          "phone",
+          null
+        ]
       },
       "CalendarLinkDto": {
         "required": [
@@ -12034,6 +12354,17 @@
             ],
             "format": "double"
           },
+          "autoLock": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Walk-away locking, or null when it was never set up for this car.",
+                "$ref": "#/components/schemas/AutoLockRule"
+              }
+            ]
+          },
           "lastMessageId": {
             "type": [
               "null",
@@ -13124,6 +13455,10 @@
     {
       "name": "Vehicles",
       "description": "The cars: their latest telemetry, statistics, charge sessions and tyre pressures, their own settings, and the commands sent to them."
+    },
+    {
+      "name": "Walk-away locking",
+      "description": "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone."
     },
     {
       "name": "Widget",

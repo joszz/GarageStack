@@ -600,6 +600,7 @@
       "chargingInterrupted": "Carga interrumpida",
       "engineStart": "Arranque del motor",
       "unlockedParked": "Coche desbloqueado mientras está aparcado",
+      "autoLocked": "Bloqueado cuando se quedó desbloqueado",
       "doorsOpenParked": "Puertas abiertas mientras el coche está aparcado",
       "windowsOpenParked": "Ventanas abiertas mientras el coche está aparcado",
       "movedParked": "El coche se ha movido estando aparcado",
@@ -782,6 +783,31 @@
       "hev": "HEV (híbrido, sin enchufe)",
       "phev": "PHEV (híbrido enchufable)",
       "bev": "BEV (completamente eléctrico)"
+    },
+    "autoLock": {
+      "label": "Bloquear cuando se queda desbloqueado",
+      "desc": "El coche no se bloquea solo cuando te alejas. GarageStack lo bloquea cuando el coche ha informado de que está desbloqueado durante 5 minutos después de aparcar, con todas las puertas, el maletero y el capó cerrados. Una vez por estacionamiento, y una notificación indica que lo hizo o que no pudo.",
+      "whenLabel": "Cuándo bloquear",
+      "whenDesc": "El coche informa del estado de sus cerraduras durante unos 10 minutos después de que el motor se detiene, y luego no vuelve a hacerlo hasta que se despierta la próxima vez.",
+      "delay": "Esperar después de aparcar",
+      "noDelay": "Sin espera adicional",
+      "delayMinutes": "{n} minuto | {n} minutos",
+      "delayHint": "Pasados unos 10 minutos, bloquea según el último estado que informó el coche. Si lo bloqueaste tú mismo mientras tanto, el bloqueo no cambia nada.",
+      "usePhone": "Bloquear también cuando se aleje mi teléfono",
+      "usePhoneDesc": "Bloquea en cuanto un teléfono que estaba en el coche esté más lejos que la distancia indicada abajo, sin esperar 5 minutos. Necesita el GPS del teléfono de la aplicación (abierta en pantalla) o un rastreador de Dawarich vinculado a este coche.",
+      "phoneDistance": "Distancia desde el coche",
+      "save": "Guardar",
+      "undo": "Deshacer cambios",
+      "saved": "Guardado.",
+      "trigger": {
+        "polls": "el coche siguió informando de que estaba desbloqueado",
+        "phone": "tu teléfono se alejó de él"
+      },
+      "lastRun": {
+        "locked": "Último bloqueo a las {time}, porque {how}.",
+        "failed": "Se intentó bloquear a las {time}, porque {how}, pero el coche se negó.",
+        "noAnswer": "Se intentó bloquear a las {time}, porque {how}, pero el coche no respondió."
+      }
     },
     "vehicleSettings": {
       "title": "Ajustes de {car}",

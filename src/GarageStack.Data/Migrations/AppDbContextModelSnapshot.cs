@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206081318_AddFavouriteRouteNotify";
+    public override string LastMigrationId => "20261211203947_AddAutoLockRules";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -140,6 +140,50 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("IsDeleted", "CreatedAt");
 
                 b.ToTable("AppNotifications");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("DelayMinutes")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("HandledParkedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastDetail")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("LastOutcome")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTime?>("LastRunAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastTrigger")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<int>("PhoneDistanceMeters")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("UsePhone")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("VehicleId");
+
+                b.ToTable("AutoLockRules");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
@@ -1369,6 +1413,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("VehiclePhoneTrackers");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", null)
+                    .WithOne("AutoLock")
+                    .HasForeignKey("GarageStack.Core.Models.AutoLockRule", "VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
@@ -1557,6 +1610,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("GarageStack.Core.Models.Vehicle", b =>
             {
+                b.Navigation("AutoLock");
+
                 b.Navigation("TelemetrySnapshots");
             });
 #pragma warning restore 612, 618

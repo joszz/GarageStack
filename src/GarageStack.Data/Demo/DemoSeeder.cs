@@ -33,6 +33,9 @@ public static class DemoSeeder
         if (!await db.ClimateSchedules.AnyAsync(ct))
             await SeedClimateSchedulesAsync(db, vehicles, ct);
 
+        if (!await db.AutoLockRules.AnyAsync(ct))
+            await SeedAutoLockAsync(db, ct);
+
         if (rdwEnabled && !await db.RdwVehicleInfos.AnyAsync(ct))
             await SeedRdwAsync(db, ct);
 
@@ -339,6 +342,24 @@ public static class DemoSeeder
             schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, DateTime.UtcNow);
 
         db.ClimateSchedules.AddRange(schedules);
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The ZS locks itself when left unlocked, and did so last night: nothing runs it in demo mode
+    // (there is no Worker), so the last lock is only what the settings show.
+    private static async Task SeedAutoLockAsync(AppDbContext db, CancellationToken ct)
+    {
+        var lockedAt = DateTime.UtcNow.AddHours(-14);
+        db.AutoLockRules.Add(new AutoLockRule
+        {
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+            Enabled = true,
+            UsePhone = true,
+            HandledParkedAt = lockedAt.AddMinutes(-8),
+            LastRunAt = lockedAt,
+            LastOutcome = AutoLockOutcome.Locked,
+            LastTrigger = AutoLockTrigger.Polls,
+        });
         await db.SaveChangesAsync(ct);
     }
 }
