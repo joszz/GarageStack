@@ -106,6 +106,8 @@ export const SHOTS = [
   { file: 'climate-run', path: '/', detail: true, prepare: startClimateRun, after: climateOff },
   { file: 'settings', path: '/', prepare: openSettings },
   { file: 'settings-vehicle', path: '/', prepare: openVehicleSettings },
+  // Walk-away locking: when it locks a car left unlocked, and when it last did.
+  { file: 'settings-auto-lock', path: '/', detail: true, prepare: openAutoLockSettings },
   { file: 'logs', path: '/logs', prepare: showWorkerLog },
   // A desktop has the menu beside every page already; a phone opens it from the top bar.
   { file: 'menu', path: '/', devices: ['mobile'], prepare: openMenu },
@@ -428,6 +430,15 @@ async function openSettings(page) {
 async function openVehicleSettings(page) {
   await openSettings(page)
   await page.getByRole('tab', { name: 'Vehicle' }).click()
+  await page.waitForTimeout(500)
+}
+
+// Walk-away locking on the Vehicle tab, scrolled to the top of the dialog's panel.
+async function openAutoLockSettings(page) {
+  await openVehicleSettings(page)
+  await page
+    .getByText('Lock when left unlocked', { exact: true })
+    .evaluate((label) => label.closest('.settings-toggle').scrollIntoView({ block: 'start' }))
   await page.waitForTimeout(500)
 }
 
