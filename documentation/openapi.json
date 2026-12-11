@@ -5949,7 +5949,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "List the vehicle's home and work places, home first",
+        "summary": "List the vehicle's saved places: home, then work, then other places",
         "responses": {
           "200": {
             "description": "OK",
@@ -5992,7 +5992,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Add a home or work place, and label the trips between them as commutes",
+        "summary": "Add a home, work or other place, and label the trips that start or end there",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6093,7 +6093,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Move, rename or resize a home or work place, and re-label the trips",
+        "summary": "Move, rename, resize or change the purpose of a saved place, and re-label the trips",
         "parameters": [
           {
             "name": "id",
@@ -6203,7 +6203,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Remove a home or work place, and re-label the trips",
+        "summary": "Remove a saved place, and re-label the trips",
         "parameters": [
           {
             "name": "id",
@@ -8589,7 +8589,7 @@
             "format": "int32"
           }
         },
-        "description": "The place as saved (null once removed), and how many trips the change marked and unmarked as commutes."
+        "description": "The place as saved (null once removed), and how many trips the change gave an automatic purpose and took it off."
       },
       "CommutePlaceDto": {
         "required": [
@@ -8599,7 +8599,8 @@
           "latitude",
           "longitude",
           "radiusMeters",
-          "notify"
+          "notify",
+          "purpose"
         ],
         "type": "object",
         "properties": {
@@ -8630,13 +8631,25 @@
           },
           "notify": {
             "type": "boolean"
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TripPurpose"
+              }
+            ]
           }
-        }
+        },
+        "description": "`Purpose` is null for home and work."
       },
       "CommutePlaceKind": {
         "enum": [
           "home",
-          "work"
+          "work",
+          "other"
         ]
       },
       "CommutePlaceRequest": {
@@ -8691,9 +8704,19 @@
               "null",
               "boolean"
             ]
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TripPurpose"
+              }
+            ]
           }
         },
-        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was."
+        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was.\n`Purpose`: what a trip to or from another place (kind `other`) is for, required for it and\nignored for home and work."
       },
       "ConnectorDto": {
         "required": [

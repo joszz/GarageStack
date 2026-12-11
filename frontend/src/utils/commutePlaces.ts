@@ -4,6 +4,7 @@ import { distanceKm } from '@/utils/geo'
 export const COMMUTE_PLACE_ICONS: Record<CommutePlaceKind, string> = {
   home: 'house',
   work: 'building',
+  other: 'location-dot',
 }
 
 /**

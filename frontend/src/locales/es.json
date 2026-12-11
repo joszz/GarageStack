@@ -821,8 +821,8 @@
       "desc": "Desactívelo si el coche no tiene volante calefactado o MG no puede activarlo a distancia. Los controles de climatización dejan entonces de mostrar su interruptor. Está activado salvo que el coche indique que no lo tiene. Un coche sin volante calefactado rechaza la orden."
     },
     "commutePlaces": {
-      "title": "Hogar y trabajo",
-      "desc": "Los viajes entre el hogar y un lugar de trabajo se marcan como conmutación, y un lugar puede avisarte cuando el coche llega o se va. En el registro de viaje también puedes usar el inicio o el final de un viaje como lugar.",
+      "title": "Lugares",
+      "desc": "Guarda casa, trabajo y otros lugares a los que vas a menudo. Los viajes entre casa y trabajo se marcan como conmutación, un viaje desde o hacia otro lugar toma el propósito que elijas para él, y un lugar puede avisarte cuando el coche llega o se va. En el registro de viajes también puedes guardar el inicio o el final de un viaje como lugar.",
       "edit": "Editar lugares"
     },
     "units": {
@@ -1045,7 +1045,7 @@
   },
   "tripLog": {
     "title": "Registro de viaje",
-    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar. Los trayectos entre el hogar y el trabajo se marcan como conmutación: define los lugares en Ajustes > Vehículo > Hogar y trabajo, o desde el inicio o el final de un trayecto.",
+    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar. Los trayectos entre el hogar y el trabajo se marcan como conmutación: define los lugares en Ajustes > Vehículo > Lugares, o desde el inicio o el final de un trayecto. Los viajes desde o hacia otros lugares guardados toman el propósito que elijas para ellos.",
     "year": "Año",
     "month": "Mes",
     "wholeYear": "Año completo",
@@ -1072,7 +1072,7 @@
     "cardDesc": {
       "allTrips": "La distancia recorrida en todos los viajes de este periodo, con el número de viajes entre paréntesis. Los viajes ocultos no se cuentan. La distancia de un viaje viene del cuentakilómetros, o de sus puntos GPS cuando el coche no envió lecturas del cuentakilómetros.",
       "business": "La distancia de los viajes marcados como negocios, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
-      "commute": "La distancia de los viajes marcados como conmutación, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo. Una vez que defines casa y trabajo en Ajustes > Vehículo > Hogar y trabajo, los viajes entre ambos se marcan solos como conmutación.",
+      "commute": "La distancia de los viajes marcados como conmutación, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo. Una vez que defines casa y trabajo en Ajustes > Vehículo > Lugares, los viajes entre ambos se marcan solos como conmutación.",
       "private": "La distancia de los viajes marcados como privados, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
       "unclassified": "La distancia de los viajes que aún no tienen propósito. Elige un propósito para cada viaje en la lista, o toca esta tarjeta para marcarlos todos a la vez.",
       "drivingTime": "El tiempo desde la salida hasta la llegada, sumado en todos los viajes de este periodo. Las paradas en el tráfico cuentan; el tiempo aparcado entre viajes no.",
@@ -1135,23 +1135,25 @@
       "name": "{date}: de {from} a {to}"
     },
     "places": {
-      "title": "Hogar y trabajo",
+      "title": "Lugares",
       "addTitle": "Añadir lugar",
       "editTitle": "Editar lugar",
-      "intro": "Viajes entre el hogar y el lugar de trabajo se marcan como desplazamientos, incluidos los viajes que ya están en el registro. Los viajes que usted mismo clasificó se quedan como están.",
-      "empty": "Aún no hay ningún conjunto de casa o trabajo.",
+      "intro": "Los viajes entre casa y un lugar de trabajo se marcan como conmutación. Un viaje que empieza o termina en otro lugar que añadas toma el propósito que elijas para él, por ejemplo privado para la casa de un familiar. Esto incluye los viajes que ya están en el registro. Los viajes que clasificaste tú mismo se quedan como están.",
+      "empty": "Aún no hay lugares guardados.",
       "addHome": "Añadir casa",
       "addWork": "Añadir trabajo",
       "kindLabel": "Tipo de lugar",
       "homeTaken": "Este coche ya tiene casa. Para moverlo, edite ese lugar.",
       "kind": {
         "home": "Inicio",
-        "work": "Trabajo"
+        "work": "Trabajo",
+        "other": "Otro"
       },
       "label": "Nombre (opcional)",
       "labelPlaceholder": {
         "home": "p.e. Inicio",
-        "work": "p.ej. Oficina Utrecht"
+        "work": "p.ej. Oficina Utrecht",
+        "other": "p. ej. Casa de mi madre"
       },
       "mapHint": "Pulsa en el mapa o arrastra el marcador hasta el lugar donde aparcaste el coche.",
       "radius": "Radio",
@@ -1164,13 +1166,18 @@
       "save": "Guardar",
       "remove": "Quitar",
       "confirmRemove": "¿Quitar?",
-      "removeHint": "Los viajes marcados como viajes diarios al trabajo vuelven a ser no clasificados.",
-      "marked": "Se ha marcado {n} trayecto como desplazamiento habitual. | Se han marcado {n} trayectos como desplazamientos habituales.",
-      "cleared": "Se ha quitado la marca de desplazamiento habitual a {n} trayecto. | Se ha quitado la marca de desplazamiento habitual a {n} trayectos.",
+      "removeHint": "Los viajes que marcó automáticamente vuelven a quedar sin clasificar.",
+      "marked": "Se ha marcado automáticamente {n} viaje. | Se han marcado automáticamente {n} viajes.",
+      "cleared": "{n} viaje ya no está marcado automáticamente. | {n} viajes ya no están marcados automáticamente.",
       "noChange": "Ningún viaje cambió.",
       "automatic": "Automático",
-      "automaticHint": "Marcado como trayecto diario porque va de casa al trabajo. Elige otro propósito para cambiarlo.",
-      "useEnd": "Establecer {place} como casa o trabajo"
+      "automaticHint": "Marcado automáticamente por tus lugares: un viaje entre casa y trabajo, o que empieza o termina en otro lugar que guardaste. Elige otro propósito para cambiarlo.",
+      "useEnd": "Guardar {place} como lugar",
+      "addOther": "Añadir lugar",
+      "labelRequired": "Ponle un nombre al lugar para distinguirlo en la lista.",
+      "purposeLabel": "Propósito de los viajes desde y hacia este lugar",
+      "purposeHint": "Un viaje que termina aquí toma este propósito, y también uno que empieza aquí y termina en un lugar sin propósito. Un viaje entre casa y trabajo sigue siendo conmutación.",
+      "otherSummary": "{purpose}, viajes que empiezan o terminan a menos de {distance}"
     },
     "showOnMap": "Mostrar en el mapa",
     "star": "Destacar",
@@ -1508,12 +1515,14 @@
         "subscriptionInvalid": "No se aceptó la dirección push de este navegador."
       },
       "commutePlace": {
-        "limitReached": "Un coche puede tener como máximo 10 lugares de hogar y trabajo.",
+        "limitReached": "Un coche puede tener como máximo 30 lugares.",
         "homeExists": "Este coche ya tiene casa. Para moverlo, edite ese lugar.",
-        "kindRequired": "Elige casa o trabajo.",
+        "kindRequired": "Elige casa, trabajo u otro.",
         "invalidPosition": "Coloque el marcador en el mapa.",
         "invalidRadius": "El radio debe estar entre 50 y 1000 metros.",
-        "labelTooLong": "El nombre puede tener como máximo 60 caracteres."
+        "labelTooLong": "El nombre puede tener como máximo 60 caracteres.",
+        "labelRequired": "Ponle un nombre al lugar.",
+        "purposeRequired": "Elige para qué son los viajes desde y hacia este lugar."
       },
       "favouriteRoute": {
         "nameRequired": "Ponle un nombre a la ruta.",

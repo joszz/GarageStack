@@ -137,10 +137,14 @@ try
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         if (isDemoMode)
-            await DemoSeeder.SeedAsync(
-                db,
-                scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled,
-                scope.ServiceProvider.GetRequiredService<DemoOptions>());
+        {
+            var demo = scope.ServiceProvider.GetRequiredService<DemoOptions>();
+            await DemoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled, demo);
+            await DemoSeeder.LabelTripsAsync(
+                demo.Vehicles,
+                scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>(),
+                scope.ServiceProvider.GetRequiredService<ITripRepository>());
+        }
         else
             await DatabaseStartup.RunWhenReadyAsync(
                 db.Database.MigrateAsync, app.Logger, app.Services.GetRequiredService<TimeProvider>());

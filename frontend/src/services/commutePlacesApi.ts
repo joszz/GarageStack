@@ -1,8 +1,9 @@
 import { request, requestJson } from '@/services/apiCore'
+import type { TripPurpose } from '@/services/tripLogApi'
 
-export type CommutePlaceKind = 'home' | 'work'
+export type CommutePlaceKind = 'home' | 'work' | 'other'
 
-export const COMMUTE_PLACE_KINDS: readonly CommutePlaceKind[] = ['home', 'work']
+export const COMMUTE_PLACE_KINDS: readonly CommutePlaceKind[] = ['home', 'work', 'other']
 
 /** As the API's CommutePlaceLimits.LabelMaxLength. */
 export const COMMUTE_PLACE_LABEL_MAX_LENGTH = 60
@@ -10,11 +11,17 @@ export const COMMUTE_PLACE_LABEL_MAX_LENGTH = 60
 /** The radius a place may have, in metres, as the API checks it. */
 export const COMMUTE_RADIUS = { min: 50, max: 1000, step: 50, default: 250 } as const
 
-/** Home or a work place; trips between them are labelled as commutes. */
+/**
+ * Home, a work place or another place. Trips between home and work are labelled as commutes; a
+ * trip that starts or ends at another place takes that place's purpose.
+ */
 export interface CommutePlace {
   id: number
   kind: CommutePlaceKind
+  /** Optional for home and work; every other place has one. */
   label: string | null
+  /** What trips to and from the place are for: set for another place, null for home and work. */
+  purpose: TripPurpose | null
   latitude: number
   longitude: number
   radiusMeters: number
@@ -24,7 +31,7 @@ export interface CommutePlace {
 
 export type CommutePlaceInput = Omit<CommutePlace, 'id'>
 
-/** The place as saved (null once removed), and how many trips it marked and unmarked as commutes. */
+/** The place as saved (null once removed), and how many trips it gave an automatic purpose and took it off. */
 export interface CommutePlaceChange {
   place: CommutePlace | null
   marked: number

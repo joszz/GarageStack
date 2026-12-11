@@ -18,7 +18,9 @@ import {
   type CommutePlaceChange,
   type CommutePlaceKind,
 } from '@/services/commutePlacesApi'
+import { TRIP_PURPOSES, type TripPurpose } from '@/services/tripLogApi'
 import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
+import { PURPOSE_ICONS } from '@/utils/tripLog'
 import { DEFAULT_MAP_CENTER, type LeafletMap } from '@/utils/leaflet'
 import type { ChipOption } from '@/utils/chips'
 import { useLeafletMap } from '@/composables/useLeafletMap'
@@ -50,6 +52,8 @@ interface Draft {
   id?: number
   kind: CommutePlaceKind
   label: string
+  /** What trips to and from the place are for; only another place has one. */
+  purpose: TripPurpose | null
   latitude: number
   longitude: number
   radiusMeters: number
@@ -81,9 +85,11 @@ const homeTaken = computed(() => {
 
 // The first place someone sets is usually home; after that, work.
 function newDraft(latitude: number, longitude: number, kind?: CommutePlaceKind): Draft {
+  const chosen = kind ?? (hasHome.value ? 'work' : 'home')
   return {
-    kind: kind ?? (hasHome.value ? 'work' : 'home'),
+    kind: chosen,
     label: '',
+    purpose: chosen === 'other' ? 'private' : null,
     latitude,
     longitude,
     radiusMeters: COMMUTE_RADIUS.default,
@@ -108,6 +114,32 @@ watch(
     if (props.pick) startDraft(newDraft(props.pick.latitude, props.pick.longitude))
     else draft.value = null
   },
+)
+
+// Only another place has a purpose of its own: home and work are labelled by the commute rule.
+watch(
+  () => draft.value?.kind,
+  (kind) => {
+    if (!draft.value) return
+    draft.value.purpose = kind === 'other' ? (draft.value.purpose ?? 'private') : null
+  },
+)
+
+const isOther = computed(() => draft.value?.kind === 'other')
+
+// A place of its own is told apart by its name, so it cannot be saved without one.
+const canSave = computed(() => {
+  const d = draft.value
+  if (!d) return false
+  return d.kind !== 'other' || (d.label.trim() !== '' && d.purpose !== null)
+})
+
+const purposeOptions = computed((): ChipOption<TripPurpose>[] =>
+  TRIP_PURPOSES.map((purpose) => ({
+    value: purpose,
+    label: t(`tripLog.purpose.${purpose}`),
+    icon: PURPOSE_ICONS[purpose],
+  })),
 )
 
 function moveTo(latLng: LeafletLatLng) {
@@ -150,6 +182,15 @@ function radiusText(meters: number): string {
   return units.value.format('distance', meters / 1000, { decimals: 2 }) ?? ''
 }
 
+// What the list says under a place: where its trips end for home and work, and for another place
+// what they are for.
+function placeSummary(place: CommutePlace): string {
+  const distance = radiusText(place.radiusMeters)
+  return place.purpose
+    ? t('tripLog.places.otherSummary', { purpose: t(`tripLog.purpose.${place.purpose}`), distance })
+    : t('tripLog.places.within', { distance })
+}
+
 const changeText = computed(() => {
   const change = lastChange.value
   if (!change) return null
@@ -167,13 +208,21 @@ function done(change: CommutePlaceChange | null) {
 }
 
 async function save() {
-  if (!props.vin || !draft.value) return
-  const { id, kind, label, latitude, longitude, radiusMeters, notify } = draft.value
+  if (!props.vin || !draft.value || !canSave.value) return
+  const { id, kind, label, purpose, latitude, longitude, radiusMeters, notify } = draft.value
   const trimmed = label.trim()
   done(
     await store.savePlace(
       props.vin,
-      { kind, label: trimmed === '' ? null : trimmed, latitude, longitude, radiusMeters, notify },
+      {
+        kind,
+        label: trimmed === '' ? null : trimmed,
+        purpose,
+        latitude,
+        longitude,
+        radiusMeters,
+        notify,
+      },
       id,
     ),
   )
@@ -218,9 +267,7 @@ function close() {
           />
           <span class="detail-list__item-value">{{ placeName(place) }}</span>
           <span class="detail-list__item-sep">-</span>
-          <span class="detail-list__item-label">{{
-            t('tripLog.places.within', { distance: radiusText(place.radiusMeters) })
-          }}</span>
+          <span class="detail-list__item-label">{{ placeSummary(place) }}</span>
           <font-awesome-icon
             v-if="place.notify"
             icon="bell"
@@ -247,8 +294,19 @@ function close() {
           type="text"
           class="form-control"
           :maxlength="COMMUTE_PLACE_LABEL_MAX_LENGTH"
+          :required="isOther"
           :placeholder="t(`tripLog.places.labelPlaceholder.${draft.kind}`)"
         />
+        <p v-if="isOther" class="text-xs text-muted">{{ t('tripLog.places.labelRequired') }}</p>
+      </div>
+
+      <div v-if="isOther" class="form-group">
+        <ChipGroup
+          v-model="draft.purpose"
+          :options="purposeOptions"
+          :group-label="t('tripLog.places.purposeLabel')"
+        />
+        <p class="text-xs text-muted">{{ t('tripLog.places.purposeHint') }}</p>
       </div>
 
       <div class="form-group">
@@ -298,6 +356,9 @@ function close() {
         <button type="button" class="btn btn-outline-secondary" @click="add('work')">
           <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.work" />{{ t('tripLog.places.addWork') }}
         </button>
+        <button type="button" class="btn btn-outline-secondary" @click="add('other')">
+          <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.other" />{{ t('tripLog.places.addOther') }}
+        </button>
       </template>
       <template v-else>
         <ConfirmButton
@@ -313,7 +374,12 @@ function close() {
         <button type="button" class="btn btn-outline-secondary" @click="draft = null">
           {{ t('common.cancel') }}
         </button>
-        <button type="button" class="btn btn-primary" :disabled="store.loading" @click="save">
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="store.loading || !canSave"
+          @click="save"
+        >
           {{ t('tripLog.places.save') }}
         </button>
       </template>

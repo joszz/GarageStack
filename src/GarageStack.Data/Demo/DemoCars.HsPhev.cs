@@ -73,6 +73,14 @@ internal static partial class DemoCars
             new("Home to work in Zeist", HsHome, (52.0894, 5.2324)),
             new("Home to Amersfoort", HsHome, (52.1561, 5.3878)),
         ],
+        // The trip to the tennis club in Houten and on from there are private by the place; the
+        // way home from the city centre stays unclassified.
+        Places =
+        [
+            new(CommutePlaceKind.Home, null, HsHome),
+            new(CommutePlaceKind.Work, "Office Zeist", (52.0894, 5.2324)),
+            new(CommutePlaceKind.Other, "Tennis club", (52.0285, 5.1681), TripPurpose.Private),
+        ],
         // A plug-in hybrid's counter is the battery's kWh: between 18.0 and 22.9 per 100 km by trip.
         CounterPer100Km = id => 18.0 + id * 7 % 50 / 10.0,
     };

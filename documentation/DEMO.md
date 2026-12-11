@@ -95,7 +95,7 @@ The car's state stays in one piece: starting a charge plugs the cable in, pullin
 
 | Interface | Demo implementation |
 | --- | --- |
-| `AppDbContext` | An in-memory database for everything you add yourself: settings, maintenance, climate schedules, home and work places, API tokens, notifications |
+| `AppDbContext` | An in-memory database for everything you add yourself: settings, maintenance, climate schedules, places, API tokens, notifications. Each car starts with a home, a work place and other places with a purpose, which label some of its unclassified trips at startup as a change to the places does |
 | `IVehicleRepository` | Returns the MG ZS EV, and the MG HS PHEV when `DEMO_SECOND_VEHICLE` is on |
 | `ITelemetryRepository` | Serves each car's pre-built snapshots and its own live state; mutable per car via `/api/demo/status/{vin}` |
 | `ITripRepository` | Serves each car's pre-built trips, and keeps what you change on one car apart from the other |

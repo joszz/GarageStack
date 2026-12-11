@@ -125,6 +125,7 @@ describe('TripLogItem', () => {
       id: 1,
       kind: 'home',
       label: null,
+      purpose: null,
       latitude: 52.5123,
       longitude: 6.0921,
       radiusMeters: 250,
@@ -137,6 +138,26 @@ describe('TripLogItem', () => {
     const [from, to] = wrapper.findAll('.trip-log-item__place')
     expect(from!.find('.trip-log-item__place-icon').attributes('icon')).toBe('house')
     expect(to!.find('.trip-log-item__place-icon').exists()).toBe(false)
+  })
+
+  it('marks an end at another place with its own icon', () => {
+    const mum: CommutePlace = {
+      id: 3,
+      kind: 'other',
+      label: "Mum's house",
+      purpose: 'private',
+      latitude: 52.2554,
+      longitude: 6.1639,
+      radiusMeters: 250,
+      notify: false,
+    }
+    const wrapper = mountItem(logEntry({ startPlace: zwolle, endPlace: deventer }), {
+      commutePlaces: [mum],
+    })
+
+    const [from, to] = wrapper.findAll('.trip-log-item__place')
+    expect(from!.find('.trip-log-item__place-icon').exists()).toBe(false)
+    expect(to!.find('.trip-log-item__place-icon').attributes('icon')).toBe('location-dot')
   })
 
   it('is one button that picks the trip, pressed while the detail shows it', async () => {
