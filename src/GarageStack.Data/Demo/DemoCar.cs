@@ -123,6 +123,13 @@ internal sealed class DemoCar
     /// </summary>
     public required Func<DateTime, IReadOnlyList<TripDto>> BuildTrips { get; init; }
 
+    /// <summary>
+    /// The road on from where the trip in progress has got to, as latitude, longitude and speed in
+    /// km/h, starting at that trip's last fix: the Demo Controls drive the car along it
+    /// (DemoStatusOverrideDto.DrivenOnKm). Empty for a car that is not on the road.
+    /// </summary>
+    public IReadOnlyList<(double Lat, double Lon, double SpeedKmh)> RoadAhead { get; init; } = [];
+
     /// <summary>The purpose a visitor finds on each trip, by id; trips left out are unclassified.</summary>
     public IReadOnlyDictionary<long, TripPurpose> Purposes { get; init; } = new Dictionary<long, TripPurpose>();
 

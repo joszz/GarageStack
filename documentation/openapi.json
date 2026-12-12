@@ -7865,6 +7865,7 @@
           "Demo"
         ],
         "summary": "Override one demo car's status fields, as the Demo Controls panel does; the other car keeps its own",
+        "description": "The car's new state goes out live to its viewers, as a real car's reading does. drivenOnKm drives a car on the road on along the road ahead of its trip in progress, and 0 puts it back.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -9443,9 +9444,10 @@
               "null",
               "boolean"
             ]
-          }
+          },
+          "drivenOnKm": {}
         },
-        "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge."
+        "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far\non along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where\nthe trip had got to; it changes nothing on a parked car or one without such a road."
       },
       "ElevationReading": {
         "required": [

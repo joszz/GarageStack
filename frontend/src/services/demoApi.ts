@@ -40,6 +40,11 @@ export interface DemoStatusOverride {
   chargingPowerKw?: number | null
   /** True puts the car on the road (engine on, unplugged, moving), false parks it. */
   driving?: boolean | null
+  /**
+   * Drives a car on the road this far on along the road ahead of its trip in progress, at that
+   * road's speed; 0 puts it back where the trip had got to.
+   */
+  drivenOnKm?: number | null
 }
 
 export const demoApi = {

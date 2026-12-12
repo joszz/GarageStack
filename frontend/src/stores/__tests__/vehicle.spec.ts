@@ -612,6 +612,49 @@ describe('useVehicleStore - the car as last loaded, for when the server cannot b
   })
 })
 
+describe('useVehicleStore - the live trail of the trip being driven', () => {
+  const first = { ...vehicle('bev'), id: 1, vin: 'FAKEVN00000000001' }
+  const second = { ...vehicle('bev'), id: 2, vin: 'FAKEVN00000000002' }
+
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  function onTheRoad(latitude: number): TelemetrySnapshot {
+    return {
+      vehicleId: 1,
+      recordedAt: `2026-12-13T10:00:0${Math.round((latitude - 52) * 100)}Z`,
+      latitude,
+      longitude: 4.9,
+      speed: 50,
+      currentJourneyDistance: 3,
+    } as TelemetrySnapshot
+  }
+
+  it('gathers each position the car reports on the road', () => {
+    const store = useVehicleStore()
+
+    store.applyLiveStatus(onTheRoad(52.01))
+    store.applyLiveStatus(onTheRoad(52.02))
+
+    expect(store.liveTrail.map((point) => point.latitude)).toEqual([52.01, 52.02])
+  })
+
+  it('lets it go once the car parks, and when another car is chosen', () => {
+    const store = useVehicleStore()
+    store.vehicles = [first, second]
+    store.applyLiveStatus(onTheRoad(52.01))
+
+    store.applyLiveStatus({ ...onTheRoad(52.02), currentJourneyDistance: 0 })
+    expect(store.liveTrail).toEqual([])
+
+    store.applyLiveStatus(onTheRoad(52.03))
+    store.selectVehicle(second.vin)
+    expect(store.liveTrail).toEqual([])
+  })
+})
+
 describe('useVehicleStore - choosing a car', () => {
   const first = { ...vehicle('phev'), id: 1, vin: 'FAKEVN00000000001', model: 'MG HS' }
   const second = { ...vehicle('bev'), id: 2, vin: 'FAKEVN00000000002', model: 'MG4' }

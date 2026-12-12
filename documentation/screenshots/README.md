@@ -12,6 +12,12 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
+### Driving
+
+An animation of a few seconds, at the top of the project's README: the demo car driving on along the road, its speed changing, the road under it scrolling, and the car and its route moving on the map.
+
+![The dashboard while the car drives: its speed and the road under it moving, and the car following the road on the map, its route drawn behind it](desktop-dashboard-driving.webp)
+
 ### The map behind the dashboard
 
 ![The dashboard with the car's map across the whole page and on under the frosted menu: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
@@ -186,7 +192,7 @@ pnpm screenshots http://localhost:5173
 What every shot has in common:
 
 - It signs in as `demo` (`DEMO_USERNAME` and `DEMO_PASSWORD` for another account) with Remember me on, and saves the theme, English, the last 30 days on the map and the statistics, and the speed-limit colours on a selected trip to that account.
-- Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the pixel density, and the close-ups of the menu's status 220 x 340 at twice the density. All are in the dark theme apart from the light-theme dashboards, in English with the region of the Netherlands (the browser's time zone is Europe/Amsterdam).
+- Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the pixel density, and the close-ups of the menu's status 220 x 340 at twice the density. The driving dashboard is an animated WebP: the script drives the demo car on a step at a time (`drivenOnKm` in the demo's status override), holds the page's CSS animations at each frame's moment, and lays the frames out itself (`scripts/screenshots/animatedWebp.mjs`), so it needs no image library either. All are in the dark theme apart from the light-theme dashboards, in English with the region of the Netherlands (the browser's time zone is Europe/Amsterdam).
 - The states come from the demo's own controls where it has them (the car offline, the gateway signed out) and from the browser for the rest: taken offline for no connection, the live updates hub refused, and the browser's clock moved a day or two ahead for data that has aged.
 - The maps need the internet for their tiles; behind a proxy, `HTTPS_PROXY` is used for them. `CHROMIUM_PATH` points at a Chromium other than Playwright's own. Keep the manifest's `sizes` in `frontend/vite.config.ts` in step if the sizes change.
 
