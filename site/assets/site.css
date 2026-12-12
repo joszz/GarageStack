@@ -376,9 +376,11 @@ a.card:hover {
   font-size: 0.9rem;
 }
 
+/* The phone screenshot hangs below the desktop one, so it covers the dashboard's cards rather than
+   the map, where the car drives. A padding in percent follows the width, as the pictures do. */
 .hero-shots {
   position: relative;
-  padding-bottom: 2rem;
+  padding-bottom: 14%;
 }
 
 .hero-shots picture {
@@ -1022,7 +1024,7 @@ a.card:hover {
   /* The phone screenshot stays, a little larger, overlapping the right edge of the desktop one. */
   .hero-shots {
     padding-right: 1rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 24%;
   }
 
   .shot-phone {
