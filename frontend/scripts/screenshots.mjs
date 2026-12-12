@@ -22,6 +22,7 @@ import {
   settled,
   shotFiles,
 } from './screenshots/shots.mjs'
+import { animatedWebp } from './screenshots/animatedWebp.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--list')) {
@@ -45,6 +46,9 @@ if (unknown.length > 0) {
 const docs = new URL('../../documentation/screenshots/', import.meta.url)
 const publicDir = new URL('../public/', import.meta.url)
 const HOUR_MS = 3_600_000
+// Where the page's CSS animations stand at the first frame of a shot that moves: far enough in
+// that the ones that run once, a card fading in, have finished.
+const ANIMATION_START_MS = 60_000
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -136,7 +140,7 @@ async function capture(context, file, shot) {
     if (shot.noLiveUpdates) await page.route('**/hubs/**', (route) => route.abort())
     await page.goto(base + shot.path)
     await settled(page)
-    let png
+    let picture
     try {
       if (shot.prepare) await shot.prepare(page)
       // A focused control scrolls the page a little on its way in; the gallery shows it from the
@@ -145,13 +149,16 @@ async function capture(context, file, shot) {
         await page.evaluate(() => document.querySelector('.main-content')?.scrollTo({ top: 0 }))
       }
       const device = shotFiles(shot).find((candidate) => candidate.name === file).device
-      png = await page.screenshot(shot.closeUp ? { clip: closeUpClip(device) } : {})
+      const options = shot.closeUp ? { clip: closeUpClip(device) } : {}
+      picture = shot.animation
+        ? await animation(page, shot.animation, options)
+        : await webp(page, await page.screenshot(options))
     } finally {
       // Undone even when the shot failed, so a signed-out gateway or an offline car is not left
       // behind for the shots after it.
       if (shot.after) await shot.after(page)
     }
-    await writeFile(new URL(file, docs), await webp(page, png))
+    await writeFile(new URL(file, docs), picture)
     console.log(`screenshots: ${file}`)
   } finally {
     await page.close()
@@ -217,4 +224,128 @@ async function webp(page, png) {
     `data:image/png;base64,${png.toString('base64')}`,
   )
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64')
+}
+
+// A shot that moves (Shot.animation). Each frame is brought about and pictured in turn, with the
+// page's CSS animations held at that frame's moment; then each picture is cut down to the part that
+// changed since the one before, encoded by the browser, and laid out as one animated WebP.
+async function animation(page, { frames, frameMs, frame }, options) {
+  const pngs = []
+  for (let index = 0; index < frames; index++) {
+    await frame(page, index, frames)
+    await page.evaluate(
+      (moment) => {
+        for (const running of document.getAnimations()) {
+          if (!(running instanceof CSSAnimation)) continue
+          running.pause()
+          running.currentTime = moment
+        }
+      },
+      ANIMATION_START_MS + index * frameMs,
+    )
+    pngs.push(await page.screenshot(options))
+  }
+
+  // A page of its own, so the frames it keeps between calls stay out of the app: the app's icon,
+  // which puts it on the app's origin, where the browser offers the decoder checkAnimation uses.
+  const encoder = await page.context().newPage()
+  try {
+    await encoder.goto(new URL('/favicon.ico', page.url()).href)
+    const parts = []
+    for (const png of pngs) parts.push(await changedPart(encoder, png))
+    const { width, height } = parts[0]
+    const result = animatedWebp(parts, { width, height, frameMs })
+    await checkAnimation(encoder, result, frames)
+    console.log(`screenshots: ${frames} frames, ${Math.round(result.length / 1024)} KB`)
+    return result
+  } finally {
+    await encoder.close()
+  }
+}
+
+// A frame's picture, cut down to the box around every pixel that changed since the frame before
+// it (all of it for the first), with that box's top left corner on even pixels as the format
+// wants. A frame that changed nothing keeps a corner of two by two pixels.
+async function changedPart(encoder, png) {
+  const part = await encoder.evaluate(
+    async (source) => {
+      const image = new Image()
+      image.src = source
+      await image.decode()
+      const { naturalWidth: width, naturalHeight: height } = image
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, width, height).data
+      const before = window.previousFrame
+      window.previousFrame = pixels
+
+      let box = { x: 0, y: 0, right: width, bottom: height }
+      if (before) {
+        box = { x: width, y: height, right: 0, bottom: 0 }
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const at = (y * width + x) * 4
+            if (
+              pixels[at] === before[at] &&
+              pixels[at + 1] === before[at + 1] &&
+              pixels[at + 2] === before[at + 2]
+            ) {
+              continue
+            }
+            box.x = Math.min(box.x, x)
+            box.y = Math.min(box.y, y)
+            box.right = Math.max(box.right, x + 1)
+            box.bottom = Math.max(box.bottom, y + 1)
+          }
+        }
+        if (box.right === 0) box = { x: 0, y: 0, right: 2, bottom: 2 }
+        box.x -= box.x % 2
+        box.y -= box.y % 2
+      }
+
+      const cut = document.createElement('canvas')
+      cut.width = box.right - box.x
+      cut.height = box.bottom - box.y
+      cut
+        .getContext('2d')
+        .drawImage(canvas, box.x, box.y, cut.width, cut.height, 0, 0, cut.width, cut.height)
+      return { dataUrl: cut.toDataURL('image/webp', 0.8), x: box.x, y: box.y, width, height }
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  )
+  const { dataUrl, ...where } = part
+  return { webp: Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'), ...where }
+}
+
+// The browser reads the animation back, every frame of it, before it is written: a mistake in
+// laying it out fails the run instead of a picture that does not play.
+async function checkAnimation(encoder, webp, frames) {
+  const decoded = await encoder.evaluate(
+    async (source) => {
+      // A browser without the decoder at least shows the picture: its first frame.
+      if (typeof ImageDecoder === 'undefined') {
+        const image = new Image()
+        image.src = source
+        await image.decode()
+        return null
+      }
+      const data = await (await fetch(source)).arrayBuffer()
+      const decoder = new ImageDecoder({ data, type: 'image/webp' })
+      await decoder.tracks.ready
+      const count = decoder.tracks.selectedTrack.frameCount
+      await decoder.decode({ frameIndex: count - 1 })
+      return count
+    },
+    `data:image/webp;base64,${webp.toString('base64')}`,
+  )
+  if (decoded === null) {
+    console.warn(
+      'screenshots: this browser has no ImageDecoder, so only the first frame was checked',
+    )
+  } else if (decoded !== frames) {
+    throw new Error(`screenshots: the animation reads back as ${decoded} frames, not ${frames}`)
+  }
 }

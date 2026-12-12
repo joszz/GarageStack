@@ -7,7 +7,10 @@
 [![MIT licence](https://img.shields.io/github/license/joszz/GarageStack)](LICENSE)
 [![Website](https://img.shields.io/badge/website-joszz.github.io%2FGarageStack-3b82f6)](https://joszz.github.io/GarageStack/)
 
-![The GarageStack dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](documentation/screenshots/desktop-dashboard.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="documentation/screenshots/desktop-dashboard.webp">
+  <img src="documentation/screenshots/desktop-dashboard-driving.webp" alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving" width="1280">
+</picture>
 
 GarageStack is a free, open-source web app for **modern MG cars**, the ones built by SAIC Motor such as the MG4, MG5, ZS EV and HS PHEV. It signs in to the SAIC iSmart API, the same backend the official MG iSmart app uses, and turns what your car reports into something worth opening:
 

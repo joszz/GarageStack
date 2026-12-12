@@ -381,6 +381,10 @@ a.card:hover {
   padding-bottom: 2rem;
 }
 
+.hero-shots picture {
+  display: block;
+}
+
 .shot-phone {
   position: absolute;
   right: -1rem;

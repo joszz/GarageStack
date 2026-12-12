@@ -10,6 +10,7 @@ import {
   type TelemetrySnapshot,
   type DailyStat,
   type Trip,
+  type TripPoint,
   type TripSummary,
   type CommandResult,
 } from '@/services/vehicleApi'
@@ -22,6 +23,7 @@ import { useLoadingTracker } from '@/composables/useLoadingTracker'
 import { readLastVin, rememberVin } from '@/utils/lastVin'
 import { readLastKnownState, saveLastKnownState } from '@/utils/lastKnownState'
 import { vehicleLabels } from '@/utils/vehicleLabels'
+import { followTrail } from '@/utils/liveTrail'
 
 // Defined with the API contract it comes from; re-exported here because every view reads the
 // vehicle's type through this store.
@@ -67,6 +69,9 @@ export const useVehicleStore = defineStore('vehicle', () => {
   // Separate from `trips`, which the map fills with a period of trips and all their fixes: the
   // dashboard needs only the newest trip, and the statistics page only the figures of a period.
   const latestTrip = shallowRef<Trip | null>(saved?.latestTrip ?? null)
+  // Where the car has been on the trip it is driving, from its live readings: the newest trip as
+  // fetched ends where it was then, and the maps draw on from there (utils/liveTrail).
+  const liveTrail = shallowRef<readonly TripPoint[]>([])
   const tripSummaries = shallowRef<TripSummary[]>([])
   const { loading, withLoading } = useLoadingTracker()
   const sendingCount = ref(0)
@@ -147,6 +152,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
 
   function takeStatus(snapshot: TelemetrySnapshot) {
     keepIfUnchanged(currentStatus, snapshot)
+    liveTrail.value = followTrail(liveTrail.value, snapshot)
     showingSavedState.value = false
     lastUpdated.value = new Date()
     saveState()
@@ -363,6 +369,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     todayStatRequest += 1
     trips.value = []
     latestTrip.value = null
+    liveTrail.value = []
     tripSummaries.value = []
     lastUpdated.value = null
     showingSavedState.value = false
@@ -442,6 +449,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     todayStat,
     trips,
     latestTrip,
+    liveTrail,
     tripSummaries,
     loading,
     anySending,

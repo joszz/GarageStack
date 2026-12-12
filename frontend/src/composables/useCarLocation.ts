@@ -4,6 +4,7 @@ import { useVehicleStore } from '@/stores/vehicle'
 import { useReverseGeocode } from '@/composables/useReverseGeocode'
 import { addressLabel } from '@/utils/places'
 import { carLocation } from '@/utils/carLocation'
+import { withLivePositions } from '@/utils/liveTrail'
 
 /**
  * Where the active car is, as the dashboard shows it: its position, the trip it is driving (if
@@ -23,12 +24,13 @@ export function useCarLocation() {
   ])
 
   // The API serves the still-open segment as the latest trip while the car hasn't parked for 5+
-  // minutes, so a positive currentJourneyDistance means that trip is the one being driven.
+  // minutes, so a positive currentJourneyDistance means that trip is the one being driven. It is
+  // drawn on to where the car is now with the positions it reported since that trip was fetched.
   const activeTrip = computed(() => {
     if (status.value?.vehicleId !== store.activeVehicle?.id) return null
     const dist = status.value?.currentJourneyDistance
-    if (dist == null || dist <= 0) return null
-    return store.latestTrip
+    if (dist == null || dist <= 0 || !store.latestTrip) return null
+    return withLivePositions(store.latestTrip, store.liveTrail)
   })
 
   function openFullMap() {

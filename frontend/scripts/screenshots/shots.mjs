@@ -61,6 +61,19 @@ const CLOSE_UP = { width: 220, height: 340 }
  * @property {boolean} [detail] One of the finer points: the website folds these away under its
  *   galleries (in the <details> of site/screenshots.html), so the page leads with the main pages.
  *   The gallery's README shows every shot.
+ * @property {Animation} [animation] Takes the shot as a looping animated WebP instead of a still.
+ */
+
+/**
+ * A shot that moves: `frames` pictures, `frameMs` apart. Before each, `frame` brings the page to
+ * that moment, and the page's own CSS animations are set to it, so the road under the car scrolls
+ * at its own pace whatever time a picture takes. Keep `frames * frameMs` a whole number of seconds,
+ * so those animations (a second long, or a fraction of one) loop without a jump.
+ *
+ * @typedef {object} Animation
+ * @property {number} frames
+ * @property {number} frameMs
+ * @property {(page: Page, index: number, frames: number) => Promise<void>} frame
  */
 
 /** @type {Shot[]} */
@@ -68,6 +81,16 @@ export const SHOTS = [
   { file: 'login', path: '/login', signedOut: true },
   { file: 'dashboard', path: '/' },
   { file: 'dashboard-light', path: '/', theme: 'light' },
+  // The car driving on along the road, for the top of the README: the speed, the road under the
+  // car, and the car and its route on the map, all moving.
+  {
+    file: 'dashboard-driving',
+    path: '/',
+    devices: ['desktop'],
+    prepare: driveBack,
+    animation: { frames: 48, frameMs: 125, frame: driveOn },
+    after: driveBack,
+  },
   {
     file: 'dashboard-map-backdrop',
     path: '/',
@@ -238,6 +261,24 @@ async function showMapBackdrop(page) {
 
 async function hideMapBackdrop(page) {
   await saveSettings(page, 'dashboard', { mapBackdrop: false })
+}
+
+// How far the demo car drives on in the animation, of the 1.15 km of road it has ahead of its trip
+// in progress (DemoCars.ZsEv.cs). The dashboard's map keeps the whole trip in view around the car,
+// and about 0.6 km on it zooms out a step, which in a loop looks like a jump: stay short of that.
+const DRIVE_ON_KM = 0.55
+
+// The car a step further along the road. The demo sends the new reading to the page live, as a car
+// does; the pause gives the dashboard time to take it and the map to draw where the car is now.
+async function driveOn(page, index, frames) {
+  const km = (DRIVE_ON_KM * index) / frames
+  await post(page, `/api/demo/status/${await firstVin(page)}`, { drivenOnKm: km })
+  await page.waitForTimeout(600)
+}
+
+// The car back where its trip in progress had got to, as the other shots show it.
+async function driveBack(page) {
+  await post(page, `/api/demo/status/${await firstVin(page)}`, { drivenOnKm: 0 })
 }
 
 // The layout editor: with a mouse from the header's button, with Reset beside Done; on a phone
