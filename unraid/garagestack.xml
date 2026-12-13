@@ -373,6 +373,17 @@
     Mask="false"></Config>
 
   <Config
+    Name="Gateway Status Time Drift"
+    Target="SAIC_STATUS_TIME_DRIFT_ACTION"
+    Default=""
+    Mode=""
+    Description="Optional. What the gateway does when the car reports a time more than 15 minutes off: reject (the default) drops the whole status, drop-gps keeps it but discards the position. Only useful where GPS jamming corrupts the car's timestamps. Empty means reject."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false"></Config>
+
+  <Config
     Name="Gateway Refresh While Driving"
     Target="GATEWAY_REFRESH_DRIVING_SECONDS"
     Default=""
