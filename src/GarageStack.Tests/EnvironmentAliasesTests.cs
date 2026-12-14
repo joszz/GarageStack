@@ -112,7 +112,7 @@ public class EnvironmentAliasesTests
         "COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "COMPOSE_PATH_SEPARATOR",
         // The tag of the published images docker-compose.yml runs.
         "GARAGESTACK_TAG",
-        "SAIC_REGION", "SAIC_REST_URI",
+        "SAIC_REGION", "SAIC_REST_URI", "SAIC_STATUS_TIME_DRIFT_ACTION",
         // The gateway's own settings, which the configuration reference tells how to hand it
         // through an override file: the compose file does not pass them on.
         "CACHED_STATUS_INTERVAL", "BATTERY_CAPACITY_MAPPING", "SAIC_RELOGIN_DELAY",

@@ -208,7 +208,7 @@ public static class MaintenanceEndpoints
         MaintenanceItem item, ITelemetryRepository telemetry, DateTime now, CancellationToken ct) =>
         ToDto(item, await telemetry.GetOdometerAtAsync(item.VehicleId, now, ct), now);
 
-    private static MaintenanceItemDto ToDto(MaintenanceItem item, double? currentOdometerKm, DateTime now)
+    internal static MaintenanceItemDto ToDto(MaintenanceItem item, double? currentOdometerKm, DateTime now)
     {
         var result = MaintenanceDueCalculator.Calculate(
             item.IntervalKm, item.IntervalMonths,

@@ -95,7 +95,7 @@ services:
       retries: 3
 
   saic-mqtt-gateway:
-    image: saicismartapi/saic-python-mqtt-gateway:0.14.0-rc5
+    image: saicismartapi/saic-python-mqtt-gateway:0.14.0-rc6
     container_name: saic-mqtt
     restart: unless-stopped
     logging: *logging
@@ -112,6 +112,7 @@ services:
       MQTT_PASSWORD: "${MQTT_BROKER_PASSWORD:?Set MQTT_BROKER_PASSWORD in your .env file, see .env.example}"
       SAIC_REGION: "${SAIC_REGION:-eu}"
       SAIC_REST_URI: "${SAIC_REST_URI:-}"
+      SAIC_STATUS_TIME_DRIFT_ACTION: "${SAIC_STATUS_TIME_DRIFT_ACTION:-reject}"
     volumes:
       - ./docker/resolve-saic-rest-uri.sh:/resolve-saic-rest-uri.sh:ro
     entrypoint: ["/bin/sh", "-c"]

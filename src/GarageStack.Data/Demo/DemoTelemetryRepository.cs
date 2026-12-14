@@ -185,6 +185,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             var current = Current(vehicleId);
             // First, so a speed sent with it is the one that stays.
             if (dto.Driving.HasValue) SetDriving(car, current, dto.Driving.Value);
+            // Before the speed too, which wins over the road's own when both are sent.
+            if (dto.DrivenOnKm is { } km) DriveOn(car, current, km);
             if (dto.IsLocked.HasValue) current.IsLocked = dto.IsLocked;
             if (dto.EngineRunning.HasValue) current.EngineRunning = dto.EngineRunning;
             if (dto.ClimateOn.HasValue)
@@ -243,6 +245,25 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         current.IsCharging = false;
         SetChargePower(current, null);
     }
+
+    // A car on the road driven on along the road ahead of its trip in progress: where it is, the way
+    // it faces, its speed there, and the distance on its odometer and its journey, as a fresh
+    // reading. 0 km puts it back where the trip had got to, facing the way the demo starts it.
+    private static void DriveOn(DemoCar car, TelemetrySnapshot current, double km)
+    {
+        if (current.EngineRunning != true || car.RoadAhead.Count < 2) return;
+        var at = DemoRoad.At(car.RoadAhead, km);
+        current.Latitude = at.Latitude;
+        current.Longitude = at.Longitude;
+        current.Heading = at.Km > 0 ? Math.Round(at.Heading) : DrivingHeading;
+        current.Speed = Math.Round(at.SpeedKmh);
+        current.OdometerKm = Math.Round(car.CurrentOdometerKm + at.Km, 1);
+        current.CurrentJourneyDistance = Math.Round(car.Trips.InProgressDistanceKm + at.Km, 1);
+        current.RecordedAt = DateTime.UtcNow;
+    }
+
+    // The way the car on the road faces as the demo starts.
+    private const double DrivingHeading = 150;
 
     // The cable and the charge as the car reports them together: a charge needs the cable in, and
     // pulling the cable ends it. A charge shows its power: the one sent, the one it had, or what a
@@ -423,7 +444,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             ExteriorTemperature = 14.0,
             RemoteTemperature = 19.5,
             Speed = driving ? position.Speed : 0,
-            Heading = driving ? 150 : 270,
+            Heading = driving ? DrivingHeading : 270,
             CurrentJourneyDistance = Math.Round(drivingKm, 1),
             IsLocked = true,
             ClimateOn = false,

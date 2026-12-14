@@ -76,6 +76,37 @@ public class DemoStatusOverrideTests
     }
 
     [Fact]
+    public async Task DrivingOn_MovesTheCarAlongTheRoadAhead_AndZeroPutsItBack()
+    {
+        var telemetry = new DemoTelemetryRepository();
+        var start = await AfterAsync(telemetry, Zs, Nothing);
+
+        var on = await AfterAsync(telemetry, Zs, Nothing with { DrivenOnKm = 0.5 });
+        Assert.NotEqual((start.Latitude, start.Longitude), (on.Latitude, on.Longitude));
+        Assert.Equal(start.OdometerKm!.Value + 0.5, on.OdometerKm!.Value, 1);
+        Assert.Equal(start.CurrentJourneyDistance!.Value + 0.5, on.CurrentJourneyDistance!.Value, 0.11);
+        // The road's own speed there, and one sent with it wins.
+        Assert.InRange(on.Speed!.Value, 50, 60);
+        Assert.Equal(90, (await AfterAsync(telemetry, Zs, Nothing with { DrivenOnKm = 0.6, Speed = 90 })).Speed);
+
+        var back = await AfterAsync(telemetry, Zs, Nothing with { DrivenOnKm = 0 });
+        Assert.Equal(
+            (start.Latitude, start.Longitude, start.Heading, start.Speed, start.OdometerKm, start.CurrentJourneyDistance),
+            (back.Latitude, back.Longitude, back.Heading, back.Speed, back.OdometerKm, back.CurrentJourneyDistance));
+    }
+
+    [Fact]
+    public async Task DrivingOn_LeavesAParkedCarWhereItStands()
+    {
+        var telemetry = new DemoTelemetryRepository();
+        var parked = await AfterAsync(telemetry, Zs, Nothing with { Driving = false });
+
+        var after = await AfterAsync(telemetry, Zs, Nothing with { DrivenOnKm = 0.5 });
+
+        Assert.Equal((parked.Latitude, parked.Longitude, 0.0), (after.Latitude, after.Longitude, after.Speed));
+    }
+
+    [Fact]
     public async Task FuelTyresAndThe12VoltBattery_TakeWhatIsSent_AndTheFuelRangeFollows()
     {
         var telemetry = new DemoTelemetryRepository();

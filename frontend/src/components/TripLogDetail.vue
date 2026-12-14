@@ -108,7 +108,7 @@ const durationLabel = computed(() =>
 
 const purposeKey = computed(() => props.entry.purpose ?? 'unclassified')
 
-// The odometer at either end, which the tax log records; the list leaves it to this detail.
+// The odometer at either end, which the log records; the list leaves it to this detail.
 const odometerLabel = computed(() => {
   const start = units.value.measure('distance', props.entry.odometerStartKm)
   const finish = units.value.measure('distance', props.entry.odometerEndKm)
@@ -432,7 +432,7 @@ function downloadRoute() {
       <button
         v-if="connection.reachable"
         type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-detail__hide"
+        class="btn btn-outline-secondary btn-sm"
         :disabled="saving"
         :title="entry.isHidden ? undefined : t('tripLog.hideHint')"
         @click="emit('setHidden', !entry.isHidden)"

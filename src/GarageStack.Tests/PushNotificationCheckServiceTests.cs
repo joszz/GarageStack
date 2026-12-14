@@ -182,6 +182,22 @@ public class PushNotificationCheckServiceTests
         Assert.Equal("unlocked-parked", Assert.Single(push.Sent).Category);
     }
 
+    // Walk-away locking sends its own outcome: the car locked, or this alert when it did not.
+    [Fact]
+    public async Task CheckParkedAsync_LeftUnlockedWithWalkAwayLocking_LeavesTheAlertToIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = DateTime.UtcNow;
+        await using var db = CreateDb();
+        var (vehicle, _) = await LeftUnlockedAsync(db, now.AddHours(-1), ct);
+        vehicle.AutoLock = new AutoLockRule { VehicleId = vehicle.Id, Enabled = true };
+        var push = new FakePushSender();
+
+        await CreateService(push: push).CheckParkedAsync(vehicle, Parked(), new TelemetryRepository(db), new VehicleRepository(db), new NotificationRepository(db), now, ct);
+
+        Assert.Empty(push.Sent);
+    }
+
     // WINDOW 0000: the car sends window values that do not follow the windows (issue #869), so
     // they warn about nothing. With 1111 the same readings do.
     [Theory]

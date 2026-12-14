@@ -600,6 +600,7 @@
       "chargingInterrupted": "Carregamento interrompido",
       "engineStart": "Partida do motor",
       "unlockedParked": "Destrancado enquanto estacionado",
+      "autoLocked": "Trancado quando ficou destrancado",
       "doorsOpenParked": "Portas abertas enquanto estacionado",
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
       "movedParked": "Movido enquanto estacionado",
@@ -783,6 +784,31 @@
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
     },
+    "autoLock": {
+      "label": "Trancar quando ficar destrancado",
+      "desc": "O carro não se tranca sozinho quando você se afasta. O GarageStack o tranca depois que o carro informar destrancado por 5 minutos após estacionar, com todas as portas, o porta-malas e o capô fechados. Uma vez por estacionamento, e uma notificação avisa se conseguiu ou não.",
+      "whenLabel": "Quando trancar",
+      "whenDesc": "O carro informa o estado das trancas por cerca de 10 minutos após o motor parar, e depois só volta a informar quando acordar de novo.",
+      "delay": "Esperar após estacionar",
+      "noDelay": "Sem espera extra",
+      "delayMinutes": "{n} minuto | {n} minutos",
+      "delayHint": "Depois de cerca de 10 minutos, ele tranca com base no último estado informado pelo carro. Se você mesmo trancou nesse meio tempo, a trancada não muda nada.",
+      "usePhone": "Trancar também quando meu celular se afastar",
+      "usePhoneDesc": "Tranca assim que um celular que estava no carro fique mais longe que a distância abaixo, sem esperar 5 minutos. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
+      "phoneDistance": "Distância do carro",
+      "save": "Salvar",
+      "undo": "Desfazer alterações",
+      "saved": "Salvo.",
+      "trigger": {
+        "polls": "o carro continuou informando que estava destrancado",
+        "phone": "seu celular se afastou dele"
+      },
+      "lastRun": {
+        "locked": "Última trancada às {time}, porque {how}.",
+        "failed": "Tentou trancar às {time}, porque {how}, mas o carro recusou.",
+        "noAnswer": "Tentou trancar às {time}, porque {how}, mas o carro não respondeu."
+      }
+    },
     "vehicleSettings": {
       "title": "Configurações de {car}",
       "desc": "A capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o padrão do servidor, mostrado em cinza. As cores do painel e as notificações seguem esses valores.",
@@ -875,8 +901,6 @@
       "create": "Criar token",
       "copyNow": "Copie este token agora: ele não será exibido de novo.",
       "newToken": "Novo token de API",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "none": "Nenhum token ainda.",
       "createdAt": "criado em {date}",
       "lastUsed": "último uso em {date}",
@@ -885,7 +909,10 @@
       "confirmRevoke": "Revogar?",
       "revokeNamed": "Revogar {name}",
       "confirmRevokeNamed": "Revogar {name}? Toque de novo para confirmar",
-      "reference": "Referência da API"
+      "reference": "Referência da API",
+      "mcpDesc": "Um assistente de IA, como o Open WebUI com um modelo local ou o Claude Code, pode responder perguntas sobre o carro pelo servidor MCP do GarageStack: informe a ele este endereço e um token. Ele lê as viagens com suas rotas e posições, então pense em onde o modelo é executado.",
+      "mcpHelp": "Como configurar",
+      "mcpAddress": "Endereço do servidor MCP"
     },
     "calendarFeed": {
       "title": "Calendário",
@@ -893,8 +920,6 @@
       "create": "Criar link do calendário",
       "copyNow": "Copie este link agora: ele não é mostrado de novo. Seu app de calendário o consulta sozinho a cada poucas horas.",
       "link": "Link do calendário",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "subscribe": "Adicionar ao calendário",
       "active": "Há um link de calendário ativo",
       "createdAt": "criado {date}",
@@ -913,7 +938,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viagens",
-      "desc": "Um mês ou um ano de viagens como planilha, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados antes, o que pode levar um tempo para um ano inteiro. O GarageStack não é certificado por nenhuma autoridade fiscal: confira o registro antes de entregá-lo.",
+      "desc": "Um mês ou um ano de viagens em uma planilha, com os endereços e as leituras do odômetro de cada viagem, nas colunas de um rittenregistratie holandês. As viagens ocultas ficam de fora. Os endereços ainda não pesquisados são pesquisados primeiro, o que pode demorar para um ano inteiro. O registro só é tão completo quanto o que o carro informou: confira antes de confiar nele.",
       "download": "Baixar CSV",
       "lookingUp": "Pesquisando endereços: falta {n} viagem | Pesquisando endereços: faltam {n} viagens",
       "empty": "Nenhuma viagem neste período."
@@ -976,7 +1001,9 @@
     "retry": "Tentar novamente",
     "hour": "Hora",
     "minute": "Minuto",
-    "dayPeriod": "AM ou PM"
+    "dayPeriod": "AM ou PM",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "period": {
     "label": "Período",
@@ -1045,7 +1072,7 @@
   },
   "tripLog": {
     "title": "Registro de viagens",
-    "subtitle": "Registre a finalidade de cada viagem, com os endereços e as leituras do odômetro que um registro de viagens para fins fiscais exige, e exporte o registro como planilha em Configurações > Dados e API. As viagens aparecem aqui alguns minutos depois que o carro estaciona. As viagens entre casa e trabalho são marcadas como casa-trabalho: defina os locais em Configurações > Veículo > Locais, ou a partir do início ou do fim de uma viagem. As viagens de ou para outros locais salvos recebem a finalidade que você escolher para eles.",
+    "subtitle": "Todas as viagens e os lugares por onde passaram, com os endereços e as leituras do odômetro no início e no fim. Registre para que serviu cada viagem e exporte o registro como planilha em Configurações > Dados e API. As viagens aparecem aqui alguns minutos depois de o carro estacionar. As viagens entre casa e o trabalho são marcadas como trajetos casa-trabalho: defina os lugares em Configurações > Veículo > Lugares, ou a partir do início ou do fim de uma viagem. As viagens para ou de outros lugares que você salvar recebem a finalidade que você escolher para elas.",
     "year": "Ano",
     "month": "Mês",
     "wholeYear": "Ano inteiro",

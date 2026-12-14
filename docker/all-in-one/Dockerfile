@@ -64,7 +64,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
 # ── Stage 3: Pull SAIC MQTT Gateway (source of truth for the gateway app) ────
 # The gateway is not on PyPI. We copy its pre-built venv + source directly from
 # the official image so we always match the tested Python/dependency versions.
-FROM saicismartapi/saic-python-mqtt-gateway:0.14.0-rc5 AS saic-source
+FROM saicismartapi/saic-python-mqtt-gateway:0.14.0-rc6 AS saic-source
 # The gateway reports its version from RELEASE_VERSION, an ENV of this image that copying its
 # files leaves behind, so keep it in a file for supervisord to pass on (see supervisord.conf).
 # The image runs as an unprivileged user, hence /tmp. Without the variable the gateway says

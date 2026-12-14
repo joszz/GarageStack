@@ -44,6 +44,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'charging-interrupted': 'chargingInterrupted',
   'engine-start': 'engineStart',
   'unlocked-parked': 'unlockedParked',
+  'auto-locked': 'autoLocked',
   'doors-open-parked': 'doorsOpenParked',
   'windows-open-parked': 'windowsOpenParked',
   'moved-parked': 'movedParked',

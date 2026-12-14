@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace GarageStack.Data.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261210023146_AddCommutePlacePurpose")]
-partial class _20261210023146_AddCommutePlacePurpose
+[Migration("20261214212322_AddCommutePlacePurpose")]
+partial class _20261214212322_AddCommutePlacePurpose
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -138,6 +138,50 @@ partial class _20261210023146_AddCommutePlacePurpose
                 b.HasIndex("IsDeleted", "CreatedAt");
 
                 b.ToTable("AppNotifications");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("DelayMinutes")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("HandledParkedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastDetail")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("LastOutcome")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTime?>("LastRunAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastTrigger")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<int>("PhoneDistanceMeters")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("UsePhone")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("VehicleId");
+
+                b.ToTable("AutoLockRules");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
@@ -1371,6 +1415,15 @@ partial class _20261210023146_AddCommutePlacePurpose
                 b.ToTable("VehiclePhoneTrackers");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", null)
+                    .WithOne("AutoLock")
+                    .HasForeignKey("GarageStack.Core.Models.AutoLockRule", "VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
@@ -1559,6 +1612,8 @@ partial class _20261210023146_AddCommutePlacePurpose
 
         modelBuilder.Entity("GarageStack.Core.Models.Vehicle", b =>
             {
+                b.Navigation("AutoLock");
+
                 b.Navigation("TelemetrySnapshots");
             });
 #pragma warning restore 612, 618

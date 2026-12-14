@@ -31,6 +31,7 @@ all-in-one container and the Unraid template take them as container variables.
 | --- | --- | --- |
 | `SAIC_REGION` | `eu` | Region the car is registered in: `eu`, `au`, `tr` or `br`, mapped to the right MG API endpoint. |
 | `SAIC_REST_URI` | from `SAIC_REGION` | The MG API endpoint itself, for a region not in the list above. |
+| `SAIC_STATUS_TIME_DRIFT_ACTION` | `reject` | What the gateway does when the car reports a time more than 15 minutes from now. `reject` drops the whole status. `drop-gps` keeps the status but discards its position, for cars whose timestamps GPS jamming corrupts. It then also accepts stale data, so leave it on `reject` unless you see the gateway refusing statuses for that reason. |
 | `GATEWAY_REFRESH_DRIVING_SECONDS` | none (the gateway's 30) | Seconds between the gateway asking a car that is switched on, 30 to 3600. See [How often the gateway asks the car](#how-often-the-gateway-asks-the-car). |
 | `GATEWAY_REFRESH_PARKED_SECONDS` | none (the gateway's 86400) | Seconds between the gateway asking a parked car, 3600 to 432000. A shorter period can drain the car's 12 V battery. |
 | `GATEWAY_REFRESH_AFTER_SWITCH_OFF_SECONDS` | none (the gateway's 120) | Seconds between the gateway asking a car just switched off, 30 to 43200. |

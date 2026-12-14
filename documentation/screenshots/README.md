@@ -12,6 +12,12 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
+### Driving
+
+An animation of a few seconds, at the top of the project's README: the demo car driving on along the road, its speed changing, the road under it scrolling, and the car and its route moving on the map.
+
+![The dashboard while the car drives: its speed and the road under it moving, and the car following the road on the map, its route drawn behind it](desktop-dashboard-driving.webp)
+
 ### The map behind the dashboard
 
 ![The dashboard with the car's map across the whole page and on under the frosted menu: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
@@ -76,6 +82,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate switch, and the car's own battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
 
+### Walk-away locking
+
+![Lock when left unlocked switched on in the Vehicle tab, with when it last locked the car and why, then when to lock: the wait after parking, and the phone walking away with its distance from the car](desktop-settings-auto-lock.webp)
+
 ### Logs
 
 ![The log viewer showing the Worker's entries: trips saved, phone GPS added to a trip, a commute arrival, an RDW notification, and a climate command the car refused while busy, then accepted](desktop-logs.webp)
@@ -139,8 +149,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
 | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
-| **12V battery** | **One favourite route** | | |
-| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | |
+| **12V battery** | **One favourite route** | **Walk-away locking** | |
+| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | |
 
 <!-- markdownlint-enable MD033 -->
 
@@ -182,7 +192,7 @@ pnpm screenshots http://localhost:5173
 What every shot has in common:
 
 - It signs in as `demo` (`DEMO_USERNAME` and `DEMO_PASSWORD` for another account) with Remember me on, and saves the theme, English, the last 30 days on the map and the statistics, and the speed-limit colours on a selected trip to that account.
-- Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the pixel density, and the close-ups of the menu's status 220 x 340 at twice the density. All are in the dark theme apart from the light-theme dashboards, in English with the region of the Netherlands (the browser's time zone is Europe/Amsterdam).
+- Desktop shots are 1280 x 800, phone shots 390 x 844 at twice the pixel density, and the close-ups of the menu's status 220 x 340 at twice the density. The driving dashboard is an animated WebP: the script drives the demo car on a step at a time (`drivenOnKm` in the demo's status override), holds the page's CSS animations at each frame's moment, and lays the frames out itself (`scripts/screenshots/animatedWebp.mjs`), so it needs no image library either. All are in the dark theme apart from the light-theme dashboards, in English with the region of the Netherlands (the browser's time zone is Europe/Amsterdam).
 - The states come from the demo's own controls where it has them (the car offline, the gateway signed out) and from the browser for the rest: taken offline for no connection, the live updates hub refused, and the browser's clock moved a day or two ahead for data that has aged.
 - The maps need the internet for their tiles; behind a proxy, `HTTPS_PROXY` is used for them. `CHROMIUM_PATH` points at a Chromium other than Playwright's own. Keep the manifest's `sizes` in `frontend/vite.config.ts` in step if the sizes change.
 

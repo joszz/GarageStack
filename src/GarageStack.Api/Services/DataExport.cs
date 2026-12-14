@@ -70,6 +70,7 @@ internal sealed class DataExport(
                 HasSteeringWheelHeating = VehicleEquipment.HasSteeringWheelHeating(car),
                 vehicleType = VehicleTypeHelper.GetVehicleType(car),
                 car.Settings,
+                car.AutoLock,
                 car.CreatedAt,
                 car.LastParkedAt,
                 car.ParkedLatitude,

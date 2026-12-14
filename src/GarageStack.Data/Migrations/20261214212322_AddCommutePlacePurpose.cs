@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace GarageStack.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261210023146_AddCommutePlacePurpose : Migration
+public partial class _20261214212322_AddCommutePlacePurpose : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

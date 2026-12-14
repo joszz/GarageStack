@@ -7,7 +7,7 @@ namespace GarageStack.Api.Services;
 
 /// <summary>
 /// Looks up the addresses at either end of trip log entries and keeps them on the trips. A trip
-/// log is kept for a tax year, longer than the geocode cache holds a place, so an address found
+/// log is kept for a year or more, longer than the geocode cache holds a place, so an address found
 /// once stays with its trip for good. The lookups go through <see cref="GeocodeService"/> and so
 /// share its cache and its budget of a few upstream lookups per request: a long log fills in over
 /// a few rounds, with the client asking again while <see cref="TripPlacesResult.HasMore"/> is set.

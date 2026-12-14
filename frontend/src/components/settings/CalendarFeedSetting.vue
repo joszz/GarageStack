@@ -6,6 +6,7 @@ import { useErrorMessage } from '@/composables/useErrorMessage'
 import { formatDateTime } from '@/utils/format'
 import SettingsToggle from '../SettingsToggle.vue'
 import ConfirmButton from '../ConfirmButton.vue'
+import CopyField from './CopyField.vue'
 
 // A calendar app subscribes to the APK, maintenance due dates and climate schedules. The link's
 // token opens that feed and nothing else, and is shown once, to be copied; after that only whether
@@ -15,7 +16,6 @@ const errorMessage = useErrorMessage()
 
 const link = ref<CalendarLink | null>(null)
 const feedUrl = ref<string | null>(null)
-const copied = ref(false)
 const error = ref<string | null>(null)
 const busy = ref(false)
 // Replacing or stopping the link breaks every calendar subscribed to it: the first tap asks.
@@ -45,7 +45,6 @@ async function create() {
     const result = await calendarApi.create()
     link.value = result.details
     feedUrl.value = calendarFeedUrl(result.token, locale.value)
-    copied.value = false
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -67,16 +66,6 @@ async function stop() {
     busy.value = false
   }
 }
-
-async function copy() {
-  if (!feedUrl.value) return
-  try {
-    await navigator.clipboard.writeText(feedUrl.value)
-    copied.value = true
-  } catch {
-    // No clipboard (plain HTTP, or the browser said no): the field is there to copy by hand.
-  }
-}
 </script>
 
 <template>
@@ -89,19 +78,7 @@ async function copy() {
     <template #control>
       <div v-if="feedUrl" class="form-stack" role="status">
         <p class="text-sm">{{ t('settings.calendarFeed.copyNow') }}</p>
-        <div class="api-token-form">
-          <input
-            class="form-control"
-            readonly
-            :value="feedUrl"
-            :aria-label="t('settings.calendarFeed.link')"
-            @focus="($event.target as HTMLInputElement).select()"
-          />
-          <button type="button" class="btn btn-outline-secondary" @click="copy">
-            <font-awesome-icon :icon="copied ? 'check' : 'copy'" />
-            {{ copied ? t('settings.calendarFeed.copied') : t('settings.calendarFeed.copy') }}
-          </button>
-        </div>
+        <CopyField :value="feedUrl" :label="t('settings.calendarFeed.link')" />
         <a class="btn btn-primary calendar-feed__subscribe" :href="webcalUrl(feedUrl)">
           <font-awesome-icon icon="calendar-days" />
           {{ t('settings.calendarFeed.subscribe') }}

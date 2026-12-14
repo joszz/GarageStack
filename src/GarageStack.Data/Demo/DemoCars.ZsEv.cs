@@ -40,6 +40,7 @@ internal static partial class DemoCars
         AuxBatteryVolts = 12.6,
         ChargingSchedule = ("00:00", "07:00"),
         BuildTrips = ZsEvTrips,
+        RoadAhead = ZsRoadAhead,
         // A few of each purpose, a way back labelled as the way out, with the oldest trips left
         // unclassified so the demo shows every state a trip log line can be in. The places below
         // label some of those automatically.
@@ -538,5 +539,21 @@ internal static partial class DemoCars
         (52.3520, 4.9210, 55),
         (52.3455, 4.9330, 60),
         (52.3401, 4.9455, 65),
+    ];
+
+    // On from there along Middenweg, from OSRM road routing like the rest, up to the roundabout
+    // where the road turns back on itself: about 1.15 km for the dashboard's animated screenshot to
+    // drive. An expression, not a field, so the car above finds it filled in whatever order this
+    // class's fields start in.
+    private static (double Lat, double Lon, double SpeedKmh)[] ZsRoadAhead =>
+    [
+        (52.3401, 4.9455, 65),
+        (52.3406, 4.9475, 60),
+        (52.3412, 4.9484, 55),
+        (52.3413, 4.9503, 50),
+        (52.3406, 4.9517, 50),
+        (52.3401, 4.9526, 55),
+        (52.3397, 4.9538, 60),
+        (52.3384, 4.9606, 60),
     ];
 }

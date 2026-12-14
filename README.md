@@ -7,13 +7,16 @@
 [![MIT licence](https://img.shields.io/github/license/joszz/GarageStack)](LICENSE)
 [![Website](https://img.shields.io/badge/website-joszz.github.io%2FGarageStack-3b82f6)](https://joszz.github.io/GarageStack/)
 
-![The GarageStack dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](documentation/screenshots/desktop-dashboard.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="documentation/screenshots/desktop-dashboard.webp">
+  <img src="documentation/screenshots/desktop-dashboard-driving.webp" alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving" width="1280">
+</picture>
 
 GarageStack is a free, open-source web app for **modern MG cars**, the ones built by SAIC Motor such as the MG4, MG5, ZS EV and HS PHEV. It signs in to the SAIC iSmart API, the same backend the official MG iSmart app uses, and turns what your car reports into something worth opening:
 
 - **See the car at a glance.** Fuel, battery, tyre pressures, doors, windows and climate on one live dashboard, with cards that adapt to your hybrid, plug-in hybrid or full electric car.
 - **Relive every drive.** Trips are saved automatically, named by where they went and drawn on the map along the roads you took, with heatmaps and the speed limits along the way.
-- **Keep a trip log for the taxman.** Mark trips as business, commute or private, add notes, and export a month or a year as a spreadsheet.
+- **Keep a log of every trip.** See where each trip went, mark it as business, commute or private, add notes, and export a month or a year as a spreadsheet.
 - **Review charge history.** See completed and ongoing sessions, duration, charging type and state-of-charge readings when the car reports them.
 - **Control it from anywhere.** Pre-condition the cabin, lock the car or flash its lights to find it, and see whether the car actually carried the command out.
 - **Have it warm when you leave.** Schedule climate for weekday mornings or a one-off trip, with seat heating, the defrosters, and a skip for mild days. Keep it on for up to 40 minutes instead of the car's own 10.
@@ -39,7 +42,7 @@ And on a phone, with a single trip snapped to the roads and coloured against the
 
 <!-- markdownlint-enable MD033 -->
 
-The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
+The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
 
 **Want to try it?** Read [MG iSmart account and session limits](#mg-ismart-account-and-session-limits) first, because GarageStack and the MG app cannot be signed in to the same account at once, then pick an [installation option](#installation). A single `docker run` is enough to get going.
 
@@ -49,7 +52,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - [MG iSmart account and session limits](#mg-ismart-account-and-session-limits)
 - [Prerequisites](#prerequisites) and [Installation](#installation)
 - [Updating](#updating), [Monitoring](#monitoring) and [Backup and restore](#backup-and-restore)
-- [Push notifications](#push-notifications)
+- [Push notifications](#push-notifications) and [Walk-away locking](#walk-away-locking)
 - [Trip log](#trip-log), [Charge history](#charge-history) and the [Planner](#planner): [Climate schedules](#climate-schedules) and [Maintenance](#maintenance)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Homepage dashboard widget](#homepage-dashboard-widget), [Read-only API tokens](#read-only-api-tokens) and [Calendar feed](#calendar-feed)
@@ -64,7 +67,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Tyre history** -- Tap a tyre's pressure on the dashboard's car to see a month of daily pressures for all four tyres, and how each one moved against the other three over the last two weeks: a tyre falling behind the others while they hold is a slow puncture, which also sends a notification.
 - **Trip history** -- Browse past journeys on an interactive map, each drawn on the roads it took and coloured by speed or by the speed limit, with a heatmap of the roads you drive most. Each trip is saved to the database a few minutes after the car parks. After upgrading from a version that did not save trips, the existing history is saved in the background on the Worker's first start.
 - **Phone GPS** -- Fill gaps in recorded car trips with the phone's own GPS: from the installed app, kept on screen in a holder during the drive, or from your own Dawarich instance. Identify trackers by their app/device ID and last-seen time; you can link multiple phones, and GarageStack uses the best match for each trip. See [Phone GPS setup](documentation/PHONE_GPS.md).
-- **Trip log** -- Mark each trip as business, commute or private (commutes between your home and work are marked automatically, and so are trips to or from places you save, such as a relative's house), add notes, hide a GPS glitch, join two trips a fuel stop split, fix a route the car recorded badly on the map, and export a month or a year as a spreadsheet with the addresses and odometer readings a tax trip log (such as the Dutch *rittenregistratie*) asks for. See [Trip log](#trip-log).
+- **Trip log** -- Mark each trip as business, commute or private (commutes between your home and work are marked automatically, and so are trips to or from places you save, such as a relative's house), add notes, hide a GPS glitch, join two trips a fuel stop split, fix a route the car recorded badly on the map, and export a month or a year as a spreadsheet with the addresses and odometer readings of every trip, in the columns of a Dutch *rittenregistratie*. See [Trip log](#trip-log).
 - **Charge history** -- Review completed and ongoing charging sessions with their duration, state of charge, odometer, battery-energy gain and peak power. Expand a session to see charging power plotted over time, plus distance, battery energy used and consumption since the previous charge when readings are available. Sessions are reconstructed from recorded charging-state telemetry, so their history depends on what the vehicle has reported and retained.
 - **Maintenance** -- Keep the car's service items (oil, tyres, the yearly inspection, ...) with a distance interval, a time interval or both. GarageStack works out from the odometer and your service log when each one is due, shows the most urgent on the dashboard, and sends a notification when an item reaches 90 % of its interval. Log each service with its date, odometer reading and notes.
 - **Dutch registration (RDW)** -- For a car with a Dutch licence plate, a dashboard card with the date the APK runs out and the days left, open recalls with what can go wrong and what the dealer does about it, and whether the car is insured, from the [RDW's open data](https://opendata.rdw.nl). Notifications come for a new recall, the APK a month and a week ahead, and a car with no insurance on record. Off until `RDW_ENABLED=true`; the plate, entered under Settings, is the only thing sent. See [Dutch registration (RDW)](#dutch-registration-rdw).
@@ -72,6 +75,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Remote commands** -- Trigger climate pre-conditioning (normal climate, fan only or front defrost) for 10 to 40 minutes, lock or unlock the car, open the boot, and activate the horn and lights remotely from the dashboard. On a plug-in car also start or stop charging, lock or unlock the charging cable, switch battery heating on or off, set the charging and battery heating schedules, and set the charge current limit and, where the car takes one, the charge target. Unlocking the car, opening the boot, stopping a charge and unlocking the cable ask for a second tap. Each command reports whether the car carried it out, and if it refused, the reason the MG servers gave; one the car never answered says so rather than passing for done. The doors show as locked or unlocked only once the car has carried the command out. Each command sent from the app is logged with the account that sent it.
 - **Longer climate** -- The car stops remote climate after 10 minutes by itself. Switching climate on in GarageStack keeps it on for 10, 20, 30 or 40 minutes: the server starts it again each time the car's 10 minutes run out, and the climate card says until when and offers ten minutes more. See [Keeping climate on longer](#keeping-climate-on-longer).
 - **Climate schedules** -- Switch climate on at a set time on chosen weekdays, or once. A schedule sets the temperature or mode, how long it stays on (10 to 40 minutes), seat heating and the rear defroster, and can skip mild days by the car's outside temperature. Schedules run on the server, so no browser needs to be open, and each run sends a push notification saying whether the car started climate.
+- **Walk-away locking** -- MG cars do not lock themselves when you walk away. Switched on per car, GarageStack locks a car left unlocked after parking, once the car's own reports say you have gone or as soon as your phone moves away from it, and tells you it did. See [Walk-away locking](#walk-away-locking).
 - **Push notifications** -- Browser and in-app alerts for key events: engine started, low or high tyre pressure, a slow puncture, low EV battery, low fuel, a weak 12V battery, car left unlocked, doors or windows left open, the car moving while parked, arriving at or leaving a saved place, a charge that finished or stopped early, maintenance coming due, the APK running out or a recall on a Dutch plate, a climate schedule that ran, climate about to stop (with a button to keep it on longer), the messages the official MG app receives, and data that stopped arriving because the MG sign-in failed or the car went quiet. Each device chooses which ones it gets.
 - **Homepage widget** -- A read-only API endpoint for the [gethomepage.dev](https://gethomepage.dev) Custom API widget, exposing key vehicle stats at a glance, along with the APK days left, open recalls, the maintenance due next and the last trip.
 - **Log viewer** -- The Logs page shows the entries of the API's and the Worker's log files, newest first and older ones loading as you scroll, filtered by service, level and text, with exceptions folded open on request and a live mode that adds what was written every ten seconds. The files themselves stay on the server, one per day (`LOG_RETAINED_FILES`).
@@ -79,6 +83,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Diagnostics for a bug report** -- Settings > Data & API > Diagnostics downloads a small anonymized zip to attach to an issue: the version, which parts are on and healthy, the car's type and configuration codes, the last week of readings without positions, and the last week of warnings from the logs. VINs become car-1, car-2, and plates, email and IP addresses, URLs, host names, sign-in names and coordinates are taken out.
 - **Calendar feed** -- Subscribe to the APK expiry date, maintenance due dates and the coming climate schedules in Google Calendar, Apple Calendar, Outlook or any other calendar app. See [Calendar feed](#calendar-feed).
 - **Read-only API tokens** -- Make a token under Settings > Data & API > API tokens and let a script, a dashboard or a watch read what the app shows, without signing in. A token can only read: it cannot send commands or change anything, and the full data export, the logs and the diagnostics stay with a signed-in session.
+- **AI assistants (MCP)** -- GarageStack is a read-only Model Context Protocol server, so an assistant such as Open WebUI on a model you run at home can answer questions about the car: how far you drove last month and at what consumption, when the APK is due, whether a tyre is losing air, where it is parked. It signs in with a read-only API token. See [`MCP.md`](documentation/MCP.md).
 - **Home Assistant** -- Your car appears in Home Assistant automatically through MQTT discovery, sharing GarageStack's broker and MG session instead of needing a second integration. GarageStack adds sensors of its own to the car: the APK and its days left, open recalls, the maintenance due next and the last trip. See [`HOME_ASSISTANT.md`](documentation/HOME_ASSISTANT.md).
 - **Progressive Web App (PWA)** -- Installable on mobile or desktop for a native app-like experience, complete with a home screen icon and push notification support. Where the browser allows it, GarageStack offers to install itself, and the offer can be turned down for good. It also opens without a connection, in an underground car park or away from home without your VPN: every page then shows what that device last loaded (the dashboard, statistics, the map with its routes, the trip log, charge history, maintenance and climate schedules) and says so and from when, the buttons that need the server (commands, editing, the log viewer) are hidden until it can be reached again, and the directions dialog still offers the coordinates and a `geo:` link for a map app with offline maps. The maps keep their streets too: the app keeps the map tiles it has shown (up to about 150 raster tiles and 400 basemap files, for a month), so the areas you looked at with a signal are there offline. It never downloads areas you have not looked at, which OpenStreetMap's tile policy forbids. The saved pages and the kept tiles are forgotten on signing out. Installing and push need HTTPS, see [HTTPS](#https).
 - **Charging stations** -- Overlay nearby EV charging stations on the map, sourced from the [Open Charge Map](https://openchargemap.org) database. Station data is cached in the database for 7 days; on page load the map immediately shows all stations within 100 km of your car that are already cached. Markers show operational status; clicking a marker displays the station name, operator, address, and available connector types with power ratings. Requires a free OCM API key (`OPENCHARGEMAP_API_KEY`). Unlike fuel stations and service areas, charging station tiles are loaded on demand as you browse the map and are not pre-populated by the background Worker.
@@ -389,7 +394,8 @@ GarageStack checks your vehicle's state every 5 minutes and sends both a browser
 | Low 12V battery | 12V battery below `AUX_BATTERY_LOW_VOLT` (default 12.0 V) on several polls in a row while the engine is off. Sent once per parking, and again only when the voltage has dropped another 0.3 V since the last warning |
 | No data from the car | Nothing reported for `STALE_DATA_HOURS` (default 48 hours): the MG session, the gateway or the car's connection needs a look |
 | MG sign-in failed | The gateway could not sign in to the MG account, so no new data arrives (sent once per outage, as it happens) |
-| Car left unlocked | `doors/locked = false` while engine is off |
+| Car left unlocked | `doors/locked = false` while engine is off. With [walk-away locking](#walk-away-locking) on and everything closed, sent only when its lock did not go through |
+| Locked when left unlocked | [Walk-away locking](#walk-away-locking) locked the car, and the car confirmed it |
 | Door left open | Any door, boot, or bonnet open while engine is off |
 | Window left open | Any window open while engine is off |
 | Moved while parked | The car reports a position more than 1.5 km from where it parked, with the engine off: towed, lifted onto a truck, or taken on a ferry. Sent once per parking, with the car's first report after the move (a sleeping car only reports now and then) |
@@ -455,11 +461,24 @@ Note: "keys left in the car" is not currently supported because the SAIC MQTT ga
 
 ---
 
+## Walk-away locking
+
+MG cars do not lock themselves when you walk away: the official app only warns. With **Lock when left unlocked** switched on in Settings > Vehicle, GarageStack locks the car for you.
+
+The car does not report where its key is, so GarageStack goes by what it does report. It locks the car once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. The gateway polls a parked car every 2.5 minutes or so for about 10 minutes after the engine stops, so this usually happens 7 to 10 minutes after you park. A car with a door open is not locked: **Door left open** tells you about it instead.
+
+Two settings change when it locks:
+
+- **Wait after parking** (0 to 60 minutes) holds the lock back longer, for a car you often leave open while unloading. Past about 10 minutes the car no longer reports, so the lock goes by the last state it reported. If you locked it yourself in the meantime, the lock changes nothing.
+- **Also lock when my phone walks away** locks as soon as a phone that was at the car is further away than the distance you choose (50 to 1000 m), without waiting the 5 minutes. It needs the phone's position: [Phone GPS](documentation/PHONE_GPS.md) from the installed app while it is open on screen, or a Dawarich tracker linked to the car. Only the first hour after parking counts.
+
+It locks at most once per parking. When the car confirms the lock, you get **Locked when left unlocked**. When the car refused or did not answer, you get **Car left unlocked** with its **Lock** button instead, and while a lock is still to come, that alert waits for it. Each lock is logged under `GarageStack.Commands`, like the commands sent from the app, and Settings > Vehicle shows when the last one was and why.
+
 ## Trip log
 
 **Trip log** in the sidebar lists the saved trips for a month or a whole year, picked under **Filters** at the top right; the period shows under the title. For each trip it shows the date and times, the addresses it left from and arrived at, and the odometer at either end.
 
-GarageStack keeps the log for you; it is not certified by any tax authority, and what it records is only as complete as what the car reported. Check the log before you hand it in, above all trips the car reported no route for and any you hid or joined.
+GarageStack keeps the log for you, but what it records is only as complete as what the car reported. Check the log before you rely on it, above all trips the car reported no route for and any you hid or joined.
 
 - **Purpose.** Mark a trip as business, commute or private. Choosing the same purpose again clears it. When trips in the period have no purpose yet, one button gives them all the same one; trips that already have a purpose keep it.
 - **Places.** Set the places you go to once (under **Settings > Vehicle > Places**, or click a trip's start or end address to use it). A car has one home, can have several work places, and up to 30 places in all. Every trip between home and a work place is marked as a commute. **Other** places, such as a relative's house, a church or where you have lunch, have a name and a purpose of their own: a trip that ends at one takes its purpose (business, commute or private), and so does one that starts at one and ends at home or work, such as the way back from a relative's house. A trip that ends at no place you saved stays unclassified. Where places overlap, the nearest one counts, home and work included, so a neighbour's house saved beside yours does not label the trips that end at home. A trip between home and work is still a commute whatever other places lie around. This covers the trips already in the log and each new one as soon as it is saved. A trip counts as being at a place when it starts or ends within its radius (250 m unless you change it), so parking down the street or in the office garage still counts. Trips you classified yourself, or deliberately left unclassified, are never changed; an automatic label shows "Automatic", and choosing another purpose overrides it. Moving, changing or removing a place updates the automatic ones. The places are kept per car in GarageStack's own database.
@@ -586,6 +605,7 @@ A few things to know before building on a token:
 - Requests with a token count against the same per-address rate limit as the app (120 a minute by default, `RATE_LIMIT_GLOBAL_PER_MINUTE`), so poll every few seconds at most.
 - Live updates (the `/hubs/telemetry` connection the dashboard uses) are not available with a token; poll the REST endpoints instead.
 - A Home Assistant [REST sensor](https://www.home-assistant.io/integrations/sensor.rest/) works well with a token, see [`HOME_ASSISTANT.md`](documentation/HOME_ASSISTANT.md#reading-garagestack-with-an-api-token).
+- An AI assistant reads the car with a token too, through the MCP server at `/api/mcp`, see [`MCP.md`](documentation/MCP.md).
 
 ---
 
@@ -732,7 +752,7 @@ GarageStack runs on your own hardware, but a few features ask public services fo
 | OpenStreetMap, Google Maps, Apple Maps or a compatible map app (directions to the car) | your browser, only when you follow a map link | The car's last known destination coordinates; the chosen provider may also use your starting location | Do not open an external map link |
 | Your browser's push service (Google, Mozilla, Apple) | the Worker | Each notification, encrypted so only your browser can read it, and `VAPID_SUBJECT` | Leave the VAPID keys empty, or switch push off per device |
 
-Requests to the map, lookup and update services identify themselves as `GarageStack/1.0 (+https://github.com/joszz/GarageStack)`, as Nominatim's usage policy asks. Apart from what the table lists, the car's telemetry, its trips, your notifications and your settings stay on your server, unless you connect something to it yourself, such as Home Assistant.
+Requests to the map, lookup and update services identify themselves as `GarageStack/1.0 (+https://github.com/joszz/GarageStack)`, as Nominatim's usage policy asks. Apart from what the table lists, the car's telemetry, its trips, your notifications and your settings stay on your server, unless you connect something to it yourself, such as Home Assistant, or an AI assistant whose model runs in the cloud (see [`MCP.md`](documentation/MCP.md#privacy)).
 
 ### HTTPS
 
@@ -788,6 +808,7 @@ For running GarageStack:
 - [`AUTHENTICATION.md`](documentation/AUTHENTICATION.md): single sign-on, the built-in login, and provider examples
 - [`API.md`](documentation/API.md): the REST API and its reference page, for scripts and integrations
 - [`HOME_ASSISTANT.md`](documentation/HOME_ASSISTANT.md): the car in Home Assistant, through MQTT or an API token
+- [`MCP.md`](documentation/MCP.md): let an AI assistant answer questions about the car, through the read-only MCP server
 - [`PHONE_GPS.md`](documentation/PHONE_GPS.md): fill recorded car trips with phone GPS from the app or Dawarich
 - [`WIDGET.md`](documentation/WIDGET.md): the gethomepage.dev widget
 - [`docker/all-in-one/README.md`](docker/all-in-one/README.md): the all-in-one image and Unraid

@@ -1,8 +1,10 @@
+using GarageStack.Api.Hubs;
 using GarageStack.Api.Reference;
 using GarageStack.Api.Services;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data.Demo;
+using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
 
 namespace GarageStack.Api.Endpoints;
@@ -24,13 +26,19 @@ public static class DemoEndpoints
 
         group.MapGroup("/status/{vin}")
             .ResolvesVehicle()
-            .MapPost("/", (HttpContext httpContext, DemoStatusOverrideDto dto) =>
+            .MapPost("/", async (HttpContext httpContext, DemoStatusOverrideDto dto, IHubContext<TelemetryHub> hub, CancellationToken ct) =>
             {
-                demoRepo.ApplyOverride(httpContext.ResolvedVehicle().Id, dto);
+                var vehicleId = httpContext.ResolvedVehicle().Id;
+                demoRepo.ApplyOverride(vehicleId, dto);
+                // Out to the car's viewers as a real car's new reading goes, so every open dashboard
+                // follows the change live, not only the page that made it.
+                if (await demoRepo.GetMergedLatestAsync(vehicleId, ct) is { } snapshot)
+                    await hub.Clients.Group(TelemetryHub.GroupFor(vehicleId)).SendAsync("telemetryUpdated", snapshot, ct);
                 return Results.NoContent();
             })
             .Produces(StatusCodes.Status204NoContent)
-            .WithSummary("Override one demo car's status fields, as the Demo Controls panel does; the other car keeps its own");
+            .WithSummary("Override one demo car's status fields, as the Demo Controls panel does; the other car keeps its own")
+            .WithDescription("The car's new state goes out live to its viewers, as a real car's reading does. drivenOnKm drives a car on the road on along the road ahead of its trip in progress, and 0 puts it back.");
 
         var gatewaySignIn = app.ServiceProvider.GetRequiredService<GatewaySignInMonitor>();
         // The demo has no Worker heartbeat to say so: its gateway is signed in until the controls

@@ -5,7 +5,9 @@ namespace GarageStack.Core.Models;
 /// its value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the
 /// 12 V battery in volts, the charger's power in kW. ChargingType takes "AC" or "DC". Driving true
 /// puts the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs
-/// the cable in, and pulling the cable ends the charge.
+/// the cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far
+/// on along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where
+/// the trip had got to; it changes nothing on a parked car or one without such a road.
 /// </summary>
 public record DemoStatusOverrideDto(
     bool? IsLocked,
@@ -39,5 +41,6 @@ public record DemoStatusOverrideDto(
     double? BatteryVoltage = null,
     string? ChargingType = null,
     double? ChargingPowerKw = null,
-    bool? Driving = null
+    bool? Driving = null,
+    double? DrivenOnKm = null
 );

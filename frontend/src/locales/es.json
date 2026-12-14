@@ -600,6 +600,7 @@
       "chargingInterrupted": "Carga interrumpida",
       "engineStart": "Arranque del motor",
       "unlockedParked": "Coche desbloqueado mientras está aparcado",
+      "autoLocked": "Bloqueado cuando se quedó desbloqueado",
       "doorsOpenParked": "Puertas abiertas mientras el coche está aparcado",
       "windowsOpenParked": "Ventanas abiertas mientras el coche está aparcado",
       "movedParked": "El coche se ha movido estando aparcado",
@@ -783,6 +784,31 @@
       "phev": "PHEV (híbrido enchufable)",
       "bev": "BEV (completamente eléctrico)"
     },
+    "autoLock": {
+      "label": "Bloquear cuando se queda desbloqueado",
+      "desc": "El coche no se bloquea solo cuando te alejas. GarageStack lo bloquea cuando el coche ha informado de que está desbloqueado durante 5 minutos después de aparcar, con todas las puertas, el maletero y el capó cerrados. Una vez por estacionamiento, y una notificación indica que lo hizo o que no pudo.",
+      "whenLabel": "Cuándo bloquear",
+      "whenDesc": "El coche informa del estado de sus cerraduras durante unos 10 minutos después de que el motor se detiene, y luego no vuelve a hacerlo hasta que se despierta la próxima vez.",
+      "delay": "Esperar después de aparcar",
+      "noDelay": "Sin espera adicional",
+      "delayMinutes": "{n} minuto | {n} minutos",
+      "delayHint": "Pasados unos 10 minutos, bloquea según el último estado que informó el coche. Si lo bloqueaste tú mismo mientras tanto, el bloqueo no cambia nada.",
+      "usePhone": "Bloquear también cuando se aleje mi teléfono",
+      "usePhoneDesc": "Bloquea en cuanto un teléfono que estaba en el coche esté más lejos que la distancia indicada abajo, sin esperar 5 minutos. Necesita el GPS del teléfono de la aplicación (abierta en pantalla) o un rastreador de Dawarich vinculado a este coche.",
+      "phoneDistance": "Distancia desde el coche",
+      "save": "Guardar",
+      "undo": "Deshacer cambios",
+      "saved": "Guardado.",
+      "trigger": {
+        "polls": "el coche siguió informando de que estaba desbloqueado",
+        "phone": "tu teléfono se alejó de él"
+      },
+      "lastRun": {
+        "locked": "Último bloqueo a las {time}, porque {how}.",
+        "failed": "Se intentó bloquear a las {time}, porque {how}, pero el coche se negó.",
+        "noAnswer": "Se intentó bloquear a las {time}, porque {how}, pero el coche no respondió."
+      }
+    },
     "vehicleSettings": {
       "title": "Ajustes de {car}",
       "desc": "La capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado del servidor, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
@@ -875,8 +901,6 @@
       "create": "Crear token",
       "copyNow": "Copia este token ahora: no se vuelve a mostrar.",
       "newToken": "Nuevo token de API",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "none": "Aún no hay tokens.",
       "createdAt": "hizo {date}",
       "lastUsed": "usó por última vez {date}",
@@ -885,7 +909,10 @@
       "confirmRevoke": "¿Revocar?",
       "revokeNamed": "¿Revocar {name}",
       "confirmRevokeNamed": "¿Revocar {name}? Toca nuevamente para confirmar",
-      "reference": "Referencia de la API"
+      "reference": "Referencia de la API",
+      "mcpDesc": "Un asistente de IA, como Open WebUI con un modelo local o Claude Code, puede responder preguntas sobre el coche a través del servidor MCP de GarageStack: dale esta dirección y un token. Lee los trayectos con sus rutas y posiciones, así que ten en cuenta dónde se ejecuta el modelo.",
+      "mcpHelp": "Cómo configurarlo",
+      "mcpAddress": "Dirección del servidor MCP"
     },
     "calendarFeed": {
       "title": "Calendario",
@@ -893,8 +920,6 @@
       "create": "Crear enlace de calendario",
       "copyNow": "Copia este enlace ahora: no se vuelve a mostrar. Tu app de calendario lo consulta sola cada pocas horas.",
       "link": "Enlace de calendario",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "subscribe": "Añadir al calendario",
       "active": "Hay un enlace de calendario activo",
       "createdAt": "creado {date}",
@@ -913,7 +938,7 @@
     },
     "tripLogExport": {
       "title": "Registro de viaje",
-      "desc": "Un mes o un año de viajes como hoja de cálculo, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos. Los viajes ocultos se excluyen. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato para un año entero. GarageStack no está certificado por ninguna autoridad fiscal: revisa el registro antes de entregarlo.",
+      "desc": "Un mes o un año de viajes como una hoja de cálculo, con las direcciones y las lecturas del odómetro de cada viaje, en las columnas de un rittenregistratie neerlandés. Los viajes ocultos quedan fuera. Las direcciones que aún no se han buscado se buscan primero, lo que puede tardar un rato en un año completo. El registro está tan completo como lo que comunicó el coche: consúltelo antes de confiar en él.",
       "download": "Descargar CSV",
       "lookingUp": "Buscando direcciones: falta {n} viaje | Buscando direcciones: faltan {n} viajes",
       "empty": "No hay viajes en este período."
@@ -976,7 +1001,9 @@
     "retry": "Inténtalo de nuevo",
     "hour": "Hora",
     "minute": "Minuto",
-    "dayPeriod": "AM o PM"
+    "dayPeriod": "AM o PM",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "period": {
     "label": "Período",
@@ -1045,7 +1072,7 @@
   },
   "tripLog": {
     "title": "Registro de viaje",
-    "subtitle": "Clasifica tus trayectos, con las direcciones y lecturas del cuentakilómetros que requiere un registro fiscal de desplazamientos, y exporta el registro a una hoja de cálculo en Ajustes > Datos y API. Los trayectos aparecen aquí unos minutos después de aparcar. Los trayectos entre el hogar y el trabajo se marcan como conmutación: define los lugares en Ajustes > Vehículo > Lugares, o desde el inicio o el final de un trayecto. Los viajes desde o hacia otros lugares guardados toman el propósito que elijas para ellos.",
+    "subtitle": "Cada viaje y los lugares a los que fue, con las direcciones y las lecturas del odómetro al inicio y al final. Indica para qué sirvió cada viaje y exporta el registro como una hoja de cálculo en Ajustes > Datos y API. Los viajes aparecen aquí unos minutos después de que el coche estaciona. Los viajes entre casa y el trabajo se marcan como desplazamientos al trabajo: define los lugares en Ajustes > Vehículo > Lugares, o desde el inicio o el final de un viaje. Los viajes a u desde otros lugares que guardes toman el propósito que elijas para ellos.",
     "year": "Año",
     "month": "Mes",
     "wholeYear": "Año completo",
