@@ -13078,7 +13078,7 @@
     },
     {
       "name": "Commute places",
-      "description": "Home and work places. Trips between them are labelled as commutes, unless someone chose a purpose."
+      "description": "Home, work and other places, each other place with a purpose. Trips between home and work are labelled as commutes, and trips to and from other places take their purpose, unless someone chose one."
     },
     {
       "name": "Dawarich",

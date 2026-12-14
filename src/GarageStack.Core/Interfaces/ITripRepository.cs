@@ -73,8 +73,8 @@ public interface ITripRepository
     Task<int> SetPurposeAsync(int vehicleId, IReadOnlyCollection<long> ids, TripPurpose? purpose, CancellationToken ct = default);
 
     /// <summary>
-    /// Labels every trip nobody chose a purpose for against <paramref name="places"/>: a commute
-    /// when it runs between home and work, unlabelled otherwise. Trips someone chose for are left
+    /// Labels every trip nobody chose a purpose for against <paramref name="places"/>: the
+    /// purpose <see cref="Helpers.CommuteRule.AutomaticPurpose"/> gives it, or none. Trips someone chose for are left
     /// alone, so moving home or work re-labels only what was labelled automatically.
     /// </summary>
     Task<CommuteRelabel> RelabelCommutesAsync(int vehicleId, IReadOnlyList<CommutePlace> places, CancellationToken ct = default);

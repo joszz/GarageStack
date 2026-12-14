@@ -39,7 +39,7 @@ public static class NotificationCategories
     public const string GatewayLogin = "gateway-login";
     // The car has not reported for longer than it should.
     public const string DataStale = "data-stale";
-    // The car parked at, or drove away from, a home or work place that asks for it (CommutePlace.Notify).
+    // The car parked at, or drove away from, a saved place that asks for it (CommutePlace.Notify).
     public const string PlaceArrival = "place-arrival";
     public const string PlaceDeparture = "place-departure";
     // A run of a favourite route that asks for it was saved (FavouriteRoute.Notify), with its time.

@@ -5,7 +5,8 @@ namespace GarageStack.Core.Models;
 /// <summary>
 /// Home, a work place or any other place a car goes to, for labelling trips automatically
 /// (<see cref="Helpers.CommuteRule"/>): trips between home and work are commutes, and a trip that
-/// starts or ends at another place takes the purpose chosen for that place.
+/// ends at another place, or starts at one and ends at home or work, takes the purpose chosen for
+/// that place.
 /// Kept per car rather than per account: trips belong to the car, and the Worker labels them as
 /// it saves them, with nobody signed in.
 /// </summary>
