@@ -141,8 +141,41 @@ public class OtherPlacePurposeTests
 
         Assert.Equal(TripPurpose.Private, Purpose(HomeLat, MumLat + 0.001, wide, near));
         // Same distance: the place added first, whatever order the list comes in.
-        Assert.Equal(TripPurpose.Private, CommuteRule.PurposeAt(MumLat + 0.001, Lon, [near, twin]));
-        Assert.Equal(TripPurpose.Private, CommuteRule.PurposeAt(MumLat + 0.001, Lon, [twin, near]));
+        Assert.Equal(TripPurpose.Private, CommuteRule.NearestPlace(MumLat + 0.001, Lon, [near, twin])?.Purpose);
+        Assert.Equal(TripPurpose.Private, CommuteRule.NearestPlace(MumLat + 0.001, Lon, [twin, near])?.Purpose);
+    }
+
+    // Mum's house is a place, the client's office is not: coming from somewhere unsaved says nothing.
+    [Fact]
+    public void ATripFromAnotherPlaceToAnUnsavedOne_StaysUnclassified()
+    {
+        Assert.Null(Purpose(MumLat, FarLat, Home, Work, Mum));
+        Assert.Null(Purpose(LunchLat, WorkLat + 0.05, Home, Work, Lunch));
+    }
+
+    [Fact]
+    public void ATripFromAnotherPlaceToHomeOrWork_StillTakesTheStartsPurpose()
+    {
+        Assert.Equal(TripPurpose.Private, Purpose(MumLat, HomeLat, Home, Work, Mum));
+        Assert.Equal(TripPurpose.Business, Purpose(LunchLat, WorkLat, Home, Work, Lunch));
+    }
+
+    // A neighbour's house saved 200 m from home: the circles overlap, home is nearer to the door.
+    [Fact]
+    public void AnOtherPlaceOverlappingHome_DoesNotLabelTheTripsThatEndAtHome()
+    {
+        var neighbour = Other(12, HomeLat + 0.0018, TripPurpose.Private);
+
+        Assert.Null(Purpose(FarLat, HomeLat, Home, Work, neighbour));
+        Assert.Equal(TripPurpose.Private, Purpose(FarLat, HomeLat + 0.0018, Home, Work, neighbour));
+    }
+
+    [Fact]
+    public void AnOtherPlaceOverlappingWork_DoesNotLabelTheTripsThatEndAtWork()
+    {
+        var neighbour = Other(13, WorkLat + 0.0018, TripPurpose.Private);
+
+        Assert.Null(Purpose(FarLat, WorkLat, Home, Work, neighbour));
     }
 
     [Fact]

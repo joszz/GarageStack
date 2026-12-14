@@ -612,8 +612,8 @@
       "lowFuel": "Weinig brandstof",
       "gatewayLogin": "Inloggen bij MG mislukt",
       "dataStale": "Geen data van de auto",
-      "placeArrival": "Aangekomen thuis of op het werk",
-      "placeDeparture": "Vertrokken van huis of werk",
+      "placeArrival": "Aangekomen op een opgeslagen plaats",
+      "placeDeparture": "Vertrokken van een opgeslagen plaats",
       "favouriteRoute": "Favoriete route afgerond",
       "weeklySummary": "Weekoverzicht (maandagochtend)",
       "monthlySummary": "Maandoverzicht (op de 1e)"
@@ -1150,6 +1150,7 @@
         "other": "Overig"
       },
       "label": "Naam (optioneel)",
+      "labelOther": "Naam",
       "labelPlaceholder": {
         "home": "bijv. Thuis",
         "work": "bijv. Kantoor Utrecht",
@@ -1176,7 +1177,7 @@
       "addOther": "Plaats toevoegen",
       "labelRequired": "Geef de plaats een naam, zodat je hem in de lijst herkent.",
       "purposeLabel": "Doel van ritten van en naar deze plaats",
-      "purposeHint": "Een rit die hier eindigt krijgt dit doel, en ook een rit die hier begint en bij geen plaats met een doel eindigt. Een rit tussen thuis en werk blijft woon-werk.",
+      "purposeHint": "Een rit die hier eindigt krijgt dit doel. Dat geldt ook voor een rit die hier begint en thuis of op het werk eindigt. Een rit die bij geen opgeslagen plaats eindigt blijft zonder doel, en een rit tussen thuis en werk blijft woon-werk.",
       "otherSummary": "{purpose}, ritten die beginnen of eindigen binnen {distance}"
     },
     "showOnMap": "Toon op kaart",

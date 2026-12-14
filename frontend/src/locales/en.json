@@ -612,8 +612,8 @@
       "lowFuel": "Low fuel",
       "gatewayLogin": "MG sign-in failed",
       "dataStale": "No data from the car",
-      "placeArrival": "Arrived at home or work",
-      "placeDeparture": "Left home or work",
+      "placeArrival": "Arrived at a saved place",
+      "placeDeparture": "Left a saved place",
       "favouriteRoute": "A favourite route finished",
       "weeklySummary": "Weekly summary (Monday morning)",
       "monthlySummary": "Monthly summary (on the 1st)"
@@ -1150,6 +1150,7 @@
         "other": "Other"
       },
       "label": "Name (optional)",
+      "labelOther": "Name",
       "labelPlaceholder": {
         "home": "e.g. Home",
         "work": "e.g. Office Utrecht",
@@ -1176,7 +1177,7 @@
       "addOther": "Add place",
       "labelRequired": "Give the place a name so you can tell it apart in the list.",
       "purposeLabel": "Purpose of trips to and from here",
-      "purposeHint": "A trip that ends here takes this purpose, and so does one that starts here and ends at no place with a purpose. A trip between home and work is still a commute.",
+      "purposeHint": "A trip that ends here takes this purpose. So does one that starts here and ends at home or work. A trip that ends at no saved place stays unclassified, and a trip between home and work is still a commute.",
       "otherSummary": "{purpose}, trips starting or ending within {distance}"
     },
     "showOnMap": "Show on map",

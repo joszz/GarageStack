@@ -70,9 +70,9 @@ internal static partial class DemoCars
         ],
         // Set where the unclassified trips go, so each automatic label shows: the way home from
         // the office in Amersfoort is a commute, the trips to and from Mum's house in Utrecht are
-        // private, and the day out to the client in Tilburg is business. The way to Utrecht that was
-        // marked as business stays so, and the trips to Amstelveen and home from Breda stay
-        // unclassified.
+        // private, and the trip to the client in Tilburg is business. The way on from the client to
+        // Breda ends at no saved place, so it stays unclassified, as do the trips to Amstelveen and
+        // home from Breda. The way to Utrecht that was marked as business stays so.
         Places =
         [
             new(CommutePlaceKind.Home, null, (52.3676, 4.9041)),

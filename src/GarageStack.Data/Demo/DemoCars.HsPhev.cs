@@ -73,8 +73,9 @@ internal static partial class DemoCars
             new("Home to work in Zeist", HsHome, (52.0894, 5.2324)),
             new("Home to Amersfoort", HsHome, (52.1561, 5.3878)),
         ],
-        // The trip to the tennis club in Houten and on from there are private by the place; the
-        // way home from the city centre stays unclassified.
+        // The trip to the tennis club in Houten is private by the place; the way on from there to
+        // the city centre ends at no saved place, and the way home from the city centre ends at
+        // home, which has no purpose: both stay unclassified.
         Places =
         [
             new(CommutePlaceKind.Home, null, HsHome),

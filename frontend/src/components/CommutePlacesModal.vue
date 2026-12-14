@@ -287,7 +287,9 @@ function close() {
       <p v-if="homeTaken" class="text-xs text-muted">{{ t('tripLog.places.homeTaken') }}</p>
 
       <div class="form-group">
-        <label for="commute-place-label">{{ t('tripLog.places.label') }}</label>
+        <label for="commute-place-label">{{
+          t(isOther ? 'tripLog.places.labelOther' : 'tripLog.places.label')
+        }}</label>
         <input
           id="commute-place-label"
           v-model="draft.label"

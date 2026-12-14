@@ -612,8 +612,8 @@
       "lowFuel": "Bajo nivel de combustible",
       "gatewayLogin": "Error al iniciar sesión en MG",
       "dataStale": "No hay datos del coche",
-      "placeArrival": "Llegó a casa o al trabajo",
-      "placeDeparture": "Salió de casa o del trabajo",
+      "placeArrival": "Llegó a un lugar guardado",
+      "placeDeparture": "Salió de un lugar guardado",
       "favouriteRoute": "Ruta favorita terminada",
       "weeklySummary": "Resumen semanal (lunes por la mañana)",
       "monthlySummary": "Resumen mensual (el día 1)"
@@ -1150,6 +1150,7 @@
         "other": "Otro"
       },
       "label": "Nombre (opcional)",
+      "labelOther": "Nombre",
       "labelPlaceholder": {
         "home": "p.e. Inicio",
         "work": "p.ej. Oficina Utrecht",
@@ -1176,7 +1177,7 @@
       "addOther": "Añadir lugar",
       "labelRequired": "Ponle un nombre al lugar para distinguirlo en la lista.",
       "purposeLabel": "Propósito de los viajes desde y hacia este lugar",
-      "purposeHint": "Un viaje que termina aquí toma este propósito, y también uno que empieza aquí y termina en un lugar sin propósito. Un viaje entre casa y trabajo sigue siendo conmutación.",
+      "purposeHint": "Un viaje que termina aquí toma este propósito. También lo toma uno que empieza aquí y termina en casa o en el trabajo. Un viaje que termina en un lugar no guardado queda sin clasificar, y un viaje entre casa y trabajo sigue siendo conmutación.",
       "otherSummary": "{purpose}, viajes que empiezan o terminan a menos de {distance}"
     },
     "showOnMap": "Mostrar en el mapa",

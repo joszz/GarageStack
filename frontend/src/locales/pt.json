@@ -612,8 +612,8 @@
       "lowFuel": "Combustível baixo",
       "gatewayLogin": "Falha ao entrar na conta MG",
       "dataStale": "Sem dados do carro",
-      "placeArrival": "Chegada em casa ou no trabalho",
-      "placeDeparture": "Saída de casa ou do trabalho",
+      "placeArrival": "Chegada a um local salvo",
+      "placeDeparture": "Saída de um local salvo",
       "favouriteRoute": "Rota favorita concluída",
       "weeklySummary": "Resumo semanal (segunda de manhã)",
       "monthlySummary": "Resumo mensal (no dia 1)"
@@ -1150,6 +1150,7 @@
         "other": "Outro"
       },
       "label": "Nome (opcional)",
+      "labelOther": "Nome",
       "labelPlaceholder": {
         "home": "ex.: Casa",
         "work": "ex.: Escritório Centro",
@@ -1176,7 +1177,7 @@
       "addOther": "Adicionar local",
       "labelRequired": "Dê um nome ao local para distingui-lo na lista.",
       "purposeLabel": "Finalidade das viagens de e para este local",
-      "purposeHint": "Uma viagem que termina aqui recebe esta finalidade, assim como uma que começa aqui e termina em um local sem finalidade. Uma viagem entre casa e trabalho continua sendo casa-trabalho.",
+      "purposeHint": "Uma viagem que termina aqui recebe esta finalidade. O mesmo vale para uma que começa aqui e termina em casa ou no trabalho. Uma viagem que termina em um local não salvo fica sem classificação, e uma viagem entre casa e trabalho continua sendo casa-trabalho.",
       "otherSummary": "{purpose}, viagens que começam ou terminam a até {distance}"
     },
     "showOnMap": "Mostrar no mapa",

@@ -223,6 +223,7 @@ describe('CommutePlacesModal', () => {
       expect(wrapper.find('[aria-pressed="true"]').text()).toBe('Other')
       expect(kindChip(wrapper, 'Private').attributes('aria-pressed')).toBe('true')
       expect(wrapper.text()).toContain('Give the place a name')
+      expect(wrapper.find('label[for="commute-place-label"]').text()).toBe('Name')
       expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
 
       await wrapper.find('#commute-place-label').setValue('   ')
