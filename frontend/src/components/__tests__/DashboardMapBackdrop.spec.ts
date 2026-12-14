@@ -65,14 +65,19 @@ async function mountBackdrop(spot: HTMLElement | null = spotElement()) {
   return wrapper
 }
 
-/** Where the marker stands in the map's container, as Leaflet placed it (without 3D transforms). */
+/**
+ * Where the marker stands in the map's container, as Leaflet placed it. Leaflet uses a translate3d
+ * transform where the browser (or jsdom, from 31.2) knows CSS perspective, and left and top
+ * otherwise; both are read.
+ */
 function markerPoint(wrapper: Awaited<ReturnType<typeof mountBackdrop>>) {
   const icon = wrapper.get<HTMLElement>('.leaflet-marker-icon').element
   const pane = wrapper.get<HTMLElement>('.leaflet-map-pane').element
-  const at = (el: HTMLElement) => [
-    parseFloat(el.style.left || '0'),
-    parseFloat(el.style.top || '0'),
-  ]
+  const at = (el: HTMLElement) => {
+    const translate = /translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform)
+    if (translate) return [parseFloat(translate[1]!), parseFloat(translate[2]!)]
+    return [parseFloat(el.style.left || '0'), parseFloat(el.style.top || '0')]
+  }
   const [x, y] = at(icon)
   const [paneX, paneY] = at(pane)
   return [x! + paneX!, y! + paneY!]
