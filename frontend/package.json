@@ -36,7 +36,7 @@
     "leaflet": "^1.9.4",
     "leaflet.heat": "^1.0.1",
     "leaflet.markercluster": "^2.0.0",
-    "maplibre-gl": "^6.20.0",
+    "maplibre-gl": "^6.22.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-chartjs": "^5.3.7",
