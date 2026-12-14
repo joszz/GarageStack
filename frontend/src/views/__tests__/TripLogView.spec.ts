@@ -262,6 +262,12 @@ describe('TripLogView', () => {
     const actions = wrapper.findAll('.view-header__actions button')
     expect(actions.map((b) => b.classes().includes('toolbar-panel__btn'))).toEqual([false, true])
     expect(button(wrapper, en.tripLog.places.title)).toHaveLength(1)
+    // The same icon as the settings button: a house reads as your places, a pin as one more place.
+    expect(
+      button(wrapper, en.tripLog.places.title)[0]!
+        .find('font-awesome-icon-stub')
+        .attributes('icon'),
+    ).toBe('house')
     expect(button(wrapper, 'Export')).toHaveLength(0)
   })
 

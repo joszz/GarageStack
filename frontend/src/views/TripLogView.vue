@@ -46,6 +46,7 @@ import { useRoomBelow } from '@/composables/useRoomBelow'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
 import ViewHeader from '@/components/ViewHeader.vue'
+import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
 import { localeLanguage } from '@/utils/locale'
 
 const { t } = useI18n()
@@ -400,7 +401,7 @@ async function classifyAll(purpose: TripPurpose) {
           :title="t('tripLog.places.title')"
           @click="openPlaceList"
         >
-          <font-awesome-icon icon="location-dot" /><span class="btn__label">{{
+          <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.home" /><span class="btn__label">{{
             t('tripLog.places.title')
           }}</span>
         </button>
