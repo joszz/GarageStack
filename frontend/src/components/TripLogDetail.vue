@@ -432,7 +432,7 @@ function downloadRoute() {
       <button
         v-if="connection.reachable"
         type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-detail__hide"
+        class="btn btn-outline-secondary btn-sm"
         :disabled="saving"
         :title="entry.isHidden ? undefined : t('tripLog.hideHint')"
         @click="emit('setHidden', !entry.isHidden)"
