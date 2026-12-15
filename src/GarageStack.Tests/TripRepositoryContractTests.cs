@@ -46,7 +46,11 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
         var trips = (await _demo.GetTripsAsync(_vehicleId, From, To, ct)).Where(t => t.Id is not null).ToDictionary(t => t.Id!.Value);
         await _real.SaveRecordedAsync(_vehicleId,
-            [.. log.Select(e => new RecordedTrip(trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm, e.CounterUsed, 2))],
+            [.. log.Select(e => new RecordedTrip(
+                trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm, e.CounterUsed, 2,
+                e.BatteryStartSocPercent, e.BatteryEndSocPercent,
+                e.BatteryStartHvSocKwh, e.BatteryEndHvSocKwh,
+                e.BatteryStartHvTotalCapacityKwh, e.BatteryEndHvTotalCapacityKwh))],
             log[^1].EndedAt.AddMinutes(1), ct);
 
         _demoIds = [.. log.Select(e => e.Id)];
@@ -92,6 +96,12 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         Max = Math.Round(e.MaxSpeedKmh ?? -1, 6),
         Avg = Math.Round(e.AvgMovingSpeedKmh ?? -1, 6),
         Counter = Math.Round(e.CounterUsed ?? -1, 6),
+        BatteryStartSoc = Math.Round(e.BatteryStartSocPercent ?? -1, 6),
+        BatteryEndSoc = Math.Round(e.BatteryEndSocPercent ?? -1, 6),
+        BatteryStartKwh = Math.Round(e.BatteryStartHvSocKwh ?? -1, 6),
+        BatteryEndKwh = Math.Round(e.BatteryEndHvSocKwh ?? -1, 6),
+        BatteryStartCapacity = Math.Round(e.BatteryStartHvTotalCapacityKwh ?? -1, 6),
+        BatteryEndCapacity = Math.Round(e.BatteryEndHvTotalCapacityKwh ?? -1, 6),
     };
 
     // What the statistics read of the finished trips.
@@ -155,10 +165,24 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
     {
         var ct = TestContext.Current.CancellationToken;
         await SeedAsync(ct);
+        var before = await _demo.GetLogAsync(_vehicleId, From, To, ct);
         await OnBothAsync(1, (repo, id) => repo.SetPurposeAndNotesAsync(_vehicleId, id, TripPurpose.Business, "Fuel stop", ct));
         await OnBothAsync(2, (repo, id) => repo.SetPurposeAndNotesAsync(_vehicleId, id, TripPurpose.Business, "Client", ct));
 
         await OnBothAsync(1, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+
+        var joinedDemo = Assert.Single(await _demo.GetLogEntriesAsync(_vehicleId, [_demoIds[1]], ct));
+        var joinedReal = Assert.Single(await _real.GetLogEntriesAsync(_vehicleId, [_realIds[1]], ct));
+        Assert.Equal(before[1].BatteryStartSocPercent, joinedReal.BatteryStartSocPercent);
+        Assert.Equal(before[2].BatteryEndSocPercent, joinedReal.BatteryEndSocPercent);
+        Assert.Equal(before[1].BatteryStartHvSocKwh, joinedReal.BatteryStartHvSocKwh);
+        Assert.Equal(before[2].BatteryEndHvSocKwh, joinedReal.BatteryEndHvSocKwh);
+        Assert.Equal(joinedDemo.BatteryEndSocPercent, joinedReal.BatteryEndSocPercent);
+
+        await OnBothAsync(1, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
+        var restored = await _real.GetLogEntriesAsync(_vehicleId, [_realIds[1], _realIds[2]], ct);
+        Assert.Equal(before[1].BatteryEndSocPercent, restored[0].BatteryEndSocPercent);
+        Assert.Equal(before[2].BatteryEndSocPercent, restored[1].BatteryEndSocPercent);
 
         await AssertSameAsync(ct);
     }

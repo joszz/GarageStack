@@ -1124,6 +1124,10 @@
       "consumptionHint": "The fuel used over the trip's distance. Left out on a trip shorter than 1 km, where it is mostly rounding.",
       "speed": "Speed",
       "speedChart": "Speed during the trip",
+      "consumed": "Consumed",
+      "chargeLevel": "Charge level",
+      "percentageUsed": "{percent}% used",
+      "percentageGained": "{percent}% gained",
       "elevation": "Elevation",
       "elevationChart": "Elevation during the trip"
     },

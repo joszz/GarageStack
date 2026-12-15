@@ -81,6 +81,9 @@ public interface ITelemetryRepository
     /// </summary>
     Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
 
+    /// <summary>The last battery level reported at or before <paramref name="at"/>.</summary>
+    Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
+
     /// <summary>
     /// The 12V battery voltage as last reported at or before <paramref name="at"/>, or null when
     /// the vehicle had not reported one by then.

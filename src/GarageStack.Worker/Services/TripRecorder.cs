@@ -80,10 +80,11 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
             var parked = segmentation.ParkedBefore[cut.Index];
             var anchored = parked is null ? null : await AnchorAsync(vehicleId, cut, parked, ct);
             var trip = anchored?.Trip ?? cut;
-            recorded.Add(await WithCounterUseAsync(vehicleId, new RecordedTrip(
+            var completed = await WithCounterUseAsync(vehicleId, new RecordedTrip(
                 trip,
                 anchored is { } a ? a.OdometerStartKm : await telemetry.GetOdometerAtAsync(vehicleId, trip.StartedAt, ct),
-                await telemetry.GetOdometerAtAsync(vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct)), ct));
+                await telemetry.GetOdometerAtAsync(vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct)), ct);
+            recorded.Add(await WithBatteryReadingsAsync(vehicleId, completed, ct));
         }
 
         // Numbered on from the trips, so every index in the run is its own.
@@ -135,7 +136,8 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
         logger.LogInformation(
             "Vehicle {VehicleId} drove {Distance:F2} km unseen, from {Departure:o} to {Seen:o}; saved as a trip",
             vehicleId, trip.DistanceKm, trip.StartedAt, trip.EndedAt);
-        return await WithCounterUseAsync(vehicleId, new RecordedTrip(trip, before, after), ct);
+        var recorded = await WithCounterUseAsync(vehicleId, new RecordedTrip(trip, before, after), ct);
+        return await WithBatteryReadingsAsync(vehicleId, recorded, ct);
     }
 
     // What the day counter rose by over the trip, read up to when its end odometer is: the car
@@ -146,6 +148,23 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
         var readings = await telemetry.GetDayCounterReadingsAsync(
             vehicleId, trip.StartedAt, trip.EndedAt + TripSegmenter.ParkThreshold, ct);
         return recorded with { CounterUsed = TripCounterUse.Rise(readings), CounterReadings = readings.Count };
+    }
+
+    private async Task<RecordedTrip> WithBatteryReadingsAsync(int vehicleId, RecordedTrip recorded, CancellationToken ct)
+    {
+        var start = await telemetry.GetBatteryLevelAtAsync(vehicleId, recorded.Trip.StartedAt, ct);
+        var end = await telemetry.GetBatteryLevelAtAsync(
+            vehicleId, recorded.Trip.EndedAt + TripSegmenter.ParkThreshold, ct);
+
+        return recorded with
+        {
+            BatteryStartSocPercent = start?.SocPercent,
+            BatteryEndSocPercent = end?.SocPercent,
+            BatteryStartHvSocKwh = start?.HvSocKwh,
+            BatteryEndHvSocKwh = end?.HvSocKwh,
+            BatteryStartHvTotalCapacityKwh = start?.HvTotalCapacityKwh,
+            BatteryEndHvTotalCapacityKwh = end?.HvTotalCapacityKwh,
+        };
     }
 
     // The trip started at its parking spot, with the odometer read there, or null when it should not.

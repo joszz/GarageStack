@@ -1124,6 +1124,10 @@
       "consumptionHint": "O combustível usado sobre a distância da viagem. Omitido numa viagem com menos de 1 km, onde é sobretudo arredondamento.",
       "speed": "Velocidade",
       "speedChart": "Velocidade durante a viagem",
+      "consumed": "Consumido",
+      "chargeLevel": "Nível de carga",
+      "percentageUsed": "{percent}% consumidos",
+      "percentageGained": "{percent}% recuperados",
       "elevation": "Altitude",
       "elevationChart": "Altitude durante a viagem"
     },

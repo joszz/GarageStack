@@ -85,6 +85,16 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         lock (_lock) { return Task.FromResult(Current(vehicleId).BatteryVoltage); }
     }
 
+    public Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            var snapshot = Current(vehicleId);
+            return Task.FromResult<BatteryLevel?>(new(
+                snapshot.EvSocPercent, snapshot.HvSocKwh, snapshot.HvTotalCapacityKwh));
+        }
+    }
+
     // Only the Worker's recorder reads a trip's counter, and demo mode runs no Worker: DemoTrips
     // carries what each trip used.
     public Task<IReadOnlyList<double>> GetDayCounterReadingsAsync(

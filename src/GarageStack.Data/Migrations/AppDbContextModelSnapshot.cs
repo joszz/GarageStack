@@ -1180,6 +1180,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<double?>("AvgMovingSpeedKmh")
                     .HasColumnType("double precision");
 
+                b.Property<double?>("BatteryEndHvSocKwh")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("BatteryEndHvTotalCapacityKwh")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("BatteryEndSocPercent")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("BatteryStartHvSocKwh")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("BatteryStartHvTotalCapacityKwh")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("BatteryStartSocPercent")
+                    .HasColumnType("double precision");
+
                 b.Property<int?>("CounterReadings")
                     .HasColumnType("integer");
 

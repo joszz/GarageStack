@@ -2859,7 +2859,7 @@
         "tags": [
           "Trips"
         ],
-        "summary": "Get the trip log: saved trips with their purpose, notes, odometer readings and addresses",
+        "summary": "Get the trip log: saved trips with their purpose, notes, odometer and battery readings, and addresses",
         "parameters": [
           {
             "name": "from",
@@ -11832,7 +11832,13 @@
           "isFavourite": {
             "type": "boolean",
             "default": false
-          }
+          },
+          "batteryStartSocPercent": {},
+          "batteryEndSocPercent": {},
+          "batteryStartHvSocKwh": {},
+          "batteryEndHvSocKwh": {},
+          "batteryStartHvTotalCapacityKwh": {},
+          "batteryEndHvTotalCapacityKwh": {}
         },
         "description": "One line of the trip log: a saved trip without its fixes, plus what the driver recorded about\nit. A place is null until it has been looked up."
       },

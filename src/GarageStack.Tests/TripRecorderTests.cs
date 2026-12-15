@@ -56,6 +56,19 @@ public class TripRecorderTests
             await Db.SaveChangesAsync(ct);
         }
 
+        public async Task AddBatteryAsync(DateTime at, double soc, double kwh, double capacity, CancellationToken ct)
+        {
+            Db.TelemetrySnapshots.Add(new TelemetrySnapshot
+            {
+                VehicleId = Vehicle.Id,
+                RecordedAt = at,
+                EvSocPercent = soc,
+                HvSocKwh = kwh,
+                HvTotalCapacityKwh = capacity,
+            });
+            await Db.SaveChangesAsync(ct);
+        }
+
         public Task<List<Trip>> SavedAsync(CancellationToken ct) =>
             Db.Trips.AsNoTracking().OrderBy(t => t.StartedAt).ToListAsync(ct);
 
@@ -108,6 +121,28 @@ public class TripRecorderTests
         var trip = Assert.Single(await s.SavedAsync(ct));
         Assert.Equal(185, trip.CounterUsed);
         Assert.Equal(3, trip.CounterReadings);
+    }
+
+    [Fact]
+    public async Task SavedTrip_CarriesBatteryReadingsAtDepartureAndAfterParking()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var s = new Setup();
+        await s.AddFixesAsync(Drive(T0), ct);
+        await s.AddBatteryAsync(T0.AddMinutes(-2), 80, 48, 60, ct);
+        await s.AddBatteryAsync(T0.AddMinutes(6), 72, 43.2, 60, ct);
+        await s.AddBatteryAsync(T0.AddMinutes(15), 68, 40.8, 60, ct);
+        await s.AddBatteryAsync(T0.AddHours(3), 90, 54, 60, ct);
+
+        await s.Recorder.RecordAsync(s.Vehicle.Id, T0.AddHours(4), ct);
+
+        var trip = Assert.Single(await s.SavedAsync(ct));
+        Assert.Equal(80, trip.BatteryStartSocPercent);
+        Assert.Equal(68, trip.BatteryEndSocPercent);
+        Assert.Equal(48, trip.BatteryStartHvSocKwh);
+        Assert.Equal(40.8, trip.BatteryEndHvSocKwh);
+        Assert.Equal(60, trip.BatteryStartHvTotalCapacityKwh);
+        Assert.Equal(60, trip.BatteryEndHvTotalCapacityKwh);
     }
 
     [Fact]

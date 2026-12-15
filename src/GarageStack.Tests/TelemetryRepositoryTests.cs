@@ -19,6 +19,28 @@ public class TelemetryRepositoryTests
         new() { VehicleId = vehicleId, RecordedAt = at, Latitude = lat, Longitude = lon, Speed = speed };
 
     [Fact]
+    public async Task GetBatteryLevelAt_MergesLatestNonNullFieldsAtOrBeforeTheRequestedTime()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+
+        var at = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(-3), EvSocPercent = 80 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(-2), HvSocKwh = 48 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(-1), HvTotalCapacityKwh = 60 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(1), EvSocPercent = 50 });
+        await db.SaveChangesAsync(ct);
+
+        var reading = await new TelemetryRepository(db).GetBatteryLevelAtAsync(vehicle.Id, at, ct);
+
+        Assert.Equal(new BatteryLevel(80, 48, 60), reading);
+    }
+
+    [Fact]
     public async Task GetGpsFixes_ReturnsPositionedRowsFromFromUpToTo_OldestFirst()
     {
         var ct = TestContext.Current.CancellationToken;
