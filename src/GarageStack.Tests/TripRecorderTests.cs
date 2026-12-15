@@ -86,6 +86,30 @@ public class TripRecorderTests
     }
 
     [Fact]
+    public async Task SavedTrip_CarriesBatteryLevelsAtDepartureAndArrival()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var s = new Setup();
+        await s.AddFixesAsync(Drive(T0), ct);
+        s.Db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = s.Vehicle.Id, RecordedAt = T0.AddMinutes(-2), EvSocPercent = 80 },
+            new TelemetrySnapshot { VehicleId = s.Vehicle.Id, RecordedAt = T0.AddMinutes(-3), HvSocKwh = 50, HvTotalCapacityKwh = 64 },
+            new TelemetrySnapshot { VehicleId = s.Vehicle.Id, RecordedAt = T0.AddMinutes(10), HvSocKwh = 43 },
+            new TelemetrySnapshot { VehicleId = s.Vehicle.Id, RecordedAt = T0.AddMinutes(12), EvSocPercent = 68 },
+            new TelemetrySnapshot { VehicleId = s.Vehicle.Id, RecordedAt = T0.AddHours(1), EvSocPercent = 10, HvSocKwh = 8 });
+        await s.Db.SaveChangesAsync(ct);
+
+        await s.Recorder.RecordAsync(s.Vehicle.Id, T0.AddHours(4), ct);
+
+        var trip = Assert.Single(await s.SavedAsync(ct));
+        Assert.Equal(80, trip.BatteryStartSocPercent);
+        Assert.Equal(68, trip.BatteryEndSocPercent);
+        Assert.Equal(50, trip.BatteryStartHvSocKwh);
+        Assert.Equal(43, trip.BatteryEndHvSocKwh);
+        Assert.Equal(64, trip.BatteryStartHvTotalCapacityKwh);
+    }
+
+    [Fact]
     public async Task SavedTrip_WithoutAnyOdometerReport_HasNone()
     {
         var ct = TestContext.Current.CancellationToken;

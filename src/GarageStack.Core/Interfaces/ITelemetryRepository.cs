@@ -72,6 +72,9 @@ public interface ITelemetryRepository
     /// </summary>
     Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
 
+    /// <summary>The last battery level reported at or before <paramref name="at"/>.</summary>
+    Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
+
     /// <summary>
     /// The car's last <paramref name="count"/> status polls (lock, doors, windows), newest first.
     /// A poll the broker delivers again, as it does with retained messages on a reconnect, is still

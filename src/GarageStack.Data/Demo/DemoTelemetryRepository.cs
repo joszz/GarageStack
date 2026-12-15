@@ -62,6 +62,17 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         lock (_lock) { return Task.FromResult(_current.OdometerKm); }
     }
 
+    public Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            return Task.FromResult<BatteryLevel?>(
+                _current.EvSocPercent is null && _current.HvSocKwh is null
+                    ? null
+                    : new BatteryLevel(_current.EvSocPercent, _current.HvSocKwh, _current.HvTotalCapacityKwh));
+        }
+    }
+
     // Only the Worker's parked alerts weigh past polls, and demo mode runs no Worker.
     public Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<StatusReading>>([]);

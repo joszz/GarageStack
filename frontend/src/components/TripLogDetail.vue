@@ -8,9 +8,10 @@ import {
   type TripPurpose,
 } from '@/services/tripLogApi'
 import type { CommutePlace } from '@/services/commutePlacesApi'
-import type { TripPoint } from '@/services/vehicleApi'
-import { formatDate, formatTime } from '@/utils/format'
+import type { TripPoint, VehicleType } from '@/services/vehicleApi'
+import { formatDate, formatNumber, formatTime } from '@/utils/format'
 import { formatTripDuration } from '@/utils/tripRows'
+import { hvBatteryReading } from '@/utils/energy'
 import {
   loggedDistanceKm,
   odometerDistanceKm,
@@ -29,6 +30,8 @@ import { useConnection } from '@/composables/useConnection'
 
 const props = defineProps<{
   entry: TripLogEntry
+  vehicleType: VehicleType
+  hvBatteryCapacityKwh: number | null
   /** The route's fixes, for the map and the speed chart; null while loading or unavailable. */
   routePoints: readonly TripPoint[] | null
   routeLoading: boolean
@@ -92,6 +95,50 @@ const odometerLabel = computed(() => {
   const start = units.value.measure('distance', props.entry.odometerStartKm)
   const finish = units.value.measure('distance', props.entry.odometerEndKm)
   return start && finish ? `${start.value} - ${finish.value}` : null
+})
+
+const batteryReadings = computed(() => {
+  const entry = props.entry
+  const start = hvBatteryReading(
+    {
+      evSocPercent: entry.batteryStartSocPercent,
+      hvSocKwh: entry.batteryStartHvSocKwh,
+      hvTotalCapacityKwh: entry.batteryStartHvTotalCapacityKwh,
+    },
+    props.vehicleType,
+    props.hvBatteryCapacityKwh,
+  )
+  const arrival = hvBatteryReading(
+    {
+      evSocPercent: entry.batteryEndSocPercent,
+      hvSocKwh: entry.batteryEndHvSocKwh,
+      hvTotalCapacityKwh: entry.batteryEndHvTotalCapacityKwh,
+    },
+    props.vehicleType,
+    props.hvBatteryCapacityKwh,
+  )
+  const consumedKwh =
+    start.storedKwh !== null && arrival.storedKwh !== null
+      ? start.storedKwh - arrival.storedKwh
+      : null
+  if (consumedKwh === null) return null
+
+  const chargeLevel =
+    start.socPercent !== null && arrival.socPercent !== null
+      ? `${formatNumber(start.socPercent, 0)}% → ${formatNumber(arrival.socPercent, 0)}% · ${
+          start.socPercent >= arrival.socPercent
+            ? t('tripLog.detail.percentageUsed', {
+                percent: formatNumber(start.socPercent - arrival.socPercent, 0),
+              })
+            : t('tripLog.detail.percentageGained', {
+                percent: formatNumber(arrival.socPercent - start.socPercent, 0),
+              })
+        }`
+      : null
+  return {
+    consumed: `${formatNumber(consumedKwh)} ${t('common.kwh')}`,
+    chargeLevel,
+  }
 })
 
 const figures = computed(() => [
@@ -269,6 +316,25 @@ const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
         </dd>
       </div>
     </dl>
+
+    <section
+      v-if="batteryReadings"
+      class="trip-log-detail__battery"
+      :aria-label="t('tripLog.detail.consumed')"
+    >
+      <h3 class="trip-log-detail__battery-label">
+        <font-awesome-icon icon="bolt" aria-hidden="true" />{{ t('tripLog.detail.consumed') }}
+      </h3>
+      <div class="trip-log-detail__battery-consumption">
+        <strong>{{ batteryReadings.consumed }}</strong>
+      </div>
+      <p
+        v-if="batteryReadings.chargeLevel"
+        class="trip-log-detail__battery-charge text-xs text-muted"
+      >
+        {{ t('tripLog.detail.chargeLevel') }}: {{ batteryReadings.chargeLevel }}
+      </p>
+    </section>
 
     <StatsChartCard
       v-if="speedChart"

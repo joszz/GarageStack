@@ -43,7 +43,11 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         var log = await _demo.GetLogAsync(_vehicleId, From, To, ct);
         var trips = (await _demo.GetTripsAsync(_vehicleId, From, To, ct)).Where(t => t.Id is not null).ToDictionary(t => t.Id!.Value);
         await _real.SaveRecordedAsync(_vehicleId,
-            [.. log.Select(e => new RecordedTrip(trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm))],
+            [.. log.Select(e => new RecordedTrip(
+                trips[e.Id] with { Id = null }, e.OdometerStartKm, e.OdometerEndKm,
+                e.BatteryStartSocPercent, e.BatteryEndSocPercent,
+                e.BatteryStartHvSocKwh, e.BatteryEndHvSocKwh,
+                e.BatteryStartHvTotalCapacityKwh, e.BatteryEndHvTotalCapacityKwh))],
             log[^1].EndedAt.AddMinutes(1), ct);
 
         _demoIds = [.. log.Select(e => e.Id)];
@@ -74,6 +78,12 @@ public sealed class TripRepositoryContractTests : IAsyncDisposable
         e.EndLongitude,
         e.OdometerStartKm,
         e.OdometerEndKm,
+        e.BatteryStartSocPercent,
+        e.BatteryEndSocPercent,
+        e.BatteryStartHvSocKwh,
+        e.BatteryEndHvSocKwh,
+        e.BatteryStartHvTotalCapacityKwh,
+        e.BatteryEndHvTotalCapacityKwh,
         e.StartPlace,
         e.EndPlace,
         e.Purpose,

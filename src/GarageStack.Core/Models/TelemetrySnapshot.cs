@@ -1,5 +1,7 @@
 namespace GarageStack.Core.Models;
 
+public sealed record BatteryLevel(double? SocPercent, double? HvSocKwh, double? HvTotalCapacityKwh);
+
 public class TelemetrySnapshot
 {
     public long Id { get; set; }

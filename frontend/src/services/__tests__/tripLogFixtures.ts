@@ -28,6 +28,12 @@ export function logEntry(overrides: Partial<TripLogEntry> = {}): TripLogEntry {
     isEdited: false,
     maxSpeedKmh: 104,
     avgMovingSpeedKmh: 71.5,
+    batteryStartSocPercent: 60,
+    batteryEndSocPercent: 50,
+    batteryStartHvSocKwh: 38.4,
+    batteryEndHvSocKwh: 32,
+    batteryStartHvTotalCapacityKwh: 64,
+    batteryEndHvTotalCapacityKwh: 64,
     ...overrides,
   }
 }

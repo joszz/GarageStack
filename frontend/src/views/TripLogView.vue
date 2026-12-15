@@ -131,6 +131,8 @@ const detail = computed(() => {
   return {
     props: {
       entry,
+      vehicleType: vehicleStore.effectiveVehicleType,
+      hvBatteryCapacityKwh: vehicleStore.hvBatteryCapacityKwh,
       routePoints: route.points.value,
       routeLoading: route.loading.value,
       routeError: route.error.value,

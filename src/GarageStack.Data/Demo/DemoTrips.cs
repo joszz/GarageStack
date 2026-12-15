@@ -85,6 +85,9 @@ internal static class DemoTrips
             var trip = finished[i];
             var id = trip.Id!.Value;
             var start = odometer - trip.DistanceKm * RoadFactor;
+            const double demoBatteryCapacityKwh = 64;
+            const double demoBatteryStartKwh = 50;
+            var batteryEndKwh = Math.Round(demoBatteryStartKwh - trip.DistanceKm * 0.18, 1);
             entries[i] = new TripLogEntry(
                 id, trip.StartedAt, trip.EndedAt, trip.DistanceKm,
                 trip.Points[0].Latitude, trip.Points[0].Longitude,
@@ -93,7 +96,12 @@ internal static class DemoTrips
                 StartPlace: null, EndPlace: null,
                 Purposes.TryGetValue(id, out var purpose) ? purpose : null,
                 Notes.GetValueOrDefault(id),
-                MaxSpeedKmh: trip.MaxSpeedKmh, AvgMovingSpeedKmh: trip.AvgMovingSpeedKmh);
+                MaxSpeedKmh: trip.MaxSpeedKmh, AvgMovingSpeedKmh: trip.AvgMovingSpeedKmh,
+                BatteryStartSocPercent: Math.Round(demoBatteryStartKwh / demoBatteryCapacityKwh * 100, 1),
+                BatteryEndSocPercent: Math.Round(batteryEndKwh / demoBatteryCapacityKwh * 100, 1),
+                BatteryStartHvSocKwh: demoBatteryStartKwh, BatteryEndHvSocKwh: batteryEndKwh,
+                BatteryStartHvTotalCapacityKwh: demoBatteryCapacityKwh,
+                BatteryEndHvTotalCapacityKwh: demoBatteryCapacityKwh);
             odometer = start;
         }
 

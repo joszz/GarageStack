@@ -57,6 +57,16 @@ public class Trip
     /// <summary>The odometer once the car had parked, or null when it reported none.</summary>
     public double? OdometerEndKm { get; set; }
 
+    /// <summary>The battery readings as the car left.</summary>
+    public double? BatteryStartSocPercent { get; set; }
+    public double? BatteryStartHvSocKwh { get; set; }
+    public double? BatteryStartHvTotalCapacityKwh { get; set; }
+
+    /// <summary>The battery readings once the car had parked.</summary>
+    public double? BatteryEndSocPercent { get; set; }
+    public double? BatteryEndHvSocKwh { get; set; }
+    public double? BatteryEndHvTotalCapacityKwh { get; set; }
+
     /// <summary>
     /// The address at either end, as a JSON <see cref="PlaceAddress"/>. Null until the trip log
     /// has looked it up. Kept here rather than in the geocode cache, which expires: a trip log

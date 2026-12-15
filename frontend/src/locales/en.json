@@ -897,7 +897,13 @@
       "averageSpeedHint": "The mean of the speeds the car reported while moving",
       "topSpeed": "Top speed",
       "speed": "Speed",
-      "speedChart": "Speed during the trip"
+      "speedChart": "Speed during the trip",
+      "consumed": "Consumed",
+      "start": "Start",
+      "arrival": "Arrival",
+      "chargeLevel": "Charge level",
+      "percentageUsed": "{percent}% used",
+      "percentageGained": "{percent}% gained"
     },
     "purposeLabel": "Purpose",
     "purpose": {

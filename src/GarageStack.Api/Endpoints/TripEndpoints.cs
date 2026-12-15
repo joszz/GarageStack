@@ -78,7 +78,7 @@ public static class TripEndpoints
         })
         .Produces<TripLogEntry[]>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Get the trip log: saved trips with their purpose, notes, odometer readings and addresses");
+        .WithSummary("Get the trip log: saved trips with their purpose, notes, odometer and battery readings, and addresses");
 
         group.MapPut("/{id:long}", async (
             HttpContext httpContext,

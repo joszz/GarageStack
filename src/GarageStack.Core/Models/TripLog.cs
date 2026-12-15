@@ -1,7 +1,16 @@
 namespace GarageStack.Core.Models;
 
 /// <summary>A finished trip with the odometer readings at either end, as the Worker saves it.</summary>
-public sealed record RecordedTrip(TripDto Trip, double? OdometerStartKm, double? OdometerEndKm);
+public sealed record RecordedTrip(
+    TripDto Trip,
+    double? OdometerStartKm,
+    double? OdometerEndKm,
+    double? BatteryStartSocPercent = null,
+    double? BatteryEndSocPercent = null,
+    double? BatteryStartHvSocKwh = null,
+    double? BatteryEndHvSocKwh = null,
+    double? BatteryStartHvTotalCapacityKwh = null,
+    double? BatteryEndHvTotalCapacityKwh = null);
 
 /// <summary>
 /// One line of the trip log: a saved trip without its fixes, plus what the driver recorded about
@@ -31,7 +40,13 @@ public sealed record TripLogEntry(
     // The highest speed a fix reported, and the mean while moving; null when no fix carried one.
     double? MaxSpeedKmh = null,
     double? AvgMovingSpeedKmh = null,
-    DateTime? PhoneFusionAt = null);
+    DateTime? PhoneFusionAt = null,
+    double? BatteryStartSocPercent = null,
+    double? BatteryEndSocPercent = null,
+    double? BatteryStartHvSocKwh = null,
+    double? BatteryEndHvSocKwh = null,
+    double? BatteryStartHvTotalCapacityKwh = null,
+    double? BatteryEndHvTotalCapacityKwh = null);
 
 /// <summary>How joining a trip with the next one went (<see cref="Interfaces.ITripRepository.MergeWithNextAsync"/>).</summary>
 public enum TripMergeOutcome

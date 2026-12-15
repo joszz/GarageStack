@@ -80,10 +80,19 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
             var parked = segmentation.ParkedBefore[cut.Index];
             var anchored = parked is null ? null : await AnchorAsync(vehicleId, cut, parked, ct);
             var trip = anchored?.Trip ?? cut;
+            var batteryStart = await telemetry.GetBatteryLevelAtAsync(vehicleId, trip.StartedAt, ct);
+            var batteryEnd = await telemetry.GetBatteryLevelAtAsync(
+                vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct);
             recorded.Add(new RecordedTrip(
                 trip,
                 anchored is { } a ? a.OdometerStartKm : await telemetry.GetOdometerAtAsync(vehicleId, trip.StartedAt, ct),
-                await telemetry.GetOdometerAtAsync(vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct)));
+                await telemetry.GetOdometerAtAsync(vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct),
+                batteryStart?.SocPercent,
+                batteryEnd?.SocPercent,
+                batteryStart?.HvSocKwh,
+                batteryEnd?.HvSocKwh,
+                batteryStart?.HvTotalCapacityKwh,
+                batteryEnd?.HvTotalCapacityKwh));
         }
 
         // Numbered on from the trips, so every index in the run is its own.
@@ -135,7 +144,14 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
         logger.LogInformation(
             "Vehicle {VehicleId} drove {Distance:F2} km unseen, from {Departure:o} to {Seen:o}; saved as a trip",
             vehicleId, trip.DistanceKm, trip.StartedAt, trip.EndedAt);
-        return new RecordedTrip(trip, before, after);
+        var batteryStart = await telemetry.GetBatteryLevelAtAsync(vehicleId, trip.StartedAt, ct);
+        var batteryEnd = await telemetry.GetBatteryLevelAtAsync(
+            vehicleId, trip.EndedAt + TripSegmenter.ParkThreshold, ct);
+        return new RecordedTrip(
+            trip, before, after,
+            batteryStart?.SocPercent, batteryEnd?.SocPercent,
+            batteryStart?.HvSocKwh, batteryEnd?.HvSocKwh,
+            batteryStart?.HvTotalCapacityKwh, batteryEnd?.HvTotalCapacityKwh);
     }
 
     // The trip started at its parking spot, with the odometer read there, or null when it should not.

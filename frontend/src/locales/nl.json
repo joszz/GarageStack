@@ -897,7 +897,13 @@
       "averageSpeedHint": "Het gemiddelde van de snelheden die de auto tijdens het rijden doorgaf",
       "topSpeed": "Topsnelheid",
       "speed": "Snelheid",
-      "speedChart": "Snelheid tijdens de rit"
+      "speedChart": "Snelheid tijdens de rit",
+      "consumed": "Verbruikt",
+      "start": "Vertrek",
+      "arrival": "Aankomst",
+      "chargeLevel": "Laadniveau",
+      "percentageUsed": "{percent}% verbruikt",
+      "percentageGained": "{percent}% gewonnen"
     },
     "purposeLabel": "Doel",
     "purpose": {

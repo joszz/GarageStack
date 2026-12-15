@@ -386,6 +386,35 @@ public class TelemetryRepository(
             .Select(s => s.OdometerKm)
             .FirstOrDefaultAsync(ct);
 
+    public async Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
+    {
+        // Battery fields can arrive in separate MQTT messages, so merge them like the current
+        // status does rather than assuming one snapshot carries all three.
+        var readings = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt <= at &&
+                        (s.EvSocPercent != null || s.HvSocKwh != null || s.HvTotalCapacityKwh != null))
+            .OrderByDescending(s => s.RecordedAt)
+            .Select(s => new BatteryLevel(s.EvSocPercent, s.HvSocKwh, s.HvTotalCapacityKwh))
+            .Take(200)
+            .ToListAsync(ct);
+
+        double? socPercent = null;
+        double? kwh = null;
+        double? capacityKwh = null;
+        foreach (var reading in readings)
+        {
+            socPercent ??= reading.SocPercent;
+            kwh ??= reading.HvSocKwh;
+            capacityKwh ??= reading.HvTotalCapacityKwh;
+            if (socPercent is not null && kwh is not null && capacityKwh is not null) break;
+        }
+
+        return socPercent is null && kwh is null && capacityKwh is null
+            ? null
+            : new BatteryLevel(socPercent, kwh, capacityKwh);
+    }
+
     // See DayDistance. Readings that start inside the window (a fresh install) start from the
     // first odometer reading there is. One query for a car whose counter is sane.
     private async Task<double?> CheckDayDistanceAsync(
