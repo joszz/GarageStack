@@ -369,4 +369,13 @@
   <data name="DurationHoursMinutes" xml:space="preserve">
     <value>{0} h {1} min</value>
   </data>
+  <data name="AutoLockedTitle" xml:space="preserve">
+    <value>Carro trancado automaticamente</value>
+  </data>
+  <data name="AutoLockedBody" xml:space="preserve">
+    <value>O seu carro foi deixado destrancado, por isso o GarageStack trancou-o</value>
+  </data>
+  <data name="AutoLockFailedBody" xml:space="preserve">
+    <value>O seu carro está estacionado e destrancado, e não foi possível trancá-lo automaticamente</value>
+  </data>
 </root>

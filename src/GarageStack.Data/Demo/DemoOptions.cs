@@ -16,9 +16,13 @@ public sealed record DemoOptions(bool SecondVehicle)
     public static DemoOptions From(IConfiguration configuration) =>
         new(configuration.SwitchOrDefault(SecondVehicleKey, fallback: false));
 
-    /// <summary>The demo's cars: the ZS EV, and the plug-in hybrid when it is switched on.</summary>
-    public IReadOnlyList<Vehicle> Vehicles =>
+    /// <summary>
+    /// The demo's cars: the ZS EV, and the plug-in hybrid when it is switched on. Copies of their
+    /// own: the demo keeps a plate entered or a tailgate switched on in them, and another host in
+    /// the same process, as the API tests start, must not see that.
+    /// </summary>
+    public IReadOnlyList<Vehicle> Vehicles { get; } =
         SecondVehicle
-            ? [DemoVehicleRepository.DemoVehicle, DemoVehicleRepository.SecondDemoVehicle]
-            : [DemoVehicleRepository.DemoVehicle];
+            ? [DemoVehicleRepository.NewDemoVehicle(), DemoVehicleRepository.NewSecondDemoVehicle()]
+            : [DemoVehicleRepository.NewDemoVehicle()];
 }

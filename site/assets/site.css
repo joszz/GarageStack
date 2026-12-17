@@ -376,17 +376,25 @@ a.card:hover {
   font-size: 0.9rem;
 }
 
+/* The desktop and the phone screenshot side by side at the same height, neither covering the
+   other: each grows in step with its width at that height (1280 x 800 and 780 x 1688). The hero
+   beside the text, on a desktop, lets the phone overlap instead (see the end of this file). */
 .hero-shots {
-  position: relative;
-  padding-bottom: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 3%;
+}
+
+.hero-shots picture {
+  display: block;
+  flex: 1.6 1 0;
+  min-width: 0;
 }
 
 .shot-phone {
-  position: absolute;
-  right: -1rem;
-  bottom: 0;
-  width: 22%;
-  border-radius: 1rem;
+  flex: 0.462 1 0;
+  min-width: 0;
+  border-radius: 0.6rem;
 }
 
 /* ── Home: the strip under the hero ───────────────────────── */
@@ -979,6 +987,23 @@ a.card:hover {
   .hero-inner {
     grid-template-columns: 5fr 7fr;
   }
+
+  /* The phone overlaps the desktop screenshot's bottom right corner, hanging low enough that its
+     top stays under the map, where the car drives: over the cards only. The padding is a
+     percentage of the width, as the pictures' sizes are, so this holds at every width. */
+  .hero-shots {
+    display: block;
+    position: relative;
+    padding-bottom: 20%;
+  }
+
+  .shot-phone {
+    position: absolute;
+    right: -1rem;
+    bottom: 0;
+    width: 20%;
+    border-radius: 1rem;
+  }
 }
 
 /* ── Phones ───────────────────────────────────────────────── */
@@ -1013,18 +1038,6 @@ a.card:hover {
      its heading, so it goes under the text. */
   .feature-row > .alert-card {
     order: 2;
-  }
-
-  /* The phone screenshot stays, a little larger, overlapping the right edge of the desktop one. */
-  .hero-shots {
-    padding-right: 1rem;
-    padding-bottom: 2.5rem;
-  }
-
-  .shot-phone {
-    right: 0;
-    width: 30%;
-    border-radius: 0.6rem;
   }
 
   .compat-inner {

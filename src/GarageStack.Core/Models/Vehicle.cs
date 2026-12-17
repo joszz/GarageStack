@@ -22,6 +22,9 @@ public class Vehicle
 
     public double? ParkedLongitude { get; set; }
 
+    /// <summary>Walk-away locking, or null when it was never set up for this car.</summary>
+    public AutoLockRule? AutoLock { get; set; }
+
     /// <summary>
     /// SAIC's id for the newest MG app message the Worker has dealt with, pushed or deliberately
     /// not. The gateway publishes its latest message again every time it starts, and this is how

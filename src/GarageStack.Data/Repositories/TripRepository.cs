@@ -274,7 +274,7 @@ public class TripRepository(
         foreach (var trip in trips) trip.Purpose = changes[trip.Id];
         await db.SaveChangesAsync(ct);
 
-        var marked = changes.Values.Count(p => p == TripPurpose.Commute);
+        var marked = changes.Values.Count(p => p is not null);
         return new CommuteRelabel(marked, changes.Count - marked);
     }
 

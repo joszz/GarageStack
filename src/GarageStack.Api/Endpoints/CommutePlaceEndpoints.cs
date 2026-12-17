@@ -4,8 +4,9 @@ using GarageStack.Core.Models;
 namespace GarageStack.Api.Endpoints;
 
 /// <summary>
-/// A vehicle's home and work places. Every change re-labels the trips nobody chose a purpose for,
-/// so the trip log matches the places straight away, past trips included.
+/// A vehicle's saved places: home, work and other places with a purpose of their own. Every change
+/// re-labels the trips nobody chose a purpose for, so the trip log matches the places straight
+/// away, past trips included.
 /// </summary>
 public static class CommutePlaceEndpoints
 {
@@ -22,7 +23,7 @@ public static class CommutePlaceEndpoints
             return Results.Ok((await places.ListAsync(vehicle.Id, ct)).Select(ToDto));
         })
         .Produces<CommutePlaceDto[]>()
-        .WithSummary("List the vehicle's home and work places, home first");
+        .WithSummary("List the vehicle's saved places: home, then work, then other places");
 
         group.MapPost("/", async (
             HttpContext httpContext, CommutePlaceRequest req, ICommutePlaceRepository places, ITripRepository trips, CancellationToken ct) =>
@@ -41,7 +42,7 @@ public static class CommutePlaceEndpoints
         })
         .Produces<CommutePlaceChange>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Add a home or work place, and label the trips between them as commutes");
+        .WithSummary("Add a home, work or other place, and label the trips that start or end there");
 
         group.MapPut("/{id:int}", async (
             HttpContext httpContext, int id, CommutePlaceRequest req, ICommutePlaceRepository places, ITripRepository trips, CancellationToken ct) =>
@@ -59,7 +60,7 @@ public static class CommutePlaceEndpoints
         .Produces<CommutePlaceChange>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .Produces(StatusCodes.Status404NotFound)
-        .WithSummary("Move, rename or resize a home or work place, and re-label the trips");
+        .WithSummary("Move, rename, resize or change the purpose of a saved place, and re-label the trips");
 
         group.MapDelete("/{id:int}", async (
             HttpContext httpContext, int id, ICommutePlaceRepository places, ITripRepository trips, CancellationToken ct) =>
@@ -71,7 +72,7 @@ public static class CommutePlaceEndpoints
         })
         .Produces<CommutePlaceChange>()
         .Produces(StatusCodes.Status404NotFound)
-        .WithSummary("Remove a home or work place, and re-label the trips");
+        .WithSummary("Remove a saved place, and re-label the trips");
 
         return app;
     }
@@ -86,7 +87,7 @@ public static class CommutePlaceEndpoints
     internal static ValidationError? Validate(CommutePlaceRequest req)
     {
         if (req.Kind is null)
-            return new("commutePlace.kindRequired", "kind is required: home or work");
+            return new("commutePlace.kindRequired", "kind is required: home, work or other");
         if (req.Latitude is not { } lat || !double.IsFinite(lat) || lat is < -90 or > 90
             || req.Longitude is not { } lon || !double.IsFinite(lon) || lon is < -180 or > 180)
             return new("commutePlace.invalidPosition", "latitude and longitude are required and must be a position on Earth");
@@ -95,12 +96,20 @@ public static class CommutePlaceEndpoints
                 $"radiusMeters must be between {CommutePlaceLimits.MinRadiusMeters} and {CommutePlaceLimits.MaxRadiusMeters}");
         if (req.Label?.Trim().Length > CommutePlaceLimits.LabelMaxLength)
             return new("commutePlace.labelTooLong", $"label may not exceed {CommutePlaceLimits.LabelMaxLength} characters");
+        if (req.Kind == CommutePlaceKind.Other)
+        {
+            // A place of its own is told apart in the list, on a trip and in a notification by its name.
+            if (string.IsNullOrWhiteSpace(req.Label))
+                return new("commutePlace.labelRequired", "label is required for another place, such as \"Mum's house\"");
+            if (req.Purpose is null)
+                return new("commutePlace.purposeRequired", "purpose is required for another place: business, commute or private");
+        }
         return null;
     }
 
     /// <summary>
     /// Whether a new place (<paramref name="current"/> null) or a change to <paramref name="current"/>
-    /// fits beside the vehicle's other places: ten at most, and one home. A trip from home to home
+    /// fits beside the vehicle's other places: thirty at most, and one home. A trip from home to home
     /// is no commute, so a second home only hides a work place saved as the wrong kind. A car that
     /// has two from before this rule can still edit both.
     /// </summary>
@@ -108,7 +117,7 @@ public static class CommutePlaceEndpoints
     {
         if (current is null && existing.Count >= CommutePlaceLimits.MaxPerVehicle)
             return new("commutePlace.limitReached",
-                $"A vehicle can have at most {CommutePlaceLimits.MaxPerVehicle} home and work places");
+                $"A vehicle can have at most {CommutePlaceLimits.MaxPerVehicle} places");
         if (req.Kind == CommutePlaceKind.Home && current?.Kind != CommutePlaceKind.Home
             && existing.Any(p => p.Kind == CommutePlaceKind.Home))
             return new("commutePlace.homeExists", "A vehicle has one home: move the existing home instead");
@@ -119,6 +128,8 @@ public static class CommutePlaceEndpoints
     private static void Apply(CommutePlace place, CommutePlaceRequest req)
     {
         place.Kind = req.Kind!.Value;
+        // Home and work are labelled by the commute rule, so a purpose sent with them is dropped.
+        place.Purpose = req.Kind == CommutePlaceKind.Other ? req.Purpose : null;
         place.Label = string.IsNullOrWhiteSpace(req.Label) ? null : req.Label.Trim();
         place.Latitude = req.Latitude!.Value;
         place.Longitude = req.Longitude!.Value;
@@ -128,15 +139,22 @@ public static class CommutePlaceEndpoints
     }
 
     private static CommutePlaceDto ToDto(CommutePlace p) =>
-        new(p.Id, p.Kind, p.Label, p.Latitude, p.Longitude, p.RadiusMeters, p.Notify);
+        new(p.Id, p.Kind, p.Label, p.Latitude, p.Longitude, p.RadiusMeters, p.Notify, p.Purpose);
 }
 
-/// <summary><c>Notify</c>: whether reaching or leaving the place sends a notification; left out, it stays as it was.</summary>
+/// <summary>
+/// <c>Notify</c>: whether reaching or leaving the place sends a notification; left out, it stays as it was.
+/// <c>Purpose</c>: what a trip to or from another place (kind <c>other</c>) is for, required for it and
+/// ignored for home and work.
+/// </summary>
 public record CommutePlaceRequest(
-    CommutePlaceKind? Kind, string? Label, double? Latitude, double? Longitude, int? RadiusMeters, bool? Notify = null);
+    CommutePlaceKind? Kind, string? Label, double? Latitude, double? Longitude, int? RadiusMeters, bool? Notify = null,
+    TripPurpose? Purpose = null);
 
+/// <summary><c>Purpose</c> is null for home and work.</summary>
 public record CommutePlaceDto(
-    int Id, CommutePlaceKind Kind, string? Label, double Latitude, double Longitude, int RadiusMeters, bool Notify);
+    int Id, CommutePlaceKind Kind, string? Label, double Latitude, double Longitude, int RadiusMeters, bool Notify,
+    TripPurpose? Purpose);
 
-/// <summary>The place as saved (null once removed), and how many trips the change marked and unmarked as commutes.</summary>
+/// <summary>The place as saved (null once removed), and how many trips the change gave an automatic purpose and took it off.</summary>
 public record CommutePlaceChange(CommutePlaceDto? Place, int Marked, int Cleared);

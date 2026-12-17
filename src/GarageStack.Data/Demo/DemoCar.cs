@@ -123,6 +123,13 @@ internal sealed class DemoCar
     /// </summary>
     public required Func<DateTime, IReadOnlyList<TripDto>> BuildTrips { get; init; }
 
+    /// <summary>
+    /// The road on from where the trip in progress has got to, as latitude, longitude and speed in
+    /// km/h, starting at that trip's last fix: the Demo Controls drive the car along it
+    /// (DemoStatusOverrideDto.DrivenOnKm). Empty for a car that is not on the road.
+    /// </summary>
+    public IReadOnlyList<(double Lat, double Lon, double SpeedKmh)> RoadAhead { get; init; } = [];
+
     /// <summary>The purpose a visitor finds on each trip, by id; trips left out are unclassified.</summary>
     public IReadOnlyDictionary<long, TripPurpose> Purposes { get; init; } = new Dictionary<long, TripPurpose>();
 
@@ -137,6 +144,12 @@ internal sealed class DemoCar
     /// </summary>
     public IReadOnlyList<DemoRoute> FavouriteRoutes { get; init; } = [];
 
+    /// <summary>
+    /// The places a visitor finds saved: home, work and a few others with a purpose of their own,
+    /// set where some of the unclassified trips start or end, so the trip log shows automatic labels.
+    /// </summary>
+    public IReadOnlyList<DemoPlace> Places { get; init; } = [];
+
     /// <summary>Trips a phone travelled in, fused as the Worker fuses them.</summary>
     public IReadOnlySet<long> PhoneTrips { get; init; } = new HashSet<long>();
 
@@ -150,3 +163,7 @@ internal sealed class DemoCar
 
 /// <summary>A favourite route the demo starts with: its name and two ends.</summary>
 public sealed record DemoRoute(string Name, (double Latitude, double Longitude) Start, (double Latitude, double Longitude) End);
+
+/// <summary>A place the demo starts with: its kind, name, position and, for another place, its purpose.</summary>
+public sealed record DemoPlace(
+    CommutePlaceKind Kind, string? Label, (double Latitude, double Longitude) At, TripPurpose? Purpose = null);

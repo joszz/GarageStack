@@ -5944,12 +5944,153 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/auto-lock": {
+      "get": {
+        "tags": [
+          "Walk-away locking"
+        ],
+        "summary": "Whether the car is locked when left unlocked, how, and how the last lock went",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoLockDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Walk-away locking"
+        ],
+        "summary": "Switch walk-away locking on or off and set when it locks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoLockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/commute-places": {
       "get": {
         "tags": [
           "Commute places"
         ],
-        "summary": "List the vehicle's home and work places, home first",
+        "summary": "List the vehicle's saved places: home, then work, then other places",
         "responses": {
           "200": {
             "description": "OK",
@@ -5992,7 +6133,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Add a home or work place, and label the trips between them as commutes",
+        "summary": "Add a home, work or other place, and label the trips that start or end there",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6093,7 +6234,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Move, rename or resize a home or work place, and re-label the trips",
+        "summary": "Move, rename, resize or change the purpose of a saved place, and re-label the trips",
         "parameters": [
           {
             "name": "id",
@@ -6203,7 +6344,7 @@
         "tags": [
           "Commute places"
         ],
-        "summary": "Remove a home or work place, and re-label the trips",
+        "summary": "Remove a saved place, and re-label the trips",
         "parameters": [
           {
             "name": "id",
@@ -7724,6 +7865,7 @@
           "Demo"
         ],
         "summary": "Override one demo car's status fields, as the Demo Controls panel does; the other car keeps its own",
+        "description": "The car's new state goes out live to its viewers, as a real car's reading does. drivenOnKm drives a car on the road on along the road ahead of its trip in progress, and 0 puts it back.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7966,6 +8108,185 @@
             "type": "boolean"
           }
         }
+      },
+      "AutoLockDto": {
+        "required": [
+          "enabled",
+          "delayMinutes",
+          "usePhone",
+          "phoneDistanceMeters",
+          "lastRunAt",
+          "lastOutcome",
+          "lastTrigger",
+          "lastDetail"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean"
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastOutcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockOutcome"
+              }
+            ]
+          },
+          "lastTrigger": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockTrigger"
+              }
+            ]
+          },
+          "lastDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The rule, with how the last lock went: when, what made it lock, and the car's answer."
+      },
+      "AutoLockOutcome": {
+        "enum": [
+          "locked",
+          "failed",
+          "noAnswer",
+          null
+        ]
+      },
+      "AutoLockRequest": {
+        "required": [
+          "enabled",
+          "delayMinutes",
+          "usePhone",
+          "phoneDistanceMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean"
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Walk-away locking as the user sets it. DelayMinutes (0 to 60) is how long after parking it waits\nat least; UsePhone also locks as soon as a phone seen at the car is PhoneDistanceMeters (50 to\n1000) away from it."
+      },
+      "AutoLockRule": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "delayMinutes": {
+            "type": "integer",
+            "description": "How long after parking it waits at least, in minutes. The polls alone already take five\nminutes; this holds a lock the phone would send sooner, or waits longer than the polls.",
+            "format": "int32"
+          },
+          "usePhone": {
+            "type": "boolean",
+            "description": "Also lock as soon as the phone is seen moving away from the parked car."
+          },
+          "phoneDistanceMeters": {
+            "type": "integer",
+            "description": "How far the phone has to be from the parked car to count as gone, in metres.",
+            "format": "int32"
+          },
+          "handledParkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The parking (DateTime? Vehicle.LastParkedAt) the last lock was sent for: one lock per\nparking, and claimed before it is sent, so a restarting Worker never sends it twice.",
+            "format": "date-time"
+          },
+          "lastRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastOutcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutoLockOutcome"
+              }
+            ]
+          },
+          "lastTrigger": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What locked it on the last run: the polls, or the phone.",
+                "$ref": "#/components/schemas/AutoLockTrigger"
+              }
+            ]
+          },
+          "lastDetail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The gateway's reason when the last lock failed, as it gave it."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Bumped on every save. The Api (settings) and the Worker (claiming a lock, recording how it\nwent) both write the row, and this keeps either from overwriting the other unseen.",
+            "format": "int32"
+          }
+        },
+        "description": "Walk-away locking for one car: when it is parked and left unlocked, the Worker locks it. The car\nreports no key, so walking away is read from the gateway's polls (still unlocked for a while),\nand from the phone moving away from the car when bool AutoLockRule.UsePhone is on. One row per car,\nmade on the first save; no row is switched off. See AutoLockPolicy."
+      },
+      "AutoLockTrigger": {
+        "enum": [
+          "polls",
+          "phone",
+          null
+        ]
       },
       "CalendarLinkDto": {
         "required": [
@@ -8589,7 +8910,7 @@
             "format": "int32"
           }
         },
-        "description": "The place as saved (null once removed), and how many trips the change marked and unmarked as commutes."
+        "description": "The place as saved (null once removed), and how many trips the change gave an automatic purpose and took it off."
       },
       "CommutePlaceDto": {
         "required": [
@@ -8599,7 +8920,8 @@
           "latitude",
           "longitude",
           "radiusMeters",
-          "notify"
+          "notify",
+          "purpose"
         ],
         "type": "object",
         "properties": {
@@ -8630,13 +8952,25 @@
           },
           "notify": {
             "type": "boolean"
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TripPurpose"
+              }
+            ]
           }
-        }
+        },
+        "description": "`Purpose` is null for home and work."
       },
       "CommutePlaceKind": {
         "enum": [
           "home",
-          "work"
+          "work",
+          "other"
         ]
       },
       "CommutePlaceRequest": {
@@ -8691,9 +9025,19 @@
               "null",
               "boolean"
             ]
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TripPurpose"
+              }
+            ]
           }
         },
-        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was."
+        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was.\n`Purpose`: what a trip to or from another place (kind `other`) is for, required for it and\nignored for home and work."
       },
       "ConnectorDto": {
         "required": [
@@ -9123,9 +9467,10 @@
               "null",
               "boolean"
             ]
-          }
+          },
+          "drivenOnKm": {}
         },
-        "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge."
+        "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far\non along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where\nthe trip had got to; it changes nothing on a parked car or one without such a road."
       },
       "ElevationReading": {
         "required": [
@@ -12034,6 +12379,17 @@
             ],
             "format": "double"
           },
+          "autoLock": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Walk-away locking, or null when it was never set up for this car.",
+                "$ref": "#/components/schemas/AutoLockRule"
+              }
+            ]
+          },
           "lastMessageId": {
             "type": [
               "null",
@@ -13055,7 +13411,7 @@
     },
     {
       "name": "Commute places",
-      "description": "Home and work places. Trips between them are labelled as commutes, unless someone chose a purpose."
+      "description": "Home, work and other places, each other place with a purpose. Trips between home and work are labelled as commutes, and trips to and from other places take their purpose, unless someone chose one."
     },
     {
       "name": "Dawarich",
@@ -13124,6 +13480,10 @@
     {
       "name": "Vehicles",
       "description": "The cars: their latest telemetry, statistics, charge sessions and tyre pressures, their own settings, and the commands sent to them."
+    },
+    {
+      "name": "Walk-away locking",
+      "description": "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone."
     },
     {
       "name": "Widget",

@@ -19,6 +19,8 @@ public static class NotificationCategories
     public const string ChargingInterrupted = "charging-interrupted";
     public const string EngineStart = "engine-start";
     public const string UnlockedParked = "unlocked-parked";
+    // The car was left unlocked and GarageStack locked it (AutoLockRule).
+    public const string AutoLocked = "auto-locked";
     public const string DoorsOpenParked = "doors-open-parked";
     public const string WindowsOpenParked = "windows-open-parked";
     // The car reported a position away from where it parked, with the engine off.
@@ -39,7 +41,7 @@ public static class NotificationCategories
     public const string GatewayLogin = "gateway-login";
     // The car has not reported for longer than it should.
     public const string DataStale = "data-stale";
-    // The car parked at, or drove away from, a home or work place that asks for it (CommutePlace.Notify).
+    // The car parked at, or drove away from, a saved place that asks for it (CommutePlace.Notify).
     public const string PlaceArrival = "place-arrival";
     public const string PlaceDeparture = "place-departure";
     // A run of a favourite route that asks for it was saved (FavouriteRoute.Notify), with its time.
@@ -96,7 +98,7 @@ public static class NotificationCategories
     /// <summary>The types a user can switch off, as the frontend's notification checklist offers them.</summary>
     public static readonly IReadOnlySet<string> Groups = new HashSet<string>(StringComparer.Ordinal)
     {
-        LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, EngineStart, UnlockedParked, DoorsOpenParked,
+        LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
         WindowsOpenParked, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
         PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
     };

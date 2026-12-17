@@ -18,6 +18,7 @@ import VehicleSettingsForm from './VehicleSettingsForm.vue'
 import LicensePlateSetting from './LicensePlateSetting.vue'
 import EquipmentSetting from './EquipmentSetting.vue'
 import CommutePlacesSetting from './CommutePlacesSetting.vue'
+import AutoLockSetting from './AutoLockSetting.vue'
 import TripLogExportSetting from './TripLogExportSetting.vue'
 import NotificationTypeSettings from './NotificationTypeSettings.vue'
 import ApiTokenSettings from './ApiTokenSettings.vue'
@@ -210,6 +211,7 @@ const languageOptions = [
             <EquipmentSetting equipment="powerTailgate" />
             <EquipmentSetting equipment="steeringWheelHeating" />
             <VehicleSettingsForm v-if="vehicleStore.activeVin" />
+            <AutoLockSetting v-if="vehicleStore.activeVin" :vin="vehicleStore.activeVin" />
             <CommutePlacesSetting />
             <LicensePlateSetting v-if="rdw.available" />
           </template>

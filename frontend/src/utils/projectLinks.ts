@@ -7,5 +7,8 @@ export const SITE_URL = 'https://joszz.github.io/GarageStack/'
 /** What to check when no data arrives, the MG sign-in fails, or a trip or charge is missing. */
 export const TROUBLESHOOTING_URL = `${REPOSITORY_URL}/blob/main/documentation/TROUBLESHOOTING.md`
 
+/** How to let an AI assistant read the car over MCP, with a read-only API token. */
+export const MCP_URL = `${REPOSITORY_URL}/blob/main/documentation/MCP.md`
+
 /** How sign-in is set up: the password login, an identity provider, and what each warning means. */
 export const AUTHENTICATION_URL = `${REPOSITORY_URL}/blob/main/documentation/AUTHENTICATION.md`

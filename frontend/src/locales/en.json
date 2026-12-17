@@ -600,6 +600,7 @@
       "chargingInterrupted": "Charging interrupted",
       "engineStart": "Engine start",
       "unlockedParked": "Unlocked while parked",
+      "autoLocked": "Locked when left unlocked",
       "doorsOpenParked": "Doors open while parked",
       "windowsOpenParked": "Windows open while parked",
       "movedParked": "Moved while parked",
@@ -612,8 +613,8 @@
       "lowFuel": "Low fuel",
       "gatewayLogin": "MG sign-in failed",
       "dataStale": "No data from the car",
-      "placeArrival": "Arrived at home or work",
-      "placeDeparture": "Left home or work",
+      "placeArrival": "Arrived at a saved place",
+      "placeDeparture": "Left a saved place",
       "favouriteRoute": "A favourite route finished",
       "weeklySummary": "Weekly summary (Monday morning)",
       "monthlySummary": "Monthly summary (on the 1st)"
@@ -783,6 +784,31 @@
       "phev": "PHEV (Plug-in Hybrid)",
       "bev": "BEV (Full Electric)"
     },
+    "autoLock": {
+      "label": "Lock when left unlocked",
+      "desc": "The car does not lock itself when you walk away. GarageStack locks it once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. Once per parking, and a notification says it did, or that it could not.",
+      "whenLabel": "When to lock",
+      "whenDesc": "The car reports its locks for about 10 minutes after the engine stops, and then not until it next wakes.",
+      "delay": "Wait after parking",
+      "noDelay": "No extra wait",
+      "delayMinutes": "{n} minute | {n} minutes",
+      "delayHint": "Past about 10 minutes it locks on the last state the car reported. If you locked it yourself in the meantime, the lock changes nothing.",
+      "usePhone": "Also lock when my phone walks away",
+      "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
+      "phoneDistance": "Distance from the car",
+      "save": "Save",
+      "undo": "Undo changes",
+      "saved": "Saved.",
+      "trigger": {
+        "polls": "the car kept reporting itself unlocked",
+        "phone": "your phone moved away from it"
+      },
+      "lastRun": {
+        "locked": "Last locked on {time}, because {how}.",
+        "failed": "Tried to lock on {time}, because {how}, but the car refused.",
+        "noAnswer": "Tried to lock on {time}, because {how}, but the car did not answer."
+      }
+    },
     "vehicleSettings": {
       "title": "Settings for {car}",
       "desc": "This car's own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the server's default, shown greyed out. The dashboard colours and the notifications follow them.",
@@ -821,8 +847,8 @@
       "desc": "Switch this off if the car has no heated steering wheel, or MG can't switch it remotely. The climate controls then leave out its switch. It starts on unless the car reports it has none. A car without it refuses the command."
     },
     "commutePlaces": {
-      "title": "Home and work",
-      "desc": "Trips between home and a work place are marked as commutes, and a place can notify you when the car arrives or leaves. In the trip log, a trip's start or end can be set as one too.",
+      "title": "Places",
+      "desc": "Save home, work and the other places you go to often. Trips between home and work are marked as commutes, a trip to or from another place takes the purpose you choose for it, and a place can notify you when the car arrives or leaves. In the trip log, a trip's start or end can be saved as a place too.",
       "edit": "Edit places"
     },
     "units": {
@@ -875,8 +901,6 @@
       "create": "Create token",
       "copyNow": "Copy this token now: it is not shown again.",
       "newToken": "New API token",
-      "copy": "Copy",
-      "copied": "Copied",
       "none": "No tokens yet.",
       "createdAt": "made {date}",
       "lastUsed": "last used {date}",
@@ -885,7 +909,10 @@
       "confirmRevoke": "Revoke?",
       "revokeNamed": "Revoke {name}",
       "confirmRevokeNamed": "Revoke {name}? Tap again to confirm",
-      "reference": "API reference"
+      "reference": "API reference",
+      "mcpDesc": "An AI assistant, such as Open WebUI on a local model or Claude Code, can answer questions about the car through GarageStack's MCP server: give it this address and a token. It reads trips with their routes and positions, so think about where the model runs.",
+      "mcpHelp": "How to set it up",
+      "mcpAddress": "MCP server address"
     },
     "calendarFeed": {
       "title": "Calendar feed",
@@ -893,8 +920,6 @@
       "create": "Make a calendar link",
       "copyNow": "Copy this link now: it is not shown again. Your calendar app fetches it by itself every few hours.",
       "link": "Calendar link",
-      "copy": "Copy",
-      "copied": "Copied",
       "subscribe": "Add to calendar",
       "active": "A calendar link is active",
       "createdAt": "made {date}",
@@ -913,7 +938,7 @@
     },
     "tripLogExport": {
       "title": "Trip log",
-      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings a tax trip log (such as the Dutch rittenregistratie) asks for. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. GarageStack is not certified by any tax authority: check the log before you hand it in.",
+      "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings of every trip, in the columns of a Dutch rittenregistratie. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. The log is only as complete as what the car reported: check it before you rely on it.",
       "download": "Download CSV",
       "lookingUp": "Looking up addresses: {n} trip to go | Looking up addresses: {n} trips to go",
       "empty": "No trips in this period."
@@ -976,7 +1001,9 @@
     "retry": "Try again",
     "hour": "Hour",
     "minute": "Minute",
-    "dayPeriod": "AM or PM"
+    "dayPeriod": "AM or PM",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "period": {
     "label": "Period",
@@ -1045,7 +1072,7 @@
   },
   "tripLog": {
     "title": "Trip log",
-    "subtitle": "Record what each trip was for, with the addresses and odometer readings a tax trip log asks for, and export it as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks. Trips between home and work are marked as commutes: set the places under Settings > Vehicle > Home and work, or from a trip's start or end.",
+    "subtitle": "Every trip and the places it went, with the addresses and odometer readings at either end. Record what each trip was for, and export the log as a spreadsheet under Settings > Data & API. Trips appear here a few minutes after the car parks. Trips between home and work are marked as commutes: set the places under Settings > Vehicle > Places, or from a trip's start or end. Trips to or from other places you save take the purpose you choose for them.",
     "year": "Year",
     "month": "Month",
     "wholeYear": "Whole year",
@@ -1072,7 +1099,7 @@
     "cardDesc": {
       "allTrips": "The distance driven over every trip in this period, with the number of trips in brackets. Hidden trips are left out. A trip's distance comes from the odometer, or from its GPS fixes when the car reported no odometer readings.",
       "business": "The distance of the trips marked as business, with the number of trips in brackets and their share of the period's distance below.",
-      "commute": "The distance of the trips marked as commute, with the number of trips in brackets and their share of the period's distance below. Once home and work are set under Settings > Vehicle > Home and work, trips between them are marked as commutes automatically.",
+      "commute": "The distance of the trips marked as commute, with the number of trips in brackets and their share of the period's distance below. Once home and work are set under Settings > Vehicle > Places, trips between them are marked as commutes automatically.",
       "private": "The distance of the trips marked as private, with the number of trips in brackets and their share of the period's distance below.",
       "unclassified": "The distance of the trips that have no purpose yet. Choose a purpose for each trip in the list, or tap this card to mark them all at once.",
       "drivingTime": "The time from departure to arrival, added up over every trip in this period. Stops in traffic count; the time parked between trips does not.",
@@ -1135,23 +1162,26 @@
       "name": "{date}: {from} to {to}"
     },
     "places": {
-      "title": "Home and work",
+      "title": "Places",
       "addTitle": "Add a place",
       "editTitle": "Edit place",
-      "intro": "Trips between home and a work place are marked as commutes, including trips already in the log. Trips you classified yourself stay as they are.",
-      "empty": "No home or work set yet.",
+      "intro": "Trips between home and a work place are marked as commutes. A trip that starts or ends at any other place you add takes the purpose you choose for it, for example private for a relative's house. This includes trips already in the log. Trips you classified yourself stay as they are.",
+      "empty": "No places saved yet.",
       "addHome": "Add home",
       "addWork": "Add work",
       "kindLabel": "Kind of place",
       "homeTaken": "This car already has a home. To move it, edit that place.",
       "kind": {
         "home": "Home",
-        "work": "Work"
+        "work": "Work",
+        "other": "Other"
       },
       "label": "Name (optional)",
+      "labelOther": "Name",
       "labelPlaceholder": {
         "home": "e.g. Home",
-        "work": "e.g. Office Utrecht"
+        "work": "e.g. Office Utrecht",
+        "other": "e.g. Mum's house"
       },
       "mapHint": "Click the map or drag the pin to where the car parks.",
       "radius": "Radius",
@@ -1164,13 +1194,18 @@
       "save": "Save",
       "remove": "Remove",
       "confirmRemove": "Remove?",
-      "removeHint": "Trips it marked as commutes go back to unclassified.",
-      "marked": "{n} trip marked as commute. | {n} trips marked as commute.",
-      "cleared": "{n} trip no longer marked as commute. | {n} trips no longer marked as commute.",
+      "removeHint": "Trips it labelled automatically go back to unclassified.",
+      "marked": "{n} trip labelled automatically. | {n} trips labelled automatically.",
+      "cleared": "{n} trip no longer labelled automatically. | {n} trips no longer labelled automatically.",
       "noChange": "No trips changed.",
       "automatic": "Automatic",
-      "automaticHint": "Marked as commute because the trip runs between home and work. Choose another purpose to override it.",
-      "useEnd": "Set {place} as home or work"
+      "automaticHint": "Labelled automatically from your places: a trip between home and work, or one that starts or ends at another place you saved. Choose another purpose to override it.",
+      "useEnd": "Save {place} as a place",
+      "addOther": "Add place",
+      "labelRequired": "Give the place a name so you can tell it apart in the list.",
+      "purposeLabel": "Purpose of trips to and from here",
+      "purposeHint": "A trip that ends here takes this purpose. So does one that starts here and ends at home or work. A trip that ends at no saved place stays unclassified, and a trip between home and work is still a commute.",
+      "otherSummary": "{purpose}, trips starting or ending within {distance}"
     },
     "showOnMap": "Show on map",
     "star": "Star",
@@ -1508,12 +1543,14 @@
         "subscriptionInvalid": "This browser's push address was not accepted."
       },
       "commutePlace": {
-        "limitReached": "A car can have at most 10 home and work places.",
+        "limitReached": "A car can have at most 30 places.",
         "homeExists": "This car already has a home. To move it, edit that place.",
-        "kindRequired": "Choose home or work.",
+        "kindRequired": "Choose home, work or another place.",
         "invalidPosition": "Place the pin on the map.",
         "invalidRadius": "The radius must be between 50 and 1000 metres.",
-        "labelTooLong": "The name can be at most 60 characters."
+        "labelTooLong": "The name can be at most 60 characters.",
+        "labelRequired": "Give the place a name.",
+        "purposeRequired": "Choose what trips to and from this place are for."
       },
       "favouriteRoute": {
         "nameRequired": "Give the route a name.",

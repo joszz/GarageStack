@@ -5,6 +5,7 @@ using GarageStack.Api.Authentication;
 using GarageStack.Api.Endpoints;
 using GarageStack.Api.Hosting;
 using GarageStack.Api.Hubs;
+using GarageStack.Api.Mcp;
 using GarageStack.Api.Reference;
 using GarageStack.Api.Services;
 using GarageStack.Core.Configuration;
@@ -80,6 +81,7 @@ try
     }
     var releaseVersion = ReleaseVersion.Of(typeof(ApiEntryPoint).Assembly);
     builder.Services.AddGarageStackOpenApi(releaseVersion);
+    builder.Services.AddGarageStackMcp(releaseVersion);
     builder.Services.AddSingleton(apiReference);
     // Every error answer is a ProblemDetails body; refusals add a `code` the browser translates.
     builder.Services.AddProblemDetails();
@@ -137,10 +139,14 @@ try
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         if (isDemoMode)
-            await DemoSeeder.SeedAsync(
-                db,
-                scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled,
-                scope.ServiceProvider.GetRequiredService<DemoOptions>());
+        {
+            var demo = scope.ServiceProvider.GetRequiredService<DemoOptions>();
+            await DemoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled, demo);
+            await DemoSeeder.LabelTripsAsync(
+                demo.Vehicles,
+                scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>(),
+                scope.ServiceProvider.GetRequiredService<ITripRepository>());
+        }
         else
             await DatabaseStartup.RunWhenReadyAsync(
                 db.Database.MigrateAsync, app.Logger, app.Services.GetRequiredService<TimeProvider>());
@@ -189,6 +195,7 @@ try
     app.MapMaintenanceEndpoints();
     app.MapClimateScheduleEndpoints();
     app.MapClimateRunEndpoints();
+    app.MapAutoLockEndpoints();
     app.MapCommutePlaceEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();
@@ -199,6 +206,7 @@ try
     app.MapGatewayEndpoints();
     app.MapClientErrorEndpoints();
     app.MapMapEndpoints();
+    app.MapGarageStackMcp();
 
     if (isDemoMode)
     {

@@ -96,6 +96,20 @@ describe('ApiTokenSettings', () => {
     expect(wrapper.text().indexOf('Home Assistant')).toBeLessThan(wrapper.text().indexOf('Watch'))
   })
 
+  // An assistant's MCP client is given the address with a token, so it is there to copy.
+  it('offers the MCP server address to copy, with a link to how to set it up', async () => {
+    const wrapper = await render()
+
+    const address = wrapper.find<HTMLInputElement>(
+      `input[aria-label="${en.settings.apiTokens.mcpAddress}"]`,
+    )
+    expect(address.element.value).toBe(`${window.location.origin}/api/mcp`)
+    expect(wrapper.text()).toContain(en.settings.apiTokens.mcpDesc)
+    const help = wrapper.findAll('a').find((a) => a.text() === en.settings.apiTokens.mcpHelp)!
+    expect(help.attributes('href')).toMatch(/documentation\/MCP\.md$/)
+    expect(help.attributes('target')).toBe('_blank')
+  })
+
   it('revokes on the second tap only', async () => {
     const wrapper = await render()
     const revoke = () => wrapper.findAll('button').find((b) => b.text().startsWith('Revoke'))!

@@ -385,15 +385,16 @@
   gap: 0.4rem;
 }
 
+/* The buttons share out each row, like the purpose chips above them, so every row ends flush
+   with the pane however many buttons the trip has and wherever they wrap. */
+.trip-log-detail__actions > .btn {
+  flex: 1 1 auto;
+}
+
 /* A starred trip's star, in the list and on its button, in the colour stars are. */
 .trip-log-item__favourite,
 .trip-log-detail__star--on svg {
   color: var(--color-warning);
-}
-
-/* Hiding takes the trip out of everything, so it stands apart from the rest. */
-.trip-log-detail__hide {
-  margin-left: auto;
 }
 
 /* ── Phones ───────────────────────────────────────────────── */

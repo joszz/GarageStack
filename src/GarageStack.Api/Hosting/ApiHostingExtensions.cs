@@ -1,6 +1,7 @@
 using System.Net;
 using System.Threading.RateLimiting;
 using GarageStack.Api.Endpoints;
+using GarageStack.Api.Mcp;
 using GarageStack.Api.Security;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
@@ -86,6 +87,10 @@ internal static class ApiHostingExtensions
 
             // Every plate set is a lookup at the RDW, which throttles by this deployment's address.
             opts.AddPolicy("rdw-lookup", FixedWindowPerIp(TimeSpan.FromMinutes(1), permitLimit: 12));
+
+            // A model answering one question calls a few tools in a row; one stuck in a loop must
+            // not keep the database busy.
+            opts.AddPolicy(McpSetup.RateLimitPolicy, FixedWindowPerIp(TimeSpan.FromMinutes(1), permitLimit: 60));
         });
     }
 

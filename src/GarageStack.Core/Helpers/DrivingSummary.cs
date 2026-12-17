@@ -26,7 +26,29 @@ public static class DrivingSummary
     private const double HundredthsPerLitre = 100;
 
     // As MIN_EFFICIENCY_DISTANCE_KM: below this an efficiency is mostly rounding.
-    private const double MinEfficiencyKm = 5;
+    public const double MinEfficiencyKm = 5;
+
+    /// <summary>Whether a drivetrain's counter counts fuel (litres) rather than energy (kWh).</summary>
+    public static bool CountsFuel(string vehicleType) => vehicleType == "hev";
+
+    /// <summary>
+    /// What a day used, in litres for a plain hybrid and kWh for a BEV; null for a plug-in hybrid,
+    /// whose kWh come on a nominal pack, and for a day the counter said nothing.
+    /// </summary>
+    public static double? DayUsed(DailyStat day, string vehicleType) => vehicleType switch
+    {
+        "hev" => day.CounterTotal / HundredthsPerLitre,
+        "bev" => day.CounterUnbacked ? day.SinceChargeTotal : day.CounterTotal,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The fuel a plain hybrid burned on a trip, in litres, off its counter rise (Trip.CounterUsed);
+    /// null on any other drivetrain. As the trip log (frontend utils/tripLog.ts tripFuel): a plug-in
+    /// car's counter holds kWh on a scale only its configured battery capacity corrects.
+    /// </summary>
+    public static double? TripFuelLitres(double? counterUsed, string vehicleType) =>
+        CountsFuel(vehicleType) ? counterUsed / HundredthsPerLitre : null;
 
     public static DrivingSummaryFigures Build(
         IReadOnlyList<TripSummaryDto> trips, IReadOnlyList<DailyStat> days, string vehicleType)
@@ -34,20 +56,15 @@ public static class DrivingSummary
         var counted = days.Where(d => d.DistanceKm is not null).Sum(d => d.DistanceKm!.Value);
         var distance = counted > 0 ? counted : trips.Sum(t => t.DistanceKm);
 
-        Func<DailyStat, double?>? used = vehicleType switch
-        {
-            "hev" => d => d.CounterTotal / HundredthsPerLitre,
-            "bev" => d => d.CounterUnbacked ? d.SinceChargeTotal : d.CounterTotal,
-            _ => null,
-        };
-        if (used is null) return new(trips.Count, distance, null, null, null);
+        if (vehicleType is not ("hev" or "bev")) return new(trips.Count, distance, null, null, null);
+        double? Used(DailyStat d) => DayUsed(d, vehicleType);
 
-        var total = days.Sum(d => used(d) ?? 0);
-        var paired = days.Where(d => used(d) is not null && d.DistanceKm is not null).ToList();
+        var total = days.Sum(d => Used(d) ?? 0);
+        var paired = days.Where(d => Used(d) is not null && d.DistanceKm is not null).ToList();
         var pairedKm = paired.Sum(d => d.DistanceKm!.Value);
-        double? perHundred = pairedKm >= MinEfficiencyKm ? paired.Sum(d => used(d)!.Value) / pairedKm * 100 : null;
+        double? perHundred = pairedKm >= MinEfficiencyKm ? paired.Sum(d => Used(d)!.Value) / pairedKm * 100 : null;
 
-        return vehicleType == "hev"
+        return CountsFuel(vehicleType)
             ? new(trips.Count, distance, total, null, perHundred)
             : new(trips.Count, distance, null, total, perHundred);
     }

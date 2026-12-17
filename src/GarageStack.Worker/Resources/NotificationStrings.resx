@@ -369,4 +369,13 @@
   <data name="DurationHoursMinutes" xml:space="preserve">
     <value>{0} h {1} min</value>
   </data>
+  <data name="AutoLockedTitle" xml:space="preserve">
+    <value>Car Locked Automatically</value>
+  </data>
+  <data name="AutoLockedBody" xml:space="preserve">
+    <value>Your car was left unlocked, so GarageStack locked it</value>
+  </data>
+  <data name="AutoLockFailedBody" xml:space="preserve">
+    <value>Your car is parked and unlocked, and locking it automatically did not work</value>
+  </data>
 </root>

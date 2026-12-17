@@ -23,9 +23,8 @@ overrides:
   # (GHSA-c6wh-w8c3-cv3g). workbox-build only calls globSync, which glob 14 keeps. Drop this once
   # workbox-build asks for glob 14.
   'workbox-build>glob': '^14.0.7'
-  # editorconfig 3.0.2 (through js-beautify, tests only) and @typescript-eslint/typescript-estree
-  # (lint only) ask for minimatch 10, and minimatch.escape() before 11.0.8 can match more or less
-  # than its input (GHSA-c859-jr93-m5j4). Both only call minimatch(), Minimatch#match and escape(),
-  # which minimatch 11 keeps. Drop these once they ask for minimatch 11.
+  # editorconfig 3.0.2 (through js-beautify, tests only) asks for minimatch 10, and
+  # minimatch.escape() before 11.0.8 can match more or less than its input (GHSA-c859-jr93-m5j4).
+  # editorconfig only calls minimatch(), Minimatch#match and escape(), which minimatch 11 keeps.
+  # Drop this once js-beautify moves to editorconfig 4, which asks for minimatch 11.
   'editorconfig>minimatch': '^11.0.10'
-  '@typescript-eslint/typescript-estree>minimatch': '^11.0.10'

@@ -369,4 +369,13 @@
   <data name="DurationHoursMinutes" xml:space="preserve">
     <value>{0} h {1} min</value>
   </data>
+  <data name="AutoLockedTitle" xml:space="preserve">
+    <value>Coche cerrado automáticamente</value>
+  </data>
+  <data name="AutoLockedBody" xml:space="preserve">
+    <value>Tu coche se había quedado sin cerrar, así que GarageStack lo ha cerrado.</value>
+  </data>
+  <data name="AutoLockFailedBody" xml:space="preserve">
+    <value>Tu coche está aparcado y sin cerrar, y no se ha podido cerrar automáticamente.</value>
+  </data>
 </root>
