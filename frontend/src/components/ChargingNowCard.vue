@@ -8,7 +8,13 @@ import { useUnits } from '@/composables/useUnits'
 import { chargeGained, measureText } from '@/composables/useChargeSession'
 import { useOngoingChargeSession } from '@/composables/useOngoingChargeSession'
 import type { ChargeEnergyContext } from '@/utils/chargeSessions'
-import { chargeKindNow, clampPercent, readyAt } from '@/utils/chargingNow'
+import {
+  CHARGING_NOW_TITLES,
+  chargeKindNow,
+  chargingNowState,
+  clampPercent,
+  readyAt,
+} from '@/utils/chargingNow'
 import { chargerPowerKw, hvBatteryReading } from '@/utils/energy'
 import { approximately, formatNumber, formatTime } from '@/utils/format'
 import { formatDurationMs } from '@/utils/tripRows'
@@ -31,7 +37,7 @@ const now = useNow()
 const status = computed(() => store.currentStatus)
 const open = ref(false)
 
-const { session } = useOngoingChargeSession(
+const { session: ongoing, finished } = useOngoingChargeSession(
   computed(() => store.activeVin),
   computed(() => status.value?.recordedAt ?? null),
 )
@@ -47,25 +53,52 @@ const battery = computed(() =>
     : null,
 )
 const soc = computed(() => clampPercent(battery.value?.socPercent ?? null))
+
+// Charging, charged and waiting at the cable, or plugged in and not charging: the card's colour,
+// its title, and whether it breathes follow this.
+const state = computed(
+  () => chargingNowState(status.value, soc.value, store.effectiveVehicleType) ?? 'charging',
+)
+const charging = computed(() => state.value === 'charging')
+// What the car has taken in: the charge under way, or the last one that ended when it is not charging.
+const session = computed(() => (charging.value ? ongoing.value : finished.value))
+const ICONS = {
+  charging: 'plug-circle-bolt',
+  complete: 'plug-circle-check',
+  idle: 'plug-circle-exclamation',
+} as const
 const target = computed(() => clampPercent(status.value?.socTargetPercent ?? null))
 const powerKw = computed(() => {
   const s = status.value
   return s ? chargerPowerKw(s.obcPowerSinglePhase, s.obcPowerThreePhase, s.hvPower) : null
 })
-const kind = computed(() => chargeKindNow(status.value?.chargingType ?? null, powerKw.value))
-
-const ready = computed(() =>
-  readyAt(status.value?.recordedAt ?? null, status.value?.remainingChargingTime ?? null, now.value),
+const kind = computed(() =>
+  charging.value ? chargeKindNow(status.value?.chargingType ?? null, powerKw.value) : null,
 )
 
-// Each figure the car reports, and only those: the grid below takes its shape from how many there
-// are, so a car that reports little gets a short card rather than one with holes.
+const ready = computed(() =>
+  charging.value
+    ? readyAt(
+        status.value?.recordedAt ?? null,
+        status.value?.remainingChargingTime ?? null,
+        now.value,
+      )
+    : null,
+)
+
+// Nothing is happening at the cable when it is not charging: the figure that needs a charge shows a
+// dash where it would be, so the card keeps its shape.
+const NONE = '\u2013'
+
+// While charging, each figure the car reports and only those: the grid below takes its shape from
+// how many there are, so a car that reports little gets a short card rather than one with holes.
+// Otherwise all four, with a dash for what is not happening.
 const stats = computed((): Stat[] => {
   const s = status.value
   if (!s) return []
   const all: (Stat | null)[] = []
 
-  const power = powerKw.value
+  const power = charging.value ? powerKw.value : null
   all.push(
     power === null
       ? null
@@ -77,7 +110,7 @@ const stats = computed((): Stat[] => {
         },
   )
 
-  const minutes = s.remainingChargingTime
+  const minutes = charging.value ? s.remainingChargingTime : null
   all.push(
     minutes === null || minutes <= 0
       ? null
@@ -116,8 +149,21 @@ const stats = computed((): Stat[] => {
         },
   )
 
-  return all.filter((stat): stat is Stat => stat !== null)
+  if (charging.value) return all.filter((stat): stat is Stat => stat !== null)
+  return STATIC_STATS.map(
+    (blank, index) => all[index] ?? { ...blank, label: t(blank.label), value: NONE },
+  )
 })
+
+// The four figures of a card that is not charging, in their places, for the ones without a value.
+const STATIC_STATS: Stat[] = [
+  { key: 'power', icon: 'bolt-lightning', label: 'vehicle.chargingNow.power', value: '' },
+  { key: 'remaining', icon: 'clock', label: 'vehicle.chargingNow.remaining', value: '' },
+  { key: 'added', icon: 'battery-half', label: 'vehicle.chargingNow.added', value: '' },
+  { key: 'range', icon: 'road', label: 'vehicle.chargingNow.range', value: '' },
+]
+
+const title = computed(() => t(CHARGING_NOW_TITLES[state.value]))
 
 const percentText = computed(() => (soc.value === null ? null : `${formatNumber(soc.value, 0)}%`))
 const readyText = computed(() => (ready.value ? formatTime(ready.value) : null))
@@ -126,6 +172,7 @@ const readyText = computed(() => (ready.value ? formatTime(ready.value) : null))
 <template>
   <div
     class="charging-now"
+    :class="`charging-now--${state}`"
     role="button"
     tabindex="0"
     :aria-label="t('vehicle.chargingNow.openDetails')"
@@ -134,8 +181,8 @@ const readyText = computed(() => (ready.value ? formatTime(ready.value) : null))
     @keydown.space.prevent="open = true"
   >
     <div class="charging-now__header">
-      <font-awesome-icon icon="plug-circle-bolt" class="charging-now__icon" aria-hidden="true" />
-      <h2 class="charging-now__title">{{ t('vehicle.chargingNow.title') }}</h2>
+      <font-awesome-icon :icon="ICONS[state]" class="charging-now__icon" aria-hidden="true" />
+      <h2 class="charging-now__title">{{ title }}</h2>
       <StatusBadge v-if="kind" variant="info">{{ kind }}</StatusBadge>
       <font-awesome-icon icon="chevron-right" class="status-card__chevron" aria-hidden="true" />
     </div>
@@ -160,7 +207,7 @@ const readyText = computed(() => (ready.value ? formatTime(ready.value) : null))
         :aria-valuenow="Math.round(soc)"
         aria-valuemin="0"
         aria-valuemax="100"
-        :aria-label="t('vehicle.chargingNow.title')"
+        :aria-label="title"
       >
         <rect class="charging-now__bar-fill" x="0" y="0" :width="soc" height="8" />
         <rect
@@ -190,10 +237,11 @@ const readyText = computed(() => (ready.value ? formatTime(ready.value) : null))
       </dl>
     </div>
 
-    <DetailModal :open="open" :title="t('vehicle.chargingNow.title')" @close="open = false">
+    <DetailModal :open="open" :title="title" @close="open = false">
       <ChargingNowDetails
         :vin="store.activeVin"
         :session="session"
+        :charging="charging"
         :stored-kwh="battery?.storedKwh ?? null"
         :bms-charge-status="status?.bmsChargeStatus ?? null"
       />

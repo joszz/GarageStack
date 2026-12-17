@@ -2,12 +2,35 @@ import type { TelemetrySnapshot, VehicleType } from '@/services/vehicleApi'
 import { chargingKind, type ChargingKind } from './chargeSessions'
 import { plugsIn } from './vehicleType'
 
-/** Whether the dashboard shows its "charging now" card: a car that plugs in, and is charging. */
-export function isChargingNow(
-  status: Pick<TelemetrySnapshot, 'isCharging'> | null,
+/**
+ * What the card at the top of the dashboard says about the cable: the car is `charging`, the charge
+ * is `complete` (plugged in, and at the level it was set to stop at), or it is `idle` (plugged in
+ * and not charging, below that level: a schedule waiting, a pause, a fault). Null when the cable is
+ * out, the car does not plug in, or it does not say.
+ *
+ * The cable and the charge are two readings: a finished charge reports `isCharging` false while
+ * `chargerConnected` stays true. No target means the car stops at 100%, as it does by default.
+ */
+export type ChargingNowState = 'charging' | 'complete' | 'idle'
+
+/** The locale key of the card's title in each state. */
+export const CHARGING_NOW_TITLES: Record<ChargingNowState, string> = {
+  charging: 'vehicle.chargingNow.title',
+  complete: 'vehicle.chargingNow.titleComplete',
+  idle: 'vehicle.chargingNow.titleIdle',
+}
+
+export function chargingNowState(
+  status: Pick<TelemetrySnapshot, 'isCharging' | 'chargerConnected' | 'socTargetPercent'> | null,
+  socPercent: number | null,
   vehicleType: VehicleType,
-): boolean {
-  return status?.isCharging === true && plugsIn(vehicleType)
+): ChargingNowState | null {
+  if (!status || !plugsIn(vehicleType)) return null
+  if (status.isCharging === true) return 'charging'
+  if (status.chargerConnected !== true) return null
+  const stopsAt = clampPercent(status.socTargetPercent) ?? 100
+  // Half a point of slack: the car reports 99.6 for a battery it counts as full.
+  return socPercent !== null && socPercent >= stopsAt - 0.5 ? 'complete' : 'idle'
 }
 
 /**

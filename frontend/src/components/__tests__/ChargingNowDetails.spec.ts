@@ -44,7 +44,7 @@ const session = {
 
 function mountDetails(props: Record<string, unknown> = {}) {
   return mount(ChargingNowDetails, {
-    props: { vin: VIN, session, storedKwh: 45, bmsChargeStatus: null, ...props },
+    props: { vin: VIN, session, charging: true, storedKwh: 45, bmsChargeStatus: null, ...props },
     global,
   })
 }
@@ -88,6 +88,23 @@ describe('ChargingNowDetails', () => {
     const wrapper = mountDetails()
     await flushPromises()
     expect(wrapper.findAll('button').map((b) => b.text())).toContain(en.vehicle.chargingNow.stop)
+  })
+
+  it('offers no stop button when the car is not charging', async () => {
+    const wrapper = mountDetails({ charging: false })
+    await flushPromises()
+    expect(wrapper.findAll('button').map((b) => b.text())).not.toContain(
+      en.vehicle.chargingNow.stop,
+    )
+  })
+
+  it('takes the length of a charge that has ended from its end, not from now', async () => {
+    const wrapper = mountDetails({
+      charging: false,
+      session: { ...session, endedAt: '2026-12-17T11:30:00Z' },
+    })
+    await flushPromises()
+    expect(wrapper.find('.detail-figures').text()).toContain('1h 30m')
   })
 
   it('stops the charge, taken as done once the car says it is not charging', async () => {

@@ -19,8 +19,10 @@ import StatsChartCard from './StatsChartCard.vue'
 
 const props = defineProps<{
   vin: string | null
-  /** The charge session in progress, when the charge history has it. */
+  /** The charge session in progress, or the last one that ended while the car is not charging. */
   session: ChargeSession | null
+  /** Whether the car is charging: only then is there a charge to stop. */
+  charging: boolean
   /** The energy in the battery now, in kWh, when the car's figures can be trusted. */
   storedKwh: number | null
   bmsChargeStatus: string | null
@@ -46,14 +48,14 @@ const powerChart = useChargePowerChart(power.points)
 const figures = computed((): DetailFigure[] => {
   const session = props.session
   const started = session ? new Date(session.startedAt).getTime() : null
+  const ended = session?.endedAt ? new Date(session.endedAt).getTime() : now.value
   const peakKw = session?.maxPowerKw ?? null
   const all: DetailFigure[] = [
     {
       key: 'duration',
       icon: 'hourglass-half',
       label: t('chargeHistory.duration'),
-      measure:
-        started === null ? null : { value: formatDurationMs(now.value - started, t), unit: '' },
+      measure: started === null ? null : { value: formatDurationMs(ended - started, t), unit: '' },
     },
     {
       key: 'started',
@@ -115,7 +117,7 @@ const figures = computed((): DetailFigure[] => {
     </div>
     <p v-else class="text-muted text-sm">{{ t('chargeHistory.noPowerData') }}</p>
 
-    <div v-if="connection.reachable" class="detail-list charging-now-details__control">
+    <div v-if="charging && connection.reachable" class="detail-list charging-now-details__control">
       <div class="detail-list__item detail-list__item--control">
         <font-awesome-icon icon="bolt" class="detail-list__item-icon" />
         <span class="detail-list__item-label">{{ t('control.charging') }}</span>

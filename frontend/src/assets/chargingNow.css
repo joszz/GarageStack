@@ -1,19 +1,39 @@
-/* The "charging now" card at the top of the dashboard: a green border that breathes while the car
-   charges, the charge level as a bar, and the figures the car reports under it. */
+/* The card at the top of the dashboard while the car is plugged in: a green border that breathes
+   while it charges, a still blue one once the charge is done and a still amber one when it is
+   plugged in and not charging. Then the charge level as a bar and the figures the car reports. */
 
 .charging-now-wrap {
   margin: 0.25rem 0 1.5rem;
 }
 
 .charging-now {
+  --charging-now-color: var(--color-success);
+
   padding: 0.75rem 0.9rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-success);
+  border: 1px solid var(--charging-now-color);
   border-radius: var(--radius);
   cursor: pointer;
   user-select: none;
   transition: background 0.15s;
+}
+
+/* Only a charge under way breathes: a card that has stopped is as still as the charge is. */
+.charging-now--charging {
   animation: charging-now-breathe 3.4s ease-in-out infinite;
+}
+
+.charging-now--complete {
+  --charging-now-color: var(--color-primary);
+}
+
+.charging-now--idle {
+  --charging-now-color: var(--color-warning);
+}
+
+.charging-now--complete,
+.charging-now--idle {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--charging-now-color) 30%, transparent);
 }
 
 .charging-now:hover,
@@ -28,22 +48,22 @@
   0%,
   100% {
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-success) 30%, transparent),
-      0 0 8px 0 color-mix(in srgb, var(--color-success) 12%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--charging-now-color) 30%, transparent),
+      0 0 8px 0 color-mix(in srgb, var(--charging-now-color) 12%, transparent);
   }
 
   50% {
     box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--color-success) 75%, transparent),
-      0 0 18px 4px color-mix(in srgb, var(--color-success) 55%, transparent),
-      0 0 42px 10px color-mix(in srgb, var(--color-success) 28%, transparent);
+      0 0 0 3px color-mix(in srgb, var(--charging-now-color) 75%, transparent),
+      0 0 18px 4px color-mix(in srgb, var(--charging-now-color) 55%, transparent),
+      0 0 42px 10px color-mix(in srgb, var(--charging-now-color) 28%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .charging-now {
+  .charging-now--charging {
     animation: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 55%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--charging-now-color) 55%, transparent);
   }
 }
 
@@ -58,7 +78,7 @@
 }
 
 .charging-now__icon {
-  color: var(--color-success);
+  color: var(--charging-now-color);
 }
 
 .charging-now__title {
@@ -112,7 +132,7 @@
 }
 
 .charging-now__bar-fill {
-  fill: var(--color-success);
+  fill: var(--charging-now-color);
 }
 
 .charging-now__bar-target {

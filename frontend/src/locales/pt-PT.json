@@ -84,7 +84,7 @@
     "cardInfoBtn": "Informações do cartão",
     "openFullMap": "Abrir mapa completo",
     "cardDesc": {
-      "chargingNow": "Aparece no topo enquanto o carro carrega: o nível de carga e o objetivo, a potência, o tempo restante e a hora prevista para terminar, a energia já adicionada e a autonomia. Toque no cartão para ver a curva de potência e os restantes detalhes.",
+      "chargingNow": "Aparece no topo enquanto o carro está ligado ao carregador. A carregar: o nível de carga e o objetivo, a potência, o tempo restante e a hora prevista para terminar, a energia já adicionada e a autonomia, com uma borda verde que pulsa. Carga completa: borda azul parada, com a energia da última carga. Ligado sem carregar: borda âmbar parada. Toque no cartão para ver a curva de potência e os restantes detalhes.",
       "location": "Última localização conhecida do carro num mapa pequeno. Clique no mapa ou no botão de expandir para abrir o mapa completo, ou no botão de rotas para ver as opções de mapa.",
       "fuelLevel": "Mostra o nível atual do depósito de combustível em percentagem.",
       "fuelRange": "Autonomia estimada restante com base no nível atual de combustível.",
@@ -343,6 +343,8 @@
     "remainingCharge": "Tempo de carga",
     "chargingNow": {
       "title": "A carregar agora",
+      "titleComplete": "Carga completa, cabo ligado",
+      "titleIdle": "Cabo ligado, sem carregar",
       "target": "Objetivo {percent}%",
       "readyAt": "Pronto às",
       "power": "Potência",
@@ -783,7 +785,7 @@
       "mapBackdrop": "Mapa atrás do painel",
       "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No telemóvel, o cartão de localização mantém-se.",
       "chargingCard": "Cartão de carregamento no topo",
-      "chargingCardDesc": "Mostra um cartão acima de tudo enquanto o carro carrega, com o nível de carga, a potência e o tempo restante."
+      "chargingCardDesc": "Mostra um cartão acima de tudo enquanto o carro está ligado: a carregar, carga completa, ou cabo ligado sem carregar."
     },
     "map": {
       "placeNames": "Mostrar nomes de lugares",

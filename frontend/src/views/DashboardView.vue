@@ -34,7 +34,8 @@ import { useReconnect } from '@/composables/useReconnect'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
-import { isChargingNow } from '@/utils/chargingNow'
+import { CHARGING_NOW_TITLES, chargingNowState } from '@/utils/chargingNow'
+import { hvBatteryReading } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
 import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 import ViewHeader from '@/components/ViewHeader.vue'
@@ -52,10 +53,14 @@ const { editMode, cardLongPress } = useEditMode()
 const vehicleType = computed(() => store.effectiveVehicleType)
 const cardData = useCardData()
 
-// Above everything else while the car charges, in the dashboard's normal view only.
-const chargingNow = computed(
-  () => settings.showChargingCard && isChargingNow(status.value, vehicleType.value),
-)
+// Above everything else while the car is plugged in, charging or not, in the dashboard's normal
+// view only.
+const chargingNow = computed(() => {
+  const s = status.value
+  if (!settings.showChargingCard || !s) return null
+  const soc = hvBatteryReading(s, vehicleType.value, store.hvBatteryCapacityKwh).socPercent
+  return chargingNowState(s, soc, vehicleType.value)
+})
 
 // The car diagram and the location map: their slot class, and what edit mode shows while one is off.
 const OVERVIEW_PARTS: Record<OverviewId, { className: string; icon: string; label: string }> = {
@@ -365,7 +370,7 @@ onUnmounted(() => {
         <CardInfoWrap
           v-if="chargingNow"
           class="charging-now-wrap"
-          :title="t('vehicle.chargingNow.title')"
+          :title="t(CHARGING_NOW_TITLES[chargingNow])"
           :description="t('dashboard.cardDesc.chargingNow')"
         >
           <ChargingNowCard />

@@ -40,6 +40,7 @@ function status(values: Partial<TelemetrySnapshot> = {}): TelemetrySnapshot {
   return {
     recordedAt: '2099-01-01T12:00:00Z',
     isCharging: true,
+    chargerConnected: true,
     evSocPercent: 62,
     socTargetPercent: 80,
     chargingType: 'AC',
@@ -158,6 +159,103 @@ describe('ChargingNowCard', () => {
     await flushPromises()
     expect(wrapper.find('.charging-now__bar').exists()).toBe(false)
     expect(wrapper.find('.charging-now__percent').exists()).toBe(false)
+  })
+
+  it('breathes green, with its charging title, while the car charges', async () => {
+    const wrapper = render(status())
+    await flushPromises()
+    expect(wrapper.find('.charging-now').classes()).toContain('charging-now--charging')
+    expect(wrapper.find('.charging-now__title').text()).toBe('Charging now')
+  })
+})
+
+describe('ChargingNowCard once the charge has stopped', () => {
+  const finishedSession = {
+    startedAt: '2026-12-17T10:00:00Z',
+    endedAt: '2026-12-17T12:00:00Z',
+    startSocPercent: 40,
+    endSocPercent: 100,
+    chargingType: 'AC',
+    startBatteryKwh: 29,
+    endBatteryKwh: 72,
+    maxPowerKw: 11.2,
+  } as ChargeSession
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    useUiSettingsStore().units = { ...METRIC_UNITS }
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
+    vi.mocked(vehicleApi.chargeSessions).mockReset().mockResolvedValue([finishedSession])
+  })
+
+  const done = (values: Partial<TelemetrySnapshot> = {}) =>
+    status({
+      isCharging: false,
+      evSocPercent: 100,
+      socTargetPercent: 100,
+      remainingChargingTime: 0,
+      obcPowerSinglePhase: 0,
+      hvTotalCapacityKwh: 72.5,
+      ...values,
+    })
+
+  it('is still and says the charge is complete at the target', async () => {
+    const wrapper = render(done())
+    await flushPromises()
+    expect(wrapper.find('.charging-now').classes()).toContain('charging-now--complete')
+    expect(wrapper.find('.charging-now').classes()).not.toContain('charging-now--charging')
+    expect(wrapper.find('.charging-now__title').text()).toBe('Charge complete, plugged in')
+    expect(wrapper.find('.charging-now__percent').text()).toBe('100%')
+    expect(wrapper.find('.charging-now__ready').exists()).toBe(false)
+    expect(wrapper.find('.badge').exists()).toBe(false)
+  })
+
+  it('keeps all four figures, with a dash for what is not happening', async () => {
+    const wrapper = render(done())
+    await flushPromises()
+    const stats = wrapper.findAll('.charging-now__stat').map((s) => s.text())
+    expect(stats).toEqual(['Power \u2013', 'Remaining \u2013', 'Added 43.0 kWh', 'Range 268 km'])
+    expect(wrapper.find('.charging-now__grid').classes()).toContain('charging-now__grid--4')
+  })
+
+  it('shows a dash for the energy added when there is no charge in the history', async () => {
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([])
+    const wrapper = render(done())
+    await flushPromises()
+    expect(wrapper.findAll('.charging-now__stat').map((s) => s.text())).toContain('Added \u2013')
+  })
+
+  it('does not count a charge under way as the energy added to a stopped car', async () => {
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([
+      { ...finishedSession, endedAt: null } as ChargeSession,
+    ])
+    const wrapper = render(done())
+    await flushPromises()
+    expect(wrapper.findAll('.charging-now__stat').map((s) => s.text())).toContain('Added \u2013')
+  })
+
+  it('says it is plugged in and not charging when the battery is below its target', async () => {
+    const wrapper = render(done({ evSocPercent: 62, socTargetPercent: 80 }))
+    await flushPromises()
+    expect(wrapper.find('.charging-now').classes()).toContain('charging-now--idle')
+    expect(wrapper.find('.charging-now__title').text()).toBe('Plugged in, not charging')
+    expect(wrapper.find('.charging-now__target').text()).toBe('Target 80%')
+  })
+
+  it('opens the details like the charging card does', async () => {
+    const wrapper = render(done())
+    await flushPromises()
+    await wrapper.find('.charging-now').trigger('click')
+    expect(wrapper.find('.modal-stub').exists()).toBe(true)
+  })
+})
+
+describe('ChargingNowCard details', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    useUiSettingsStore().units = { ...METRIC_UNITS }
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
+    vi.mocked(vehicleApi.chargeSessions).mockReset().mockResolvedValue([])
   })
 
   it('opens the details on a click, and on Enter', async () => {
