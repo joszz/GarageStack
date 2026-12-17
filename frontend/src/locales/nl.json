@@ -32,6 +32,14 @@
     "planner": "Planning",
     "logs": "Logboek",
     "menuLabel": "Menu",
+    "mainLabel": "Hoofdmenu",
+    "more": "Meer",
+    "bar": {
+      "dashboard": "Dashboard",
+      "statistics": "Statistieken",
+      "map": "Kaart",
+      "tripLog": "Ritten"
+    },
     "vehicle": "Auto"
   },
   "chargeHistory": {

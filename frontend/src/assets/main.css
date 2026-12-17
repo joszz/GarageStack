@@ -98,6 +98,10 @@
      None on a larger screen, where the sidebar holds what the top bar does. */
   --chrome-top: 0px;
 
+  /* The bottom bar a phone has under the page (see .bottom-nav): none on a larger screen. What
+     floats over the page's bottom edge stays above it. */
+  --bottom-bar-height: 0px;
+
   /* Stacking layers, lowest first. Every map is its own layer (see .leaflet-container), so
      Leaflet's panes and controls (up to 1000) stay inside it, and whatever sits on a map only needs
      --z-map-overlay to clear them. */
@@ -1048,8 +1052,12 @@ body,
     grid-template-columns: 1fr;
   }
 
-  /* Show topbar, hide desktop sidebar brand */
+  /* Show the top and bottom bars. */
   .mobile-topbar {
+    display: flex;
+  }
+
+  .bottom-nav {
     display: flex;
   }
 
@@ -1129,29 +1137,50 @@ body,
     display: block;
   }
 
-  /* Sidebar becomes a fixed left drawer */
+  /* Sidebar becomes a sheet from the bottom, which More opens: the thumb is already down there. */
 
-  /* Its right edge is the only one against the page: the others are the screen's, so the top
-     border the sidebar has beside the page goes, and with it the pixel its padding left for it. */
+  /* Only its top edge is against the page: the others are the screen's, so it has a border there
+     alone. It is never taller than the room under the top bar. */
   .sidebar {
     position: fixed;
-    top: 0;
-    left: 0;
+    right: 0;
     bottom: 0;
+    left: 0;
     z-index: var(--z-drawer);
-    transform: translateX(-100%);
+    width: auto;
+    max-height: min(85dvh, calc(100dvh - var(--chrome-top)));
+    transform: translateY(100%);
     transition: transform 0.25s ease;
-    border-top-width: 0;
-    padding-top: var(--title-top);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
   }
 
-  /* Above its own backdrop only while the drawer is open; GPU layer promotion is limited to the
-     250 ms slide-in animation. The shadow comes with it: on the closed drawer it reached past the
+  /* The handle a sheet has at the top, to show it is one. */
+  .sidebar::before {
+    content: '';
+    flex-shrink: 0;
+    align-self: center;
+    width: 2.5rem;
+    height: 4px;
+    margin-bottom: 0.75rem;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+
+  /* The brand and the pages the bottom bar has are not repeated in the sheet. */
+  .sidebar-brand,
+  .sidebar-nav__in-bar {
+    display: none;
+  }
+
+  /* Above its own backdrop only while the sheet is open; GPU layer promotion is limited to the
+     250 ms slide-in animation. The shadow comes with it: on the closed sheet it reached past the
      screen's edge, a grey band on a light page. */
   .sidebar--open {
-    transform: translateX(0);
+    transform: translateY(0);
     z-index: var(--z-drawer-open);
-    box-shadow: 4px 0 24px var(--shadow-pop);
+    box-shadow: 0 -4px 24px var(--shadow-pop);
   }
 
   /* The same gutter as the topbar, so the page title and cards line up under the menu button. The
@@ -1168,6 +1197,7 @@ body,
        page scrolls on under them (see .main-content), so the top bar's frosted surface has
        something to show. */
     --chrome-top: var(--topbar-height);
+    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
   }
 
   .main-content {
@@ -1234,7 +1264,9 @@ body,
 
 .availability-toast {
   position: fixed;
-  bottom: 5rem;
+
+  /* Clear of the phone's bottom bar, and where it always was on a larger screen. */
+  bottom: max(5rem, calc(var(--bottom-bar-height) + 1.5rem));
   left: 50%;
   transform: translateX(-50%);
   display: flex;

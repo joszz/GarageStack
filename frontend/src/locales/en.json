@@ -32,6 +32,14 @@
     "planner": "Planner",
     "logs": "Logs",
     "menuLabel": "Menu",
+    "mainLabel": "Main",
+    "more": "More",
+    "bar": {
+      "dashboard": "Dashboard",
+      "statistics": "Statistics",
+      "map": "Map",
+      "tripLog": "Trip log"
+    },
     "vehicle": "Car"
   },
   "chargeHistory": {
