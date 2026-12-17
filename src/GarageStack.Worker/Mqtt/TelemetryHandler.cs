@@ -57,7 +57,7 @@ public sealed class TelemetryHandler(
     // of metres back, which the moved-while-parked check then took for a move.
     private readonly ConcurrentDictionary<int, DateTime> _awaitingParkedFix = new();
 
-    // Arriving at and leaving home or work, for the places that ask for it.
+    // Arriving at and leaving a saved place, for the places that ask for it.
     private readonly PlaceAlerts _placeAlerts = new(logger, pushSender, strings);
 
     // Topics the gateway publishes that are left out on purpose, so they are no news either:

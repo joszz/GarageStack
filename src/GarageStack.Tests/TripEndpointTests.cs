@@ -40,8 +40,9 @@ public sealed class TripEndpointTests : ApiHostTests
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
-    // Through the whole stack: setting home and work labels an unclassified demo trip between them
-    // straight away, a second home is refused, and removing them takes the label off again.
+    // Through the whole stack: the demo starts with places that label some of its trips; with those
+    // removed, setting home and work labels an unclassified demo trip between them straight away, a
+    // second home is refused, and removing them takes the label off again.
     [Fact]
     public async Task CommutePlaces_LabelTheTripBetweenThem_AndRemovingThemUndoesIt()
     {
@@ -62,9 +63,17 @@ public sealed class TripEndpointTests : ApiHostTests
             .Replace("+", "%2B", StringComparison.Ordinal);
         async Task<TripLogEntry> EntryAsync(long id) =>
             (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!.Single(e => e.Id == id);
+        var placesUrl = $"/api/vehicles/{vin}/commute-places";
+
+        // The seeded places labelled the demo's trips at start, and removing them takes that off.
+        var seeded = (await client.GetFromJsonAsync<List<CommutePlaceDto>>(placesUrl, ct))!;
+        Assert.Contains(seeded, p => p.Kind == CommutePlaceKind.Other);
+        Assert.Contains((await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!, e => e.PurposeIsAutomatic);
+        foreach (var place in seeded)
+            await client.DeleteAsync($"{placesUrl}/{place.Id}", ct);
+        Assert.DoesNotContain((await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!, e => e.PurposeIsAutomatic);
 
         var open = (await client.GetFromJsonAsync<List<TripLogEntry>>(logUrl, ct))!.First(e => e.Purpose is null);
-        var placesUrl = $"/api/vehicles/{vin}/commute-places";
 
         var home = await (await client.PostAsJsonAsync(placesUrl,
             new { kind = "home", latitude = open.StartLatitude, longitude = open.StartLongitude }, ct))
@@ -79,7 +88,7 @@ public sealed class TripEndpointTests : ApiHostTests
         Assert.True(work!.Marked >= 1);
         Assert.Equal(HttpStatusCode.BadRequest, secondHome.StatusCode);
         Assert.Equal("commutePlace.homeExists", await ProblemCodeAsync(secondHome, ct));
-        Assert.Equal(new CommutePlaceDto(work.Place!.Id, CommutePlaceKind.Work, "Office", open.EndLatitude, open.EndLongitude, 300, false), work.Place);
+        Assert.Equal(new CommutePlaceDto(work.Place!.Id, CommutePlaceKind.Work, "Office", open.EndLatitude, open.EndLongitude, 300, false, null), work.Place);
 
         // A place notifies only once asked to, and a change that does not mention it keeps it.
         var notifying = await (await client.PutAsJsonAsync($"{placesUrl}/{work.Place.Id}",

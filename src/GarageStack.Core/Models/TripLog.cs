@@ -93,7 +93,7 @@ public enum TripUnjoinOutcome
 /// <summary>The two trips put back, oldest first, when <see cref="Outcome"/> is <see cref="TripUnjoinOutcome.Unjoined"/>.</summary>
 public sealed record TripUnjoinResult(TripUnjoinOutcome Outcome, IReadOnlyList<TripLogEntry>? Trips = null);
 
-/// <summary>How many trips a re-label marked as commutes, and how many it unmarked.</summary>
+/// <summary>How many trips a re-label gave an automatic purpose, and how many it took the automatic purpose off.</summary>
 public sealed record CommuteRelabel(int Marked, int Cleared);
 
 /// <summary>The places now known for one trip. Either may still be null when it is not resolved yet.</summary>
