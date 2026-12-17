@@ -46,7 +46,7 @@ internal sealed class DataExport(
                 ["vehicles/{vin}/trips.json"] = "Every saved trip, with its places, odometer readings, purpose and notes",
                 ["vehicles/{vin}/maintenance.json"] = "Maintenance items, each with its service history",
                 ["vehicles/{vin}/climate-schedules.json"] = "Climate schedules",
-                ["vehicles/{vin}/commute-places.json"] = "Home and work places",
+                ["vehicles/{vin}/commute-places.json"] = "Home, work and other places, with the purpose of an other place",
                 ["vehicles/{vin}/phone-trackers.json"] = "Linked Dawarich trackers, without credentials",
                 ["vehicles/{vin}/phone-positions.json"] = "Positions the installed app sent from a phone in the last 30 days",
                 ["vehicles/{vin}/routes/{id}.json"] = "Saved route points including phone points and the original route when edited",
@@ -141,6 +141,7 @@ internal sealed class DataExport(
                 p.Latitude,
                 p.Longitude,
                 p.RadiusMeters,
+                p.Purpose,
             }), ct);
 
             await ZipExport.WriteCsvAsync(zip, $"{folder}/telemetry.csv", ZipExport.TelemetryColumns, telemetry.StreamAllAsync(car.Id, ct: ct), ct);

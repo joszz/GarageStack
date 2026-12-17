@@ -9,7 +9,8 @@ public class CommutePlaceRepository(AppDbContext db) : ICommutePlaceRepository
     public async Task<IReadOnlyList<CommutePlace>> ListAsync(int vehicleId, CancellationToken ct = default) =>
         await db.CommutePlaces.AsNoTracking()
             .Where(p => p.VehicleId == vehicleId)
-            .OrderBy(p => p.Kind).ThenBy(p => p.Id)
+            .OrderBy(p => p.Kind == CommutePlaceKind.Home ? 0 : p.Kind == CommutePlaceKind.Work ? 1 : 2)
+            .ThenBy(p => p.Id)
             .ToListAsync(ct);
 
     public async Task<CommutePlace> AddAsync(CommutePlace place, CancellationToken ct = default)

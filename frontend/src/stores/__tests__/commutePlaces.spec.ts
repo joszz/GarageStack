@@ -18,6 +18,7 @@ const home: CommutePlace = {
   id: 1,
   kind: 'home',
   label: null,
+  purpose: null,
   latitude: 52.0,
   longitude: 5.0,
   radiusMeters: 250,

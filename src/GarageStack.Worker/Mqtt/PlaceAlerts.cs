@@ -7,7 +7,7 @@ using Microsoft.Extensions.Localization;
 namespace GarageStack.Worker.Mqtt;
 
 /// <summary>
-/// Tells when the car leaves or reaches a home or work place that asks for it
+/// Tells when the car leaves or reaches a saved place that asks for it
 /// (<see cref="CommutePlace.Notify"/>). <see cref="TelemetryHandler"/> feeds it the engine and the
 /// car's positions; this class keeps what one drive has shown so far.
 /// <para>
