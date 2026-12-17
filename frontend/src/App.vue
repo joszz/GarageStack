@@ -32,6 +32,7 @@ import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
 import { useVehicleNotificationTidy } from '@/composables/useVehicleNotificationTidy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 import { useAvatarPaint } from '@/composables/useAvatarPaint'
 import { mayPlugIn } from '@/utils/vehicleType'
 
@@ -182,15 +183,11 @@ function closeMenuOnLink(event: MouseEvent) {
   if (event.target instanceof Element && event.target.closest('a')) closeMenu()
 }
 
-// Escape closes the phone's menu sheet and puts focus back on the bottom bar's More button.
-const moreButton = ref<HTMLButtonElement | null>(null)
-useEscapeKey(
-  () => menuOpen.value,
-  () => {
-    closeMenu()
-    moreButton.value?.focus()
-  },
-)
+// The phone's menu sheet is a dialog while it is open: focus moves into it, Tab stays inside, and
+// on closing focus goes back to the More button. Escape closes it.
+const sidebar = ref<HTMLElement | null>(null)
+useDialogFocus(sidebar, () => menuOpen.value)
+useEscapeKey(() => menuOpen.value, closeMenu)
 
 async function logout() {
   accountOpen.value = false
@@ -241,6 +238,8 @@ watch(
       <!-- On a desktop the menu beside the page; on a phone the sheet More opens. -->
       <nav
         id="app-sidebar"
+        ref="sidebar"
+        tabindex="-1"
         class="sidebar"
         :class="{ 'sidebar--open': menuOpen }"
         :aria-label="t('nav.menuLabel')"
@@ -379,10 +378,8 @@ watch(
         <span class="bottom-nav__label">{{ t('nav.bar.tripLog') }}</span>
       </RouterLink>
       <button
-        ref="moreButton"
         type="button"
         class="bottom-nav__item"
-        :class="{ active: menuOpen }"
         aria-controls="app-sidebar"
         :aria-expanded="menuOpen"
         @click="toggleMenu"

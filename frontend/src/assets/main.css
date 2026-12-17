@@ -1148,24 +1148,22 @@ body,
     left: 0;
     z-index: var(--z-drawer);
     width: auto;
-    max-height: min(85dvh, calc(100dvh - var(--chrome-top)));
+    max-height: min(80dvh, calc(100dvh - var(--chrome-top)));
     transform: translateY(100%);
-    transition: transform 0.25s ease;
+
+    /* Shut, it is out of the tab order and away from a screen reader too, once it has slid off. */
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
     border-width: 1px 0 0;
     border-radius: 16px 16px 0 0;
     padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
   }
 
-  /* The handle a sheet has at the top, to show it is one. */
-  .sidebar::before {
-    content: '';
-    flex-shrink: 0;
-    align-self: center;
-    width: 2.5rem;
-    height: 4px;
-    margin-bottom: 0.75rem;
-    border-radius: 2px;
-    background: var(--color-border);
+  /* Focus comes to the sheet itself when it opens (useDialogFocus); its controls show focus. */
+  .sidebar:focus {
+    outline: none;
   }
 
   /* The brand and the pages the bottom bar has are not repeated in the sheet. */
@@ -1179,6 +1177,10 @@ body,
      screen's edge, a grey band on a light page. */
   .sidebar--open {
     transform: translateY(0);
+    visibility: visible;
+    transition:
+      transform 0.25s ease,
+      visibility 0s;
     z-index: var(--z-drawer-open);
     box-shadow: 0 -4px 24px var(--shadow-pop);
   }

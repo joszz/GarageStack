@@ -228,8 +228,8 @@
   white-space: nowrap;
 }
 
-/* The page that is open, and More while its sheet is: a bar on the item's top edge and the accent
-   colour, with nothing around the icon that would move its label. */
+/* The page that is open: a bar on the item's top edge and the accent colour, with nothing around
+   the icon that would move its label. */
 .bottom-nav__item.active {
   color: var(--color-primary-light);
 }
