@@ -82,6 +82,7 @@ export const SHOTS = [
   { file: 'dashboard', path: '/' },
   { file: 'dashboard-light', path: '/', theme: 'light' },
   { file: 'dashboard-charging', path: '/', prepare: startCharging, after: stopCharging },
+  { file: 'dashboard-charged', path: '/', prepare: finishCharging, after: stopCharging },
   // The car driving on along the road, for the top of the README: the speed, the road under the
   // car, and the car and its route on the map, all moving.
   {
@@ -331,6 +332,17 @@ async function startCharging(page) {
   await post(page, status, { driving: false })
   await post(page, status, { isCharging: true })
   await page.locator('.charging-now').waitFor()
+  await page.waitForTimeout(800)
+}
+
+// The charge done: the car still plugged in at the level it was set to stop at, so the card stands
+// still and blue instead of breathing green. The demo ZS EV stops at 80%.
+async function finishCharging(page) {
+  await startCharging(page)
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, { evSocPercent: 80 })
+  await post(page, status, { isCharging: false })
+  await page.locator('.charging-now--complete').waitFor()
   await page.waitForTimeout(800)
 }
 
