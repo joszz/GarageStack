@@ -48,6 +48,8 @@ interface DashboardSettings {
    * location card would be. Only on a wide enough screen; a phone keeps the card.
    */
   mapBackdrop: boolean
+  /** The card at the top of the dashboard while the car charges. */
+  showChargingCard: boolean
   /** The statistics page's per-month table. */
   showStatsMonths: boolean
 }
@@ -61,6 +63,7 @@ function defaultsFor(): DashboardSettings {
     showLocationMap: true,
     mapFirst: false,
     mapBackdrop: false,
+    showChargingCard: true,
     showStatsMonths: true,
   }
 }
@@ -78,6 +81,7 @@ function parseDashboardFields(parsed: Record<string, unknown>): DashboardSetting
     showLocationMap: parsed.showLocationMap !== false,
     mapFirst: parsed.mapFirst === true,
     mapBackdrop: parsed.mapBackdrop === true,
+    showChargingCard: parsed.showChargingCard !== false,
     showStatsMonths: parsed.showStatsMonths !== false,
   }
 }

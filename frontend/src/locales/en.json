@@ -84,6 +84,7 @@
     "cardInfoBtn": "Card information",
     "openFullMap": "Open full map",
     "cardDesc": {
+      "chargingNow": "Shown at the top while the car is charging: the charge level against the target, the power, the time left and when it will be done, what the charge has added so far and the range. Tap the card for the power curve and the rest of the details.",
       "location": "The car's last known location on a small map. Click the map or the expand button to open the full map, or the directions button for map options.",
       "fuelLevel": "Shows the current fuel tank level as a percentage.",
       "fuelRange": "Estimated remaining driving range based on the current fuel level.",
@@ -340,6 +341,19 @@
     "lastTrip": "Last trip",
     "noTrips": "No trips",
     "remainingCharge": "Charge time",
+    "chargingNow": {
+      "title": "Charging now",
+      "target": "Target {percent}%",
+      "readyAt": "Ready at",
+      "power": "Power",
+      "remaining": "Remaining",
+      "added": "Added",
+      "range": "Range",
+      "stop": "Stop charging",
+      "openDetails": "Charging now, show details",
+      "started": "Started",
+      "inBattery": "In the battery"
+    },
     "chargingSession": {
       "title": "Charging session",
       "power": "OBC power",
@@ -767,7 +781,9 @@
       "cardInfoIcons": "Show info icons",
       "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
       "mapBackdrop": "Map behind the dashboard",
-      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card."
+      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card.",
+      "chargingCard": "Charging card at the top",
+      "chargingCardDesc": "Shows a card above everything else while the car charges, with the charge level, power and time left."
     },
     "map": {
       "placeNames": "Show place names",

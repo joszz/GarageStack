@@ -84,6 +84,7 @@
     "cardInfoBtn": "Informações do cartão",
     "openFullMap": "Abrir mapa completo",
     "cardDesc": {
+      "chargingNow": "Aparece no topo enquanto o carro carrega: o nível de carga e a meta, a potência, o tempo restante e a hora prevista para terminar, a energia já adicionada e a autonomia. Toque no cartão para ver a curva de potência e os demais detalhes.",
       "location": "Última localização conhecida do carro em um mapa pequeno. Clique no mapa ou no botão de expandir para abrir o mapa completo, ou no botão de rotas para ver as opções de mapa.",
       "fuelLevel": "Mostra o nível atual do tanque de combustível em porcentagem.",
       "fuelRange": "Autonomia estimada restante com base no nível atual de combustível.",
@@ -340,6 +341,19 @@
     "lastTrip": "Última viagem",
     "noTrips": "Nenhuma viagem",
     "remainingCharge": "Tempo de carga",
+    "chargingNow": {
+      "title": "Carregando agora",
+      "target": "Meta {percent}%",
+      "readyAt": "Pronto às",
+      "power": "Potência",
+      "remaining": "Restante",
+      "added": "Adicionado",
+      "range": "Autonomia",
+      "stop": "Parar carga",
+      "openDetails": "Carregando agora, ver detalhes",
+      "started": "Início",
+      "inBattery": "Na bateria"
+    },
     "chargingSession": {
       "title": "Sessão de carregamento",
       "power": "Potência do OBC",
@@ -767,7 +781,9 @@
       "cardInfoIcons": "Mostrar ícones de informação",
       "cardInfoIconsDesc": "Adiciona ao lado do título de cada página, e a cada cartão do painel e das estatísticas, um botão que explica o que ele mostra.",
       "mapBackdrop": "Mapa atrás do painel",
-      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No celular, o cartão de localização continua."
+      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No celular, o cartão de localização continua.",
+      "chargingCard": "Cartão de carregamento no topo",
+      "chargingCardDesc": "Mostra um cartão acima de tudo enquanto o carro carrega, com o nível de carga, a potência e o tempo restante."
     },
     "map": {
       "placeNames": "Mostrar nomes de lugares",

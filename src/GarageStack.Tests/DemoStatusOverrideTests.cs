@@ -34,6 +34,28 @@ public class DemoStatusOverrideTests
     }
 
     [Fact]
+    public async Task AChargeShowsTheTimeLeftToTheChargeTarget_AndNoChargeShowsNone()
+    {
+        var telemetry = new DemoTelemetryRepository();
+
+        var parked = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 40 });
+        Assert.Null(parked.RemainingChargingTime);
+
+        // 40 to the 80 % target of a 70 kWh pack, at the 6.8 kW of the home charger.
+        var slow = await AfterAsync(telemetry, Zs, Nothing with { IsCharging = true });
+        Assert.Equal(247, slow.RemainingChargingTime);
+
+        var fast = await AfterAsync(telemetry, Zs, Nothing with { ChargingType = "dc" });
+        Assert.Equal(22, fast.RemainingChargingTime);
+
+        var full = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 95 });
+        Assert.Null(full.RemainingChargingTime);
+
+        var stopped = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 40, IsCharging = false });
+        Assert.Null(stopped.RemainingChargingTime);
+    }
+
+    [Fact]
     public async Task AFastCharge_ShowsItsPowerAtTheBattery_AndThePowerSentWins()
     {
         var telemetry = new DemoTelemetryRepository();
