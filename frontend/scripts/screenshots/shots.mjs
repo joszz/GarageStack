@@ -132,8 +132,10 @@ export const SHOTS = [
   // Walk-away locking: when it locks a car left unlocked, and when it last did.
   { file: 'settings-auto-lock', path: '/', detail: true, prepare: openAutoLockSettings },
   { file: 'logs', path: '/logs', prepare: showWorkerLog },
-  // A desktop has the menu beside every page already; a phone opens it from the top bar.
+  // A desktop has the menu beside every page already; a phone opens it from the bottom bar.
   { file: 'menu', path: '/', devices: ['mobile'], prepare: openMenu },
+  // The bar a phone has along the bottom of the screen, with the page that is open marked.
+  { file: 'bottom-nav', path: '/map', devices: ['mobile'] },
   { file: 'notifications', path: '/', prepare: openNotifications },
   { file: 'connection', path: '/', detail: true, prepare: openConnection },
   { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
@@ -450,12 +452,12 @@ async function climateOff(page) {
   await post(page, `/api/vehicles/${await firstVin(page)}/commands/climate`, { value: 'off' })
 }
 
-// The menu, from the top bar's button on a phone. On a desktop it is always there.
+// The menu, from the bottom bar's More button on a phone. On a desktop it is always there.
 async function openMenu(page) {
   if (page.viewportSize().width >= 768) return
-  await page.locator('.hamburger').click()
+  await page.locator('button.bottom-nav__item').click()
   await page.locator('.sidebar--open').waitFor()
-  // The drawer slides in.
+  // The sheet slides up.
   await page.waitForTimeout(600)
 }
 

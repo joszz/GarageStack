@@ -182,13 +182,13 @@ function closeMenuOnLink(event: MouseEvent) {
   if (event.target instanceof Element && event.target.closest('a')) closeMenu()
 }
 
-// Escape closes the mobile menu and puts focus back on the button that opened it.
-const hamburger = ref<HTMLButtonElement | null>(null)
+// Escape closes the phone's menu sheet and puts focus back on the bottom bar's More button.
+const moreButton = ref<HTMLButtonElement | null>(null)
 useEscapeKey(
   () => menuOpen.value,
   () => {
     closeMenu()
-    hamburger.value?.focus()
+    moreButton.value?.focus()
   },
 )
 
@@ -218,16 +218,6 @@ watch(
 
     <!-- Mobile topbar -->
     <header class="mobile-topbar">
-      <button
-        ref="hamburger"
-        class="hamburger"
-        aria-controls="app-sidebar"
-        :aria-expanded="menuOpen"
-        :aria-label="t('nav.menuLabel')"
-        @click="toggleMenu"
-      >
-        <font-awesome-icon :icon="menuOpen ? 'xmark' : 'bars'" />
-      </button>
       <!-- The page's heading, info button and caption, which ViewHeader moves here on a phone. -->
       <div id="mobile-topbar-title" class="mobile-topbar__title" />
       <div class="mobile-topbar__actions">
@@ -242,16 +232,18 @@ watch(
       <RefreshBar v-if="!menuOpen" :active="vehicleStore.loading" />
     </header>
 
-    <!-- Backdrop (mobile only) -->
+    <!-- Backdrop (phone only), behind the menu sheet -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
 
-    <!-- Sidebar + main body (fills the space below the topbar) -->
+    <!-- Sidebar + main body (fills the space between the top bar and the bottom bar) -->
     <div class="app-body">
       <!-- Sidebar / drawer -->
+      <!-- On a desktop the menu beside the page; on a phone the sheet More opens. -->
       <nav
         id="app-sidebar"
         class="sidebar"
         :class="{ 'sidebar--open': menuOpen }"
+        :aria-label="t('nav.menuLabel')"
         @click="closeMenuOnLink"
       >
         <RouterLink to="/" class="sidebar-brand">
@@ -259,25 +251,25 @@ watch(
           <span>GarageStack</span>
         </RouterLink>
         <ul class="sidebar-nav">
-          <li>
+          <li class="sidebar-nav__in-bar">
             <RouterLink to="/" active-class="active">
               <font-awesome-icon icon="gauge-high" />
               <span>{{ t('nav.dashboard') }}</span>
             </RouterLink>
           </li>
-          <li>
+          <li class="sidebar-nav__in-bar">
             <RouterLink to="/statistics" active-class="active">
               <font-awesome-icon icon="chart-line" />
               <span>{{ t('nav.statistics') }}</span>
             </RouterLink>
           </li>
-          <li>
+          <li class="sidebar-nav__in-bar">
             <RouterLink to="/map" active-class="active">
               <font-awesome-icon icon="map" />
               <span>{{ t('nav.map') }}</span>
             </RouterLink>
           </li>
-          <li>
+          <li class="sidebar-nav__in-bar">
             <RouterLink to="/trip-log" active-class="active">
               <font-awesome-icon icon="book" />
               <span>{{ t('nav.tripLog') }}</span>
@@ -366,6 +358,39 @@ watch(
         </RouterView>
       </main>
     </div>
+
+    <!-- The main pages, one tap away at the bottom of a phone's screen where a thumb reaches; More
+         opens the rest of the menu. Hidden on a larger screen, where the sidebar has them all. -->
+    <nav class="bottom-nav" :aria-label="t('nav.mainLabel')">
+      <RouterLink to="/" class="bottom-nav__item" active-class="active">
+        <font-awesome-icon icon="gauge-high" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t('nav.bar.dashboard') }}</span>
+      </RouterLink>
+      <RouterLink to="/statistics" class="bottom-nav__item" active-class="active">
+        <font-awesome-icon icon="chart-line" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t('nav.bar.statistics') }}</span>
+      </RouterLink>
+      <RouterLink to="/map" class="bottom-nav__item" active-class="active">
+        <font-awesome-icon icon="map" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t('nav.bar.map') }}</span>
+      </RouterLink>
+      <RouterLink to="/trip-log" class="bottom-nav__item" active-class="active">
+        <font-awesome-icon icon="book" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t('nav.bar.tripLog') }}</span>
+      </RouterLink>
+      <button
+        ref="moreButton"
+        type="button"
+        class="bottom-nav__item"
+        :class="{ active: menuOpen }"
+        aria-controls="app-sidebar"
+        :aria-expanded="menuOpen"
+        @click="toggleMenu"
+      >
+        <font-awesome-icon icon="ellipsis" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t('nav.more') }}</span>
+      </button>
+    </nav>
 
     <!-- Always there, so a screen reader announces the toast when it appears inside. -->
     <div role="status" aria-live="polite">
