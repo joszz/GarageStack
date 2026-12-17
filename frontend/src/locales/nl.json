@@ -84,7 +84,7 @@
     "cardInfoBtn": "Kaartinformatie",
     "openFullMap": "Volledige kaart openen",
     "cardDesc": {
-      "chargingNow": "Staat bovenaan zolang de auto laadt: het laadniveau en het doel, het vermogen, de resterende tijd en wanneer het klaar is, wat er al is bijgeladen en het bereik. Tik op de kaart voor de vermogenscurve en de overige details.",
+      "chargingNow": "Staat bovenaan zolang de auto is aangesloten. Laden: het laadniveau en het doel, het vermogen, de resterende tijd en wanneer het klaar is, wat de lading al heeft toegevoegd en het bereik, met een groene rand die ademt. Lading voltooid: een stilstaande blauwe rand, met wat de laatste lading toevoegde. Aangesloten maar niet aan het laden: een stilstaande oranje rand. Tik op de kaart voor de vermogenscurve en de overige details.",
       "location": "De laatst bekende locatie van de auto op een kleine kaart. Klik op de kaart of de uitklapknop voor de volledige kaart, of op de routeknop voor kaartopties.",
       "fuelLevel": "Huidig brandstofniveau van de tank als percentage.",
       "fuelRange": "Geschatte resterende rijafstand op basis van het huidige brandstofniveau.",
@@ -343,6 +343,8 @@
     "remainingCharge": "Laadtijd",
     "chargingNow": {
       "title": "Nu aan het laden",
+      "titleComplete": "Lading voltooid, aangesloten",
+      "titleIdle": "Aangesloten, laadt niet",
       "target": "Doel {percent}%",
       "readyAt": "Klaar om",
       "power": "Vermogen",
@@ -783,7 +785,7 @@
       "mapBackdrop": "Kaart achter het dashboard",
       "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
       "chargingCard": "Laadkaart bovenaan",
-      "chargingCardDesc": "Toont een kaart boven al het andere zolang de auto laadt, met het laadniveau, het vermogen en de resterende tijd."
+      "chargingCardDesc": "Toont een kaart boven alles zolang de auto is aangesloten: laden, lading voltooid, of kabel aangesloten zonder te laden."
     },
     "map": {
       "placeNames": "Plaatsnamen tonen",

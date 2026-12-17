@@ -45,7 +45,12 @@ function mountOngoing(vin: string | null) {
     }),
     { global: { plugins: [i18n] } },
   )
-  return { car, reading, session: () => ongoing?.session.value }
+  return {
+    car,
+    reading,
+    session: () => ongoing?.session.value,
+    finished: () => ongoing?.finished.value,
+  }
 }
 
 describe('useOngoingChargeSession', () => {
@@ -62,6 +67,18 @@ describe('useOngoingChargeSession', () => {
     const found = mountOngoing(VIN)
     await flushPromises()
     expect(found.session()).toEqual(open)
+  })
+
+  it('takes the newest session that has ended, for a charge that is done', async () => {
+    const latest = session('2026-12-17T08:00:00Z', '2026-12-17T09:30:00Z')
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([
+      latest,
+      session('2026-12-16T08:00:00Z', '2026-12-16T09:00:00Z'),
+    ])
+    const found = mountOngoing(VIN)
+    await flushPromises()
+    expect(found.finished()).toEqual(latest)
+    expect(found.session()).toBeNull()
   })
 
   it('has none when every session has ended', async () => {

@@ -84,7 +84,7 @@
     "cardInfoBtn": "Informações do cartão",
     "openFullMap": "Abrir mapa completo",
     "cardDesc": {
-      "chargingNow": "Aparece no topo enquanto o carro carrega: o nível de carga e a meta, a potência, o tempo restante e a hora prevista para terminar, a energia já adicionada e a autonomia. Toque no cartão para ver a curva de potência e os demais detalhes.",
+      "chargingNow": "Aparece no topo enquanto o carro está conectado ao carregador. Carregando: o nível de carga e a meta, a potência, o tempo restante e a hora prevista para terminar, a energia já adicionada e a autonomia, com uma borda verde que pulsa. Carga completa: borda azul parada, com a energia da última carga. Conectado sem carregar: borda âmbar parada. Toque no cartão para ver a curva de potência e os demais detalhes.",
       "location": "Última localização conhecida do carro em um mapa pequeno. Clique no mapa ou no botão de expandir para abrir o mapa completo, ou no botão de rotas para ver as opções de mapa.",
       "fuelLevel": "Mostra o nível atual do tanque de combustível em porcentagem.",
       "fuelRange": "Autonomia estimada restante com base no nível atual de combustível.",
@@ -343,6 +343,8 @@
     "remainingCharge": "Tempo de carga",
     "chargingNow": {
       "title": "Carregando agora",
+      "titleComplete": "Carga completa, cabo conectado",
+      "titleIdle": "Cabo conectado, sem carregar",
       "target": "Meta {percent}%",
       "readyAt": "Pronto às",
       "power": "Potência",
@@ -783,7 +785,7 @@
       "mapBackdrop": "Mapa atrás do painel",
       "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No celular, o cartão de localização continua.",
       "chargingCard": "Cartão de carregamento no topo",
-      "chargingCardDesc": "Mostra um cartão acima de tudo enquanto o carro carrega, com o nível de carga, a potência e o tempo restante."
+      "chargingCardDesc": "Mostra um cartão acima de tudo enquanto o carro está conectado: carregando, carga completa, ou cabo conectado sem carregar."
     },
     "map": {
       "placeNames": "Mostrar nomes de lugares",

@@ -1,24 +1,51 @@
 import { describe, expect, it } from 'vitest'
 import type { TelemetrySnapshot } from '@/services/vehicleApi'
-import { chargeKindNow, clampPercent, isChargingNow, readyAt } from '../chargingNow'
+import { chargeKindNow, chargingNowState, clampPercent, readyAt } from '../chargingNow'
 
-const snapshot = (isCharging: boolean | null) => ({ isCharging }) as TelemetrySnapshot
+const snapshot = (
+  isCharging: boolean | null,
+  chargerConnected: boolean | null = null,
+  socTargetPercent: number | null = null,
+) => ({ isCharging, chargerConnected, socTargetPercent }) as TelemetrySnapshot
 
-describe('isChargingNow', () => {
-  it('is true for a car that plugs in and is charging', () => {
-    expect(isChargingNow(snapshot(true), 'bev')).toBe(true)
-    expect(isChargingNow(snapshot(true), 'phev')).toBe(true)
+describe('chargingNowState', () => {
+  it('is charging for a car that plugs in and is charging', () => {
+    expect(chargingNowState(snapshot(true), 62, 'bev')).toBe('charging')
+    expect(chargingNowState(snapshot(true), 62, 'phev')).toBe('charging')
+    // Charging says the cable is in, whatever the cable reading says.
+    expect(chargingNowState(snapshot(true, false), null, 'bev')).toBe('charging')
   })
 
-  it('is false when the car is not charging, or does not say', () => {
-    expect(isChargingNow(snapshot(false), 'bev')).toBe(false)
-    expect(isChargingNow(snapshot(null), 'bev')).toBe(false)
-    expect(isChargingNow(null, 'bev')).toBe(false)
+  it('is complete when the cable is in and the car is at its target', () => {
+    expect(chargingNowState(snapshot(false, true, 80), 80, 'bev')).toBe('complete')
+    expect(chargingNowState(snapshot(false, true, 80), 85, 'bev')).toBe('complete')
   })
 
-  it('is false for a car that never plugs in', () => {
-    expect(isChargingNow(snapshot(true), 'hev')).toBe(false)
-    expect(isChargingNow(snapshot(true), 'unknown')).toBe(false)
+  it('takes a full battery as the target when the car sets none', () => {
+    expect(chargingNowState(snapshot(false, true), 100, 'bev')).toBe('complete')
+    expect(chargingNowState(snapshot(false, true), 99.6, 'bev')).toBe('complete')
+    expect(chargingNowState(snapshot(false, true), 80, 'bev')).toBe('idle')
+  })
+
+  it('is idle when the cable is in, nothing charges and the battery is below its target', () => {
+    expect(chargingNowState(snapshot(false, true, 80), 62, 'bev')).toBe('idle')
+    expect(chargingNowState(snapshot(null, true, 100), 99, 'bev')).toBe('idle')
+  })
+
+  it('is idle, not complete, when the car does not say how full it is', () => {
+    expect(chargingNowState(snapshot(false, true, 80), null, 'bev')).toBe('idle')
+  })
+
+  it('is none when the cable is out, or the car does not say', () => {
+    expect(chargingNowState(snapshot(false, false), 100, 'bev')).toBeNull()
+    expect(chargingNowState(snapshot(false, null), 100, 'bev')).toBeNull()
+    expect(chargingNowState(snapshot(null), 62, 'bev')).toBeNull()
+    expect(chargingNowState(null, 62, 'bev')).toBeNull()
+  })
+
+  it('is none for a car that never plugs in', () => {
+    expect(chargingNowState(snapshot(true, true), 62, 'hev')).toBeNull()
+    expect(chargingNowState(snapshot(false, true), 100, 'unknown')).toBeNull()
   })
 })
 

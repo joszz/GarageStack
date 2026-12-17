@@ -84,7 +84,7 @@
     "cardInfoBtn": "Card information",
     "openFullMap": "Open full map",
     "cardDesc": {
-      "chargingNow": "Shown at the top while the car is charging: the charge level against the target, the power, the time left and when it will be done, what the charge has added so far and the range. Tap the card for the power curve and the rest of the details.",
+      "chargingNow": "Shown at the top while the car is plugged in. Charging: the charge level against the target, the power, the time left and when it will be done, what the charge has added so far and the range, with a green border that breathes. Charge complete: a still blue border, with what the last charge added. Plugged in but not charging: a still amber border. Tap the card for the power curve and the rest of the details.",
       "location": "The car's last known location on a small map. Click the map or the expand button to open the full map, or the directions button for map options.",
       "fuelLevel": "Shows the current fuel tank level as a percentage.",
       "fuelRange": "Estimated remaining driving range based on the current fuel level.",
@@ -343,6 +343,8 @@
     "remainingCharge": "Charge time",
     "chargingNow": {
       "title": "Charging now",
+      "titleComplete": "Charge complete, plugged in",
+      "titleIdle": "Plugged in, not charging",
       "target": "Target {percent}%",
       "readyAt": "Ready at",
       "power": "Power",
@@ -783,7 +785,7 @@
       "mapBackdrop": "Map behind the dashboard",
       "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card.",
       "chargingCard": "Charging card at the top",
-      "chargingCardDesc": "Shows a card above everything else while the car charges, with the charge level, power and time left."
+      "chargingCardDesc": "Shows a card above everything else while the car is plugged in: charging, charge complete, or cable connected and not charging."
     },
     "map": {
       "placeNames": "Show place names",
