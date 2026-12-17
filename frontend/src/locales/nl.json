@@ -794,7 +794,7 @@
       "delayMinutes": "{n} minuut | {n} minuten",
       "delayHint": "Na ongeveer 10 minuten vergrendelt hij op basis van de laatste status die de auto meldde. Als je in de tussentijd zelf op slot deed, verandert vergrendelen niets.",
       "usePhone": "Ook vergrendelen als mijn telefoon weggaat",
-      "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Heeft Phone GPS uit de app (open op het scherm) of een Dawarich-tracker nodig die aan deze auto is gekoppeld.",
+      "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Zolang een telefoon bij de auto is (binnen 30 m) vergrendelt hij niet, zodat je er niet op slot zit terwijl je erin zit. Een telefoon telt niet meer mee zodra hij 15 minuten lang geen positie doorgeeft via Dawarich, of 3 minuten lang via de app. Hiervoor is Telefoon-GPS uit de app nodig (open op het scherm) of een Dawarich-tracker die aan deze auto is gekoppeld.",
       "phoneDistance": "Afstand van de auto",
       "save": "Opslaan",
       "undo": "Wijzigingen ongedaan maken",

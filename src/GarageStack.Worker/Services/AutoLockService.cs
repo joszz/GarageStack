@@ -54,7 +54,12 @@ public sealed class AutoLockService(
             if (AutoLockPolicy.WantsPhone(vehicle, decision, now))
             {
                 var fixes = await PhoneFixesAsync(scope.ServiceProvider, vehicle.Id, parkedAt - AutoLockPolicy.PhoneNearLeadTime, now, ct);
-                decision = AutoLockPolicy.Evaluate(vehicle, snapshot?.EngineRunning, readings, fixes, now);
+                var withPhone = AutoLockPolicy.Evaluate(vehicle, snapshot?.EngineRunning, readings, fixes, now);
+                // Said only while it changes something: the polls alone would have locked the car.
+                if (decision.State == AutoLockState.Due && withPhone.State == AutoLockState.HeldByPhone)
+                    logger.LogInformation(
+                        "Walk-away locking of vehicleId={VehicleId} held: a phone was last seen at the car", vehicle.Id);
+                decision = withPhone;
             }
             if (decision is not { State: AutoLockState.Due, Trigger: { } trigger }) continue;
 

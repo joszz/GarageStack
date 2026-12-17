@@ -171,19 +171,29 @@ public class AutoLockPolicyTests
     }
 
     [Fact]
-    public void TwoPhones_OneNearOneFar_IsWaiting()
+    public void TwoPhones_OneAtTheCarOneFar_Holds()
     {
         var car = Car(r => r.UsePhone = true);
-        var fixes = new[] { Fix(0.5, 5, tracker: "app:1"), Fix(3, 5000, tracker: "dawarich-phone") };
+        var fixes = new[] { Fix(0.5, 5, tracker: "dawarich-a"), Fix(3, 5000, tracker: "dawarich-b") };
 
-        Assert.Equal(AutoLockState.Waiting, Evaluate(car, UnlockedPolls(1), 4, fixes).State);
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(1), 4, fixes).State);
     }
 
     [Fact]
-    public void PhoneWalkedOffAndCameBack_IsWaiting()
+    public void PhoneWalkedOffAndCameBack_Holds()
     {
         var car = Car(r => r.UsePhone = true);
         var fixes = new[] { Fix(0.5, 5), Fix(2, 400), Fix(3.5, 20) };
+
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(1), 4, fixes).State);
+    }
+
+    // Back within the walk-away distance but not at the car: not gone, not held either.
+    [Fact]
+    public void PhoneWalkedOffAndCameNear_IsWaiting()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var fixes = new[] { Fix(0.5, 5), Fix(2, 400), Fix(3.5, 80) };
 
         Assert.Equal(AutoLockState.Waiting, Evaluate(car, UnlockedPolls(1), 4, fixes).State);
     }
@@ -218,13 +228,107 @@ public class AutoLockPolicyTests
         Assert.Equal(AutoLockState.Waiting, Evaluate(car, polls, minutes, fixes).State);
     }
 
+    // The driver sits in the parked car with the engine off: the polls alone would lock them in.
     [Fact]
-    public void WantsPhone_OnlyWhileWaitingWithThePhoneOn_AndInItsWindow()
+    public void PhoneAtTheCar_HoldsThePollsLock()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var fixes = new[] { Fix(0.5, 5), Fix(6, 10) };
+
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(3), 8, fixes).State);
+    }
+
+    // A phone that keeps still sends little: its last fix, from the drive, still holds.
+    [Fact]
+    public void QuietPhoneLastSeenAtTheCar_Holds()
+    {
+        var car = Car(r => r.UsePhone = true);
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(3), 8, [Fix(-1, 3, tracker: "dawarich-phone")]).State);
+    }
+
+    // A phone that went quiet at the car and stayed so may have left without a word.
+    [Fact]
+    public void PhoneQuietPastTheHold_IsDue_ByThePolls()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var now = 0.5 + AutoLockPolicy.PhoneHoldMaxAge.TotalMinutes + 1;
+
+        var decision = Evaluate(car, UnlockedPolls(3), now, [Fix(0.5, 5, tracker: "dawarich-phone")]);
+
+        Assert.Equal(AutoLockState.Due, decision.State);
+        Assert.Equal(AutoLockTrigger.Polls, decision.Trigger);
+    }
+
+    // The app on screen sends a fix a minute even standing still: quiet, it was closed.
+    [Fact]
+    public void AppQuietPastItsShorterHold_IsDue_ByThePolls()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var now = 2 + AutoLockPolicy.AppHoldMaxAge.TotalMinutes + 1;
+
+        var decision = Evaluate(car, UnlockedPolls(3), now, [Fix(2, 5, tracker: "app:1")]);
+
+        Assert.Equal(AutoLockState.Due, decision.State);
+        Assert.Equal(AutoLockTrigger.Polls, decision.Trigger);
+    }
+
+    [Fact]
+    public void AppStillSending_Holds()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var fixes = new[] { Fix(5, 5, tracker: "app:1"), Fix(6, 6, tracker: "app:1"), Fix(7, 5, tracker: "app:1") };
+
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(3), 8, fixes).State);
+    }
+
+    // Parked at home, the phone in the house beside it: near, but not at the car.
+    [Fact]
+    public void PhoneNearButNotAtTheCar_IsDue_ByThePolls()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var decision = Evaluate(car, UnlockedPolls(3), 8, [Fix(0.5, 5), Fix(6, 60)]);
+
+        Assert.Equal(AutoLockState.Due, decision.State);
+        Assert.Equal(AutoLockTrigger.Polls, decision.Trigger);
+    }
+
+    [Fact]
+    public void PhoneAtTheCar_ButPhoneNotUsed_IsDue()
+    {
+        Assert.Equal(AutoLockState.Due, Evaluate(Car(), UnlockedPolls(3), 8, [Fix(6, 10)]).State);
+    }
+
+    // The driver still in the seat while a passenger walks off.
+    [Fact]
+    public void OnePhoneAtTheCar_OneWalkedAway_Holds()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var fixes = new[]
+        {
+            Fix(0.5, 5, tracker: "app:1"), Fix(3, 10, tracker: "app:1"),
+            Fix(0.5, 5, tracker: "dawarich-phone"), Fix(3, 400, tracker: "dawarich-phone"),
+        };
+
+        Assert.Equal(AutoLockState.HeldByPhone, Evaluate(car, UnlockedPolls(1), 4, fixes).State);
+    }
+
+    [Fact]
+    public void PhoneAtTheCar_AfterItsWindow_IsDue()
+    {
+        var car = Car(r => r.UsePhone = true);
+        var minutes = AutoLockPolicy.PhoneWindow.TotalMinutes + 5;
+
+        Assert.Equal(AutoLockState.Due, Evaluate(car, UnlockedPolls(4), minutes, [Fix(minutes - 2, 5)]).State);
+    }
+
+    [Fact]
+    public void WantsPhone_WhileWaitingOrDue_WithThePhoneOn_AndInItsWindow()
     {
         var car = Car(r => r.UsePhone = true);
         var waiting = new AutoLockDecision(AutoLockState.Waiting);
 
         Assert.True(AutoLockPolicy.WantsPhone(car, waiting, ParkedAt.AddMinutes(4)));
+        Assert.True(AutoLockPolicy.WantsPhone(car, new AutoLockDecision(AutoLockState.Due, AutoLockTrigger.Polls), ParkedAt.AddMinutes(8)));
         Assert.False(AutoLockPolicy.WantsPhone(car, new AutoLockDecision(AutoLockState.Locked), ParkedAt.AddMinutes(4)));
         Assert.False(AutoLockPolicy.WantsPhone(car, waiting, ParkedAt + AutoLockPolicy.PhoneWindow + TimeSpan.FromMinutes(1)));
         Assert.False(AutoLockPolicy.WantsPhone(Car(), waiting, ParkedAt.AddMinutes(4)));

@@ -794,7 +794,7 @@
       "delayMinutes": "{n} minuto | {n} minutos",
       "delayHint": "Pasados unos 10 minutos, bloquea según el último estado que informó el coche. Si lo bloqueaste tú mismo mientras tanto, el bloqueo no cambia nada.",
       "usePhone": "Bloquear también cuando se aleje mi teléfono",
-      "usePhoneDesc": "Bloquea en cuanto un teléfono que estaba en el coche esté más lejos que la distancia indicada abajo, sin esperar 5 minutos. Necesita el GPS del teléfono de la aplicación (abierta en pantalla) o un rastreador de Dawarich vinculado a este coche.",
+      "usePhoneDesc": "Bloquea en cuanto un teléfono que estaba en el coche se aleja más que la distancia de abajo, sin esperar 5 minutos. Mientras un teléfono esté en el coche (a menos de 30 m), no bloquea, para que no quedes encerrado mientras estás dentro; un teléfono deja de contar cuando no envía posición durante 15 minutos a través de Dawarich, o durante 3 minutos desde la aplicación. Necesita el GPS del teléfono desde la aplicación (abierta en pantalla) o un rastreador de Dawarich vinculado a este coche.",
       "phoneDistance": "Distancia desde el coche",
       "save": "Guardar",
       "undo": "Deshacer cambios",

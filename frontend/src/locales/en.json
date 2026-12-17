@@ -794,7 +794,7 @@
       "delayMinutes": "{n} minute | {n} minutes",
       "delayHint": "Past about 10 minutes it locks on the last state the car reported. If you locked it yourself in the meantime, the lock changes nothing.",
       "usePhone": "Also lock when my phone walks away",
-      "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
+      "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. While a phone is at the car (within 30 m), it does not lock, so you are not locked in while you sit in it; a phone no longer counts once it sends no position for 15 minutes through Dawarich, or for 3 minutes from the app. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
       "phoneDistance": "Distance from the car",
       "save": "Save",
       "undo": "Undo changes",
