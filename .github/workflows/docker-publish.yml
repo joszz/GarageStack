@@ -226,12 +226,14 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Resolved MinVer version: $VERSION"
 
-      # Taken once here, so both architectures of an image carry the same date even when a
-      # build crosses midnight UTC.
+      # Taken once here, so both architectures of an image carry the same value even when a
+      # build crosses the hour. To the hour rather than the day: with only the date, a rebuild
+      # later the same day reused the cached apk/apt upgrade layer from the first build of the
+      # day and missed an OS fix published in between.
       - name: Compute OS patch date
         id: patchdate
         shell: bash
-        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+        run: echo "date=$(date -u +%Y-%m-%dT%H)" >> "$GITHUB_OUTPUT"
 
       - name: Image owner
         id: owner
