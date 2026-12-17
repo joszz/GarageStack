@@ -191,6 +191,12 @@ public class TripRepository(
                 OdometerEndKm = recorded.OdometerEndKm,
                 CounterUsed = recorded.CounterUsed,
                 CounterReadings = recorded.CounterReadings,
+                BatteryStartSocPercent = recorded.BatteryStartSocPercent,
+                BatteryEndSocPercent = recorded.BatteryEndSocPercent,
+                BatteryStartHvSocKwh = recorded.BatteryStartHvSocKwh,
+                BatteryEndHvSocKwh = recorded.BatteryEndHvSocKwh,
+                BatteryStartHvTotalCapacityKwh = recorded.BatteryStartHvTotalCapacityKwh,
+                BatteryEndHvTotalCapacityKwh = recorded.BatteryEndHvTotalCapacityKwh,
                 MaxSpeedKmh = trip.MaxSpeedKmh,
                 AvgMovingSpeedKmh = trip.AvgMovingSpeedKmh,
                 MovingSpeedSamples = trip.MovingSpeedSamples,
@@ -361,6 +367,9 @@ public class TripRepository(
         first.EndLatitude = second.EndLatitude;
         first.EndLongitude = second.EndLongitude;
         first.OdometerEndKm = second.OdometerEndKm;
+        first.BatteryEndSocPercent = second.BatteryEndSocPercent;
+        first.BatteryEndHvSocKwh = second.BatteryEndHvSocKwh;
+        first.BatteryEndHvTotalCapacityKwh = second.BatteryEndHvTotalCapacityKwh;
         first.CounterUsed = joined.CounterUsed;
         first.CounterReadings = (first.CounterReadings ?? 0) + (second.CounterReadings ?? 0);
         first.EndPlaceJson = second.EndPlaceJson;
@@ -637,7 +646,10 @@ public class TripRepository(
         t.OdometerStartKm, t.OdometerEndKm,
         t.StartPlaceJson, t.EndPlaceJson, t.Purpose, t.Notes, t.PurposeIsManual, t.IsHidden, t.EditedAt != null,
         t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt, t.CounterUsed, t.JoinedFromJson != null, t.IsUnseen,
-        t.IsFavourite);
+        t.IsFavourite,
+        t.BatteryStartSocPercent, t.BatteryEndSocPercent,
+        t.BatteryStartHvSocKwh, t.BatteryEndHvSocKwh,
+        t.BatteryStartHvTotalCapacityKwh, t.BatteryEndHvTotalCapacityKwh);
 
     private sealed record LogRow(
         long Id, DateTime StartedAt, DateTime EndedAt, double DistanceKm,
@@ -645,7 +657,10 @@ public class TripRepository(
         double? OdometerStartKm, double? OdometerEndKm,
         string? StartPlaceJson, string? EndPlaceJson, TripPurpose? Purpose, string? Notes, bool PurposeIsManual, bool IsHidden,
         bool IsEdited, double? MaxSpeedKmh, double? AvgMovingSpeedKmh, DateTime? PhoneFusionAt, double? CounterUsed,
-        bool IsJoined, bool IsUnseen, bool IsFavourite);
+        bool IsJoined, bool IsUnseen, bool IsFavourite,
+        double? BatteryStartSocPercent, double? BatteryEndSocPercent,
+        double? BatteryStartHvSocKwh, double? BatteryEndHvSocKwh,
+        double? BatteryStartHvTotalCapacityKwh, double? BatteryEndHvTotalCapacityKwh);
 
     private TripLogEntry ToEntry(LogRow r) => new(
         r.Id, r.StartedAt, r.EndedAt, r.DistanceKm,
@@ -655,7 +670,11 @@ public class TripRepository(
         r.Purpose, r.Notes, PurposeIsAutomatic: r.Purpose is not null && !r.PurposeIsManual, IsHidden: r.IsHidden,
         IsEdited: r.IsEdited, MaxSpeedKmh: r.MaxSpeedKmh, AvgMovingSpeedKmh: r.AvgMovingSpeedKmh,
         PhoneFusionAt: r.PhoneFusionAt, CounterUsed: r.CounterUsed, IsJoined: r.IsJoined, IsUnseen: r.IsUnseen,
-        IsFavourite: r.IsFavourite);
+        IsFavourite: r.IsFavourite,
+        BatteryStartSocPercent: r.BatteryStartSocPercent, BatteryEndSocPercent: r.BatteryEndSocPercent,
+        BatteryStartHvSocKwh: r.BatteryStartHvSocKwh, BatteryEndHvSocKwh: r.BatteryEndHvSocKwh,
+        BatteryStartHvTotalCapacityKwh: r.BatteryStartHvTotalCapacityKwh,
+        BatteryEndHvTotalCapacityKwh: r.BatteryEndHvTotalCapacityKwh);
 
     // An unreadable place is as good as none: the trip log looks it up again.
     private PlaceAddress? ReadPlace(long tripId, string? json) =>

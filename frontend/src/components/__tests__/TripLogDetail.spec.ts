@@ -47,6 +47,8 @@ const fix = (speed: number | null): TripPoint => ({
 function mountDetail(
   entry: TripLogEntry,
   props: Partial<{
+    vehicleType: 'unknown' | 'hev' | 'phev' | 'bev'
+    hvBatteryCapacityKwh: number | null
     routePoints: TripPoint[] | null
     routeError: string | null
     placesShown: boolean
@@ -60,6 +62,8 @@ function mountDetail(
   return mount(TripLogDetail, {
     props: {
       entry,
+      vehicleType: 'bev',
+      hvBatteryCapacityKwh: null,
       routePoints: null,
       routeLoading: false,
       routeError: null,
@@ -119,6 +123,36 @@ describe('TripLogDetail', () => {
         .find('.detail-figure__note')
         .exists(),
     ).toBe(false)
+  })
+
+  it('shows consumed battery kWh with the overall charge percentage', () => {
+    const wrapper = mountDetail(logEntry())
+    const panel = wrapper.find('.trip-log-detail__battery').text().replace(/\s+/g, '')
+
+    expect(panel).toContain('Consumed6.4kWh')
+    expect(panel).toContain('Chargelevel:60%→50%·10%used')
+  })
+
+  it('scales reported kWh to the configured capacity for a plug-in hybrid', () => {
+    const wrapper = mountDetail(logEntry(), { vehicleType: 'phev', hvBatteryCapacityKwh: 23 })
+    const panel = wrapper.find('.trip-log-detail__battery').text().replace(/\s+/g, '')
+
+    expect(panel).toContain('Consumed2.3kWh')
+  })
+
+  it('hides the battery panel when the trip has no paired readings', () => {
+    const wrapper = mountDetail(
+      logEntry({
+        batteryStartSocPercent: null,
+        batteryEndSocPercent: null,
+        batteryStartHvSocKwh: null,
+        batteryEndHvSocKwh: null,
+        batteryStartHvTotalCapacityKwh: null,
+        batteryEndHvTotalCapacityKwh: null,
+      }),
+    )
+
+    expect(wrapper.find('.trip-log-detail__battery').exists()).toBe(false)
   })
 
   it('names the purpose under the date', () => {

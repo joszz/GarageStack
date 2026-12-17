@@ -5,7 +5,17 @@ namespace GarageStack.Core.Models;
 /// day counter rose by over it (<see cref="Helpers.TripCounterUse"/>) from how many readings.
 /// </summary>
 public sealed record RecordedTrip(
-    TripDto Trip, double? OdometerStartKm, double? OdometerEndKm, double? CounterUsed = null, int CounterReadings = 0);
+    TripDto Trip,
+    double? OdometerStartKm,
+    double? OdometerEndKm,
+    double? CounterUsed = null,
+    int CounterReadings = 0,
+    double? BatteryStartSocPercent = null,
+    double? BatteryEndSocPercent = null,
+    double? BatteryStartHvSocKwh = null,
+    double? BatteryEndHvSocKwh = null,
+    double? BatteryStartHvTotalCapacityKwh = null,
+    double? BatteryEndHvTotalCapacityKwh = null);
 
 /// <summary>
 /// One line of the trip log: a saved trip without its fixes, plus what the driver recorded about
@@ -43,7 +53,13 @@ public sealed record TripLogEntry(
     // No poll caught the car driving it, so its route is a line between where it stood (Trip.IsUnseen).
     bool IsUnseen = false,
     // Starred by the driver (Trip.IsFavourite).
-    bool IsFavourite = false);
+    bool IsFavourite = false,
+    double? BatteryStartSocPercent = null,
+    double? BatteryEndSocPercent = null,
+    double? BatteryStartHvSocKwh = null,
+    double? BatteryEndHvSocKwh = null,
+    double? BatteryStartHvTotalCapacityKwh = null,
+    double? BatteryEndHvTotalCapacityKwh = null);
 
 /// <summary>How joining a trip with the next one went (<see cref="Interfaces.ITripRepository.MergeWithNextAsync"/>).</summary>
 public enum TripMergeOutcome

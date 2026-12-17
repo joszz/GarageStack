@@ -50,7 +50,13 @@ public sealed record TripSnapshot(
     DateTime CreatedAt,
     [property: JsonConverter(typeof(RawJsonConverter))] string? JoinedFromJson,
     // Missing from a snapshot taken before stars existed, which reads as not starred.
-    bool IsFavourite = false)
+    bool IsFavourite = false,
+    double? BatteryStartSocPercent = null,
+    double? BatteryEndSocPercent = null,
+    double? BatteryStartHvSocKwh = null,
+    double? BatteryEndHvSocKwh = null,
+    double? BatteryStartHvTotalCapacityKwh = null,
+    double? BatteryEndHvTotalCapacityKwh = null)
 {
     public static TripSnapshot From(Trip trip) => new(
         trip.Id, trip.StartedAt, trip.EndedAt, trip.DistanceKm, trip.PointCount,
@@ -59,7 +65,10 @@ public sealed record TripSnapshot(
         trip.MaxSpeedKmh, trip.AvgMovingSpeedKmh, trip.MovingSpeedSamples,
         trip.OdometerStartKm, trip.OdometerEndKm, trip.CounterUsed, trip.CounterReadings,
         trip.StartPlaceJson, trip.EndPlaceJson, trip.Purpose, trip.PurposeIsManual, trip.Notes, trip.IsHidden,
-        trip.CreatedAt, trip.JoinedFromJson, trip.IsFavourite);
+        trip.CreatedAt, trip.JoinedFromJson, trip.IsFavourite,
+        trip.BatteryStartSocPercent, trip.BatteryEndSocPercent,
+        trip.BatteryStartHvSocKwh, trip.BatteryEndHvSocKwh,
+        trip.BatteryStartHvTotalCapacityKwh, trip.BatteryEndHvTotalCapacityKwh);
 
     /// <summary>Puts every column back onto <paramref name="trip"/>, its id included.</summary>
     public void ApplyTo(Trip trip)
@@ -85,6 +94,12 @@ public sealed record TripSnapshot(
         trip.OdometerEndKm = OdometerEndKm;
         trip.CounterUsed = CounterUsed;
         trip.CounterReadings = CounterReadings;
+        trip.BatteryStartSocPercent = BatteryStartSocPercent;
+        trip.BatteryEndSocPercent = BatteryEndSocPercent;
+        trip.BatteryStartHvSocKwh = BatteryStartHvSocKwh;
+        trip.BatteryEndHvSocKwh = BatteryEndHvSocKwh;
+        trip.BatteryStartHvTotalCapacityKwh = BatteryStartHvTotalCapacityKwh;
+        trip.BatteryEndHvTotalCapacityKwh = BatteryEndHvTotalCapacityKwh;
         trip.StartPlaceJson = StartPlaceJson;
         trip.EndPlaceJson = EndPlaceJson;
         trip.Purpose = Purpose;

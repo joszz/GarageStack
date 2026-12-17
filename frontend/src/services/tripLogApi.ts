@@ -43,6 +43,13 @@ export interface TripLogEntry {
   isEdited: boolean
   /** Changes when the Worker attempts phone fusion, invalidating a cached route preview. */
   phoneFusionAt?: string | null
+  /** Battery state at either end; kWh values are the raw readings and are scaled for display. */
+  batteryStartSocPercent: number | null
+  batteryEndSocPercent: number | null
+  batteryStartHvSocKwh: number | null
+  batteryEndHvSocKwh: number | null
+  batteryStartHvTotalCapacityKwh: number | null
+  batteryEndHvTotalCapacityKwh: number | null
   /** The highest speed a fix reported, and the mean while moving; null when no fix carried one. */
   maxSpeedKmh: number | null
   avgMovingSpeedKmh: number | null

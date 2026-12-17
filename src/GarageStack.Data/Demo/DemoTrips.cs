@@ -79,6 +79,9 @@ internal sealed class DemoTrips
             var trip = finished[i];
             var id = trip.Id!.Value;
             var start = odometer - trip.DistanceKm * RoadFactor;
+            var startSocPercent = 70 + id % 20;
+            var consumedKwh = Math.Round(trip.DistanceKm * RoadFactor * _car.InProgressKwhPerKm, 1);
+            var endSocPercent = Math.Max(5, startSocPercent - consumedKwh / _car.CapacityKwh * 100);
             entries[i] = new TripLogEntry(
                 id, trip.StartedAt, trip.EndedAt, trip.DistanceKm,
                 trip.Points[0].Latitude, trip.Points[0].Longitude,
@@ -90,7 +93,13 @@ internal sealed class DemoTrips
                 MaxSpeedKmh: trip.MaxSpeedKmh, AvgMovingSpeedKmh: trip.AvgMovingSpeedKmh,
                 CounterUsed: Math.Round(trip.DistanceKm * RoadFactor * _car.CounterPer100Km(id), 2),
                 IsUnseen: UnseenTrip.IsUnseen(trip.Points),
-                IsFavourite: _car.Favourites.Contains(id));
+                IsFavourite: _car.Favourites.Contains(id),
+                BatteryStartSocPercent: startSocPercent,
+                BatteryEndSocPercent: endSocPercent,
+                BatteryStartHvSocKwh: Math.Round(startSocPercent / 100.0 * _car.CapacityKwh, 1),
+                BatteryEndHvSocKwh: Math.Round(endSocPercent / 100.0 * _car.CapacityKwh, 1),
+                BatteryStartHvTotalCapacityKwh: _car.CapacityKwh,
+                BatteryEndHvTotalCapacityKwh: _car.CapacityKwh);
             odometer = start;
         }
 

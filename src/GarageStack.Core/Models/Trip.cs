@@ -63,6 +63,16 @@ public class Trip
     /// <summary>The odometer once the car had parked, or null when it reported none.</summary>
     public double? OdometerEndKm { get; set; }
 
+    /// <summary>The battery readings as the car left.</summary>
+    public double? BatteryStartSocPercent { get; set; }
+    public double? BatteryStartHvSocKwh { get; set; }
+    public double? BatteryStartHvTotalCapacityKwh { get; set; }
+
+    /// <summary>The battery readings once the car had parked.</summary>
+    public double? BatteryEndSocPercent { get; set; }
+    public double? BatteryEndHvSocKwh { get; set; }
+    public double? BatteryEndHvTotalCapacityKwh { get; set; }
+
     /// <summary>
     /// What the day counter (powerUsageOfDay) rose by from the trip's start until the car had
     /// parked, in the counter's own unit: fuel in hundredths of a litre on a plain hybrid, kWh on a
