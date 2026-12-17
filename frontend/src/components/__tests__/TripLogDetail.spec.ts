@@ -5,12 +5,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import TripLogDetail from '../TripLogDetail.vue'
 import en from '@/locales/en.json'
 import type { TripLogEntry } from '@/services/tripLogApi'
-import type { TripPoint } from '@/services/vehicleApi'
+import type { TripPoint, Vehicle } from '@/services/vehicleApi'
 import { deventer, logEntry, zwolle } from '@/services/__tests__/tripLogFixtures'
 import type { CommutePlace } from '@/services/commutePlacesApi'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useVehicleStore } from '@/stores/vehicle'
 
 // The map and the chart draw on canvases and tiles jsdom has none of; their own specs cover them.
 vi.mock('../TripRouteMap.vue', () => ({
@@ -37,6 +38,22 @@ beforeEach(() => {
   setActivePinia(createPinia())
 })
 
+const car: Vehicle = {
+  id: 1,
+  vin: 'FAKEVN00000000001',
+  model: 'Test car',
+  series: null,
+  createdAt: '2026-01-01T00:00:00Z',
+  vehicleType: 'bev',
+  vehicleTypeOverride: null,
+  hvBatteryCapacityKwh: null,
+  supportsTargetSoc: false,
+  hasPowerTailgate: false,
+  seatHeatingMaxLevel: 3,
+  hasSteeringWheelHeating: true,
+  canHeatBatteryNow: true,
+}
+
 const fix = (speed: number | null): TripPoint => ({
   recordedAt: '2026-09-24T12:40:00.000Z',
   latitude: 52.4,
@@ -47,8 +64,6 @@ const fix = (speed: number | null): TripPoint => ({
 function mountDetail(
   entry: TripLogEntry,
   props: Partial<{
-    vehicleType: 'unknown' | 'hev' | 'phev' | 'bev'
-    hvBatteryCapacityKwh: number | null
     routePoints: TripPoint[] | null
     routeError: string | null
     placesShown: boolean
@@ -62,8 +77,6 @@ function mountDetail(
   return mount(TripLogDetail, {
     props: {
       entry,
-      vehicleType: 'bev',
-      hvBatteryCapacityKwh: null,
       routePoints: null,
       routeLoading: false,
       routeError: null,
@@ -97,6 +110,10 @@ function button(wrapper: Wrapper, text: string) {
   return wrapper.findAll('button').find((b) => b.text() === text)
 }
 
+function labels(wrapper: Wrapper) {
+  return wrapper.findAll('.detail-figure dt').map((dt) => dt.text())
+}
+
 function figure(wrapper: Wrapper, label: string) {
   return wrapper
     .findAll('.detail-figure')
@@ -125,22 +142,31 @@ describe('TripLogDetail', () => {
     ).toBe(false)
   })
 
-  it('shows consumed battery kWh with the overall charge percentage', () => {
+  it('shows the battery energy the trip used, with the charge level at either end', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
     const wrapper = mountDetail(logEntry())
-    const panel = wrapper.find('.trip-log-detail__battery').text().replace(/\s+/g, '')
 
-    expect(panel).toContain('Consumed6.4kWh')
-    expect(panel).toContain('Chargelevel:60%→50%·10%used')
+    expect(figure(wrapper, 'Consumed')).toBe('6.4kWh')
+    const notes = wrapper.findAll('.detail-figure__note')
+    const note = notes[notes.length - 1]!
+    expect(note.text()).toBe('60% → 50% · 10% used')
+    expect(note.attributes('title')).toBe('Charge level')
   })
 
-  it('scales reported kWh to the configured capacity for a plug-in hybrid', () => {
-    const wrapper = mountDetail(logEntry(), { vehicleType: 'phev', hvBatteryCapacityKwh: 23 })
-    const panel = wrapper.find('.trip-log-detail__battery').text().replace(/\s+/g, '')
+  it('scales the energy to the capacity set for a plug-in hybrid', () => {
+    useVehicleStore().vehicles = [{ ...car, vehicleType: 'phev', hvBatteryCapacityKwh: 23 }]
 
-    expect(panel).toContain('Consumed2.3kWh')
+    expect(figure(mountDetail(logEntry()), 'Consumed')).toBe('2.3kWh')
   })
 
-  it('hides the battery panel when the trip has no paired readings', () => {
+  it('shows no battery energy on a plain hybrid', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+
+    expect(labels(mountDetail(logEntry()))).not.toContain('Consumed')
+  })
+
+  it('shows no battery energy when the trip has no readings at either end', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
     const wrapper = mountDetail(
       logEntry({
         batteryStartSocPercent: null,
@@ -152,7 +178,7 @@ describe('TripLogDetail', () => {
       }),
     )
 
-    expect(wrapper.find('.trip-log-detail__battery').exists()).toBe(false)
+    expect(labels(wrapper)).not.toContain('Consumed')
   })
 
   it('names the purpose under the date', () => {
@@ -174,7 +200,8 @@ describe('TripLogDetail', () => {
     useUiSettingsStore().vehicleTypeOverride = 'bev'
     const wrapper = mountDetail(logEntry({ counterUsed: 255 }))
 
-    expect(wrapper.findAll('.detail-figure')).toHaveLength(4)
+    expect(labels(wrapper)).not.toContain('Fuel used')
+    expect(labels(wrapper)).not.toContain('Consumption')
   })
 
   it('saves the route it shows as a GPX file, named after the trip', async () => {
