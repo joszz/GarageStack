@@ -116,7 +116,9 @@ const Page = defineComponent({ render: () => null })
 // The bottom bar's last button, which opens the menu sheet on a phone.
 const MORE = 'button.bottom-nav__item'
 
-async function mountAt(path: string) {
+// `attach` puts the page in the document, which focus needs, and focuses More before pressing it
+// as a finger or a key would.
+async function mountAt(path: string, { attach = false } = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -127,6 +129,7 @@ async function mountAt(path: string) {
   })
   await router.push(path)
   const wrapper = mount(App, {
+    attachTo: attach ? document.body : undefined,
     global: {
       plugins: [i18n, router],
       stubs: {
@@ -142,6 +145,7 @@ async function mountAt(path: string) {
       },
     },
   })
+  if (attach) wrapper.get<HTMLElement>(MORE).element.focus()
   await wrapper.get(MORE).trigger('click')
   expect(wrapper.find('.sidebar--open').exists()).toBe(true)
   return wrapper
@@ -229,16 +233,27 @@ describe('App bottom bar', () => {
     expect(wrapper.get(MORE).attributes('aria-controls')).toBe('app-sidebar')
   })
 
-  it('marks the page that is open, and More while its sheet is', async () => {
+  it('marks the page that is open, and More as expanded while its sheet is', async () => {
     const wrapper = await mountAt('/map')
 
     const open = wrapper.findAll('.bottom-nav a.active')
     expect(open.map((link) => link.attributes('href'))).toEqual(['/map'])
-    expect(wrapper.get(MORE).classes()).toContain('active')
+    expect(wrapper.get(MORE).attributes('aria-expanded')).toBe('true')
 
     await wrapper.get(MORE).trigger('click')
-    expect(wrapper.get(MORE).classes()).not.toContain('active')
     expect(wrapper.get(MORE).attributes('aria-expanded')).toBe('false')
+  })
+
+  it('takes focus into the sheet when it opens, and gives it back to More when it closes', async () => {
+    const wrapper = await mountAt('/', { attach: true })
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('#app-sidebar').element)
+
+    await wrapper.get('.sidebar-backdrop').trigger('click')
+    await flushPromises()
+
+    expect(document.activeElement).toBe(wrapper.get(MORE).element)
+    wrapper.unmount()
   })
 
   it('leaves the pages the bar has out of the sheet, and keeps the rest', async () => {
