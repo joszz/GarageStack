@@ -1,4 +1,5 @@
 using GarageStack.Core.Configuration;
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
@@ -223,5 +224,26 @@ public sealed class AutoLockServiceTests : IDisposable
 
         Assert.Equal([("lock", "True")], _car.Sent);
         Assert.Equal(AutoLockTrigger.Phone, (await RuleAsync(vehicleId)).LastTrigger);
+    }
+
+    // The polls alone would lock it: the driver sits in the parked car, the phone with them.
+    [Fact]
+    public async Task TheAppAtTheCar_HoldsTheLock_UntilItGoesQuiet()
+    {
+        var vehicleId = await ParkAsync(r => r.UsePhone = true);
+        using (var scope = _services.CreateScope())
+        {
+            Db(scope).PhonePositions.Add(new PhonePosition { VehicleId = vehicleId, TrackerId = "phone", RecordedAt = ParkedAt.AddMinutes(6), Latitude = CarLatitude, Longitude = CarLongitude, AccuracyM = 10 });
+            await Db(scope).SaveChangesAsync(Ct);
+        }
+
+        await _service.RunPassAsync(Ct);
+        Assert.Empty(_car.Sent);
+        Assert.Null((await RuleAsync(vehicleId)).HandledParkedAt);
+
+        _clock.Advance(AutoLockPolicy.AppHoldMaxAge);
+        await _service.RunPassAsync(Ct);
+        Assert.Equal([("lock", "True")], _car.Sent);
+        Assert.Equal(AutoLockTrigger.Polls, (await RuleAsync(vehicleId)).LastTrigger);
     }
 }

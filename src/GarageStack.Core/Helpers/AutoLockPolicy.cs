@@ -14,6 +14,12 @@ public enum AutoLockState
     /// <summary>A door, the boot or the bonnet is open: the car would not lock, and the open-door alert says so.</summary>
     Blocked,
 
+    /// <summary>
+    /// The polls would lock it, but a phone was last seen at the car: the driver is likely still
+    /// in it, parked with the engine off.
+    /// </summary>
+    HeldByPhone,
+
     /// <summary>The car reports itself locked.</summary>
     Locked,
 
@@ -32,7 +38,9 @@ public readonly record struct AutoLockDecision(AutoLockState State, AutoLockTrig
 /// Decides when a parked car left unlocked is locked by the Worker. The car reports no key, so the
 /// driver having walked away is read from what is known: the gateway's polls since parking kept
 /// showing the car unlocked (the rule the "left unlocked" alert uses, <see cref="ParkedProblem"/>),
-/// or, when the rule asks for it, the phone that was at the car is now away from it.
+/// or, when the rule asks for it, the phone that was at the car is now away from it. A phone last
+/// seen at the car holds the lock back for a while, so a driver sitting in the parked car is not
+/// locked in.
 /// </summary>
 public static class AutoLockPolicy
 {
@@ -52,11 +60,31 @@ public static class AutoLockPolicy
     public static readonly TimeSpan PhoneWindow = TimeSpan.FromHours(1);
 
     /// <summary>
-    /// Whether the phone's fixes could still make a lock due that the polls alone did not: the rule
-    /// watches the phone, and the car is parked unlocked and closed, within <see cref="PhoneWindow"/>.
+    /// A phone whose newest fix is this close to the parked car counts as at the car. Tighter than
+    /// the walk-away distance, so a phone in the house beside the car holds the lock less often.
+    /// </summary>
+    public const double PhoneAtCarMeters = 30;
+
+    /// <summary>
+    /// How long a phone last seen at the car holds the lock. A phone that keeps still mostly stops
+    /// sending fixes, so its newest one may be minutes old while the driver still sits in the car;
+    /// past this a silent phone no longer holds, and the polls lock the car.
+    /// </summary>
+    public static readonly TimeSpan PhoneHoldMaxAge = TimeSpan.FromMinutes(15);
+
+    /// <summary>
+    /// How long the installed app's own fixes hold the lock. On screen it sends one a minute even
+    /// standing still, so a few minutes without one means it was closed, likely as the driver left.
+    /// </summary>
+    public static readonly TimeSpan AppHoldMaxAge = TimeSpan.FromMinutes(3);
+
+    /// <summary>
+    /// Whether the phone's fixes could change the decision: make a lock due that the polls alone did
+    /// not, or hold back one they did. The rule watches the phone, and the car is parked unlocked and
+    /// closed, within <see cref="PhoneWindow"/>.
     /// </summary>
     public static bool WantsPhone(Vehicle vehicle, AutoLockDecision withoutPhone, DateTime now) =>
-        withoutPhone.State == AutoLockState.Waiting && vehicle.AutoLock is { UsePhone: true }
+        withoutPhone.State is AutoLockState.Waiting or AutoLockState.Due && vehicle.AutoLock is { UsePhone: true }
         && vehicle.LastParkedAt is { } parkedAt && now - parkedAt <= PhoneWindow;
 
     /// <param name="vehicle">The car, with its <see cref="Vehicle.AutoLock"/> rule.</param>
@@ -83,9 +111,14 @@ public static class AutoLockPolicy
         if (HasOpening(newest)) return new(AutoLockState.Blocked);
         if (now - parkedAt < TimeSpan.FromMinutes(rule.DelayMinutes)) return new(AutoLockState.Waiting);
 
+        // Someone still at the car outweighs both: a second phone walking off is a passenger leaving.
+        var watchPhone = rule.UsePhone && now - parkedAt <= PhoneWindow;
+        var fixes = watchPhone ? UsableFixes(parkedAt, phoneFixes, now) : [];
+        if (watchPhone && PhoneAtCar(vehicle, fixes, now)) return new(AutoLockState.HeldByPhone);
+
         if (ParkedProblem.Persists(sinceParking, s => s.IsLocked is false))
             return new(AutoLockState.Due, AutoLockTrigger.Polls);
-        if (rule.UsePhone && now - parkedAt <= PhoneWindow && PhoneWalkedAway(vehicle, rule, parkedAt, phoneFixes, now))
+        if (watchPhone && PhoneWalkedAway(vehicle, rule, fixes, now))
             return new(AutoLockState.Due, AutoLockTrigger.Phone);
 
         return new(AutoLockState.Waiting);
@@ -112,29 +145,34 @@ public static class AutoLockPolicy
         s.DriverDoorOpen == true || s.PassengerDoorOpen == true || s.RearLeftDoorOpen == true
         || s.RearRightDoorOpen == true || s.TrunkOpen == true || s.BonnetOpen == true;
 
+    // Each phone's fixes from about when the car parked until now, oldest first, leaving out those
+    // too vague to tell near from far.
+    private static List<List<PhoneFix>> UsableFixes(DateTime parkedAt, IReadOnlyList<PhoneFix> fixes, DateTime now) =>
+        [.. fixes
+            .Where(f => f.RecordedAt >= parkedAt - PhoneNearLeadTime && f.RecordedAt <= now
+                && (f.AccuracyM ?? 0) <= PhoneMaxAccuracyMeters)
+            .GroupBy(f => f.TrackerId ?? "")
+            .Select(phone => phone.OrderBy(f => f.RecordedAt).ToList())];
+
+    private static double MetersAway(Vehicle vehicle, PhoneFix fix) =>
+        GeoHelper.Haversine(vehicle.ParkedLatitude!.Value, vehicle.ParkedLongitude!.Value, fix.Latitude, fix.Longitude) * 1000;
+
+    private static bool HasParkedSpot(Vehicle vehicle) => vehicle is { ParkedLatitude: not null, ParkedLongitude: not null };
+
+    // A phone whose newest fix, not too old, is at the parked car: the driver may be sitting in it.
+    private static bool PhoneAtCar(Vehicle vehicle, List<List<PhoneFix>> phones, DateTime now) =>
+        HasParkedSpot(vehicle) && phones.Any(oldestFirst => oldestFirst[^1] is var newest
+            && now - newest.RecordedAt <= HoldMaxAge(newest) && MetersAway(vehicle, newest) <= PhoneAtCarMeters);
+
+    private static TimeSpan HoldMaxAge(PhoneFix fix) =>
+        fix.TrackerId?.StartsWith(PhonePosition.TrackerPrefix, StringComparison.Ordinal) == true ? AppHoldMaxAge : PhoneHoldMaxAge;
+
     // A phone seen at the car since it parked whose newest fix, a recent one, is well away from it.
     // Near first and then far, so a phone that stayed at home while someone else drove never locks
     // the car; the newest fix, so a driver who walked off and came back is at the car again.
-    private static bool PhoneWalkedAway(
-        Vehicle vehicle, AutoLockRule rule, DateTime parkedAt, IReadOnlyList<PhoneFix> fixes, DateTime now)
-    {
-        if (vehicle.ParkedLatitude is not { } latitude || vehicle.ParkedLongitude is not { } longitude) return false;
-
-        double MetersAway(PhoneFix fix) => GeoHelper.Haversine(latitude, longitude, fix.Latitude, fix.Longitude) * 1000;
-
-        var usable = fixes.Where(f =>
-            f.RecordedAt >= parkedAt - PhoneNearLeadTime && f.RecordedAt <= now
-            && (f.AccuracyM ?? 0) <= PhoneMaxAccuracyMeters);
-
-        foreach (var phone in usable.GroupBy(f => f.TrackerId ?? ""))
-        {
-            var oldestFirst = phone.OrderBy(f => f.RecordedAt).ToList();
-            var newest = oldestFirst[^1];
-            var gone = now - newest.RecordedAt <= PhoneFixMaxAge
-                && MetersAway(newest) - (newest.AccuracyM ?? 0) > rule.PhoneDistanceMeters;
-            if (gone && oldestFirst.Any(f => MetersAway(f) <= rule.PhoneDistanceMeters)) return true;
-        }
-
-        return false;
-    }
+    private static bool PhoneWalkedAway(Vehicle vehicle, AutoLockRule rule, List<List<PhoneFix>> phones, DateTime now) =>
+        HasParkedSpot(vehicle) && phones.Any(oldestFirst => oldestFirst[^1] is var newest
+            && now - newest.RecordedAt <= PhoneFixMaxAge
+            && MetersAway(vehicle, newest) - (newest.AccuracyM ?? 0) > rule.PhoneDistanceMeters
+            && oldestFirst.Any(f => MetersAway(vehicle, f) <= rule.PhoneDistanceMeters));
 }

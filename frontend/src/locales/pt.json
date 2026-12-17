@@ -794,7 +794,7 @@
       "delayMinutes": "{n} minuto | {n} minutos",
       "delayHint": "Depois de cerca de 10 minutos, ele tranca com base no último estado informado pelo carro. Se você mesmo trancou nesse meio tempo, a trancada não muda nada.",
       "usePhone": "Trancar também quando meu celular se afastar",
-      "usePhoneDesc": "Tranca assim que um celular que estava no carro fique mais longe que a distância abaixo, sem esperar 5 minutos. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
+      "usePhoneDesc": "Tranca assim que um celular que estava no carro ficar mais longe do que a distância abaixo, sem esperar 5 minutos. Enquanto um celular está no carro (dentro de 30 m), ele não tranca, para você não ficar trancado dentro dele; um celular deixa de contar quando não envia posição por 15 minutos pelo Dawarich, ou por 3 minutos pelo app. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
       "phoneDistance": "Distância do carro",
       "save": "Salvar",
       "undo": "Desfazer alterações",

@@ -794,7 +794,7 @@
       "delayMinutes": "{n} minuto | {n} minutos",
       "delayHint": "Passados cerca de 10 minutos, tranca com base no último estado informado pelo carro. Se o trançou você próprio entretanto, a tranca não muda nada.",
       "usePhone": "Trancar também quando o meu telemóvel se afasta",
-      "usePhoneDesc": "Tranca assim que um telemóvel que estava no carro fique mais longe do que a distância abaixo, sem esperar 5 minutos. Precisa do GPS do telemóvel da aplicação (aberta no ecrã) ou de um rastreador Dawarich ligado a este carro.",
+      "usePhoneDesc": "Tranca logo que um telemóvel que estava no carro fique mais longe do que a distância abaixo, sem esperar 5 minutos. Enquanto um telemóvel estiver no carro (num raio de 30 m), não tranca, para não ficar fechado dentro enquanto está sentado nele; um telemóvel deixa de contar quando não envia posição durante 15 minutos através do Dawarich, ou durante 3 minutos a partir da aplicação. Precisa do GPS do telemóvel da aplicação (aberta no ecrã) ou de um rastreador Dawarich ligado a este carro.",
       "phoneDistance": "Distância do carro",
       "save": "Guardar",
       "undo": "Desfazer alterações",
