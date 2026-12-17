@@ -84,6 +84,7 @@
     "cardInfoBtn": "Información de la tarjeta",
     "openFullMap": "Abrir mapa completo",
     "cardDesc": {
+      "chargingNow": "Aparece arriba mientras el coche carga: el nivel de carga y el objetivo, la potencia, el tiempo restante y la hora prevista de fin, la energía añadida hasta ahora y la autonomía. Toca la tarjeta para ver la curva de potencia y el resto de los detalles.",
       "location": "La última ubicación conocida del coche en un mapa pequeño. Pulsa el mapa o el botón de ampliar para ver el mapa completo, o el botón de ruta para ver opciones de mapas.",
       "fuelLevel": "Muestra el nivel actual del tanque de combustible como porcentaje.",
       "fuelRange": "Autonomía restante estimada según el nivel de combustible actual.",
@@ -340,6 +341,19 @@
     "lastTrip": "Último viaje",
     "noTrips": "Sin viajes",
     "remainingCharge": "Tiempo de carga",
+    "chargingNow": {
+      "title": "Cargando ahora",
+      "target": "Objetivo {percent}%",
+      "readyAt": "Listo a las",
+      "power": "Potencia",
+      "remaining": "Restante",
+      "added": "Añadido",
+      "range": "Alcance",
+      "stop": "Detener carga",
+      "openDetails": "Cargando ahora, ver detalles",
+      "started": "Inicio",
+      "inBattery": "En la batería"
+    },
     "chargingSession": {
       "title": "Sesión de carga",
       "power": "Alimentación OBC",
@@ -767,7 +781,9 @@
       "cardInfoIcons": "Mostrar iconos de información",
       "cardInfoIconsDesc": "Añade junto al título de cada página, y a cada tarjeta del panel y de las estadísticas, un botón que explica lo que muestra.",
       "mapBackdrop": "Mapa detrás del panel",
-      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación."
+      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación.",
+      "chargingCard": "Tarjeta de carga arriba",
+      "chargingCardDesc": "Muestra una tarjeta sobre todo lo demás mientras el coche carga, con el nivel de carga, la potencia y el tiempo restante."
     },
     "map": {
       "placeNames": "Mostrar nombres de lugares",

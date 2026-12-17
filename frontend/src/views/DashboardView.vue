@@ -17,6 +17,7 @@ import type { CardId } from '@/cards/registry'
 import { cardHasData, cardIcon } from '@/cards/registry'
 import { useCardData } from '@/cards/useCardData'
 import DashboardCardContent from '@/components/DashboardCardContent.vue'
+import ChargingNowCard from '@/components/ChargingNowCard.vue'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
 import CarDiagram from '@/components/CarDiagram.vue'
 import LocationMapWidget from '@/components/LocationMapWidget.vue'
@@ -33,6 +34,7 @@ import { useReconnect } from '@/composables/useReconnect'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
+import { isChargingNow } from '@/utils/chargingNow'
 import { readLastVin } from '@/utils/lastVin'
 import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 import ViewHeader from '@/components/ViewHeader.vue'
@@ -49,6 +51,11 @@ const { editMode, cardLongPress } = useEditMode()
 
 const vehicleType = computed(() => store.effectiveVehicleType)
 const cardData = useCardData()
+
+// Above everything else while the car charges, in the dashboard's normal view only.
+const chargingNow = computed(
+  () => settings.showChargingCard && isChargingNow(status.value, vehicleType.value),
+)
 
 // The car diagram and the location map: their slot class, and what edit mode shows while one is off.
 const OVERVIEW_PARTS: Record<OverviewId, { className: string; icon: string; label: string }> = {
@@ -355,6 +362,15 @@ onUnmounted(() => {
       </div>
 
       <template v-else>
+        <CardInfoWrap
+          v-if="chargingNow"
+          class="charging-now-wrap"
+          :title="t('vehicle.chargingNow.title')"
+          :description="t('dashboard.cardDesc.chargingNow')"
+        >
+          <ChargingNowCard />
+        </CardInfoWrap>
+
         <div
           v-if="shownOverview.length"
           class="overview-row long-press-cards mb-4"

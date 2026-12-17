@@ -15,6 +15,20 @@ export function measureText(measure: Measure): string {
   return measure.unit ? `${measure.value} ${measure.unit}` : measure.value
 }
 
+// The headline figure, as a trip's distance: the energy that went in, or where the car reports
+// no kWh worth trusting (a plug-in hybrid, issue #571), the percentage points it gained.
+export function chargeGained(
+  session: ChargeSession,
+  energyContext: ChargeEnergyContext,
+): Measure | null {
+  const energy = energyGainedKwh(session, energyContext)
+  if (energy !== null) return { value: formatNumber(energy, 1), unit: 'kWh' }
+  const { startSocPercent: from, endSocPercent: to } = session
+  return from !== null && to !== null && to >= from
+    ? { value: `+${percent(to - from)}`, unit: '' }
+    : null
+}
+
 /**
  * A charge session as its row and its detail show it: when, what kind of charge, and the figures
  * the car reported, each null when it did not report it.
@@ -79,16 +93,7 @@ export function useChargeSession(
       : { value: formatNumber(session.value.maxPowerKw, 1), unit: 'kW' },
   )
 
-  // The headline figure, as a trip's distance: the energy that went in, or where the car reports
-  // no kWh worth trusting (a plug-in hybrid, issue #571), the percentage points it gained.
-  const gained = computed((): Measure | null => {
-    const energy = energyGainedKwh(session.value, energyContext.value)
-    if (energy !== null) return { value: formatNumber(energy, 1), unit: 'kWh' }
-    const { startSocPercent: from, endSocPercent: to } = session.value
-    return from !== null && to !== null && to >= from
-      ? { value: `+${percent(to - from)}`, unit: '' }
-      : null
-  })
+  const gained = computed((): Measure | null => chargeGained(session.value, energyContext.value))
 
   return {
     kind,
