@@ -1,7 +1,8 @@
 name: Preview cleanup
 
 # Deletes the pr-<number> images preview-build.yml published, once the pull request closes (merged
-# or not) or loses its test-build label. See documentation/PREVIEW_BUILDS.md.
+# or not) or loses its test-build label. See documentation/PREVIEW_BUILDS.md. Every pull request's
+# close also deletes the Actions caches it left behind (the caches job below).
 #
 # pull_request_target rather than pull_request: a fork's pull request is built by hand (see
 # preview-build.yml), and only pull_request_target gives its close the packages permission to
@@ -98,3 +99,29 @@ jobs:
             echo "Adding the \`test-build\` label again publishes a fresh build."
           } > body.md
           gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@body.md > /dev/null
+
+  # Every pull request, labelled or not, leaves Actions caches under refs/pull/<number>/merge:
+  # its Docker layer caches (ci.yml container-build) alone are 0.3 to 0.5 GB. Only that pull
+  # request can read them, so once it closes they only push the repository over its 10 GB cache
+  # limit, where GitHub evicts the least recently used entries first, main's image caches
+  # included. The pull request's number is the only thing taken from it.
+  caches:
+    name: Delete the caches of pull request ${{ inputs.pr_number || github.event.pull_request.number }}
+    if: github.event_name == 'workflow_dispatch' || github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ inputs.pr_number || github.event.pull_request.number }}
+    steps:
+      - name: Delete the caches
+        shell: bash
+        run: |
+          set -euo pipefail
+          REF="refs/pull/$PR/merge"
+          COUNT=$(gh cache list --ref "$REF" --limit 1000 --json id --jq length)
+          gh cache delete --all --ref "$REF" --succeed-on-no-caches
+          echo "Deleted $COUNT caches of $REF"
