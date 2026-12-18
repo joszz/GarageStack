@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
 import {
   L,
@@ -176,5 +179,41 @@ describe('setViewInBox', () => {
     const [centre] = map.setView.mock.calls[0]!
     expect(centre.lat).toBeCloseTo(52.37)
     expect(centre.lng).toBeCloseTo(4.9)
+  })
+})
+
+describe('the default marker icon', () => {
+  /** Width and height from a PNG's IHDR chunk. */
+  function pngSize(path: string): [number, number] {
+    const png = readFileSync(path)
+    return [png.readUInt32BE(16), png.readUInt32BE(20)]
+  }
+
+  it('gives a high-density screen the 2x shadow, drawn at the same 41 px', () => {
+    // Leaflet reads this flag each time it builds an icon; its type calls it read-only.
+    const browser = L.Browser as { retina: boolean }
+    const retina = browser.retina
+    browser.retina = true
+    try {
+      const shadow = new L.Icon.Default().createShadow() as HTMLImageElement
+
+      expect(shadow.getAttribute('src')).toContain('marker-shadow-2x')
+      expect(shadow.style.width).toBe('41px')
+      expect(shadow.style.height).toBe('41px')
+    } finally {
+      browser.retina = retina
+    }
+  })
+
+  it("has a 2x shadow exactly twice the size of Leaflet's own", () => {
+    const leafletShadow = createRequire(import.meta.url).resolve(
+      'leaflet/dist/images/marker-shadow.png',
+    )
+    const [width, height] = pngSize(leafletShadow)
+
+    expect(pngSize(resolve(process.cwd(), 'src/assets/marker-shadow-2x.png'))).toEqual([
+      width * 2,
+      height * 2,
+    ])
   })
 })

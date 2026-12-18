@@ -3,6 +3,7 @@ import type { LatLngBounds, Map as LeafletMap } from 'leaflet'
 import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
 import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png'
+import markerShadow2xUrl from '@/assets/marker-shadow-2x.png'
 
 // Vite wraps CJS modules in a frozen ESM namespace - `import * as LModule` gives that frozen
 // namespace. Plugins like maplibre-gl-leaflet patch the actual mutable CJS
@@ -16,11 +17,15 @@ export const L = ((LModule as unknown as { default?: typeof LModule }).default ?
 // waits for them before it creates the map, so as chunks of their own they were one more round
 // trip in front of every map's first tiles (the dashboard's largest paint). Importing them here
 // puts them in the chunk every map has already loaded, and that import() resolves at once.
+// Leaflet ships no retina shadow, so a high-density screen stretched the 41 px one (Lighthouse
+// "Serves images with low resolution"). marker-shadow-2x.png is that shadow at 82 px, upscaled
+// bicubically: it is a blur, so that loses nothing.
 delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl
 L.Icon.Default.mergeOptions({
   iconUrl: markerIconUrl,
   iconRetinaUrl: markerIcon2xUrl,
   shadowUrl: markerShadowUrl,
+  shadowRetinaUrl: markerShadow2xUrl,
 })
 
 export type { Map as LeafletMap } from 'leaflet'
