@@ -211,36 +211,10 @@ jobs:
         working-directory: frontend
         run: pnpm exec playwright install-deps chromium
 
-      # The demo images are built before compose starts them, from the build cache
-      # docker-publish.yml leaves on main: building them cold took a minute of the slowest job in
-      # CI, mostly the NuGet restore and pnpm install that main's cache already holds. It only
-      # reads that cache and writes none.
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      # Compose names an image it builds <project>-<service>, and starts that image if it exists,
-      # so the stack below runs the images built here rather than building again. The project
-      # name comes from the checkout folder.
-      - name: Read the demo project name
-        id: demo
+      - name: Start the demo stack
         run: |
           cp .env.demo.example .env.demo
-          echo "project=$(docker compose --env-file .env.demo -f docker-compose.demo.yml config --format json | jq -r .name)" >> "$GITHUB_OUTPUT"
-
-      - name: Build the demo images
-        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
-        with:
-          source: .
-          files: docker-compose.demo.yml
-          load: true
-          provenance: false
-          set: |
-            api.tags=${{ steps.demo.outputs.project }}-api
-            api.cache-from=type=gha,scope=api
-            frontend.tags=${{ steps.demo.outputs.project }}-frontend
-            frontend.cache-from=type=gha,scope=frontend
-
-      - name: Start the demo stack
-        run: docker compose --env-file .env.demo -f docker-compose.demo.yml up -d
+          docker compose --env-file .env.demo -f docker-compose.demo.yml up -d --build
 
       - name: Wait for the app
         run: |
