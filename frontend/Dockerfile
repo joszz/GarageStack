@@ -3,8 +3,6 @@
 # runtime stage below upgrades its own.
 FROM node:26-alpine AS build
 WORKDIR /app
-ARG VITE_DEMO_MODE=false
-ENV VITE_DEMO_MODE=$VITE_DEMO_MODE
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # No version here: npm installs the one in package.json's packageManager field, so the pnpm
 # version is pinned in one place for local installs, CI and every image. Node 25+ images no
@@ -20,9 +18,12 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     && pnpm config set minimum-release-age 0 \
     && pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
-# Declared after install so a new version does not bust the dependency layer cache.
+# Declared after install so a new version, or a demo build, does not bust the dependency layer
+# cache: the demo stack in CI reuses the published image's install layer.
 ARG APP_VERSION=0.0.0-local
 ENV VITE_APP_VERSION=$APP_VERSION
+ARG VITE_DEMO_MODE=false
+ENV VITE_DEMO_MODE=$VITE_DEMO_MODE
 # Vector basemap styles. Empty means the public OpenFreeMap styles; point these at your own tile
 # server to keep map requests off a third party, and add that host to the Content-Security-Policy
 # in nginx-security-headers.conf or the browser will block it.

@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 
 # ── Stage 1: Build frontend ───────────────────────────────────────────────────
 # Only dist/ leaves this stage, so its OS packages never ship and are not upgraded here.
