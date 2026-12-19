@@ -84,7 +84,6 @@
     "cardInfoBtn": "Card information",
     "openFullMap": "Open full map",
     "cardDesc": {
-      "chargingNow": "Shown at the top while the car is plugged in. Charging: the charge level against the target, the power, the time left and when it will be done, what the charge has added so far and the range, with a green border that breathes. Charge complete: a still blue border, with what the last charge added. Plugged in but not charging: a still amber border. Tap the card for the power curve and the rest of the details.",
       "location": "The car's last known location on a small map. Click the map or the expand button to open the full map, or the directions button for map options.",
       "fuelLevel": "Shows the current fuel tank level as a percentage.",
       "fuelRange": "Estimated remaining driving range based on the current fuel level.",
@@ -272,7 +271,7 @@
       "infoLevelTitle": "Fuel & Battery",
       "infoLevelDesc": "When data is available, the fuel level percentage appears at the front and the EV battery percentage appears at the rear of the diagram. Tap either one, or a tyre's pressure, to see its last 30 days.",
       "infoChargingTitle": "Charging",
-      "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected. When actively charging, the cable animates with flowing dashes to show energy entering the car.",
+      "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected: it flows green while charging, stays blue once the charge is complete and turns amber when plugged in but not charging. While plugged in, a gauge in the top corner fills up as the battery nears the level the charge stops at, with the time left and the charging power in the middle, and the line under the battery says when the charge will be done. Tap the gauge or that line for the power curve, what the charge added and a button to stop it.",
       "tyrePosition": {
         "frontLeft": "Front left",
         "frontRight": "Front right",
@@ -345,16 +344,15 @@
       "title": "Charging now",
       "titleComplete": "Charge complete, plugged in",
       "titleIdle": "Plugged in, not charging",
-      "target": "Target {percent}%",
-      "readyAt": "Ready at",
-      "power": "Power",
-      "remaining": "Remaining",
+      "readyAt": "Ready at {time}",
       "added": "Added",
       "range": "Range",
       "stop": "Stop charging",
-      "openDetails": "Charging now, show details",
+      "openDetails": "{title}, show details",
       "started": "Started",
-      "inBattery": "In the battery"
+      "inBattery": "In the battery",
+      "notCharging": "Not charging",
+      "addedAmount": "{amount} added"
     },
     "chargingSession": {
       "title": "Charging session",
@@ -783,9 +781,7 @@
       "cardInfoIcons": "Show info icons",
       "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
       "mapBackdrop": "Map behind the dashboard",
-      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card.",
-      "chargingCard": "Charging card at the top",
-      "chargingCardDesc": "Shows a card above everything else while the car is plugged in: charging, charge complete, or cable connected and not charging."
+      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card."
     },
     "map": {
       "placeNames": "Show place names",

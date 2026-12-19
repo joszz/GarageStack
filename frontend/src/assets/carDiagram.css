@@ -80,11 +80,12 @@
 
 /* ── Speedometer gauge ───────────────────────────────────── */
 
+/* Both dials shrink a little on a narrow card, so they keep clear of the front tyre's label. */
 .speed-gauge {
   position: absolute;
   top: 0;
   right: 0;
-  width: 80px;
+  width: min(80px, 27%);
   pointer-events: auto;
   user-select: none;
   z-index: 1;
@@ -163,10 +164,28 @@
 
 /* SVG viewBox is 420×480 (widened for 3-lane road); max-width keeps it on small screens */
 .tyre-car-wrap {
+  --charge-color: var(--color-primary);
+
   position: relative;
   display: inline-block;
   width: 300px;
   max-width: 100%;
+}
+
+/* The colour of the charge, which the cable, the battery's ring and the gauge share: the primary
+   colour once it is done, green while charging, amber while plugged in and not charging. */
+.tyre-car-wrap--charge-charging {
+  --charge-color: var(--color-success);
+}
+
+.tyre-car-wrap--charge-idle {
+  --charge-color: var(--color-warning);
+}
+
+/* Room under the car for the line under the battery. A margin, so the overlays' percentages,
+   taken from the wrap's height, stay where they are. */
+.tyre-car-wrap--charge {
+  margin-bottom: 1.25rem;
 }
 
 .tyre-diagram__svg {
@@ -236,7 +255,9 @@
 }
 
 .tyre-label:focus-visible,
-.diagram-level:focus-visible {
+.diagram-level:focus-visible,
+.charge-gauge:focus-visible,
+.charge-line:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -334,14 +355,6 @@
 
 /* ── Charging cable animation ─────────────────────────────── */
 
-.charge-group {
-  --charge-color: var(--color-primary);
-}
-
-.charge-group--active {
-  --charge-color: var(--color-success);
-}
-
 .charge-entry-glow {
   fill: var(--charge-color);
   opacity: 0;
@@ -408,18 +421,124 @@
 @keyframes badge-charge-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-success) 55%, transparent);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--charge-color) 55%, transparent);
   }
 
   50% {
     box-shadow:
-      0 0 0 2.5px color-mix(in srgb, var(--color-success) 30%, transparent),
-      0 0 10px color-mix(in srgb, var(--color-success) 45%, transparent);
+      0 0 0 2.5px color-mix(in srgb, var(--charge-color) 30%, transparent),
+      0 0 10px color-mix(in srgb, var(--charge-color) 45%, transparent);
   }
 }
 
 .diagram-level--connected {
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--charge-color) 60%, transparent);
+}
+
+/* Where a charge under way is headed, after the level: quieter than the level itself. */
+.diagram-level__target-arrow {
+  font-size: 0.7em;
+  color: var(--color-text-muted);
+}
+
+.diagram-level__target {
+  color: var(--color-text-muted);
+}
+
+/* ── Charge gauge and the line under the battery ─────────── */
+
+/* The speedometer's corner and dial, as a button: nobody drives while charging. */
+.charge-gauge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: min(80px, 27%);
+  padding: 0;
+  color: var(--charge-color);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+}
+
+.charge-gauge__svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.charge-gauge__progress {
+  fill: none;
+  stroke: var(--charge-color);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.charge-gauge__value {
+  font-size: 20px;
+}
+
+/* A time such as "1h 33m" is wider than a figure: smaller, so it stays inside the arc. */
+.charge-gauge__value--long {
+  font-size: 14px;
+}
+
+.charge-gauge__unit {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--color-text-muted);
+}
+
+/* AC or DC, in the dial's open bottom, as the speedometer's unit. */
+.charge-gauge__kind {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  fill: var(--color-text-muted);
+}
+
+/* Centred on the dial's middle (50, 48 of its 100 by 92). */
+.charge-gauge__icon {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  font-size: 1.25rem;
+  transform: translate(-50%, -50%);
+}
+
+.charge-line {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.charge-gauge:hover .speed-gauge__track,
+.charge-gauge:focus-visible .speed-gauge__track {
+  stroke: var(--color-text-muted);
+}
+
+.charge-line:hover,
+.charge-line:focus-visible {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .charge-gauge__progress {
+    transition: none;
+  }
 }
 
 /* ── Car diagram light beams ──────────────────────────────── */

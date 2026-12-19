@@ -5,7 +5,14 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import DashboardView from '../DashboardView.vue'
 import DashboardMapBackdrop from '@/components/DashboardMapBackdrop.vue'
-import { vehicleApi, type TelemetrySnapshot, type Trip, type Vehicle } from '@/services/vehicleApi'
+import CarDiagram from '@/components/CarDiagram.vue'
+import {
+  vehicleApi,
+  type ChargeSession,
+  type TelemetrySnapshot,
+  type Trip,
+  type Vehicle,
+} from '@/services/vehicleApi'
 import { rdwApi } from '@/services/rdwApi'
 import { ApiError } from '@/services/apiCore'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -22,6 +29,7 @@ vi.mock('@/services/vehicleApi', () => ({
     status: vi.fn<(vin: string) => Promise<TelemetrySnapshot | null>>(),
     config: vi.fn<() => Promise<Record<string, string>>>(),
     latestTrip: vi.fn<() => Promise<Trip | undefined>>(),
+    chargeSessions: vi.fn<() => Promise<ChargeSession[]>>(),
   },
 }))
 
@@ -74,7 +82,6 @@ async function mountView() {
         LocationMapWidget: true,
         DashboardMapBackdrop: true,
         DashboardParkingSpot: true,
-        ChargingNowCard: { template: '<div class="charging-now-stub" />' },
         CardInfoWrap: { template: '<div><slot /></div>' },
         DashboardCardContent: {
           props: ['cardId'],
@@ -104,6 +111,7 @@ describe('DashboardView', () => {
     vi.mocked(vehicleApi.status).mockResolvedValue(parked)
     vi.mocked(vehicleApi.config).mockResolvedValue({})
     vi.mocked(vehicleApi.latestTrip).mockResolvedValue(undefined)
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([])
     vi.mocked(rdwApi.get).mockRejectedValue(new ApiError(404, '/rdw', { code: 'rdw.disabled' }))
   })
 
@@ -165,39 +173,29 @@ describe('DashboardView', () => {
     expect(shown).not.toContain('rdw')
   })
 
-  describe('the charging-now card', () => {
-    const charging = { ...parked, isCharging: true } as unknown as TelemetrySnapshot
+  // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
+  // closes up instead of keeping an empty cell.
+  describe('the charge on the overview', () => {
+    const charging = { ...parked, isCharging: true, chargerConnected: true } as TelemetrySnapshot
+    const charge = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
+      wrapper.findComponent(CarDiagram).props('charge')
 
-    it('stands above the overview and the cards while the car charges', async () => {
+    it('hands the charge to the car diagram while the car is plugged in', async () => {
       vi.mocked(vehicleApi.status).mockResolvedValue(charging)
-      const wrapper = await mountView()
-
-      const html = wrapper.html()
-      expect(wrapper.find('.charging-now-stub').exists()).toBe(true)
-      // Wrapped like the other cards, so it gets their info button.
-      expect(wrapper.find('.charging-now-wrap .charging-now-stub').exists()).toBe(true)
-      expect(html.indexOf('charging-now-stub')).toBeLessThan(html.indexOf('class="card"'))
+      expect(charge(await mountView())).toMatchObject({ state: 'charging', socPercent: 71 })
     })
 
-    it('is not there once switched off in the settings', async () => {
-      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
-      useDashboardSettingsStore(pinia).showChargingCard = false
-      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
+    it('hands it nothing while the cable is out', async () => {
+      expect(charge(await mountView())).toBeNull()
     })
 
-    it('is not there while the car is not charging', async () => {
-      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
-    })
-
-    it('is not there for a car that never plugs in', async () => {
+    it('hands it nothing for a car that never plugs in', async () => {
       vi.mocked(vehicleApi.list).mockResolvedValue([car('hev')])
       vi.mocked(vehicleApi.status).mockResolvedValue(charging)
-      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
+      expect(charge(await mountView())).toBeNull()
     })
   })
 
-  // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
-  // closes up instead of keeping an empty cell.
   it('leaves the find-my-car card out, slot and all, while the server cannot be reached', async () => {
     expect(cardIds(await mountView())).toContain('findMyCar')
 

@@ -84,7 +84,6 @@
     "cardInfoBtn": "Información de la tarjeta",
     "openFullMap": "Abrir mapa completo",
     "cardDesc": {
-      "chargingNow": "Aparece arriba mientras el coche está conectado al cargador. Cargando: el nivel de carga y el objetivo, la potencia, el tiempo restante y la hora prevista de fin, la energía ya añadida y la autonomía, con un borde verde que late. Carga completa: borde azul fijo, con la energía de la última carga. Conectado sin cargar: borde ámbar fijo. Toca la tarjeta para ver la curva de potencia y el resto de los detalles.",
       "location": "La última ubicación conocida del coche en un mapa pequeño. Pulsa el mapa o el botón de ampliar para ver el mapa completo, o el botón de ruta para ver opciones de mapas.",
       "fuelLevel": "Muestra el nivel actual del tanque de combustible como porcentaje.",
       "fuelRange": "Autonomía restante estimada según el nivel de combustible actual.",
@@ -272,7 +271,7 @@
       "infoLevelTitle": "Combustible y batería",
       "infoLevelDesc": "Cuando hay datos disponibles, el porcentaje del nivel de combustible aparece en la parte delantera y el porcentaje de la batería del EV aparece en la parte posterior del diagrama. Toque uno de ellos o la presión de un neumático para ver sus últimos 30 días.",
       "infoChargingTitle": "Cargando",
-      "infoChargingDesc": "El diagrama muestra un cable bajo el indicador de batería cuando el cargador está conectado. Durante la carga, el cable se anima para mostrar el flujo de energía hacia el coche.",
+      "infoChargingDesc": "Se muestra un cable debajo del indicador de la batería cuando el cargador está conectado: fluye en verde mientras carga, se mantiene en azul cuando la carga está completa y se vuelve ámbar si hay cable conectado pero no está cargando. Con el cable conectado, un medidor en la esquina superior se va llenando a medida que la batería se acerca al nivel en el que se detiene la carga, con el tiempo restante y la potencia de carga en el centro, y la línea bajo la batería indica cuándo terminará la carga. Toca el medidor o esa línea para ver la curva de potencia, lo que añadió la carga y un botón para detenerla.",
       "tyrePosition": {
         "frontLeft": "Delantero izquierdo",
         "frontRight": "Delantero derecho",
@@ -345,16 +344,15 @@
       "title": "Cargando ahora",
       "titleComplete": "Carga completa, cable conectado",
       "titleIdle": "Cable conectado, sin cargar",
-      "target": "Objetivo {percent}%",
-      "readyAt": "Listo a las",
-      "power": "Potencia",
-      "remaining": "Restante",
+      "readyAt": "Listo a las {time}",
       "added": "Añadido",
       "range": "Alcance",
       "stop": "Detener carga",
-      "openDetails": "Cargando ahora, ver detalles",
+      "openDetails": "{title}, mostrar detalles",
       "started": "Inicio",
-      "inBattery": "En la batería"
+      "inBattery": "En la batería",
+      "notCharging": "Sin carga",
+      "addedAmount": "{amount} añadido"
     },
     "chargingSession": {
       "title": "Sesión de carga",
@@ -783,9 +781,7 @@
       "cardInfoIcons": "Mostrar iconos de información",
       "cardInfoIconsDesc": "Añade junto al título de cada página, y a cada tarjeta del panel y de las estadísticas, un botón que explica lo que muestra.",
       "mapBackdrop": "Mapa detrás del panel",
-      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación.",
-      "chargingCard": "Tarjeta de carga arriba",
-      "chargingCardDesc": "Muestra una tarjeta sobre todo lo demás mientras el coche está conectado: cargando, carga completa, o cable conectado sin cargar."
+      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación."
     },
     "map": {
       "placeNames": "Mostrar nombres de lugares",

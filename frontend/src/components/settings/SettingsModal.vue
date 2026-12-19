@@ -177,12 +177,6 @@ const languageOptions = [
               :desc="t('settings.dashboard.mapBackdropDesc')"
               input-id="footer-toggle-map-backdrop"
             />
-            <SettingsToggle
-              v-model="dashboardSettings.showChargingCard"
-              :label="t('settings.dashboard.chargingCard')"
-              :desc="t('settings.dashboard.chargingCardDesc')"
-              input-id="footer-toggle-charging-card"
-            />
           </div>
         </SettingsSection>
 

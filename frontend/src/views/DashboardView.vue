@@ -17,7 +17,6 @@ import type { CardId } from '@/cards/registry'
 import { cardHasData, cardIcon } from '@/cards/registry'
 import { useCardData } from '@/cards/useCardData'
 import DashboardCardContent from '@/components/DashboardCardContent.vue'
-import ChargingNowCard from '@/components/ChargingNowCard.vue'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
 import CarDiagram from '@/components/CarDiagram.vue'
 import LocationMapWidget from '@/components/LocationMapWidget.vue'
@@ -32,10 +31,9 @@ import { EditableCardGrid, useEditMode } from '@/composables/useEditMode'
 import type { BasemapKind } from '@/composables/useBasemap'
 import { useReconnect } from '@/composables/useReconnect'
 import { useMediaQuery } from '@/composables/useMediaQuery'
+import { useChargingNow } from '@/composables/useChargingNow'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
-import { CHARGING_NOW_TITLES, chargingNowState } from '@/utils/chargingNow'
-import { hvBatteryReading } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
 import { TROUBLESHOOTING_URL } from '@/utils/projectLinks'
 import ViewHeader from '@/components/ViewHeader.vue'
@@ -53,14 +51,8 @@ const { editMode, cardLongPress } = useEditMode()
 const vehicleType = computed(() => store.effectiveVehicleType)
 const cardData = useCardData()
 
-// Above everything else while the car is plugged in, charging or not, in the dashboard's normal
-// view only.
-const chargingNow = computed(() => {
-  const s = status.value
-  if (!settings.showChargingCard || !s) return null
-  const soc = hvBatteryReading(s, vehicleType.value, store.hvBatteryCapacityKwh).socPercent
-  return chargingNowState(s, soc, vehicleType.value)
-})
+// The charge at the cable, which the overview shows while the car is plugged in (normal view only).
+const chargingNow = useChargingNow()
 
 // The car diagram and the location map: their slot class, and what edit mode shows while one is off.
 const OVERVIEW_PARTS: Record<OverviewId, { className: string; icon: string; label: string }> = {
@@ -367,15 +359,6 @@ onUnmounted(() => {
       </div>
 
       <template v-else>
-        <CardInfoWrap
-          v-if="chargingNow"
-          class="charging-now-wrap"
-          :title="t(CHARGING_NOW_TITLES[chargingNow])"
-          :description="t('dashboard.cardDesc.chargingNow')"
-        >
-          <ChargingNowCard />
-        </CardInfoWrap>
-
         <div
           v-if="shownOverview.length"
           class="overview-row long-press-cards mb-4"
@@ -385,6 +368,7 @@ onUnmounted(() => {
             <CarDiagram
               v-if="part.id === 'car'"
               v-bind="carDiagramProps"
+              :charge="chargingNow"
               :class="OVERVIEW_PARTS.car.className"
             />
             <DashboardParkingSpot

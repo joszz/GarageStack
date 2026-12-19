@@ -7,6 +7,7 @@ import en from '@/locales/en.json'
 import type { SendOptions } from '@/composables/useVehicleCommand'
 import { vehicleApi, type ChargeSession, type TelemetrySnapshot } from '@/services/vehicleApi'
 import { resetConnection } from '@/composables/useConnection'
+import type { ChargingNow } from '@/composables/useChargingNow'
 import ChargingNowDetails from '../ChargingNowDetails.vue'
 
 const send =
@@ -42,11 +43,25 @@ const session = {
   maxPowerKw: 11.2,
 } as ChargeSession
 
-function mountDetails(props: Record<string, unknown> = {}) {
-  return mount(ChargingNowDetails, {
-    props: { vin: VIN, session, charging: true, storedKwh: 45, bmsChargeStatus: null, ...props },
-    global,
-  })
+function mountDetails(values: Partial<ChargingNow> = {}) {
+  const charge: ChargingNow = {
+    state: 'charging',
+    title: 'Charging now',
+    socPercent: 62,
+    targetPercent: 80,
+    progress: 0.6,
+    power: null,
+    kind: null,
+    remaining: null,
+    readyAt: null,
+    added: null,
+    range: null,
+    session,
+    storedKwh: 45,
+    bmsChargeStatus: null,
+    ...values,
+  }
+  return mount(ChargingNowDetails, { props: { vin: VIN, charge }, global })
 }
 
 describe('ChargingNowDetails', () => {
@@ -64,6 +79,18 @@ describe('ChargingNowDetails', () => {
     expect(text).toContain(en.vehicle.chargingNow.started)
     expect(text).toContain('45.0kWh')
     expect(text).toContain('11.2kW')
+  })
+
+  it('lists what the charge added and the range, which the overview has no room for', async () => {
+    const wrapper = mountDetails({
+      added: { value: '16.0', unit: 'kWh' },
+      range: { value: '268', unit: 'km' },
+    })
+    await flushPromises()
+    const text = wrapper.find('.detail-figures').text()
+    expect(text).toContain(en.vehicle.chargingNow.added)
+    expect(text).toContain('16.0kWh')
+    expect(text).toContain('268km')
   })
 
   it('leaves out what is not known', async () => {
@@ -91,7 +118,7 @@ describe('ChargingNowDetails', () => {
   })
 
   it('offers no stop button when the car is not charging', async () => {
-    const wrapper = mountDetails({ charging: false })
+    const wrapper = mountDetails({ state: 'complete' })
     await flushPromises()
     expect(wrapper.findAll('button').map((b) => b.text())).not.toContain(
       en.vehicle.chargingNow.stop,
@@ -100,7 +127,7 @@ describe('ChargingNowDetails', () => {
 
   it('takes the length of a charge that has ended from its end, not from now', async () => {
     const wrapper = mountDetails({
-      charging: false,
+      state: 'complete',
       session: { ...session, endedAt: '2026-12-17T11:30:00Z' },
     })
     await flushPromises()

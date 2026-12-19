@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import type { ChargingNow } from '@/composables/useChargingNow'
 import CarDiagram from '../CarDiagram.vue'
 
 // The dialogs chart with Chart.js; stand-ins that say whether they are open, and what they show,
@@ -34,7 +35,7 @@ vi.mock('@/composables/useTyrePressureThresholds', async (importOriginal) => {
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
-function mountDiagram() {
+function mountDiagram(props: Record<string, unknown> = {}) {
   return mount(CarDiagram, {
     props: {
       frontLeft: 2.4,
@@ -42,6 +43,7 @@ function mountDiagram() {
       rearLeft: 2.4,
       rearRight: 2.4,
       fuelLevelPercent: 60,
+      ...props,
     },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true } },
   })
@@ -91,5 +93,76 @@ describe('CarDiagram', () => {
     await flushPromises()
 
     expect(wrapper.find('.tyre-history').attributes('data-open')).toBe('false')
+  })
+})
+
+describe('CarDiagram while plugged in', () => {
+  const charge = (values: Partial<ChargingNow> = {}): ChargingNow => ({
+    state: 'charging',
+    title: 'Charging now',
+    socPercent: 62,
+    targetPercent: 80,
+    progress: 0.6,
+    power: { value: '6.8', unit: 'kW' },
+    kind: 'AC',
+    remaining: '1h 33m',
+    readyAt: '19:55',
+    added: null,
+    range: null,
+    session: null,
+    storedKwh: null,
+    bmsChargeStatus: null,
+    ...values,
+  })
+  const plugged = (values: Partial<ChargingNow> = {}) => ({
+    evSocPercent: 62,
+    chargerConnected: true,
+    isCharging: values.state === undefined || values.state === 'charging',
+    charge: charge(values),
+  })
+
+  it('shows the charge gauge and the line under the battery', () => {
+    const wrapper = mountDiagram(plugged())
+    expect(wrapper.find('.charge-gauge').exists()).toBe(true)
+    expect(wrapper.find('.charge-line').exists()).toBe(true)
+    expect(wrapper.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge')
+  })
+
+  it('shows the target after the battery level while there is a way to go', () => {
+    const wrapper = mountDiagram(plugged())
+    expect(wrapper.find('.diagram-level--battery .diagram-level__target').text()).toBe('80%')
+  })
+
+  it('drops the target from a battery already at it', () => {
+    const wrapper = mountDiagram(plugged({ socPercent: 80 }))
+    expect(wrapper.find('.diagram-level__target').exists()).toBe(false)
+  })
+
+  it('drops the target once the charge is complete', () => {
+    const wrapper = mountDiagram(plugged({ state: 'complete', power: null }))
+    expect(wrapper.find('.diagram-level__target').exists()).toBe(false)
+  })
+
+  it.each(['charging', 'complete', 'idle'] as const)(
+    'colours the cable, the battery and the gauge for %s',
+    (state) => {
+      const wrapper = mountDiagram(plugged({ state }))
+      expect(wrapper.find('.tyre-car-wrap').classes()).toContain(`tyre-car-wrap--charge-${state}`)
+    },
+  )
+
+  it('keeps green for a charge and blue for a cable without the charge state (edit mode)', () => {
+    const charging = mountDiagram({ evSocPercent: 62, chargerConnected: true, isCharging: true })
+    expect(charging.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge-charging')
+    expect(charging.find('.charge-gauge').exists()).toBe(false)
+
+    const plugged = mountDiagram({ evSocPercent: 62, chargerConnected: true, isCharging: false })
+    expect(plugged.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge-complete')
+  })
+
+  it('gives the corner to the speedometer while the car moves', () => {
+    const wrapper = mountDiagram({ ...plugged(), speed: 30 })
+    expect(wrapper.find('.speed-gauge').exists()).toBe(true)
+    expect(wrapper.find('.charge-gauge').exists()).toBe(false)
   })
 })

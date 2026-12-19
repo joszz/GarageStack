@@ -11,7 +11,10 @@ const LOOKBACK_MS = 48 * 60 * 60 * 1000
  * every one. Null until it is known, or when no session is open. `finished` is the newest one that
  * has ended, for a car that is plugged in with its charge done.
  */
-export function useOngoingChargeSession(vin: Ref<string | null>, refreshKey: Ref<unknown>) {
+export function useOngoingChargeSession(
+  vin: Readonly<Ref<string | null>>,
+  refreshKey: Readonly<Ref<unknown>>,
+) {
   const session = shallowRef<ChargeSession | null>(null)
   const finished = shallowRef<ChargeSession | null>(null)
   const { run } = useAsyncRequest()

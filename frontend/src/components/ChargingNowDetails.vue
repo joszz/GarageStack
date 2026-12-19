@@ -2,7 +2,7 @@
 import '@/assets/listDetail.css'
 import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { ChargeSession } from '@/services/vehicleApi'
+import type { ChargingNow } from '@/composables/useChargingNow'
 import { useChargePower } from '@/composables/useChargePower'
 import { useChargePowerChart } from '@/composables/useChargePowerChart'
 import { useConnection } from '@/composables/useConnection'
@@ -19,13 +19,8 @@ import StatsChartCard from './StatsChartCard.vue'
 
 const props = defineProps<{
   vin: string | null
-  /** The charge session in progress, or the last one that ended while the car is not charging. */
-  session: ChargeSession | null
-  /** Whether the car is charging: only then is there a charge to stop. */
-  charging: boolean
-  /** The energy in the battery now, in kWh, when the car's figures can be trusted. */
-  storedKwh: number | null
-  bmsChargeStatus: string | null
+  /** The charge at the cable; only while it is `charging` is there a charge to stop. */
+  charge: ChargingNow
 }>()
 
 const i18n = useI18n()
@@ -41,16 +36,25 @@ function stopCharging() {
   send(props.vin, 'charging', 'false', { isConfirmed: (s) => s.isCharging === false })
 }
 
-const power = useChargePower(toRef(props, 'vin'), toRef(props, 'session'))
+const session = computed(() => props.charge.session)
+const charging = computed(() => props.charge.state === 'charging')
+const power = useChargePower(toRef(props, 'vin'), session)
 const powerChart = useChargePowerChart(power.points)
 
-// What the card does not have room for. Each figure the car did not report is left out.
+// What the overview does not have room for. Each figure the car did not report is left out.
 const figures = computed((): DetailFigure[] => {
-  const session = props.session
-  const started = session ? new Date(session.startedAt).getTime() : null
-  const ended = session?.endedAt ? new Date(session.endedAt).getTime() : now.value
-  const peakKw = session?.maxPowerKw ?? null
+  const { added, range, storedKwh, bmsChargeStatus } = props.charge
+  const current = session.value
+  const started = current ? new Date(current.startedAt).getTime() : null
+  const ended = current?.endedAt ? new Date(current.endedAt).getTime() : now.value
+  const peakKw = current?.maxPowerKw ?? null
   const all: DetailFigure[] = [
+    {
+      key: 'added',
+      icon: 'plug-circle-bolt',
+      label: t('vehicle.chargingNow.added'),
+      measure: added,
+    },
     {
       key: 'duration',
       icon: 'hourglass-half',
@@ -61,14 +65,13 @@ const figures = computed((): DetailFigure[] => {
       key: 'started',
       icon: 'clock',
       label: t('vehicle.chargingNow.started'),
-      measure: session ? { value: formatTime(session.startedAt), unit: '' } : null,
+      measure: current ? { value: formatTime(current.startedAt), unit: '' } : null,
     },
     {
       key: 'stored',
       icon: 'battery-half',
       label: t('vehicle.chargingNow.inBattery'),
-      measure:
-        props.storedKwh === null ? null : { value: formatNumber(props.storedKwh, 1), unit: 'kWh' },
+      measure: storedKwh === null ? null : { value: formatNumber(storedKwh, 1), unit: 'kWh' },
     },
     {
       key: 'peak',
@@ -80,13 +83,14 @@ const figures = computed((): DetailFigure[] => {
       key: 'bms',
       icon: 'plug',
       label: t('vehicle.chargingSession.bmsStatus'),
-      measure: props.bmsChargeStatus
+      measure: bmsChargeStatus
         ? {
-            value: gatewayLabel(i18n, 'vehicle.chargingSession.bmsStatuses', props.bmsChargeStatus),
+            value: gatewayLabel(i18n, 'vehicle.chargingSession.bmsStatuses', bmsChargeStatus),
             unit: '',
           }
         : null,
     },
+    { key: 'range', icon: 'road', label: t('vehicle.chargingNow.range'), measure: range },
   ]
   return all.filter((figure) => figure.measure !== null)
 })

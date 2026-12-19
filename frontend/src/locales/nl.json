@@ -84,7 +84,6 @@
     "cardInfoBtn": "Kaartinformatie",
     "openFullMap": "Volledige kaart openen",
     "cardDesc": {
-      "chargingNow": "Staat bovenaan zolang de auto is aangesloten. Laden: het laadniveau en het doel, het vermogen, de resterende tijd en wanneer het klaar is, wat de lading al heeft toegevoegd en het bereik, met een groene rand die ademt. Lading voltooid: een stilstaande blauwe rand, met wat de laatste lading toevoegde. Aangesloten maar niet aan het laden: een stilstaande oranje rand. Tik op de kaart voor de vermogenscurve en de overige details.",
       "location": "De laatst bekende locatie van de auto op een kleine kaart. Klik op de kaart of de uitklapknop voor de volledige kaart, of op de routeknop voor kaartopties.",
       "fuelLevel": "Huidig brandstofniveau van de tank als percentage.",
       "fuelRange": "Geschatte resterende rijafstand op basis van het huidige brandstofniveau.",
@@ -272,7 +271,7 @@
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
       "infoChargingTitle": "Laden",
-      "infoChargingDesc": "Er wordt een kabel weergegeven onder de accu-indicator wanneer de lader is aangesloten. Als er actief geladen wordt, animeert de kabel met bewegende streepjes om de energiestroom in de auto te tonen.",
+      "infoChargingDesc": "Er wordt een kabel getoond onder de accu-indicator wanneer de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt oranje wanneer hij is aangesloten maar niet laadt. Zolang hij is aangesloten, loopt een indicator in de bovenhoek vol naarmate de accu het niveau nadert waarop het laden stopt, met de resterende tijd en het laadvermogen in het midden, en de lijn onder de accu geeft aan wanneer het laden klaar is. Tik op de indicator of die lijn voor het vermogenverloop, wat er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
         "frontLeft": "Linksvoor",
         "frontRight": "Rechtsvoor",
@@ -345,16 +344,15 @@
       "title": "Nu aan het laden",
       "titleComplete": "Lading voltooid, aangesloten",
       "titleIdle": "Aangesloten, laadt niet",
-      "target": "Doel {percent}%",
-      "readyAt": "Klaar om",
-      "power": "Vermogen",
-      "remaining": "Resterend",
+      "readyAt": "Klaar om {time}",
       "added": "Toegevoegd",
       "range": "Bereik",
       "stop": "Laden stoppen",
-      "openDetails": "Nu aan het laden, details tonen",
+      "openDetails": "{title}, toon details",
       "started": "Gestart",
-      "inBattery": "In de accu"
+      "inBattery": "In de accu",
+      "notCharging": "Niet aan het laden",
+      "addedAmount": "{amount} toegevoegd"
     },
     "chargingSession": {
       "title": "Laadsessie",
@@ -783,9 +781,7 @@
       "cardInfoIcons": "Info-iconen tonen",
       "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
       "mapBackdrop": "Kaart achter het dashboard",
-      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
-      "chargingCard": "Laadkaart bovenaan",
-      "chargingCardDesc": "Toont een kaart boven alles zolang de auto is aangesloten: laden, lading voltooid, of kabel aangesloten zonder te laden."
+      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart."
     },
     "map": {
       "placeNames": "Plaatsnamen tonen",

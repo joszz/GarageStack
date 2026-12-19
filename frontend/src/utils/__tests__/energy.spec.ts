@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   chargeEndPercent,
   chargerPowerKw,
+  chargingPowerKw,
   addCounterOverDistance,
   counterOverDistance,
   counterScale,
@@ -397,6 +398,22 @@ describe('hvBatteryReading', () => {
     expect(reading.socPercent).toBeNull()
     expect(reading.storedKwh).toBeNull()
     expect(reading.capacityKwh).toBeNull()
+  })
+})
+
+describe('chargingPowerKw', () => {
+  it("is the onboard charger's figure on AC", () => {
+    expect(chargingPowerKw(4.3427, 2.5071, -4.0)).toBe(4.3427)
+  })
+
+  it("is the battery's own power on DC, where the onboard charger reads zero", () => {
+    expect(chargingPowerKw(0, null, -75)).toBe(75)
+    expect(chargingPowerKw(null, null, -75)).toBe(75)
+  })
+
+  it('is what the onboard charger says when the battery says nothing either', () => {
+    expect(chargingPowerKw(0, null, 0)).toBe(0)
+    expect(chargingPowerKw(null, null, null)).toBeNull()
   })
 })
 

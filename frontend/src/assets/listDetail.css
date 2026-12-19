@@ -328,3 +328,10 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The details of the charge at the cable, opened from the overview's charge gauge. */
+.charging-now-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
