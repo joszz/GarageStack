@@ -99,6 +99,26 @@ vi.mock('@/composables/useBrowserNotifications', () => ({
   useBrowserNotifications: () => ({ show: vi.fn<() => void>() }),
 }))
 
+// How a phone gets around (Settings > General), and whether the screen is a phone's, both
+// reactive so a test can change them on a mounted page.
+const shell = vi.hoisted(() => ({
+  ui: null as { phoneNavigation: 'menu' | 'bar' } | null,
+  phone: null as { value: boolean } | null,
+}))
+
+vi.mock('@/stores/settingsUi', async () => {
+  const { reactive } = await import('vue')
+  shell.ui = reactive({ phoneNavigation: 'menu' as 'menu' | 'bar' })
+  return { useUiSettingsStore: () => shell.ui }
+})
+
+vi.mock('@/composables/useMediaQuery', async () => {
+  const { ref } = await import('vue')
+  const phone = ref(true)
+  shell.phone = phone
+  return { useMediaQuery: () => phone }
+})
+
 vi.mock('@/composables/useFavicon', () => ({ useFavicon: vi.fn<() => void>() }))
 vi.mock('@/composables/useAvatarPaint', () => ({ useAvatarPaint: vi.fn<() => void>() }))
 vi.mock('@/composables/useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn<() => void>() }))
@@ -113,17 +133,25 @@ vi.mock('@/components/PwaInstallModal.vue', () => ({ default: { render: () => nu
 const i18n = createI18n({ legacy: false, locale: 'en', missingWarn: false, fallbackWarn: false })
 const Page = defineComponent({ render: () => null })
 
-// The bottom bar's last button, which opens the menu sheet on a phone.
-const MORE = 'button.bottom-nav__item'
+// What opens the menu on a phone: the top bar's menu button, or More in the bottom bar.
+const MENU_BUTTON = '.hamburger'
+const MORE = '.bottom-nav__more'
 
-// `attach` puts the page in the document, which focus needs, and focuses More before pressing it
-// as a finger or a key would.
-async function mountAt(path: string, { attach = false } = {}) {
+// `navigation` is the setting the page mounts with. `attach` puts the page in the document, which
+// focus needs, and focuses the button that opens the menu before pressing it, as a finger or a key
+// would.
+async function mountAt(
+  path: string,
+  { attach = false, navigation = 'menu' as 'menu' | 'bar' } = {},
+) {
+  shell.ui!.phoneNavigation = navigation
+  shell.phone!.value = true
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: Page },
       { path: '/map', component: Page },
+      { path: '/planner', name: 'planner', component: Page },
       { path: '/login', name: 'login', component: Page },
     ],
   })
@@ -145,13 +173,14 @@ async function mountAt(path: string, { attach = false } = {}) {
       },
     },
   })
-  if (attach) wrapper.get<HTMLElement>(MORE).element.focus()
-  await wrapper.get(MORE).trigger('click')
+  const opener = navigation === 'bar' ? MORE : MENU_BUTTON
+  if (attach) wrapper.get<HTMLElement>(opener).element.focus()
+  await wrapper.get(opener).trigger('click')
   expect(wrapper.find('.sidebar--open').exists()).toBe(true)
   return wrapper
 }
 
-describe('App phone menu sheet', () => {
+describe('App mobile menu', () => {
   it('closes when the brand is tapped on the dashboard it links to', async () => {
     const wrapper = await mountAt('/')
 
@@ -159,7 +188,7 @@ describe('App phone menu sheet', () => {
     await flushPromises()
 
     expect(wrapper.find('.sidebar--open').exists()).toBe(false)
-    expect(wrapper.get(MORE).attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find(MENU_BUTTON).attributes('aria-expanded')).toBe('false')
   })
 
   it("closes when the current page's own entry is tapped", async () => {
@@ -178,6 +207,46 @@ describe('App phone menu sheet', () => {
     await flushPromises()
 
     expect(wrapper.find('.sidebar--open').exists()).toBe(true)
+  })
+
+  it('takes focus into the menu when it opens, and gives it back to its button when it closes', async () => {
+    const wrapper = await mountAt('/', { attach: true })
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('#app-sidebar').element)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(wrapper.find('.sidebar--open').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.get(MENU_BUTTON).element)
+    wrapper.unmount()
+  })
+
+  // A large phone turned on its side, or a foldable opened, shows the menu beside the page, where
+  // it is no dialog to keep Tab in.
+  it('closes once the screen is no longer a phone', async () => {
+    const wrapper = await mountAt('/')
+
+    shell.phone!.value = false
+    await flushPromises()
+
+    expect(wrapper.find('.sidebar--open').exists()).toBe(false)
+  })
+
+  it('keeps all the pages in the drawer, and has no bottom bar', async () => {
+    const wrapper = await mountAt('/')
+
+    expect(wrapper.find('.bottom-nav').exists()).toBe(false)
+    expect(wrapper.get('.app-layout').classes()).not.toContain('app-layout--bottom-bar')
+    expect(wrapper.findAll('.sidebar-nav a').map((a) => a.attributes('href'))).toEqual([
+      '/',
+      '/statistics',
+      '/map',
+      '/trip-log',
+      '/charge-history',
+      '/planner',
+      '/logs',
+    ])
   })
 })
 
@@ -200,25 +269,37 @@ describe('App top bar', () => {
     const wrapper = await mountAt('/')
     expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(false)
 
-    await wrapper.get(MORE).trigger('click')
+    await wrapper.find(MENU_BUTTON).trigger('click')
 
     expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(true)
   })
 
-  // The menu is opened from the bottom bar now, so the bar starts with the page's heading.
-  it('starts with the page heading, the menu button being in the bottom bar', async () => {
+  // The page's heading takes the room the app's car icon had: home is in the menu.
+  it('gives the page heading the bar beside the menu button', async () => {
     const wrapper = await mountAt('/')
 
     const bar = wrapper.get('.mobile-topbar').element.children
+    expect(bar[0]?.classList.contains('hamburger')).toBe(true)
+    expect(bar[1]?.id).toBe('mobile-topbar-title')
+  })
+
+  // With the bottom bar, More opens the menu, so the top bar starts with the page's heading.
+  it('starts with the page heading when the bottom bar opens the menu', async () => {
+    const wrapper = await mountAt('/', { navigation: 'bar' })
+
+    const bar = wrapper.get('.mobile-topbar').element.children
     expect(bar[0]?.id).toBe('mobile-topbar-title')
-    expect(wrapper.find('.hamburger').exists()).toBe(false)
+    expect(wrapper.find(MENU_BUTTON).exists()).toBe(false)
   })
 })
 
 describe('App bottom bar', () => {
-  it("links the four main pages in the menu's order, then More", async () => {
-    const wrapper = await mountAt('/')
+  const bar = { navigation: 'bar' } as const
 
+  it("links the four main pages in the menu's order, then More", async () => {
+    const wrapper = await mountAt('/', bar)
+
+    expect(wrapper.get('.app-layout').classes()).toContain('app-layout--bottom-bar')
     const items = wrapper.get('.bottom-nav').element.children
     expect(
       [...items].map((item) => item.getAttribute('href') ?? item.tagName.toLowerCase()),
@@ -226,7 +307,7 @@ describe('App bottom bar', () => {
   })
 
   it('names the bar, and the sheet it opens, for a screen reader', async () => {
-    const wrapper = await mountAt('/')
+    const wrapper = await mountAt('/', bar)
 
     expect(wrapper.get('.bottom-nav').attributes('aria-label')).toBe('nav.mainLabel')
     expect(wrapper.get('#app-sidebar').attributes('aria-label')).toBe('nav.menuLabel')
@@ -234,18 +315,27 @@ describe('App bottom bar', () => {
   })
 
   it('marks the page that is open, and More as expanded while its sheet is', async () => {
-    const wrapper = await mountAt('/map')
+    const wrapper = await mountAt('/map', bar)
 
-    const open = wrapper.findAll('.bottom-nav a.active')
-    expect(open.map((link) => link.attributes('href'))).toEqual(['/map'])
+    const open = wrapper.findAll('.bottom-nav .active')
+    expect(open.map((item) => item.attributes('href'))).toEqual(['/map'])
     expect(wrapper.get(MORE).attributes('aria-expanded')).toBe('true')
 
     await wrapper.get(MORE).trigger('click')
     expect(wrapper.get(MORE).attributes('aria-expanded')).toBe('false')
   })
 
+  // The planner is in the sheet only, so More stands for it.
+  it('marks More on a page only the menu has', async () => {
+    const wrapper = await mountAt('/planner', bar)
+
+    expect(wrapper.findAll('.bottom-nav .active').map((item) => item.element)).toEqual([
+      wrapper.get(MORE).element,
+    ])
+  })
+
   it('takes focus into the sheet when it opens, and gives it back to More when it closes', async () => {
-    const wrapper = await mountAt('/', { attach: true })
+    const wrapper = await mountAt('/', { ...bar, attach: true })
     await flushPromises()
     expect(document.activeElement).toBe(wrapper.get('#app-sidebar').element)
 
@@ -257,7 +347,7 @@ describe('App bottom bar', () => {
   })
 
   it('leaves the pages the bar has out of the sheet, and keeps the rest', async () => {
-    const wrapper = await mountAt('/')
+    const wrapper = await mountAt('/', bar)
 
     const links = (selector: string) =>
       wrapper.findAll(selector).map((li) => li.find('a').attributes('href'))
@@ -267,12 +357,23 @@ describe('App bottom bar', () => {
   })
 
   it('closes on Escape', async () => {
-    const wrapper = await mountAt('/')
+    const wrapper = await mountAt('/', bar)
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
 
     expect(wrapper.find('.sidebar--open').exists()).toBe(false)
+  })
+
+  // A choice made in the settings applies at once, without a reload.
+  it('follows the setting on a page already open', async () => {
+    const wrapper = await mountAt('/', bar)
+
+    shell.ui!.phoneNavigation = 'menu'
+    await flushPromises()
+
+    expect(wrapper.find('.bottom-nav').exists()).toBe(false)
+    expect(wrapper.find(MENU_BUTTON).exists()).toBe(true)
   })
 })
 

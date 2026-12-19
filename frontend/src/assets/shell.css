@@ -19,12 +19,14 @@
 
 /* ── Mobile topbar ────────────────────────────────────────── */
 
-/* The top bar's icon buttons: one size, one icon size, one gap. The page's title starts on the
-   cards' left edge; the bell stops short by its count's inset (see .mobile-topbar__actions).
-   Frosted glass over the page that scrolls under it. */
+/* The top bar's icon buttons: one size, one icon size, one gap. The menu button reaches past the
+   gutter by the room around its icon, so the icon starts on the cards' left edge (with the bottom
+   bar there is none, and the page's title starts there); the bell stops short by its count's inset
+   (see .mobile-topbar__actions). Frosted glass over the page that scrolls under it. */
 .mobile-topbar {
   --topbar-gap: 0.25rem;
   --topbar-icon-size: 1.15rem;
+  --topbar-icon-inset: calc((var(--touch-target) - var(--topbar-icon-size)) / 2);
   --topbar-badge-inset: 2px;
 
   display: none;
@@ -93,6 +95,27 @@
   .refresh-bar--done {
     transition: none;
   }
+}
+
+/* The menu button, as large as the top bar's other buttons, so the row shares one middle. */
+.hamburger {
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-left: calc(-1 * var(--topbar-icon-inset));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.hamburger:hover {
+  background: var(--color-surface-2);
 }
 
 /* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. The bell's
@@ -180,18 +203,37 @@
 
 /* ── Bottom bar (phone) ───────────────────────────────────── */
 
-/* The main pages and More, which opens the rest of the menu as a sheet (see .sidebar on a phone).
-   A row under the page rather than over it, so the page ends above it and nothing needs room made
-   for it. The room it takes, safe area included, is --bottom-bar-height (main.css), which what
-   floats over the page's bottom edge keeps clear of. Shown on a phone only. */
+/* The main pages and More, which opens the rest of the menu as a sheet (see .sidebar on a phone),
+   when the settings choose it over the menu button. Frosted glass over the page, which scrolls on
+   under it as under the top bar and has room made at its end (see .main-content), so its last
+   card can be scrolled clear. It slides away while the page is scrolled down (useHideOnScroll)
+   and comes back with a scroll up, or once a key moves focus into it. The room it takes, safe area
+   included, is --bottom-bar-height (main.css), which what floats over the page's bottom edge keeps
+   clear of. Shown on a phone only. */
 .bottom-nav {
   display: none;
-  flex-shrink: 0;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-bottom-bar);
   box-sizing: border-box;
   height: var(--bottom-bar-height);
   padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-surface);
+  background: var(--topbar-bg);
+  backdrop-filter: var(--glass-blur);
   border-top: 1px solid var(--color-border);
+  transition: transform 0.25s ease;
+}
+
+.bottom-nav--hidden:not(:focus-within) {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav {
+    transition: none;
+  }
 }
 
 .bottom-nav__item {
@@ -229,7 +271,7 @@
 }
 
 /* The page that is open: a bar on the item's top edge and the accent colour, with nothing around
-   the icon that would move its label. */
+   the icon that would move its label. More is marked for the pages only the menu has. */
 .bottom-nav__item.active {
   color: var(--color-primary-light);
 }
@@ -329,14 +371,16 @@
 
 /* ── Main content ─────────────────────────────────────────── */
 
-/* Starts under the fixed bars over the top of a phone's screen (--chrome-top), so the page
-   scrolls on under them rather than stopping at their edge. Whatever is scrolled to stops below
-   them too. */
+/* Starts under the fixed bars over the top of a phone's screen (--chrome-top), and ends under the
+   bottom bar (--bottom-bar-height), so the page scrolls on under them rather than stopping at
+   their edge. Whatever is scrolled to stops clear of them too. */
 .main-content {
   flex: 1;
   overflow-y: auto;
-  padding: calc(var(--chrome-top) + var(--title-top)) var(--content-padding) var(--content-padding);
+  padding: calc(var(--chrome-top) + var(--title-top)) var(--content-padding)
+    calc(var(--content-padding) + var(--bottom-bar-height));
   scroll-padding-top: var(--chrome-top);
+  scroll-padding-bottom: var(--bottom-bar-height);
   min-width: 0;
 }
 

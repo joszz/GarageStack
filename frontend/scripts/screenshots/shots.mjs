@@ -134,10 +134,17 @@ export const SHOTS = [
   // Walk-away locking: when it locks a car left unlocked, and when it last did.
   { file: 'settings-auto-lock', path: '/', detail: true, prepare: openAutoLockSettings },
   { file: 'logs', path: '/logs', prepare: showWorkerLog },
-  // A desktop has the menu beside every page already; a phone opens it from the bottom bar.
+  // A desktop has the menu beside every page already; a phone opens it from the top bar.
   { file: 'menu', path: '/', devices: ['mobile'], prepare: openMenu },
-  // The bar a phone has along the bottom of the screen, with the page that is open marked.
-  { file: 'bottom-nav', path: '/map', devices: ['mobile'] },
+  // The bar a phone can have along the bottom of the screen instead (Settings > General), the
+  // page that is open marked and the cards scrolling on under its frosted glass.
+  {
+    file: 'bottom-nav',
+    path: '/',
+    devices: ['mobile'],
+    prepare: showBottomBar,
+    after: showMenuButton,
+  },
   { file: 'notifications', path: '/', prepare: openNotifications },
   { file: 'connection', path: '/', detail: true, prepare: openConnection },
   { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
@@ -486,13 +493,24 @@ async function climateOff(page) {
   await post(page, `/api/vehicles/${await firstVin(page)}/commands/climate`, { value: 'off' })
 }
 
-// The menu, from the bottom bar's More button on a phone. On a desktop it is always there.
+// The menu, from the top bar's button on a phone. On a desktop it is always there.
 async function openMenu(page) {
   if (page.viewportSize().width >= 768) return
-  await page.locator('button.bottom-nav__item').click()
+  await page.locator('.hamburger').click()
   await page.locator('.sidebar--open').waitFor()
-  // The sheet slides up.
+  // The drawer slides in.
   await page.waitForTimeout(600)
+}
+
+// A phone's bottom bar in place of the menu button (Settings > General).
+async function showBottomBar(page) {
+  await saveSettings(page, 'ui', { phoneNavigation: 'bar' })
+  await page.reload()
+  await settled(page)
+}
+
+async function showMenuButton(page) {
+  await saveSettings(page, 'ui', { phoneNavigation: 'menu' })
 }
 
 // The settings dialog on its first tab, from the menu.

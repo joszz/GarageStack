@@ -325,6 +325,27 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().colorfulMaps).toBe(true)
   })
 
+  // An install from before the bottom bar keeps the menu button it had.
+  it('opens the menu from the menu button on a phone until the bottom bar is chosen', () => {
+    localStorage.setItem(UI_KEY, JSON.stringify({ theme: 'light' }))
+    expect(useUiSettingsStore().phoneNavigation).toBe('menu')
+  })
+
+  it('keeps the bottom bar once chosen, and falls back on a choice it does not know', async () => {
+    const store = useUiSettingsStore()
+    store.phoneNavigation = 'bar'
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    expect(JSON.parse(localStorage.getItem(UI_KEY)!).phoneNavigation).toBe('bar')
+
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().phoneNavigation).toBe('bar')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ phoneNavigation: 'tabs' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().phoneNavigation).toBe('menu')
+  })
+
   it('colours the avatar after the name until a colour is chosen', () => {
     expect(useUiSettingsStore().avatarColor).toBe('auto')
   })

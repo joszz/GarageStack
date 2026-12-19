@@ -722,6 +722,12 @@
       "system": "Sistema",
       "desc": "Sistema segue a definição clara ou escura deste dispositivo."
     },
+    "phoneNavigation": {
+      "label": "Navegação no telemóvel",
+      "menu": "Botão de menu",
+      "bar": "Barra inferior",
+      "desc": "Num telemóvel, abra o menu pelo botão na barra superior, ou use uma barra na parte inferior com as páginas principais e Mais. Um ecrã maior tem sempre o menu ao lado da página."
+    },
     "language": {
       "title": "Idioma",
       "desc": "O idioma em que o GarageStack é apresentado. As notificações push usam o idioma configurado no servidor."

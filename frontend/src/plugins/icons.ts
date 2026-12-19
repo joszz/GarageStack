@@ -6,6 +6,7 @@ export {
   faArrowRightFromBracket,
   faArrowRightToBracket,
   faArrowTrendDown,
+  faBars,
   faBatteryFull,
   faBatteryHalf,
   faBatteryQuarter,

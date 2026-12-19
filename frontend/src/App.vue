@@ -33,6 +33,10 @@ import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
 import { useVehicleNotificationTidy } from '@/composables/useVehicleNotificationTidy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useDialogFocus } from '@/composables/useDialogFocus'
+import { useHideOnScroll } from '@/composables/useHideOnScroll'
+import { useMediaQuery } from '@/composables/useMediaQuery'
+import { useUiSettingsStore } from '@/stores/settingsUi'
+import { PHONE_MEDIA_QUERY } from '@/utils/viewport'
 import { useAvatarPaint } from '@/composables/useAvatarPaint'
 import { mayPlugIn } from '@/utils/vehicleType'
 
@@ -183,11 +187,40 @@ function closeMenuOnLink(event: MouseEvent) {
   if (event.target instanceof Element && event.target.closest('a')) closeMenu()
 }
 
-// The phone's menu sheet is a dialog while it is open: focus moves into it, Tab stays inside, and
-// on closing focus goes back to the More button. Escape closes it.
+// The phone's menu is a dialog while it is open: focus moves into it, Tab stays inside, and on
+// closing focus goes back to the button that opened it (the menu button, or More). Escape closes
+// it.
 const sidebar = ref<HTMLElement | null>(null)
 useDialogFocus(sidebar, () => menuOpen.value)
 useEscapeKey(() => menuOpen.value, closeMenu)
+
+// The menu is a dialog on a phone only. Turned or widened past one with the menu open (a large
+// phone on its side, a foldable opened), it would keep Tab inside the menu beside the page.
+const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
+watch(isPhone, (phone) => {
+  if (!phone) closeMenu()
+})
+
+// How a phone gets around (Settings > General): the menu button in the top bar, or the bar along
+// the bottom with the main pages and More, which opens the rest of the menu as a sheet.
+const uiSettings = useUiSettingsStore()
+const bottomBar = computed(() => uiSettings.phoneNavigation === 'bar')
+
+// The bar's pages, in the menu's order, with names short enough for a fifth of a narrow screen.
+const BAR_PAGES = [
+  { to: '/', icon: 'gauge-high', label: 'nav.bar.dashboard' },
+  { to: '/statistics', icon: 'chart-line', label: 'nav.bar.statistics' },
+  { to: '/map', icon: 'map', label: 'nav.bar.map' },
+  { to: '/trip-log', icon: 'book', label: 'nav.bar.tripLog' },
+] as const
+
+// The pages only the menu has: while one of them is open, More is marked in their place.
+const MENU_ONLY_PAGES: readonly unknown[] = ['chargeHistory', 'planner', 'logs']
+const onMenuOnlyPage = computed(() => MENU_ONLY_PAGES.includes(route.name))
+
+// The bar steps out of the way while the page is scrolled down, and back as it is scrolled up.
+// Not while its sheet is open: More closes it again.
+const bottomBarHidden = useHideOnScroll(mainContent, () => bottomBar.value && !menuOpen.value)
 
 async function logout() {
   accountOpen.value = false
@@ -210,11 +243,26 @@ watch(
 <template>
   <RouterView v-if="isLoginRoute" />
 
-  <div v-else class="app-layout" :class="{ 'has-demo-banner': isDemoMode }">
+  <div
+    v-else
+    class="app-layout"
+    :class="{ 'has-demo-banner': isDemoMode, 'app-layout--bottom-bar': bottomBar }"
+  >
     <DemoBanner v-if="isDemoMode" />
 
     <!-- Mobile topbar -->
     <header class="mobile-topbar">
+      <!-- With the bottom bar, More opens the menu instead. -->
+      <button
+        v-if="!bottomBar"
+        class="hamburger"
+        aria-controls="app-sidebar"
+        :aria-expanded="menuOpen"
+        :aria-label="t('nav.menuLabel')"
+        @click="toggleMenu"
+      >
+        <font-awesome-icon :icon="menuOpen ? 'xmark' : 'bars'" />
+      </button>
       <!-- The page's heading, info button and caption, which ViewHeader moves here on a phone. -->
       <div id="mobile-topbar-title" class="mobile-topbar__title" />
       <div class="mobile-topbar__actions">
@@ -229,13 +277,14 @@ watch(
       <RefreshBar v-if="!menuOpen" :active="vehicleStore.loading" />
     </header>
 
-    <!-- Backdrop (phone only), behind the menu sheet -->
+    <!-- Backdrop (phone only), behind the open menu -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
 
     <!-- Sidebar + main body (fills the space between the top bar and the bottom bar) -->
     <div class="app-body">
       <!-- Sidebar / drawer -->
-      <!-- On a desktop the menu beside the page; on a phone the sheet More opens. -->
+      <!-- On a desktop the menu beside the page; on a phone the drawer the menu button opens, or
+           the sheet More opens. -->
       <nav
         id="app-sidebar"
         ref="sidebar"
@@ -359,27 +408,28 @@ watch(
     </div>
 
     <!-- The main pages, one tap away at the bottom of a phone's screen where a thumb reaches; More
-         opens the rest of the menu. Hidden on a larger screen, where the sidebar has them all. -->
-    <nav class="bottom-nav" :aria-label="t('nav.mainLabel')">
-      <RouterLink to="/" class="bottom-nav__item" active-class="active">
-        <font-awesome-icon icon="gauge-high" class="bottom-nav__icon" />
-        <span class="bottom-nav__label">{{ t('nav.bar.dashboard') }}</span>
-      </RouterLink>
-      <RouterLink to="/statistics" class="bottom-nav__item" active-class="active">
-        <font-awesome-icon icon="chart-line" class="bottom-nav__icon" />
-        <span class="bottom-nav__label">{{ t('nav.bar.statistics') }}</span>
-      </RouterLink>
-      <RouterLink to="/map" class="bottom-nav__item" active-class="active">
-        <font-awesome-icon icon="map" class="bottom-nav__icon" />
-        <span class="bottom-nav__label">{{ t('nav.bar.map') }}</span>
-      </RouterLink>
-      <RouterLink to="/trip-log" class="bottom-nav__item" active-class="active">
-        <font-awesome-icon icon="book" class="bottom-nav__icon" />
-        <span class="bottom-nav__label">{{ t('nav.bar.tripLog') }}</span>
+         opens the rest of the menu. Only when chosen in the settings, and hidden on a larger
+         screen, where the sidebar has them all. -->
+    <nav
+      v-if="bottomBar"
+      class="bottom-nav"
+      :class="{ 'bottom-nav--hidden': bottomBarHidden }"
+      :aria-label="t('nav.mainLabel')"
+    >
+      <RouterLink
+        v-for="page in BAR_PAGES"
+        :key="page.to"
+        :to="page.to"
+        class="bottom-nav__item"
+        active-class="active"
+      >
+        <font-awesome-icon :icon="page.icon" class="bottom-nav__icon" />
+        <span class="bottom-nav__label">{{ t(page.label) }}</span>
       </RouterLink>
       <button
         type="button"
-        class="bottom-nav__item"
+        class="bottom-nav__item bottom-nav__more"
+        :class="{ active: onMenuOnlyPage }"
         aria-controls="app-sidebar"
         :aria-expanded="menuOpen"
         @click="toggleMenu"

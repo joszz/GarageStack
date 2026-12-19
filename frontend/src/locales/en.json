@@ -722,6 +722,12 @@
       "system": "System",
       "desc": "System follows the light or dark setting of this device."
     },
+    "phoneNavigation": {
+      "label": "Phone navigation",
+      "menu": "Menu button",
+      "bar": "Bottom bar",
+      "desc": "On a phone, open the menu from the button in the top bar, or use a bar along the bottom with the main pages and More. A larger screen always has the menu beside the page."
+    },
     "language": {
       "title": "Language",
       "desc": "The language GarageStack is shown in. Push notifications use the language set on the server."
