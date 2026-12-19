@@ -119,68 +119,72 @@ function setChargeTarget() {
     :value="summaryValue"
     :variant="summaryVariant"
   >
-    <div class="detail-list">
-      <DetailListItem
-        v-if="storedKwh !== null"
-        icon="bolt"
-        :value="`${formatNumber(storedKwh)} ${t('common.kwh')}`"
-        :label="t('vehicle.hvBattery.socKwh')"
-      />
-      <DetailListItem
-        v-if="capacityKwh !== null"
-        icon="database"
-        :value="`${formatNumber(capacityKwh)} ${t('common.kwh')}`"
-        :label="t('vehicle.hvBattery.capacity')"
-      />
-      <DetailListItem
-        v-if="roundedSocPercent !== null"
-        icon="percent"
-        :value="`${roundedSocPercent}%`"
-        :label="t('vehicle.hvBattery.soc')"
-      />
-      <DetailListItem
-        v-if="hvVoltage !== null"
-        icon="plug"
-        :value="`${formatNumber(hvVoltage, 0)} V`"
-        :label="t('vehicle.hvBattery.voltage')"
-      />
-      <DetailListItem
-        v-if="hvCurrent !== null"
-        icon="wave-square"
-        :value="`${formatNumber(hvCurrent)} A`"
-        :label="t('vehicle.hvBattery.current')"
-      />
-      <DetailListItem
-        v-if="hvPower !== null"
-        icon="bolt-lightning"
-        :value="`${formatNumber(hvPower)} kW`"
-        :label="t('vehicle.hvBattery.power')"
-      />
-      <DetailListItem
-        v-if="powerUsageSinceLastCharge !== null"
-        icon="chart-line"
-        :value="`${formatNumber(powerUsageSinceLastCharge)} ${t('common.kwh')}`"
-        :label="t('vehicle.hvBattery.usedSinceCharge')"
-      />
-      <DetailListItem
-        v-if="socTargetPercent !== null"
-        icon="battery-full"
-        :value="`${socTargetPercent}%`"
-        :label="t('vehicle.hvBattery.chargeTarget')"
-      />
-      <DetailListItem
-        v-if="chargerConnected !== null"
-        icon="plug-circle-check"
-        :label="t('vehicle.hvBattery.charger')"
-      >
-        <template #value>
-          <StatusBadge :variant="chargerConnected ? 'info' : 'secondary'">
-            {{
-              chargerConnected ? t('vehicle.hvBattery.pluggedIn') : t('vehicle.hvBattery.unplugged')
-            }}
-          </StatusBadge>
-        </template>
-      </DetailListItem>
+    <div class="detail-modal__section">
+      <div class="detail-list">
+        <DetailListItem
+          v-if="storedKwh !== null"
+          icon="bolt"
+          :value="`${formatNumber(storedKwh)} ${t('common.kwh')}`"
+          :label="t('vehicle.hvBattery.socKwh')"
+        />
+        <DetailListItem
+          v-if="capacityKwh !== null"
+          icon="database"
+          :value="`${formatNumber(capacityKwh)} ${t('common.kwh')}`"
+          :label="t('vehicle.hvBattery.capacity')"
+        />
+        <DetailListItem
+          v-if="roundedSocPercent !== null"
+          icon="percent"
+          :value="`${roundedSocPercent}%`"
+          :label="t('vehicle.hvBattery.soc')"
+        />
+        <DetailListItem
+          v-if="hvVoltage !== null"
+          icon="plug"
+          :value="`${formatNumber(hvVoltage, 0)} V`"
+          :label="t('vehicle.hvBattery.voltage')"
+        />
+        <DetailListItem
+          v-if="hvCurrent !== null"
+          icon="wave-square"
+          :value="`${formatNumber(hvCurrent)} A`"
+          :label="t('vehicle.hvBattery.current')"
+        />
+        <DetailListItem
+          v-if="hvPower !== null"
+          icon="bolt-lightning"
+          :value="`${formatNumber(hvPower)} kW`"
+          :label="t('vehicle.hvBattery.power')"
+        />
+        <DetailListItem
+          v-if="powerUsageSinceLastCharge !== null"
+          icon="chart-line"
+          :value="`${formatNumber(powerUsageSinceLastCharge)} ${t('common.kwh')}`"
+          :label="t('vehicle.hvBattery.usedSinceCharge')"
+        />
+        <DetailListItem
+          v-if="socTargetPercent !== null"
+          icon="battery-full"
+          :value="`${socTargetPercent}%`"
+          :label="t('vehicle.hvBattery.chargeTarget')"
+        />
+        <DetailListItem
+          v-if="chargerConnected !== null"
+          icon="plug-circle-check"
+          :label="t('vehicle.hvBattery.charger')"
+        >
+          <template #value>
+            <StatusBadge :variant="chargerConnected ? 'info' : 'secondary'">
+              {{
+                chargerConnected
+                  ? t('vehicle.hvBattery.pluggedIn')
+                  : t('vehicle.hvBattery.unplugged')
+              }}
+            </StatusBadge>
+          </template>
+        </DetailListItem>
+      </div>
     </div>
 
     <!-- Charge current limit - PHEV/BEV only -->
@@ -209,20 +213,20 @@ function setChargeTarget() {
     <!-- Charge target - only on the cars that take one -->
     <div v-if="canSetChargeTarget && canSend" class="detail-modal__section">
       <div class="detail-modal__section-title">{{ t('control.chargeTarget') }}</div>
-      <div class="detail-list">
-        <RangeControl
-          v-model="targetDraft"
-          icon="battery-full"
-          :label="t('control.chargeTargetLevel')"
-          :value-text="`${targetDraft}%`"
-          :min="TARGET_MIN"
-          :max="TARGET_MAX"
-          :step="TARGET_STEP"
-          :edge-labels="[`${TARGET_MIN}%`, `${TARGET_MAX}%`]"
-          :disabled="isPending('charge-target')"
-        />
-      </div>
-      <div class="modal-btn-group">
+      <div class="form-stack">
+        <div class="detail-list">
+          <RangeControl
+            v-model="targetDraft"
+            icon="battery-full"
+            :label="t('control.chargeTargetLevel')"
+            :value-text="`${targetDraft}%`"
+            :min="TARGET_MIN"
+            :max="TARGET_MAX"
+            :step="TARGET_STEP"
+            :edge-labels="[`${TARGET_MIN}%`, `${TARGET_MAX}%`]"
+            :disabled="isPending('charge-target')"
+          />
+        </div>
         <CommandButton
           class="btn-primary"
           :pending="isPending('charge-target')"
