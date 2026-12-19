@@ -56,6 +56,31 @@ public class DemoStatusOverrideTests
     }
 
     [Fact]
+    public async Task AChargeStopsByItselfAtTheChargeTarget_WithTheCableStillIn()
+    {
+        var telemetry = new DemoTelemetryRepository();
+        await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 65, IsCharging = true });
+
+        var done = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 80 });
+
+        Assert.Equal((false, true, "CHARGE_DONE"), (done.IsCharging, done.ChargerConnected, done.BmsChargeStatus));
+        Assert.Equal(0, done.ObcPowerSinglePhase);
+        Assert.Null(done.RemainingChargingTime);
+    }
+
+    [Fact]
+    public async Task LoweringTheChargeTargetBelowTheLevel_EndsTheCharge()
+    {
+        var telemetry = new DemoTelemetryRepository();
+        await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = 65, IsCharging = true });
+
+        telemetry.ApplyCommand(Zs, "charge-target", "60");
+        var done = (await telemetry.GetMergedLatestAsync(Zs, TestContext.Current.CancellationToken))!;
+
+        Assert.Equal((false, true, 60), (done.IsCharging, done.ChargerConnected, done.SocTargetPercent));
+    }
+
+    [Fact]
     public async Task AFastCharge_ShowsItsPowerAtTheBattery_AndThePowerSentWins()
     {
         var telemetry = new DemoTelemetryRepository();
