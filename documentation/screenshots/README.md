@@ -114,6 +114,14 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The 12V battery dialog: where the battery rested each day of the last month, its lowest reading with the car parked, as a line well above a dashed warning line at 12.0 V; under it the lowest day, no days below the warning level, and the battery holding steady](desktop-battery-12v.webp)
 
+### Charging now
+
+![The dashboard while the car charges: a card above the others with the battery level as a bar and its charge target, the charge power, the time left and when it will be ready, and a green border that breathes](desktop-dashboard-charging.webp)
+
+The same card once the charge is done and the cable is still in: the border turns blue and stops breathing, and the figures that need a charge show a dash.
+
+![The dashboard with the charge done and the car still plugged in: the card above the others in a still blue border, at the charge target, with a dash for the power and the time left](desktop-dashboard-charged.webp)
+
 ### Light theme
 
 ![The dashboard in the light theme](desktop-dashboard-light.webp)
@@ -149,8 +157,10 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-login.webp" alt="The sign-in page on a phone" width="180"> | <img src="mobile-menu.webp" alt="The menu open on a phone: the pages, then the car, its connection, Refresh and the info button, Settings, and the account with its initials" width="180"> | <img src="mobile-notifications.webp" alt="The notifications dialog on a phone, its tabs beside the title" width="180"> | <img src="mobile-connection.webp" alt="The Connection dialog on a phone" width="180"> |
 | **How fresh the data is** | **How long to keep climate on** | **Climate kept on longer** | **Account** |
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
-| **12V battery** | **One favourite route** | **Walk-away locking** | |
-| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | |
+| **12V battery** | **One favourite route** | **Walk-away locking** | **Charging now** |
+| <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charging card above the others" width="180"> |
+| **Charge complete** | | | |
+| <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in, the charging card in a still blue border" width="180"> | | | |
 
 <!-- markdownlint-enable MD033 -->
 

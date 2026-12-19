@@ -74,6 +74,7 @@ async function mountView() {
         LocationMapWidget: true,
         DashboardMapBackdrop: true,
         DashboardParkingSpot: true,
+        ChargingNowCard: { template: '<div class="charging-now-stub" />' },
         CardInfoWrap: { template: '<div><slot /></div>' },
         DashboardCardContent: {
           props: ['cardId'],
@@ -162,6 +163,37 @@ describe('DashboardView', () => {
     expect(shown).toEqual(expect.arrayContaining(['evBattery', 'odometer', 'battery12v', 'doors']))
     expect(shown).not.toContain('fuelLevel')
     expect(shown).not.toContain('rdw')
+  })
+
+  describe('the charging-now card', () => {
+    const charging = { ...parked, isCharging: true } as unknown as TelemetrySnapshot
+
+    it('stands above the overview and the cards while the car charges', async () => {
+      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
+      const wrapper = await mountView()
+
+      const html = wrapper.html()
+      expect(wrapper.find('.charging-now-stub').exists()).toBe(true)
+      // Wrapped like the other cards, so it gets their info button.
+      expect(wrapper.find('.charging-now-wrap .charging-now-stub').exists()).toBe(true)
+      expect(html.indexOf('charging-now-stub')).toBeLessThan(html.indexOf('class="card"'))
+    })
+
+    it('is not there once switched off in the settings', async () => {
+      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
+      useDashboardSettingsStore(pinia).showChargingCard = false
+      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
+    })
+
+    it('is not there while the car is not charging', async () => {
+      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
+    })
+
+    it('is not there for a car that never plugs in', async () => {
+      vi.mocked(vehicleApi.list).mockResolvedValue([car('hev')])
+      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
+      expect((await mountView()).find('.charging-now-stub').exists()).toBe(false)
+    })
   })
 
   // A command card has nothing to show offline: its slot goes too, info button and all, so the grid

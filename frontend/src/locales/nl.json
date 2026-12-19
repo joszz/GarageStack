@@ -84,6 +84,7 @@
     "cardInfoBtn": "Kaartinformatie",
     "openFullMap": "Volledige kaart openen",
     "cardDesc": {
+      "chargingNow": "Staat bovenaan zolang de auto is aangesloten. Laden: het laadniveau en het doel, het vermogen, de resterende tijd en wanneer het klaar is, wat de lading al heeft toegevoegd en het bereik, met een groene rand die ademt. Lading voltooid: een stilstaande blauwe rand, met wat de laatste lading toevoegde. Aangesloten maar niet aan het laden: een stilstaande oranje rand. Tik op de kaart voor de vermogenscurve en de overige details.",
       "location": "De laatst bekende locatie van de auto op een kleine kaart. Klik op de kaart of de uitklapknop voor de volledige kaart, of op de routeknop voor kaartopties.",
       "fuelLevel": "Huidig brandstofniveau van de tank als percentage.",
       "fuelRange": "Geschatte resterende rijafstand op basis van het huidige brandstofniveau.",
@@ -340,6 +341,21 @@
     "lastTrip": "Laatste rit",
     "noTrips": "Geen ritten",
     "remainingCharge": "Laadtijd",
+    "chargingNow": {
+      "title": "Nu aan het laden",
+      "titleComplete": "Lading voltooid, aangesloten",
+      "titleIdle": "Aangesloten, laadt niet",
+      "target": "Doel {percent}%",
+      "readyAt": "Klaar om",
+      "power": "Vermogen",
+      "remaining": "Resterend",
+      "added": "Toegevoegd",
+      "range": "Bereik",
+      "stop": "Laden stoppen",
+      "openDetails": "Nu aan het laden, details tonen",
+      "started": "Gestart",
+      "inBattery": "In de accu"
+    },
     "chargingSession": {
       "title": "Laadsessie",
       "power": "Boordlader vermogen",
@@ -767,7 +783,9 @@
       "cardInfoIcons": "Info-iconen tonen",
       "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
       "mapBackdrop": "Kaart achter het dashboard",
-      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart."
+      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
+      "chargingCard": "Laadkaart bovenaan",
+      "chargingCardDesc": "Toont een kaart boven alles zolang de auto is aangesloten: laden, lading voltooid, of kabel aangesloten zonder te laden."
     },
     "map": {
       "placeNames": "Plaatsnamen tonen",

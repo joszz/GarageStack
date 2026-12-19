@@ -390,6 +390,20 @@ describe('SettingsModal without the server', () => {
 })
 
 describe('SettingsModal appearance', () => {
+  it('switches the charging card off and back on', async () => {
+    const { wrapper } = await render()
+    const settings = useDashboardSettingsStore(pinia)
+    const toggle = panel(wrapper, 'general').get('#footer-toggle-charging-card')
+    expect(panel(wrapper, 'general').text()).toContain(en.settings.dashboard.chargingCard)
+    expect((toggle.element as HTMLInputElement).checked).toBe(true)
+
+    await toggle.setValue(false)
+    expect(settings.showChargingCard).toBe(false)
+
+    await toggle.setValue(true)
+    expect(settings.showChargingCard).toBe(true)
+  })
+
   it('switches the map behind the dashboard on and back off, for the old layout', async () => {
     const { wrapper } = await render()
     const settings = useDashboardSettingsStore(pinia)
