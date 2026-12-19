@@ -201,7 +201,7 @@
   .edit-mode-bar {
     position: fixed;
     inset-inline: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    bottom: calc(var(--bottom-bar-height) + max(1rem, env(safe-area-inset-bottom)));
     z-index: var(--z-edit-bar);
     display: flex;
     align-items: center;

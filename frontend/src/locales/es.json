@@ -32,6 +32,14 @@
     "planner": "Planificador",
     "logs": "Registros",
     "menuLabel": "Menú",
+    "mainLabel": "Principal",
+    "more": "Más",
+    "bar": {
+      "dashboard": "Panel",
+      "statistics": "Estadísticas",
+      "map": "Mapa",
+      "tripLog": "Viajes"
+    },
     "vehicle": "Coche"
   },
   "chargeHistory": {

@@ -1,5 +1,5 @@
-/* The app shell: the frame every page sits in, with its sidebar, the top bar on a phone and the
-   main column. main.ts loads this before main.css, whose phone and tablet rules
+/* The app shell: the frame every page sits in, with its sidebar, the top and bottom bars on a
+   phone and the main column. main.ts loads this before main.css, whose phone and tablet rules
    come after the rules they adjust. */
 
 /* ── App shell ────────────────────────────────────────────── */
@@ -19,14 +19,12 @@
 
 /* ── Mobile topbar ────────────────────────────────────────── */
 
-/* The top bar's icon buttons: one size, one icon size, one gap. The menu button reaches past the
-   gutter by the room around its icon, so the icon starts on the cards' left edge; the bell stops
-   short by its count's inset (see .mobile-topbar__actions). Frosted glass over the page that
-   scrolls under it. */
+/* The top bar's icon buttons: one size, one icon size, one gap. The page's title starts on the
+   cards' left edge; the bell stops short by its count's inset (see .mobile-topbar__actions).
+   Frosted glass over the page that scrolls under it. */
 .mobile-topbar {
   --topbar-gap: 0.25rem;
   --topbar-icon-size: 1.15rem;
-  --topbar-icon-inset: calc((var(--touch-target) - var(--topbar-icon-size)) / 2);
   --topbar-badge-inset: 2px;
 
   display: none;
@@ -97,24 +95,6 @@
   }
 }
 
-.hamburger {
-  background: none;
-  border: none;
-  color: var(--color-text);
-  font-size: 1.25rem;
-  cursor: pointer;
-
-  /* As large as the top bar's other buttons, so the row shares one middle. */
-  width: var(--touch-target);
-  height: var(--touch-target);
-  margin-left: calc(-1 * var(--topbar-icon-inset));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
 /* The page's own buttons (teleported in by ViewHeader) and the bell, as one group. The bell's
    count is the furthest right anything goes: it ends on the cards' right edge, as the menu icon
    starts on their left one. */
@@ -138,10 +118,6 @@
 /* Only a place for the teleported buttons to land: they join the group's own row. */
 .mobile-topbar__slot {
   display: contents;
-}
-
-.hamburger:hover {
-  background: var(--color-surface-2);
 }
 
 /* The page's heading, with its caption as a second line under it (ViewHeader moves both here on
@@ -200,6 +176,79 @@
   margin-left: -0.1rem;
   font-size: 0.8rem;
   transform: translateY(-0.55rem);
+}
+
+/* ── Bottom bar (phone) ───────────────────────────────────── */
+
+/* The main pages and More, which opens the rest of the menu as a sheet (see .sidebar on a phone).
+   A row under the page rather than over it, so the page ends above it and nothing needs room made
+   for it. The room it takes, safe area included, is --bottom-bar-height (main.css), which what
+   floats over the page's bottom edge keeps clear of. Shown on a phone only. */
+.bottom-nav {
+  display: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--bottom-bar-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.bottom-nav__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.7063rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* One height for every icon, so the labels share a line whichever page is open. */
+.bottom-nav__icon {
+  height: 1.5rem;
+  font-size: 1.375rem;
+}
+
+/* A long translation ends in an ellipsis rather than running into its neighbour. */
+.bottom-nav__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The page that is open: a bar on the item's top edge and the accent colour, with nothing around
+   the icon that would move its label. */
+.bottom-nav__item.active {
+  color: var(--color-primary-light);
+}
+
+.bottom-nav__item.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 2.5rem;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: var(--color-primary-light);
+}
+
+.bottom-nav__item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
 }
 
 /* ── Backdrop ─────────────────────────────────────────────── */
