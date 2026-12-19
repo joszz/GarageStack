@@ -50,7 +50,7 @@ function limitButtons(wrapper: ReturnType<typeof mountCard>) {
 }
 
 function targetButton(wrapper: ReturnType<typeof mountCard>) {
-  return wrapper.find('.modal-btn-group button:not([aria-pressed])')
+  return wrapper.find('.form-stack button')
 }
 
 describe('HvBatteryCard', () => {
