@@ -519,14 +519,14 @@
   /* Room above the car for it: the diagram has little empty space over the front tyres, so the
      car moves down and the dial takes the space above it. */
   .tyre-car-wrap--charge:has(.charge-gauge) {
-    margin-top: 3rem;
+    margin-top: 1.5rem;
   }
 
   .charge-gauge {
-    top: -3rem;
+    top: -1.5rem;
     right: auto;
     left: 50%;
-    width: min(192px, 67%);
+    width: min(160px, 56%);
     transform: translateX(-50%);
   }
 
@@ -544,13 +544,13 @@
   }
 
   .charge-gauge__value--wide {
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     fill: var(--color-text);
   }
 
   .charge-gauge__unit--wide {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   /* On the arc's middle, a little above its baseline. */
