@@ -469,6 +469,10 @@
   overflow: visible;
 }
 
+.charge-gauge__svg--wide {
+  display: none;
+}
+
 .charge-gauge__progress {
   fill: none;
   stroke: var(--charge-color);
@@ -507,6 +511,53 @@
   left: 50%;
   font-size: 1.25rem;
   transform: translate(-50%, -50%);
+}
+
+/* On a phone: the wide half circle across the top of the overview, centred over the car, with the
+   time left as large as the arc has room for. The corner dial is hidden. */
+@media (width < 768px) {
+  /* Room above the car for it: the diagram has little empty space over the front tyres, so the
+     car moves down and the dial takes the space above it. */
+  .tyre-car-wrap--charge:has(.charge-gauge) {
+    margin-top: 4.5rem;
+  }
+
+  .charge-gauge {
+    top: -4.5rem;
+    right: auto;
+    left: 50%;
+    width: min(240px, 84%);
+    transform: translateX(-50%);
+  }
+
+  .charge-gauge__svg--dial {
+    display: none;
+  }
+
+  .charge-gauge__svg--wide {
+    display: block;
+  }
+
+  .charge-gauge__track--wide,
+  .charge-gauge__progress--wide {
+    stroke-width: 9;
+  }
+
+  .charge-gauge__value--wide {
+    font-size: 24px;
+    font-weight: 700;
+    fill: var(--color-text);
+  }
+
+  .charge-gauge__unit--wide {
+    font-size: 11px;
+  }
+
+  /* On the arc's middle, a little above its baseline. */
+  .charge-gauge__icon {
+    top: 62%;
+    font-size: 1.75rem;
+  }
 }
 
 .charge-line {

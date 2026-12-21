@@ -9,6 +9,20 @@ export const DIAL_CY = 48
 export const DIAL_R = 36
 export const DIAL_ARC_LENGTH = 1.5 * Math.PI * DIAL_R
 
+/**
+ * The wide dial a phone's charge gauge uses, spanning the width above the car: a half circle in a
+ * 200 by 108 box, running left to right over the top. Its fill takes the same dash offset form.
+ */
+export const WIDE_DIAL_VIEWBOX = '0 0 200 108'
+export const WIDE_DIAL_R = 88
+export const WIDE_DIAL_ARC_LENGTH = Math.PI * WIDE_DIAL_R
+export const WIDE_DIAL_ARC_PATH = `M ${100 - WIDE_DIAL_R} 100 A ${WIDE_DIAL_R} ${WIDE_DIAL_R} 0 0 1 ${100 + WIDE_DIAL_R} 100`
+
+/** The dash offset that fills the wide arc up to a share of it, 0 to 1. */
+export function wideDialDashOffset(fraction: number): number {
+  return WIDE_DIAL_ARC_LENGTH * (1 - clampFraction(fraction))
+}
+
 const START_DEG = -135
 const SWEEP_DEG = 270
 

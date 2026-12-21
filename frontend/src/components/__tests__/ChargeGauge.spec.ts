@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { ChargingNow } from '@/composables/useChargingNow'
 import ChargeGauge from '../carDiagram/ChargeGauge.vue'
-import { DIAL_ARC_LENGTH } from '../carDiagram/gaugeDial'
+import { DIAL_ARC_LENGTH, WIDE_DIAL_ARC_LENGTH } from '../carDiagram/gaugeDial'
 
 function charge(values: Partial<ChargingNow> = {}): ChargingNow {
   return {
@@ -78,6 +78,40 @@ describe('ChargeGauge', () => {
     const wrapper = render({ state, power: null, remaining: null })
     expect(wrapper.find('.charge-gauge__value').exists()).toBe(false)
     expect(wrapper.find('.charge-gauge__icon').attributes('data-icon')).toBe(icon)
+  })
+
+  describe('the wide dial a phone shows', () => {
+    it('fills the half circle by the same share as the corner dial', () => {
+      const progress = render().find('.charge-gauge__progress--wide')
+      expect(Number(progress.attributes('stroke-dashoffset'))).toBeCloseTo(
+        WIDE_DIAL_ARC_LENGTH * 0.4,
+      )
+    })
+
+    it('puts the time left in it, with the power and the kind of charge on one line', () => {
+      const wrapper = render()
+      expect(wrapper.find('.charge-gauge__value--wide').text()).toBe('1h 33m')
+      expect(wrapper.find('.charge-gauge__unit--wide').text()).toBe('6.8 kW \u00b7 AC')
+    })
+
+    it('puts the power alone in it when the car gives no time left', () => {
+      const wrapper = render({ remaining: null })
+      expect(wrapper.find('.charge-gauge__value--wide').text()).toBe('6.8')
+      expect(wrapper.find('.charge-gauge__unit--wide').text()).toBe('kW \u00b7 AC')
+    })
+
+    it('has no text, and no arc fill without a level, for a car that gives neither', () => {
+      const wrapper = render({
+        state: 'complete',
+        power: null,
+        remaining: null,
+        kind: null,
+        progress: null,
+      })
+      expect(wrapper.find('.charge-gauge__value--wide').exists()).toBe(false)
+      expect(wrapper.find('.charge-gauge__unit--wide').exists()).toBe(false)
+      expect(wrapper.find('.charge-gauge__progress--wide').exists()).toBe(false)
+    })
   })
 
   it('is a button named for what it opens', async () => {
