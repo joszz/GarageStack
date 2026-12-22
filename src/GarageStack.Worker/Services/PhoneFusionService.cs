@@ -38,6 +38,7 @@ public class PhoneFusionService(
         var repo = scope.ServiceProvider.GetRequiredService<IPhoneFusionRepository>();
         var client = scope.ServiceProvider.GetRequiredService<IDawarichClient>();
         var positions = scope.ServiceProvider.GetRequiredService<IPhonePositionRepository>();
+        var unknownDriver = scope.ServiceProvider.GetRequiredService<UnknownDriverAlert>();
         if (dawarich) await repo.QueueBackfillAsync(ct);
         foreach (var id in await repo.PendingAsync(now.UtcDateTime.AddMinutes(-options.FusionDelayMinutes), BatchSize, dawarich, ct))
         {
@@ -61,8 +62,11 @@ public class PhoneFusionService(
                 var applied = await repo.CompleteAsync(work, result, now.UtcDateTime, ct);
                 _attempts.Remove(id);
                 if (applied is { } outcome)
+                {
                     logger.LogInformation("Phone fusion trip {TripId}: {Outcome}, {Added} points added",
                         id, outcome, outcome == PhoneFusionOutcome.Fused ? result.Points.Count - work.Points.Count : 0);
+                    await unknownDriver.CheckAsync(work, result, now.UtcDateTime, ct);
+                }
                 else
                     logger.LogInformation("Phone fusion trip {TripId} skipped after a concurrent change", id);
             }

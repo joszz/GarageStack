@@ -31,6 +31,8 @@ public static class NotificationCategories
     public const string RainWindowsOpen = "rain-windows-open";
     // Frost is forecast before the car usually leaves the place it is parked at (WEATHER_ENABLED).
     public const string FrostWarning = "frost-warning";
+    // Phone fusion found a trip driven with none of the drivers' phones on board, and each of them elsewhere.
+    public const string UnknownDriver = "unknown-driver";
     // The car reported a position away from where it parked, with the engine off.
     public const string MovedParked = "moved-parked";
     // A message from the official MG app, passed on as SAIC wrote it.
@@ -107,7 +109,7 @@ public static class NotificationCategories
     public static readonly IReadOnlySet<string> Groups = new HashSet<string>(StringComparer.Ordinal)
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, NotPluggedIn, ChargeForDeparture, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
-        WindowsOpenParked, RainWindowsOpen, FrostWarning, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
+        WindowsOpenParked, RainWindowsOpen, FrostWarning, UnknownDriver, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
         PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
     };
 

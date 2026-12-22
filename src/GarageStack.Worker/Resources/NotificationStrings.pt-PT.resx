@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Até {0} °C antes de o carro habitualmente sair, às {1}. O desembaciador do para-brisas pode ligar {2} minutos antes.</value>
   </data>
+  <data name="UnknownDriverTitle" xml:space="preserve">
+    <value>Conduzido sem um telemóvel conhecido</value>
+  </data>
+  <data name="UnknownDriverBody" xml:space="preserve">
+    <value>Na viagem que começou às {0} não seguia nenhum dos telemóveis dos seus condutores; estavam noutro sítio.</value>
+  </data>
   <data name="ChargeForDepartureTitle" xml:space="preserve">
     <value>Carregue antes de sair</value>
   </data>

@@ -53,6 +53,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'windows-open-parked': 'windowsOpenParked',
   'rain-windows-open': 'rainWindowsOpen',
   'frost-warning': 'frostWarning',
+  'unknown-driver': 'unknownDriver',
   'not-plugged-in': 'notPluggedIn',
   'charge-for-departure': 'chargeForDeparture',
   'moved-parked': 'movedParked',

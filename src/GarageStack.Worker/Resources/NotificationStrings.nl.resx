@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Tot {0} °C voordat de auto meestal vertrekt om {1}. Voorruit ontdooien kan {2} minuten eerder starten.</value>
   </data>
+  <data name="UnknownDriverTitle" xml:space="preserve">
+    <value>Gereden zonder bekende telefoon</value>
+  </data>
+  <data name="UnknownDriverBody" xml:space="preserve">
+    <value>Bij de rit die om {0} begon was geen van de telefoons van je bestuurders aan boord; ze meldden zich vanaf een andere plek.</value>
+  </data>
   <data name="ChargeForDepartureTitle" xml:space="preserve">
     <value>Laden voor vertrek</value>
   </data>

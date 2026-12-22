@@ -38,6 +38,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'windows-open-parked': ['fas', 'wind'],
   'rain-windows-open': ['fas', 'cloud-rain'],
   'frost-warning': ['fas', 'snowflake'],
+  'unknown-driver': ['fas', 'user-slash'],
   'moved-parked': ['fas', 'truck-pickup'],
   'vehicle-message': ['fas', 'message'],
   'climate-schedule': ['fas', 'calendar-days'],

@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Hasta {0} °C antes de que el coche suela salir, a las {1}. El descongelador frontal puede empezar {2} minutos antes.</value>
   </data>
+  <data name="UnknownDriverTitle" xml:space="preserve">
+    <value>Conducido sin un teléfono conocido</value>
+  </data>
+  <data name="UnknownDriverBody" xml:space="preserve">
+    <value>En el trayecto que empezó a las {0} no iba ninguno de los teléfonos de tus conductores; estaban en otro lugar.</value>
+  </data>
   <data name="ChargeForDepartureTitle" xml:space="preserve">
     <value>Carga antes de salir</value>
   </data>

@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Down to {0} °C before the car usually leaves at {1}. Front defrost can start {2} minutes before.</value>
   </data>
+  <data name="UnknownDriverTitle" xml:space="preserve">
+    <value>Driven without a known phone</value>
+  </data>
+  <data name="UnknownDriverBody" xml:space="preserve">
+    <value>The trip that started at {0} had none of your drivers' phones on board; they reported from elsewhere.</value>
+  </data>
   <data name="ChargeForDepartureTitle" xml:space="preserve">
     <value>Charge before you leave</value>
   </data>
