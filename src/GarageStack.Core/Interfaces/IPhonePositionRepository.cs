@@ -15,6 +15,12 @@ public interface IPhonePositionRepository
     /// <summary>The app's positions for the vehicle between the two moments, as phone fixes.</summary>
     Task<IReadOnlyList<PhoneFix>> GetFixesAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct);
 
+    /// <summary>
+    /// The app's trackers that sent the vehicle positions (those are kept 30 days), each with its
+    /// newest, as <see cref="PhoneFix.TrackerId"/> names them, newest first.
+    /// </summary>
+    Task<IReadOnlyList<PhoneTracker>> ListTrackersAsync(int vehicleId, CancellationToken ct);
+
     /// <summary>Every position the vehicle's trackers sent, oldest first, for the data export.</summary>
     Task<IReadOnlyList<PhonePosition>> ListAsync(int vehicleId, CancellationToken ct);
 

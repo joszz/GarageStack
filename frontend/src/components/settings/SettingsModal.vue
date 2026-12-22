@@ -18,6 +18,7 @@ import VehicleSettingsForm from './VehicleSettingsForm.vue'
 import LicensePlateSetting from './LicensePlateSetting.vue'
 import EquipmentSetting from './EquipmentSetting.vue'
 import CommutePlacesSetting from './CommutePlacesSetting.vue'
+import DriversSetting from './DriversSetting.vue'
 import AutoLockSetting from './AutoLockSetting.vue'
 import TripLogExportSetting from './TripLogExportSetting.vue'
 import NotificationTypeSettings from './NotificationTypeSettings.vue'
@@ -234,6 +235,7 @@ const languageOptions = [
             <VehicleSettingsForm v-if="vehicleStore.activeVin" />
             <AutoLockSetting v-if="vehicleStore.activeVin" :vin="vehicleStore.activeVin" />
             <CommutePlacesSetting />
+            <DriversSetting />
             <LicensePlateSetting v-if="rdw.available" />
           </template>
         </div>

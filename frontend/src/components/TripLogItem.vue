@@ -14,6 +14,7 @@ import {
 import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
 import { useUnits } from '@/composables/useUnits'
 import { useTripEnds } from '@/composables/useTripEnds'
+import { asksWhoDrove } from '@/utils/drivers'
 
 const props = defineProps<{
   entry: TripLogEntry
@@ -100,6 +101,14 @@ const purposeTitle = computed(() => {
           :title="t('tripLog.favourite')"
           role="img"
           :aria-label="t('tripLog.favourite')"
+        />
+        <font-awesome-icon
+          v-if="asksWhoDrove(entry)"
+          icon="circle-question"
+          class="list-row__mark trip-log-item__ask-driver"
+          :title="t('tripLog.driver.ask')"
+          role="img"
+          :aria-label="t('tripLog.driver.askShort')"
         />
         <font-awesome-icon
           v-if="entry.isUnseen"

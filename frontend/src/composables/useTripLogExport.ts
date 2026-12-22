@@ -1,6 +1,7 @@
 import { onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { tripLogApi, type TripLogEntry } from '@/services/tripLogApi'
+import { driversApi } from '@/services/driversApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUnits } from '@/composables/useUnits'
@@ -65,7 +66,14 @@ export function useTripLogExport() {
     error.value = null
     try {
       const { from, to } = periodRange(period)
-      const loaded = await tripLogApi.log(vin, from.toISOString(), to.toISOString())
+      // Who drove is one more column; without the drivers the file still has everything else.
+      const [loaded, drivers] = await Promise.all([
+        tripLogApi.log(vin, from.toISOString(), to.toISOString()),
+        driversApi.list(vin).then(
+          (list) => list.drivers,
+          () => [],
+        ),
+      ])
       let entries = loaded.filter((entry) => !entry.isHidden)
       if (entries.length === 0) {
         empty.value = true
@@ -85,6 +93,7 @@ export function useTripLogExport() {
         units: units.value,
         placesShown,
         vehicleType: vehicleStore.effectiveVehicleType,
+        drivers,
       })
       downloadCsv(tripLogFileName(period), csv)
     } catch (e) {

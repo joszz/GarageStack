@@ -84,6 +84,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClimateRunRepository, ClimateRunRepository>();
         services.AddScoped<IAutoLockRuleRepository, AutoLockRuleRepository>();
         services.AddScoped<ICommutePlaceRepository, CommutePlaceRepository>();
+        services.AddScoped<IVehicleDriverRepository, VehicleDriverRepository>();
         services.AddScoped<DepartureLookup>();
         services.AddScoped<FrostDefrostBooker>();
         services.AddScoped<IFavouriteRouteRepository, FavouriteRouteRepository>();

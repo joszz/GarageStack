@@ -153,6 +153,12 @@ internal sealed class DemoCar
     /// <summary>Trips a phone travelled in, fused as the Worker fuses them.</summary>
     public IReadOnlySet<long> PhoneTrips { get; init; } = new HashSet<long>();
 
+    /// <summary>Of <see cref="PhoneTrips"/>, those a second phone came along on: the trip log asks who drove.</summary>
+    public IReadOnlySet<long> SharedPhoneTrips { get; init; } = new HashSet<long>();
+
+    /// <summary>The people a visitor finds named as the car's drivers, with their phones.</summary>
+    public IReadOnlyList<DemoDriver> Drivers { get; init; } = [];
+
     /// <summary>What the day counter counts per 100 km on a trip, by trip id: the trip log's figure.</summary>
     public required Func<long, double> CounterPer100Km { get; init; }
 
@@ -163,6 +169,16 @@ internal sealed class DemoCar
 
 /// <summary>A favourite route the demo starts with: its name and two ends.</summary>
 public sealed record DemoRoute(string Name, (double Latitude, double Longitude) Start, (double Latitude, double Longitude) End);
+
+/// <summary>
+/// Someone who drives a demo car and the phone they carry: <see cref="FirstPhone"/> is the
+/// Dawarich demo tracker, <see cref="SecondPhone"/> a phone with the app installed.
+/// </summary>
+public sealed record DemoDriver(string Name, string Phone)
+{
+    public const string FirstPhone = "demo-phone";
+    public const string SecondPhone = PhonePosition.TrackerPrefix + "demo-passenger";
+}
 
 /// <summary>
 /// A place the demo starts with: its kind, name, position, for another place its purpose, and the

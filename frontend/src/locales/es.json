@@ -1,4 +1,33 @@
 {
+  "drivers": {
+    "title": "Conductores",
+    "settingDesc": "Indica quién conduce el coche y qué teléfonos llevan, para que el registro de viajes muestre quién condujo cada viaje.",
+    "manage": "Editar conductores",
+    "intro": "Un viaje en el que se desplazó el teléfono de un conductor indica que lo condujo. Cuando había teléfonos de dos conductores a bordo, el registro de viajes pregunta quién condujo. Los teléfonos vienen del GPS del teléfono en la app y de rastreadores de Dawarich vinculados.",
+    "empty": "Aún no hay conductores.",
+    "add": "Añadir conductor",
+    "edit": "Editar conductor",
+    "editDriver": "Editar {name}",
+    "phones": "Ningún teléfono | 1 teléfono | {n} teléfonos",
+    "name": "Nombre",
+    "namePlaceholder": "Alex",
+    "phonesLabel": "Teléfonos que lleva",
+    "phonesHint": "Un teléfono pertenece a un solo conductor. Los teléfonos de otro conductor no aparecen en la lista.",
+    "noPhones": "Aún no hay teléfonos. Activa el GPS del teléfono en la app de su teléfono, o vincula un rastreador de Dawarich, y aparecerá aquí.",
+    "lastSeen": "Última posición {at}",
+    "linkedTracker": "Rastreador de Dawarich vinculado",
+    "phone": {
+      "thisDevice": "Este dispositivo",
+      "app": "Teléfono con la app ({id})",
+      "dawarich": "Dawarich: {id}"
+    },
+    "save": "Guardar conductor",
+    "remove": "Quitar",
+    "confirmRemove": "¿Quitar conductor?",
+    "removeHint": "Sus viajes vuelven a quien indiquen los teléfonos que estaban a bordo.",
+    "relabelled": "Se actualizó quién condujo en 1 viaje. | Se actualizó quién condujo en {n} viajes.",
+    "noChange": "No cambió ningún viaje."
+  },
   "dawarich": {
     "title": "GPS del teléfono (Dawarich)",
     "privacy": "Las posiciones del teléfono solo se guardan cuando forman parte de un viaje del coche. Las demás se descartan.",
@@ -1190,7 +1219,14 @@
       "distance": "Distancia ({unit})",
       "fuel": "Combustible ({unit})",
       "purpose": "Propósito",
+      "driver": "Conductor",
       "notes": "Notas"
+    },
+    "driver": {
+      "label": "Quién condujo",
+      "ask": "Había teléfonos de dos conductores a bordo. ¿Quién condujo?",
+      "askShort": "¿Quién condujo?",
+      "automaticHint": "Definido según el teléfono que estaba a bordo. Elige otro conductor para cambiarlo."
     },
     "gpx": {
       "download": "GPX",
@@ -1265,7 +1301,12 @@
       "period": "Período",
       "periodDesc": "El mes, o el año completo, cuyos trayectos se muestran y suman.",
       "hiddenDesc": "Los trayectos ocultos no cuentan en ningún sitio. Muéstralos para volver a mostrar uno.",
-      "favouritesDesc": "Muestra solo los trayectos destacados. Los totales siguen contando todos los trayectos."
+      "favouritesDesc": "Muestra solo los trayectos destacados. Los totales siguen contando todos los trayectos.",
+      "driver": "Conductor",
+      "driverDesc": "Muestra solo los viajes que condujo un conductor. Los totales siguen contando todos los viajes.",
+      "anyDriver": "Cualquier conductor",
+      "unknownDriver": "Nadie conocido",
+      "driverEmpty": "Ningún viaje de este periodo coincide con el conductor."
     },
     "showHidden": "Mostrar trayecto oculto | Mostrar {n} trayectos ocultos",
     "onlyFavourites": "Solo el trayecto destacado | Solo los {n} trayectos destacados",
@@ -1591,7 +1632,17 @@
         "routeUnreadable": "La ruta de este viaje no se puede leer, por lo que no se puede editar.",
         "notJoined": "Este viaje no se unió, o se unió antes de que una unión pudiera deshacerse.",
         "joinUnreadable": "No se puede leer de qué viajes se formó este, así que la unión no se puede deshacer.",
-        "unjoinOverlaps": "Otro viaje ocupa ahora el tiempo de uno de los dos viajes, así que la unión no se puede deshacer. Cambia ese viaje primero."
+        "unjoinOverlaps": "Otro viaje ocupa ahora el tiempo de uno de los dos viajes, así que la unión no se puede deshacer. Cambia ese viaje primero.",
+        "driverUnknown": "Ese conductor no es uno de los conductores de este coche. Vuelve a cargar la página."
+      },
+      "driver": {
+        "nameRequired": "Pon un nombre al conductor.",
+        "nameTooLong": "El nombre puede tener como máximo 40 caracteres.",
+        "nameTaken": "Este coche ya tiene un conductor con ese nombre.",
+        "tooManyPhones": "Un conductor puede llevar como máximo 10 teléfonos.",
+        "phoneInvalid": "Uno de los teléfonos no es un rastreador válido.",
+        "phoneTaken": "Otro conductor de este coche ya lleva uno de estos teléfonos.",
+        "limitReached": "Un coche puede tener como máximo 10 conductores."
       },
       "push": {
         "notConfigured": "Las notificaciones push no están configuradas en este servidor.",

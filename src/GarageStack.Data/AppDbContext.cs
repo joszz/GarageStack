@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<VehiclePhoneTracker> VehiclePhoneTrackers => Set<VehiclePhoneTracker>();
     public DbSet<PhoneBackfillRequest> PhoneBackfillRequests => Set<PhoneBackfillRequest>();
     public DbSet<PhonePosition> PhonePositions => Set<PhonePosition>();
+    public DbSet<VehicleDriver> VehicleDrivers => Set<VehicleDriver>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,6 +41,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(t => new { t.VehicleId, t.TrackerId }).IsUnique();
             e.Property(t => t.TrackerId).HasMaxLength(VehiclePhoneTracker.MaxTrackerLength).IsRequired();
             e.HasOne(t => t.Vehicle).WithMany().HasForeignKey(t => t.VehicleId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<VehicleDriver>(e =>
+        {
+            e.HasKey(d => d.Id);
+            e.HasIndex(d => d.VehicleId);
+            e.Property(d => d.Name).HasMaxLength(VehicleDriver.NameMaxLength).IsRequired();
+            e.PrimitiveCollection(d => d.TrackerIds).HasDefaultValueSql("'{}'::text[]");
+            e.HasOne(d => d.Vehicle).WithMany().HasForeignKey(d => d.VehicleId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PhoneBackfillRequest>(e =>
         {
@@ -137,6 +146,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .WithMany()
              .HasForeignKey(t => t.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
+            // Removing a driver leaves their trips without one, to be labelled again by the phones.
+            e.HasOne<VehicleDriver>()
+             .WithMany()
+             .HasForeignKey(t => t.DriverId)
+             .OnDelete(DeleteBehavior.SetNull);
+            // Trips from before drivers existed had nobody on board.
+            e.PrimitiveCollection(t => t.OnBoardDriverIds).HasDefaultValueSql("'{}'::integer[]");
+            e.PrimitiveCollection(t => t.PhoneTrackerIds).HasDefaultValueSql("'{}'::text[]");
+            e.Ignore(t => t.DriverLabel);
         });
 
         modelBuilder.Entity<PushSubscription>(e =>

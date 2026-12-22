@@ -16,6 +16,7 @@ internal sealed class DataExport(
     IMaintenanceRepository maintenance,
     IClimateScheduleRepository schedules,
     ICommutePlaceRepository places,
+    IVehicleDriverRepository drivers,
     INotificationRepository notifications,
     IUserSettingsRepository settings,
     IPhoneFusionRepository phones,
@@ -43,7 +44,8 @@ internal sealed class DataExport(
                 ["settings.json"] = "The settings of the account that made the export, by section",
                 ["notifications.json"] = "The notifications in the bell, archived ones included",
                 ["vehicles/{vin}/vehicle.json"] = "The car as GarageStack knows it",
-                ["vehicles/{vin}/trips.json"] = "Every saved trip, with its places, odometer readings, purpose and notes",
+                ["vehicles/{vin}/trips.json"] = "Every saved trip, with its places, odometer readings, purpose, notes and driver",
+                ["vehicles/{vin}/drivers.json"] = "The car's drivers and the phones they carry",
                 ["vehicles/{vin}/maintenance.json"] = "Maintenance items, each with its service history",
                 ["vehicles/{vin}/climate-schedules.json"] = "Climate schedules",
                 ["vehicles/{vin}/commute-places.json"] = "Home, work and other places, with the purpose of an other place",
@@ -148,6 +150,14 @@ internal sealed class DataExport(
                 p.Purpose,
                 p.Notify,
                 p.PlugInBelowPercent,
+            }), ct);
+
+            await ZipExport.WriteJsonAsync(zip, $"{folder}/drivers.json", (await drivers.ListAsync(car.Id, ct)).Select(d => new
+            {
+                // The id a trip's DriverId names.
+                d.Id,
+                d.Name,
+                d.TrackerIds,
             }), ct);
 
             await ZipExport.WriteCsvAsync(zip, $"{folder}/telemetry.csv", ZipExport.TelemetryColumns, telemetry.StreamAllAsync(car.Id, ct: ct), ct);

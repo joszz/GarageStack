@@ -117,6 +117,34 @@ public class Trip
     /// </summary>
     public bool IsFavourite { get; set; }
 
+    /// <summary>Who drove it (<see cref="VehicleDriver"/>); null while nobody is known.</summary>
+    public int? DriverId { get; set; }
+
+    /// <summary>
+    /// Whether someone chose <see cref="DriverId"/>. Only a driver the phones set is set again when
+    /// the drivers or their phones change.
+    /// </summary>
+    public bool DriverIsManual { get; set; }
+
+    /// <summary>The drivers one of whose phones travelled in the trip; two or more ask who drove.</summary>
+    public List<int> OnBoardDriverIds { get; set; } = [];
+
+    /// <summary>The phones phone fusion found travelling in the trip, as <see cref="PhoneFix.TrackerId"/> names them.</summary>
+    public List<string> PhoneTrackerIds { get; set; } = [];
+
+    /// <summary>Who drove it, as the trip repositories pass it around.</summary>
+    public TripDriverLabel DriverLabel
+    {
+        get => new(DriverId, DriverIsManual, OnBoardDriverIds, PhoneTrackerIds);
+        set
+        {
+            DriverId = value.DriverId;
+            DriverIsManual = value.IsManual;
+            OnBoardDriverIds = [.. value.OnBoard];
+            PhoneTrackerIds = [.. value.Phones];
+        }
+    }
+
     /// <summary>
     /// The two trips this one was joined from, as a JSON <see cref="TripJoinSnapshot"/>, so the join
     /// can be undone. Null for a trip that was never joined, or joined before this was kept.

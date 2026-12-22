@@ -362,10 +362,20 @@
   margin-bottom: 0.4rem;
 }
 
-.trip-log-purpose {
+/* The car's drivers share their row the same way. */
+.trip-log-purpose,
+.trip-log-driver {
   flex: 1;
   min-width: 0;
   padding-inline: 0.4rem;
+}
+
+/* Two drivers' phones went along: the line under the drivers asks which of them drove. */
+.trip-log-detail__ask-driver {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-warning-text);
 }
 
 .trip-log-detail__notes {
@@ -395,6 +405,11 @@
 .trip-log-item__favourite,
 .trip-log-detail__star--on svg {
   color: var(--color-warning);
+}
+
+/* A trip that asks who drove, in the list as under its drivers in the detail. */
+.trip-log-item__ask-driver {
+  color: var(--color-warning-text);
 }
 
 /* ── Phones ───────────────────────────────────────────────── */

@@ -11,6 +11,8 @@ import {
 import type { UnitFormatter } from '@/utils/units'
 import type { VehicleType } from '@/services/vehicleApi'
 import { energyUnit } from '@/utils/energy'
+import type { VehicleDriver } from '@/services/driversApi'
+import { driverName } from '@/utils/drivers'
 
 // `t` is injected rather than obtained via useI18n() so this stays a plain, directly testable
 // function, as in tripRows.
@@ -24,6 +26,8 @@ export interface TripLogCsvContext {
   placesShown: boolean
   /** A plain hybrid's log gets a column for the fuel each trip burned. */
   vehicleType: VehicleType
+  /** The car's drivers: a car with any gets a column for who drove, blank where nobody is known. */
+  drivers?: readonly VehicleDriver[]
 }
 
 /**
@@ -31,11 +35,12 @@ export interface TripLogCsvContext {
  * date, where from and where to, the odometer at either end, the distance, and whether the trip
  * was business or private. Times and notes ride along; a trip nobody classified yet has a blank
  * purpose rather than a guess. A plain hybrid's log adds the fuel each trip burned, blank for a
- * trip the car sent no readings for.
+ * trip the car sent no readings for. A car with drivers adds who drove.
  */
 export function tripLogCsv(entries: readonly TripLogEntry[], ctx: TripLogCsvContext): string {
-  const { t, units, placesShown, vehicleType } = ctx
+  const { t, units, placesShown, vehicleType, drivers = [] } = ctx
   const withFuel = energyUnit(vehicleType) === 'litres'
+  const withDriver = drivers.length > 0
   const volume = (entry: TripLogEntry) => {
     const fuel = tripFuel(entry, vehicleType)
     return fuel === null ? null : Math.round(units.convert('volume', fuel.litres) * 100) / 100
@@ -56,6 +61,7 @@ export function tripLogCsv(entries: readonly TripLogEntry[], ctx: TripLogCsvCont
     t('tripLog.csv.distance', unit),
     ...(withFuel ? [t('tripLog.csv.fuel', { unit: units.symbol('volume') })] : []),
     t('tripLog.csv.purpose'),
+    ...(withDriver ? [t('tripLog.csv.driver')] : []),
     t('tripLog.csv.notes'),
   ]
 
@@ -70,6 +76,7 @@ export function tripLogCsv(entries: readonly TripLogEntry[], ctx: TripLogCsvCont
     distance(loggedDistanceKm(entry)),
     ...(withFuel ? [volume(entry)] : []),
     entry.purpose ? t(`tripLog.purpose.${entry.purpose}`) : null,
+    ...(withDriver ? [driverName(drivers, entry.driverId)] : []),
     entry.notes,
   ])
 

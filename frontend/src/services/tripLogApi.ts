@@ -62,6 +62,12 @@ export interface TripLogEntry {
   isJoined?: boolean
   /** No poll caught the car driving it: its route is a line between where it stood. */
   isUnseen?: boolean
+  /** Who drove it (a driver's id), null while nobody is known. */
+  driverId?: number | null
+  /** The phones on board said who drove, rather than someone choosing. */
+  driverIsAutomatic?: boolean
+  /** The drivers whose phones travelled in it; two or more without a driver ask who drove. */
+  onBoardDriverIds?: number[]
 }
 
 /**
@@ -131,6 +137,9 @@ export const tripLogApi = {
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/hidden`, 'PUT', { hidden }),
   setFavourite: (vin: string, id: number, favourite: boolean) =>
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/favourite`, 'PUT', { favourite }),
+  // Null hands the choice back to the phones on board.
+  setDriver: (vin: string, id: number, driverId: number | null) =>
+    requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/driver`, 'PUT', { driverId }),
   // Joins the trip with the saved trip after it; the joined trip keeps this one's id.
   mergeWithNext: (vin: string, id: number) =>
     requestJson<TripLogEntry>(`/api/vehicles/${vin}/trips/${id}/merge-next`, 'POST'),

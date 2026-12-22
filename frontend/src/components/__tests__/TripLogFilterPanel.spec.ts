@@ -20,9 +20,19 @@ function mountPanel(props: {
   favouriteCount?: number
   routeId?: number | null
   routes?: { id: number; name: string }[]
+  driver?: number | 'unknown' | null
+  drivers?: { id: number; name: string }[]
 }) {
   return mount(TripLogFilterPanel, {
-    props: { onlyFavourites: false, favouriteCount: 0, routeId: null, routes: [], ...props },
+    props: {
+      onlyFavourites: false,
+      favouriteCount: 0,
+      routeId: null,
+      routes: [],
+      driver: null,
+      drivers: [],
+      ...props,
+    },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, teleport: InlineTeleport } },
   })
 }
@@ -157,5 +167,40 @@ describe('TripLogFilterPanel', () => {
     wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0 })
     await wrapper.get('.toolbar-panel__btn').trigger('click')
     expect(wrapper.find('select[aria-label="Favourite route"]').exists()).toBe(false)
+  })
+
+  it('narrows to one driver or to trips nobody is known to have driven, and counts it', async () => {
+    const drivers = [
+      { id: 1, name: 'Sam' },
+      { id: 2, name: 'Robin' },
+    ]
+    wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0, drivers })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+
+    const select = wrapper.get(`select[aria-label="${en.tripLog.filter.driver}"]`)
+    expect(select.findAll('option').map((o) => o.text())).toEqual([
+      en.tripLog.filter.anyDriver,
+      'Sam',
+      'Robin',
+      en.tripLog.filter.unknownDriver,
+    ])
+    await select.setValue('2')
+    await select.setValue('unknown')
+    expect(wrapper.emitted('update:driver')).toEqual([[2], ['unknown']])
+    wrapper.unmount()
+
+    wrapper = mountPanel({
+      period: thisMonth,
+      showHidden: false,
+      hiddenCount: 0,
+      driver: 1,
+      drivers,
+    })
+    expect(count()).toBe('1')
+    wrapper.unmount()
+
+    wrapper = mountPanel({ period: thisMonth, showHidden: false, hiddenCount: 0 })
+    await wrapper.get('.toolbar-panel__btn').trigger('click')
+    expect(wrapper.find(`select[aria-label="${en.tripLog.filter.driver}"]`).exists()).toBe(false)
   })
 })

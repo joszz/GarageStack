@@ -59,7 +59,14 @@ public sealed record TripLogEntry(
     double? BatteryStartHvSocKwh = null,
     double? BatteryEndHvSocKwh = null,
     double? BatteryStartHvTotalCapacityKwh = null,
-    double? BatteryEndHvTotalCapacityKwh = null);
+    double? BatteryEndHvTotalCapacityKwh = null,
+    // Who drove it (Trip.DriverId), and whether the phones on board said so rather than someone.
+    int? DriverId = null,
+    bool DriverIsAutomatic = false)
+{
+    /// <summary>The drivers whose phones travelled in it (Trip.OnBoardDriverIds): two or more without a driver ask who drove.</summary>
+    public IReadOnlyList<int> OnBoardDriverIds { get; init; } = [];
+}
 
 /// <summary>How joining a trip with the next one went (<see cref="Interfaces.ITripRepository.MergeWithNextAsync"/>).</summary>
 public enum TripMergeOutcome

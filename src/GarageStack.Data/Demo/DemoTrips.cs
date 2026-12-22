@@ -11,6 +11,7 @@ namespace GarageStack.Data.Demo;
 internal sealed class DemoTrips
 {
     private readonly DemoCar _car;
+    private readonly Dictionary<long, IReadOnlyList<string>> _phones = [];
 
     public DemoTrips(DemoCar car)
     {
@@ -32,6 +33,9 @@ internal sealed class DemoTrips
 
     /// <summary>The finished trips as the trip log first shows them, oldest first.</summary>
     public IReadOnlyList<TripLogEntry> Log { get; }
+
+    /// <summary>The phones fusion found travelling in each trip one went along on, by trip id.</summary>
+    public IReadOnlyDictionary<long, IReadOnlyList<string>> Phones => _phones;
 
     /// <summary>Where the car is now: partway through the trip it is driving, or where the last one ended.</summary>
     public TripPoint Position => All[^1].Points[^1];
@@ -60,10 +64,13 @@ internal sealed class DemoTrips
     private TripDto WithPhone(TripDto trip)
     {
         if (trip.Id is not { } id || !_car.PhoneTrips.Contains(id)) return trip;
-        var result = TripPhoneFusion.Apply(trip.Points, null, null, [.. PhoneFixes(trip.Points, "demo-phone")]);
-        return result.Outcome == PhoneFusionOutcome.Fused
-            ? trip with { Points = result.Points, PointCount = result.Points.Count }
-            : throw new InvalidOperationException($"Demo trip {id} found no phone to fuse.");
+        IEnumerable<PhoneFix> fixes = PhoneFixes(trip.Points, DemoDriver.FirstPhone);
+        if (_car.SharedPhoneTrips.Contains(id)) fixes = fixes.Concat(PhoneFixes(trip.Points, DemoDriver.SecondPhone));
+        var result = TripPhoneFusion.Apply(trip.Points, null, null, [.. fixes]);
+        if (result.Outcome != PhoneFusionOutcome.Fused)
+            throw new InvalidOperationException($"Demo trip {id} found no phone to fuse.");
+        _phones[id] = result.MatchedTrackerIds;
+        return trip with { Points = result.Points, PointCount = result.Points.Count };
     }
 
     // The odometer is counted back from the live reading, so the readings run on from one trip to

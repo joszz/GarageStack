@@ -120,6 +120,17 @@ export const SHOTS = [
     prepare: filterTripLogOnRoute,
     after: unfilterTripLog,
   },
+  // The trip both demo drivers' phones went along on, its details asking who drove. Only a window
+  // wide enough shows the details beside the list.
+  {
+    file: 'trip-log-driver',
+    path: '/trip-log',
+    devices: ['desktop'],
+    detail: true,
+    prepare: askWhoDrove,
+    after: unfilterTripLog,
+    scrolled: true,
+  },
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
   // The climate schedules and the maintenance, with what comes up next of both.
   { file: 'planner', path: '/planner' },
@@ -455,6 +466,23 @@ async function filterTripLogOnRoute(page) {
   })
   await page.reload()
   await page.locator('.trip-log-route .status-card').waitFor()
+  await settled(page)
+}
+
+// The year's trips, so the shared trip is listed whatever day the demo started, with that trip
+// picked in the middle of the list and its details scrolled to who drove.
+async function askWhoDrove(page) {
+  await saveSettings(page, 'ui', { tripLogPeriod: { year: new Date().getFullYear(), month: null } })
+  await page.reload()
+  const row = page.locator('.trip-log-item', { has: page.locator('.trip-log-item__ask-driver') })
+  await row.locator('.list-row__select').click()
+  const question = page.locator('.list-detail__panel .trip-log-detail__ask-driver')
+  await question.waitFor()
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await question.evaluate((el) => {
+    const panel = el.closest('.list-detail__panel')
+    panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 160
+  })
   await settled(page)
 }
 

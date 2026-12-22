@@ -143,6 +143,35 @@ public class PhoneFusionRepositoryPostgresTests
     }
 
     [Fact]
+    public async Task APhoneOnBoard_SaysWhoDrove_AndRemovingTheDriverLeavesNobody()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var id = await SeedAsync(db, ct);
+        var sam = new VehicleDriver { VehicleId = 1, Name = "Sam", TrackerIds = ["fake-phone"] };
+        db.VehicleDrivers.Add(sam);
+        await db.SaveChangesAsync(ct);
+        var repo = Phones(db);
+        await repo.SetAsync(1, ["fake-phone"], Start.AddDays(-1), ct);
+        var work = (await repo.ReadWorkAsync(id, dawarich: true, ct))!;
+
+        await repo.CompleteAsync(work, new(Points, PhoneFusionOutcome.NoMatch) { MatchedTrackerIds = ["fake-phone"] }, Start, ct);
+        var trips = new TripRepository(db, new TelemetryRepository(db));
+        var entry = Assert.Single(await trips.GetLogEntriesAsync(1, [id], ct));
+        Assert.Equal((sam.Id, true), (entry.DriverId, entry.DriverIsAutomatic));
+        Assert.Equal([sam.Id], entry.OnBoardDriverIds);
+
+        // The foreign key lets go of the driver; labelling again by the drivers left finds nobody.
+        await new VehicleDriverRepository(db).DeleteAsync(1, sam.Id, ct);
+        db.ChangeTracker.Clear();
+        Assert.Equal(1, await trips.RelabelDriversAsync(1, [], ct));
+        entry = Assert.Single(await trips.GetLogEntriesAsync(1, [id], ct));
+        Assert.Null(entry.DriverId);
+        Assert.Empty(entry.OnBoardDriverIds);
+    }
+
+    [Fact]
     public async Task DoesNotOverwriteEditsOrUnlinkedTrips()
     {
         var ct = TestContext.Current.CancellationToken;

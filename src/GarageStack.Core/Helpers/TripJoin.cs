@@ -21,7 +21,9 @@ public sealed record TripJoinPart(
     DateTime? EditedAt,
     // What the day counter rose by over the trip (Trip.CounterUsed).
     double? CounterUsed = null,
-    bool IsFavourite = false);
+    bool IsFavourite = false,
+    // Who drove it; nobody when left out.
+    TripDriverLabel? Driver = null);
 
 /// <summary>What the joined trip holds besides what it takes from the second trip unchanged.</summary>
 public sealed record TripJoined(
@@ -39,7 +41,8 @@ public sealed record TripJoined(
     DateTime? PhoneFusionAt,
     DateTime? EditedAt,
     double? CounterUsed,
-    bool IsFavourite);
+    bool IsFavourite,
+    TripDriverLabel Driver);
 
 /// <summary>
 /// Joining a trip with the saved trip after it, such as two trips a fuel stop split: what the joined
@@ -93,7 +96,8 @@ public static class TripJoin
             // Both trips' use; unknown when either's is, rather than half the drive passed off as all of it.
             CounterUsed: first.CounterUsed + second.CounterUsed,
             // A star on either half was given to the drive, which the joined trip still is.
-            IsFavourite: first.IsFavourite || second.IsFavourite);
+            IsFavourite: first.IsFavourite || second.IsFavourite,
+            Driver: TripDrivers.Join(first.Driver ?? TripDriverLabel.None, second.Driver ?? TripDriverLabel.None));
     }
 
     /// <summary>Both trips' notes, the first's first; one trip's when the other has none.</summary>

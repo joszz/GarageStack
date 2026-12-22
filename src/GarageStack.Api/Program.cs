@@ -146,6 +146,7 @@ try
             await DemoSeeder.LabelTripsAsync(
                 demo.Vehicles,
                 scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>(),
+                scope.ServiceProvider.GetRequiredService<IVehicleDriverRepository>(),
                 scope.ServiceProvider.GetRequiredService<ITripRepository>());
         }
         else
@@ -198,6 +199,7 @@ try
     app.MapClimateRunEndpoints();
     app.MapAutoLockEndpoints();
     app.MapCommutePlaceEndpoints();
+    app.MapVehicleDriverEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();

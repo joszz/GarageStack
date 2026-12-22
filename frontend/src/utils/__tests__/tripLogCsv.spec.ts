@@ -104,6 +104,26 @@ describe('tripLogCsv', () => {
     )
   })
 
+  it('adds who drove after the purpose for a car with drivers, blank where nobody is known', () => {
+    const [header, sams, nobodys] = lines(
+      tripLogCsv([logEntry({ driverId: 1, notes: null }), logEntry({ id: 2, notes: null })], {
+        t,
+        units,
+        placesShown: false,
+        vehicleType: 'bev',
+        drivers: [{ id: 1, name: 'Sam', trackerIds: [] }],
+      }),
+    )
+
+    expect(header!.split(',').slice(-3)).toEqual([
+      'tripLog.csv.purpose',
+      'tripLog.csv.driver',
+      'tripLog.csv.notes',
+    ])
+    expect(sams!.split(',').slice(-2)).toEqual(['Sam', ''])
+    expect(nobodys!.split(',').slice(-2)).toEqual(['', ''])
+  })
+
   it('rounds the distance to a decimal', () => {
     const [, row] = lines(
       tripLogCsv([logEntry({ odometerStartKm: null, distanceKm: 12.3456 })], {

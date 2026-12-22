@@ -58,6 +58,12 @@ public sealed class DemoTripRepository : ITripRepository
     public Task<CommuteRelabel> RelabelCommutesAsync(int vehicleId, IReadOnlyList<CommutePlace> places, CancellationToken ct = default) =>
         For(vehicleId).RelabelCommutesAsync(vehicleId, places, ct);
 
+    public Task<int> RelabelDriversAsync(int vehicleId, IReadOnlyList<VehicleDriver> drivers, CancellationToken ct = default) =>
+        For(vehicleId).RelabelDriversAsync(vehicleId, drivers, ct);
+
+    public Task<TripLogEntry?> SetDriverAsync(int vehicleId, long id, int? driverId, CancellationToken ct = default) =>
+        For(vehicleId).SetDriverAsync(vehicleId, id, driverId, ct);
+
     public Task<TripLogEntry?> SetHiddenAsync(int vehicleId, long id, bool hidden, CancellationToken ct = default) =>
         For(vehicleId).SetHiddenAsync(vehicleId, id, hidden, ct);
 

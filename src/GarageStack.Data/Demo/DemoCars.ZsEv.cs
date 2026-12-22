@@ -85,6 +85,10 @@ internal static partial class DemoCars
         // Trips a phone travelled in, fused as the Worker fuses them (Dawarich or the installed
         // app), so the map's dotted phone stretches and its Phone GPS layer show in the demo too.
         PhoneTrips = new HashSet<long> { 4, 10 },
+        // Sam's phone went along on both, Robin's on the second too: the trip log shows Sam drove
+        // the first and asks who drove the second.
+        SharedPhoneTrips = new HashSet<long> { 10 },
+        Drivers = [new("Sam", DemoDriver.FirstPhone), new("Robin", DemoDriver.SecondPhone)],
         // The trip log shows a trip's fuel only on a plain hybrid, so each trip's counter is a
         // hybrid's: hundredths of a litre, which per km is L/100 km. Between 5.0 and 7.3 by trip, as
         // traffic and weather would have it; switch the demo car to a hybrid in the settings to see it.

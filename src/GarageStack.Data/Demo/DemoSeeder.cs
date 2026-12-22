@@ -54,6 +54,8 @@ public static class DemoSeeder
                 await SeedFavouriteRoutesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
             if (!await db.CommutePlaces.AnyAsync(p => p.VehicleId == vehicle.Id, ct))
                 await SeedPlacesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
+            if (!await db.VehicleDrivers.AnyAsync(d => d.VehicleId == vehicle.Id, ct))
+                await SeedDriversAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
         }
 
         // After the places: the ZS's work schedule starts before it usually leaves home.
@@ -74,18 +76,35 @@ public static class DemoSeeder
     }
 
     /// <summary>
-    /// Labels each car's demo trips by its saved places, as the API does after every change to them:
-    /// the demo trips start with only the purposes a visitor would have chosen.
+    /// Labels each car's demo trips by its saved places and drivers, as the API does after every
+    /// change to them: the demo trips start with only the purposes a visitor would have chosen, and
+    /// nobody driving them.
     /// </summary>
     /// <param name="vehicles">The demo cars running, as <see cref="DemoOptions.Vehicles"/> gives them.</param>
     /// <param name="places">Reads each car's places, as the API lists them.</param>
+    /// <param name="drivers">Reads each car's drivers, as the API lists them.</param>
     /// <param name="trips">The demo trip repository, whose unclassified trips get labelled.</param>
     /// <param name="ct">Cancels the labelling.</param>
     public static async Task LabelTripsAsync(
-        IEnumerable<Vehicle> vehicles, ICommutePlaceRepository places, ITripRepository trips, CancellationToken ct = default)
+        IEnumerable<Vehicle> vehicles, ICommutePlaceRepository places, IVehicleDriverRepository drivers, ITripRepository trips,
+        CancellationToken ct = default)
     {
         foreach (var vehicle in vehicles)
+        {
             await trips.RelabelCommutesAsync(vehicle.Id, await places.ListAsync(vehicle.Id, ct), ct);
+            await trips.RelabelDriversAsync(vehicle.Id, await drivers.ListAsync(vehicle.Id, ct), ct);
+        }
+    }
+
+    private static async Task SeedDriversAsync(AppDbContext db, DemoCar car, int vehicleId, CancellationToken ct)
+    {
+        db.VehicleDrivers.AddRange(car.Drivers.Select(driver => new VehicleDriver
+        {
+            VehicleId = vehicleId,
+            Name = driver.Name,
+            TrackerIds = [driver.Phone],
+        }));
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task SeedPlacesAsync(AppDbContext db, DemoCar car, int vehicleId, CancellationToken ct)

@@ -48,6 +48,21 @@ public class TripPhoneFusionTests
     }
 
     [Fact]
+    public void NamesEveryPhoneOnBoard_EvenWhenItsPointsAddNothing()
+    {
+        var fused = TripPhoneFusion.Apply(Points, null, null,
+            [Phone(0, tracker: "a"), Phone(60, tracker: "a"), Phone(120, tracker: "a"), Phone(240, tracker: "a"),
+             Phone(0, tracker: "b"), Phone(120, tracker: "b"), Phone(240, tracker: "b"),
+             Phone(0, 53, "c"), Phone(120, 53, "c"), Phone(240, 53, "c")]);
+        var nothingAdded = TripPhoneFusion.Apply(Points, null, null, [Phone(0, tracker: "b"), Phone(120, tracker: "b"), Phone(240, tracker: "b")]);
+
+        Assert.Equal(PhoneFusionOutcome.Fused, fused.Outcome);
+        Assert.Equal(["a", "b"], fused.MatchedTrackerIds);
+        Assert.Equal(PhoneFusionOutcome.NoMatch, nothingAdded.Outcome);
+        Assert.Equal(["b"], nothingAdded.MatchedTrackerIds);
+    }
+
+    [Fact]
     public void RecoversParkedStartButNeverCrossesPreviousTrip()
     {
         var result = TripPhoneFusion.Apply(Points, Car(-300), Start.AddSeconds(-120),

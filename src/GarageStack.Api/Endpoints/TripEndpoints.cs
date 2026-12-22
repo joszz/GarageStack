@@ -161,6 +161,27 @@ public static class TripEndpoints
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Star a trip as a favourite, or take the star off again");
 
+        group.MapPut("/{id:long}/driver", async (
+            HttpContext httpContext,
+            long id,
+            TripDriverRequest req,
+            ITripRepository trips,
+            IVehicleDriverRepository drivers,
+            CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+
+            if (req.DriverId is { } driverId && (await drivers.ListAsync(vehicle.Id, ct)).All(d => d.Id != driverId))
+                return ApiProblems.BadRequest("trip.driverUnknown", "driverId must be one of this vehicle's drivers, or null");
+
+            var entry = await trips.SetDriverAsync(vehicle.Id, id, req.DriverId, ct);
+            return entry is null ? Results.NotFound() : Results.Ok(entry);
+        })
+        .Produces<TripLogEntry>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status404NotFound)
+        .WithSummary("Record who drove a trip; null hands it back to the phones that travelled in it");
+
         group.MapPost("/{id:long}/merge-next", async (
             HttpContext httpContext,
             long id,
@@ -344,6 +365,9 @@ public record TripPurposeResult(int Changed);
 public record TripHiddenRequest(bool? Hidden);
 
 public record TripFavouriteRequest(bool? Favourite);
+
+/// <summary><c>DriverId</c>: one of the vehicle's drivers, or null to let the phones on board say.</summary>
+public record TripDriverRequest(int? DriverId);
 
 public record TripPlacesRequest(IReadOnlyList<long>? Ids, string? Language);
 

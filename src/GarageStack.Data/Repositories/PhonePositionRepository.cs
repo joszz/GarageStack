@@ -70,6 +70,15 @@ public sealed class PhonePositionRepository(AppDbContext db) : IPhonePositionRep
             .Where(p => p.VehicleId == vehicleId && p.RecordedAt >= from && p.RecordedAt <= to)
             .OrderBy(p => p.RecordedAt).ToListAsync(ct)).Select(p => p.ToFix())];
 
+    public async Task<IReadOnlyList<PhoneTracker>> ListTrackersAsync(int vehicleId, CancellationToken ct) =>
+        [.. (await db.PhonePositions.AsNoTracking()
+            .Where(p => p.VehicleId == vehicleId)
+            .GroupBy(p => p.TrackerId)
+            .Select(g => new { TrackerId = g.Key, LastSeenAt = g.Max(p => p.RecordedAt) })
+            .ToListAsync(ct))
+            .OrderByDescending(t => t.LastSeenAt)
+            .Select(t => new PhoneTracker(PhonePosition.TrackerPrefix + t.TrackerId, new DateTimeOffset(t.LastSeenAt, TimeSpan.Zero)))];
+
     public async Task<IReadOnlyList<PhonePosition>> ListAsync(int vehicleId, CancellationToken ct) =>
         await db.PhonePositions.AsNoTracking().Where(p => p.VehicleId == vehicleId)
             .OrderBy(p => p.RecordedAt).ThenBy(p => p.TrackerId).ToListAsync(ct);

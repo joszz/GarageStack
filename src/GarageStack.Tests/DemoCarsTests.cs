@@ -232,7 +232,7 @@ public class DemoCarsTests
         var trips = new DemoTripRepository();
 
         await DemoSeeder.SeedAsync(db, rdwEnabled: true, demo, ct);
-        await DemoSeeder.LabelTripsAsync(demo.Vehicles, new CommutePlaceRepository(db), trips, ct);
+        await DemoSeeder.LabelTripsAsync(demo.Vehicles, new CommutePlaceRepository(db), new VehicleDriverRepository(db), trips, ct);
 
         async Task<Dictionary<long, TripLogEntry>> LogAsync(int vehicleId) =>
             (await trips.GetLogAsync(vehicleId, From, To, ct)).ToDictionary(e => e.Id);

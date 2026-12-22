@@ -20,6 +20,8 @@ import TripLogClassifyModal from '@/components/TripLogClassifyModal.vue'
 import FavouriteRouteDialog from '@/components/FavouriteRouteDialog.vue'
 import FavouriteRouteSummary from '@/components/FavouriteRouteSummary.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
+import { useDriversStore } from '@/stores/drivers'
+import { matchesDriver, type DriverFilter } from '@/utils/drivers'
 import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
 import { type TripLogEntry, type TripPurpose } from '@/services/tripLogApi'
 import type { FavouriteRoute, FavouriteRouteInput } from '@/services/favouriteRoutesApi'
@@ -55,6 +57,7 @@ const store = useTripLogStore()
 // Classifying needs the server: without it the log is only read.
 const connection = useConnection()
 const commutePlaces = useCommutePlacesStore()
+const drivers = useDriversStore()
 const favouriteRoutes = useFavouriteRoutesStore()
 const uiSettings = useUiSettingsStore()
 const units = useUnits()
@@ -83,6 +86,8 @@ const {
   tripLogRouteId: routeId,
 } = storeToRefs(uiSettings)
 const search = ref('')
+// Not kept in the settings: the drivers are one car's, and a filter is chosen for the moment.
+const driverFilter = ref<DriverFilter>(null)
 const shown = computed(() => (showHidden.value ? store.entries : store.visibleEntries))
 const favouriteCount = computed(() => shown.value.filter((entry) => entry.isFavourite).length)
 // A saved route id the car has no route for (another car's, one removed) narrows nothing.
@@ -94,6 +99,7 @@ const listed = computed(() =>
     (entry) =>
       (!onlyFavourites.value || entry.isFavourite) &&
       (!activeRoute.value || isRunOf(activeRoute.value, entry)) &&
+      matchesDriver(entry, driverFilter.value) &&
       matchesTripSearch(
         entry,
         search.value,
@@ -106,6 +112,7 @@ const emptyText = computed(() => {
   if (shown.value.length === 0) return t('tripLog.empty')
   if (search.value.trim()) return t('tripLog.search.empty')
   if (activeRoute.value) return t('routes.filter.empty')
+  if (driverFilter.value !== null) return t('tripLog.filter.driverEmpty')
   return t('tripLog.emptyFavourites')
 })
 
@@ -212,6 +219,7 @@ const detail = computed(() => {
       commutePlaces: commutePlaces.places,
       canJoinNext: entry.id !== newestId.value,
       favouriteRoute: routeOfTrip(favouriteRoutes.routes, entry),
+      drivers: drivers.drivers,
     },
     on: {
       saveRoute: () => openSaveRoute(entry),
@@ -220,6 +228,7 @@ const detail = computed(() => {
       pickPlace: openPlaces,
       setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
       setFavourite: (favourite: boolean) => setFavourite(entry.id, favourite),
+      setDriver: (driverId: number | null) => setDriver(entry.id, driverId),
       joinNext: () => joinNext(entry.id),
       unjoin: () => unjoin(entry.id),
     },
@@ -237,6 +246,7 @@ async function load() {
   await vehicleStore.fetchVehicles()
   if (!vin.value) return
   void commutePlaces.fetchPlaces(vin.value)
+  void drivers.fetchDrivers(vin.value)
   void favouriteRoutes.fetchRoutes(vin.value)
   await store.fetchLog(vin.value, period.value)
   lookUpPlaces()
@@ -332,7 +342,9 @@ async function reloadLog() {
 onMounted(load)
 watch(period, reload)
 watch(vin, reload)
+watch(vin, () => (driverFilter.value = null))
 watch(() => commutePlaces.revision, reloadLog)
+watch(() => drivers.revision, reloadLog)
 // Back from offline: the server's log replaces the saved one.
 useReconnect(reloadLog)
 
@@ -358,6 +370,10 @@ function setHidden(id: number, hidden: boolean) {
 
 function setFavourite(id: number, favourite: boolean) {
   if (vin.value) void store.setFavourite(vin.value, id, favourite)
+}
+
+function setDriver(id: number, driverId: number | null) {
+  if (vin.value) void store.setDriver(vin.value, id, driverId)
 }
 
 // Joining two trips, and undoing a join (which loses what changed on the joined trip since), each
@@ -410,9 +426,11 @@ async function classifyAll(purpose: TripPurpose) {
           v-model:show-hidden="showHidden"
           v-model:only-favourites="onlyFavourites"
           v-model:route-id="routeId"
+          v-model:driver="driverFilter"
           :hidden-count="store.hiddenCount"
           :favourite-count="favouriteCount"
           :routes="favouriteRoutes.routes"
+          :drivers="drivers.drivers"
         />
       </template>
     </ViewHeader>
