@@ -151,6 +151,23 @@ which only appears once this is on.
 | `RDW_REFRESH_HOURS` | `24` | Hours a lookup is kept before the Worker asks again. One hour at the least. |
 | `RDW_APP_TOKEN` | none | A Socrata app token, sent as `X-App-Token`. Not needed: requests without one work, but share a lower rate limit with everyone else asking anonymously. Free to create with an account on the RDW's open data portal. |
 
+## Weather forecast
+
+GarageStack can fetch the hourly forecast for where the car is parked, from
+[Open-Meteo](https://open-meteo.com). Off until you switch it on. **The parked spot, rounded to
+about a kilometre, is the only thing that leaves your network**: no account, plate or VIN goes
+with it, and each rounded spot is asked at most once an hour. Open-Meteo needs no key; its public
+service is free for non-commercial use, and it can be self-hosted.
+
+Climate schedules use it today: a schedule that runs "only when cold" or "only when hot" needs an
+outside temperature, and a car parked overnight has no recent reading of its own. The forecast
+for that hour then decides.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `WEATHER_ENABLED` | `false` | `true` fetches the forecast for the parked spot when a feature needs it. Off, nothing is sent and schedules without a recent reading simply run. |
+| `WEATHER_URL` | `https://api.open-meteo.com` | The Open-Meteo endpoint, for a self-hosted instance. |
+
 ## Phone GPS (Dawarich)
 
 Optional, off until both connection settings are supplied and a tracker is linked to a vehicle.

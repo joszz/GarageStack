@@ -48,6 +48,9 @@ x-dotnet-environment: &dotnet-environment
   RDW_ENABLED: "${RDW_ENABLED:-}"
   RDW_REFRESH_HOURS: "${RDW_REFRESH_HOURS:-}"
   RDW_APP_TOKEN: "${RDW_APP_TOKEN:-}"
+  # The weather forecast for the parked spot: the Worker decides with it. See .env.example.
+  WEATHER_ENABLED: "${WEATHER_ENABLED:-}"
+  WEATHER_URL: "${WEATHER_URL:-}"
   # API discovers trackers; Worker fills trips. Both use the same Dawarich account.
   DAWARICH_URL: "${DAWARICH_URL:-}"
   DAWARICH_API_KEY: "${DAWARICH_API_KEY:-}"

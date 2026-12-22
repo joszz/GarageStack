@@ -18,13 +18,15 @@ public sealed class ClimateScheduleRunner(
     IServiceScopeFactory scopeFactory,
     IVehicleCommandClient commands,
     IPushSender pushSender,
+    IWeatherClient weather,
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time,
     ILogger<ClimateScheduleRunner> logger)
 {
     /// <summary>
     /// How old an outside temperature may be and still decide a run. A parked car is polled
-    /// rarely, and yesterday afternoon's reading says nothing about this morning.
+    /// rarely, and yesterday afternoon's reading says nothing about this morning. Without one, the
+    /// forecast for the parked spot decides, when WEATHER_ENABLED.
     /// </summary>
     internal static readonly TimeSpan ExteriorReadingMaxAge = TimeSpan.FromHours(3);
 
@@ -99,7 +101,32 @@ public sealed class ClimateScheduleRunner(
             .Select(s => s.ExteriorTemperature)
             .FirstOrDefaultAsync(ct);
 
+        exteriorC ??= await ForecastTemperatureAsync(scope, vehicleId, latest, ct);
         return (latest?.EngineRunning, exteriorC);
+    }
+
+    // The forecast's temperature for this hour where the car stands: where it was parked, or its
+    // last known position. Null without a forecast, which leaves the run to go ahead.
+    private async Task<double?> ForecastTemperatureAsync(
+        IServiceScope scope, int vehicleId, TelemetrySnapshot? latest, CancellationToken ct)
+    {
+        if (!weather.Enabled) return null;
+
+        var vehicle = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Vehicles.AsNoTracking()
+            .Where(v => v.Id == vehicleId)
+            .Select(v => new { v.ParkedLatitude, v.ParkedLongitude })
+            .FirstOrDefaultAsync(ct);
+        var (lat, lon) = vehicle is { ParkedLatitude: { } plat, ParkedLongitude: { } plon }
+            ? (plat, plon)
+            : (latest?.Latitude, latest?.Longitude);
+        if (lat is not { } latitude || lon is not { } longitude) return null;
+
+        var forecast = await weather.GetForecastAsync(latitude, longitude, ct);
+        var temperature = forecast?.HourAt(time.GetUtcNow().UtcDateTime)?.TemperatureC;
+        if (temperature is not null)
+            logger.LogInformation("Climate schedule conditions for vehicle {VehicleId}: no recent reading, forecast says {Temperature} C",
+                vehicleId, temperature);
+        return temperature;
     }
 
     // Stops at the first command the car refuses or does not answer: a car that is asleep or out

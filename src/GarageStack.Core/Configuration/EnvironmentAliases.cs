@@ -86,6 +86,11 @@ public static class EnvironmentAliases
         ["RDW_ENABLED"] = "Rdw:Enabled",
         ["RDW_REFRESH_HOURS"] = "Rdw:RefreshHours",
         ["RDW_APP_TOKEN"] = "Rdw:AppToken",
+
+        // The weather forecast for where the car is parked, off until switched on.
+        ["WEATHER_ENABLED"] = "Weather:Enabled",
+        ["WEATHER_URL"] = "Weather:BaseUrl",
+
         ["DAWARICH_URL"] = "Dawarich:Url",
         ["DAWARICH_API_KEY"] = "Dawarich:ApiKey",
         ["DAWARICH_FUSION_DELAY_MINUTES"] = "Dawarich:FusionDelayMinutes",

@@ -24,5 +24,6 @@ public sealed record DiagnosticsFeatures(bool DemoMode, IReadOnlyDictionary<stri
         ["rdw"] = services.GetRequiredService<RdwOptions>().Enabled,
         ["speedCameras"] = services.GetRequiredService<OverpassOptions>().SpeedCamerasEnabled,
         ["updateCheck"] = services.GetRequiredService<UpdateCheckOptions>().Enabled,
+        ["weather"] = services.GetRequiredService<WeatherOptions>().Enabled,
     });
 }
