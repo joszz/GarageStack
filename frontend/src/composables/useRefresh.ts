@@ -16,9 +16,16 @@ export function useRefresh() {
 
   const vin = computed(() => vehicleStore.activeVin)
   const canRefresh = computed(() => connection.reachable)
-  const running = computed(() => vehicleStore.loading || sending.value === 'refresh')
-  // The command is out in a moment, so the icon turns from the press to the end of a whole turn,
-  // and a second press waits for it.
+  // Until the gateway answers, as the request itself returns at once and the car takes up to ~30s.
+  // Asked of the store, so a refresh sent from another screen turns this button's icon too.
+  const running = computed(
+    () =>
+      vehicleStore.loading ||
+      sending.value === 'refresh' ||
+      vehicleStore.isAwaitingAnswer('refresh'),
+  )
+  // The icon turns from the press to the end of a whole turn after the answer, and a second press
+  // waits for it.
   const { spinning: refreshing, start: startSpin } = useSpin(() => running.value)
   const disabled = computed(() => refreshing.value || !vin.value)
 

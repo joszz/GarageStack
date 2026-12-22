@@ -3,9 +3,13 @@ import { nextTick, reactive, ref } from 'vue'
 import { SPIN_TURN_MS } from '../useSpin'
 import { useRefresh } from '../useRefresh'
 
-const store = vi.hoisted(() => ({
-  state: null as { activeVin: string | null; loading: boolean } | null,
-}))
+interface StoreState {
+  activeVin: string | null
+  loading: boolean
+  awaitingAnswer: string[]
+  isAwaitingAnswer: (command: string) => boolean
+}
+const store = vi.hoisted(() => ({ state: null as StoreState | null }))
 const command = vi.hoisted(() => ({
   send: vi.fn<(vin: string, command: string, mode: string) => void>(),
   sending: null as { value: string | null } | null,
@@ -19,7 +23,13 @@ vi.mock('@/composables/useVehicleCommand', () => ({
 vi.mock('@/composables/useConnection', () => ({ useConnection: () => connection }))
 
 beforeEach(() => {
-  store.state = reactive({ activeVin: 'FAKEVN00000000001', loading: false })
+  const state: StoreState = reactive({
+    activeVin: 'FAKEVN00000000001',
+    loading: false,
+    awaitingAnswer: [],
+    isAwaitingAnswer: (name: string) => state.awaitingAnswer.includes(name),
+  })
+  store.state = state
   command.sending = ref<string | null>(null)
   command.send.mockClear()
   connection.reachable = true
@@ -70,6 +80,40 @@ describe('useRefresh', () => {
     vi.advanceTimersByTime(SPIN_TURN_MS)
     expect(refreshing.value).toBe(false)
     expect(disabled.value).toBe(false)
+  })
+
+  // The request returns at once, the car answers up to ~30s later: the icon turns until then.
+  it('keeps turning until the gateway answers the refresh', async () => {
+    vi.useFakeTimers()
+    const { refresh, refreshing, disabled } = useRefresh()
+
+    refresh()
+    store.state!.awaitingAnswer = ['refresh']
+    await nextTick()
+    vi.advanceTimersByTime(SPIN_TURN_MS * 5)
+    expect(refreshing.value).toBe(true)
+    expect(disabled.value).toBe(true)
+
+    store.state!.awaitingAnswer = []
+    await nextTick()
+    vi.advanceTimersByTime(SPIN_TURN_MS)
+    expect(refreshing.value).toBe(false)
+  })
+
+  it('turns for a refresh sent from another screen', async () => {
+    const { refreshing } = useRefresh()
+
+    store.state!.awaitingAnswer = ['refresh']
+    await nextTick()
+    expect(refreshing.value).toBe(true)
+  })
+
+  it('does not turn for another command awaiting its answer', async () => {
+    const { refreshing } = useRefresh()
+
+    store.state!.awaitingAnswer = ['lock']
+    await nextTick()
+    expect(refreshing.value).toBe(false)
   })
 
   it('sends nothing before a car is chosen', () => {

@@ -491,4 +491,72 @@ describe('useVehicleCommand', () => {
       expect(isPending('find-my-car')).toBe(false)
     })
   })
+
+  // The store's sendingCount turns the favicon orange. The POST returns at once, so it has to
+  // count a command until the gateway answers it, not only while the request is out.
+  describe('busy count', () => {
+    function answer(command: string, success: boolean) {
+      useVehicleStore().applyCommandResult({ command, success, detail: null })
+    }
+
+    beforeEach(() => {
+      sendCommandMock.mockResolvedValue(undefined)
+    })
+
+    it('stays busy after the request until the gateway answers', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'refresh', 'force')
+      expect(store.anySending).toBe(true)
+
+      answer('refresh', true)
+      expect(store.anySending).toBe(false)
+    })
+
+    it('stops being busy when the car refuses', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True')
+      answer('lock', false)
+      expect(store.anySending).toBe(false)
+    })
+
+    it('stops being busy once the car carried out a command telemetry still has to show', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true })
+      answer('lock', true)
+      expect(store.anySending).toBe(false)
+    })
+
+    it('stops being busy when nothing answered before the timeout', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'refresh', 'force')
+      vi.advanceTimersByTime(45_000)
+      expect(store.anySending).toBe(false)
+    })
+
+    it('is not busy after a request that failed', async () => {
+      sendCommandMock.mockRejectedValue(new Error('offline'))
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'refresh', 'force')
+      expect(store.sendingCount).toBe(0)
+    })
+
+    it('counts each command once, across instances', async () => {
+      const store = useVehicleStore()
+      const first = useVehicleCommand()
+      const second = useVehicleCommand()
+      await first.send('VIN1', 'refresh', 'force')
+      await second.send('VIN1', 'refresh', 'force')
+      expect(store.awaitingAnswer).toEqual(['refresh', 'refresh'])
+
+      first.clearPending('refresh')
+      first.clearPending('refresh')
+      expect(store.awaitingAnswer).toEqual(['refresh'])
+      expect(store.isAwaitingAnswer('refresh')).toBe(true)
+    })
+  })
 })
