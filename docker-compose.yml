@@ -65,6 +65,12 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# Nothing in a container may gain privileges once it runs: no setuid binary, no file capability.
+# Each image already leaves root behind on its own (the GarageStack ones through setpriv, see
+# src/GarageStack.Api/docker-entrypoint.sh); this keeps anything from climbing back.
+x-security: &security
+  - no-new-privileges:true
+
 # No memory or CPU limits on purpose: a number that suits one host kills or starves the services on
 # another, and some kernels refuse a CPU limit outright. To set your own, see "Limiting resources"
 # in documentation/CONFIGURATION.md.
@@ -74,6 +80,7 @@ services:
     container_name: mosquitto
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     environment:
       MQTT_BROKER_USERNAME: "${MQTT_BROKER_USERNAME:-garagestack}"
       MQTT_BROKER_PASSWORD: "${MQTT_BROKER_PASSWORD:?Set MQTT_BROKER_PASSWORD in your .env file, see .env.example}"
@@ -102,6 +109,7 @@ services:
     container_name: saic-mqtt
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     # The gateway has no endpoint to probe; it waits for a broker that takes its login instead
     # of logging connection errors through the broker's start.
     depends_on:
@@ -130,6 +138,7 @@ services:
     container_name: garagestack-postgres
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     environment:
       POSTGRES_DB: "${POSTGRES_DB:-garagestack}"
       POSTGRES_USER: "${POSTGRES_USER:-garagestack}"
@@ -147,6 +156,7 @@ services:
     container_name: garagestack-worker
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     labels:
       net.unraid.docker.icon: "https://raw.githubusercontent.com/joszz/garagestack/main/frontend/public/pwa-192x192.png"
     depends_on:
@@ -176,6 +186,7 @@ services:
     container_name: garagestack-api
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     labels:
       net.unraid.docker.icon: "https://raw.githubusercontent.com/joszz/garagestack/main/frontend/public/pwa-192x192.png"
     depends_on:
@@ -251,6 +262,7 @@ services:
     container_name: garagestack-frontend
     restart: unless-stopped
     logging: *logging
+    security_opt: *security
     labels:
       net.unraid.docker.icon: "https://raw.githubusercontent.com/joszz/garagestack/main/frontend/public/pwa-192x192.png"
       net.unraid.docker.webui: "http://[IP]:[PORT:80]/"

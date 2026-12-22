@@ -28,3 +28,9 @@ overrides:
   # editorconfig only calls minimatch(), Minimatch#match and escape(), which minimatch 11 keeps.
   # Drop this once js-beautify moves to editorconfig 4, which asks for minimatch 11.
   'editorconfig>minimatch': '^11.0.10'
+  # postcss-html 2.0.1 (through stylelint, lint only) asks for htmlparser2 9, whose domutils 3
+  # takes quadratic time or overflows the stack on deeply nested documents (GHSA advisories of
+  # 2026-12-22, fixed in domutils 4.1). htmlparser2 12 brings domutils 4 and keeps the Parser
+  # postcss-html uses; Node loads its ES module through require(). Drop this once postcss-html
+  # asks for htmlparser2 10 or later.
+  'postcss-html>htmlparser2': '^12.0.0'
