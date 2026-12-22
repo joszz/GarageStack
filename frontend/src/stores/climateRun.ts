@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useLoadingTracker } from '@/composables/useLoadingTracker'
-import { useVehicleStore } from '@/stores/vehicle'
+import { computed, ref, shallowRef } from 'vue'
+import { useCarRequests } from '@/composables/useCarRequests'
 import { climateRunApi, type ClimateRun } from '@/services/climateRunApi'
 import type { ClimateOnMode } from '@/utils/climate'
 
@@ -12,56 +11,37 @@ import type { ClimateOnMode } from '@/utils/climate'
  */
 export const useClimateRunStore = defineStore('climateRun', () => {
   const run = shallowRef<ClimateRun | null>(null)
-  const { loading, withLoading } = useLoadingTracker()
   const error = ref<Error | null>(null)
-  const vehicleStore = useVehicleStore()
-  watch(
-    () => vehicleStore.switchCount,
-    () => {
-      run.value = null
-    },
-  )
+  const { vehicleStore, loading, forCar } = useCarRequests(() => {
+    run.value = null
+  })
 
   const active = computed(() => (run.value?.active ? run.value : null))
 
-  function take(vin: string, answer: ClimateRun | null) {
-    if (!vehicleStore.isForAnotherCar(vin)) run.value = answer
+  function take(answer: ClimateRun | null) {
+    run.value = answer
   }
 
   async function fetchRun(vin: string) {
-    await withLoading(
-      error,
-      async () => take(vin, await climateRunApi.get(vin)),
-      vehicleStore.whileCarShown(vin),
-    )
+    await forCar(vin, error, () => climateRunApi.get(vin), take)
   }
 
   /** Starts a run of `minutes` once climate is on in `mode`; false when the server refused. */
   async function start(vin: string, mode: ClimateOnMode, minutes: number): Promise<boolean> {
-    await withLoading(
-      error,
-      async () => take(vin, await climateRunApi.start(vin, mode, minutes)),
-      vehicleStore.whileCarShown(vin),
-    )
+    await forCar(vin, error, () => climateRunApi.start(vin, mode, minutes), take)
     return error.value === null
   }
 
   async function extend(vin: string) {
-    await withLoading(
-      error,
-      async () => take(vin, await climateRunApi.extend(vin)),
-      vehicleStore.whileCarShown(vin),
-    )
+    await forCar(vin, error, () => climateRunApi.extend(vin), take)
   }
 
   async function stop(vin: string) {
-    await withLoading(
+    await forCar(
+      vin,
       error,
-      async () => {
-        await climateRunApi.stop(vin)
-        await fetchRun(vin)
-      },
-      vehicleStore.whileCarShown(vin),
+      () => climateRunApi.stop(vin),
+      () => fetchRun(vin),
     )
   }
 

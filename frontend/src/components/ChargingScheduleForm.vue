@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import CommandButton from './CommandButton.vue'
-import CommandFeedback from './CommandFeedback.vue'
+import ScheduleFormSection from './ScheduleFormSection.vue'
 import TimeOfDaySelect from './TimeOfDaySelect.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useCommandDraft } from '@/composables/useCommandDraft'
@@ -76,49 +75,39 @@ function save() {
 </script>
 
 <template>
-  <div class="detail-modal__section">
-    <div class="detail-modal__section-title">{{ t('control.changeSchedule') }}</div>
-    <div class="form-stack">
-      <div class="form-group">
-        <label for="charging-schedule-mode">{{ t('control.chargingScheduleMode') }}</label>
-        <select
-          id="charging-schedule-mode"
-          v-model="draft.mode"
-          class="form-select"
-          :disabled="isPending(COMMAND)"
-        >
-          <option v-for="mode in modes" :key="mode" :value="mode">
-            {{ gatewayLabel(i18n, 'vehicle.chargingSession.scheduleModes', mode) }}
-          </option>
-        </select>
-      </div>
-      <div v-if="draft.mode !== 'DISABLED'" class="form-row">
-        <div class="form-group">
-          <label for="charging-schedule-start">{{ t('control.scheduleFrom') }}</label>
-          <TimeOfDaySelect id="charging-schedule-start" v-model="draft.start" />
-        </div>
-        <div v-if="draft.mode === 'UNTIL_CONFIGURED_TIME'" class="form-group">
-          <label for="charging-schedule-end">{{ t('control.scheduleUntil') }}</label>
-          <TimeOfDaySelect id="charging-schedule-end" v-model="draft.end" />
-        </div>
-      </div>
-      <p v-if="draft.mode !== 'DISABLED'" class="text-muted text-xs">
-        {{ t('control.scheduleCarTime') }}
-      </p>
-      <CommandButton
-        class="btn-primary"
-        :pending="isPending(COMMAND)"
-        :sending="sending === COMMAND"
-        :disabled="!vin || !changed"
-        icon="check"
-        :label="t('control.saveSchedule')"
-        @click="save"
-      />
+  <ScheduleFormSection
+    :command="COMMAND"
+    :can-save="!!vin && changed"
+    :pending="pendingState(COMMAND)"
+    :sending="sending === COMMAND"
+    :last-result="lastResult"
+    @save="save"
+  >
+    <div class="form-group">
+      <label for="charging-schedule-mode">{{ t('control.chargingScheduleMode') }}</label>
+      <select
+        id="charging-schedule-mode"
+        v-model="draft.mode"
+        class="form-select"
+        :disabled="isPending(COMMAND)"
+      >
+        <option v-for="mode in modes" :key="mode" :value="mode">
+          {{ gatewayLabel(i18n, 'vehicle.chargingSession.scheduleModes', mode) }}
+        </option>
+      </select>
     </div>
-    <CommandFeedback
-      :command="COMMAND"
-      :pending="pendingState(COMMAND)"
-      :last-result="lastResult"
-    />
-  </div>
+    <div v-if="draft.mode !== 'DISABLED'" class="form-row">
+      <div class="form-group">
+        <label for="charging-schedule-start">{{ t('control.scheduleFrom') }}</label>
+        <TimeOfDaySelect id="charging-schedule-start" v-model="draft.start" />
+      </div>
+      <div v-if="draft.mode === 'UNTIL_CONFIGURED_TIME'" class="form-group">
+        <label for="charging-schedule-end">{{ t('control.scheduleUntil') }}</label>
+        <TimeOfDaySelect id="charging-schedule-end" v-model="draft.end" />
+      </div>
+    </div>
+    <p v-if="draft.mode !== 'DISABLED'" class="text-muted text-xs">
+      {{ t('control.scheduleCarTime') }}
+    </p>
+  </ScheduleFormSection>
 </template>

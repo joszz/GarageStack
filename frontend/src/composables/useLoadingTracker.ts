@@ -5,8 +5,8 @@ import { asError } from '@/utils/errors'
 /**
  * Counts in-flight async actions so `loading` stays true until the last one settles, and runs
  * each action with its own error ref. Concurrent calls (e.g. Promise.all on mount) therefore
- * cannot have one action's success silently overwrite another action's error. Shared by the
- * vehicle and maintenance stores.
+ * cannot have one action's success silently overwrite another action's error. The stores of one
+ * car's data use it through useCarRequests.
  */
 export function useLoadingTracker() {
   const loadingCount = ref(0)

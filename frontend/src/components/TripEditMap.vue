@@ -12,6 +12,7 @@ import { DEFAULT_MAP_CENTER, fitToPoints, withNearby, type LeafletMap } from '@/
 import { latLngsOf, type LatLng } from '@/utils/geo'
 import { addedStretches, phoneStretches } from '@/utils/tripSources'
 import PhoneSourceKey from './PhoneSourceKey.vue'
+import TripSourceLines from './TripSourceLines.vue'
 import { sameRoute } from '@/utils/tripEdit'
 
 const props = defineProps<{
@@ -110,24 +111,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         :interactive="false"
       />
       <LPolyline :lat-lngs="line" class-name="trip-edit-line" :weight="5" :interactive="false" />
-      <LPolyline
-        v-for="(run, i) in dashes"
-        :key="`dash-${i}`"
-        :lat-lngs="run"
-        class-name="trip-added-line"
-        :weight="5"
-        dash-array="6 8"
-        :interactive="false"
-      />
-      <LPolyline
-        v-for="(run, i) in phoneLines"
-        :key="`phone-${i}`"
-        :lat-lngs="run"
-        class-name="trip-phone-line"
-        :weight="5"
-        dash-array="2 8"
-        :interactive="false"
-      />
+      <TripSourceLines :added="dashes" :phone="phoneLines" />
       <LCircleMarker
         v-for="stop in stops"
         :key="`stop-${stop[0]}-${stop[1]}`"

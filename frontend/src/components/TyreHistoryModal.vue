@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import StatsChartCard from './StatsChartCard.vue'
-import { vehicleApi, type TyreHistory } from '@/services/vehicleApi'
+import { vehicleApi } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useStatisticsCharts } from '@/composables/useStatisticsCharts'
 import { useTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { useUnits } from '@/composables/useUnits'
-import { useAsyncRequest } from '@/composables/useAsyncRequest'
+import { useHistoryDays } from '@/composables/useHistoryDays'
 import { browserTimeZone } from '@/utils/dates'
-import { bucketDays } from '@/utils/statistics'
-import type { StatsGrouping } from '@/utils/statsPeriod'
 import type { TyrePosition } from './carDiagram/useTyreDisplay'
 
 // A month of each tyre's pressure, and how each tyre moved against the other three: what the
@@ -26,24 +24,20 @@ const thresholds = useTyrePressureThresholds()
 
 const POSITIONS: TyrePosition[] = ['frontLeft', 'frontRight', 'rearLeft', 'rearRight']
 
-const history = ref<TyreHistory | null>(null)
-const { loading, error: loadError, run } = useAsyncRequest()
-
-watch(
+const {
+  data: history,
+  days,
+  loading,
+  loadError,
+  grouping,
+  buckets,
+} = useHistoryDays(
   () => props.open,
-  (open) => {
-    const vin = vehicleStore.activeVin
-    if (!open || !vin) return
-    void run(
-      () => vehicleApi.tyreHistory(vin, browserTimeZone()),
-      (result) => (history.value = result),
-    )
-  },
+  (vin) => vehicleApi.tyreHistory(vin, browserTimeZone()),
+  (loaded) => loaded.days,
 )
 
 // The statistics page's own tyre chart, over these days.
-const grouping = ref<StatsGrouping>('day')
-const buckets = computed(() => bucketDays(history.value?.days ?? [], grouping.value))
 const charts = useStatisticsCharts(
   buckets,
   grouping,
@@ -51,15 +45,14 @@ const charts = useStatisticsCharts(
   computed(() => vehicleStore.energyCounterScale),
 )
 const tyreChart = computed(() => charts.value.find((c) => c.id === 'tyreChart')!)
-const hasReadings = computed(
-  () =>
-    history.value?.days.some(
-      (d) =>
-        d.tyrePressureFrontLeft !== null ||
-        d.tyrePressureFrontRight !== null ||
-        d.tyrePressureRearLeft !== null ||
-        d.tyrePressureRearRight !== null,
-    ) ?? false,
+const hasReadings = computed(() =>
+  days.value.some(
+    (d) =>
+      d.tyrePressureFrontLeft !== null ||
+      d.tyrePressureFrontRight !== null ||
+      d.tyrePressureRearLeft !== null ||
+      d.tyrePressureRearRight !== null,
+  ),
 )
 
 // A difference of a few hundredths of a bar is the point here, so one decimal more than psi and

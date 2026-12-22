@@ -5,9 +5,13 @@ import { useVehicleStore } from '@/stores/vehicle'
 import { useMaintenanceStore } from '@/stores/maintenance'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
+import { useDriversStore } from '@/stores/drivers'
+import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { commutePlacesApi, type CommutePlace } from '@/services/commutePlacesApi'
+import { driversApi, type VehicleDrivers } from '@/services/driversApi'
+import { favouriteRoutesApi, type FavouriteRoute } from '@/services/favouriteRoutesApi'
 import type { Vehicle } from '@/services/vehicleApi'
 
 vi.mock('@/services/maintenanceApi', () => ({
@@ -18,6 +22,12 @@ vi.mock('@/services/climateScheduleApi', () => ({
 }))
 vi.mock('@/services/commutePlacesApi', () => ({
   commutePlacesApi: { list: vi.fn<(vin: string) => Promise<CommutePlace[]>>() },
+}))
+vi.mock('@/services/driversApi', () => ({
+  driversApi: { list: vi.fn<(vin: string) => Promise<VehicleDrivers>>() },
+}))
+vi.mock('@/services/favouriteRoutesApi', () => ({
+  favouriteRoutesApi: { list: vi.fn<(vin: string) => Promise<FavouriteRoute[]>>() },
 }))
 
 const A = 'FAKEVN00000000001'
@@ -52,7 +62,10 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-// Each of these stores holds one plain list for the active car.
+type Row = { id: number }
+const plainList = (rows: Row[]) => rows
+
+// Each of these stores holds a list for the active car; `answer` is how its API sends one.
 const cases = [
   {
     name: 'maintenance',
@@ -61,6 +74,7 @@ const cases = [
     fetch: (vin: string) => useMaintenanceStore().fetchItems(vin),
     read: () => useMaintenanceStore().items,
     error: () => useMaintenanceStore().itemsError,
+    answer: plainList,
   },
   {
     name: 'climate schedules',
@@ -69,6 +83,7 @@ const cases = [
     fetch: (vin: string) => useClimateSchedulesStore().fetchSchedules(vin),
     read: () => useClimateSchedulesStore().schedules,
     error: () => useClimateSchedulesStore().itemsError,
+    answer: plainList,
   },
   {
     name: 'commute places',
@@ -77,6 +92,25 @@ const cases = [
     fetch: (vin: string) => useCommutePlacesStore().fetchPlaces(vin),
     read: () => useCommutePlacesStore().places,
     error: () => useCommutePlacesStore().loadError,
+    answer: plainList,
+  },
+  {
+    name: 'drivers',
+    list: () => vi.mocked(driversApi.list),
+    store: () => useDriversStore(),
+    fetch: (vin: string) => useDriversStore().fetchDrivers(vin),
+    read: () => useDriversStore().drivers,
+    error: () => useDriversStore().loadError,
+    answer: (rows: Row[]) => ({ drivers: rows, phones: [] }),
+  },
+  {
+    name: 'favourite routes',
+    list: () => vi.mocked(favouriteRoutesApi.list),
+    store: () => useFavouriteRoutesStore(),
+    fetch: (vin: string) => useFavouriteRoutesStore().fetchRoutes(vin),
+    read: () => useFavouriteRoutesStore().routes,
+    error: () => useFavouriteRoutesStore().loadError,
+    answer: plainList,
   },
 ] as const
 
@@ -90,7 +124,7 @@ describe.each(cases)('the $name store with more than one car', (c) => {
   })
 
   it("drops the previous car's list when another car is picked", async () => {
-    c.list().mockResolvedValueOnce([{ id: 1 }] as never)
+    c.list().mockResolvedValueOnce(c.answer([{ id: 1 }]) as never)
     await c.fetch(A)
     expect(c.read()).toHaveLength(1)
 
@@ -107,7 +141,7 @@ describe.each(cases)('the $name store with more than one car', (c) => {
 
     useVehicleStore().selectVehicle(B)
     await nextTick()
-    slow.resolve([{ id: 1 }] as never)
+    slow.resolve(c.answer([{ id: 1 }]) as never)
     await pending
 
     expect(c.read()).toEqual([])
@@ -127,7 +161,7 @@ describe.each(cases)('the $name store with more than one car', (c) => {
   })
 
   it("keeps the active car's answer", async () => {
-    c.list().mockResolvedValueOnce([{ id: 7 }] as never)
+    c.list().mockResolvedValueOnce(c.answer([{ id: 7 }]) as never)
     await c.fetch(A)
 
     expect(c.read()).toEqual([{ id: 7 }])
