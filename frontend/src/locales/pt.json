@@ -626,6 +626,7 @@
       "autoLocked": "Trancado quando ficou destrancado",
       "doorsOpenParked": "Portas abertas enquanto estacionado",
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
+      "rainWindowsOpen": "Chuva em janela aberta",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens do app MG",
       "climateSchedule": "Climatização agendada",

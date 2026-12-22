@@ -208,6 +208,8 @@ anything while the feature is off.
 
 A parked car is not polled after its first minutes (see [Walk-away locking](#walk-away-locking)), so it cannot say what the weather is doing now. With `WEATHER_ENABLED`, the Worker asks Open-Meteo instead, through `IWeatherClient` (`OpenMeteoApiClient`): the hourly temperature, precipitation and its probability for two days, for the parked spot rounded to two decimals (about a kilometre). Each rounded spot is asked at most once an hour (`IMemoryCache`), a failed request keeps it quiet for ten minutes, and a failure only ever means "no forecast": the client never throws for one, since a forecast only refines a decision that has a default. Off, it sends nothing and answers null. Demo mode answers with `DemoWeatherClient`, a fixed winter day that freezes before dawn and showers in the afternoon.
 
+`WeatherAlertService` (Worker, every 15 minutes, not started while the forecast is off) warns about rain on a car parked with a window open: the windows come from the polls the parked checks read (`ParkedProblem.Persists`, the sunroof left out), the rain from `RainOnOpenWindows` (at least 0.3 mm and a 50 % chance in the hour now or the next), once per parking in the `rain-windows-open` category. The browser learns whether to offer that type from `GET /api/weather`.
+
 ## Data kept over time
 
 Telemetry is the one table that grows with every poll. The Worker's `HousekeepingService` runs every six hours and keeps it in check.

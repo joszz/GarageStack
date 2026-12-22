@@ -626,6 +626,7 @@
       "autoLocked": "Locked when left unlocked",
       "doorsOpenParked": "Doors open while parked",
       "windowsOpenParked": "Windows open while parked",
+      "rainWindowsOpen": "Rain on an open window",
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
       "climateSchedule": "Scheduled climate",

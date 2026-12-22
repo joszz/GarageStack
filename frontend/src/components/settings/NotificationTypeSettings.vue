@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useRdwStore } from '@/stores/rdw'
+import { useWeatherStore } from '@/stores/weather'
 import { useNotificationPushSync } from '@/composables/useNotificationPushSync'
 import SettingsToggle from '../SettingsToggle.vue'
 import SettingsSelect, { type SettingsSelectOption } from '../SettingsSelect.vue'
@@ -14,6 +15,7 @@ import {
   NOTIFICATION_CATEGORY_IDS,
   notificationCategoryIdsFor,
   type NotificationCategoryId,
+  WEATHER_CATEGORY_IDS,
 } from '@/utils/notificationCategories'
 import { vehicleLabels } from '@/utils/vehicleLabels'
 import type { Vehicle } from '@/services/vehicleApi'
@@ -23,6 +25,8 @@ const { t } = useI18n()
 const settings = useUiSettingsStore()
 const vehicleStore = useVehicleStore()
 const rdw = useRdwStore()
+const weather = useWeatherStore()
+void weather.load()
 const {
   pushSupported,
   pushEnabled,
@@ -47,6 +51,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'auto-locked': 'autoLocked',
   'doors-open-parked': 'doorsOpenParked',
   'windows-open-parked': 'windowsOpenParked',
+  'rain-windows-open': 'rainWindowsOpen',
   'moved-parked': 'movedParked',
   'vehicle-message': 'vehicleMessage',
   'climate-schedule': 'climateSchedule',
@@ -94,8 +99,8 @@ function typeOf(car: Vehicle) {
 
 // Only the types this drivetrain can actually produce: a plain hybrid never charges, so offering
 // it a "charging complete" switch is a control that does nothing. The RDW's only where the
-// deployment looks plates up. For every car at once that is what any of them can produce, and for
-// one car, what that one can.
+// deployment looks plates up, and the weather ones where it fetches the forecast. For every car
+// at once that is what any of them can produce, and for one car, what that one can.
 const offeredNotificationTypes = computed(() => {
   const cars = vehicleStore.vehicles
   const shown = scopeVehicleId.value
@@ -106,7 +111,11 @@ const offeredNotificationTypes = computed(() => {
     const union = new Set(cars.flatMap((car) => notificationCategoryIdsFor(typeOf(car))))
     offered = NOTIFICATION_CATEGORY_IDS.filter((id) => union.has(id))
   } else offered = notificationCategoryIdsFor(vehicleStore.effectiveVehicleType)
-  return offered.filter((id) => id !== 'rdw' || rdw.available === true)
+  return offered.filter(
+    (id) =>
+      (id !== 'rdw' || rdw.available === true) &&
+      (!WEATHER_CATEGORY_IDS.includes(id) || weather.available === true),
+  )
 })
 
 const notificationTypeOptions = computed(() =>

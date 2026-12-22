@@ -19,8 +19,10 @@ public static class DemoSeeder
     /// <param name="rdwEnabled">Whether to seed the RDW lookup and its notifications: not when RDW_ENABLED=false.</param>
     /// <param name="demo">Which cars to seed; the one ZS EV when null.</param>
     /// <param name="ct">Cancels the seeding.</param>
+    /// <param name="weatherEnabled">Whether to seed the weather notifications: not when WEATHER_ENABLED=false.</param>
     public static async Task SeedAsync(
-        AppDbContext db, bool rdwEnabled = true, DemoOptions? demo = null, CancellationToken ct = default)
+        AppDbContext db, bool rdwEnabled = true, DemoOptions? demo = null, CancellationToken ct = default,
+        bool weatherEnabled = true)
     {
         await db.Database.EnsureCreatedAsync(ct);
 
@@ -39,6 +41,9 @@ public static class DemoSeeder
 
         if (rdwEnabled && !await db.RdwVehicleInfos.AnyAsync(ct))
             await SeedRdwAsync(db, ct);
+
+        if (weatherEnabled && !await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.RainWindowsOpen, ct))
+            await SeedRainWarningAsync(db, ct);
 
         foreach (var vehicle in vehicles)
         {
@@ -374,6 +379,21 @@ public static class DemoSeeder
             schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, DateTime.UtcNow);
 
         db.ClimateSchedules.AddRange(schedules);
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The ZS was left with a window open yesterday afternoon as a shower came over: the push the
+    // Worker sent (nothing runs it in demo mode, so the bell shows the one it would have).
+    private static async Task SeedRainWarningAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Rain on an Open Window",
+            Body = "Rain is forecast within the hour (1.4 mm) and a window is open: passenger",
+            CreatedAt = DateTime.UtcNow.Date.AddDays(-1).AddHours(DemoWeatherClient.ShowerStartsHourUtc).AddMinutes(-20),
+            Category = NotificationCategories.RainWindowsOpen,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+        });
         await db.SaveChangesAsync(ct);
     }
 

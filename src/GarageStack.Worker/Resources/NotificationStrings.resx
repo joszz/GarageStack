@@ -135,6 +135,12 @@
   <data name="WindowsOpenBody" xml:space="preserve">
     <value>Window(s) open while parked: {0}</value>
   </data>
+  <data name="RainWindowsOpenTitle" xml:space="preserve">
+    <value>Rain on an Open Window</value>
+  </data>
+  <data name="RainWindowsOpenBody" xml:space="preserve">
+    <value>Rain is forecast within the hour ({0} mm) and a window is open: {1}</value>
+  </data>
   <data name="PositionDriver" xml:space="preserve">
     <value>driver</value>
   </data>

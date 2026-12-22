@@ -141,7 +141,8 @@ try
         if (isDemoMode)
         {
             var demo = scope.ServiceProvider.GetRequiredService<DemoOptions>();
-            await DemoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled, demo);
+            await DemoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<RdwOptions>().Enabled, demo,
+                weatherEnabled: scope.ServiceProvider.GetRequiredService<WeatherOptions>().Enabled);
             await DemoSeeder.LabelTripsAsync(
                 demo.Vehicles,
                 scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>(),
@@ -203,6 +204,7 @@ try
     app.MapPhonePositionEndpoints();
     app.MapWidgetEndpoints();
     app.MapUpdateEndpoints();
+    app.MapWeatherEndpoints();
     app.MapGatewayEndpoints();
     app.MapClientErrorEndpoints();
     app.MapMapEndpoints();
