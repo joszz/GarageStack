@@ -145,10 +145,26 @@
   font-weight: 600;
 }
 
+/* The time gives way in whole times, never as a stub like "1...": the end time, then the start
+   time, drops to a second line that is out of sight. The first item, a zero-width space, lets the
+   start time drop as well, as a line's first item never moves on, and gives the row its baseline
+   while the time is out of sight. */
 .list-row__time {
+  display: flex;
+  flex-wrap: wrap;
   min-width: 0;
+  height: 1lh;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.list-row__time::before {
+  content: '\200b';
+}
+
+/* Its own item now, so the space before the dash would be dropped like any space a line starts
+   with. */
+.list-row__end-time {
+  white-space: pre;
 }
 
 /* The duration, or a state in its place. */

@@ -293,6 +293,18 @@ describe('useStatisticsCharts', () => {
     expect(options.scales.y.grid.color).toBe('#cdd5df')
   })
 
+  // On a phone's narrow chart the dates would otherwise run together ("22 Nov26 Nov").
+  it('keeps room between the dates along the bottom, skipping one that does not fit', () => {
+    const x = (
+      chart('bev', 'evChart', TWO_DAYS).options as {
+        scales: { x: { ticks: { autoSkip: boolean; autoSkipPadding: number } } }
+      }
+    ).scales.x.ticks
+
+    expect(x.autoSkip).toBe(true)
+    expect(x.autoSkipPadding).toBeGreaterThanOrEqual(12)
+  })
+
   it('has nothing to draw until there is data', () => {
     expect(chart('bev', 'evChart').applicable).toBe(false)
     expect(chart('bev', 'evChart', TWO_DAYS).applicable).toBe(true)

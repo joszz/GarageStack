@@ -1186,6 +1186,7 @@
       "speed": "Snelheid",
       "speedChart": "Snelheid tijdens de rit",
       "consumed": "Verbruikt",
+      "gained": "Gewonnen",
       "chargeLevel": "Laadniveau",
       "percentageUsed": "{percent}% verbruikt",
       "percentageGained": "{percent}% gewonnen",

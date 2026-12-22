@@ -31,9 +31,11 @@ vi.mock('../poiTileLayer', async (importOriginal) => ({
     _lng: number,
     className: string,
     _glyph: string,
+    title: string,
     popup: () => string,
   ) => ({
     className,
+    title,
     popup,
   }),
   createTileLayer: (options: TileLayerOptions<never>) => {
@@ -289,9 +291,10 @@ describe('usePoiLayers', () => {
         { parking: 'underground', fee: 'yes', maxheight: '1.9' },
         { name: null, poiType: 'parking' },
       ) as never,
-    ) as unknown as { className: string; popup: () => string }
+    ) as unknown as { className: string; title: string; popup: () => string }
 
     expect(marker.className).toBe('poi-marker poi-marker--parking')
+    expect(marker.title).toBe(en.poi.parking.title)
     const html = marker.popup()
     expect(html).toContain(en.poi.parking.title)
     expect(html).toContain(en.poi.parking.kind.underground)

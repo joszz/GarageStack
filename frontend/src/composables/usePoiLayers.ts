@@ -71,9 +71,14 @@ function poiPopupHtml(title: string, metaLines: (string | null)[]): string {
  * @param fuels The fuels this station sells, already translated, or null when it lists none.
  *   Shown so the fuel-type filter's effect is visible on the station it kept.
  */
+// What a place's popup and marker are called: its name, or else its kind.
+function poiTitle(item: PoiItem): string {
+  return item.name ?? item.poiType
+}
+
 function buildPoiPopup(item: PoiItem, fuels: string | null = null): string {
   const tags = item.tags ?? {}
-  return poiPopupHtml(item.name ?? item.poiType, [
+  return poiPopupHtml(poiTitle(item), [
     tags['brand'] ?? tags['operator'] ?? null,
     fuels,
     tags['opening_hours'] ?? null,
@@ -125,10 +130,14 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
    * A camera rarely carries a name, so the popup leads with what it enforces: the limit, the kind
    * of camera, and who operates it, in whatever detail OSM holds for that node.
    */
+  function speedCameraTitle(item: PoiItem): string {
+    return item.name ?? t('trips.speedCamera')
+  }
+
   function buildSpeedCameraPopup(item: PoiItem): string {
     const limit = speedCameraLimit(item.tags)
     const kind = speedCameraKind(item.tags)
-    return poiPopupHtml(item.name ?? t('trips.speedCamera'), [
+    return poiPopupHtml(speedCameraTitle(item), [
       limit ? `${limit.value} ${limit.unit}` : null,
       kind ? t(`trips.speedCameraTypes.${kind}`) : null,
       item.tags?.['operator'] ?? null,
@@ -229,6 +238,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
         station.longitude,
         `poi-marker poi-marker--charging${station.isOperational === false ? ' poi-marker--unknown' : ''}`,
         '&#9889;',
+        station.title,
         () => buildChargingPopup(station),
       ),
     // OCM answers in full per request, so "nothing new arrived" is what says the viewport is
@@ -259,8 +269,13 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
       return brand !== null && selected.includes(brand)
     },
     toMarker: (item) =>
-      createMarker(item.latitude, item.longitude, 'poi-marker poi-marker--fuel', '&#9981;', () =>
-        buildPoiPopup(item, fuelSummary(item)),
+      createMarker(
+        item.latitude,
+        item.longitude,
+        'poi-marker poi-marker--fuel',
+        '&#9981;',
+        poiTitle(item),
+        () => buildPoiPopup(item, fuelSummary(item)),
       ),
     // Overpass is paged and rate-limited: hasMore is the server saying it holds uncached tiles.
     // A pass that added nothing is likely a backoff window, so back off with it.
@@ -282,6 +297,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
         item.longitude,
         'poi-marker poi-marker--service-area',
         '&#9654;',
+        poiTitle(item),
         () => buildPoiPopup(item),
       ),
     moreToFetch: ({ hasMore }) => hasMore,
@@ -319,6 +335,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
         item.longitude,
         'poi-marker poi-marker--speed-camera',
         '&#128247;',
+        speedCameraTitle(item),
         () => buildSpeedCameraPopup(item),
       ),
     moreToFetch: ({ hasMore }) => hasMore,
@@ -338,15 +355,17 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
       idOf: (item) => item.externalId,
       fetchItems: (center, radiusKm) =>
         mapApi.poi(layer, center.lat, center.lng, radiusKm, vehicleType.value),
-      toMarker: (item) =>
-        createMarker(
+      toMarker: (item) => {
+        const title = item.name ?? t(def.titleKey)
+        return createMarker(
           item.latitude,
           item.longitude,
           `poi-marker poi-marker--${def.className}`,
           def.glyph,
-          () =>
-            poiPopupHtml(item.name ?? t(def.titleKey), placeLines(layer, item.tags).map(placeLine)),
-        ),
+          title,
+          () => poiPopupHtml(title, placeLines(layer, item.tags).map(placeLine)),
+        )
+      },
       moreToFetch: ({ hasMore }) => hasMore,
       chainDelayMs: ({ newItems }) => (newItems ? 400 : 5000),
       onLoadingChange: trackLoading,

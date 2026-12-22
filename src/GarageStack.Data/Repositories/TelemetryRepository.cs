@@ -542,27 +542,51 @@ public class TelemetryRepository(
             .Select(s => s.OdometerKm)
             .FirstOrDefaultAsync(ct);
 
+    // How far before the newest level a poll's other battery rows may lie and still be merged
+    // with it. See GetBatteryLevelAtAsync.
+    private static readonly TimeSpan BatteryLevelSpread = TimeSpan.FromMinutes(30);
+
+    // A poll's battery readings arrive in separate rows (vehicle status, charge status), so the
+    // level is merged from the newest of each. Only from rows close to the newest level, though: a
+    // field the car stopped sending would otherwise come from hours or a charge earlier, and a
+    // trip's start and end would each mix two moments. The capacity hardly changes, so it may come
+    // from any earlier row.
     public async Task<BatteryLevel?> GetBatteryLevelAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
     {
-        var readings = await db.TelemetrySnapshots
+        var before = db.TelemetrySnapshots
             .AsNoTracking()
-            .Where(s => s.VehicleId == vehicleId && s.RecordedAt <= at &&
-                        (s.EvSocPercent != null || s.HvSocKwh != null || s.HvTotalCapacityKwh != null))
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt <= at);
+
+        var newestLevelAt = await before
+            .Where(s => s.EvSocPercent != null || s.HvSocKwh != null)
             .OrderByDescending(s => s.RecordedAt)
-            .Select(s => new BatteryLevel(s.EvSocPercent, s.HvSocKwh, s.HvTotalCapacityKwh))
-            .Take(200)
-            .ToListAsync(ct);
+            .Select(s => (DateTime?)s.RecordedAt)
+            .FirstOrDefaultAsync(ct);
 
         double? socPercent = null;
         double? kwh = null;
         double? capacityKwh = null;
-        foreach (var reading in readings)
+        if (newestLevelAt is { } newest)
         {
-            socPercent ??= reading.SocPercent;
-            kwh ??= reading.HvSocKwh;
-            capacityKwh ??= reading.HvTotalCapacityKwh;
-            if (socPercent is not null && kwh is not null && capacityKwh is not null) break;
+            var readings = await before
+                .Where(s => s.RecordedAt >= newest - BatteryLevelSpread &&
+                            (s.EvSocPercent != null || s.HvSocKwh != null || s.HvTotalCapacityKwh != null))
+                .OrderByDescending(s => s.RecordedAt)
+                .Select(s => new BatteryLevel(s.EvSocPercent, s.HvSocKwh, s.HvTotalCapacityKwh))
+                .ToListAsync(ct);
+            foreach (var reading in readings)
+            {
+                socPercent ??= reading.SocPercent;
+                kwh ??= reading.HvSocKwh;
+                capacityKwh ??= reading.HvTotalCapacityKwh;
+            }
         }
+
+        capacityKwh ??= await before
+            .Where(s => s.HvTotalCapacityKwh != null)
+            .OrderByDescending(s => s.RecordedAt)
+            .Select(s => s.HvTotalCapacityKwh)
+            .FirstOrDefaultAsync(ct);
 
         return socPercent is null && kwh is null && capacityKwh is null
             ? null

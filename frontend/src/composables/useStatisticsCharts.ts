@@ -179,6 +179,9 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
             maxRotation: 0,
             autoSkip: true,
             maxTicksLimit: 8,
+            // Room between two dates, which a phone's narrow chart would otherwise run together:
+            // a date that does not fit with it is skipped.
+            autoSkipPadding: 16,
             // On a category axis a tick's value is the index of its label.
             callback: (value: string | number) =>
               (xLabels ?? tickLabels).value[Number(value)] ?? value,

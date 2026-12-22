@@ -39,6 +39,8 @@ function createMarkerCluster(clusterClassName: string): MarkerClusterGroup {
 }
 
 /**
+ * @param title The place's name, as its popup heads it: the name a screen reader gives the marker,
+ *   which is a button that opens the popup, and the tooltip a mouse shows over it.
  * @param popupHtml Built when the popup first opens rather than for every marker up front: most
  *   of a layer's markers are never clicked.
  */
@@ -47,6 +49,7 @@ export function createMarker(
   longitude: number,
   markerClassName: string,
   glyph: string,
+  title: string,
   popupHtml: () => string,
 ): L.Marker {
   const icon = L.divIcon({
@@ -55,7 +58,7 @@ export function createMarker(
     iconSize: MARKER_SIZE,
     iconAnchor: MARKER_ANCHOR,
   })
-  return L.marker([latitude, longitude], { icon }).bindPopup(() => popupHtml())
+  return L.marker([latitude, longitude], { icon, title }).bindPopup(() => popupHtml())
 }
 
 function createDebouncer() {

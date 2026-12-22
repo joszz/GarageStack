@@ -1186,6 +1186,7 @@
       "speed": "Velocidade",
       "speedChart": "Velocidade durante a viagem",
       "consumed": "Consumido",
+      "gained": "Recuperados",
       "chargeLevel": "Nível de carga",
       "percentageUsed": "{percent}% consumidos",
       "percentageGained": "{percent}% recuperados",

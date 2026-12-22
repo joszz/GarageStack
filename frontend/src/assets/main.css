@@ -944,10 +944,13 @@ body,
     min-height: var(--touch-target);
   }
 
+  /* As wide as it is tall, but reaching further in than out: the button already sits past the
+     tile's corner, and on a phone the page's edge is only 12px further, so an even area would
+     stick out of the page and let it shift sideways. */
   .card-info-btn::before {
     content: '';
     position: absolute;
-    inset: -9px;
+    inset: -9px -5px -9px -13px;
   }
 }
 
