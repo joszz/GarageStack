@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222193203_AddPlacePlugInReminder";
+    public override string LastMigrationId => "20261222194949_AddTripDrivers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1225,6 +1225,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<double>("DistanceKm")
                     .HasColumnType("double precision");
 
+                b.Property<int?>("DriverId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("DriverIsManual")
+                    .HasColumnType("boolean");
+
                 b.Property<DateTime?>("EditedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -1268,6 +1274,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<double?>("OdometerStartKm")
                     .HasColumnType("double precision");
 
+                b.PrimitiveCollection<List<int>>("OnBoardDriverIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer[]")
+                    .HasDefaultValueSql("'{}'::integer[]");
+
                 b.Property<string>("OriginalPointsJson")
                     .HasColumnType("text");
 
@@ -1277,6 +1289,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime?>("PhoneFusionAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.PrimitiveCollection<List<string>>("PhoneTrackerIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text[]")
+                    .HasDefaultValueSql("'{}'::text[]");
 
                 b.Property<int>("PointCount")
                     .HasColumnType("integer");
@@ -1308,6 +1326,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.HasKey("Id");
+
+                b.HasIndex("DriverId");
 
                 b.HasIndex("PhoneFusion", "EndedAt");
 
@@ -1417,6 +1437,35 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Vehicles");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.VehicleDriver", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.PrimitiveCollection<List<string>>("TrackerIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text[]")
+                    .HasDefaultValueSql("'{}'::text[]");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("VehicleDrivers");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.VehiclePhoneTracker", b =>
@@ -1574,6 +1623,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("GarageStack.Core.Models.Trip", b =>
             {
+                b.HasOne("GarageStack.Core.Models.VehicleDriver", null)
+                    .WithMany()
+                    .HasForeignKey("DriverId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()
                     .HasForeignKey("VehicleId")
@@ -1630,6 +1684,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Settings");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.VehicleDriver", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.VehiclePhoneTracker", b =>

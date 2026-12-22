@@ -10,6 +10,8 @@ import {
 } from '@/services/tripLogApi'
 import type { CommutePlace } from '@/services/commutePlacesApi'
 import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
+import type { VehicleDriver } from '@/services/driversApi'
+import { asksWhoDrove } from '@/utils/drivers'
 import type { TripPoint } from '@/services/vehicleApi'
 import { formatDate, formatNumber, formatTime } from '@/utils/format'
 import { formatTripDuration } from '@/utils/tripRows'
@@ -58,6 +60,8 @@ const props = defineProps<{
   favouriteRoute?: Pick<FavouriteRoute, 'id' | 'name'> | null
   /** The heights the car reported during the trip; empty when it reported none. */
   elevation?: readonly ElevationReading[]
+  /** The car's drivers, to say who drove; the choice is left out while there are none. */
+  drivers?: readonly VehicleDriver[]
 }>()
 
 const emit = defineEmits<{
@@ -66,6 +70,8 @@ const emit = defineEmits<{
   (e: 'pickPlace', latitude: number, longitude: number): void
   (e: 'setHidden', hidden: boolean): void
   (e: 'setFavourite', favourite: boolean): void
+  /** Who drove it; null hands it back to the phones on board. */
+  (e: 'setDriver', driverId: number | null): void
   /** Asks to save the trip's two ends as a favourite route; the page opens the dialog. */
   (e: 'saveRoute'): void
   /** Asks to rename, resize or remove the favourite route this trip is a run of. */
@@ -262,6 +268,17 @@ function choosePurpose(purpose: TripPurpose | null) {
   emit('save', purpose, props.entry.notes)
 }
 
+const driverOptions = computed((): ChipOption<number>[] =>
+  (props.drivers ?? []).map((driver) => ({
+    value: driver.id,
+    label: driver.name,
+    icon: 'user',
+    class: 'trip-log-driver',
+  })),
+)
+// Two drivers' phones went along and nobody said which of them drove.
+const asksDriver = computed(() => asksWhoDrove(props.entry))
+
 function saveNotes() {
   const notes = normalizedNotes()
   if (notes === props.entry.notes) return
@@ -401,6 +418,25 @@ function downloadRoute() {
         deselectable
         @update:model-value="choosePurpose"
       />
+
+      <template v-if="driverOptions.length > 0">
+        <span class="text-xs text-muted">{{ t('tripLog.driver.label') }}</span>
+        <ChipGroup
+          class="trip-log-detail__driver"
+          :options="driverOptions"
+          :model-value="entry.driverId ?? null"
+          :group-label="t('tripLog.driver.label')"
+          :disabled="readOnly"
+          deselectable
+          @update:model-value="emit('setDriver', $event)"
+        />
+        <p v-if="asksDriver" class="text-xs trip-log-detail__ask-driver" role="status">
+          <font-awesome-icon icon="circle-question" />{{ t('tripLog.driver.ask') }}
+        </p>
+        <p v-else-if="entry.driverIsAutomatic" class="text-xs text-muted">
+          <font-awesome-icon icon="mobile-screen" />{{ t('tripLog.driver.automaticHint') }}
+        </p>
+      </template>
 
       <label :for="notesId" class="text-xs text-muted">{{ t('tripLog.notesLabel') }}</label>
       <input

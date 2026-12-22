@@ -36,6 +36,14 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
     // the database.
     private IReadOnlyList<CommutePlace> _places = [];
 
+    // Who drove each trip a phone went along on or someone named a driver for, as Trip keeps it.
+    private readonly Dictionary<long, TripDriverLabel> _labels =
+        trips.Phones.ToDictionary(p => p.Key, p => TripDriverLabel.None with { Phones = p.Value });
+
+    // The drivers as last passed to RelabelDriversAsync (at start by DemoSeeder.LabelTripsAsync, then
+    // by the API after each change), for an undone join to be labelled by.
+    private IReadOnlyList<VehicleDriver> _drivers = [];
+
     public Task<IReadOnlyList<TripDto>> GetTripsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)
     {
         lock (_lock)
@@ -139,6 +147,47 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         }
     }
 
+    public Task<int> RelabelDriversAsync(int vehicleId, IReadOnlyList<VehicleDriver> drivers, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            _drivers = drivers;
+            var changed = 0;
+            foreach (var entry in _log.Values.ToList())
+            {
+                var current = Label(entry.Id);
+                var label = TripDrivers.Relabel(current, drivers);
+                if (TripDrivers.Same(current, label)) continue;
+                _log[entry.Id] = WithDriver(entry, label);
+                changed++;
+            }
+            return Task.FromResult(changed);
+        }
+    }
+
+    public Task<TripLogEntry?> SetDriverAsync(int vehicleId, long id, int? driverId, CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            if (!_log.TryGetValue(id, out var entry)) return Task.FromResult<TripLogEntry?>(null);
+            return Task.FromResult<TripLogEntry?>(_log[id] = WithDriver(entry, TripDrivers.Choose(Label(id), driverId)));
+        }
+    }
+
+    private TripDriverLabel Label(long id) => _labels.GetValueOrDefault(id) ?? TripDriverLabel.None;
+
+    // The entry with who drove it, kept for the trip as Trip keeps it.
+    private TripLogEntry WithDriver(TripLogEntry entry, TripDriverLabel label)
+    {
+        _labels[entry.Id] = label;
+        return entry with
+        {
+            DriverId = label.DriverId,
+            DriverIsAutomatic = label.DriverId is not null && !label.IsManual,
+            OnBoardDriverIds = label.OnBoard,
+        };
+    }
+
     public Task<TripLogEntry?> SetHiddenAsync(int vehicleId, long id, bool hidden, CancellationToken ct = default)
     {
         lock (_lock)
@@ -203,8 +252,9 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
                 CounterUsed = joined.CounterUsed,
                 IsJoined = true,
             };
-            _log[id] = merged;
+            _log[id] = merged = WithDriver(merged, joined.Driver);
             _log.Remove(second.Id);
+            _labels.Remove(second.Id);
             _gone.Add(second.Id);
             _routes.Remove(second.Id);
             _joined.Remove(second.Id);
@@ -245,7 +295,8 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         bool Gone,
         (IReadOnlyList<TripPoint> Points, DateTime At)? Route,
         IReadOnlyList<TripPoint>? Joined,
-        DemoJoin? Join);
+        DemoJoin? Join,
+        TripDriverLabel Driver);
 
     private sealed record DemoJoin(DemoTripState First, DemoTripState Second);
 
@@ -255,7 +306,8 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         _gone.Contains(entry.Id),
         _routes.TryGetValue(entry.Id, out var route) ? route : null,
         _joined.GetValueOrDefault(entry.Id),
-        _unjoin.GetValueOrDefault(entry.Id));
+        _unjoin.GetValueOrDefault(entry.Id),
+        Label(entry.Id));
 
     // Puts a trip back as it was, its purpose labelled again as a real undo does.
     private TripLogEntry Restore(DemoTripState state)
@@ -273,7 +325,10 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
         var entry = state.Entry;
         var purpose = TripUnjoin.Purpose(
             entry.Purpose, state.Manual, entry.StartLatitude, entry.StartLongitude, entry.EndLatitude, entry.EndLongitude, _places);
-        return _log[id] = entry with { Purpose = purpose, PurposeIsAutomatic = purpose is not null && !state.Manual };
+        // Labelled by today's drivers, as a real undo does: they may have changed since the join.
+        return _log[id] = WithDriver(
+            entry with { Purpose = purpose, PurposeIsAutomatic = purpose is not null && !state.Manual },
+            TripDrivers.Relabel(state.Driver, _drivers));
     }
 
     private static void Toggle(HashSet<long> set, long id, bool on)
@@ -292,7 +347,8 @@ internal sealed class DemoCarTrips(DemoTrips trips) : ITripRepository
             CurrentPoints(entry.Id),
             edited ? RecordedPoints(entry.Id) : null,
             entry.IsHidden, entry.Notes, entry.Purpose, _manual.Contains(entry.Id),
-            PhoneFusion: null, entry.PhoneFusionAt, edited ? route.At : null, entry.CounterUsed, entry.IsFavourite);
+            PhoneFusion: null, entry.PhoneFusionAt, edited ? route.At : null, entry.CounterUsed, entry.IsFavourite,
+            Label(entry.Id));
     }
 
     public async IAsyncEnumerable<TripRoute> GetRoutesAsync(int vehicleId, DateTime from, DateTime to, [EnumeratorCancellation] CancellationToken ct = default)

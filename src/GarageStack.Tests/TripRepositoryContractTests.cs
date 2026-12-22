@@ -62,6 +62,16 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
             if (log[i].IsFavourite)
                 await _real.SetFavouriteAsync(_vehicleId, _realIds[i], true, ct);
         }
+
+        // The phones that travelled in the demo's trips, as phone fusion leaves them on real ones.
+        var phones = DemoCars.For(_vehicleId).Trips.Phones;
+        for (var i = 0; i < log.Count; i++)
+        {
+            if (!phones.TryGetValue(_demoIds[i], out var found)) continue;
+            var trip = await _db.Trips.SingleAsync(t => t.Id == _realIds[i], ct);
+            trip.PhoneTrackerIds = [.. found];
+        }
+        await _db.SaveChangesAsync(ct);
     }
 
     // One step on both repositories, with the trip it names by its position in the log.
@@ -93,6 +103,9 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         e.IsEdited,
         e.IsJoined,
         e.IsUnseen,
+        e.DriverId,
+        e.DriverIsAutomatic,
+        OnBoard = string.Join(",", e.OnBoardDriverIds),
         Max = Math.Round(e.MaxSpeedKmh ?? -1, 6),
         Avg = Math.Round(e.AvgMovingSpeedKmh ?? -1, 6),
         Counter = Math.Round(e.CounterUsed ?? -1, 6),
@@ -184,6 +197,41 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         Assert.Equal(before[1].BatteryEndSocPercent, restored[0].BatteryEndSocPercent);
         Assert.Equal(before[2].BatteryEndSocPercent, restored[1].BatteryEndSocPercent);
 
+        await AssertSameAsync(ct);
+    }
+
+    // Drivers known by the demo's phones label the trips those phones travelled in; a driver chosen
+    // by hand stays through a change to the drivers, and goes back to the phones once removed.
+    [Fact]
+    public async Task Drivers_LabelTheTripsTheirPhonesTravelledIn_AndAChoiceStays()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await SeedAsync(ct);
+        VehicleDriver[] drivers =
+        [
+            new() { VehicleId = _vehicleId, Name = "Sam", TrackerIds = [DemoDriver.FirstPhone] },
+            new() { VehicleId = _vehicleId, Name = "Robin", TrackerIds = [DemoDriver.SecondPhone] },
+        ];
+        _db.VehicleDrivers.AddRange(drivers);
+        await _db.SaveChangesAsync(ct);
+
+        await _demo.RelabelDriversAsync(_vehicleId, drivers, ct);
+        await _real.RelabelDriversAsync(_vehicleId, drivers, ct);
+        await AssertSameAsync(ct);
+
+        await OnBothAsync(0, (repo, id) => repo.SetDriverAsync(_vehicleId, id, drivers[1].Id, ct));
+        await OnBothAsync(1, (repo, id) => repo.SetDriverAsync(_vehicleId, id, drivers[0].Id, ct));
+        await OnBothAsync(1, (repo, id) => repo.SetDriverAsync(_vehicleId, id, null, ct));
+        await AssertSameAsync(ct);
+
+        // A join keeps the choice, and its undo labels both by the drivers there are now.
+        await OnBothAsync(0, (repo, id) => repo.MergeWithNextAsync(_vehicleId, id, ct));
+        await AssertSameAsync(ct);
+        _db.VehicleDrivers.Remove(drivers[1]);
+        await _db.SaveChangesAsync(ct);
+        await _demo.RelabelDriversAsync(_vehicleId, [drivers[0]], ct);
+        await _real.RelabelDriversAsync(_vehicleId, [drivers[0]], ct);
+        await OnBothAsync(0, (repo, id) => repo.UnjoinAsync(_vehicleId, id, ct));
         await AssertSameAsync(ct);
     }
 
@@ -614,6 +662,8 @@ public abstract class TripRepositoryContractTests : IAsyncDisposable
         nameof(ITripRepository.SetPurposeAndNotesAsync),
         nameof(ITripRepository.SetPurposeAsync),
         nameof(ITripRepository.RelabelCommutesAsync),
+        nameof(ITripRepository.RelabelDriversAsync),
+        nameof(ITripRepository.SetDriverAsync),
         nameof(ITripRepository.SetHiddenAsync),
         nameof(ITripRepository.SetFavouriteAsync),
         nameof(ITripRepository.GetRouteRunsAsync),

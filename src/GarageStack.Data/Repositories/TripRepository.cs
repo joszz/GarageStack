@@ -284,6 +284,40 @@ public class TripRepository(
         return new CommuteRelabel(marked, changes.Count - marked);
     }
 
+    public async Task<int> RelabelDriversAsync(int vehicleId, IReadOnlyList<VehicleDriver> drivers, CancellationToken ct = default)
+    {
+        // Only trips a phone travelled in or someone named a driver for can have one.
+        var labelled = await db.Trips
+            .AsNoTracking()
+            .Where(t => t.VehicleId == vehicleId &&
+                (t.PhoneTrackerIds.Count > 0 || t.DriverId != null || t.OnBoardDriverIds.Count > 0))
+            .Select(t => new { t.Id, t.DriverId, t.DriverIsManual, t.OnBoardDriverIds, t.PhoneTrackerIds })
+            .ToListAsync(ct);
+
+        var changes = labelled
+            .Select(t => (t.Id, Was: new TripDriverLabel(t.DriverId, t.DriverIsManual, t.OnBoardDriverIds, t.PhoneTrackerIds)))
+            .Select(t => (t.Id, t.Was, Label: TripDrivers.Relabel(t.Was, drivers)))
+            .Where(t => !TripDrivers.Same(t.Was, t.Label))
+            .ToDictionary(t => t.Id, t => t.Label);
+        if (changes.Count == 0) return 0;
+
+        var ids = changes.Keys.ToList();
+        var trips = await db.Trips.Where(t => t.VehicleId == vehicleId && ids.Contains(t.Id)).ToListAsync(ct);
+        foreach (var trip in trips) trip.DriverLabel = changes[trip.Id];
+        await db.SaveChangesAsync(ct);
+        return trips.Count;
+    }
+
+    public async Task<TripLogEntry?> SetDriverAsync(int vehicleId, long id, int? driverId, CancellationToken ct = default)
+    {
+        var trip = await db.Trips.FirstOrDefaultAsync(t => t.Id == id && t.VehicleId == vehicleId, ct);
+        if (trip is null) return null;
+
+        trip.DriverLabel = TripDrivers.Choose(trip.DriverLabel, driverId);
+        await db.SaveChangesAsync(ct);
+        return (await GetLogEntriesAsync(vehicleId, [id], ct)).SingleOrDefault();
+    }
+
     public async Task<TripLogEntry?> SetHiddenAsync(int vehicleId, long id, bool hidden, CancellationToken ct = default)
     {
         var trip = await db.Trips.FirstOrDefaultAsync(t => t.Id == id && t.VehicleId == vehicleId, ct);
@@ -387,6 +421,7 @@ public class TripRepository(
         first.EditedAt = joined.EditedAt;
         first.Purpose = joined.Purpose;
         first.PurposeIsManual = joined.PurposeIsManual;
+        first.DriverLabel = joined.Driver;
 
         // One SaveChanges: the second trip goes in the same transaction that extends the first.
         db.Trips.Remove(second);
@@ -424,10 +459,15 @@ public class TripRepository(
         IReadOnlyList<CommutePlace> places = trip.PurposeIsManual && second.PurposeIsManual
             ? []
             : await db.CommutePlaces.AsNoTracking().Where(p => p.VehicleId == vehicleId).ToListAsync(ct);
+        // Drivers may have changed, or gone, since the join: each trip is labelled by today's.
+        var drivers = await db.VehicleDrivers.AsNoTracking().Where(d => d.VehicleId == vehicleId).ToListAsync(ct);
         foreach (var restored in (Trip[])[trip, second])
+        {
             restored.Purpose = TripUnjoin.Purpose(
                 restored.Purpose, restored.PurposeIsManual,
                 restored.StartLatitude, restored.StartLongitude, restored.EndLatitude, restored.EndLongitude, places);
+            restored.DriverLabel = TripDrivers.Relabel(restored.DriverLabel, drivers);
+        }
 
         // A phone backfill pages through the trips by id, and may already be past the one coming
         // back under its old id: it goes back to take that one too.
@@ -619,7 +659,7 @@ public class TripRepository(
     private static TripJoinPart Part(Trip trip, IReadOnlyList<TripPoint> points, IReadOnlyList<TripPoint>? original) => new(
         trip.DistanceKm, trip.StartLatitude, trip.StartLongitude, trip.EndLatitude, trip.EndLongitude,
         points, original, trip.IsHidden, trip.Notes, trip.Purpose, trip.PurposeIsManual,
-        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt, trip.CounterUsed, trip.IsFavourite);
+        trip.PhoneFusion, trip.PhoneFusionAt, trip.EditedAt, trip.CounterUsed, trip.IsFavourite, trip.DriverLabel);
 
     public async Task SavePlacesAsync(int vehicleId, IReadOnlyList<TripPlaces> places, CancellationToken ct = default)
     {
@@ -646,7 +686,7 @@ public class TripRepository(
         t.OdometerStartKm, t.OdometerEndKm,
         t.StartPlaceJson, t.EndPlaceJson, t.Purpose, t.Notes, t.PurposeIsManual, t.IsHidden, t.EditedAt != null,
         t.MaxSpeedKmh, t.AvgMovingSpeedKmh, t.PhoneFusionAt, t.CounterUsed, t.JoinedFromJson != null, t.IsUnseen,
-        t.IsFavourite,
+        t.IsFavourite, t.DriverId, t.DriverIsManual, t.OnBoardDriverIds,
         t.BatteryStartSocPercent, t.BatteryEndSocPercent,
         t.BatteryStartHvSocKwh, t.BatteryEndHvSocKwh,
         t.BatteryStartHvTotalCapacityKwh, t.BatteryEndHvTotalCapacityKwh);
@@ -657,7 +697,7 @@ public class TripRepository(
         double? OdometerStartKm, double? OdometerEndKm,
         string? StartPlaceJson, string? EndPlaceJson, TripPurpose? Purpose, string? Notes, bool PurposeIsManual, bool IsHidden,
         bool IsEdited, double? MaxSpeedKmh, double? AvgMovingSpeedKmh, DateTime? PhoneFusionAt, double? CounterUsed,
-        bool IsJoined, bool IsUnseen, bool IsFavourite,
+        bool IsJoined, bool IsUnseen, bool IsFavourite, int? DriverId, bool DriverIsManual, List<int> OnBoardDriverIds,
         double? BatteryStartSocPercent, double? BatteryEndSocPercent,
         double? BatteryStartHvSocKwh, double? BatteryEndHvSocKwh,
         double? BatteryStartHvTotalCapacityKwh, double? BatteryEndHvTotalCapacityKwh);
@@ -674,7 +714,11 @@ public class TripRepository(
         BatteryStartSocPercent: r.BatteryStartSocPercent, BatteryEndSocPercent: r.BatteryEndSocPercent,
         BatteryStartHvSocKwh: r.BatteryStartHvSocKwh, BatteryEndHvSocKwh: r.BatteryEndHvSocKwh,
         BatteryStartHvTotalCapacityKwh: r.BatteryStartHvTotalCapacityKwh,
-        BatteryEndHvTotalCapacityKwh: r.BatteryEndHvTotalCapacityKwh);
+        BatteryEndHvTotalCapacityKwh: r.BatteryEndHvTotalCapacityKwh,
+        DriverId: r.DriverId, DriverIsAutomatic: r.DriverId is not null && !r.DriverIsManual)
+    {
+        OnBoardDriverIds = r.OnBoardDriverIds,
+    };
 
     // An unreadable place is as good as none: the trip log looks it up again.
     private PlaceAddress? ReadPlace(long tripId, string? json) =>

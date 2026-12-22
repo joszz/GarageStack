@@ -8,7 +8,14 @@ public sealed record PhoneTracker(string TrackerId, DateTimeOffset LastSeenAt);
 
 public enum PhoneFusionOutcome { Pending, Fused, NoMatch, NotLinked, Failed }
 
-public sealed record PhoneFusionResult(IReadOnlyList<TripPoint> Points, PhoneFusionOutcome Outcome);
+/// <summary>
+/// The trip's points after fusion and how it went. <see cref="MatchedTrackerIds"/> holds every
+/// phone that travelled in the car, whether or not its points were added: who was on board.
+/// </summary>
+public sealed record PhoneFusionResult(IReadOnlyList<TripPoint> Points, PhoneFusionOutcome Outcome)
+{
+    public IReadOnlyList<string> MatchedTrackerIds { get; init; } = [];
+}
 
 public class VehiclePhoneTracker
 {

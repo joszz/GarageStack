@@ -1,4 +1,33 @@
 {
+  "drivers": {
+    "title": "Bestuurders",
+    "settingDesc": "Noem wie de auto rijdt en welke telefoons ze bij zich hebben, zodat het ritoverzicht toont wie elke rit reed.",
+    "manage": "Bestuurders bewerken",
+    "intro": "Een rit waarin de telefoon van een bestuurder zat, betekent dat hij die reed. Als de telefoons van twee bestuurders aan boord waren, vraagt het ritoverzicht wie reed. Telefoons komen van de telefoon-GPS in de app en van gekoppelde Dawarich-trackers.",
+    "empty": "Nog geen bestuurders.",
+    "add": "Bestuurder toevoegen",
+    "edit": "Bestuurder bewerken",
+    "editDriver": "{name} bewerken",
+    "phones": "Geen telefoons | 1 telefoon | {n} telefoons",
+    "name": "Naam",
+    "namePlaceholder": "Alex",
+    "phonesLabel": "Telefoons die ze bij zich hebben",
+    "phonesHint": "Een telefoon hoort bij één bestuurder. De telefoons van een andere bestuurder staan er niet bij.",
+    "noPhones": "Nog geen telefoons. Zet telefoon-GPS aan in de app op diens telefoon, of koppel een Dawarich-tracker, en hij verschijnt hier.",
+    "lastSeen": "Laatste positie {at}",
+    "linkedTracker": "Gekoppelde Dawarich-tracker",
+    "phone": {
+      "thisDevice": "Dit apparaat",
+      "app": "Telefoon met de app ({id})",
+      "dawarich": "Dawarich: {id}"
+    },
+    "save": "Bestuurder opslaan",
+    "remove": "Verwijderen",
+    "confirmRemove": "Bestuurder verwijderen?",
+    "removeHint": "Diens ritten gaan terug naar wie de telefoons aan boord aanwijzen.",
+    "relabelled": "Wie reed is bijgewerkt bij 1 rit. | Wie reed is bijgewerkt bij {n} ritten.",
+    "noChange": "Geen ritten gewijzigd."
+  },
   "dawarich": {
     "title": "Telefoon-GPS (Dawarich)",
     "privacy": "Telefoonposities worden alleen opgeslagen als ze deel worden van een autorit. Andere posities worden weggegooid.",
@@ -1190,7 +1219,14 @@
       "distance": "Afstand ({unit})",
       "fuel": "Brandstof ({unit})",
       "purpose": "Soort rit",
+      "driver": "Bestuurder",
       "notes": "Notities"
+    },
+    "driver": {
+      "label": "Wie reed",
+      "ask": "De telefoons van twee bestuurders waren aan boord. Wie reed?",
+      "askShort": "Wie reed?",
+      "automaticHint": "Ingesteld op basis van de telefoon aan boord. Kies een andere bestuurder om dat te overschrijven."
     },
     "gpx": {
       "download": "GPX",
@@ -1265,7 +1301,12 @@
       "period": "Periode",
       "periodDesc": "De maand, of het hele jaar, waarvan de ritten worden getoond en opgeteld.",
       "hiddenDesc": "Verborgen ritten tellen nergens mee. Toon ze om er een weer zichtbaar te maken.",
-      "favouritesDesc": "Toon alleen de ritten met een ster. De totalen tellen nog alle ritten."
+      "favouritesDesc": "Toon alleen de ritten met een ster. De totalen tellen nog alle ritten.",
+      "driver": "Bestuurder",
+      "driverDesc": "Toon alleen de ritten die één bestuurder reed. De totalen tellen nog alle ritten.",
+      "anyDriver": "Elke bestuurder",
+      "unknownDriver": "Niemand bekend",
+      "driverEmpty": "Geen rit in deze periode past bij deze bestuurder."
     },
     "showHidden": "Verborgen rit tonen | {n} verborgen ritten tonen",
     "onlyFavourites": "Alleen de rit met een ster | Alleen de {n} ritten met een ster",
@@ -1591,7 +1632,17 @@
         "routeUnreadable": "De route van deze rit kan niet worden gelezen, dus hij kan niet worden bewerkt.",
         "notJoined": "Deze rit is niet samengevoegd, of is samengevoegd voordat dat ongedaan gemaakt kon worden.",
         "joinUnreadable": "Waaruit deze rit is samengevoegd kan niet worden gelezen, dus het samenvoegen kan niet ongedaan worden gemaakt.",
-        "unjoinOverlaps": "Een andere rit valt nu in de tijd van een van de twee ritten, dus het samenvoegen kan niet ongedaan worden gemaakt. Pas die rit eerst aan."
+        "unjoinOverlaps": "Een andere rit valt nu in de tijd van een van de twee ritten, dus het samenvoegen kan niet ongedaan worden gemaakt. Pas die rit eerst aan.",
+        "driverUnknown": "Die bestuurder is geen bestuurder van deze auto. Laad de pagina opnieuw."
+      },
+      "driver": {
+        "nameRequired": "Geef de bestuurder een naam.",
+        "nameTooLong": "De naam mag hoogstens 40 tekens lang zijn.",
+        "nameTaken": "Deze auto heeft al een bestuurder met die naam.",
+        "tooManyPhones": "Een bestuurder kan hoogstens 10 telefoons hebben.",
+        "phoneInvalid": "Een van de telefoons is geen geldige tracker.",
+        "phoneTaken": "Een andere bestuurder van deze auto heeft al een van deze telefoons.",
+        "limitReached": "Een auto kan hoogstens 10 bestuurders hebben."
       },
       "push": {
         "notConfigured": "Pushmeldingen zijn op deze server niet ingesteld.",

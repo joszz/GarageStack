@@ -113,6 +113,17 @@ describe('TripLogItem', () => {
     expect(mountItem(logEntry()).find('.trip-log-item__unseen').exists()).toBe(false)
   })
 
+  it('marks a trip that asks who drove', () => {
+    const asks = mountItem(logEntry({ onBoardDriverIds: [1, 2], driverId: null })).find(
+      '.trip-log-item__ask-driver',
+    )
+
+    expect(asks.attributes('aria-label')).toBe(en.tripLog.driver.askShort)
+    expect(asks.attributes('title')).toBe(en.tripLog.driver.ask)
+    const known = mountItem(logEntry({ onBoardDriverIds: [1, 2], driverId: 1 }))
+    expect(known.find('.trip-log-item__ask-driver').exists()).toBe(false)
+  })
+
   it('marks a trip with notes, which read on hover', () => {
     const note = mountItem(logEntry({ notes: 'Client visit' })).find('.trip-log-item__note')
 

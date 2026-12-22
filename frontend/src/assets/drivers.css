@@ -1,0 +1,14 @@
+/* The drivers dialog (DriversModal), opened from the settings and the trip log, so it brings its
+   own styles rather than relying on either page's. */
+
+.drivers__intro {
+  margin-bottom: 0.75rem;
+}
+
+.drivers__change {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-success-text);
+}

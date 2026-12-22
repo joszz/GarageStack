@@ -72,6 +72,7 @@ function mountDetail(
     canJoinNext: boolean
     favouriteRoute: { id: number; name: string } | null
     elevation: { recordedAt: string; elevationM: number }[]
+    drivers: { id: number; name: string; trackerIds: string[] }[]
   }> = {},
 ) {
   return mount(TripLogDetail, {
@@ -295,6 +296,46 @@ describe('TripLogDetail', () => {
     await purposeButton(wrapper, 'Private').trigger('click')
 
     expect(wrapper.emitted('save')).toEqual([[null, null]])
+  })
+
+  describe('who drove', () => {
+    const drivers = [
+      { id: 1, name: 'Sam', trackerIds: [] },
+      { id: 2, name: 'Robin', trackerIds: [] },
+    ]
+    const driverChip = (wrapper: ReturnType<typeof mountDetail>, name: string) =>
+      wrapper
+        .find('.trip-log-detail__driver')
+        .findAll('button')
+        .find((b) => b.text() === name)!
+
+    it('is not offered while the car has no drivers', () => {
+      expect(mountDetail(logEntry()).find('.trip-log-detail__driver').exists()).toBe(false)
+    })
+
+    it('marks the driver the phones said, and saves another one chosen', async () => {
+      const wrapper = mountDetail(
+        logEntry({ driverId: 1, driverIsAutomatic: true, onBoardDriverIds: [1] }),
+        { drivers },
+      )
+
+      expect(driverChip(wrapper, 'Sam').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.text()).toContain(en.tripLog.driver.automaticHint)
+      await driverChip(wrapper, 'Robin').trigger('click')
+
+      expect(wrapper.emitted('setDriver')).toEqual([[2]])
+    })
+
+    it('asks who drove when two drivers were on board, and hands a choice back to the phones', async () => {
+      const asks = mountDetail(logEntry({ driverId: null, onBoardDriverIds: [1, 2] }), { drivers })
+      const chosen = mountDetail(logEntry({ driverId: 2, onBoardDriverIds: [1, 2] }), { drivers })
+
+      expect(asks.find('.trip-log-detail__ask-driver').text()).toBe(en.tripLog.driver.ask)
+      await driverChip(chosen, 'Robin').trigger('click')
+
+      expect(chosen.find('.trip-log-detail__ask-driver').exists()).toBe(false)
+      expect(chosen.emitted('setDriver')).toEqual([[null]])
+    })
   })
 
   it('saves trimmed notes once the field changes, and a blank field as no notes', async () => {

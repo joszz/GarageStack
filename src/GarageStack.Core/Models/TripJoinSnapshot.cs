@@ -56,7 +56,12 @@ public sealed record TripSnapshot(
     double? BatteryStartHvSocKwh = null,
     double? BatteryEndHvSocKwh = null,
     double? BatteryStartHvTotalCapacityKwh = null,
-    double? BatteryEndHvTotalCapacityKwh = null)
+    double? BatteryEndHvTotalCapacityKwh = null,
+    // Missing from a snapshot taken before drivers existed, which reads as nobody known.
+    int? DriverId = null,
+    bool DriverIsManual = false,
+    IReadOnlyList<int>? OnBoardDriverIds = null,
+    IReadOnlyList<string>? PhoneTrackerIds = null)
 {
     public static TripSnapshot From(Trip trip) => new(
         trip.Id, trip.StartedAt, trip.EndedAt, trip.DistanceKm, trip.PointCount,
@@ -68,7 +73,12 @@ public sealed record TripSnapshot(
         trip.CreatedAt, trip.JoinedFromJson, trip.IsFavourite,
         trip.BatteryStartSocPercent, trip.BatteryEndSocPercent,
         trip.BatteryStartHvSocKwh, trip.BatteryEndHvSocKwh,
-        trip.BatteryStartHvTotalCapacityKwh, trip.BatteryEndHvTotalCapacityKwh);
+        trip.BatteryStartHvTotalCapacityKwh, trip.BatteryEndHvTotalCapacityKwh,
+        trip.DriverId, trip.DriverIsManual, ListOrNull(trip.OnBoardDriverIds), ListOrNull(trip.PhoneTrackerIds));
+
+    // None is left out, as a snapshot from before drivers has them, so two snapshots of a trip
+    // nobody's phone travelled in are equal.
+    private static IReadOnlyList<T>? ListOrNull<T>(List<T> items) => items.Count == 0 ? null : [.. items];
 
     /// <summary>Puts every column back onto <paramref name="trip"/>, its id included.</summary>
     public void ApplyTo(Trip trip)
@@ -107,6 +117,10 @@ public sealed record TripSnapshot(
         trip.Notes = Notes;
         trip.IsHidden = IsHidden;
         trip.IsFavourite = IsFavourite;
+        trip.DriverId = DriverId;
+        trip.DriverIsManual = DriverIsManual;
+        trip.OnBoardDriverIds = [.. OnBoardDriverIds ?? []];
+        trip.PhoneTrackerIds = [.. PhoneTrackerIds ?? []];
         trip.CreatedAt = CreatedAt;
         trip.JoinedFromJson = JoinedFromJson;
         // Read off the points rather than kept, so a snapshot from before it existed comes back right.

@@ -143,6 +143,11 @@ export const useTripLogStore = defineStore('tripLog', () => {
     return saveOne(id, () => tripLogApi.setFavourite(vin, id, favourite))
   }
 
+  /** Records who drove a trip; null hands it back to the phones on board. */
+  function setDriver(vin: string, id: number, driverId: number | null): Promise<boolean> {
+    return saveOne(id, () => tripLogApi.setDriver(vin, id, driverId))
+  }
+
   /**
    * Joins a trip with the saved trip after it. The joined trip takes this one's place in the list
    * and the next one goes; the server removes it the same way.
@@ -238,6 +243,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
     classifyUnclassified,
     setHidden,
     setFavourite,
+    setDriver,
     mergeWithNext,
     unjoin,
     resolvePlaces,

@@ -29,6 +29,8 @@ public static class TripPhoneFusion
         PhoneFix[]? best = null;
         double bestRatio = 0;
         var bestMatches = 0;
+        // Every phone that travelled along, not only the one whose points are added: who was on board.
+        var matched = new List<string>();
         foreach (var tracker in fixes.Where(Valid).GroupBy(f => f.TrackerId).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var ordered = tracker.OrderBy(p => p.RecordedAt).DistinctBy(p => p.RecordedAt).ToArray();
@@ -49,11 +51,23 @@ public static class TripPhoneFusion
             }
             var ratio = paired == 0 ? 0 : (double)matches / paired;
             if (matches < MinimumMatches || matchedTimes.Count < MinimumMatches || ratio < MinimumMatchRatio) continue;
+            matched.Add(tracker.Key!);
             if (best is null || ratio > bestRatio || ratio == bestRatio && matches > bestMatches)
                 (best, bestRatio, bestMatches) = (ordered, ratio, matches);
         }
         if (best is null) return new(points, PhoneFusionOutcome.NoMatch);
 
+        var fused = Fuse(points, parked, previousEnd, car, best);
+        return fused is null
+            ? new(points, PhoneFusionOutcome.NoMatch) { MatchedTrackerIds = matched }
+            : new(fused, PhoneFusionOutcome.Fused) { MatchedTrackerIds = matched };
+    }
+
+    // The trip's points with the best phone's added where the car has none of its own; null when
+    // the phone adds nothing.
+    private static IReadOnlyList<TripPoint>? Fuse(
+        IReadOnlyList<TripPoint> points, TripPoint? parked, DateTime? previousEnd, TripPoint[] car, PhoneFix[] best)
+    {
         var from = points[0].RecordedAt;
         // An existing anchor stays the first point. Otherwise a confirmed parked start can extend it.
         var earliest = parked?.RecordedAt ?? from;
@@ -76,9 +90,7 @@ public static class TripPhoneFusion
                 continue;
             additions.Add(new(fix.RecordedAt, fix.Latitude, fix.Longitude, fix.SpeedKmh, TripPointSource.Phone));
         }
-        return additions.Count == 0
-            ? new(points, PhoneFusionOutcome.NoMatch)
-            : new(points.Concat(additions).OrderBy(p => p.RecordedAt).ToArray(), PhoneFusionOutcome.Fused);
+        return additions.Count == 0 ? null : [.. points.Concat(additions).OrderBy(p => p.RecordedAt)];
     }
 
     /// <summary>

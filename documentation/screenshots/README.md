@@ -114,6 +114,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The trip log narrowed to the favourite route Home to Utrecht over the year: a card with the route's usual time of 29 minutes above the totals, and only the route's runs in the list](desktop-trip-log-route.webp)
 
+### Who drove
+
+![The trip log with one trip picked that two drivers' phones went along on: a question mark beside it in the list, and in its details the drivers Sam and Robin as chips with the question "Two drivers' phones were on board. Who drove?" under them](desktop-trip-log-driver.webp)
+
 ### 12V battery
 
 ![The 12V battery dialog: where the battery rested each day of the last month, its lowest reading with the car parked, as a line well above a dashed warning line at 12.0 V; under it the lowest day, no days below the warning level, and the battery holding steady](desktop-battery-12v.webp)

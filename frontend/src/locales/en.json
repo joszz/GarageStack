@@ -1,4 +1,33 @@
 {
+  "drivers": {
+    "title": "Drivers",
+    "settingDesc": "Name who drives the car and which phones they carry, so the trip log shows who drove each trip.",
+    "manage": "Edit drivers",
+    "intro": "A trip a driver's phone travelled in shows they drove it. When two drivers' phones were on board, the trip log asks who drove. Phones come from phone GPS in the app and from linked Dawarich trackers.",
+    "empty": "No drivers yet.",
+    "add": "Add driver",
+    "edit": "Edit driver",
+    "editDriver": "Edit {name}",
+    "phones": "No phones | 1 phone | {n} phones",
+    "name": "Name",
+    "namePlaceholder": "Alex",
+    "phonesLabel": "Phones they carry",
+    "phonesHint": "A phone belongs to one driver. Another driver's phones are not listed.",
+    "noPhones": "No phones yet. Switch on phone GPS in the app on their phone, or link a Dawarich tracker, and it shows here.",
+    "lastSeen": "Last position {at}",
+    "linkedTracker": "Linked Dawarich tracker",
+    "phone": {
+      "thisDevice": "This device",
+      "app": "Phone with the app ({id})",
+      "dawarich": "Dawarich: {id}"
+    },
+    "save": "Save driver",
+    "remove": "Remove",
+    "confirmRemove": "Remove driver?",
+    "removeHint": "Their trips go back to whoever the phones on board say.",
+    "relabelled": "Who drove was updated on 1 trip. | Who drove was updated on {n} trips.",
+    "noChange": "No trips changed."
+  },
   "dawarich": {
     "title": "Phone GPS (Dawarich)",
     "privacy": "Phone positions are only stored where they become part of a car trip. Other positions are discarded.",
@@ -1190,7 +1219,14 @@
       "distance": "Distance ({unit})",
       "fuel": "Fuel ({unit})",
       "purpose": "Purpose",
+      "driver": "Driver",
       "notes": "Notes"
+    },
+    "driver": {
+      "label": "Who drove",
+      "ask": "Two drivers' phones were on board. Who drove?",
+      "askShort": "Who drove?",
+      "automaticHint": "Set from the phone on board. Choose another driver to override it."
     },
     "gpx": {
       "download": "GPX",
@@ -1265,7 +1301,12 @@
       "period": "Period",
       "periodDesc": "The month, or the whole year, whose trips are listed and totalled.",
       "hiddenDesc": "Hidden trips count nowhere. List them to show one again.",
-      "favouritesDesc": "List only the trips you starred. The totals still count every trip."
+      "favouritesDesc": "List only the trips you starred. The totals still count every trip.",
+      "driver": "Driver",
+      "driverDesc": "List only the trips one driver drove. The totals still count every trip.",
+      "anyDriver": "Any driver",
+      "unknownDriver": "Nobody known",
+      "driverEmpty": "No trip in this period matches the driver."
     },
     "showHidden": "Show hidden trip | Show {n} hidden trips",
     "onlyFavourites": "Only the starred trip | Only the {n} starred trips",
@@ -1591,7 +1632,17 @@
         "routeUnreadable": "This trip's route cannot be read, so it cannot be edited.",
         "notJoined": "This trip was not joined, or was joined before a join could be undone.",
         "joinUnreadable": "What this trip was joined from cannot be read, so the join cannot be undone.",
-        "unjoinOverlaps": "Another trip now runs into the time of one of the two trips, so the join cannot be undone. Change that trip first."
+        "unjoinOverlaps": "Another trip now runs into the time of one of the two trips, so the join cannot be undone. Change that trip first.",
+        "driverUnknown": "That driver is not one of this car's drivers. Reload the page."
+      },
+      "driver": {
+        "nameRequired": "Give the driver a name.",
+        "nameTooLong": "The name can be at most 40 characters.",
+        "nameTaken": "This car already has a driver with that name.",
+        "tooManyPhones": "A driver can carry at most 10 phones.",
+        "phoneInvalid": "One of the phones is not a valid tracker.",
+        "phoneTaken": "Another driver of this car already carries one of these phones.",
+        "limitReached": "A car can have at most 10 drivers."
       },
       "push": {
         "notConfigured": "Push notifications are not set up on this server.",

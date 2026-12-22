@@ -176,6 +176,12 @@ public sealed class PhoneFusionRepository(
                 if (result.Outcome == PhoneFusionOutcome.Fused)
                     await TripRouteUpdate.ApplyAsync(db, trip, result.Points, ct);
                 trip.PhoneFusion = result.Outcome;
+                // A failed pass learned nothing about who was on board.
+                if (result.Outcome != PhoneFusionOutcome.Failed)
+                {
+                    var drivers = await db.VehicleDrivers.AsNoTracking().Where(d => d.VehicleId == work.VehicleId).ToListAsync(ct);
+                    trip.DriverLabel = TripDrivers.Relabel(trip.DriverLabel, result.MatchedTrackerIds, drivers);
+                }
             }
             trip.PhoneFusionAt = now;
             await db.SaveChangesAsync(ct);

@@ -26,12 +26,8 @@ const TRACKER_PATTERN = /^[A-Za-z0-9-]{8,64}$/
  * about the device: it only tells one phone's positions from another's.
  */
 export function phoneTrackerId(): string {
-  try {
-    const stored = localStorage.getItem(TRACKER_KEY)
-    if (stored && TRACKER_PATTERN.test(stored)) return stored
-  } catch {
-    // Storage refused: a fresh id for this visit is still a valid one.
-  }
+  const stored = storedPhoneTrackerId()
+  if (stored) return stored
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
   try {
@@ -40,6 +36,17 @@ export function phoneTrackerId(): string {
     // As above.
   }
   return id
+}
+
+/** The id this device sends its positions under, without making one: null on a device that never sent any. */
+export function storedPhoneTrackerId(): string | null {
+  try {
+    const stored = localStorage.getItem(TRACKER_KEY)
+    if (stored && TRACKER_PATTERN.test(stored)) return stored
+  } catch {
+    // Storage refused: a fresh id for this visit is still a valid one.
+  }
+  return null
 }
 
 /** A fix as the recorder last kept it. */

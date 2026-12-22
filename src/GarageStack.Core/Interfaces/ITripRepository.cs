@@ -80,6 +80,19 @@ public interface ITripRepository
     Task<CommuteRelabel> RelabelCommutesAsync(int vehicleId, IReadOnlyList<CommutePlace> places, CancellationToken ct = default);
 
     /// <summary>
+    /// Labels every trip a phone travelled in, or that has a driver, against <paramref name="drivers"/>
+    /// (<see cref="Helpers.TripDrivers.Relabel(TripDriverLabel, IReadOnlyList{VehicleDriver})"/>): which drivers were on board, and
+    /// who drove where nobody chose. Returns how many trips changed.
+    /// </summary>
+    Task<int> RelabelDriversAsync(int vehicleId, IReadOnlyList<VehicleDriver> drivers, CancellationToken ct = default);
+
+    /// <summary>
+    /// Records who drove a saved trip; null hands it back to the phones on board. Returns the
+    /// updated entry, or null when the vehicle has no such trip. The caller checks the driver is the vehicle's.
+    /// </summary>
+    Task<TripLogEntry?> SetDriverAsync(int vehicleId, long id, int? driverId, CancellationToken ct = default);
+
+    /// <summary>
     /// Hides a saved trip from the map, the statistics, the dashboard and the trip log's totals,
     /// or shows it again. Returns the updated entry, or null when the vehicle has no such trip.
     /// </summary>
