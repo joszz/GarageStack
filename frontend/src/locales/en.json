@@ -627,6 +627,7 @@
       "doorsOpenParked": "Doors open while parked",
       "windowsOpenParked": "Windows open while parked",
       "rainWindowsOpen": "Rain on an open window",
+      "frostWarning": "Frost before you usually leave",
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
       "climateSchedule": "Scheduled climate",
@@ -1565,7 +1566,8 @@
         "conditionAlwaysTrue": "The 'colder than' temperature must be below the 'warmer than' one.",
         "departureIncomplete": "Choose the place the car leaves from.",
         "leadInvalid": "Start 5 to 60 minutes before leaving, in steps of 5.",
-        "placeUnknown": "That place is no longer saved for this car."
+        "placeUnknown": "That place is no longer saved for this car.",
+        "noDeparture": "The car is not parked at a saved place it usually leaves at a set time."
       },
       "trip": {
         "notesTooLong": "The notes can be at most 500 characters.",

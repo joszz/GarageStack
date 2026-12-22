@@ -627,6 +627,7 @@
       "doorsOpenParked": "Portas abertas enquanto estacionado",
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
       "rainWindowsOpen": "Chuva numa janela aberta",
+      "frostWarning": "Geada antes da hora habitual de partida",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens da aplicação MG",
       "climateSchedule": "Climatização agendada",
@@ -1565,7 +1566,8 @@
         "conditionAlwaysTrue": "A temperatura de \"mais frio que\" deve ser menor que a de \"mais quente que\".",
         "departureIncomplete": "Escolha o local de onde o carro sai.",
         "leadInvalid": "Inicie entre 5 e 60 minutos antes de sair, de 5 em 5.",
-        "placeUnknown": "Esse local já não está guardado para este carro."
+        "placeUnknown": "Esse local já não está guardado para este carro.",
+        "noDeparture": "O carro não está estacionado num local guardado de onde costuma sair a uma hora definida."
       },
       "trip": {
         "notesTooLong": "As observações podem ter no máximo 500 caracteres.",

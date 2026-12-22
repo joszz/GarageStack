@@ -52,6 +52,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'doors-open-parked': 'doorsOpenParked',
   'windows-open-parked': 'windowsOpenParked',
   'rain-windows-open': 'rainWindowsOpen',
+  'frost-warning': 'frostWarning',
   'moved-parked': 'movedParked',
   'vehicle-message': 'vehicleMessage',
   'climate-schedule': 'climateSchedule',

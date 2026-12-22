@@ -325,6 +325,34 @@ describe('service worker', () => {
       expect(scope.clients.openWindow).not.toHaveBeenCalled()
     })
 
+    it('books a front defrost before the usual departure without opening the app', async () => {
+      const fetch = stubFetch(Response.json({ id: 9 }))
+      const scope = await loadWorker()
+      const defrost = {
+        name: 'frost-defrost',
+        title: 'Defrost first',
+        sent: 'Front defrost booked for before you leave.',
+      }
+
+      await dispatch(
+        scope,
+        'notificationclick',
+        clickEvent('frost-defrost', { actions: [defrost] }),
+      )
+
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        `/api/vehicles/${VIN}/climate-schedules/defrost-before-departure`,
+        {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        },
+      )
+      expect(shown(scope)[1]).toMatchObject({ body: defrost.sent, silent: true })
+      expect(scope.clients.openWindow).not.toHaveBeenCalled()
+    })
+
     it.each([
       ['the server refuses', () => stubFetch(new Response(null, { status: 409 }))],
       [

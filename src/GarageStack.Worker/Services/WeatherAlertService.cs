@@ -2,13 +2,15 @@ using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Services;
 
 /// <summary>
 /// Warnings that need the weather where the car is parked (WEATHER_ENABLED): rain on its way to a
-/// car left with a window open. A parked car is not polled after its first minutes, so its windows
+/// car left with a window open, and frost before the car usually leaves the place it is parked at
+/// (<see cref="FrostWarning"/>). A parked car is not polled after its first minutes, so its windows
 /// are as its last polls left them, and the weather comes from the forecast for the parked spot.
 /// </summary>
 public sealed class WeatherAlertService(
@@ -43,9 +45,14 @@ public sealed class WeatherAlertService(
         var vehicles = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
         var telemetry = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
+        var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
+        var schedules = scope.ServiceProvider.GetRequiredService<IClimateScheduleRepository>();
 
         foreach (var vehicle in await vehicles.GetAllAsync(ct))
+        {
             await CheckVehicleAsync(vehicle, telemetry, notifications, ct);
+            await CheckFrostAsync(vehicle, telemetry, notifications, departures, schedules, ct);
+        }
     }
 
     internal async Task CheckVehicleAsync(
@@ -70,6 +77,39 @@ public sealed class WeatherAlertService(
         await pushSender.SendToAllAsync(strings["RainWindowsOpenTitle"].Value, body, ct,
             NotificationCategories.RainWindowsOpen, vehicle.Id);
         logger.LogInformation("Vehicle {VehicleId}: rain forecast within the hour with a window open; warned", vehicle.Id);
+    }
+
+    internal async Task CheckFrostAsync(
+        Vehicle vehicle, ITelemetryRepository telemetry, INotificationRepository notifications,
+        DepartureLookup departures, IClimateScheduleRepository schedules, CancellationToken ct)
+    {
+        if (vehicle is not { LastParkedAt: not null, ParkedLatitude: { } lat, ParkedLongitude: { } lon }) return;
+        if (await telemetry.GetMergedLatestAsync(vehicle.Id, ct) is not { EngineRunning: false }) return;
+
+        // The server's own time zone, as the Worker's other daily rules go by: departures are learned
+        // per local day, and the time in the warning is on that clock.
+        var zone = time.LocalTimeZone;
+        var now = time.GetUtcNow().UtcDateTime;
+        if (await departures.NextFromParkedPlaceAsync(vehicle, zone, now, ct) is not { } next) return;
+        if (!FrostWarning.InWindow(next.DepartureUtc, now)) return;
+        // Once per departure: the warning can go out from 14 hours before it, so one sent since then was about this one.
+        if (await notifications.WasSentSinceAsync(
+                NotificationCategories.FrostWarning, vehicle.Id, next.DepartureUtc - FrostWarning.LatestAhead, ct))
+            return;
+        if (FrostWarning.Covered(await schedules.ListAsync(vehicle.Id, ct), next.DepartureUtc)) return;
+        if (await weather.GetForecastAsync(lat, lon, ct) is not { } forecast) return;
+        var coldest = FrostWarning.ColdestC(forecast, now, next.DepartureUtc);
+        if (!FrostWarning.IsFrosty(coldest)) return;
+
+        var culture = CultureInfo.CurrentUICulture;
+        var leaves = TimeZoneInfo.ConvertTimeFromUtc(next.DepartureUtc, zone).ToString("t", culture);
+        // A whole number, so a forecast of -0.4 reads 0 rather than -0.
+        var degrees = ((int)Math.Round(coldest!.Value)).ToString(culture);
+        var body = strings["FrostWarningBody", degrees, leaves, ClimateScheduleLimits.DefaultLeadMinutes].Value;
+        await pushSender.SendToAllAsync(strings["FrostWarningTitle"].Value, body, ct,
+            NotificationCategories.FrostWarning, vehicle.Id);
+        logger.LogInformation("Vehicle {VehicleId}: frost forecast before its usual departure from place {PlaceId}; warned",
+            vehicle.Id, next.Place.Id);
     }
 
     // The windows the newest poll shows open, once the polls have shown one open for a while: the

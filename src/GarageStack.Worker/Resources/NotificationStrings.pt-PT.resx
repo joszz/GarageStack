@@ -228,6 +228,18 @@
   <data name="ActionClimateExtendSent" xml:space="preserve">
     <value>Climatização ligada por mais 10 minutos.</value>
   </data>
+  <data name="ActionFrostDefrostTitle" xml:space="preserve">
+    <value>Desembaciar antes</value>
+  </data>
+  <data name="ActionFrostDefrostSent" xml:space="preserve">
+    <value>Desembaciador do para-brisas agendado para antes da saída.</value>
+  </data>
+  <data name="FrostWarningTitle" xml:space="preserve">
+    <value>Geada antes de sair</value>
+  </data>
+  <data name="FrostWarningBody" xml:space="preserve">
+    <value>Até {0} °C antes de o carro habitualmente sair, às {1}. O desembaciador do para-brisas pode ligar {2} minutos antes.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar a temperatura</value>
   </data>

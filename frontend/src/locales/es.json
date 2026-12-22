@@ -627,6 +627,7 @@
       "doorsOpenParked": "Puertas abiertas mientras el coche está aparcado",
       "windowsOpenParked": "Ventanas abiertas mientras el coche está aparcado",
       "rainWindowsOpen": "Lluvia en una ventana abierta",
+      "frostWarning": "Heladas antes de la hora habitual de salida",
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
       "climateSchedule": "Clima programado",
@@ -1565,7 +1566,8 @@
         "conditionAlwaysTrue": "La temperatura \"más fría que\" debe estar por debajo de la \"más cálida que\".",
         "departureIncomplete": "Elige el lugar desde el que sale el coche.",
         "leadInvalid": "Actívalo entre 5 y 60 minutos antes de salir, en pasos de 5.",
-        "placeUnknown": "Ese lugar ya no está guardado para este coche."
+        "placeUnknown": "Ese lugar ya no está guardado para este coche.",
+        "noDeparture": "El coche no está aparcado en un lugar guardado del que normalmente salga a una hora fija."
       },
       "trip": {
         "notesTooLong": "Las notas pueden tener como máximo 500 caracteres.",

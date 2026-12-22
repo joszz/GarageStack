@@ -1,3 +1,4 @@
+using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
@@ -87,6 +88,26 @@ public static class ClimateScheduleEndpoints
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Delete a climate schedule");
+
+        var defaults = app.ServiceProvider.GetRequiredService<VehicleDefaults>();
+        group.MapPost("/defrost-before-departure", async (
+            HttpContext httpContext, FrostDefrostBooker booker, CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+            var booking = await booker.BookAsync(vehicle, VehicleSettingsResolver.Resolve(vehicle, defaults).ClimateRunMinutes, ct);
+            return booking.Outcome switch
+            {
+                DefrostBookingOutcome.NoDeparture => ApiProblems.Problem(StatusCodes.Status409Conflict, "climateSchedule.noDeparture",
+                    "The car is not parked at a saved place it leaves at a usual time"),
+                DefrostBookingOutcome.LimitReached => ApiProblems.BadRequest("climateSchedule.limitReached",
+                    $"A vehicle can have at most {ClimateScheduleLimits.MaxPerVehicle} climate schedules"),
+                _ => Results.Ok(ToDto(booking.Schedule!)),
+            };
+        })
+        .Produces<ClimateScheduleDto>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .WithSummary("Book a one-off front defrost a quarter of an hour before the car usually leaves the saved place it is parked at, as the frost warning's button does. Answers the schedule that already runs before that departure, if there is one; 409 when the car is not parked at a place with a routine");
 
         return app;
     }
