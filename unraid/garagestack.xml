@@ -33,7 +33,7 @@
   <TemplateURL>https://raw.githubusercontent.com/joszz/garagestack/main/unraid/garagestack.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/joszz/garagestack/main/frontend/public/pwa-192x192.png</Icon>
   <License>MIT</License>
-  <ExtraParams/>
+  <ExtraParams>--security-opt no-new-privileges:true</ExtraParams>
   <PostArgs/>
   <CPUset/>
   <DateInstalled/>

@@ -103,6 +103,7 @@ docker build `
 docker run -d \
   --name garagestack \
   --restart unless-stopped \
+  --security-opt no-new-privileges:true \
   -p 8080:80 \
   -v ./garagestack-data:/data \
   -e SAIC_USER=your@email.com \
@@ -120,6 +121,7 @@ docker run -d \
 docker run -d `
   --name garagestack `
   --restart unless-stopped `
+  --security-opt no-new-privileges:true `
   -p 8080:80 `
   -v "${PWD}\garagestack-data:/data" `
   -e SAIC_USER=your@email.com `

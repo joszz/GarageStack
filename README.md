@@ -201,6 +201,7 @@ A single Docker image that bundles every service -- nginx, the .NET API + worker
 ```bash
 docker run -d \
   --name garagestack \
+  --security-opt no-new-privileges:true \
   -p 8080:80 \
   -v ./garagestack-data:/data \
   -e SAIC_USER=your@email.com \
@@ -608,6 +609,7 @@ The repository keeps a copy of it, [`documentation/openapi.json`](documentation/
 A few things to know before building on a token:
 
 - Tokens do not expire. Revoke the ones you no longer use; an account can hold 20.
+- A token is no session, so nothing that ends sessions ends it: logging out, **Sign out other devices**, taking someone out of `OIDC_ALLOWED_GROUPS` or `OIDC_ALLOWED_EMAILS` (or out of the group at your provider) and changing `AUTH_USERNAME` all leave the account's tokens working. Revoke them in Settings first. Once that person can no longer sign in to do it, their tokens can only be removed in the database, see [Removing another account's tokens](documentation/AUTHENTICATION.md#removing-another-accounts-tokens).
 - Requests with a token count against the same per-address rate limit as the app (120 a minute by default, `RATE_LIMIT_GLOBAL_PER_MINUTE`), so poll every few seconds at most.
 - Live updates (the `/hubs/telemetry` connection the dashboard uses) are not available with a token; poll the REST endpoints instead.
 - A Home Assistant [REST sensor](https://www.home-assistant.io/integrations/sensor.rest/) works well with a token, see [`HOME_ASSISTANT.md`](documentation/HOME_ASSISTANT.md#reading-garagestack-with-an-api-token).
@@ -739,6 +741,7 @@ A reading counts as over the limit only past 5 km/h above it: speedometers read 
 - Login endpoints are rate-limited per IP address on top of the global limit.
 - MQTT now requires credentials and ACLs, and broker exposure defaults to localhost-only in Docker Compose.
 - The optional Home Assistant broker login can only use the car's `saic/#` topics and read Home Assistant discovery and GarageStack's own sensor values (`garagestack/#`), so it cannot publish fake discovery configs or reach anything else on the broker.
+- Every service runs as an unprivileged user, and Docker Compose starts each container with `no-new-privileges`, so nothing inside can climb back to root through a setuid program. The all-in-one image takes the same option: `--security-opt no-new-privileges:true`.
 - The frontend sends a strict Content-Security-Policy with every response, which allows scripts only from GarageStack itself. See [Behind a reverse proxy or CDN](#behind-a-reverse-proxy-or-cdn) for keeping it intact.
 
 ### What leaves your network
@@ -802,6 +805,7 @@ Every proxy in front of the API (yours, and with Compose the frontend container)
 ### Behind a reverse proxy or CDN
 
 - **Let GarageStack's security headers through.** A proxy that sets its own `Content-Security-Policy`, `X-Frame-Options` or `Permissions-Policy` replaces GarageStack's rather than adding to them. A Traefik headers middleware does this, for example. The page then runs without its script restrictions. Leave those three headers out of whatever headers the proxy adds for GarageStack; transport headers such as HSTS are fine.
+- **Give the two downloads time.** The data export and the diagnostics (Settings > Data & API) are built whole before their first byte goes out, which can take more than a minute with a long history. GarageStack's own nginx waits up to ten minutes for `/api/export` and `/api/diagnostics`; a proxy in front that gives up sooner (nginx and Nginx Proxy Manager wait one minute by default) answers `504` instead. Raise its read timeout for those two paths, with `proxy_read_timeout 600s;` in nginx or Nginx Proxy Manager's advanced tab.
 - **On Cloudflare, switch Rocket Loader off for this host** (Speed > Optimization, or a Configuration Rule). It rewrites every script on the page and delays the one that applies the stylesheet, which wastes the stylesheet preload and fills the console with warnings. With GarageStack's policy in place it is blocked outright. Cloudflare's injected Web Analytics beacon and bot-detection script are blocked by the policy too, so switch those off for the host if you would rather not see the console reports.
 
 ---

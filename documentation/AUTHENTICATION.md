@@ -280,6 +280,19 @@ Switching from the password login to a provider, or changing `AUTH_USERNAME`, th
 
 A signed-in account can make API tokens under Settings > Data & API > API tokens, for scripts and gadgets that read without signing in (`Authorization: Bearer gs_...`, see the README). A token reads as that account, settings included, and only reads: anything but a `GET` is refused, and so are the token list, the full data export and the server logs, so a leaked token can neither send a command, make more tokens nor carry off the car's whole history. The one `POST` a token may make is to the MCP server at `/api/mcp` (see [`MCP.md`](MCP.md)), whose protocol sends every call that way; its tools only read, and it takes a token only, never a session. Behind a sign-in proxy, let `/api/mcp` through as you would the calendar feed. Only a SHA-256 hash of each token is stored. Tokens belong to the account like its settings do, so the same change of sign-in method that starts a new account leaves the old account's tokens with it.
 
+A token is no session and outlives every way of ending one. Logging out and **Sign out other devices** leave it working, and so does losing the right to sign in: an account taken out of `OIDC_ALLOWED_GROUPS` or `OIDC_ALLOWED_EMAILS`, or out of the group at the provider, is refused at sign-in, but its tokens still read. Changing `AUTH_USERNAME` starts a new account and leaves the old one's tokens working too. So before someone loses access, have them revoke their tokens under Settings > Data & API. The tokens are deliberately left alone: a token made for a dashboard or Home Assistant should not stop because its maker signed out somewhere.
+
+#### Removing another account's tokens
+
+Settings lists only the signed-in account's own tokens. To stop the tokens of an account that can no longer sign in, remove them in the database. The table keeps each token's name, its first characters and when it was last used, never the token itself:
+
+```sql
+SELECT "Id", "Name", "Prefix", "Scope", "CreatedAt", "LastUsedAt" FROM "ApiTokens" ORDER BY "CreatedAt";
+DELETE FROM "ApiTokens" WHERE "Id" IN (12, 13);
+```
+
+With the bundled PostgreSQL, run these through `docker compose exec postgres psql -U garagestack garagestack`. A removed token is refused from its next request on. The same table holds the calendar feed links (`Scope` 1).
+
 ---
 
 ## Upgrading from the previous login

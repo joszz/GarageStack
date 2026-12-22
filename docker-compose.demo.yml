@@ -5,6 +5,9 @@ services:
       dockerfile: src/GarageStack.Api/Dockerfile
     container_name: garagestack-api-demo
     restart: unless-stopped
+    # As in docker-compose.yml: nothing may gain privileges once the container runs.
+    security_opt:
+      - no-new-privileges:true
     environment:
       # Everything the container gets is listed here. Start the stack with --env-file .env.demo
       # so the ${...} placeholders come from there: without it compose reads .env, which holds
@@ -38,6 +41,8 @@ services:
         VITE_DEMO_MODE: "true"
     container_name: garagestack-frontend-demo
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       api:
         condition: service_healthy
