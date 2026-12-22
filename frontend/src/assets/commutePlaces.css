@@ -28,8 +28,11 @@
   }
 }
 
-/* After the radius, at the row's far end: this place sends arrival and departure notifications. */
-.commute-places__notify {
+/* After the radius, at the row's far end: what this place does besides labelling trips, a bell for
+   arrival and departure notifications and a plug for the reminder to plug in. */
+.commute-places__flags {
+  display: inline-flex;
+  gap: 0.5rem;
   margin-left: auto;
   color: var(--color-text-muted);
 }

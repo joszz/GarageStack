@@ -17,6 +17,8 @@ public static class NotificationCategories
     public const string ChargingComplete = "charging-complete";
     // Charging stopped for a fault the car named.
     public const string ChargingInterrupted = "charging-interrupted";
+    // A car that can charge was left at a saved place below that place's level, not plugged in.
+    public const string NotPluggedIn = "not-plugged-in";
     public const string EngineStart = "engine-start";
     public const string UnlockedParked = "unlocked-parked";
     // The car was left unlocked and GarageStack locked it (AutoLockRule).
@@ -102,7 +104,7 @@ public static class NotificationCategories
     /// <summary>The types a user can switch off, as the frontend's notification checklist offers them.</summary>
     public static readonly IReadOnlySet<string> Groups = new HashSet<string>(StringComparer.Ordinal)
     {
-        LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
+        LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, NotPluggedIn, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
         WindowsOpenParked, RainWindowsOpen, FrostWarning, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
         PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
     };

@@ -76,7 +76,8 @@ internal static partial class DemoCars
         // home from Breda. The way to Utrecht that was marked as business stays so.
         Places =
         [
-            new(CommutePlaceKind.Home, null, (52.3676, 4.9041)),
+            // Left at home below half charge without the cable in, it reminds to plug in.
+            new(CommutePlaceKind.Home, null, (52.3676, 4.9041), PlugInBelowPercent: 50),
             new(CommutePlaceKind.Work, "Office Amersfoort", (52.1561, 5.3878)),
             new(CommutePlaceKind.Other, "Mum's house", (52.0907, 5.1215), TripPurpose.Private),
             new(CommutePlaceKind.Other, "Client Tilburg", (51.5556, 5.0915), TripPurpose.Business),

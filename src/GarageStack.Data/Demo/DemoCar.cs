@@ -164,6 +164,10 @@ internal sealed class DemoCar
 /// <summary>A favourite route the demo starts with: its name and two ends.</summary>
 public sealed record DemoRoute(string Name, (double Latitude, double Longitude) Start, (double Latitude, double Longitude) End);
 
-/// <summary>A place the demo starts with: its kind, name, position and, for another place, its purpose.</summary>
+/// <summary>
+/// A place the demo starts with: its kind, name, position, for another place its purpose, and the
+/// charge level below which leaving the car there unplugged sends a reminder.
+/// </summary>
 public sealed record DemoPlace(
-    CommutePlaceKind Kind, string? Label, (double Latitude, double Longitude) At, TripPurpose? Purpose = null);
+    CommutePlaceKind Kind, string? Label, (double Latitude, double Longitude) At, TripPurpose? Purpose = null,
+    int? PlugInBelowPercent = null);

@@ -8,6 +8,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'low-ev',
   'charging-complete',
   'charging-interrupted',
+  'not-plugged-in',
   'engine-start',
   'unlocked-parked',
   'auto-locked',
@@ -34,13 +35,14 @@ export const NOTIFICATION_CATEGORY_IDS = [
 
 export type NotificationCategoryId = (typeof NOTIFICATION_CATEGORY_IDS)[number]
 
-// Categories the Worker only emits for a car that charges from an external charger: both
-// CheckEvSoc and CheckChargingStopped return early unless VehicleTypeHelper.CanCharge, so on a
-// plain hybrid these are checklist rows that can never match a notification.
+// Categories the Worker only emits for a car that charges from an external charger: CheckEvSoc,
+// CheckChargingStopped and CheckPlugInAsync return early unless VehicleTypeHelper.CanCharge, so on
+// a plain hybrid these are checklist rows that can never match a notification.
 const PLUG_IN_ONLY_CATEGORY_IDS: readonly NotificationCategoryId[] = [
   'low-ev',
   'charging-complete',
   'charging-interrupted',
+  'not-plugged-in',
 ]
 
 // The Worker's CheckFuelLevel only runs for a car with a combustion engine.

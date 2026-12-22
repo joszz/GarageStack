@@ -23,6 +23,7 @@ const home: CommutePlace = {
   longitude: 5.0,
   radiusMeters: 250,
   notify: false,
+  plugInBelowPercent: null,
 }
 const work: CommutePlace = { ...home, id: 2, kind: 'work', label: 'Office', latitude: 52.1 }
 

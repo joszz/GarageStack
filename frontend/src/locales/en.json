@@ -628,6 +628,7 @@
       "windowsOpenParked": "Windows open while parked",
       "rainWindowsOpen": "Rain on an open window",
       "frostWarning": "Frost before you usually leave",
+      "notPluggedIn": "Not plugged in at a place",
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
       "climateSchedule": "Scheduled climate",
@@ -1224,6 +1225,10 @@
       "notify": "Notify on arrival and departure",
       "notifyHint": "A notification when the car parks here, and when it drives away. Each device can still switch these types off under Settings > Notifications.",
       "notifies": "Notifies on arrival and departure",
+      "plugIn": "Remind me to plug in",
+      "plugInHint": "A notification when the car is left here below this charge level without the charger connected, about 10 minutes after parking.",
+      "plugInBelow": "Below",
+      "remindsBelow": "Reminds to plug in below {percent}",
       "within": "Trips ending within {distance}",
       "editPlace": "Edit {place}",
       "save": "Save",
@@ -1601,7 +1606,8 @@
         "labelTooLong": "The name can be at most 60 characters.",
         "labelRequired": "Give the place a name.",
         "purposeRequired": "Choose what trips to and from this place are for.",
-        "timeZoneUnknown": "Your browser's time zone is not known to the server."
+        "timeZoneUnknown": "Your browser's time zone is not known to the server.",
+        "plugInInvalid": "Choose a charge level from 10 to 100%, in steps of 10."
       },
       "favouriteRoute": {
         "nameRequired": "Give the route a name.",

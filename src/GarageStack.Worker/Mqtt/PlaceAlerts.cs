@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Worker.Services;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Mqtt;
@@ -98,9 +99,6 @@ public sealed class PlaceAlerts(
     private static CommutePlace? PlaceAt(IReadOnlyList<CommutePlace> places, double latitude, double longitude) =>
         places.FirstOrDefault(p => p.Notify && CommuteRule.IsWithin(p, latitude, longitude));
 
-    // A place the user named is told by its name; otherwise by its kind, in the language's own words.
     private string Title(CommutePlace place, string homeKey, string workKey, string namedKey) =>
-        place.Label is { } label
-            ? strings[namedKey, label]
-            : strings[place.Kind == CommutePlaceKind.Home ? homeKey : workKey];
+        PlaceTitles.For(place, strings, homeKey, workKey, namedKey);
 }

@@ -628,6 +628,7 @@
       "windowsOpenParked": "Ventanas abiertas mientras el coche está aparcado",
       "rainWindowsOpen": "Lluvia en una ventana abierta",
       "frostWarning": "Heladas antes de la hora habitual de salida",
+      "notPluggedIn": "No conectado en un lugar",
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
       "climateSchedule": "Clima programado",
@@ -1224,6 +1225,10 @@
       "notify": "Notificar a la llegada y salida",
       "notifyHint": "Una notificación cuando el coche estaciona aquí y cuando se aleja. Cada dispositivo aún puede desactivar estos tipos en Ajustes > Notificaciones.",
       "notifies": "Notifica la llegada y salida",
+      "plugIn": "Recuérdame conectar el cargador",
+      "plugInHint": "Una notificación cuando el coche se deja aquí por debajo de este nivel de carga sin el cargador conectado, unos 10 minutos después de aparcar.",
+      "plugInBelow": "Por debajo",
+      "remindsBelow": "Avisa de conectar el cargador por debajo de {percent}",
       "within": "Viajes que terminan dentro de {distance}",
       "editPlace": "Editar {place}",
       "save": "Guardar",
@@ -1601,7 +1606,8 @@
         "labelTooLong": "El nombre puede tener como máximo 60 caracteres.",
         "labelRequired": "Ponle un nombre al lugar.",
         "purposeRequired": "Elige para qué son los viajes desde y hacia este lugar.",
-        "timeZoneUnknown": "El servidor no conoce la zona horaria de su navegador."
+        "timeZoneUnknown": "El servidor no conoce la zona horaria de su navegador.",
+        "plugInInvalid": "Elige un nivel de carga entre 10 y 100%, en pasos de 10."
       },
       "favouriteRoute": {
         "nameRequired": "Ponle un nombre a la ruta.",

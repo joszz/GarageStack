@@ -47,7 +47,8 @@ describe('notificationCategoryIdsFor', () => {
   it('drops the plug-in only categories for a plain hybrid, keeping the order of the rest', () => {
     expect(notificationCategoryIdsFor('hev')).toEqual(
       NOTIFICATION_CATEGORY_IDS.filter(
-        (id) => id !== 'low-ev' && id !== 'charging-complete' && id !== 'charging-interrupted',
+        (id) =>
+          !['low-ev', 'charging-complete', 'charging-interrupted', 'not-plugged-in'].includes(id),
       ),
     )
   })

@@ -42,6 +42,12 @@ public class CommutePlace
     /// </summary>
     public bool Notify { get; set; }
 
+    /// <summary>
+    /// A car that can charge and is left here below this charge level, without the charger
+    /// connected, sends a reminder to plug it in. Null leaves it off.
+    /// </summary>
+    public int? PlugInBelowPercent { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -72,4 +78,12 @@ public static class CommutePlaceLimits
 
     // Home, a few offices, and the places a driver goes to again and again.
     public const int MaxPerVehicle = 30;
+
+    public const int PlugInMinPercent = 10;
+    public const int PlugInMaxPercent = 100;
+    public const int PlugInStepPercent = 10;
+
+    /// <summary>A charge level to remind below: 10 to 100 %, in steps of 10.</summary>
+    public static bool IsValidPlugInPercent(int percent) =>
+        percent is >= PlugInMinPercent and <= PlugInMaxPercent && percent % PlugInStepPercent == 0;
 }

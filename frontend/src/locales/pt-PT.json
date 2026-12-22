@@ -628,6 +628,7 @@
       "windowsOpenParked": "Janelas abertas enquanto estacionado",
       "rainWindowsOpen": "Chuva numa janela aberta",
       "frostWarning": "Geada antes da hora habitual de partida",
+      "notPluggedIn": "Não ligado à corrente num local",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens da aplicação MG",
       "climateSchedule": "Climatização agendada",
@@ -1224,6 +1225,10 @@
       "notify": "Notificar na chegada e na saída",
       "notifyHint": "Uma notificação quando o carro estaciona aqui e quando parte. Cada dispositivo pode ainda desativar estes tipos em Definições > Notificações.",
       "notifies": "Notifica na chegada e na saída",
+      "plugIn": "Lembrar-me de ligar à corrente",
+      "plugInHint": "Uma notificação quando o carro fica aqui com uma carga abaixo deste nível sem o carregador ligado, cerca de 10 minutos depois de estacionar.",
+      "plugInBelow": "Abaixo de",
+      "remindsBelow": "Lembra para ligar à corrente abaixo de {percent}",
       "within": "Viagens que terminam a até {distance}",
       "editPlace": "Editar {place}",
       "save": "Guardar",
@@ -1601,7 +1606,8 @@
         "labelTooLong": "O nome pode ter no máximo 60 caracteres.",
         "labelRequired": "Dê um nome ao local.",
         "purposeRequired": "Escolha para que servem as viagens de e para este local.",
-        "timeZoneUnknown": "O servidor não reconhece o fuso horário do seu navegador."
+        "timeZoneUnknown": "O servidor não reconhece o fuso horário do seu navegador.",
+        "plugInInvalid": "Escolha um nível de carga entre 10 e 100%, de 10 em 10."
       },
       "favouriteRoute": {
         "nameRequired": "Dê um nome à rota.",

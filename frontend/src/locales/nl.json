@@ -628,6 +628,7 @@
       "windowsOpenParked": "Raam open terwijl geparkeerd",
       "rainWindowsOpen": "Regen op een open raam",
       "frostWarning": "Ijsvorming vóór je meestal vertrekt",
+      "notPluggedIn": "Niet aangesloten op een plaats",
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
       "climateSchedule": "Geplande klimaatregeling",
@@ -1224,6 +1225,10 @@
       "notify": "Melden bij aankomst en vertrek",
       "notifyHint": "Een melding wanneer de auto hier parkeert en wanneer hij wegrijdt. Elk apparaat kan deze soorten nog uitzetten onder Instellingen > Meldingen.",
       "notifies": "Meldt aankomst en vertrek",
+      "plugIn": "Herinner me eraan op te laden",
+      "plugInHint": "Een melding wanneer de auto hier onder dit accuniveau wordt achtergelaten zonder dat de lader is aangesloten, ongeveer 10 minuten na het parkeren.",
+      "plugInBelow": "Onder",
+      "remindsBelow": "Herinnert eraan op te laden onder {percent}",
       "within": "Ritten die eindigen binnen {distance}",
       "editPlace": "{place} bewerken",
       "save": "Opslaan",
@@ -1601,7 +1606,8 @@
         "labelTooLong": "De naam mag maximaal 60 tekens zijn.",
         "labelRequired": "Geef de plaats een naam.",
         "purposeRequired": "Kies waarvoor ritten van en naar deze plaats zijn.",
-        "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server."
+        "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server.",
+        "plugInInvalid": "Kies een accuniveau van 10 tot 100%, in stappen van 10."
       },
       "favouriteRoute": {
         "nameRequired": "Geef de route een naam.",

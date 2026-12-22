@@ -10,9 +10,13 @@ import ChipGroup from './ChipGroup.vue'
 import RangeControl from './RangeControl.vue'
 import SettingsToggle from './SettingsToggle.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
+import { useVehicleStore } from '@/stores/vehicle'
+import { mayPlugIn } from '@/utils/vehicleType'
+import { formatNumber } from '@/utils/format'
 import {
   COMMUTE_PLACE_KINDS,
   COMMUTE_PLACE_LABEL_MAX_LENGTH,
+  COMMUTE_PLUG_IN,
   COMMUTE_RADIUS,
   type CommutePlace,
   type CommutePlaceChange,
@@ -45,6 +49,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const store = useCommutePlacesStore()
+const vehicleStore = useVehicleStore()
+// Only a car that charges from a plug has anything to be reminded of.
+const offersPlugIn = computed(() => mayPlugIn(vehicleStore.effectiveVehicleType))
 const units = useUnits()
 const errorMessage = useErrorMessage()
 
@@ -58,6 +65,9 @@ interface Draft {
   longitude: number
   radiusMeters: number
   notify: boolean
+  /** Whether leaving the car here unplugged sends a reminder, and below which charge level. */
+  plugIn: boolean
+  plugInBelowPercent: number
 }
 
 // Null shows the list; a draft shows the editor for a new or an existing place.
@@ -94,6 +104,8 @@ function newDraft(latitude: number, longitude: number, kind?: CommutePlaceKind):
     longitude,
     radiusMeters: COMMUTE_RADIUS.default,
     notify: false,
+    plugIn: false,
+    plugInBelowPercent: COMMUTE_PLUG_IN.default,
   }
 }
 
@@ -103,7 +115,12 @@ function add(kind: CommutePlaceKind) {
 }
 
 function edit(place: CommutePlace) {
-  startDraft({ ...place, label: place.label ?? '' })
+  startDraft({
+    ...place,
+    label: place.label ?? '',
+    plugIn: place.plugInBelowPercent !== null,
+    plugInBelowPercent: place.plugInBelowPercent ?? COMMUTE_PLUG_IN.default,
+  })
 }
 
 watch(
@@ -178,6 +195,10 @@ function placeName(place: CommutePlace): string {
   return commutePlaceName(place, t)
 }
 
+function percentText(percent: number): string {
+  return `${formatNumber(percent, 0)}%`
+}
+
 function radiusText(meters: number): string {
   return units.value.format('distance', meters / 1000, { decimals: 2 }) ?? ''
 }
@@ -210,6 +231,7 @@ function done(change: CommutePlaceChange | null) {
 async function save() {
   if (!props.vin || !draft.value || !canSave.value) return
   const { id, kind, label, purpose, latitude, longitude, radiusMeters, notify } = draft.value
+  const { plugIn, plugInBelowPercent } = draft.value
   const trimmed = label.trim()
   done(
     await store.savePlace(
@@ -222,6 +244,7 @@ async function save() {
         longitude,
         radiusMeters,
         notify,
+        plugInBelowPercent: plugIn ? plugInBelowPercent : null,
       },
       id,
     ),
@@ -268,12 +291,24 @@ function close() {
           <span class="detail-list__item-value">{{ placeName(place) }}</span>
           <span class="detail-list__item-sep">-</span>
           <span class="detail-list__item-label">{{ placeSummary(place) }}</span>
-          <font-awesome-icon
-            v-if="place.notify"
-            icon="bell"
-            class="commute-places__notify"
-            :title="t('tripLog.places.notifies')"
-          />
+          <span class="commute-places__flags">
+            <font-awesome-icon
+              v-if="place.notify"
+              icon="bell"
+              class="commute-places__notify"
+              :title="t('tripLog.places.notifies')"
+            />
+            <font-awesome-icon
+              v-if="place.plugInBelowPercent !== null"
+              icon="plug"
+              class="commute-places__plug-in"
+              :title="
+                t('tripLog.places.remindsBelow', {
+                  percent: percentText(place.plugInBelowPercent),
+                })
+              "
+            />
+          </span>
         </button>
       </div>
     </template>
@@ -339,6 +374,26 @@ function close() {
         :label="t('tripLog.places.notify')"
         :desc="t('tripLog.places.notifyHint')"
       />
+
+      <template v-if="offersPlugIn">
+        <SettingsToggle
+          v-model="draft.plugIn"
+          input-id="commute-place-plug-in"
+          icon="plug"
+          :label="t('tripLog.places.plugIn')"
+          :desc="t('tripLog.places.plugInHint')"
+        />
+        <RangeControl
+          v-if="draft.plugIn"
+          v-model="draft.plugInBelowPercent"
+          icon="battery-half"
+          :label="t('tripLog.places.plugInBelow')"
+          :value-text="percentText(draft.plugInBelowPercent)"
+          :min="COMMUTE_PLUG_IN.min"
+          :max="COMMUTE_PLUG_IN.max"
+          :step="COMMUTE_PLUG_IN.step"
+        />
+      </template>
     </form>
 
     <p v-if="store.actionError" class="text-danger text-sm" role="alert">

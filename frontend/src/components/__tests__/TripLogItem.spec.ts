@@ -130,6 +130,7 @@ describe('TripLogItem', () => {
       longitude: 6.0921,
       radiusMeters: 250,
       notify: false,
+      plugInBelowPercent: null,
     }
     const wrapper = mountItem(logEntry({ startPlace: zwolle, endPlace: deventer }), {
       commutePlaces: [home],
@@ -150,6 +151,7 @@ describe('TripLogItem', () => {
       longitude: 6.1639,
       radiusMeters: 250,
       notify: false,
+      plugInBelowPercent: null,
     }
     const wrapper = mountItem(logEntry({ startPlace: zwolle, endPlace: deventer }), {
       commutePlaces: [mum],
