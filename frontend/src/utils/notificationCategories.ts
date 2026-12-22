@@ -30,6 +30,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'place-departure',
   'favourite-route',
   'maintenance',
+  'tyre-season',
   'rdw',
   'weekly-summary',
   'monthly-summary',
@@ -73,6 +74,7 @@ export function notificationCategoryIdsFor(
 export const WEATHER_CATEGORY_IDS: readonly NotificationCategoryId[] = [
   'rain-windows-open',
   'frost-warning',
+  'tyre-season',
 ]
 
 // The Worker sends these without naming a car (the MG sign-in failing is about the account, and
@@ -145,12 +147,14 @@ export function isCategoryShown(
 // Maintenance notifications carry a dynamic per-item suffix (maintenance-<id>) rather than a
 // single fixed string, so they're grouped under one "maintenance" id here. The RDW's carry the
 // recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw", and
-// the climate run's say what happened (climate-run-failed) and group as "climate-run".
+// the climate run's say what happened (climate-run-failed) and group as "climate-run". The tyre
+// season reminders name the set to fit (tyre-season-winter) and group as "tyre-season".
 export function notificationCategoryId(category: string | null): NotificationCategoryId | null {
   if (!category) return null
   if (category.startsWith('maintenance-')) return 'maintenance'
   if (category.startsWith('rdw-')) return 'rdw'
   if (category.startsWith('climate-run-')) return 'climate-run'
+  if (category.startsWith('tyre-season-')) return 'tyre-season'
   return (NOTIFICATION_CATEGORY_IDS as readonly string[]).includes(category)
     ? (category as NotificationCategoryId)
     : null

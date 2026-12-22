@@ -252,6 +252,24 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Até {0} °C antes de o carro habitualmente sair, às {1}. O desembaciador do para-brisas pode ligar {2} minutos antes.</value>
   </data>
+  <data name="TyreSeasonWinterTitle" xml:space="preserve">
+    <value>Hora dos pneus de inverno</value>
+  </data>
+  <data name="TyreSeasonWinterBody" xml:space="preserve">
+    <value>Todos os dias da próxima semana terão média abaixo de 7 °C, {0} °C no mais quente: frio demais para pneus de verão.</value>
+  </data>
+  <data name="TyreSeasonSummerTitle" xml:space="preserve">
+    <value>Hora dos pneus de verão</value>
+  </data>
+  <data name="TyreSeasonSummerBody" xml:space="preserve">
+    <value>Todos os dias da próxima semana terão média acima de 7 °C, {0} °C no mais frio: quente o suficiente para voltar aos pneus de verão.</value>
+  </data>
+  <data name="ActionTyresFittedTitle" xml:space="preserve">
+    <value>Trocados</value>
+  </data>
+  <data name="ActionTyresFittedSent" xml:space="preserve">
+    <value>Registado como trocados.</value>
+  </data>
   <data name="UnknownDriverTitle" xml:space="preserve">
     <value>Conduzido sem um telemóvel conhecido</value>
   </data>

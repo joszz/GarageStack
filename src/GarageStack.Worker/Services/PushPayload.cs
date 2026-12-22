@@ -54,6 +54,7 @@ internal static class PushPayload
         NotificationActions.MaintenanceDone => new(name, strings["ActionMaintenanceDoneTitle"], strings["ActionMaintenanceDoneSent"]),
         NotificationActions.ClimateExtend => new(name, strings["ActionClimateExtendTitle"], strings["ActionClimateExtendSent"]),
         NotificationActions.FrostDefrost => new(name, strings["ActionFrostDefrostTitle"], strings["ActionFrostDefrostSent"]),
+        NotificationActions.TyresFitted => new(name, strings["ActionTyresFittedTitle"], strings["ActionTyresFittedSent"]),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No label for this notification action"),
     };
 }

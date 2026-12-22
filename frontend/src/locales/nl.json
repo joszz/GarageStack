@@ -1,4 +1,15 @@
 {
+  "tyreSet": {
+    "title": "Banden op de auto",
+    "desc": "Met de voorspellingsstand aan krijg je een melding wanneer de komende week winterbanden vraagt, en in het voorjaar weer zomerbanden. De knop Gemonteerd stelt dat voor je in.",
+    "unknown": "Niet ingesteld",
+    "summer": "Zomerbanden",
+    "winter": "Winterbanden",
+    "allSeason": "Allseasonbanden",
+    "logTitle": "Een bandenwissel registreren onder",
+    "logDesc": "Als je op Gemonteerd drukt in de melding, wordt er een service aan dit onderhoudspunt toegevoegd, met de kilometerstand die de auto voor het laatst heeft doorgegeven.",
+    "logNone": "Niets"
+  },
   "drivers": {
     "title": "Bestuurders",
     "settingDesc": "Noem wie de auto rijdt en welke telefoons ze bij zich hebben, zodat het ritoverzicht toont wie elke rit reed.",
@@ -666,6 +677,7 @@
       "climateSchedule": "Geplande klimaatregeling",
       "climateRun": "Klimaatregeling langer aan (stopt zo, eerder gestopt)",
       "maintenance": "Onderhoudsherinneringen",
+      "tyreSeason": "Winter- en zomerbanden",
       "rdw": "APK, terugroepacties en verzekering (RDW)",
       "low12v": "Lage 12V-accu",
       "lowFuel": "Weinig brandstof",

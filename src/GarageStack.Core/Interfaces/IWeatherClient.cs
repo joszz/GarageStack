@@ -9,7 +9,7 @@ public interface IWeatherClient
     bool Enabled { get; }
 
     /// <summary>
-    /// The hourly forecast for the next two days around a spot, or null when the forecast is off or
+    /// The hourly forecast for the coming week around a spot, or null when the forecast is off or
     /// could not be had. Never throws for an upstream failure: a forecast only ever refines a decision.
     /// </summary>
     Task<WeatherForecast?> GetForecastAsync(double latitude, double longitude, CancellationToken ct = default);

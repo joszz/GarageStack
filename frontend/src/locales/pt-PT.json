@@ -1,4 +1,15 @@
 {
+  "tyreSet": {
+    "title": "Pneus do carro",
+    "desc": "Com a previsão ativa, uma notificação indica quando a semana que vem pede pneus de inverno, e volta a pedi-los de verão na primavera. O botão Montados faz essa definição por si.",
+    "unknown": "Não definido",
+    "summer": "Pneus de verão",
+    "winter": "Pneus de inverno",
+    "allSeason": "Pneus para todas as estações",
+    "logTitle": "Registar uma mudança de pneus em",
+    "logDesc": "Ao premir Montados na notificação, é adicionado um serviço a este item de manutenção, com o odómetro que o carro indicou por último.",
+    "logNone": "Nada"
+  },
   "drivers": {
     "title": "Condutores",
     "settingDesc": "Indique quem conduz o carro e que telemóveis leva consigo, para que o registo de viagens mostre quem conduziu cada viagem.",
@@ -666,6 +677,7 @@
       "climateSchedule": "Climatização agendada",
       "climateRun": "Climatização durante mais tempo (vai parar, parou mais cedo)",
       "maintenance": "Lembretes de manutenção",
+      "tyreSeason": "Pneus de inverno e de verão",
       "rdw": "APK, recalls e seguro (RDW)",
       "low12v": "Bateria de 12 V baixa",
       "lowFuel": "Combustível baixo",

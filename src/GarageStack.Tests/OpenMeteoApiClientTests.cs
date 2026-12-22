@@ -37,7 +37,7 @@ public class OpenMeteoApiClientTests
 
         Assert.Equal(
             "https://api.open-meteo.com/v1/forecast?latitude=52.38&longitude=4.9" +
-            "&hourly=temperature_2m,precipitation,precipitation_probability&forecast_days=2&timeformat=unixtime&timezone=GMT",
+            "&hourly=temperature_2m,precipitation,precipitation_probability&forecast_days=7&timeformat=unixtime&timezone=GMT",
             handler.RequestUris.Single());
         Assert.Equal(3, forecast!.Hours.Count);
         var first = forecast.Hours[0];

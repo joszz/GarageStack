@@ -200,6 +200,7 @@ try
     app.MapAutoLockEndpoints();
     app.MapCommutePlaceEndpoints();
     app.MapVehicleDriverEndpoints();
+    app.MapVehicleTyresEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();

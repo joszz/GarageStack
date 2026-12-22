@@ -44,6 +44,8 @@ public static class DemoSeeder
             await SeedRainWarningAsync(db, ct);
         if (weatherEnabled && !await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.FrostWarning, ct))
             await SeedFrostWarningAsync(db, ct);
+        if (!await db.VehicleTyres.AnyAsync(ct))
+            await SeedTyresAsync(db, weatherEnabled, ct);
         if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.NotPluggedIn, ct))
             await SeedPlugInReminderAsync(db, ct);
         if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.ChargeForDeparture, ct))
@@ -467,6 +469,25 @@ public static class DemoSeeder
             Category = NotificationCategories.NotPluggedIn,
             VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The ZS still has its summer tyres on, and the demo's winter week (DemoWeatherClient) asked
+    // for winter tyres yesterday morning: the reminder is in the bell, its button not yet pressed.
+    private static async Task SeedTyresAsync(AppDbContext db, bool weatherEnabled, CancellationToken ct)
+    {
+        db.VehicleTyres.Add(new VehicleTyres { VehicleId = DemoVehicleRepository.DemoVehicle.Id, Fitted = TyreSet.Summer });
+        if (weatherEnabled)
+        {
+            db.AppNotifications.Add(new AppNotification
+            {
+                Title = "Time for winter tyres",
+                Body = "Every day of the coming week averages below 7 °C, 3 °C at the warmest: too cold for summer tyres.",
+                CreatedAt = DateTime.UtcNow.Date.AddDays(-1).AddHours(8),
+                Category = NotificationCategories.TyreSeasonFor(TyreSet.Winter),
+                VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+            });
+        }
         await db.SaveChangesAsync(ct);
     }
 

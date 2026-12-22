@@ -1,4 +1,15 @@
 {
+  "tyreSet": {
+    "title": "Pneus do carro",
+    "desc": "Com a previsão ativada, uma notificação avisa quando a semana que vem pede pneus de inverno, e de novo pneus de verão na primavera. O botão Instalado nessa notificação define isso para você.",
+    "unknown": "Não definido",
+    "summer": "Pneus de verão",
+    "winter": "Pneus de inverno",
+    "allSeason": "Pneus multitemporada",
+    "logTitle": "Registrar troca de pneus em",
+    "logDesc": "Tocar em Instalado na notificação adiciona um serviço a este item de manutenção, com a quilometragem que o carro informou por último.",
+    "logNone": "Nada"
+  },
   "drivers": {
     "title": "Motoristas",
     "settingDesc": "Informe o nome de quem dirige o carro e quais celulares a pessoa leva, para que o histórico de viagens mostre quem dirigiu cada viagem.",
@@ -666,6 +677,7 @@
       "climateSchedule": "Climatização agendada",
       "climateRun": "Climatização por mais tempo (vai parar, parou mais cedo)",
       "maintenance": "Lembretes de manutenção",
+      "tyreSeason": "Pneus de inverno e de verão",
       "rdw": "APK, recalls e seguro (RDW)",
       "low12v": "Bateria de 12 V baixa",
       "lowFuel": "Combustível baixo",

@@ -84,6 +84,7 @@ internal static class ApiReferenceText
         ["Climate runs"] = "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out.",
         ["Walk-away locking"] = "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone.",
         ["Drivers"] = "The people who drive a car, each known by the phones they carry. A trip one driver's phone travelled in was driven by them; with two drivers' phones on board, the trip log asks who drove.",
+        ["Tyre sets"] = "Which tyres are on a car, summer, winter or all-season, for the reminder to swap them when the coming week's weather turns. Saying a set was fitted logs the swap under the maintenance item chosen for it.",
         ["Commute places"] = "Home, work and other places, each other place with a purpose. Trips between home and work are labelled as commutes, and trips to and from other places take their purpose, unless someone chose one.",
         ["Favourite routes"] = "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared.",
         ["RDW"] = "The Dutch registration: APK, insurance and recalls. Answers 404 `rdw.disabled` unless RDW_ENABLED is set.",

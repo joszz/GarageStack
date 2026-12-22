@@ -86,6 +86,17 @@ public static class NotificationCategories
         return null;
     }
 
+    // What the tyre season reminders are grouped as: winter tyres in autumn, summer tyres in spring (WEATHER_ENABLED).
+    public const string TyreSeason = "tyre-season";
+
+    /// <summary>The reminder to fit <paramref name="set"/>, one category per set so each season's is its own.</summary>
+    public static string TyreSeasonFor(TyreSet set) => set switch
+    {
+        TyreSet.Winter => TyreSeason + "-winter",
+        TyreSet.Summer => TyreSeason + "-summer",
+        _ => throw new ArgumentOutOfRangeException(nameof(set), set, "All-season tyres have no season to remind of"),
+    };
+
     // What the RDW categories below are grouped as: the Dutch registration's APK, recalls and insurance.
     public const string Rdw = "rdw";
 
@@ -110,7 +121,7 @@ public static class NotificationCategories
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, NotPluggedIn, ChargeForDeparture, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
         WindowsOpenParked, RainWindowsOpen, FrostWarning, UnknownDriver, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
-        PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
+        PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, TyreSeason, Rdw, WeeklySummary, MonthlySummary,
     };
 
     /// <summary>
@@ -125,8 +136,8 @@ public static class NotificationCategories
 
     /// <summary>
     /// The type <paramref name="category"/> is switched off as: itself, "maintenance" for the
-    /// per-item maintenance categories, "rdw" for the RDW ones, or "climate-run" for the climate
-    /// run ones. Mirrors notificationCategoryId in the frontend.
+    /// per-item maintenance categories, "rdw" for the RDW ones, "climate-run" for the climate run
+    /// ones, or "tyre-season" for the two tyre reminders. Mirrors notificationCategoryId in the frontend.
     /// </summary>
     public static string? GroupOf(string? category) =>
         category switch
@@ -135,6 +146,7 @@ public static class NotificationCategories
             _ when category.StartsWith(Maintenance + "-", StringComparison.Ordinal) => Maintenance,
             _ when category.StartsWith(Rdw + "-", StringComparison.Ordinal) => Rdw,
             _ when category.StartsWith(ClimateRun + "-", StringComparison.Ordinal) => ClimateRun,
+            _ when category.StartsWith(TyreSeason + "-", StringComparison.Ordinal) => TyreSeason,
             _ when Groups.Contains(category) => category,
             _ => null,
         };

@@ -1,4 +1,15 @@
 {
+  "tyreSet": {
+    "title": "Tyres on the car",
+    "desc": "With the forecast on, a notification says when the coming week calls for winter tyres, and for summer tyres again in spring. Its Fitted button sets this for you.",
+    "unknown": "Not set",
+    "summer": "Summer tyres",
+    "winter": "Winter tyres",
+    "allSeason": "All-season tyres",
+    "logTitle": "Log a tyre swap under",
+    "logDesc": "Pressing Fitted on the notification adds a service to this maintenance item, at the odometer the car last reported.",
+    "logNone": "Nothing"
+  },
   "drivers": {
     "title": "Drivers",
     "settingDesc": "Name who drives the car and which phones they carry, so the trip log shows who drove each trip.",
@@ -666,6 +677,7 @@
       "climateSchedule": "Scheduled climate",
       "climateRun": "Climate kept on longer (ending soon, stopped early)",
       "maintenance": "Maintenance reminders",
+      "tyreSeason": "Winter and summer tyres",
       "rdw": "APK, recalls and insurance (RDW)",
       "low12v": "Low 12V battery",
       "lowFuel": "Low fuel",

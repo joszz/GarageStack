@@ -252,6 +252,24 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Tot {0} °C voordat de auto meestal vertrekt om {1}. Voorruit ontdooien kan {2} minuten eerder starten.</value>
   </data>
+  <data name="TyreSeasonWinterTitle" xml:space="preserve">
+    <value>Tijd voor winterbanden</value>
+  </data>
+  <data name="TyreSeasonWinterBody" xml:space="preserve">
+    <value>Elke dag van de komende week is gemiddeld kouder dan 7 °C, {0} °C op de warmste: te koud voor zomerbanden.</value>
+  </data>
+  <data name="TyreSeasonSummerTitle" xml:space="preserve">
+    <value>Tijd voor zomerbanden</value>
+  </data>
+  <data name="TyreSeasonSummerBody" xml:space="preserve">
+    <value>Elke dag van de komende week is gemiddeld warmer dan 7 °C, {0} °C op de koudste: warm genoeg voor zomerbanden.</value>
+  </data>
+  <data name="ActionTyresFittedTitle" xml:space="preserve">
+    <value>Gewisseld</value>
+  </data>
+  <data name="ActionTyresFittedSent" xml:space="preserve">
+    <value>Genoteerd als gewisseld.</value>
+  </data>
   <data name="UnknownDriverTitle" xml:space="preserve">
     <value>Gereden zonder bekende telefoon</value>
   </data>
