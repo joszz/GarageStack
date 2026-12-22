@@ -68,7 +68,10 @@ const CLOSE_UP = { width: 220, height: 340 }
  * A shot that moves: `frames` pictures, `frameMs` apart. Before each, `frame` brings the page to
  * that moment, and the page's own CSS animations are set to it, so the road under the car scrolls
  * at its own pace whatever time a picture takes. Keep `frames * frameMs` a whole number of seconds,
- * so those animations (a second long, or a fraction of one) loop without a jump.
+ * so those animations (a second long, or a fraction of one) loop without a jump. Keep `frameMs` a
+ * whole number of a screen's refreshes as well: 50 ms is 3 of them at 60 Hz and 6 at 120 Hz, so
+ * every frame shows as long as the next. 80 ms, 4.8 refreshes, shows some frames for 4 and some
+ * for 5, and the movement stutters.
  *
  * @typedef {object} Animation
  * @property {number} frames
@@ -90,7 +93,7 @@ export const SHOTS = [
     path: '/',
     devices: ['desktop'],
     prepare: driveBack,
-    animation: { frames: 75, frameMs: 80, frame: driveOn },
+    animation: { frames: 120, frameMs: 50, frame: driveOn },
     after: driveBack,
   },
   {

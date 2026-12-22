@@ -38,6 +38,31 @@ public class DemoRoadTests
         Assert.Equal(52.5, at.SpeedKmh, 6);
     }
 
+    // The car turns from east (90) to north (0) over 25 m either side of the fix, not all at once.
+    [Theory]
+    [InlineData(-0.030, 90)]
+    [InlineData(-0.0125, 67.5)]
+    [InlineData(0, 45)]
+    [InlineData(0.0125, 22.5)]
+    [InlineData(0.030, 0)]
+    public void AtAFix_TheCarTurnsGradually_FromOneStretchsWayToTheNext(double kmFromFix, double heading)
+    {
+        var at = DemoRoad.At(Road, FirstKm + kmFromFix);
+
+        Assert.Equal(heading, at.Heading, 0.1);
+    }
+
+    [Fact]
+    public void ATurnAcrossNorth_GoesTheShortWayRound()
+    {
+        // North-north-west, then north-north-east: through 0, not back through south.
+        (double, double, double)[] road = [(52.0, 5.003, 50), (52.01, 5.0, 50), (52.02, 5.003, 50)];
+
+        var heading = DemoRoad.At(road, GeoHelper.Haversine(52.0, 5.003, 52.01, 5.0)).Heading;
+
+        Assert.True(heading is < 1 or > 359, $"Faces {heading}, not north");
+    }
+
     [Fact]
     public void PastTheEnd_StaysAtTheEnd_AndBeforeTheStart_AtTheStart()
     {
