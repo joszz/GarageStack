@@ -66,6 +66,10 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ![The planner: Add schedule and Add item in the header, the climate schedules and the maintenance items in sections of their own, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
 
+A climate schedule can start a while before the car usually leaves a saved place, learned from its trips.
+
+![A climate schedule set to start before the car usually leaves: Before I usually leave chosen, leaving from Home, a slider set to 15 minutes, and under it the weekday times the car usually leaves home](desktop-climate-schedule-departure.webp)
+
 ### Keeping climate on longer
 
 The car stops remote climate after 10 minutes by itself. Switching climate on offers how long to keep it on, from 10 to 40 minutes, and GarageStack starts it again each time the car's 10 minutes run out.
@@ -161,8 +165,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
 | **12V battery** | **One favourite route** | **Walk-away locking** | **Charging now** |
 | <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charge ring around the car with the time left above it, and the target under the car" width="180"> |
-| **Charge complete** | | | |
-| <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | | | |
+| **Charge complete** | **Before you leave** | | |
+| <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | | |
 
 <!-- markdownlint-enable MD033 -->
 

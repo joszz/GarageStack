@@ -33,9 +33,6 @@ public static class DemoSeeder
             await db.SaveChangesAsync(ct);
         }
 
-        if (!await db.ClimateSchedules.AnyAsync(ct))
-            await SeedClimateSchedulesAsync(db, vehicles, ct);
-
         if (!await db.AutoLockRules.AnyAsync(ct))
             await SeedAutoLockAsync(db, ct);
 
@@ -54,6 +51,10 @@ public static class DemoSeeder
             if (!await db.CommutePlaces.AnyAsync(p => p.VehicleId == vehicle.Id, ct))
                 await SeedPlacesAsync(db, DemoCars.For(vehicle.Id), vehicle.Id, ct);
         }
+
+        // After the places: the ZS's work schedule starts before it usually leaves home.
+        if (!await db.ClimateSchedules.AnyAsync(ct))
+            await SeedClimateSchedulesAsync(db, vehicles, ct);
 
         if (vehicles.Any(v => v.Id == DemoVehicleRepository.SecondDemoVehicle.Id)
             && !await db.AppNotifications.AnyAsync(n => n.VehicleId == DemoVehicleRepository.SecondDemoVehicle.Id
@@ -333,6 +334,8 @@ public static class DemoSeeder
 
         var weekdays = ClimateScheduleDays.Monday | ClimateScheduleDays.Tuesday | ClimateScheduleDays.Wednesday
             | ClimateScheduleDays.Thursday | ClimateScheduleDays.Friday;
+        var home = await db.CommutePlaces.FirstOrDefaultAsync(
+            p => p.VehicleId == DemoVehicleRepository.DemoVehicle.Id && p.Kind == CommutePlaceKind.Home, ct);
         List<ClimateSchedule> schedules =
         [
             new()
@@ -340,6 +343,10 @@ public static class DemoSeeder
                 VehicleId = DemoVehicleRepository.DemoVehicle.Id,
                 Name = "Work",
                 StartTime = new TimeOnly(7, 30),
+                // A quarter of an hour before the car usually leaves home (DemoDepartureSource).
+                DepartureLeadMinutes = home is null ? null : ClimateScheduleLimits.DefaultLeadMinutes,
+                PlaceId = home?.Id,
+                Place = home,
                 Days = weekdays,
                 TimeZoneId = zoneId,
                 Mode = ClimateScheduleMode.On,
@@ -375,8 +382,16 @@ public static class DemoSeeder
                 LastRunOutcome = ClimateScheduleOutcome.Started,
             });
         }
+        var now = DateTime.UtcNow;
         foreach (var schedule in schedules)
-            schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, DateTime.UtcNow);
+        {
+            var usual = schedule.Place is { } place
+                ? DeparturePattern.Learn(
+                    await new DemoDepartureSource().DeparturesAsync(place, now - DeparturePattern.History - TimeSpan.FromDays(1), now, ct),
+                    zone, now)
+                : null;
+            schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule, zone, now, usual);
+        }
 
         db.ClimateSchedules.AddRange(schedules);
         await db.SaveChangesAsync(ct);

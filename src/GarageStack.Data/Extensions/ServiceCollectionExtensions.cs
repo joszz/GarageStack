@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<ITelemetryRepository, TelemetryRepository>();
         services.AddScoped<ITripRepository, TripRepository>();
+        services.AddScoped<IDepartureSource, TripDepartureSource>();
         services.AddScoped<IHousekeepingRepository, HousekeepingRepository>();
         services.AddGarageStackRdw();
         services.AddGarageStackWeather();
@@ -49,6 +50,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVehicleRepository, DemoVehicleRepository>();
         services.AddSingleton<ITelemetryRepository, DemoTelemetryRepository>();
         services.AddSingleton<ITripRepository, DemoTripRepository>();
+        services.AddSingleton<IDepartureSource, DemoDepartureSource>();
         // The RDW card is part of what the demo shows, answered by a stand-in so no plate leaves:
         // on unless RDW_ENABLED says false.
         services.AddSingleton(sp => new RdwOptions
@@ -82,6 +84,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClimateRunRepository, ClimateRunRepository>();
         services.AddScoped<IAutoLockRuleRepository, AutoLockRuleRepository>();
         services.AddScoped<ICommutePlaceRepository, CommutePlaceRepository>();
+        services.AddScoped<DepartureLookup>();
         services.AddScoped<IFavouriteRouteRepository, FavouriteRouteRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();

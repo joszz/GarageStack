@@ -2,10 +2,13 @@ import { describe, it, expect, afterEach } from 'vitest'
 import {
   commandLabel,
   daysSummary,
+  departureLabel,
   needsAttention,
+  outcomeVariant,
   runLabel,
   runParts,
   settingsSummary,
+  usualDeparturesSummary,
   weekdayName,
 } from '../climateSchedule'
 import { setRegionalFormat } from '@/utils/format'
@@ -31,6 +34,38 @@ describe('daysSummary', () => {
 
   it('lists any other days in weekday order', () => {
     expect(daysSummary([5, 1, 3], t)).toBe('Mon, Wed, Fri')
+  })
+})
+
+describe('departures', () => {
+  it('names the lead time and the place, or only the lead while the place is not known', () => {
+    expect(departureLabel(15, 'Home', t)).toBe('climateSchedules.beforeLeaving(15,Home)')
+    expect(departureLabel(15, null, t)).toBe('climateSchedules.beforeLeavingSomewhere(15)')
+  })
+
+  it('puts the weekdays that leave at the same time together', () => {
+    setRegionalFormat({ region: null, hourCycle: 'h23' })
+    const workweek = [1, 2, 3, 4, 5].map((day) => ({
+      day: day as 1 | 2 | 3 | 4 | 5,
+      time: '07:40',
+    }))
+    expect(usualDeparturesSummary(workweek, t)).toBe('climateSchedules.days.weekdays 07:40')
+    expect(
+      usualDeparturesSummary(
+        [
+          { day: 1, time: '07:40' },
+          { day: 3, time: '07:40' },
+          { day: 5, time: '08:10' },
+        ],
+        t,
+      ),
+    ).toBe('Mon, Wed 07:40 · Fri 08:10')
+    expect(usualDeparturesSummary([], t)).toBe('')
+  })
+
+  it('counts a run skipped away from the place as nothing to look at', () => {
+    expect(outcomeVariant('skippedAway')).toBe('info')
+    expect(needsAttention({ lastRunOutcome: 'skippedAway' })).toBe(false)
   })
 })
 

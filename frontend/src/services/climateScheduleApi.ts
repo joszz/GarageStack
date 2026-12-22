@@ -9,6 +9,7 @@ export type ClimateScheduleOutcome =
   | 'unconfirmed'
   | 'skippedDriving'
   | 'skippedTemperature'
+  | 'skippedAway'
   | 'missed'
 
 /** ISO weekday: Monday 1 to Sunday 7. */
@@ -35,6 +36,13 @@ export interface ClimateScheduleRequest {
   onlyAboveC: number | null
   /** How long climate stays on, in minutes: 10 to 40 in steps of 10. */
   durationMinutes: number
+  /**
+   * Set with placeId: it starts this many minutes before the car usually leaves that place, instead
+   * of at startTime, and only on days the car has a routine. 5 to 60 in steps of 5.
+   */
+  departureLeadMinutes: number | null
+  /** One of the car's saved places, for a schedule before the usual departure. */
+  placeId: number | null
 }
 
 export interface ClimateSchedule extends ClimateScheduleRequest {

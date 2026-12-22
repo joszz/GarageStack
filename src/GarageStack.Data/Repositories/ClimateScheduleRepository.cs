@@ -63,8 +63,15 @@ public class ClimateScheduleRepository(AppDbContext db) : IClimateScheduleReposi
     public async Task<IReadOnlyList<ClimateSchedule>> GetDueAsync(DateTime nowUtc, CancellationToken ct = default) =>
         await db.ClimateSchedules.AsNoTracking()
             .Include(s => s.Vehicle)
+            .Include(s => s.Place)
             .Where(s => s.Enabled && s.NextRunUtc != null && s.NextRunUtc <= nowUtc)
             .OrderBy(s => s.NextRunUtc)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ClimateSchedule>> ListBeforeDepartureAsync(CancellationToken ct = default) =>
+        await db.ClimateSchedules.AsNoTracking()
+            .Where(s => s.Enabled && s.DepartureLeadMinutes != null)
+            .OrderBy(s => s.Id)
             .ToListAsync(ct);
 
     public async Task<bool> TryClaimAsync(ClimateSchedule due, Action<ClimateSchedule> claim, CancellationToken ct = default)

@@ -1,6 +1,16 @@
 import type { CommutePlace, CommutePlaceKind } from '@/services/commutePlacesApi'
 import { distanceKm } from '@/utils/geo'
 
+type Translate = (key: string) => string
+
+/** The place's own name, or for home and work without one the kind ("Home"). */
+export function commutePlaceName(
+  place: Pick<CommutePlace, 'label' | 'kind'>,
+  t: Translate,
+): string {
+  return place.label ?? t(`tripLog.places.kind.${place.kind}`)
+}
+
 export const COMMUTE_PLACE_ICONS: Record<CommutePlaceKind, string> = {
   home: 'house',
   work: 'building',

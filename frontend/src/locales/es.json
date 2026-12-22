@@ -1454,6 +1454,8 @@
     "notPlanned": "Nada planeado",
     "nextRun": "Siguiente: {when}",
     "seatHeating": "Calefacción de asiento",
+    "beforeLeaving": "{minutes} min antes de salir de {place}",
+    "beforeLeavingSomewhere": "{minutes} min antes de salir",
     "activeCount": "Ninguna activa | 1 activa | {n} activas",
     "days": {
       "once": "Una vez",
@@ -1473,6 +1475,7 @@
       "unconfirmed": "Sin respuesta",
       "skippedDriving": "Omitida: el coche está en uso",
       "skippedTemperature": "Omitido: clima templado",
+      "skippedAway": "Omitida: el coche no está en el lugar",
       "missed": "Perdido"
     },
     "lastRun": {
@@ -1487,6 +1490,13 @@
       "enabled": "Encendido",
       "when": "Cuando",
       "startTime": "Hora de inicio",
+      "starts": "Se activa",
+      "atSetTime": "A una hora fijada",
+      "beforeLeaving": "Antes de salir habitualmente",
+      "place": "Sale de",
+      "lead": "Actívalo antes de salir",
+      "usuallyLeaves": "Habitualmente sale de {place}: {times}. Solo se ejecuta mientras el coche está aparcado ahí.",
+      "noRoutine": "Aún no hay rutina desde {place}. El coche necesita salir de allí a una hora parecida el mismo día de la semana, al menos 3 veces en las últimas 8 semanas. Hasta entonces esta programación no se ejecuta.",
       "name": "Nombre (opcional)",
       "namePlaceholder": "p.e. Trabajar",
       "repeat": "Repetir",
@@ -1495,12 +1505,13 @@
       "climate": "Clima",
       "condition": "Condición",
       "onlyColdOrHot": "Solo cuando haga frío o calor",
-      "onlyColdOrHotDesc": "Se salta los días templados, guiándose por la temperatura exterior del coche de las últimas 3 horas. Sin una lectura reciente, se ejecuta de todos modos.",
+      "onlyColdOrHotDesc": "Omite los días de clima templado, según la temperatura exterior del coche de las últimas 3 horas. Sin una lectura reciente, se guía por la previsión meteorológica si el servidor tiene esa opción activada; si no, se ejecuta igualmente.",
       "colderThan": "Más frío que ({unit})",
       "warmerThan": "Más cálido que ({unit})",
       "timingHint": "Se activa como máximo un minuto después de la hora indicada. El coche puede tardar hasta 30 segundos en aplicar los ajustes; la calefacción de los asientos y el desempañador se activan poco después.",
       "zoneHint": "Se ejecuta en la hora {zone} en la que se realizó esta programación.",
       "validationCondition": "Introduzca al menos una temperatura exterior.",
+      "validationPlace": "Elige el lugar desde el que sale el coche.",
       "save": "Guardar programación"
     }
   },
@@ -1551,7 +1562,10 @@
         "temperatureOutOfRange": "El coche toma una temperatura de 16 a 28 °C.",
         "seatLevelOutOfRange": "La calefacción del asiento funciona de apagado a alto.",
         "thresholdOutOfRange": "La temperatura exterior debe estar entre -40 y 50 °C.",
-        "conditionAlwaysTrue": "La temperatura \"más fría que\" debe estar por debajo de la \"más cálida que\"."
+        "conditionAlwaysTrue": "La temperatura \"más fría que\" debe estar por debajo de la \"más cálida que\".",
+        "departureIncomplete": "Elige el lugar desde el que sale el coche.",
+        "leadInvalid": "Actívalo entre 5 y 60 minutos antes de salir, en pasos de 5.",
+        "placeUnknown": "Ese lugar ya no está guardado para este coche."
       },
       "trip": {
         "notesTooLong": "Las notas pueden tener como máximo 500 caracteres.",
@@ -1584,7 +1598,8 @@
         "invalidRadius": "El radio debe estar entre 50 y 1000 metros.",
         "labelTooLong": "El nombre puede tener como máximo 60 caracteres.",
         "labelRequired": "Ponle un nombre al lugar.",
-        "purposeRequired": "Elige para qué son los viajes desde y hacia este lugar."
+        "purposeRequired": "Elige para qué son los viajes desde y hacia este lugar.",
+        "timeZoneUnknown": "El servidor no conoce la zona horaria de su navegador."
       },
       "favouriteRoute": {
         "nameRequired": "Ponle un nombre a la ruta.",

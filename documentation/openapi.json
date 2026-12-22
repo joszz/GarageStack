@@ -6470,6 +6470,76 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/commute-places/{id}/departures": {
+      "get": {
+        "tags": [
+          "Commute places"
+        ],
+        "summary": "When the car usually leaves a saved place on each weekday, learned from the last eight weeks of trips: the times a climate schedule before the usual departure goes by. A weekday without a routine is left out",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "timeZoneId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsualDeparturesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/favourite-routes": {
       "get": {
         "tags": [
@@ -8815,6 +8885,20 @@
               "null",
               "string"
             ]
+          },
+          "departureLeadMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "placeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -8835,6 +8919,7 @@
           "skippedDriving",
           "skippedTemperature",
           "missed",
+          "skippedAway",
           null
         ]
       },
@@ -8918,9 +9003,23 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "departureLeadMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "placeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once. DurationMinutes is how long climate stays on: 10 to 40 in steps of 10, 10\nwhen left out."
+        "description": "A schedule's settings. StartTime is the time of day as HH:mm in TimeZoneId (an IANA time zone,\nsuch as Europe/Amsterdam); Days are ISO weekday numbers (Monday 1 to Sunday 7), and none runs\nthe schedule once. DurationMinutes is how long climate stays on: 10 to 40 in steps of 10, 10\nwhen left out. With DepartureLeadMinutes (5 to 60 in steps of 5) and PlaceId (one of the\nvehicle's commute places), it starts that long before the car usually leaves that place on each\nday instead of at StartTime, and only on days the car has a routine."
       },
       "CommutePlaceChange": {
         "required": [
@@ -12350,6 +12449,38 @@
             "format": "int32"
           }
         }
+      },
+      "UsualDepartureDto": {
+        "required": [
+          "day",
+          "time"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "description": "The usual departure on one weekday: Day is ISO (Monday 1 to Sunday 7), Time is HH:mm in the zone asked for."
+      },
+      "UsualDeparturesDto": {
+        "required": [
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsualDepartureDto"
+            }
+          }
+        },
+        "description": "The weekdays with a routine, Monday first."
       },
       "VapidPublicKeyResponse": {
         "required": [

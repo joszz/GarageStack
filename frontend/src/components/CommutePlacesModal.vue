@@ -19,7 +19,7 @@ import {
   type CommutePlaceKind,
 } from '@/services/commutePlacesApi'
 import { TRIP_PURPOSES, type TripPurpose } from '@/services/tripLogApi'
-import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
+import { COMMUTE_PLACE_ICONS, commutePlaceName } from '@/utils/commutePlaces'
 import { PURPOSE_ICONS } from '@/utils/tripLog'
 import { DEFAULT_MAP_CENTER, type LeafletMap } from '@/utils/leaflet'
 import type { ChipOption } from '@/utils/chips'
@@ -175,7 +175,7 @@ const title = computed(() => {
 })
 
 function placeName(place: CommutePlace): string {
-  return place.label ?? t(`tripLog.places.kind.${place.kind}`)
+  return commutePlaceName(place, t)
 }
 
 function radiusText(meters: number): string {

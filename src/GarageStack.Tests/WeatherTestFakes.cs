@@ -38,3 +38,25 @@ internal sealed class FakeWeatherClient : IWeatherClient
         return Task.FromResult<WeatherForecast?>(new WeatherForecast(hours));
     }
 }
+
+/// <summary>Departures from any place, as given: what a departure schedule learns its routine from.</summary>
+internal sealed class FakeDepartureSource : IDepartureSource
+{
+    public List<DateTime> Departures { get; } = [];
+
+    /// <summary>Every weekday of the eight weeks before <paramref name="nowUtc"/>, at <paramref name="localTime"/> in Amsterdam.</summary>
+    public void LeaveOnWeekdays(DateTime nowUtc, TimeOnly localTime)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
+        var today = GarageStack.Core.Helpers.ZoneTime.DateOf(nowUtc, zone);
+        for (var date = today.AddDays(-56); date < today; date = date.AddDays(1))
+        {
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) continue;
+            Departures.Add(GarageStack.Core.Helpers.ZoneTime.WallClockToUtc(date.ToDateTime(localTime), zone));
+        }
+    }
+
+    public Task<IReadOnlyList<DateTime>> DeparturesAsync(
+        CommutePlace place, DateTime fromUtc, DateTime toUtc, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<DateTime>>([.. Departures.Where(d => d >= fromUtc && d < toUtc)]);
+}

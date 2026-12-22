@@ -7,9 +7,14 @@ import ClimateScheduleSection from '../ClimateScheduleSection.vue'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
+import { commutePlacesApi, type CommutePlace } from '@/services/commutePlacesApi'
 
 vi.mock('@/services/climateScheduleApi', () => ({
   climateScheduleApi: { list: vi.fn<() => Promise<ClimateSchedule[]>>() },
+}))
+
+vi.mock('@/services/commutePlacesApi', () => ({
+  commutePlacesApi: { list: vi.fn<() => Promise<CommutePlace[]>>() },
 }))
 
 vi.mock('@/services/vehicleApi', () => ({
@@ -58,6 +63,19 @@ describe('ClimateScheduleSection', () => {
     const row = wrapper.get('.schedule').text()
     expect(row.startsWith('Work · ')).toBe(true)
     expect(row).toContain('07:30')
+  })
+
+  it('shows a schedule before leaving as its lead time and place', async () => {
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([
+      schedule({ departureLeadMinutes: 15, placeId: 3 }),
+    ])
+    vi.mocked(commutePlacesApi.list).mockResolvedValue([
+      { id: 3, kind: 'work', label: 'Office', purpose: null } as CommutePlace,
+    ])
+
+    const wrapper = await mountView()
+
+    expect(wrapper.get('.schedule').text()).toContain('|15 min before leaving Office')
   })
 
   // A schedule whose last run went wrong stands out; one switched off does not compete for it.

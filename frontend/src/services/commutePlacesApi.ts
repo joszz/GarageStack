@@ -1,5 +1,6 @@
 import { request, requestJson } from '@/services/apiCore'
 import type { TripPurpose } from '@/services/tripLogApi'
+import type { IsoWeekday } from '@/services/climateScheduleApi'
 
 export type CommutePlaceKind = 'home' | 'work' | 'other'
 
@@ -38,6 +39,17 @@ export interface CommutePlaceChange {
   cleared: number
 }
 
+/** When the car usually leaves a place on one weekday: time is HH:mm in the time zone asked for. */
+export interface UsualDeparture {
+  day: IsoWeekday
+  time: string
+}
+
+/** The weekdays with a routine, learned from the last eight weeks of trips; Monday first. */
+export interface UsualDepartures {
+  days: UsualDeparture[]
+}
+
 const base = (vin: string) => `/api/vehicles/${vin}/commute-places`
 
 export const commutePlacesApi = {
@@ -48,4 +60,8 @@ export const commutePlacesApi = {
     requestJson<CommutePlaceChange>(`${base(vin)}/${id}`, 'PUT', input),
   remove: (vin: string, id: number) =>
     requestJson<CommutePlaceChange>(`${base(vin)}/${id}`, 'DELETE'),
+  departures: (vin: string, id: number, timeZoneId: string) =>
+    request<UsualDepartures>(
+      `${base(vin)}/${id}/departures?timeZoneId=${encodeURIComponent(timeZoneId)}`,
+    ),
 }

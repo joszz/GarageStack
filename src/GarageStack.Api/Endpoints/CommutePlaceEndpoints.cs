@@ -1,5 +1,7 @@
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 
 namespace GarageStack.Api.Endpoints;
 
@@ -73,6 +75,30 @@ public static class CommutePlaceEndpoints
         .Produces<CommutePlaceChange>()
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Remove a saved place, and re-label the trips");
+
+        // The clock, not request input.
+        var clock = app.ServiceProvider.GetRequiredService<TimeProvider>();
+        group.MapGet("/{id:int}/departures", async (
+            HttpContext httpContext, int id, string? timeZoneId, ICommutePlaceRepository places, DepartureLookup departures,
+            CancellationToken ct) =>
+        {
+            var vehicle = httpContext.ResolvedVehicle();
+            if (timeZoneId is not { Length: > 0 and <= ClimateScheduleLimits.TimeZoneIdMaxLength }
+                || !TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out var zone))
+                return ApiProblems.BadRequest("commutePlace.timeZoneUnknown",
+                    "timeZoneId must be a known IANA time zone, such as Europe/Amsterdam");
+            if ((await places.ListAsync(vehicle.Id, ct)).FirstOrDefault(p => p.Id == id) is not { } place)
+                return Results.NotFound();
+
+            var usual = await departures.ForPlaceAsync(place, zone, clock.GetUtcNow().UtcDateTime, ct);
+            return Results.Ok(new UsualDeparturesDto([.. usual.Times
+                .Select(t => new UsualDepartureDto(t.Key == DayOfWeek.Sunday ? 7 : (int)t.Key, TimeOfDayText.ToText(t.Value)))
+                .OrderBy(d => d.Day)]));
+        })
+        .Produces<UsualDeparturesDto>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status404NotFound)
+        .WithSummary("When the car usually leaves a saved place on each weekday, learned from the last eight weeks of trips: the times a climate schedule before the usual departure goes by. A weekday without a routine is left out");
 
         return app;
     }
@@ -158,3 +184,9 @@ public record CommutePlaceDto(
 
 /// <summary>The place as saved (null once removed), and how many trips the change gave an automatic purpose and took it off.</summary>
 public record CommutePlaceChange(CommutePlaceDto? Place, int Marked, int Cleared);
+
+/// <summary>The usual departure on one weekday: Day is ISO (Monday 1 to Sunday 7), Time is HH:mm in the zone asked for.</summary>
+public record UsualDepartureDto(int Day, string Time);
+
+/// <summary>The weekdays with a routine, Monday first.</summary>
+public record UsualDeparturesDto(IReadOnlyList<UsualDepartureDto> Days);

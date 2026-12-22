@@ -4,11 +4,19 @@ import { onMounted, computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
+import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import StatusCard from '@/components/StatusCard.vue'
 import PlannerSection from '@/components/PlannerSection.vue'
 import ClimateScheduleFormModal from '@/components/ClimateScheduleFormModal.vue'
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
-import { daysSummary, needsAttention, runLabel, settingsSummary } from '@/utils/climateSchedule'
+import {
+  daysSummary,
+  departureLabel,
+  needsAttention,
+  runLabel,
+  settingsSummary,
+} from '@/utils/climateSchedule'
+import { commutePlaceName } from '@/utils/commutePlaces'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
 import { formatTimeOfDay } from '@/utils/format'
 import { useUnits } from '@/composables/useUnits'
@@ -23,6 +31,7 @@ import { useConnection } from '@/composables/useConnection'
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const store = useClimateSchedulesStore()
+const placesStore = useCommutePlacesStore()
 // Changing a schedule needs the server: without it the schedules are only read.
 const connection = useConnection()
 const units = useUnits()
@@ -33,9 +42,15 @@ const vin = computed(() => vehicleStore.activeVin)
 const formOpen = ref(false)
 const editing = ref<ClimateSchedule | null>(null)
 
+async function loadSchedules(v: string) {
+  await store.fetchSchedules(v)
+  // A schedule before leaving names its place.
+  if (store.schedules.some((s) => s.placeId !== null)) void placesStore.fetchPlaces(v)
+}
+
 async function load() {
   await vehicleStore.fetchVehicles()
-  if (vin.value) await store.fetchSchedules(vin.value)
+  if (vin.value) await loadSchedules(vin.value)
 }
 
 onMounted(load)
@@ -43,7 +58,7 @@ onMounted(load)
 useReconnect(load)
 
 watch(vin, (v) => {
-  if (v) store.fetchSchedules(v)
+  if (v) void loadSchedules(v)
 })
 
 function openAdd() {
@@ -63,6 +78,13 @@ function label(schedule: ClimateSchedule): string {
 }
 
 // What it sets, then when it runs next: the line a row is told apart by.
+// The set time, or how long before leaving its place.
+function startText(schedule: ClimateSchedule): string {
+  if (schedule.departureLeadMinutes === null) return formatTimeOfDay(schedule.startTime)
+  const place = placesStore.places.find((p) => p.id === schedule.placeId)
+  return departureLabel(schedule.departureLeadMinutes, place ? commutePlaceName(place, t) : null, t)
+}
+
 function note(schedule: ClimateSchedule): string {
   const when = schedule.nextRunUtc
     ? t('climateSchedules.nextRun', { when: runLabel(schedule.nextRunUtc, new Date(), t) })
@@ -92,7 +114,7 @@ defineExpose({ openAdd, openEdit })
         :key="schedule.id"
         :icon="CLIMATE_MODE_ICONS[schedule.mode]"
         :label="label(schedule)"
-        :value="formatTimeOfDay(schedule.startTime)"
+        :value="startText(schedule)"
         :note="note(schedule)"
         :variant="variant(schedule)"
         :clickable="connection.reachable"

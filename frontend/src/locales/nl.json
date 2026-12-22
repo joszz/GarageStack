@@ -1454,6 +1454,8 @@
     "notPlanned": "Niets gepland",
     "nextRun": "Volgende: {when}",
     "seatHeating": "Stoelverwarming",
+    "beforeLeaving": "{minutes} min voor vertrek vanaf {place}",
+    "beforeLeavingSomewhere": "{minutes} min voor vertrek",
     "activeCount": "Geen actief | 1 actief | {n} actief",
     "days": {
       "once": "Eenmalig",
@@ -1473,6 +1475,7 @@
       "unconfirmed": "Geen antwoord",
       "skippedDriving": "Overgeslagen: auto in gebruik",
       "skippedTemperature": "Overgeslagen: mild weer",
+      "skippedAway": "Overgeslagen: auto niet op die plaats",
       "missed": "Gemist"
     },
     "lastRun": {
@@ -1487,6 +1490,13 @@
       "enabled": "Ingeschakeld",
       "when": "Wanneer",
       "startTime": "Starttijd",
+      "starts": "Start",
+      "atSetTime": "Op een ingestelde tijd",
+      "beforeLeaving": "Voordat ik meestal vertrek",
+      "place": "Vertrek vanaf",
+      "lead": "Start voor vertrek",
+      "usuallyLeaves": "Vertrekt meestal van {place}: {times}. Draait alleen zolang de auto daar geparkeerd staat.",
+      "noRoutine": "Nog geen routine van {place}. De auto moet die plaats minstens 3 keer in de laatste 8 weken ongeveer op hetzelfde tijdstip op dezelfde weekdag verlaten. Tot die tijd draait dit schema niet.",
       "name": "Naam (optioneel)",
       "namePlaceholder": "bijv. Werk",
       "repeat": "Herhalen",
@@ -1495,12 +1505,13 @@
       "climate": "Klimaat",
       "condition": "Voorwaarde",
       "onlyColdOrHot": "Alleen als het koud of warm is",
-      "onlyColdOrHotDesc": "Slaat milde dagen over, op basis van de buitentemperatuur van de auto uit de laatste 3 uur. Zonder recente meting draait het schema gewoon.",
+      "onlyColdOrHotDesc": "Slaat milde dagen over, op basis van de buitentemperatuur van de auto uit de laatste 3 uur. Zonder recente meting kijkt het naar het weerbericht als de server dat heeft aangezet, en anders draait het gewoon.",
       "colderThan": "Kouder dan ({unit})",
       "warmerThan": "Warmer dan ({unit})",
       "timingHint": "Start binnen een minuut na de ingestelde tijd. De auto doet tot 30 seconden over elke instelling, dus stoelverwarming en achterruitverwarming volgen kort daarna.",
       "zoneHint": "Draait op de tijd van {zone}, waar dit schema is gemaakt.",
       "validationCondition": "Vul minstens één buitentemperatuur in.",
+      "validationPlace": "Kies de plaats waar de auto vandaan vertrekt.",
       "save": "Schema opslaan"
     }
   },
@@ -1551,7 +1562,10 @@
         "temperatureOutOfRange": "De auto neemt een temperatuur van 16 tot 28 °C.",
         "seatLevelOutOfRange": "Stoelverwarming gaat van uit tot hoog.",
         "thresholdOutOfRange": "Buitentemperaturen moeten tussen -40 en 50 °C liggen.",
-        "conditionAlwaysTrue": "De 'kouder dan'-temperatuur moet lager zijn dan de 'warmer dan'-temperatuur."
+        "conditionAlwaysTrue": "De 'kouder dan'-temperatuur moet lager zijn dan de 'warmer dan'-temperatuur.",
+        "departureIncomplete": "Kies de plaats waar de auto vandaan vertrekt.",
+        "leadInvalid": "Start 5 tot 60 minuten voor vertrek, in stappen van 5.",
+        "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto."
       },
       "trip": {
         "notesTooLong": "De notities mogen hoogstens 500 tekens lang zijn.",
@@ -1584,7 +1598,8 @@
         "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
         "labelTooLong": "De naam mag maximaal 60 tekens zijn.",
         "labelRequired": "Geef de plaats een naam.",
-        "purposeRequired": "Kies waarvoor ritten van en naar deze plaats zijn."
+        "purposeRequired": "Kies waarvoor ritten van en naar deze plaats zijn.",
+        "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server."
       },
       "favouriteRoute": {
         "nameRequired": "Geef de route een naam.",

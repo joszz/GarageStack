@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 
 namespace GarageStack.Worker.Services;
 
@@ -23,9 +24,19 @@ public sealed class ClimateScheduleService(
     /// </summary>
     internal static readonly TimeSpan MissedAfter = TimeSpan.FromMinutes(10);
 
+    /// <summary>How often schedules before the usual departure have their next run worked out again.</summary>
+    internal static readonly TimeSpan DepartureRefreshInterval = TimeSpan.FromHours(1);
+
+    /// <summary>
+    /// A departure schedule due sooner than this keeps the run it has: the routine moving a little
+    /// is no reason to start it a few minutes earlier or later than the page has said for hours.
+    /// </summary>
+    internal static readonly TimeSpan DepartureRefreshKeepsWithin = TimeSpan.FromMinutes(30);
+
     // Vehicles with a run in progress. A schedule due while its car is busy waits for the next pass.
     private readonly ConcurrentDictionary<int, byte> _busyVehicles = new();
     private bool _recoveredInterruptedRuns;
+    private DateTime? _departuresRefreshedAt;
 
     protected override string Name => "Climate schedules";
 
@@ -52,6 +63,13 @@ public sealed class ClimateScheduleService(
         }
 
         var now = time.GetUtcNow().UtcDateTime;
+        var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
+        if (_departuresRefreshedAt is not { } refreshed || now - refreshed >= DepartureRefreshInterval)
+        {
+            await RefreshDepartureRunsAsync(schedules, departures, now, ct);
+            _departuresRefreshedAt = now;
+        }
+
         var started = new List<Task>();
         foreach (var due in await schedules.GetDueAsync(now, ct))
         {
@@ -59,7 +77,11 @@ public sealed class ClimateScheduleService(
 
             var dueAt = DateTime.SpecifyKind(due.NextRunUtc!.Value, DateTimeKind.Utc);
             var missed = now - dueAt > MissedAfter;
-            var claimed = await schedules.TryClaimAsync(due, s => Claim(s, now, dueAt, missed, ZoneOf(s)), ct);
+            var zone = ZoneOf(due);
+            var usual = due.StartsBeforeDeparture
+                ? await departures.ForPlaceAsync(due.VehicleId, due.PlaceId, zone, now, ct)
+                : null;
+            var claimed = await schedules.TryClaimAsync(due, s => Claim(s, now, dueAt, missed, zone, usual), ct);
 
             if (!claimed || missed)
             {
@@ -76,10 +98,41 @@ public sealed class ClimateScheduleService(
     }
 
     /// <summary>
-    /// Moves a due schedule on: a repeating one to its next run after this one, a one-off off.
-    /// Its last run starts as running, or as missed.
+    /// Works out the next run of every schedule before the usual departure again, from the routine
+    /// as it stands: one that had none gets its first run once the car shows a routine, and one
+    /// whose routine changed follows it. A run due within <see cref="DepartureRefreshKeepsWithin"/>
+    /// is kept as it is.
     /// </summary>
-    internal static void Claim(ClimateSchedule schedule, DateTime nowUtc, DateTime dueAtUtc, bool missed, TimeZoneInfo zone)
+    internal async Task RefreshDepartureRunsAsync(
+        IClimateScheduleRepository schedules, DepartureLookup departures, DateTime nowUtc, CancellationToken ct)
+    {
+        foreach (var schedule in await schedules.ListBeforeDepartureAsync(ct))
+        {
+            if (schedule.NextRunUtc is { } next && DateTime.SpecifyKind(next, DateTimeKind.Utc) - nowUtc < DepartureRefreshKeepsWithin)
+                continue;
+
+            var zone = ZoneOf(schedule);
+            var usual = await departures.ForPlaceAsync(schedule.VehicleId, schedule.PlaceId, zone, nowUtc, ct);
+            var run = ClimateScheduleCalendar.NextRunUtc(schedule, zone, nowUtc, usual);
+            if (run == schedule.NextRunUtc) continue;
+
+            await schedules.UpdateAsync(schedule.VehicleId, schedule.Id, s =>
+            {
+                // Only while it still starts before a departure and is on: an edit since wins.
+                if (s.Enabled && s.StartsBeforeDeparture) s.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(s, zone, nowUtc, usual);
+            }, ct);
+            logger.LogInformation("Climate schedule {ScheduleId} before the usual departure now runs next at {Next:u}",
+                schedule.Id, run);
+        }
+    }
+
+    /// <summary>
+    /// Moves a due schedule on: a repeating one to its next run after this one, a one-off off.
+    /// Its last run starts as running, or as missed. <paramref name="usual"/> is the routine a
+    /// schedule before the usual departure goes by.
+    /// </summary>
+    internal static void Claim(
+        ClimateSchedule schedule, DateTime nowUtc, DateTime dueAtUtc, bool missed, TimeZoneInfo zone, UsualDepartures? usual = null)
     {
         if (schedule.Days == ClimateScheduleDays.None)
         {
@@ -89,7 +142,7 @@ public sealed class ClimateScheduleService(
         else
         {
             var after = nowUtc > dueAtUtc ? nowUtc : dueAtUtc;
-            schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, after);
+            schedule.NextRunUtc = ClimateScheduleCalendar.NextRunUtc(schedule, zone, after, usual);
         }
 
         schedule.LastRunAt = missed ? dueAtUtc : nowUtc;

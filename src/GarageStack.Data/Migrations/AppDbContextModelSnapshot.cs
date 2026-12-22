@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214212322_AddCommutePlacePurpose";
+    public override string LastMigrationId => "20261222190309_AddClimateScheduleDeparture";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -254,6 +254,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Days")
                     .HasColumnType("integer");
 
+                b.Property<int?>("DepartureLeadMinutes")
+                    .HasColumnType("integer");
+
                 b.Property<int>("DurationMinutes")
                     .HasColumnType("integer");
 
@@ -293,6 +296,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<double?>("OnlyBelowC")
                     .HasColumnType("double precision");
 
+                b.Property<int?>("PlaceId")
+                    .HasColumnType("integer");
+
                 b.Property<bool>("RearDefroster")
                     .HasColumnType("boolean");
 
@@ -321,6 +327,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PlaceId");
 
                 b.HasIndex("VehicleId");
 
@@ -1457,11 +1465,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("GarageStack.Core.Models.ClimateSchedule", b =>
             {
+                b.HasOne("GarageStack.Core.Models.CommutePlace", "Place")
+                    .WithMany()
+                    .HasForeignKey("PlaceId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()
                     .HasForeignKey("VehicleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Place");
 
                 b.Navigation("Vehicle");
             });
