@@ -13,6 +13,7 @@ on:
       - frontend/public/logo.svg
       - frontend/public/favicon.ico
       - frontend/public/apple-touch-icon-180x180.png
+      - frontend/public/pwa-512x512.png
       # A PhotoSwipe update from Dependabot.
       - frontend/pnpm-lock.yaml
       - .github/workflows/pages.yml

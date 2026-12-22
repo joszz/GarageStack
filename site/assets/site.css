@@ -20,6 +20,11 @@
   --color-primary-light: #60a5fa;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --brand-tile: #3b82f6;
+  --brand-mark: #60a5fa;
+  --brand-route: #bfdbfe;
+  --brand-busy: #d97706;
   --radius: 10px;
   --shadow-pop: rgb(0 0 0 / 50%);
 
@@ -286,18 +291,25 @@ a.card:hover {
   min-height: var(--topbar-height);
 }
 
+/* The logo tile beside the wordmark, set as in the app: slanted, "Stack" in the light blue. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
   font-size: 1.1rem;
   text-decoration: none;
 }
 
 .brand:hover {
   color: var(--color-text);
+}
+
+.brand-accent {
+  color: var(--brand-mark);
 }
 
 .topbar-nav {
@@ -955,6 +967,233 @@ a.card:hover {
 
 .footer-note a {
   color: inherit;
+}
+
+/* ── Brand: the logo, colours and type ───────────────────── */
+
+.brand-section {
+  padding-block: clamp(2rem, 5vw, 3rem);
+}
+
+.brand-section:last-of-type {
+  padding-bottom: var(--section-space);
+}
+
+.brand-block {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.brand-intro {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 44rem;
+}
+
+.brand-intro h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
+  letter-spacing: -0.015em;
+}
+
+.specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.specimen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.specimen figcaption {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.specimen-stage {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+  padding: 1.5rem;
+  background: var(--color-bg);
+}
+
+/* The light theme's brand colours, on its white surface. */
+.specimen-stage-light {
+  --brand-mark: #2563eb;
+  --brand-route: #60a5fa;
+
+  background: #fff;
+  color: #1a202c;
+}
+
+.specimen-tile {
+  width: 6rem;
+  height: 6rem;
+}
+
+.specimen-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+/* The mark and the wordmark side by side, as BrandLogo.vue draws them in the app. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.6rem;
+}
+
+.brand-mark {
+  height: 1.3em;
+  aspect-ratio: 52.6 / 31.2;
+}
+
+.brand-mark-g,
+.brand-mark-route {
+  fill: none;
+  stroke-width: 6.3;
+  stroke-linejoin: round;
+}
+
+.brand-mark-g {
+  stroke: var(--brand-mark);
+}
+
+.brand-mark-route {
+  stroke: var(--brand-route);
+}
+
+.brand-mark-dot {
+  fill: var(--brand-route);
+}
+
+.brand-lockup-name,
+.type-wordmark {
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-donts {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.swatch-heading {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+}
+
+.swatch code {
+  justify-self: start;
+}
+
+.swatch .text-muted {
+  font-size: 0.9rem;
+}
+
+.swatch-chip {
+  height: 4.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.swatch-tile {
+  background: var(--brand-tile);
+}
+
+.swatch-mark {
+  background: var(--brand-mark);
+}
+
+.swatch-route {
+  background: var(--brand-route);
+}
+
+.swatch-busy {
+  background: var(--brand-busy);
+}
+
+.swatch-bg {
+  background: var(--color-bg);
+}
+
+.swatch-surface {
+  background: var(--color-surface);
+}
+
+.swatch-border {
+  background: var(--color-border);
+}
+
+.swatch-text {
+  background: var(--color-text);
+}
+
+.swatch-muted {
+  background: var(--color-text-muted);
+}
+
+.swatch-success {
+  background: var(--color-success);
+}
+
+.swatch-warning {
+  background: var(--color-warning);
+}
+
+.swatch-danger {
+  background: var(--color-danger);
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.type-sample {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.type-wordmark {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.type-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 /* ── Wider screens ────────────────────────────────────────── */

@@ -26,6 +26,15 @@
   --color-danger-text: #f87171;
   --color-info: #06b6d4;
 
+  /* The logo (BrandLogo.vue): the G and the wordmark's "Stack" in --brand-mark, the S route and its
+     dots in --brand-route. On the app-icon tile the G is white and the route a pale blue, in both
+     themes, as in the generated icons (utils/brandMark.ts). */
+  --brand-mark: var(--color-primary-light);
+  --brand-route: #bfdbfe;
+  --brand-tile: #3b82f6;
+  --brand-on-tile: #fff;
+  --brand-route-on-tile: #bfdbfe;
+
   /* The colours trips take in turn, on the map and in its list (utils/speedColors.ts holds the
      same six for Leaflet, which draws SVG attributes that cannot read a custom property). */
   --series-1: #3b82f6;
@@ -196,6 +205,8 @@
      shades, text and anything carrying white text the 700 ones. */
   --color-primary: #2563eb;
   --color-primary-light: #1d4ed8;
+  --brand-mark: var(--color-primary);
+  --brand-route: #60a5fa;
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;

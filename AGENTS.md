@@ -5,6 +5,7 @@ For coding agents and people alike. GarageStack is a self-hosted dashboard for M
 ## Where to read first
 
 - [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md): how the parts fit together.
+- [`documentation/STYLE_GUIDE.md`](documentation/STYLE_GUIDE.md): how it looks and reads: the logo, the colour and spacing tokens, the components to reuse, and how its text is written. Read it before changing anything a user sees.
 - [`documentation/openapi.json`](documentation/openapi.json): every API endpoint, what it takes and answers, and its refusal codes. Quicker than reading the endpoint files. [`documentation/API.md`](documentation/API.md) explains it.
 - [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md): setting up, and the tests.
 
@@ -14,7 +15,7 @@ Run demo mode: the whole app on sample data, without a car, a database or a brok
 
 ## Rules that are settled
 
-- **CSS**: plain CSS in `frontend/src/assets/*.css`, built on the custom properties (tokens) defined there. No Bootstrap, no Tailwind, no Sass or other preprocessor. Reuse the existing classes (`btn`, `card`, `text-muted`, ...) before adding new ones.
+- **CSS**: plain CSS in `frontend/src/assets/*.css`, built on the custom properties (tokens) defined there. No Bootstrap, no Tailwind, no Sass or other preprocessor. Reuse the existing components and classes (`ViewHeader`, `StatusCard`, `.btn`, `.text-muted`, ..., listed in the [style guide](documentation/STYLE_GUIDE.md#building-blocks)) before adding new ones.
 - **No inline styles**: the Content Security Policy forbids them. No `style` attributes and no `<style>` blocks in components; ESLint fails on either.
 - **TypeScript only** in the frontend, with no `any`, no `@ts-ignore` and no lint suppressions.
 - **pnpm**, never npm or yarn.

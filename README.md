@@ -821,6 +821,7 @@ For working on it:
 - [`DEMO.md`](documentation/DEMO.md): the app on sample data, without a car, also from a script or an AI agent
 - [`DEV_CONTAINER.md`](documentation/DEV_CONTAINER.md): the ready-made development environment, in GitHub Codespaces or on your own Docker
 - [`AGENTS.md`](AGENTS.md): the settled rules, for coding agents and people alike
+- [`STYLE_GUIDE.md`](documentation/STYLE_GUIDE.md): the logo, colours, components and writing style, also shown on the [brand page](https://joszz.github.io/GarageStack/brand.html)
 - [`RELEASING.md`](documentation/RELEASING.md): versions, tags and release notes
 - [`PREVIEW_BUILDS.md`](documentation/PREVIEW_BUILDS.md): throwaway `pr-<number>` images for testing a fix on someone else's car, and how to run one
 - [`ACCESSIBILITY.md`](.github/ACCESSIBILITY.md) and [`SECURITY.md`](.github/SECURITY.md), which also says how to report a vulnerability
