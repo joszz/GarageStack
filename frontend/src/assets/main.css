@@ -98,6 +98,11 @@
      None on a larger screen, where the sidebar holds what the top bar does. */
   --chrome-top: 0px;
 
+  /* How much of the bottom of the page the phone's bottom bar covers (see .bottom-nav), when the
+     settings choose it: none with the menu button, and none on a larger screen. The page has as
+     much room made at its end, and what floats over its bottom edge stays above it. */
+  --bottom-bar-height: 0px;
+
   /* Stacking layers, lowest first. Every map is its own layer (see .leaflet-container), so
      Leaflet's panes and controls (up to 1000) stay inside it, and whatever sits on a map only needs
      --z-map-overlay to clear them. */
@@ -108,6 +113,10 @@
   --z-drawer: 300;
   --z-drawer-backdrop: 1000;
   --z-drawer-open: 1001;
+
+  /* The phone's bottom bar stays over the dimmed page with its menu sheet open, which slides out
+     from under it, so More can close the sheet again and the other pages are a tap away. */
+  --z-bottom-bar: 1002;
   --z-modal: 1100;
   --z-dropdown: 1200;
   --z-toast: 2000;
@@ -152,8 +161,9 @@
   --glass-bg: color-mix(in srgb, var(--color-surface) 60%, transparent);
   --glass-blur: blur(12px) saturate(1.4);
 
-  /* The phone's top bar, with the page scrolling on under it: the same frosted glass, with more of
-     the surface in it, as the bar's buttons and title lie on it rather than on cards. */
+  /* The phone's top and bottom bars, with the page scrolling on under them: the same frosted
+     glass, with more of the surface in it, as the bars' buttons and titles lie on it rather than
+     on cards. */
   --topbar-bg: color-mix(in srgb, var(--color-surface) 75%, transparent);
 
   /* The car's contour: its own paint at a lightness set per theme, lighter than anything dark
@@ -1048,8 +1058,12 @@ body,
     grid-template-columns: 1fr;
   }
 
-  /* Show topbar, hide desktop sidebar brand */
+  /* Show the top and bottom bars. */
   .mobile-topbar {
+    display: flex;
+  }
+
+  .bottom-nav {
     display: flex;
   }
 
@@ -1129,29 +1143,78 @@ body,
     display: block;
   }
 
-  /* Sidebar becomes a fixed left drawer */
-
-  /* Its right edge is the only one against the page: the others are the screen's, so the top
-     border the sidebar has beside the page goes, and with it the pixel its padding left for it. */
+  /* The menu is a dialog over the page, which slides in when opened: a drawer from the left
+     with the menu button, or a sheet from the bottom with the bottom bar (below). Shut, it is out
+     of the tab order and away from a screen reader too, once it has slid off. As the drawer, its
+     right edge is the only one against the page: the others are the screen's, so the top border
+     the sidebar has beside the page goes, and with it the pixel its padding left for it. */
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
     z-index: var(--z-drawer);
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
     border-top-width: 0;
     padding-top: var(--title-top);
   }
 
-  /* Above its own backdrop only while the drawer is open; GPU layer promotion is limited to the
+  .sidebar:not(.sidebar--open) {
+    transform: translateX(-100%);
+  }
+
+  /* Focus comes to the menu itself when it opens (useDialogFocus); its controls show focus. */
+  .sidebar:focus {
+    outline: none;
+  }
+
+  /* Above its own backdrop only while the menu is open; GPU layer promotion is limited to the
      250 ms slide-in animation. The shadow comes with it: on the closed drawer it reached past the
      screen's edge, a grey band on a light page. */
   .sidebar--open {
-    transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 0.25s ease,
+      visibility 0s;
     z-index: var(--z-drawer-open);
     box-shadow: 4px 0 24px var(--shadow-pop);
+  }
+
+  /* The bottom bar, when the settings choose it, is as tall as the top one, with the screen's
+     safe area under it. */
+  .app-layout--bottom-bar {
+    --bottom-bar-height: calc(var(--topbar-height) + env(safe-area-inset-bottom));
+  }
+
+  /* The sheet, which rises from behind the bottom bar: the thumb is already down there. Only its
+     top edge is against the page, so it has a border there alone. It is never taller than the room
+     between the bars. */
+  .app-layout--bottom-bar .sidebar {
+    top: auto;
+    right: 0;
+    bottom: var(--bottom-bar-height);
+    width: auto;
+    max-height: min(80dvh, calc(100dvh - var(--chrome-top) - var(--bottom-bar-height)));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-layout--bottom-bar .sidebar:not(.sidebar--open) {
+    transform: translateY(100%);
+  }
+
+  .app-layout--bottom-bar .sidebar--open {
+    box-shadow: 0 -4px 24px var(--shadow-pop);
+  }
+
+  /* The brand and the pages the bottom bar has are not repeated in the sheet. */
+  .app-layout--bottom-bar .sidebar-brand,
+  .app-layout--bottom-bar .sidebar-nav__in-bar {
+    display: none;
   }
 
   /* The same gutter as the topbar, so the page title and cards line up under the menu button. The
@@ -1234,7 +1297,9 @@ body,
 
 .availability-toast {
   position: fixed;
-  bottom: 5rem;
+
+  /* Clear of the phone's bottom bar, and where it always was on a larger screen. */
+  bottom: max(5rem, calc(var(--bottom-bar-height) + 1.5rem));
   left: 50%;
   transform: translateX(-50%);
   display: flex;

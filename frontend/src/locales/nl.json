@@ -32,6 +32,14 @@
     "planner": "Planning",
     "logs": "Logboek",
     "menuLabel": "Menu",
+    "mainLabel": "Hoofdmenu",
+    "more": "Meer",
+    "bar": {
+      "dashboard": "Dashboard",
+      "statistics": "Statistieken",
+      "map": "Kaart",
+      "tripLog": "Ritten"
+    },
     "vehicle": "Auto"
   },
   "chargeHistory": {
@@ -713,6 +721,12 @@
       "dark": "Donker",
       "system": "Systeem",
       "desc": "Systeem volgt de lichte of donkere instelling van dit apparaat."
+    },
+    "phoneNavigation": {
+      "label": "Navigatie op de telefoon",
+      "menu": "Menuknop",
+      "bar": "Onderbalk",
+      "desc": "Op een telefoon open je het menu via de knop in de bovenbalk, of gebruik je een balk langs de onderkant met de belangrijkste pagina's en Meer. Een groter scherm heeft altijd het menu naast de pagina."
     },
     "language": {
       "title": "Taal",

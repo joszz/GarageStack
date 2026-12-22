@@ -32,6 +32,14 @@
     "planner": "Planeador",
     "logs": "Registos",
     "menuLabel": "Menu",
+    "mainLabel": "Principal",
+    "more": "Mais",
+    "bar": {
+      "dashboard": "Painel",
+      "statistics": "Estatísticas",
+      "map": "Mapa",
+      "tripLog": "Viagens"
+    },
     "vehicle": "Carro"
   },
   "chargeHistory": {
@@ -713,6 +721,12 @@
       "dark": "Escuro",
       "system": "Sistema",
       "desc": "Sistema segue a definição clara ou escura deste dispositivo."
+    },
+    "phoneNavigation": {
+      "label": "Navegação no telemóvel",
+      "menu": "Botão de menu",
+      "bar": "Barra inferior",
+      "desc": "Num telemóvel, abra o menu pelo botão na barra superior, ou use uma barra na parte inferior com as páginas principais e Mais. Um ecrã maior tem sempre o menu ao lado da página."
     },
     "language": {
       "title": "Idioma",

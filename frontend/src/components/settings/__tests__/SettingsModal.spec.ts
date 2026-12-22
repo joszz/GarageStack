@@ -403,6 +403,24 @@ describe('SettingsModal appearance', () => {
     await toggle.setValue(false)
     expect(settings.mapBackdrop).toBe(false)
   })
+
+  it('chooses how a phone gets around, the menu button first, as an install starts', async () => {
+    const { wrapper } = await render()
+    const settings = useUiSettingsStore(pinia)
+    const group = panel(wrapper, 'general').get(
+      `[role=group][aria-label="${en.settings.phoneNavigation.label}"]`,
+    )
+    const [menu, bar] = group.findAll('button')
+    expect(menu!.text()).toBe(en.settings.phoneNavigation.menu)
+    expect(menu!.attributes('aria-pressed')).toBe('true')
+
+    await bar!.trigger('click')
+    expect(settings.phoneNavigation).toBe('bar')
+
+    await menu!.trigger('click')
+    expect(settings.phoneNavigation).toBe('menu')
+  })
+
   describe('this device', () => {
     afterEach(() => {
       Reflect.deleteProperty(navigator, 'wakeLock')

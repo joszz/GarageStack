@@ -192,14 +192,15 @@
 }
 
 /* Out to the edges of the main column, through its padding, and scrolling with the cards: the car
-   stays in its spot however far the page is scrolled. To the left as far as --map-reach-left, which
-   reaches under the menu once the menu lies over the map (below). */
+   stays in its spot however far the page is scrolled. Under a phone's bars at the top and the
+   bottom, and to the left as far as --map-reach-left, which reaches under the menu once the menu
+   lies over the map (below). */
 .map-backdrop {
   --map-reach-left: var(--content-padding);
 
   position: absolute;
   inset: calc(-1 * (var(--chrome-top) + var(--title-top))) calc(-1 * var(--content-padding))
-    calc(-1 * var(--content-padding)) calc(-1 * var(--map-reach-left));
+    calc(-1 * (var(--content-padding) + var(--bottom-bar-height))) calc(-1 * var(--map-reach-left));
   z-index: -1;
   overflow: hidden;
   background: var(--color-bg);

@@ -30,6 +30,7 @@ import { useConnection } from '@/composables/useConnection'
 import type { SettingsTab } from '@/composables/useSettingsDialog'
 import type { ChipOption } from '@/utils/chips'
 import type { ThemeChoice } from '@/stores/settingsShared'
+import type { PhoneNavigation } from '@/stores/settingsUi'
 
 const props = defineProps<{
   open: boolean
@@ -119,6 +120,12 @@ const themeOptions = computed((): ChipOption<ThemeChoice>[] => [
   { value: 'system', label: t('settings.theme.system'), icon: 'circle-half-stroke' },
 ])
 
+// How a phone gets around, each choice named by the button that opens the menu.
+const phoneNavigationOptions = computed((): ChipOption<PhoneNavigation>[] => [
+  { value: 'menu', label: t('settings.phoneNavigation.menu'), icon: 'bars' },
+  { value: 'bar', label: t('settings.phoneNavigation.bar'), icon: 'ellipsis' },
+])
+
 const languageOptions = [
   { value: 'en', label: 'English' },
   { value: 'nl', label: 'Nederlands' },
@@ -162,6 +169,20 @@ const languageOptions = [
                   class="toggle-chip-group--segmented"
                   :options="themeOptions"
                   :group-label="t('settings.theme.label')"
+                />
+              </template>
+            </SettingsToggle>
+            <SettingsToggle
+              class="settings-toggle--select"
+              :label="t('settings.phoneNavigation.label')"
+              :desc="t('settings.phoneNavigation.desc')"
+            >
+              <template #control>
+                <ChipGroup
+                  v-model="settings.phoneNavigation"
+                  class="toggle-chip-group--segmented"
+                  :options="phoneNavigationOptions"
+                  :group-label="t('settings.phoneNavigation.label')"
                 />
               </template>
             </SettingsToggle>

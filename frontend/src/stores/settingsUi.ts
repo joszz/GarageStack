@@ -71,6 +71,14 @@ export const CLOCK_SETTINGS: readonly ClockSetting[] = ['auto', 'h23', 'h12']
 /** The currency costs show in, or "auto" for the one the region pays in. */
 export type CurrencySetting = 'auto' | Currency
 
+/**
+ * How a phone gets around: the menu button in the top bar, or a bar along the bottom of the
+ * screen with the main pages and More. A larger screen has the menu beside the page either way.
+ */
+export type PhoneNavigation = 'menu' | 'bar'
+
+export const PHONE_NAVIGATIONS: readonly PhoneNavigation[] = ['menu', 'bar']
+
 const STORAGE_KEY = 'garagestack-settings-ui'
 
 /**
@@ -87,6 +95,7 @@ interface UiSettings {
   theme: ThemeChoice
   locale: Locale
   showCardInfoIcons: boolean
+  phoneNavigation: PhoneNavigation
   placeNamesEnabled: boolean
   colorfulMaps: boolean
   /** Whether the installed app keeps the screen on while it is in view. This device only. */
@@ -145,6 +154,7 @@ function defaultsFor(): UiSettings {
     theme: 'system',
     locale: browserLocale(),
     showCardInfoIcons: true,
+    phoneNavigation: 'menu',
     placeNamesEnabled: true,
     colorfulMaps: false,
     keepScreenOn: false,
@@ -292,6 +302,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     theme: oneOf(parsed.theme, THEMES, fallback.theme),
     locale: oneOf(parsed.locale, LOCALES, fallback.locale),
     showCardInfoIcons: parsed.showCardInfoIcons !== false,
+    phoneNavigation: oneOf(parsed.phoneNavigation, PHONE_NAVIGATIONS, fallback.phoneNavigation),
     // On unless explicitly turned off, so an install from before this setting existed keeps
     // the behaviour it already had.
     placeNamesEnabled: parsed.placeNamesEnabled !== false,

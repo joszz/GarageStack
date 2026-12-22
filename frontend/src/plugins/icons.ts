@@ -50,6 +50,7 @@ export {
   faDiamondTurnRight,
   faDoorOpen,
   faDownload,
+  faEllipsis,
   faEraser,
   faEye,
   faEyeSlash,
