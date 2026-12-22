@@ -325,3 +325,20 @@ export function chargerPowerKw(
     ? singlePhaseKw
     : threePhaseKw
 }
+
+/**
+ * The power going into the car while it charges, as the server's `ChargerPower` works it out: the
+ * onboard charger's figure, or the battery's own power when the onboard charger reads nothing. A DC
+ * charge bypasses the onboard charger, which then reads zero.
+ */
+export function chargingPowerKw(
+  singlePhaseKw: number | null,
+  threePhaseKw: number | null,
+  hvPowerKw: number | null,
+): number | null {
+  const onboard = chargerPowerKw(singlePhaseKw, threePhaseKw, hvPowerKw)
+  if (onboard !== null && onboard > 0) return onboard
+  return hvPowerKw !== null && Number.isFinite(hvPowerKw) && hvPowerKw !== 0
+    ? Math.abs(hvPowerKw)
+    : onboard
+}

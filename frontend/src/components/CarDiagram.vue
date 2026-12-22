@@ -4,11 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import CardInfoWrap from './CardInfoWrap.vue'
 import CarLightBeams from './carDiagram/CarLightBeams.vue'
+import ChargeOverlay from './carDiagram/ChargeOverlay.vue'
 import LevelBadge from './carDiagram/LevelBadge.vue'
 import SpeedGauge from './carDiagram/SpeedGauge.vue'
 import TyreIndicators from './carDiagram/TyreIndicators.vue'
 import TyreLabels from './carDiagram/TyreLabels.vue'
 import { CAR_SILHOUETTE_VIEWBOX, CAR_SILHOUETTE_MARKUP } from '@/assets/carSilhouette'
+import type { ChargingNow } from '@/composables/useChargingNow'
 import type { LevelKind } from '@/composables/useStatisticsCharts'
 import { useTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { useUnits } from '@/composables/useUnits'
@@ -63,6 +65,8 @@ const props = defineProps<{
   chargerConnected?: boolean | null
   isCharging?: boolean | null
   speed?: number | null
+  /** The charge at the cable, for the charge ring and its words above the car. Null hides them. */
+  charge?: ChargingNow | null
 }>()
 
 const tyrePressures = computed(() => ({
@@ -136,6 +140,19 @@ const batteryLevel = computed(() => level(props.evSocPercent, evLevelVariant))
 
 const isMoving = computed(() => (props.speed ?? 0) > 0)
 
+// The colour of the cable, the battery's ring and the charge ring: green while charging, the primary
+// colour once done, amber while plugged in and waiting. Without the charge's state (edit mode),
+// charging or not, as the car reports it.
+const chargeTone = computed(
+  () => props.charge?.state ?? (props.isCharging ? 'charging' : 'complete'),
+)
+// The target follows the level only while there is still some way to go to it.
+const batteryTarget = computed(() => {
+  const c = props.charge
+  if (!c || c.state === 'complete' || c.targetPercent === null || c.socPercent === null) return null
+  return Math.round(c.socPercent) < Math.round(c.targetPercent) ? c.targetPercent : null
+})
+
 const roadAnimDuration = computed(() => {
   const s = props.speed ?? 0
   if (s <= 0) return '2s'
@@ -201,7 +218,7 @@ const motionBlurAmount = computed(() => {
       </p>
 
       <div class="tyre-diagram__wrap">
-        <div class="tyre-car-wrap">
+        <div class="tyre-car-wrap" :class="`tyre-car-wrap--charge-${chargeTone}`">
           <!--
           ViewBox: -40 0 420 480  (widened by 40 px each side; car stays at x=170 = 50%)
           Orange car: nested SVG, original bounds x≈137–245 y≈237–445
@@ -356,10 +373,12 @@ const motionBlurAmount = computed(() => {
             :label="t('vehicle.evSoc')"
             :percent="batteryLevel.percent"
             :variant="batteryLevel.variant"
+            :target="batteryTarget"
             @select="openLevelHistory('battery')"
           />
 
           <SpeedGauge v-if="isMoving" :speed-kmh="speed ?? 0" />
+          <ChargeOverlay v-else-if="charge" :charge="charge" />
         </div>
       </div>
     </div>

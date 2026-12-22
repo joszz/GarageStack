@@ -2,35 +2,30 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUnits } from '@/composables/useUnits'
+import {
+  DIAL_VIEWBOX,
+  GAUGE_DIAL,
+  dialArcLength,
+  dialArcPath,
+  dialBearing,
+  dialDashOffset,
+} from './gaugeDial'
 
-// A speedometer: a 270° arc opening at the bottom, with the needle sweeping from -135deg
-// (standing still) to +135deg (MAX_SPEED_KMH) through the top of the dial.
+// A speedometer on the overview's dial, with the needle sweeping from standing still to
+// MAX_SPEED_KMH through the top.
 const props = defineProps<{ speedKmh: number }>()
 
 const { t } = useI18n()
 const units = useUnits()
 
 const MAX_SPEED_KMH = 200
-const GAUGE_CX = 50
-const GAUGE_CY = 48
-const GAUGE_R = 36
-const GAUGE_ARC_LENGTH = 1.5 * Math.PI * GAUGE_R
-
-function polarToCartesian(cx: number, cy: number, r: number, bearingDeg: number) {
-  const rad = (bearingDeg * Math.PI) / 180
-  return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) }
-}
-
-const gaugeArcPath = (() => {
-  const start = polarToCartesian(GAUGE_CX, GAUGE_CY, GAUGE_R, -135)
-  const end = polarToCartesian(GAUGE_CX, GAUGE_CY, GAUGE_R, 135)
-  return `M ${start.x} ${start.y} A ${GAUGE_R} ${GAUGE_R} 0 1 1 ${end.x} ${end.y}`
-})()
 
 const speedMeasure = computed(() => units.value.measure('speed', props.speedKmh)!)
-const speedFraction = computed(() => Math.min(1, Math.max(0, props.speedKmh / MAX_SPEED_KMH)))
-const needleRotation = computed(() => -135 + speedFraction.value * 270)
-const gaugeDashOffset = computed(() => GAUGE_ARC_LENGTH * (1 - speedFraction.value))
+const speedFraction = computed(() => props.speedKmh / MAX_SPEED_KMH)
+const needleRotation = computed(() => dialBearing(speedFraction.value))
+const gaugeDashOffset = computed(() => dialDashOffset(GAUGE_DIAL, speedFraction.value))
+const arcPath = dialArcPath(GAUGE_DIAL)
+const arcLength = dialArcLength(GAUGE_DIAL)
 
 const gaugeBand = computed(() => {
   if (props.speedKmh >= 140) return 'speed-gauge__progress--very-fast'
@@ -45,13 +40,13 @@ const label = computed(
 
 <template>
   <div class="speed-gauge" role="img" :aria-label="label" :title="label">
-    <svg viewBox="0 0 100 92" class="speed-gauge__svg">
-      <path :d="gaugeArcPath" class="speed-gauge__track" />
+    <svg :viewBox="DIAL_VIEWBOX" class="speed-gauge__svg">
+      <path :d="arcPath" class="speed-gauge__track" />
       <path
-        :d="gaugeArcPath"
+        :d="arcPath"
         class="speed-gauge__progress"
         :class="gaugeBand"
-        :stroke-dasharray="GAUGE_ARC_LENGTH"
+        :stroke-dasharray="arcLength"
         :stroke-dashoffset="gaugeDashOffset"
       />
       <line

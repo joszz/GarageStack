@@ -80,11 +80,12 @@
 
 /* ── Speedometer gauge ───────────────────────────────────── */
 
+/* Both dials shrink a little on a narrow card, so they keep clear of the front tyre's label. */
 .speed-gauge {
   position: absolute;
   top: 0;
   right: 0;
-  width: 80px;
+  width: min(80px, 27%);
   pointer-events: auto;
   user-select: none;
   z-index: 1;
@@ -159,14 +160,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  /* The card's width, which the charge ring keeps inside and the charge's words size to. */
+  container-type: inline-size;
 }
 
 /* SVG viewBox is 420×480 (widened for 3-lane road); max-width keeps it on small screens */
 .tyre-car-wrap {
+  --charge-color: var(--color-primary);
+
   position: relative;
   display: inline-block;
   width: 300px;
   max-width: 100%;
+
+  /* Its own stacking context, so the charge ring can lie behind the diagram and still in front of
+     the card. */
+  isolation: isolate;
+}
+
+/* The colour of the charge, which the cable, the battery's ring and the charge ring share: the primary
+   colour once it is done, green while charging, amber while plugged in and not charging. */
+.tyre-car-wrap--charge-charging {
+  --charge-color: var(--color-success);
+}
+
+.tyre-car-wrap--charge-idle {
+  --charge-color: var(--color-warning);
 }
 
 .tyre-diagram__svg {
@@ -236,7 +256,8 @@
 }
 
 .tyre-label:focus-visible,
-.diagram-level:focus-visible {
+.diagram-level:focus-visible,
+.charge-readout:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -334,14 +355,6 @@
 
 /* ── Charging cable animation ─────────────────────────────── */
 
-.charge-group {
-  --charge-color: var(--color-primary);
-}
-
-.charge-group--active {
-  --charge-color: var(--color-success);
-}
-
 .charge-entry-glow {
   fill: var(--charge-color);
   opacity: 0;
@@ -408,18 +421,174 @@
 @keyframes badge-charge-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-success) 55%, transparent);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--charge-color) 55%, transparent);
   }
 
   50% {
     box-shadow:
-      0 0 0 2.5px color-mix(in srgb, var(--color-success) 30%, transparent),
-      0 0 10px color-mix(in srgb, var(--color-success) 45%, transparent);
+      0 0 0 2.5px color-mix(in srgb, var(--charge-color) 30%, transparent),
+      0 0 10px color-mix(in srgb, var(--charge-color) 45%, transparent);
   }
 }
 
 .diagram-level--connected {
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--charge-color) 60%, transparent);
+}
+
+/* Where a charge under way is headed, after the level: quieter than the level itself. */
+.diagram-level__target-arrow {
+  font-size: 0.7em;
+  color: var(--color-text-muted);
+}
+
+.diagram-level__target {
+  color: var(--color-text-muted);
+}
+
+/* ── Charge ring and the charge in words ─────────────────── */
+
+/* Around the car while it is plugged in, behind the diagram, centred between the tyre labels. The
+   labels keep their size on any width while the diagram scales, so the ring is sized from both: the
+   labels' outer corners lie a third of the diagram's width plus about 52px from the centre, and the
+   ring passes 14px outside them (plus half its stroke). On the narrowest phone it stops short of the
+   card's edge instead. */
+.charge-ring {
+  position: absolute;
+  top: 49.15%;
+  left: 50%;
+  z-index: -1;
+  width: min(calc(66.7% + 140px), calc(100cqw + 2 * var(--card-padding) - 8px));
+  aspect-ratio: 1;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.charge-ring__track,
+.charge-ring__progress {
+  fill: none;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.charge-ring__track {
+  stroke: var(--color-border);
+  opacity: 0.6;
+}
+
+.charge-ring__progress {
+  stroke: var(--charge-color);
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* A soft glow while the charge runs. */
+.tyre-car-wrap--charge-charging .charge-ring__progress {
+  filter: drop-shadow(0 0 3px var(--charge-color));
+}
+
+/* The band that fills the rest of the ring while charging (see ChargeRing). */
+.charge-ring__sweep {
+  fill: none;
+  stroke: var(--charge-color);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+/* Centred above the car's nose, inside the ring's top. The sizes follow the card's width, within
+   bounds that keep it readable on the narrowest phone and on a desktop. */
+.charge-readout {
+  position: absolute;
+  top: 7.5%;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: max-content;
+  max-width: 85%;
+  padding: 0.15rem 0.5rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  transform: translateX(-50%);
+  cursor: pointer;
+  user-select: none;
+}
+
+.charge-readout__value {
+  font-size: clamp(1.125rem, 8cqi, 1.5rem);
+  font-weight: 700;
+}
+
+.charge-readout__icon {
+  font-size: clamp(1rem, 6cqi, 1.125rem);
+  color: var(--charge-color);
+}
+
+.charge-readout__details {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: clamp(0.7rem, 4.2cqi, 0.8rem);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.charge-readout__ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.charge-readout__ready svg {
+  color: var(--charge-color);
+}
+
+.charge-readout:hover,
+.charge-readout:focus-visible {
+  background: var(--color-surface-2);
+}
+
+/* A plug-in hybrid has its fuel level at the top: the words go under it, on one row and a little
+   smaller, so they stay clear of the car's nose. Two rows again only on a card too narrow for one. */
+.tyre-car-wrap:has(.diagram-level--fuel) .charge-readout {
+  top: calc(5% + 1.75rem);
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.5rem;
+  padding-block: 0;
+}
+
+.tyre-car-wrap:has(.diagram-level--fuel) .charge-readout__value {
+  font-size: clamp(1rem, 6cqi, 1.25rem);
+}
+
+/* A charge that has stopped, done or waiting: its icon and why on one centred row, on either car. */
+.tyre-car-wrap .charge-readout.charge-readout--stopped {
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.charge-readout--stopped .charge-readout__details {
+  font-size: clamp(0.8rem, 4.8cqi, 0.9rem);
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .charge-ring__progress {
+    transition: none;
+  }
+
+  .charge-ring__sweep {
+    display: none;
+  }
 }
 
 /* ── Car diagram light beams ──────────────────────────────── */

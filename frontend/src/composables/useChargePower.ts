@@ -7,7 +7,10 @@ import { useAsyncRequest } from './useAsyncRequest'
  * without it, so it is fetched one session at a time as sessions are picked. A finished session
  * picked again is not fetched again; one still charging is, as its curve has grown since.
  */
-export function useChargePower(vin: Ref<string | null>, session: Ref<ChargeSession | null>) {
+export function useChargePower(
+  vin: Readonly<Ref<string | null>>,
+  session: Readonly<Ref<ChargeSession | null>>,
+) {
   const points = shallowRef<readonly ChargeSessionPowerPoint[] | null>(null)
   const { loading, error, run } = useAsyncRequest()
   const cache = new Map<string, readonly ChargeSessionPowerPoint[]>()

@@ -271,7 +271,7 @@
       "infoLevelTitle": "Fuel & Battery",
       "infoLevelDesc": "When data is available, the fuel level percentage appears at the front and the EV battery percentage appears at the rear of the diagram. Tap either one, or a tyre's pressure, to see its last 30 days.",
       "infoChargingTitle": "Charging",
-      "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected. When actively charging, the cable animates with flowing dashes to show energy entering the car.",
+      "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected: it flows green while charging, stays blue once the charge is complete and turns amber when plugged in but not charging. While plugged in, a ring around the car fills up as the battery nears the level the charge stops at. Above the car are the time left, the charging power and when the charge will be done. Tap them for the power curve, what the charge added and a button to stop it.",
       "tyrePosition": {
         "frontLeft": "Front left",
         "frontRight": "Front right",
@@ -340,6 +340,21 @@
     "lastTrip": "Last trip",
     "noTrips": "No trips",
     "remainingCharge": "Charge time",
+    "chargingNow": {
+      "title": "Charging now",
+      "titleComplete": "Charge complete, plugged in",
+      "titleIdle": "Plugged in, not charging",
+      "readyAt": "Ready at {time}",
+      "added": "Added",
+      "range": "Range",
+      "stop": "Stop charging",
+      "openDetails": "{title}, show details",
+      "started": "Started",
+      "inBattery": "In the battery",
+      "notCharging": "Not charging",
+      "complete": "Charge complete",
+      "addedAmount": "{amount} added"
+    },
     "chargingSession": {
       "title": "Charging session",
       "power": "OBC power",

@@ -271,7 +271,7 @@
       "infoLevelTitle": "Combustível e bateria",
       "infoLevelDesc": "Quando há dados disponíveis, a porcentagem de combustível aparece na frente e a porcentagem da bateria do EV aparece na traseira do diagrama. Toque em qualquer uma delas, ou na pressão de um pneu, para ver os últimos 30 dias.",
       "infoChargingTitle": "Carregamento",
-      "infoChargingDesc": "Um cabo aparece abaixo do indicador da bateria quando o carregador está conectado. Durante o carregamento, o cabo é animado com traços em movimento para mostrar a energia entrando no carro.",
+      "infoChargingDesc": "Um cabo aparece abaixo do indicador de bateria quando o carregador está conectado: ele corre em verde durante o carregamento, fica azul quando a carga é concluída e fica âmbar quando o cabo está conectado, mas sem carregar. Com o cabo conectado, um anel ao redor do carro se preenche conforme a bateria se aproxima do nível em que a carga é interrompida. Acima do carro ficam o tempo restante, a potência de carregamento e quando a carga será concluída. Toque neles para ver a curva de potência, quanto a carga adicionou e um botão para pará-la.",
       "tyrePosition": {
         "frontLeft": "Dianteiro esquerdo",
         "frontRight": "Dianteiro direito",
@@ -340,6 +340,21 @@
     "lastTrip": "Última viagem",
     "noTrips": "Nenhuma viagem",
     "remainingCharge": "Tempo de carga",
+    "chargingNow": {
+      "title": "Carregando agora",
+      "titleComplete": "Carga completa, cabo conectado",
+      "titleIdle": "Cabo conectado, sem carregar",
+      "readyAt": "Pronto às {time}",
+      "added": "Adicionado",
+      "range": "Autonomia",
+      "stop": "Parar carga",
+      "openDetails": "{title}, mostrar detalhes",
+      "started": "Início",
+      "inBattery": "Na bateria",
+      "notCharging": "Não está carregando",
+      "complete": "Carga concluída",
+      "addedAmount": "{amount} adicionado"
+    },
     "chargingSession": {
       "title": "Sessão de carregamento",
       "power": "Potência do OBC",

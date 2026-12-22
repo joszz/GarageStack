@@ -11,6 +11,8 @@ const props = defineProps<{
   label: string
   percent: number
   variant: LevelVariant
+  /** Where a charge under way is headed, shown after the level. */
+  target?: number | null
 }>()
 defineEmits<{ select: [] }>()
 
@@ -30,5 +32,9 @@ const rounded = computed(() => Math.round(props.percent))
   >
     <font-awesome-icon :icon="icon" />
     <span>{{ rounded }}%</span>
+    <template v-if="target != null">
+      <font-awesome-icon icon="arrow-right" class="diagram-level__target-arrow" />
+      <span class="diagram-level__target">{{ Math.round(target) }}%</span>
+    </template>
   </button>
 </template>

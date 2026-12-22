@@ -81,6 +81,8 @@ export const SHOTS = [
   { file: 'login', path: '/login', signedOut: true },
   { file: 'dashboard', path: '/' },
   { file: 'dashboard-light', path: '/', theme: 'light' },
+  { file: 'dashboard-charging', path: '/', prepare: startCharging, after: stopCharging },
+  { file: 'dashboard-charged', path: '/', prepare: finishCharging, after: stopCharging },
   // The car driving on along the road, for the top of the README: the speed, the road under the
   // car, and the car and its route on the map, all moving.
   {
@@ -320,6 +322,38 @@ async function goOffline(page) {
 
 async function goOnline(page) {
   await page.context().setOffline(false)
+}
+
+// The car parked at home and charging, as the demo controls do it (the demo car starts on the road,
+// and a car does not charge while it drives). The demo sends the new reading to the page live, so
+// the overview's charge ring appears without a reload; the pause lets it settle.
+async function startCharging(page) {
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, { driving: false })
+  // From the same level every time: the charged shot leaves the battery at its target.
+  await post(page, status, { evSocPercent: 65, isCharging: true })
+  await page.locator('.charge-readout').waitFor()
+  await page.waitForTimeout(800)
+}
+
+// The charge done: the car still plugged in at the level it was set to stop at, so the overview's
+// cable and ring turn from green to blue. The demo ZS EV stops at 80%.
+async function finishCharging(page) {
+  await startCharging(page)
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, { evSocPercent: 80 })
+  await post(page, status, { isCharging: false })
+  await page.locator('.tyre-car-wrap--charge-complete .charge-readout').waitFor()
+  await page.waitForTimeout(800)
+}
+
+// The car unplugged and back on the road where its trip in progress had got to, as the other shots
+// show it.
+async function stopCharging(page) {
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, { isCharging: false })
+  await post(page, status, { driving: true })
+  await driveBack(page)
 }
 
 // The high-voltage battery's details, with the charge limit and target an electric car can set.

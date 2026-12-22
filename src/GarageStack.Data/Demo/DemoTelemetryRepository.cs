@@ -239,6 +239,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             if (dto.TyrePressureRearLeft.HasValue) current.TyrePressureRearLeft = dto.TyrePressureRearLeft;
             if (dto.TyrePressureRearRight.HasValue) current.TyrePressureRearRight = dto.TyrePressureRearRight;
             if (dto.BatteryVoltage.HasValue) current.BatteryVoltage = dto.BatteryVoltage;
+            StopAtTarget(current);
+            current.RemainingChargingTime = MinutesLeft(car, current);
         }
     }
 
@@ -311,6 +313,28 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         : current.ChargingType == "DC" ? -current.HvPower
         : current.ObcPowerSinglePhase;
 
+    // The minutes a charge has left to the car's charge target (to full without one), at the power it
+    // gives now, as the car reports them. Null when it is not charging, or there is nothing to add.
+    private static int? MinutesLeft(DemoCar car, TelemetrySnapshot current)
+    {
+        if (ChargePower(current) is not { } powerKw || powerKw <= 0) return null;
+        var capacityKwh = current.HvTotalCapacityKwh ?? car.CapacityKwh;
+        var missingPercent = (current.SocTargetPercent ?? 100) - (current.EvSocPercent ?? 0);
+        if (missingPercent <= 0) return null;
+        return (int)Math.Round(missingPercent / 100.0 * capacityKwh / powerKw * 60);
+    }
+
+    // A charge ends by itself once the battery reaches the level it was set to stop at (full without
+    // one), as the car's own does: the cable stays in and the car reports the charge done.
+    private static void StopAtTarget(TelemetrySnapshot current)
+    {
+        if (current.IsCharging != true || current.EvSocPercent is not { } soc) return;
+        if (soc < (current.SocTargetPercent ?? 100)) return;
+        current.IsCharging = false;
+        current.BmsChargeStatus = "CHARGE_DONE";
+        SetChargePower(current, null);
+    }
+
     // The battery takes what the charger gives less its losses; DC bypasses the onboard charger.
     // Null stops the charge's power figures.
     private static void SetChargePower(TelemetrySnapshot current, double? powerKw)
@@ -333,6 +357,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             var refusal = Apply(DemoCars.For(vehicleId), current, command, value);
             if (refusal is null)
             {
+                StopAtTarget(current);
+                current.RemainingChargingTime = MinutesLeft(DemoCars.For(vehicleId), current);
                 current.RecordedAt = DateTime.UtcNow;
                 current.LastVehicleStateAt = current.RecordedAt;
             }

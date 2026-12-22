@@ -31,6 +31,7 @@ import { EditableCardGrid, useEditMode } from '@/composables/useEditMode'
 import type { BasemapKind } from '@/composables/useBasemap'
 import { useReconnect } from '@/composables/useReconnect'
 import { useMediaQuery } from '@/composables/useMediaQuery'
+import { useChargingNow } from '@/composables/useChargingNow'
 import { mayBurnFuel } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { readLastVin } from '@/utils/lastVin'
@@ -49,6 +50,9 @@ const { editMode, cardLongPress } = useEditMode()
 
 const vehicleType = computed(() => store.effectiveVehicleType)
 const cardData = useCardData()
+
+// The charge at the cable, which the overview shows while the car is plugged in (normal view only).
+const chargingNow = useChargingNow()
 
 // The car diagram and the location map: their slot class, and what edit mode shows while one is off.
 const OVERVIEW_PARTS: Record<OverviewId, { className: string; icon: string; label: string }> = {
@@ -364,6 +368,7 @@ onUnmounted(() => {
             <CarDiagram
               v-if="part.id === 'car'"
               v-bind="carDiagramProps"
+              :charge="chargingNow"
               :class="OVERVIEW_PARTS.car.className"
             />
             <DashboardParkingSpot

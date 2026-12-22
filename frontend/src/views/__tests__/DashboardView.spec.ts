@@ -5,7 +5,14 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import DashboardView from '../DashboardView.vue'
 import DashboardMapBackdrop from '@/components/DashboardMapBackdrop.vue'
-import { vehicleApi, type TelemetrySnapshot, type Trip, type Vehicle } from '@/services/vehicleApi'
+import CarDiagram from '@/components/CarDiagram.vue'
+import {
+  vehicleApi,
+  type ChargeSession,
+  type TelemetrySnapshot,
+  type Trip,
+  type Vehicle,
+} from '@/services/vehicleApi'
 import { rdwApi } from '@/services/rdwApi'
 import { ApiError } from '@/services/apiCore'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -22,6 +29,7 @@ vi.mock('@/services/vehicleApi', () => ({
     status: vi.fn<(vin: string) => Promise<TelemetrySnapshot | null>>(),
     config: vi.fn<() => Promise<Record<string, string>>>(),
     latestTrip: vi.fn<() => Promise<Trip | undefined>>(),
+    chargeSessions: vi.fn<() => Promise<ChargeSession[]>>(),
   },
 }))
 
@@ -103,6 +111,7 @@ describe('DashboardView', () => {
     vi.mocked(vehicleApi.status).mockResolvedValue(parked)
     vi.mocked(vehicleApi.config).mockResolvedValue({})
     vi.mocked(vehicleApi.latestTrip).mockResolvedValue(undefined)
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([])
     vi.mocked(rdwApi.get).mockRejectedValue(new ApiError(404, '/rdw', { code: 'rdw.disabled' }))
   })
 
@@ -166,6 +175,27 @@ describe('DashboardView', () => {
 
   // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
   // closes up instead of keeping an empty cell.
+  describe('the charge on the overview', () => {
+    const charging = { ...parked, isCharging: true, chargerConnected: true } as TelemetrySnapshot
+    const charge = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
+      wrapper.findComponent(CarDiagram).props('charge')
+
+    it('hands the charge to the car diagram while the car is plugged in', async () => {
+      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
+      expect(charge(await mountView())).toMatchObject({ state: 'charging', socPercent: 71 })
+    })
+
+    it('hands it nothing while the cable is out', async () => {
+      expect(charge(await mountView())).toBeNull()
+    })
+
+    it('hands it nothing for a car that never plugs in', async () => {
+      vi.mocked(vehicleApi.list).mockResolvedValue([car('hev')])
+      vi.mocked(vehicleApi.status).mockResolvedValue(charging)
+      expect(charge(await mountView())).toBeNull()
+    })
+  })
+
   it('leaves the find-my-car card out, slot and all, while the server cannot be reached', async () => {
     expect(cardIds(await mountView())).toContain('findMyCar')
 
