@@ -397,8 +397,7 @@ a.card:hover {
   gap: 3%;
 }
 
-.hero-shots picture {
-  display: block;
+.shot-desktop {
   flex: 1.6 1 0;
   min-width: 0;
 }

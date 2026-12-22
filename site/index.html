@@ -56,21 +56,17 @@
             </p>
           </div>
           <div class="hero-shots">
-            <!-- The car driving, or the still dashboard for those who asked for less motion. -->
-            <picture>
-              <source
-                media="(prefers-reduced-motion: reduce)"
-                srcset="screenshots/desktop-dashboard.webp"
-              />
-              <img
-                class="shot shot-desktop"
-                src="screenshots/desktop-dashboard-driving.webp"
-                alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving"
-                width="1280"
-                height="800"
-                fetchpriority="high"
-              />
-            </picture>
+            <!-- The still dashboard, which site.js swaps for the car driving once all of it has
+                 loaded, unless the visitor asked for less motion. -->
+            <img
+              class="shot shot-desktop"
+              src="screenshots/desktop-dashboard.webp"
+              data-animated="screenshots/desktop-dashboard-driving.webp"
+              alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving"
+              width="1280"
+              height="800"
+              fetchpriority="high"
+            />
             <img
               class="shot shot-phone"
               src="screenshots/mobile-dashboard.webp"
