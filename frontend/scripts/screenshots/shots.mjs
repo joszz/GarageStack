@@ -326,24 +326,24 @@ async function goOnline(page) {
 
 // The car parked at home and charging, as the demo controls do it (the demo car starts on the road,
 // and a car does not charge while it drives). The demo sends the new reading to the page live, so
-// the overview's charge gauge appears without a reload; the pause lets its arc settle.
+// the overview's charge ring appears without a reload; the pause lets it settle.
 async function startCharging(page) {
   const status = `/api/demo/status/${await firstVin(page)}`
   await post(page, status, { driving: false })
   // From the same level every time: the charged shot leaves the battery at its target.
   await post(page, status, { evSocPercent: 65, isCharging: true })
-  await page.locator('.charge-gauge').waitFor()
+  await page.locator('.charge-readout').waitFor()
   await page.waitForTimeout(800)
 }
 
 // The charge done: the car still plugged in at the level it was set to stop at, so the overview's
-// cable and gauge turn from green to blue. The demo ZS EV stops at 80%.
+// cable and ring turn from green to blue. The demo ZS EV stops at 80%.
 async function finishCharging(page) {
   await startCharging(page)
   const status = `/api/demo/status/${await firstVin(page)}`
   await post(page, status, { evSocPercent: 80 })
   await post(page, status, { isCharging: false })
-  await page.locator('.tyre-car-wrap--charge-complete .charge-gauge').waitFor()
+  await page.locator('.tyre-car-wrap--charge-complete .charge-readout').waitFor()
   await page.waitForTimeout(800)
 }
 

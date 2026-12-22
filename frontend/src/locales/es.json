@@ -271,7 +271,7 @@
       "infoLevelTitle": "Combustible y batería",
       "infoLevelDesc": "Cuando hay datos disponibles, el porcentaje del nivel de combustible aparece en la parte delantera y el porcentaje de la batería del EV aparece en la parte posterior del diagrama. Toque uno de ellos o la presión de un neumático para ver sus últimos 30 días.",
       "infoChargingTitle": "Cargando",
-      "infoChargingDesc": "Se muestra un cable debajo del indicador de la batería cuando el cargador está conectado: fluye en verde mientras carga, se mantiene en azul cuando la carga está completa y se vuelve ámbar si hay cable conectado pero no está cargando. Con el cable conectado, un medidor en la esquina superior se va llenando a medida que la batería se acerca al nivel en el que se detiene la carga, con el tiempo restante y la potencia de carga en el centro, y la línea bajo la batería indica cuándo terminará la carga. Toca el medidor o esa línea para ver la curva de potencia, lo que añadió la carga y un botón para detenerla.",
+      "infoChargingDesc": "Se muestra un cable debajo del indicador de batería cuando el cargador está conectado: fluye en verde mientras carga, se mantiene en azul cuando la carga está completa y se vuelve ámbar si hay cable conectado pero no está cargando. Mientras haya cable conectado, un anillo alrededor del coche se va llenando a medida que la batería se acerca al nivel en el que se detiene la carga. Encima del coche están el tiempo restante, la potencia de carga y cuándo terminará la carga. Toca para ver la curva de potencia, lo que se ha añadido en la carga y un botón para detenerla.",
       "tyrePosition": {
         "frontLeft": "Delantero izquierdo",
         "frontRight": "Delantero derecho",
@@ -352,6 +352,7 @@
       "started": "Inicio",
       "inBattery": "En la batería",
       "notCharging": "Sin carga",
+      "complete": "Carga completa",
       "addedAmount": "{amount} añadido"
     },
     "chargingSession": {

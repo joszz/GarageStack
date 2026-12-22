@@ -271,7 +271,7 @@
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
       "infoChargingTitle": "Laden",
-      "infoChargingDesc": "Er wordt een kabel getoond onder de accu-indicator wanneer de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt oranje wanneer hij is aangesloten maar niet laadt. Zolang hij is aangesloten, loopt een indicator in de bovenhoek vol naarmate de accu het niveau nadert waarop het laden stopt, met de resterende tijd en het laadvermogen in het midden, en de lijn onder de accu geeft aan wanneer het laden klaar is. Tik op de indicator of die lijn voor het vermogenverloop, wat er is toegevoegd en een knop om te stoppen.",
+      "infoChargingDesc": "Onder de accu-indicator wordt een kabel getoond zodra de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt amber wanneer hij aangesloten is maar niet laadt. Zolang de kabel is aangesloten, wordt een ring rond de auto voller naarmate de accu het niveau nadert waarop het laden stopt. Boven de auto staan de resterende tijd, het laadvermogen en wanneer het laden klaar is. Tik erop voor de vermogenscurve, hoeveel lading er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
         "frontLeft": "Linksvoor",
         "frontRight": "Rechtsvoor",
@@ -352,6 +352,7 @@
       "started": "Gestart",
       "inBattery": "In de accu",
       "notCharging": "Niet aan het laden",
+      "complete": "Laden voltooid",
       "addedAmount": "{amount} toegevoegd"
     },
     "chargingSession": {

@@ -121,11 +121,16 @@ describe('CarDiagram while plugged in', () => {
     charge: charge(values),
   })
 
-  it('shows the charge gauge and the line under the battery', () => {
+  it('draws the charge ring around the car, with the charge in words above it', () => {
     const wrapper = mountDiagram(plugged())
-    expect(wrapper.find('.charge-gauge').exists()).toBe(true)
-    expect(wrapper.find('.charge-line').exists()).toBe(true)
-    expect(wrapper.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge')
+    expect(wrapper.find('.charge-ring').exists()).toBe(true)
+    expect(wrapper.find('.charge-readout').exists()).toBe(true)
+  })
+
+  it('has no charge ring while the car is not plugged in', () => {
+    const wrapper = mountDiagram({ evSocPercent: 62 })
+    expect(wrapper.find('.charge-ring').exists()).toBe(false)
+    expect(wrapper.find('.charge-readout').exists()).toBe(false)
   })
 
   it('shows the target after the battery level while there is a way to go', () => {
@@ -144,7 +149,7 @@ describe('CarDiagram while plugged in', () => {
   })
 
   it.each(['charging', 'complete', 'idle'] as const)(
-    'colours the cable, the battery and the gauge for %s',
+    'colours the cable, the battery and the charge ring for %s',
     (state) => {
       const wrapper = mountDiagram(plugged({ state }))
       expect(wrapper.find('.tyre-car-wrap').classes()).toContain(`tyre-car-wrap--charge-${state}`)
@@ -154,15 +159,16 @@ describe('CarDiagram while plugged in', () => {
   it('keeps green for a charge and blue for a cable without the charge state (edit mode)', () => {
     const charging = mountDiagram({ evSocPercent: 62, chargerConnected: true, isCharging: true })
     expect(charging.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge-charging')
-    expect(charging.find('.charge-gauge').exists()).toBe(false)
+    expect(charging.find('.charge-ring').exists()).toBe(false)
 
     const plugged = mountDiagram({ evSocPercent: 62, chargerConnected: true, isCharging: false })
     expect(plugged.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge-complete')
   })
 
-  it('gives the corner to the speedometer while the car moves', () => {
+  it('gives the diagram to the speedometer and the road while the car moves', () => {
     const wrapper = mountDiagram({ ...plugged(), speed: 30 })
     expect(wrapper.find('.speed-gauge').exists()).toBe(true)
-    expect(wrapper.find('.charge-gauge').exists()).toBe(false)
+    expect(wrapper.find('.charge-ring').exists()).toBe(false)
+    expect(wrapper.find('.charge-readout').exists()).toBe(false)
   })
 })

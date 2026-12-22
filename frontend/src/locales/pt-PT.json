@@ -271,7 +271,7 @@
       "infoLevelTitle": "Combustível e bateria",
       "infoLevelDesc": "Quando há dados disponíveis, a percentagem de combustível aparece à frente e a percentagem da bateria do EV aparece na traseira do diagrama. Toque em qualquer uma delas, ou na pressão de um pneu, para ver os últimos 30 dias.",
       "infoChargingTitle": "Carregamento",
-      "infoChargingDesc": "É mostrado um cabo abaixo do indicador da bateria quando o carregador está ligado: corre a verde enquanto carrega, mantém-se azul quando a carga está completa e passa a âmbar quando o cabo está ligado mas não está a carregar. Com o cabo ligado, um medidor no canto superior enche-se à medida que a bateria se aproxima do nível em que a carga pára, com o tempo restante e a potência de carregamento no meio, e a linha por baixo da bateria indica quando a carga termina. Toque no medidor ou nessa linha para ver a curva de potência, o que a carga adicionou e um botão a pará-la.",
+      "infoChargingDesc": "É mostrado um cabo por baixo do indicador da bateria quando o carregador está ligado: corre a verde enquanto carrega, mantém-se azul quando a carga está completa e passa a âmbar quando o cabo está ligado mas não está a carregar. Com o cabo ligado, um anel à volta do carro enche-se à medida que a bateria se aproxima do nível em que a carga é interrompida. Acima do carro estão o tempo restante, a potência de carregamento e a hora em que a carga termina. Toque neles para ver a curva de potência, o que a carga adicionou e um botão para a parar.",
       "tyrePosition": {
         "frontLeft": "Dianteiro esquerdo",
         "frontRight": "Dianteiro direito",
@@ -352,6 +352,7 @@
       "started": "Início",
       "inBattery": "Na bateria",
       "notCharging": "Não está a carregar",
+      "complete": "Carga concluída",
       "addedAmount": "{amount} adicionado"
     },
     "chargingSession": {

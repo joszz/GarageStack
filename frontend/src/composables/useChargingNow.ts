@@ -27,7 +27,7 @@ import { useUnits } from './useUnits'
 /** The charge at the cable as the overview shows it, each figure null when there is none to show. */
 export interface ChargingNow {
   state: ChargingNowState
-  /** The state in words: the details' title and the gauge's name. */
+  /** The state in words: the details' title and the name of what opens them. */
   title: string
   socPercent: number | null
   targetPercent: number | null

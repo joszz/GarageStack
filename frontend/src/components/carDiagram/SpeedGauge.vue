@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUnits } from '@/composables/useUnits'
 import {
-  DIAL_ARC_LENGTH,
-  DIAL_ARC_PATH,
   DIAL_VIEWBOX,
+  GAUGE_DIAL,
+  dialArcLength,
+  dialArcPath,
   dialBearing,
   dialDashOffset,
 } from './gaugeDial'
@@ -22,7 +23,9 @@ const MAX_SPEED_KMH = 200
 const speedMeasure = computed(() => units.value.measure('speed', props.speedKmh)!)
 const speedFraction = computed(() => props.speedKmh / MAX_SPEED_KMH)
 const needleRotation = computed(() => dialBearing(speedFraction.value))
-const gaugeDashOffset = computed(() => dialDashOffset(speedFraction.value))
+const gaugeDashOffset = computed(() => dialDashOffset(GAUGE_DIAL, speedFraction.value))
+const arcPath = dialArcPath(GAUGE_DIAL)
+const arcLength = dialArcLength(GAUGE_DIAL)
 
 const gaugeBand = computed(() => {
   if (props.speedKmh >= 140) return 'speed-gauge__progress--very-fast'
@@ -38,12 +41,12 @@ const label = computed(
 <template>
   <div class="speed-gauge" role="img" :aria-label="label" :title="label">
     <svg :viewBox="DIAL_VIEWBOX" class="speed-gauge__svg">
-      <path :d="DIAL_ARC_PATH" class="speed-gauge__track" />
+      <path :d="arcPath" class="speed-gauge__track" />
       <path
-        :d="DIAL_ARC_PATH"
+        :d="arcPath"
         class="speed-gauge__progress"
         :class="gaugeBand"
-        :stroke-dasharray="DIAL_ARC_LENGTH"
+        :stroke-dasharray="arcLength"
         :stroke-dashoffset="gaugeDashOffset"
       />
       <line

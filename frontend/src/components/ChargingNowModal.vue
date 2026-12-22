@@ -4,7 +4,7 @@ import { useVehicleStore } from '@/stores/vehicle'
 import ChargingNowDetails from './ChargingNowDetails.vue'
 import DetailModal from './DetailModal.vue'
 
-// The charge at the cable in full, opened from the overview's charge gauge.
+// The charge at the cable in full, opened from the charge's words above the car in the overview.
 defineProps<{ open: boolean; charge: ChargingNow }>()
 defineEmits<{ close: [] }>()
 

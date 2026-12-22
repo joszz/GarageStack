@@ -44,53 +44,19 @@ function render(values: Partial<ChargingNow> = {}) {
 }
 
 describe('ChargeOverlay', () => {
-  it('says when the charge will be done, as the gauge has the time left', () => {
-    expect(render().find('.charge-line').text()).toBe('Ready at 19:55')
-  })
-
-  it('has no line while the car does not say when', () => {
-    expect(render({ readyAt: null }).find('.charge-line').exists()).toBe(false)
-  })
-
-  it('says what a finished charge added', () => {
-    const wrapper = render({
-      state: 'complete',
-      power: null,
-      remaining: null,
-      readyAt: null,
-      added: { value: '43.0', unit: 'kWh' },
-    })
-    expect(wrapper.find('.charge-line').text()).toBe('43.0 kWh added')
-  })
-
-  it('has no line for a finished charge without a figure for what it added', () => {
-    expect(render({ state: 'complete', added: null }).find('.charge-line').exists()).toBe(false)
-  })
-
-  it('says it is not charging while plugged in and waiting', () => {
-    expect(render({ state: 'idle' }).find('.charge-line').text()).toBe('Not charging')
-  })
-
-  it('names the gauge for the state and what it opens', () => {
-    expect(render().find('.charge-gauge').attributes('aria-label')).toBe(
+  it('names the charge in words for the state and what it opens', () => {
+    expect(render().find('.charge-readout').attributes('aria-label')).toBe(
       'Charging now, show details',
     )
   })
 
-  it('opens the details from the gauge, mounted closed first', async () => {
+  it('opens the details from the charge in words, mounted closed first', async () => {
     const wrapper = render()
     expect(wrapper.find('.charging-modal').exists()).toBe(false)
 
-    await wrapper.find('.charge-gauge').trigger('click')
+    await wrapper.find('.charge-readout').trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('.charging-modal').attributes('data-open')).toBe('true')
-  })
-
-  it('opens the details from the line as well', async () => {
-    const wrapper = render()
-    await wrapper.find('.charge-line').trigger('click')
-    await flushPromises()
     expect(wrapper.find('.charging-modal').attributes('data-open')).toBe('true')
   })
 })

@@ -65,7 +65,7 @@ const props = defineProps<{
   chargerConnected?: boolean | null
   isCharging?: boolean | null
   speed?: number | null
-  /** The charge at the cable, for the gauge and the line under the battery. Null hides them. */
+  /** The charge at the cable, for the charge ring and its words above the car. Null hides them. */
   charge?: ChargingNow | null
 }>()
 
@@ -140,7 +140,7 @@ const batteryLevel = computed(() => level(props.evSocPercent, evLevelVariant))
 
 const isMoving = computed(() => (props.speed ?? 0) > 0)
 
-// The colour of the cable, the battery's ring and the gauge: green while charging, the primary
+// The colour of the cable, the battery's ring and the charge ring: green while charging, the primary
 // colour once done, amber while plugged in and waiting. Without the charge's state (edit mode),
 // charging or not, as the car reports it.
 const chargeTone = computed(
@@ -218,10 +218,7 @@ const motionBlurAmount = computed(() => {
       </p>
 
       <div class="tyre-diagram__wrap">
-        <div
-          class="tyre-car-wrap"
-          :class="[`tyre-car-wrap--charge-${chargeTone}`, { 'tyre-car-wrap--charge': charge }]"
-        >
+        <div class="tyre-car-wrap" :class="`tyre-car-wrap--charge-${chargeTone}`">
           <!--
           ViewBox: -40 0 420 480  (widened by 40 px each side; car stays at x=170 = 50%)
           Orange car: nested SVG, original bounds x≈137–245 y≈237–445
