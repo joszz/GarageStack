@@ -13,6 +13,7 @@ import { speedSegments, speedToColor } from '@/utils/speedColors'
 import { addedStretches, phoneStretches } from '@/utils/tripSources'
 import { tripEndIcon, tripStartIcon } from '@/utils/tripMarkers'
 import PhoneSourceKey from './PhoneSourceKey.vue'
+import TripSourceLines from './TripSourceLines.vue'
 import { useConnection } from '@/composables/useConnection'
 
 const props = defineProps<{
@@ -178,24 +179,7 @@ watch(framed, () => {
         :opacity="0.9"
         :interactive="false"
       />
-      <LPolyline
-        v-for="(run, i) in addedLines"
-        :key="`added-${i}`"
-        :lat-lngs="run"
-        class-name="trip-added-line"
-        :weight="5"
-        dash-array="6 8"
-        :interactive="false"
-      />
-      <LPolyline
-        v-for="(run, i) in phoneLines"
-        :key="`phone-${i}`"
-        :lat-lngs="run"
-        class-name="trip-phone-line"
-        :weight="5"
-        dash-array="2 8"
-        :interactive="false"
-      />
+      <TripSourceLines :added="addedLines" :phone="phoneLines" />
       <LPolyline
         v-if="straightLine"
         :lat-lngs="straightLine"

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
-import { useLoadingTracker } from '@/composables/useLoadingTracker'
-import { useVehicleStore } from '@/stores/vehicle'
+import { ref } from 'vue'
+import { useCarRequests } from '@/composables/useCarRequests'
 import {
   commutePlacesApi,
   type CommutePlace,
@@ -11,7 +10,6 @@ import {
 
 export const useCommutePlacesStore = defineStore('commutePlaces', () => {
   const places = ref<CommutePlace[]>([])
-  const { loading, withLoading } = useLoadingTracker()
   const loadError = ref<Error | null>(null)
   const actionError = ref<Error | null>(null)
   /**
@@ -19,26 +17,17 @@ export const useCommutePlacesStore = defineStore('commutePlaces', () => {
    * on it, whether the change came from its own dialog or from the settings.
    */
   const revision = ref(0)
-  // The list belongs to one car: it is dropped when the user picks another, and an answer for the
-  // car switched away from (a slow one, still on its way) is not kept.
-  const vehicleStore = useVehicleStore()
-  watch(
-    () => vehicleStore.switchCount,
-    () => {
-      places.value = []
-    },
-  )
+  // The list belongs to one car: it is dropped when the user picks another.
+  const { loading, forCar } = useCarRequests(() => {
+    places.value = []
+  })
+
+  function take(list: CommutePlace[]) {
+    places.value = list
+  }
 
   async function fetchPlaces(vin: string) {
-    await withLoading(
-      loadError,
-      async () => {
-        const list = await commutePlacesApi.list(vin)
-        if (vehicleStore.isForAnotherCar(vin)) return
-        places.value = list
-      },
-      vehicleStore.whileCarShown(vin),
-    )
+    await forCar(vin, loadError, () => commutePlacesApi.list(vin), take)
   }
 
   /**
@@ -51,7 +40,8 @@ export const useCommutePlacesStore = defineStore('commutePlaces', () => {
     id?: number,
   ): Promise<CommutePlaceChange | null> {
     let change: CommutePlaceChange | null = null
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
       async () => {
         change =
@@ -60,26 +50,25 @@ export const useCommutePlacesStore = defineStore('commutePlaces', () => {
             : await commutePlacesApi.update(vin, id, input)
         revision.value++
         // The list comes back in the API's order (home first), which a local splice would not keep.
-        const list = await commutePlacesApi.list(vin)
-        if (vehicleStore.isForAnotherCar(vin)) return
-        places.value = list
+        return commutePlacesApi.list(vin)
       },
-      vehicleStore.whileCarShown(vin),
+      take,
     )
     return change
   }
 
   async function removePlace(vin: string, id: number): Promise<CommutePlaceChange | null> {
     let change: CommutePlaceChange | null = null
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
       async () => {
         change = await commutePlacesApi.remove(vin, id)
         revision.value++
-        if (vehicleStore.isForAnotherCar(vin)) return
+      },
+      () => {
         places.value = places.value.filter((p) => p.id !== id)
       },
-      vehicleStore.whileCarShown(vin),
     )
     return change
   }

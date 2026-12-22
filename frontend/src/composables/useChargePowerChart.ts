@@ -1,9 +1,9 @@
 import { computed, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { ChartData, ChartOptions } from 'chart.js'
 import type { ChargeSessionPowerPoint } from '@/services/vehicleApi'
 import { downsample } from '@/utils/downsample'
-import { formatTime, numberLocale } from '@/utils/format'
+import { formatTime } from '@/utils/format'
+import { singleLineChart } from '@/utils/lineChart'
 import { useChartTheme } from './useChartTheme'
 
 /** More points than a panel's width has pixels for only slows the chart down. */
@@ -25,44 +25,17 @@ export function useChargePowerChart(points: Ref<readonly ChargeSessionPowerPoint
     if (all.length === 0) return null
 
     const shown = downsample([...all], MAX_POWER_CHART_POINTS)
-    const { text, grid } = chartTheme.value
-    const axis = { grid: { color: grid }, border: { color: grid } }
-
-    const data: ChartData<'line'> = {
-      labels: shown.map((p) => formatTime(p.recordedAt)),
-      datasets: [
-        {
-          label: `${t('chargeHistory.power')} (kW)`,
-          data: shown.map((p) => p.powerKw),
-          borderColor: LINE_COLOR,
-          backgroundColor: FILL_COLOR,
-          fill: true,
-          tension: 0.3,
-          pointRadius: 0,
-          pointHoverRadius: 4,
-        },
-      ],
-    }
-
-    const options: ChartOptions<'line'> = {
-      locale: numberLocale(),
-      responsive: true,
-      // Its height comes from the stylesheet: by aspect ratio a wide screen made it 500 px tall.
-      maintainAspectRatio: false,
-      animation: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { ...axis, ticks: { color: text, maxRotation: 0, autoSkip: true, maxTicksLimit: 5 } },
-        y: {
-          ...axis,
-          min: 0,
-          ticks: { color: text },
-          title: { display: true, text: 'kW', color: text },
-        },
+    return singleLineChart(
+      chartTheme.value,
+      shown.map((p) => formatTime(p.recordedAt)),
+      {
+        label: `${t('chargeHistory.power')} (kW)`,
+        data: shown.map((p) => p.powerKw),
+        borderColor: LINE_COLOR,
+        backgroundColor: FILL_COLOR,
+        fill: true,
       },
-    }
-
-    return { data, options }
+      { min: 0, title: 'kW' },
+    )
   })
 }

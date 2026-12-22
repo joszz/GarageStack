@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref, shallowRef, watch } from 'vue'
+import { ref, shallowRef } from 'vue'
+import { useCarRequests } from '@/composables/useCarRequests'
 import { useLoadingTracker } from '@/composables/useLoadingTracker'
-import { useVehicleStore } from '@/stores/vehicle'
 import {
   favouriteRoutesApi,
   type FavouriteRoute,
@@ -13,7 +13,6 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
   const routes = ref<FavouriteRoute[]>([])
   /** Whether the list has been asked for the car shown, so a page can tell "none" from "not yet". */
   const loaded = ref(false)
-  const { loading, withLoading } = useLoadingTracker()
   const loadError = ref<Error | null>(null)
   const actionError = ref<Error | null>(null)
 
@@ -23,17 +22,12 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
   const { loading: runsLoading, withLoading: withRunsLoading } = useLoadingTracker()
   const runsError = ref<Error | null>(null)
 
-  // The routes belong to one car: dropped when the user picks another, and an answer for the car
-  // switched away from (a slow one, still on its way) is not kept.
-  const vehicleStore = useVehicleStore()
-  watch(
-    () => vehicleStore.switchCount,
-    () => {
-      routes.value = []
-      loaded.value = false
-      runs.value = new Map()
-    },
-  )
+  // The routes belong to one car: dropped when the user picks another.
+  const { vehicleStore, loading, forCar } = useCarRequests(() => {
+    routes.value = []
+    loaded.value = false
+    runs.value = new Map()
+  })
 
   function forgetRuns(id: number) {
     const next = new Map(runs.value)
@@ -42,15 +36,14 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
   }
 
   async function fetchRoutes(vin: string) {
-    await withLoading(
+    await forCar(
+      vin,
       loadError,
-      async () => {
-        const list = await favouriteRoutesApi.list(vin)
-        if (vehicleStore.isForAnotherCar(vin)) return
+      () => favouriteRoutesApi.list(vin),
+      (list) => {
         routes.value = list
         loaded.value = true
       },
-      vehicleStore.whileCarShown(vin),
     )
   }
 
@@ -76,7 +69,8 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
     id?: number,
   ): Promise<FavouriteRoute | null> {
     let saved: FavouriteRoute | null = null
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
       async () => {
         const route =
@@ -84,7 +78,9 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
             ? await favouriteRoutesApi.create(vin, input)
             : await favouriteRoutesApi.update(vin, id, input)
         saved = route
-        if (vehicleStore.isForAnotherCar(vin)) return
+        return route
+      },
+      (route) => {
         forgetRuns(route.id)
         const at = routes.value.findIndex((r) => r.id === route.id)
         routes.value =
@@ -92,7 +88,6 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
             ? [...routes.value, route]
             : routes.value.map((r) => (r.id === route.id ? route : r))
       },
-      vehicleStore.whileCarShown(vin),
     )
     return saved
   }
@@ -100,16 +95,17 @@ export const useFavouriteRoutesStore = defineStore('favouriteRoutes', () => {
   /** Removes a route; its runs stay in the trip log. Resolves to whether it went through. */
   async function removeRoute(vin: string, id: number): Promise<boolean> {
     let removed = false
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
       async () => {
         await favouriteRoutesApi.remove(vin, id)
         removed = true
-        if (vehicleStore.isForAnotherCar(vin)) return
+      },
+      () => {
         routes.value = routes.value.filter((r) => r.id !== id)
         forgetRuns(id)
       },
-      vehicleStore.whileCarShown(vin),
     )
     return removed
   }

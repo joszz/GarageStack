@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
-import { useLoadingTracker } from '@/composables/useLoadingTracker'
-import { useVehicleStore } from '@/stores/vehicle'
+import { ref, computed } from 'vue'
+import { useCarRequests } from '@/composables/useCarRequests'
 import {
   climateScheduleApi,
   type ClimateSchedule,
@@ -36,52 +35,43 @@ function byStartTime(a: ClimateSchedule, b: ClimateSchedule): number {
 
 export const useClimateSchedulesStore = defineStore('climateSchedules', () => {
   const schedules = ref<ClimateSchedule[]>([])
-  const { loading, withLoading } = useLoadingTracker()
   const itemsError = ref<Error | null>(null)
   const actionError = ref<Error | null>(null)
-  // The list belongs to one car: it is dropped when the user picks another, and an answer for the
-  // car switched away from (a slow one, still on its way) is not kept.
-  const vehicleStore = useVehicleStore()
-  watch(
-    () => vehicleStore.switchCount,
-    () => {
-      schedules.value = []
-    },
-  )
+  // The list belongs to one car: it is dropped when the user picks another.
+  const { loading, forCar } = useCarRequests(() => {
+    schedules.value = []
+  })
 
   async function fetchSchedules(vin: string) {
-    await withLoading(
+    await forCar(
+      vin,
       itemsError,
-      async () => {
-        const list = await climateScheduleApi.list(vin)
-        if (vehicleStore.isForAnotherCar(vin)) return
+      () => climateScheduleApi.list(vin),
+      (list) => {
         schedules.value = list
       },
-      vehicleStore.whileCarShown(vin),
     )
   }
 
   async function createSchedule(vin: string, req: ClimateScheduleRequest) {
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
-      async () => {
-        const created = await climateScheduleApi.create(vin, req)
-        if (vehicleStore.isForAnotherCar(vin)) return
+      () => climateScheduleApi.create(vin, req),
+      (created) => {
         schedules.value = [...schedules.value, created].sort(byStartTime)
       },
-      vehicleStore.whileCarShown(vin),
     )
   }
 
   async function updateSchedule(vin: string, id: number, req: ClimateScheduleRequest) {
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
-      async () => {
-        const updated = await climateScheduleApi.update(vin, id, req)
-        if (vehicleStore.isForAnotherCar(vin)) return
+      () => climateScheduleApi.update(vin, id, req),
+      (updated) => {
         schedules.value = schedules.value.map((s) => (s.id === id ? updated : s)).sort(byStartTime)
       },
-      vehicleStore.whileCarShown(vin),
     )
   }
 
@@ -90,14 +80,13 @@ export const useClimateSchedulesStore = defineStore('climateSchedules', () => {
   }
 
   async function deleteSchedule(vin: string, id: number) {
-    await withLoading(
+    await forCar(
+      vin,
       actionError,
-      async () => {
-        await climateScheduleApi.delete(vin, id)
-        if (vehicleStore.isForAnotherCar(vin)) return
+      () => climateScheduleApi.delete(vin, id),
+      () => {
         schedules.value = schedules.value.filter((s) => s.id !== id)
       },
-      vehicleStore.whileCarShown(vin),
     )
   }
 

@@ -1,21 +1,18 @@
 import { computed, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { ChartData, ChartOptions } from 'chart.js'
 import type { TripLogEntry } from '@/services/tripLogApi'
 import type { CounterScale } from '@/utils/energy'
 import { runEfficiency } from '@/utils/favouriteRoutes'
 import { tripDurationMs } from '@/utils/tripLog'
-import { formatDate, numberLocale } from '@/utils/format'
+import { formatDate } from '@/utils/format'
+import { singleLineChart, type LineChart } from '@/utils/lineChart'
 import { useChartTheme } from './useChartTheme'
 import { useUnits } from './useUnits'
 
 const DURATION_COLOR = '#3b82f6'
 const CONSUMPTION_COLOR = '#10b981'
 
-export interface RouteRunsChart {
-  data: ChartData<'line'>
-  options: ChartOptions<'line'>
-}
+export type RouteRunsChart = LineChart
 
 /**
  * How a favourite route's runs compare over time, oldest first, as line charts for
@@ -27,39 +24,22 @@ export function useRouteRunsChart(runs: Ref<readonly TripLogEntry[]>, scale: Ref
   const units = useUnits()
   const chartTheme = useChartTheme()
 
+  // A dot per run: there are few of them, each one a drive of its own.
   function chart(label: string, color: string, values: (number | null)[]): RouteRunsChart {
-    const { text, grid } = chartTheme.value
-    const axis = { grid: { color: grid }, border: { color: grid } }
-    return {
-      data: {
-        labels: runs.value.map((run) => formatDate(run.startedAt)),
-        datasets: [
-          {
-            label,
-            data: values,
-            borderColor: color,
-            backgroundColor: color,
-            tension: 0.3,
-            spanGaps: true,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-          },
-        ],
+    return singleLineChart(
+      chartTheme.value,
+      runs.value.map((run) => formatDate(run.startedAt)),
+      {
+        label,
+        data: values,
+        borderColor: color,
+        backgroundColor: color,
+        spanGaps: true,
+        pointRadius: 3,
+        pointHoverRadius: 5,
       },
-      options: {
-        locale: numberLocale(),
-        responsive: true,
-        // Its height comes from the stylesheet (listDetail.css) rather than from its width.
-        maintainAspectRatio: false,
-        animation: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ...axis, ticks: { color: text, maxRotation: 0, autoSkip: true, maxTicksLimit: 5 } },
-          y: { ...axis, beginAtZero: true, ticks: { color: text } },
-        },
-      },
-    }
+      { beginAtZero: true },
+    )
   }
 
   const duration = computed((): RouteRunsChart | null => {
