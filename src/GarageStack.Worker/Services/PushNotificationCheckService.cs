@@ -46,7 +46,9 @@ public class PushNotificationCheckService(
         ("PositionBonnet", s => s.BonnetOpen),
     ];
 
-    private static readonly (string ResourceKey, Func<TelemetrySnapshot, bool?> Read)[] WindowPositions =
+    // Also read by WeatherAlertService, for rain on an open window. The sunroof is left out on
+    // purpose: some cars report it open whatever it does.
+    internal static readonly (string ResourceKey, Func<TelemetrySnapshot, bool?> Read)[] WindowPositions =
     [
         ("PositionDriver", s => s.DriverWindowOpen),
         ("PositionPassenger", s => s.PassengerWindowOpen),

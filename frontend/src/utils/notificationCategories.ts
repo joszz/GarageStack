@@ -13,6 +13,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'auto-locked',
   'doors-open-parked',
   'windows-open-parked',
+  'rain-windows-open',
   'moved-parked',
   'vehicle-message',
   'climate-schedule',
@@ -57,6 +58,12 @@ export function notificationCategoryIdsFor(
       (mayBurnFuel(vehicleType) || !FUEL_ONLY_CATEGORY_IDS.includes(id)),
   )
 }
+
+/**
+ * The types that need the weather forecast (WEATHER_ENABLED): offered only where the deployment
+ * fetches it, as the RDW's only where it looks plates up.
+ */
+export const WEATHER_CATEGORY_IDS: readonly NotificationCategoryId[] = ['rain-windows-open']
 
 // The Worker sends these without naming a car (the MG sign-in failing is about the account, and
 // no car reports it), so a car's own list has nothing to switch off for them.

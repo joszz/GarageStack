@@ -23,6 +23,8 @@ public static class NotificationCategories
     public const string AutoLocked = "auto-locked";
     public const string DoorsOpenParked = "doors-open-parked";
     public const string WindowsOpenParked = "windows-open-parked";
+    // Rain is forecast where the car is parked with a window open (WEATHER_ENABLED).
+    public const string RainWindowsOpen = "rain-windows-open";
     // The car reported a position away from where it parked, with the engine off.
     public const string MovedParked = "moved-parked";
     // A message from the official MG app, passed on as SAIC wrote it.
@@ -99,7 +101,7 @@ public static class NotificationCategories
     public static readonly IReadOnlySet<string> Groups = new HashSet<string>(StringComparer.Ordinal)
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
-        WindowsOpenParked, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
+        WindowsOpenParked, RainWindowsOpen, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
         PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Rdw, WeeklySummary, MonthlySummary,
     };
 

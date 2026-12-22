@@ -159,13 +159,17 @@ about a kilometre, is the only thing that leaves your network**: no account, pla
 with it, and each rounded spot is asked at most once an hour. Open-Meteo needs no key; its public
 service is free for non-commercial use, and it can be self-hosted.
 
-Climate schedules use it today: a schedule that runs "only when cold" or "only when hot" needs an
-outside temperature, and a car parked overnight has no recent reading of its own. The forecast
-for that hour then decides.
+What uses it:
+
+- **Climate schedules.** A schedule that runs "only when cold" or "only when hot" needs an outside
+  temperature, and a car parked overnight has no recent reading of its own. The forecast for that
+  hour then decides.
+- **Rain on an open window.** A car parked with a window open gets a notification when rain is
+  forecast within the hour, once per parking. The notification type is only offered while this is on.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `WEATHER_ENABLED` | `false` | `true` fetches the forecast for the parked spot when a feature needs it. Off, nothing is sent and schedules without a recent reading simply run. |
+| `WEATHER_ENABLED` | `false` | `true` fetches the forecast for the parked spot when a feature needs it. Off, nothing is sent, schedules without a recent reading simply run, and the weather notification types are not shown. |
 | `WEATHER_URL` | `https://api.open-meteo.com` | The Open-Meteo endpoint, for a self-hosted instance. |
 
 ## Phone GPS (Dawarich)

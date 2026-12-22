@@ -415,6 +415,45 @@
         ]
       }
     },
+    "/api/weather": {
+      "get": {
+        "tags": [
+          "Weather"
+        ],
+        "summary": "Whether the weather forecast is switched on (WEATHER_ENABLED), which the rain and frost notifications need",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/gateway": {
       "get": {
         "tags": [
@@ -12776,6 +12815,18 @@
         },
         "description": "Every per-car setting. In a change, a field left out stays as it is and null clears it; in an\nanswer, null is a value not set."
       },
+      "WeatherStatus": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether the deployment fetches the forecast for where the car is parked."
+      },
       "WidgetStatusDto": {
         "required": [
           "recordedAt",
@@ -13490,6 +13541,10 @@
     {
       "name": "Walk-away locking",
       "description": "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone."
+    },
+    {
+      "name": "Weather",
+      "description": "Whether the weather forecast for where the car is parked is fetched (WEATHER_ENABLED)."
     },
     {
       "name": "Widget",

@@ -135,6 +135,12 @@
   <data name="WindowsOpenBody" xml:space="preserve">
     <value>Janela(s) aberta(s) com o carro estacionado: {0}</value>
   </data>
+  <data name="RainWindowsOpenTitle" xml:space="preserve">
+    <value>Chuva com uma janela aberta</value>
+  </data>
+  <data name="RainWindowsOpenBody" xml:space="preserve">
+    <value>Há previsão de chuva na próxima hora ({0} mm) e uma janela está aberta: {1}</value>
+  </data>
   <data name="PositionDriver" xml:space="preserve">
     <value>motorista</value>
   </data>

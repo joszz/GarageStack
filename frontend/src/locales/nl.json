@@ -626,6 +626,7 @@
       "autoLocked": "Vergrendeld terwijl opengelaten",
       "doorsOpenParked": "Portier open terwijl geparkeerd",
       "windowsOpenParked": "Raam open terwijl geparkeerd",
+      "rainWindowsOpen": "Regen op een open raam",
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
       "climateSchedule": "Geplande klimaatregeling",

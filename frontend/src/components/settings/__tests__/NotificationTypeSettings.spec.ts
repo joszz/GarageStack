@@ -23,6 +23,12 @@ vi.mock('@/stores/rdw', () => ({
   useRdwStore: () => ({ available: rdwAvailable.value }),
 }))
 
+const weatherAvailable = vi.hoisted(() => ({ value: null as boolean | null }))
+
+vi.mock('@/stores/weather', () => ({
+  useWeatherStore: () => ({ available: weatherAvailable.value, load: () => Promise.resolve() }),
+}))
+
 // Reactive, so a row follows the choice made in it as it does in the app.
 vi.mock('@/stores/settingsUi', () => ({
   useUiSettingsStore: () => reactive(settingsStub),
@@ -66,6 +72,7 @@ describe('NotificationTypeSettings', () => {
     vehicleType.value = 'unknown'
     pushSupported.value = true
     rdwAvailable.value = null
+    weatherAvailable.value = null
     settingsStub.notificationTypeExclusions = []
     settingsStub.notificationTypeInclusions = []
     settingsStub.notificationTypeExclusionsByVehicle = {}
@@ -115,6 +122,16 @@ describe('NotificationTypeSettings', () => {
 
     rdwAvailable.value = true
     expect(labels()).toContain('notifications.categories.rdw')
+  })
+
+  it('offers the rain type only where the deployment fetches the forecast', () => {
+    expect(labels()).not.toContain('notifications.categories.rainWindowsOpen')
+
+    weatherAvailable.value = false
+    expect(labels()).not.toContain('notifications.categories.rainWindowsOpen')
+
+    weatherAvailable.value = true
+    expect(labels()).toContain('notifications.categories.rainWindowsOpen')
   })
 
   it('hides the charging notification types for a hybrid', () => {
@@ -177,6 +194,7 @@ describe('NotificationTypeSettings with more than one car', () => {
     vehicleType.value = 'unknown'
     pushSupported.value = true
     rdwAvailable.value = null
+    weatherAvailable.value = null
     settingsStub.notificationTypeExclusions = []
     settingsStub.notificationTypeInclusions = []
     settingsStub.notificationTypeExclusionsByVehicle = {}

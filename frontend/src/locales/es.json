@@ -626,6 +626,7 @@
       "autoLocked": "Bloqueado cuando se quedó desbloqueado",
       "doorsOpenParked": "Puertas abiertas mientras el coche está aparcado",
       "windowsOpenParked": "Ventanas abiertas mientras el coche está aparcado",
+      "rainWindowsOpen": "Lluvia en una ventana abierta",
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
       "climateSchedule": "Clima programado",
