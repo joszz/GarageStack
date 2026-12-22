@@ -11,6 +11,7 @@
         "DEMO_MODE": "true",
         "AUTH_USERNAME": "demo",
         "AUTH_PASSWORD": "demo",
+        "RATE_LIMIT_GLOBAL_PER_MINUTE": "2000",
         "Cors__Origins__0": "http://localhost:5173"
       }
     },

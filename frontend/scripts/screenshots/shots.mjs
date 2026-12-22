@@ -90,7 +90,7 @@ export const SHOTS = [
     path: '/',
     devices: ['desktop'],
     prepare: driveBack,
-    animation: { frames: 48, frameMs: 125, frame: driveOn },
+    animation: { frames: 75, frameMs: 80, frame: driveOn },
     after: driveBack,
   },
   {
@@ -254,13 +254,28 @@ async function post(page, url, body, method = 'POST') {
   if (status >= 300) throw new Error(`${method} ${url} answered ${status}`)
 }
 
-/** The VIN of the car the account opens on, for the demo endpoints that act on one car. */
+// Each page's first VIN, asked for once: an animation wants it at every frame, and that many
+// requests run into the API's rate limit (120 a minute).
+const vins = new WeakMap()
+
+/**
+ * The VIN of the car the account opens on, for the demo endpoints that act on one car.
+ *
+ * @param {Page} page
+ * @returns {Promise<string>}
+ */
 async function firstVin(page) {
-  return page.evaluate(async () => {
-    const response = await fetch('/api/vehicles', { credentials: 'include' })
-    const [car] = await response.json()
-    return car.vin
-  })
+  if (!vins.has(page)) {
+    vins.set(
+      page,
+      await page.evaluate(async () => {
+        const response = await fetch('/api/vehicles', { credentials: 'include' })
+        const [car] = await response.json()
+        return car.vin
+      }),
+    )
+  }
+  return vins.get(page)
 }
 
 // The car's map across the whole dashboard, the cards over it (Settings > General).

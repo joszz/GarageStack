@@ -53,3 +53,23 @@ for (const block of document.querySelectorAll('.code-block')) {
   if (navigator.clipboard) head.append(copyButton(code))
   block.prepend(head)
 }
+
+// A screenshot that moves (data-animated) shows first as its still, which is small, so the page is
+// there at once rather than after the megabytes of the animation. Once the page has loaded, the
+// animation is fetched, and it takes the still's place only when all of it is in: it never shows
+// half loaded. Those who asked for less motion keep the still.
+function animate(still) {
+  const animated = new Image()
+  animated.src = still.dataset.animated
+  animated.decode().then(
+    () => {
+      still.src = animated.src
+    },
+    () => {},
+  )
+}
+
+const moving = document.querySelectorAll('img[data-animated]')
+if (moving.length > 0 && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  window.addEventListener('load', () => moving.forEach(animate), { once: true })
+}
