@@ -74,8 +74,27 @@ export const useVehicleStore = defineStore('vehicle', () => {
   const liveTrail = shallowRef<readonly TripPoint[]>([])
   const tripSummaries = shallowRef<TripSummary[]>([])
   const { loading, withLoading } = useLoadingTracker()
+  // Command requests on their way to the API.
   const sendingCount = ref(0)
-  const anySending = computed(() => sendingCount.value > 0)
+  // Commands the API took that the gateway has not answered yet, once per useVehicleCommand
+  // waiting on one: the request returns at once, the car takes up to ~30s.
+  const awaitingAnswer = ref<string[]>([])
+  // Any command still busy, which turns the favicon orange.
+  const anySending = computed(() => sendingCount.value > 0 || awaitingAnswer.value.length > 0)
+
+  function markAwaitingAnswer(command: string) {
+    awaitingAnswer.value = [...awaitingAnswer.value, command]
+  }
+
+  function clearAwaitingAnswer(command: string) {
+    const index = awaitingAnswer.value.indexOf(command)
+    if (index >= 0) awaitingAnswer.value = awaitingAnswer.value.filter((_, i) => i !== index)
+  }
+
+  /** Whether a command was sent, from any screen, and the gateway has not answered it yet. */
+  function isAwaitingAnswer(command: string): boolean {
+    return awaitingAnswer.value.includes(command)
+  }
   // Each fetch action gets its own error ref so concurrent calls (e.g. Promise.all on
   // mount) can't have one action's success silently overwrite another action's error.
   const vehiclesError = ref<Error | null>(null)
@@ -454,6 +473,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     loading,
     anySending,
     sendingCount,
+    awaitingAnswer,
     vehiclesError,
     statusError,
     dailyStatsError,
@@ -479,5 +499,8 @@ export const useVehicleStore = defineStore('vehicle', () => {
     applyLiveStatus,
     notifyTripCompleted,
     applyCommandResult,
+    markAwaitingAnswer,
+    clearAwaitingAnswer,
+    isAwaitingAnswer,
   }
 })

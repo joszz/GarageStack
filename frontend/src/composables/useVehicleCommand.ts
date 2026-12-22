@@ -47,6 +47,18 @@ export function useVehicleCommand() {
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const watchers = new Map<string, () => void>()
   const sendOptions = new Map<string, SendOptions>()
+  // Commands of this instance the gateway has not answered yet, each listed once in the store's
+  // awaitingAnswer, so the favicon and the other screens' buttons see them too.
+  const awaitingAnswer = new Set<string>()
+
+  function setAwaitingAnswer(key: string, awaiting: boolean) {
+    if (awaiting && !awaitingAnswer.has(key)) {
+      awaitingAnswer.add(key)
+      store.markAwaitingAnswer(key)
+    } else if (!awaiting && awaitingAnswer.delete(key)) {
+      store.clearAwaitingAnswer(key)
+    }
+  }
 
   function isPending(key: string): boolean {
     return key in pendingSet.value
@@ -59,6 +71,7 @@ export function useVehicleCommand() {
 
   function setPending(key: string, state: PendingState) {
     pendingSet.value = { ...pendingSet.value, [key]: state }
+    setAwaitingAnswer(key, state === 'sent')
   }
 
   // The real vehicle API processes one command at a time and can take up to ~30s per
@@ -92,6 +105,7 @@ export function useVehicleCommand() {
       watchers.delete(key)
     }
     sendOptions.delete(key)
+    setAwaitingAnswer(key, false)
     if (key in pendingSet.value) {
       const { [key]: _, ...rest } = pendingSet.value
       pendingSet.value = rest
@@ -144,6 +158,8 @@ export function useVehicleCommand() {
       timers.clear()
       watchers.forEach((stop) => stop())
       watchers.clear()
+      // Nothing here hears the answer any more, so the favicon no longer waits on it either.
+      awaitingAnswer.forEach((key) => setAwaitingAnswer(key, false))
     })
   }
 
