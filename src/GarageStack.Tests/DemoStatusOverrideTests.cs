@@ -12,6 +12,10 @@ public class DemoStatusOverrideTests
     private static readonly int Zs = DemoVehicleRepository.DemoVehicle.Id;
     private static readonly int Hs = DemoVehicleRepository.SecondDemoVehicle.Id;
 
+    // A demo car's own level follows its history, which depends on the date, and a full battery does
+    // not charge: a test that starts a charge sets a level below the target first.
+    private const double RoomToCharge = 50;
+
     private static readonly DemoStatusOverrideDto Nothing = new(
         null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
@@ -26,7 +30,7 @@ public class DemoStatusOverrideTests
     {
         var telemetry = new DemoTelemetryRepository();
 
-        var zs = await AfterAsync(telemetry, Zs, Nothing with { IsCharging = true });
+        var zs = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = RoomToCharge, IsCharging = true });
 
         Assert.Equal((true, true, "CHARGING_1"), (zs.IsCharging, zs.ChargerConnected, zs.BmsChargeStatus));
         Assert.Equal(6.8, zs.ObcPowerSinglePhase);
@@ -85,7 +89,7 @@ public class DemoStatusOverrideTests
     {
         var telemetry = new DemoTelemetryRepository();
 
-        var fast = await AfterAsync(telemetry, Zs, Nothing with { IsCharging = true, ChargingType = "dc" });
+        var fast = await AfterAsync(telemetry, Zs, Nothing with { EvSocPercent = RoomToCharge, IsCharging = true, ChargingType = "dc" });
         Assert.Equal(("DC", -75.0, 0.0), (fast.ChargingType, fast.HvPower, fast.ObcPowerSinglePhase));
 
         var slower = await AfterAsync(telemetry, Zs, Nothing with { ChargingPowerKw = 50 });
@@ -96,7 +100,7 @@ public class DemoStatusOverrideTests
     public async Task PullingTheCable_EndsTheCharge_AndItsPower()
     {
         var telemetry = new DemoTelemetryRepository();
-        await AfterAsync(telemetry, Hs, Nothing with { IsCharging = true });
+        await AfterAsync(telemetry, Hs, Nothing with { EvSocPercent = RoomToCharge, IsCharging = true });
 
         var hs = await AfterAsync(telemetry, Hs, Nothing with { ChargerConnected = false });
 
@@ -189,6 +193,7 @@ public class DemoStatusOverrideTests
     {
         var ct = TestContext.Current.CancellationToken;
         var telemetry = new DemoTelemetryRepository();
+        await AfterAsync(telemetry, Hs, Nothing with { EvSocPercent = RoomToCharge });
 
         Assert.Null(telemetry.ApplyCommand(Hs, "charging", "true"));
 
