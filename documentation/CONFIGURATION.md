@@ -166,6 +166,11 @@ What uses it:
   hour then decides.
 - **Rain on an open window.** A car parked with a window open gets a notification when rain is
   forecast within the hour, once per parking. The notification type is only offered while this is on.
+- **Frost before you leave.** The evening before the car usually leaves the saved place it is
+  parked at (learned from its trips, as for climate schedules before you leave), a notification
+  when the forecast goes down to 2 °C or below, with a button that books a front defrost a quarter
+  of an hour before leaving. Departures and the time in the notification follow the server's time
+  zone (`TZ`).
 
 | Variable | Default | What it does |
 | --- | --- | --- |

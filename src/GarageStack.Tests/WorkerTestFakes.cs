@@ -54,6 +54,11 @@ internal sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
 
     public override DateTimeOffset GetUtcNow() => _now;
 
+    /// <summary>The time zone the clock is in; the machine's own when not set.</summary>
+    public TimeZoneInfo? Zone { get; init; }
+
+    public override TimeZoneInfo LocalTimeZone => Zone ?? base.LocalTimeZone;
+
     public void Advance(TimeSpan by) => _now += by;
 }
 

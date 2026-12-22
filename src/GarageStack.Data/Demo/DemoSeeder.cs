@@ -41,6 +41,8 @@ public static class DemoSeeder
 
         if (weatherEnabled && !await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.RainWindowsOpen, ct))
             await SeedRainWarningAsync(db, ct);
+        if (weatherEnabled && !await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.FrostWarning, ct))
+            await SeedFrostWarningAsync(db, ct);
 
         foreach (var vehicle in vehicles)
         {
@@ -407,6 +409,21 @@ public static class DemoSeeder
             Body = "Rain is forecast within the hour (1.4 mm) and a window is open: passenger",
             CreatedAt = DateTime.UtcNow.Date.AddDays(-1).AddHours(DemoWeatherClient.ShowerStartsHourUtc).AddMinutes(-20),
             Category = NotificationCategories.RainWindowsOpen,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+        });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The frost warning the ZS had last evening, parked at home with a cold night ahead
+    // (DemoWeatherClient) and its weekday routine from home (DemoDepartureSource).
+    private static async Task SeedFrostWarningAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Frost before you leave",
+            Body = "Down to -3 °C before the car usually leaves at 07:40. Front defrost can start 15 minutes before.",
+            CreatedAt = DateTime.UtcNow.Date.AddDays(-1).AddHours(18).AddMinutes(30),
+            Category = NotificationCategories.FrostWarning,
             VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
         await db.SaveChangesAsync(ct);

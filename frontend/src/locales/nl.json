@@ -627,6 +627,7 @@
       "doorsOpenParked": "Portier open terwijl geparkeerd",
       "windowsOpenParked": "Raam open terwijl geparkeerd",
       "rainWindowsOpen": "Regen op een open raam",
+      "frostWarning": "Ijsvorming vóór je meestal vertrekt",
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
       "climateSchedule": "Geplande klimaatregeling",
@@ -1565,7 +1566,8 @@
         "conditionAlwaysTrue": "De 'kouder dan'-temperatuur moet lager zijn dan de 'warmer dan'-temperatuur.",
         "departureIncomplete": "Kies de plaats waar de auto vandaan vertrekt.",
         "leadInvalid": "Start 5 tot 60 minuten voor vertrek, in stappen van 5.",
-        "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto."
+        "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto.",
+        "noDeparture": "De auto staat niet op een opgeslagen plaats waar hij meestal op een vaste tijd vandaan vertrekt."
       },
       "trip": {
         "notesTooLong": "De notities mogen hoogstens 500 tekens lang zijn.",

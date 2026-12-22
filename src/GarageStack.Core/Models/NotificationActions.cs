@@ -20,10 +20,17 @@ public static class NotificationActions
     /// <summary>Keeps climate on ten minutes more, on "climate stops soon".</summary>
     public const string ClimateExtend = "climate-extend";
 
+    /// <summary>
+    /// Books a one-off front defrost a while before the car usually leaves, on "frost before you
+    /// leave" (POST /api/vehicles/{vin}/climate-schedules/defrost-before-departure).
+    /// </summary>
+    public const string FrostDefrost = "frost-defrost";
+
     /// <summary>The actions a notification of <paramref name="category"/> offers, none for most.</summary>
     public static IReadOnlyList<string> For(string? category) =>
         category == NotificationCategories.UnlockedParked ? [Lock]
         : category == NotificationCategories.ClimateRunEnding ? [ClimateExtend]
+        : category == NotificationCategories.FrostWarning ? [FrostDefrost]
         : NotificationCategories.MaintenanceItemId(category) is not null ? [MaintenanceDone]
         : [];
 }

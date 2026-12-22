@@ -31,4 +31,13 @@ public static class ZoneTime
     /// <summary>The UTC instant a local day starts.</summary>
     public static DateTime StartOfDay(DateOnly date, TimeZoneInfo zone) =>
         WallClockToUtc(date.ToDateTime(TimeOnly.MinValue), zone);
+
+    /// <summary>
+    /// The IANA name of <paramref name="zone"/>, as the browser gives time zones: Windows knows its
+    /// own zones by other names. UTC when it has none.
+    /// </summary>
+    public static string IanaId(TimeZoneInfo zone) =>
+        zone.HasIanaId ? zone.Id
+        : TimeZoneInfo.TryConvertWindowsIdToIanaId(zone.Id, out var iana) ? iana
+        : "UTC";
 }

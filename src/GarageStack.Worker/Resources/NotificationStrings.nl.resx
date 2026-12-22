@@ -228,6 +228,18 @@
   <data name="ActionClimateExtendSent" xml:space="preserve">
     <value>Klimaatregeling blijft 10 minuten langer aan.</value>
   </data>
+  <data name="ActionFrostDefrostTitle" xml:space="preserve">
+    <value>Eerst ontdooien</value>
+  </data>
+  <data name="ActionFrostDefrostSent" xml:space="preserve">
+    <value>Voorruit ontdooien ingepland voor vertrek.</value>
+  </data>
+  <data name="FrostWarningTitle" xml:space="preserve">
+    <value>Vorst voor vertrek</value>
+  </data>
+  <data name="FrostWarningBody" xml:space="preserve">
+    <value>Tot {0} °C voordat de auto meestal vertrekt om {1}. Voorruit ontdooien kan {2} minuten eerder starten.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>het instellen van de temperatuur</value>
   </data>

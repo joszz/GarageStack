@@ -112,6 +112,21 @@ public sealed class ClimateScheduleDepartureTests : ApiHostTests
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
     }
 
+    [Fact]
+    public async Task TheFrostDefrost_NeedsTheCarParkedAtAPlaceWithARoutine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+
+        // The demo car is out driving, not parked at home.
+        var response = await client.PostAsync($"{Schedules}/defrost-before-departure", null, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("climateSchedule.noDeparture", await ProblemCodeAsync(response, ct));
+    }
+
     [Theory]
     [InlineData(15, null, "climateSchedule.departureIncomplete")]
     [InlineData(7, 0, "climateSchedule.leadInvalid")]
