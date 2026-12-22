@@ -79,10 +79,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The project writes no em dashes anywhere: code, comments, docs or translations.
+      # The project writes no em dashes anywhere: code, comments, docs or translations. Binary
+      # files (-I) are skipped: an image can hold the same three bytes by chance.
       - name: No em dashes
         run: |
-          if git grep -n "$(printf '\342\200\224')" -- . ':!frontend/pnpm-lock.yaml'; then
+          if git grep -I -n "$(printf '\342\200\224')" -- . ':!frontend/pnpm-lock.yaml'; then
             echo "::error::Em dashes found. Use a comma, colon, semicolon or full stop instead."
             exit 1
           fi
