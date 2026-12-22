@@ -130,6 +130,9 @@ public static class CommutePlaceEndpoints
             if (req.Purpose is null)
                 return new("commutePlace.purposeRequired", "purpose is required for another place: business, commute or private");
         }
+        if (req.PlugInBelowPercent is { } percent && !CommutePlaceLimits.IsValidPlugInPercent(percent))
+            return new("commutePlace.plugInInvalid",
+                $"plugInBelowPercent must be {CommutePlaceLimits.PlugInMinPercent} to {CommutePlaceLimits.PlugInMaxPercent}, in steps of {CommutePlaceLimits.PlugInStepPercent}");
         return null;
     }
 
@@ -162,25 +165,28 @@ public static class CommutePlaceEndpoints
         place.RadiusMeters = req.RadiusMeters ?? CommutePlaceLimits.DefaultRadiusMeters;
         // Left out, a change keeps the place's choice, and a new place stays quiet.
         if (req.Notify is { } notify) place.Notify = notify;
+        place.PlugInBelowPercent = req.PlugInBelowPercent;
     }
 
     private static CommutePlaceDto ToDto(CommutePlace p) =>
-        new(p.Id, p.Kind, p.Label, p.Latitude, p.Longitude, p.RadiusMeters, p.Notify, p.Purpose);
+        new(p.Id, p.Kind, p.Label, p.Latitude, p.Longitude, p.RadiusMeters, p.Notify, p.Purpose, p.PlugInBelowPercent);
 }
 
 /// <summary>
 /// <c>Notify</c>: whether reaching or leaving the place sends a notification; left out, it stays as it was.
 /// <c>Purpose</c>: what a trip to or from another place (kind <c>other</c>) is for, required for it and
 /// ignored for home and work.
+/// <c>PlugInBelowPercent</c>: a car that can charge, left here below this charge level (10 to 100,
+/// in steps of 10) without the charger connected, sends a reminder to plug it in; null leaves it off.
 /// </summary>
 public record CommutePlaceRequest(
     CommutePlaceKind? Kind, string? Label, double? Latitude, double? Longitude, int? RadiusMeters, bool? Notify = null,
-    TripPurpose? Purpose = null);
+    TripPurpose? Purpose = null, int? PlugInBelowPercent = null);
 
-/// <summary><c>Purpose</c> is null for home and work.</summary>
+/// <summary><c>Purpose</c> is null for home and work. <c>PlugInBelowPercent</c> is null while the plug-in reminder is off.</summary>
 public record CommutePlaceDto(
     int Id, CommutePlaceKind Kind, string? Label, double Latitude, double Longitude, int RadiusMeters, bool Notify,
-    TripPurpose? Purpose);
+    TripPurpose? Purpose, int? PlugInBelowPercent = null);
 
 /// <summary>The place as saved (null once removed), and how many trips the change gave an automatic purpose and took it off.</summary>
 public record CommutePlaceChange(CommutePlaceDto? Place, int Marked, int Cleared);

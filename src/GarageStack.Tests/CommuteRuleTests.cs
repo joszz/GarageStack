@@ -212,6 +212,16 @@ public class CommutePlaceValidationTests
         Assert.Equal(code, CommutePlaceEndpoints.Validate(new CommutePlaceRequest(kind, null, lat, lon, radius))?.Code);
     }
 
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(10, null)]
+    [InlineData(100, null)]
+    [InlineData(0, "commutePlace.plugInInvalid")]
+    [InlineData(45, "commutePlace.plugInInvalid")]
+    [InlineData(110, "commutePlace.plugInInvalid")]
+    public void ThePlugInLevel_Is10To100InStepsOf10(int? percent, string? code) =>
+        Assert.Equal(code, CommutePlaceEndpoints.Validate(Valid() with { PlugInBelowPercent = percent })?.Code);
+
     [Fact]
     public void AnotherPlace_NeedsANameAndAPurpose()
     {

@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import en from '@/locales/en.json'
 import CommutePlacesModal from '../CommutePlacesModal.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import type { CommutePlace, CommutePlaceChange } from '@/services/commutePlacesApi'
 
 // The map itself is Leaflet's business; these stand-ins keep its props in reach.
@@ -38,6 +39,7 @@ const home: CommutePlace = {
   longitude: 5.0,
   radiusMeters: 250,
   notify: false,
+  plugInBelowPercent: null,
 }
 
 function mountModal(
@@ -138,6 +140,7 @@ describe('CommutePlacesModal', () => {
         longitude: 4.9,
         radiusMeters: 250,
         notify: false,
+        plugInBelowPercent: null,
       },
       undefined,
     )
@@ -161,6 +164,62 @@ describe('CommutePlacesModal', () => {
     await flushPromises()
 
     expect(save.mock.calls[0]![1]).toMatchObject({ notify: true })
+  })
+
+  it('saves a reminder to plug in below the level chosen, and off again', async () => {
+    const store = useCommutePlacesStore()
+    const save = vi
+      .spyOn(store, 'savePlace')
+      .mockResolvedValue({ place: home, marked: 0, cleared: 0 })
+    store.places = [{ ...home, plugInBelowPercent: 40 }]
+    const wrapper = mountModal()
+    await open(wrapper)
+
+    await wrapper.find('.detail-list__item--link').trigger('click')
+    expect(wrapper.text()).toContain('40%')
+    await wrapper.find('#commute-place-plug-in').setValue(false)
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Save')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(save.mock.calls[0]![1]).toMatchObject({ plugInBelowPercent: null })
+  })
+
+  it('starts a reminder at half charge', async () => {
+    const store = useCommutePlacesStore()
+    const save = vi
+      .spyOn(store, 'savePlace')
+      .mockResolvedValue({ place: home, marked: 0, cleared: 0 })
+    const wrapper = mountModal({ pick: { latitude: 52.3, longitude: 4.9 } })
+    await open(wrapper)
+
+    await wrapper.find('#commute-place-plug-in').setValue(true)
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Save')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(save.mock.calls[0]![1]).toMatchObject({ plugInBelowPercent: 50 })
+  })
+
+  it('offers no reminder to plug in on a plain hybrid', async () => {
+    useUiSettingsStore().vehicleTypeOverride = 'hev'
+    const wrapper = mountModal({ pick: { latitude: 52.3, longitude: 4.9 } })
+    await open(wrapper)
+
+    expect(wrapper.find('#commute-place-plug-in').exists()).toBe(false)
+  })
+
+  it('marks the places that remind to plug in', async () => {
+    const store = useCommutePlacesStore()
+    store.places = [home, { ...home, id: 2, kind: 'work', plugInBelowPercent: 30 }]
+    const wrapper = mountModal()
+    await open(wrapper)
+
+    expect(wrapper.findAll('.commute-places__plug-in')).toHaveLength(1)
   })
 
   it('marks the places that notify in the list', async () => {
@@ -208,6 +267,7 @@ describe('CommutePlacesModal', () => {
       longitude: 5.1,
       radiusMeters: 250,
       notify: false,
+      plugInBelowPercent: null,
     }
 
     function button(wrapper: ReturnType<typeof mountModal>, label: string) {
@@ -257,6 +317,7 @@ describe('CommutePlacesModal', () => {
           longitude: 5.1,
           radiusMeters: 250,
           notify: false,
+          plugInBelowPercent: null,
         },
         undefined,
       )

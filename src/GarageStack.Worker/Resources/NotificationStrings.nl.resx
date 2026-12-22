@@ -90,6 +90,18 @@
   <data name="PlaceLeftBody" xml:space="preserve">
     <value>Je auto is weggereden.</value>
   </data>
+  <data name="NotPluggedInHomeTitle" xml:space="preserve">
+    <value>Niet aan de lader thuis</value>
+  </data>
+  <data name="NotPluggedInWorkTitle" xml:space="preserve">
+    <value>Niet aan de lader op het werk</value>
+  </data>
+  <data name="NotPluggedInTitle" xml:space="preserve">
+    <value>Niet aan de lader bij {0}</value>
+  </data>
+  <data name="NotPluggedInBody" xml:space="preserve">
+    <value>De accu staat op {0}% en de laadkabel zit er niet in.</value>
+  </data>
   <data name="TyreFrontLeft" xml:space="preserve">
     <value>Linksvoor</value>
   </data>

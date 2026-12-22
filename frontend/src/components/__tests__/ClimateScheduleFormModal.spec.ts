@@ -43,6 +43,7 @@ const HOME: CommutePlace = {
   longitude: 4.89,
   radiusMeters: 250,
   notify: false,
+  plugInBelowPercent: null,
 }
 
 const carSettings = vi.hoisted(() => ({ defaultMinutes: 10 }))

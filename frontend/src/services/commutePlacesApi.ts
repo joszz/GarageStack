@@ -12,6 +12,9 @@ export const COMMUTE_PLACE_LABEL_MAX_LENGTH = 60
 /** The radius a place may have, in metres, as the API checks it. */
 export const COMMUTE_RADIUS = { min: 50, max: 1000, step: 50, default: 250 } as const
 
+/** The charge level a plug-in reminder may go by, in %, as the API checks it. */
+export const COMMUTE_PLUG_IN = { min: 10, max: 100, step: 10, default: 50 } as const
+
 /**
  * Home, a work place or another place. Trips between home and work are labelled as commutes; a
  * trip that starts or ends at another place takes that place's purpose.
@@ -28,6 +31,11 @@ export interface CommutePlace {
   radiusMeters: number
   /** Reaching or leaving the place sends a notification (place-arrival, place-departure). */
   notify: boolean
+  /**
+   * A car that plugs in, left here below this charge level (%) without the charger connected,
+   * sends a reminder (not-plugged-in). Null leaves it off.
+   */
+  plugInBelowPercent: number | null
 }
 
 export type CommutePlaceInput = Omit<CommutePlace, 'id'>

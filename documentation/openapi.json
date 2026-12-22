@@ -9201,9 +9201,16 @@
                 "$ref": "#/components/schemas/TripPurpose"
               }
             ]
+          },
+          "plugInBelowPercent": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "`Purpose` is null for home and work."
+        "description": "`Purpose` is null for home and work. `PlugInBelowPercent` is null while the plug-in reminder is off."
       },
       "CommutePlaceKind": {
         "enum": [
@@ -9274,9 +9281,16 @@
                 "$ref": "#/components/schemas/TripPurpose"
               }
             ]
+          },
+          "plugInBelowPercent": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was.\n`Purpose`: what a trip to or from another place (kind `other`) is for, required for it and\nignored for home and work."
+        "description": "`Notify`: whether reaching or leaving the place sends a notification; left out, it stays as it was.\n`Purpose`: what a trip to or from another place (kind `other`) is for, required for it and\nignored for home and work.\n`PlugInBelowPercent`: a car that can charge, left here below this charge level (10 to 100,\nin steps of 10) without the charger connected, sends a reminder to plug it in; null leaves it off."
       },
       "ConnectorDto": {
         "required": [

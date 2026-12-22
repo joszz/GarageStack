@@ -90,6 +90,18 @@
   <data name="PlaceLeftBody" xml:space="preserve">
     <value>El coche se ha marchado.</value>
   </data>
+  <data name="NotPluggedInHomeTitle" xml:space="preserve">
+    <value>Sin enchufar en casa</value>
+  </data>
+  <data name="NotPluggedInWorkTitle" xml:space="preserve">
+    <value>Sin enchufar en el trabajo</value>
+  </data>
+  <data name="NotPluggedInTitle" xml:space="preserve">
+    <value>Sin enchufar en {0}</value>
+  </data>
+  <data name="NotPluggedInBody" xml:space="preserve">
+    <value>La batería está al {0}% y el cargador no está conectado.</value>
+  </data>
   <data name="TyreFrontLeft" xml:space="preserve">
     <value>delantero izquierdo</value>
   </data>

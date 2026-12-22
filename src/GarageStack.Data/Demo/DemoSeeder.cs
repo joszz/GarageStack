@@ -43,6 +43,8 @@ public static class DemoSeeder
             await SeedRainWarningAsync(db, ct);
         if (weatherEnabled && !await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.FrostWarning, ct))
             await SeedFrostWarningAsync(db, ct);
+        if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.NotPluggedIn, ct))
+            await SeedPlugInReminderAsync(db, ct);
 
         foreach (var vehicle in vehicles)
         {
@@ -96,6 +98,7 @@ public static class DemoSeeder
             Purpose = place.Purpose,
             Latitude = place.At.Latitude,
             Longitude = place.At.Longitude,
+            PlugInBelowPercent = place.PlugInBelowPercent,
         }));
         await db.SaveChangesAsync(ct);
     }
@@ -424,6 +427,20 @@ public static class DemoSeeder
             Body = "Down to -3 °C before the car usually leaves at 07:40. Front defrost can start 15 minutes before.",
             CreatedAt = DateTime.UtcNow.Date.AddDays(-1).AddHours(18).AddMinutes(30),
             Category = NotificationCategories.FrostWarning,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+        });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The reminder the ZS sent three evenings ago, left at home at 38 % without the cable in.
+    private static async Task SeedPlugInReminderAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Not plugged in at home",
+            Body = "The battery is at 38% and the charger is not connected.",
+            CreatedAt = DateTime.UtcNow.Date.AddDays(-3).AddHours(18).AddMinutes(45),
+            Category = NotificationCategories.NotPluggedIn,
             VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
         await db.SaveChangesAsync(ct);

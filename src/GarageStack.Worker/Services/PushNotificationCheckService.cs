@@ -69,6 +69,7 @@ public class PushNotificationCheckService(
         var vehicleRepo = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
         // Still needed directly for the notification-history lookup behind the cooldown gate.
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
+        var places = scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>();
 
         var vehicles = await vehicleRepo.GetAllAsync(ct);
 
@@ -80,7 +81,29 @@ public class PushNotificationCheckService(
             var now = UtcNow;
             await CheckLevelsAsync(vehicle, snapshot, telemetry, notifications, now, ct);
             await CheckParkedAsync(vehicle, snapshot, telemetry, vehicleRepo, notifications, now, ct);
+            await CheckPlugInAsync(vehicle, snapshot, places, notifications, now, ct);
         }
+    }
+
+    /// <summary>
+    /// Reminds to plug in a car left at a saved place that asks for it, below that place's level
+    /// (<see cref="PlugInReminder"/>), once per parking. It waits out the parking grace like the
+    /// other parked alerts, which gives a driver time to plug in; a parked car stops being polled
+    /// soon after, so the newest state the car sent is what counts.
+    /// </summary>
+    internal async Task CheckPlugInAsync(
+        Vehicle vehicle, TelemetrySnapshot snapshot, ICommutePlaceRepository places, INotificationRepository notifications,
+        DateTime now, CancellationToken ct)
+    {
+        if (vehicle is not { LastParkedAt: { } parkedAt, ParkedLatitude: { } lat, ParkedLongitude: { } lon }) return;
+        if (!IsParked(snapshot) || IsWithinParkingGrace(parkedAt, now)) return;
+        if (!VehicleTypeHelper.CanCharge(VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType)) return;
+        if (PlugInReminder.PlaceAt(await places.ListAsync(vehicle.Id, ct), lat, lon) is not { } place) return;
+        if (!PlugInReminder.IsDue(snapshot, place)) return;
+
+        var title = PlaceTitles.For(place, strings, "NotPluggedInHomeTitle", "NotPluggedInWorkTitle", "NotPluggedInTitle");
+        var body = strings["NotPluggedInBody", $"{snapshot.EvSocPercent:F0}"];
+        await SendAsync(vehicle, [(NotificationCategories.NotPluggedIn, title, body)], notifications, ct, onceSince: parkedAt);
     }
 
     /// <summary>

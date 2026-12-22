@@ -131,17 +131,23 @@ internal sealed class DataExport(
                 s.OnlyBelowC,
                 s.OnlyAboveC,
                 s.DurationMinutes,
+                s.DepartureLeadMinutes,
+                s.PlaceId,
             }), ct);
 
             var carPlaces = await places.ListAsync(car.Id, ct);
             await ZipExport.WriteJsonAsync(zip, $"{folder}/commute-places.json", carPlaces.Select(p => new
             {
+                // The id a climate schedule's PlaceId names.
+                p.Id,
                 p.Kind,
                 p.Label,
                 p.Latitude,
                 p.Longitude,
                 p.RadiusMeters,
                 p.Purpose,
+                p.Notify,
+                p.PlugInBelowPercent,
             }), ct);
 
             await ZipExport.WriteCsvAsync(zip, $"{folder}/telemetry.csv", ZipExport.TelemetryColumns, telemetry.StreamAllAsync(car.Id, ct: ct), ct);
