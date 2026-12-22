@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
@@ -45,6 +46,8 @@ public static class DemoSeeder
             await SeedFrostWarningAsync(db, ct);
         if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.NotPluggedIn, ct))
             await SeedPlugInReminderAsync(db, ct);
+        if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.ChargeForDeparture, ct))
+            await SeedChargeForDepartureAsync(db, ct);
 
         foreach (var vehicle in vehicles)
         {
@@ -460,6 +463,25 @@ public static class DemoSeeder
             Body = "The battery is at 38% and the charger is not connected.",
             CreatedAt = DateTime.UtcNow.Date.AddDays(-3).AddHours(18).AddMinutes(45),
             Category = NotificationCategories.NotPluggedIn,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+        });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The warning the ZS sent on a recent evening before a weekday, the days it leaves home
+    // (DemoDepartureSource): at 31 %, short of what that weekday's drives usually use.
+    private static async Task SeedChargeForDepartureAsync(AppDbContext db, CancellationToken ct)
+    {
+        var sent = DateTime.UtcNow.Date.AddDays(-2).AddHours(19);
+        while (sent.AddDays(1).DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            sent = sent.AddDays(-1);
+        var day = CultureInfo.InvariantCulture.DateTimeFormat.GetDayName(sent.AddDays(1).DayOfWeek);
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Charge before you leave",
+            Body = $"Your {day} drives usually use about 34% and the battery is at 31%. The car usually leaves at 07:40; plug it in before then.",
+            CreatedAt = sent,
+            Category = NotificationCategories.ChargeForDeparture,
             VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
         await db.SaveChangesAsync(ct);

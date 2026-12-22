@@ -658,6 +658,7 @@
       "rainWindowsOpen": "Chuva numa janela aberta",
       "frostWarning": "Geada antes da hora habitual de partida",
       "notPluggedIn": "Não ligado à corrente num local",
+      "chargeForDeparture": "Carga insuficiente para os percursos habituais",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens da aplicação MG",
       "climateSchedule": "Climatização agendada",

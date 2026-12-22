@@ -67,8 +67,9 @@ public static class DeparturePattern
         return count;
     }
 
-    // Linear between the two nearest values, as a spreadsheet's QUARTILE does.
-    private static double Quantile(IReadOnlyList<double> sorted, double q)
+    // Linear between the two nearest values, as a spreadsheet's QUARTILE does. Also what a day's
+    // usual charge use is taken as (ChargeForTomorrow).
+    internal static double Quantile(IReadOnlyList<double> sorted, double q)
     {
         var position = q * (sorted.Count - 1);
         var below = (int)Math.Floor(position);

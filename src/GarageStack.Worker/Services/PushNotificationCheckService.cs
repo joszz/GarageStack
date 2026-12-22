@@ -3,6 +3,7 @@ using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using GarageStack.Worker.Mqtt;
 using Microsoft.Extensions.Localization;
 
@@ -70,6 +71,8 @@ public class PushNotificationCheckService(
         // Still needed directly for the notification-history lookup behind the cooldown gate.
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
         var places = scope.ServiceProvider.GetRequiredService<ICommutePlaceRepository>();
+        var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
+        var chargeUse = scope.ServiceProvider.GetRequiredService<IChargeUseSource>();
 
         var vehicles = await vehicleRepo.GetAllAsync(ct);
 
@@ -82,7 +85,42 @@ public class PushNotificationCheckService(
             await CheckLevelsAsync(vehicle, snapshot, telemetry, notifications, now, ct);
             await CheckParkedAsync(vehicle, snapshot, telemetry, vehicleRepo, notifications, now, ct);
             await CheckPlugInAsync(vehicle, snapshot, places, notifications, now, ct);
+            await CheckChargeForDepartureAsync(vehicle, snapshot, departures, chargeUse, notifications, now, ct);
         }
+    }
+
+    /// <summary>
+    /// Warns the evening before the car usually leaves the saved place it is parked at when its
+    /// charge is short of what that day's drives usually use (<see cref="ChargeForTomorrow"/>), once
+    /// per departure. Not after a reminder to plug in this parking: that one said it already.
+    /// </summary>
+    internal async Task CheckChargeForDepartureAsync(
+        Vehicle vehicle, TelemetrySnapshot snapshot, DepartureLookup departures, IChargeUseSource chargeUse,
+        INotificationRepository notifications, DateTime now, CancellationToken ct)
+    {
+        if (vehicle is not { LastParkedAt: { } parkedAt }) return;
+        if (!IsParked(snapshot) || snapshot is not { ChargerConnected: false, EvSocPercent: { } soc }) return;
+        if (!VehicleTypeHelper.CanCharge(VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType)) return;
+
+        // The server's own time zone, as the Worker's other daily rules go by: departures and the
+        // days they fall on are learned per local day, and the time in the warning is on that clock.
+        var zone = (clock ?? TimeProvider.System).LocalTimeZone;
+        if (await departures.NextFromParkedPlaceAsync(vehicle, zone, now, ct) is not { } next) return;
+        if (!DepartureEve.InWindow(next.DepartureUtc, now)) return;
+        var since = DepartureEve.WarnedSince(next.DepartureUtc);
+        if (await notifications.WasSentSinceAsync(NotificationCategories.ChargeForDeparture, vehicle.Id, since, ct)) return;
+        if (await notifications.WasSentSinceAsync(NotificationCategories.NotPluggedIn, vehicle.Id, parkedAt, ct)) return;
+
+        var leavesLocal = TimeZoneInfo.ConvertTimeFromUtc(next.DepartureUtc, zone);
+        var uses = await chargeUse.ChargeUseAsync(vehicle.Id, now - DeparturePattern.History - TimeSpan.FromDays(1), now, ct);
+        if (ChargeForTomorrow.UsualUsePercent(uses, leavesLocal.DayOfWeek, zone, now) is not { } usual) return;
+        if (!ChargeForTomorrow.IsShort(snapshot, usual)) return;
+
+        var culture = CultureInfo.CurrentUICulture;
+        var body = strings["ChargeForDepartureBody",
+            culture.DateTimeFormat.GetDayName(leavesLocal.DayOfWeek), $"{usual:F0}", $"{soc:F0}", leavesLocal.ToString("t", culture)];
+        await SendAsync(vehicle, [(NotificationCategories.ChargeForDeparture, strings["ChargeForDepartureTitle"], body)],
+            notifications, ct, onceSince: since);
     }
 
     /// <summary>
