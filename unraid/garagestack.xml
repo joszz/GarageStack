@@ -549,6 +549,28 @@
     Mask="true"/>
 
   <Config
+    Name="Weather Forecast Enabled"
+    Target="WEATHER_ENABLED"
+    Default="false"
+    Mode=""
+    Description="Fetches the hourly forecast for where the car is parked from Open-Meteo, so climate schedules that run only when cold or hot can decide on the weather. The parked spot, rounded to about 1 km, is the only thing sent. No API key required. Set to true to switch it on."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">false</Config>
+
+  <Config
+    Name="Weather URL"
+    Target="WEATHER_URL"
+    Default="https://api.open-meteo.com"
+    Mode=""
+    Description="Open-Meteo endpoint, for a self-hosted instance."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">https://api.open-meteo.com</Config>
+
+  <Config
     Name="Dawarich URL"
     Target="DAWARICH_URL"
     Default=""

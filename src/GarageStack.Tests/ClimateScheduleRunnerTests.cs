@@ -23,6 +23,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
     public FixedTimeProvider Clock { get; } = new(Now);
     public FakeCommandClient Car { get; } = new();
     public FakePushSender Push { get; } = new();
+    public FakeWeatherClient Weather { get; } = new();
     public IServiceScopeFactory Scopes { get; }
     public ClimateScheduleRunner Runner { get; }
 
@@ -40,7 +41,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             .BuildServiceProvider();
         Scopes = _services.GetRequiredService<IServiceScopeFactory>();
         Runner = new ClimateScheduleRunner(
-            Scopes, Car, Push, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleRunner>.Instance)
+            Scopes, Car, Push, Weather, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleRunner>.Instance)
         {
             BusyRetryDelay = TimeSpan.Zero,
         };
@@ -81,6 +82,17 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
         db.ClimateSchedules.Add(schedule);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return schedule;
+    }
+
+    /// <summary>Marks the car as parked at <paramref name="latitude"/>, <paramref name="longitude"/>.</summary>
+    public async Task ParkAsync(double latitude, double longitude)
+    {
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var vehicle = await VehicleAsync(db);
+        vehicle.ParkedLatitude = latitude;
+        vehicle.ParkedLongitude = longitude;
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     public async Task AddTelemetryAsync(TimeSpan ago, bool? engineRunning = null, double? exteriorC = null)
@@ -312,6 +324,56 @@ public class ClimateScheduleRunnerTests : IDisposable
         var after = await RunAsync(s => s.OnlyBelowC = 5);
 
         Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+    }
+
+    [Fact]
+    public async Task WithoutARecentReading_TheForecastForTheParkedSpotDecides()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Weather.TemperatureC = 12;
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Empty(_worker.Car.Sent);
+        Assert.Equal(ClimateScheduleOutcome.SkippedTemperature, after.LastRunOutcome);
+        Assert.Equal((52.37, 4.89), Assert.Single(_worker.Weather.Asked));
+    }
+
+    [Fact]
+    public async Task AColdForecast_LetsAColdOnlyScheduleRun()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Weather.TemperatureC = -2;
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+    }
+
+    [Fact]
+    public async Task ARecentReading_WinsOverTheForecast()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(1), exteriorC: 2);
+        _worker.Weather.TemperatureC = 12;
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Empty(_worker.Weather.Asked);
+    }
+
+    [Fact]
+    public async Task WithTheForecastOff_ARunWithoutAReadingGoesAhead()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Weather.Enabled = false;
+        _worker.Weather.TemperatureC = 12;
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Empty(_worker.Weather.Asked);
     }
 
     [Fact]

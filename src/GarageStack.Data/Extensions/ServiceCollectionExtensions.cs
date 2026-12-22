@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITripRepository, TripRepository>();
         services.AddScoped<IHousekeepingRepository, HousekeepingRepository>();
         services.AddGarageStackRdw();
+        services.AddGarageStackWeather();
         services.AddSingleton(sp => DawarichOptions.From(sp.GetRequiredService<IConfiguration>()));
         services.AddHttpClient<IDawarichClient, DawarichApiClient>(client =>
         {
@@ -55,6 +56,12 @@ public static class ServiceCollectionExtensions
             Enabled = sp.GetRequiredService<IConfiguration>().SwitchOrDefault("Rdw:Enabled", fallback: true),
         });
         services.AddSingleton<IRdwClient, DemoRdwClient>();
+        // The forecast is answered by a stand-in too, so it is on unless WEATHER_ENABLED says false.
+        services.AddSingleton(sp => new WeatherOptions
+        {
+            Enabled = sp.GetRequiredService<IConfiguration>().SwitchOrDefault("Weather:Enabled", fallback: true),
+        });
+        services.AddSingleton<IWeatherClient, DemoWeatherClient>();
         services.AddSingleton(new DawarichOptions { Url = "https://demo.invalid", ApiKey = "demo" });
         services.AddSingleton<IDawarichClient, DemoDawarichClient>();
         services.AddRdwLookups();
@@ -98,6 +105,20 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(sp => RdwOptions.From(sp.GetRequiredService<IConfiguration>()));
         services.AddSingleton<IRdwClient, RdwApiClient>();
         return services.AddRdwLookups();
+    }
+
+    // The weather forecast. Switched off (WEATHER_ENABLED unset), the client answers null without
+    // sending anything.
+    private static IServiceCollection AddGarageStackWeather(this IServiceCollection services)
+    {
+        services.AddHttpClient(OpenMeteoApiClient.HttpClientName, client =>
+        {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(UpstreamHttp.UserAgent);
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddSingleton(sp => WeatherOptions.From(sp.GetRequiredService<IConfiguration>()));
+        services.AddSingleton<IWeatherClient, OpenMeteoApiClient>();
+        return services;
     }
 
     private static IServiceCollection AddRdwLookups(this IServiceCollection services)
