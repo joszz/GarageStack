@@ -139,7 +139,7 @@
     <value>Chuva com uma janela aberta</value>
   </data>
   <data name="RainWindowsOpenBody" xml:space="preserve">
-    <value>PrevÃª-se chuva na prÃ³xima hora ({0} mm) e hÃ¡ uma janela aberta: {1}</value>
+    <value>Prevê-se chuva na próxima hora ({0} mm) e há uma janela aberta: {1}</value>
   </data>
   <data name="PositionDriver" xml:space="preserve">
     <value>condutor</value>
