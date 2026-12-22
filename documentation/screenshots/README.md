@@ -50,6 +50,10 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ![Further down the statistics: the energy used per day in kWh as bars, with the efficiency in kWh/100 km as a line over them](desktop-statistics-energy.webp)
 
+### Year in review
+
+![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the places the car went most](desktop-year-review.webp)
+
 ### Trip log
 
 ![The trip log: the month under the title with a filters button beside it, totals per purpose, a compact list of trips with their purpose, times, addresses and distance, and beside it the selected trip's details with its route on a map](desktop-trip-log.webp)
@@ -169,8 +173,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-data-details.webp" alt="The Data dialog on a phone, warning that the car has not reported for over 24 hours" width="180"> | <img src="mobile-climate-run-length.webp" alt="The climate dialog on a phone with climate being switched on, and chips for 10 to 40 minutes" width="180"> | <img src="mobile-climate-run.webp" alt="The climate dialog on a phone during a run, kept on until the run ends with a +10 min button" width="180"> | <img src="mobile-account.webp" alt="The Account dialog on a phone" width="180"> |
 | **12V battery** | **One favourite route** | **Walk-away locking** | **Charging now** |
 | <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charge ring around the car with the time left above it, and the target under the car" width="180"> |
-| **Charge complete** | **Before you leave** | | |
-| <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | | |
+| **Charge complete** | **Before you leave** | **Year in review** | |
+| <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | |
 
 <!-- markdownlint-enable MD033 -->
 

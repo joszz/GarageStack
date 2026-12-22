@@ -1,0 +1,142 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import en from '@/locales/en.json'
+import YearReviewView from '../YearReviewView.vue'
+import { useVehicleStore } from '@/stores/vehicle'
+import { tripLogApi } from '@/services/tripLogApi'
+import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
+import { commutePlacesApi } from '@/services/commutePlacesApi'
+import { logEntry } from '@/services/__tests__/tripLogFixtures'
+import { reviewCardPng, shareOrSave } from '@/utils/yearReviewImage'
+
+vi.mock('@/utils/yearReviewImage', () => ({
+  reviewCardPng: vi.fn<() => Promise<Blob | null>>(),
+  shareOrSave: vi.fn<() => Promise<void>>(),
+}))
+
+// Chart.js draws on a canvas jsdom has none of; the page's own figures are what count here.
+vi.mock('@/components/StatsChartCard.vue', () => ({
+  default: { name: 'StatsChartCard', props: ['title', 'data'], template: '<div class="chart" />' },
+}))
+
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+const VIN = 'FAKEVN00000000001'
+
+function trip(id: number, start: Date, km: number) {
+  return logEntry({
+    id,
+    startedAt: start.toISOString(),
+    endedAt: new Date(start.getTime() + 30 * 60_000).toISOString(),
+    distanceKm: km,
+    endPlace: {
+      road: null,
+      houseNumber: null,
+      city: 'Utrecht',
+      postcode: null,
+      countryCode: 'NL',
+      displayName: null,
+    },
+  })
+}
+
+async function mountView() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: { render: () => null } }],
+  })
+  useVehicleStore().vehicles = [{ id: 1, vin: VIN } as Vehicle]
+  const wrapper = mount(YearReviewView, {
+    global: {
+      plugins: [i18n, router],
+      stubs: {
+        FontAwesomeIcon: true,
+        ViewHeader: { template: '<header class="header-stub"><slot name="actions" /></header>' },
+      },
+    },
+  })
+  await flushPromises()
+  return wrapper
+}
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.clearAllMocks()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 6, 15, 12))
+  vi.spyOn(tripLogApi, 'log').mockResolvedValue([
+    trip(1, new Date(2026, 2, 2, 8), 120),
+    trip(2, new Date(2026, 2, 3, 8), 30),
+  ])
+  vi.spyOn(vehicleApi, 'dailyStats').mockResolvedValue([])
+  vi.spyOn(commutePlacesApi, 'list').mockResolvedValue([])
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('YearReviewView', () => {
+  it('asks for the year so far and shows what it added up to', async () => {
+    const wrapper = await mountView()
+
+    const [, from, to] = vi.mocked(tripLogApi.log).mock.calls[0]!
+    expect(new Date(from)).toEqual(new Date(2026, 0, 1))
+    expect(new Date(to)).toEqual(new Date(2027, 0, 1))
+    // The daily rows stop at today.
+    expect(vi.mocked(vehicleApi.dailyStats).mock.calls[0]![2]).toBe('2026-07-15')
+
+    expect(wrapper.text()).toContain(en.yearReview.longestTrip)
+    expect(wrapper.text()).toContain('150')
+    expect(wrapper.find('.year-review__row').text()).toContain('Utrecht')
+    expect(wrapper.find('.year-review__row').text()).toContain('2 visits')
+  })
+
+  it('opens in January on the year just ended', async () => {
+    vi.setSystemTime(new Date(2027, 0, 5, 12))
+    const wrapper = await mountView()
+    expect((wrapper.find('select').element as HTMLSelectElement).value).toBe('2026')
+  })
+
+  it('asks again for another year, and says when it has no trips', async () => {
+    const wrapper = await mountView()
+    vi.mocked(tripLogApi.log).mockResolvedValue([])
+
+    await wrapper.find('select').setValue('2025')
+    await flushPromises()
+
+    const [, from] = vi.mocked(tripLogApi.log).mock.calls[1]!
+    expect(new Date(from)).toEqual(new Date(2025, 0, 1))
+    expect(wrapper.find('.empty-state').text()).toContain('No trips in 2025.')
+    expect(wrapper.find('.header-stub button').attributes('disabled')).toBeDefined()
+  })
+
+  it('shares the year as a picture', async () => {
+    const png = new Blob(['png'], { type: 'image/png' })
+    vi.mocked(reviewCardPng).mockResolvedValue(png)
+    const wrapper = await mountView()
+
+    await wrapper.find('.header-stub button').trigger('click')
+    await flushPromises()
+
+    const [card] = vi.mocked(reviewCardPng).mock.calls[0]!
+    expect(card.year).toBe('2026')
+    expect(card.stats).toHaveLength(4)
+    expect(card.lines).toContain(`${en.yearReview.topDestination}: Utrecht`)
+    expect(shareOrSave).toHaveBeenCalledWith(png, 'garagestack-2026.png', 'Year in review 2026')
+  })
+
+  it('says so when the picture cannot be made', async () => {
+    vi.mocked(reviewCardPng).mockResolvedValue(null)
+    const wrapper = await mountView()
+
+    await wrapper.find('.header-stub button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').text()).toBe(en.yearReview.shareFailed)
+    expect(shareOrSave).not.toHaveBeenCalled()
+  })
+})

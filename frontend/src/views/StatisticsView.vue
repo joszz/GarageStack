@@ -521,6 +521,15 @@ const skeletonChartCount = computed(
           :options="STATS_PERIOD"
           :desc="t('statistics.periodDesc')"
         />
+        <RouterLink
+          class="btn btn-outline-secondary"
+          :to="{ name: 'yearReview' }"
+          :title="t('yearReview.open')"
+        >
+          <font-awesome-icon icon="calendar-check" /><span class="btn__label">{{
+            t('yearReview.open')
+          }}</span>
+        </RouterLink>
         <EditLayoutButton v-model="editMode" :cards-shown="cardsShown" @reset="resetStatsLayout" />
       </template>
     </ViewHeader>

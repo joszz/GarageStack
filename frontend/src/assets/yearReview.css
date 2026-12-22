@@ -1,0 +1,121 @@
+/* ── Year in review (YearReviewView) ───────────────────────── */
+
+/* The year to look back on, over everything else on the page. */
+.year-review__picker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.year-review__picker label {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.year-review__picker .form-select {
+  width: auto;
+}
+
+.year-review__section {
+  margin-top: 1rem;
+}
+
+/* The monthly chart at a set height: by its width alone it would fill a wide window. */
+.year-review__chart .chart-container__plot {
+  height: 12rem;
+}
+
+@media (width >= 768px) {
+  .year-review__chart .chart-container__plot {
+    height: 16rem;
+  }
+}
+
+/* Every day of the year as a square, a week to a column and Monday on top, coloured by how far the
+   car went. Too wide for a phone, so it scrolls sideways there. */
+.year-review__heatmap-scroll {
+  overflow-x: auto;
+}
+
+.year-review__heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0.6rem, 1fr);
+  gap: 2px;
+  min-width: min-content;
+}
+
+.year-review__day {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--color-surface-2);
+}
+
+.year-review__day--lead {
+  background: none;
+}
+
+.year-review__day--l1 {
+  background: color-mix(in srgb, var(--color-primary) 30%, var(--color-surface-2));
+}
+
+.year-review__day--l2 {
+  background: color-mix(in srgb, var(--color-primary) 55%, var(--color-surface-2));
+}
+
+.year-review__day--l3 {
+  background: color-mix(in srgb, var(--color-primary) 80%, var(--color-surface-2));
+}
+
+.year-review__day--l4 {
+  background: var(--color-primary);
+}
+
+/* Where the car went and what it used in each season, side by side once there is room. */
+.year-review__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (width >= 768px) {
+  .year-review__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.year-review__card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--card-padding);
+  min-width: 0;
+}
+
+.year-review__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A name on the left, its figure on the right; a long name wraps rather than pushing it off. */
+.year-review__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.year-review__row:first-child {
+  border-top: 0;
+}
+
+.year-review__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
