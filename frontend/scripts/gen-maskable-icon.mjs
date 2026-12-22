@@ -2,55 +2,62 @@ import { Resvg } from '@resvg/resvg-js'
 import { writeFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
+import { BRAND_COLORS, MARK_INK, markSvgBody } from '../src/utils/brandMark.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
+// The shortcut icons keep the dark app background with a blue glyph.
 const BG = '#0f1117'
 const FG = '#3b82f6'
 
-// Car path original coordinate space: 512 x 512.
-// Content spans y≈32–490 (centre ≈ 261). We centre that in the canvas and
-// bias slightly upward so the result feels visually balanced.
-// Adaptive icon safe zone = circle radius 40% of image size. The car bounding
-// box corners are at ~344 original units from centre, so scale is capped at
-// size*0.38/344 to keep all corners inside the circle with breathing room.
-// All icons, maskable and non-maskable, use the same layout so they are
-// visually identical regardless of which one the OS or browser picks.
-const carPath =
-  'M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0-64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z'
+// Places the mark, `scale` times its own size, with its ink in the middle of a 64-unit box.
+function placedMark(scale, gColor, sColor) {
+  const cx = MARK_INK.x + MARK_INK.width / 2
+  const cy = MARK_INK.y + MARK_INK.height / 2
+  return `<g transform="translate(32 32) scale(${scale}) translate(${-cx} ${-cy})">${markSvgBody(gColor, sColor)}</g>`
+}
 
-function buildIconSvg(size) {
-  const scale = (size * 0.38) / 344
+// The favicon: the mark on a rounded blue tile. Written as public/logo.svg, which the browser tab,
+// the website and the sign-in page show. `busy` gives the loading favicon its amber tile.
+function buildTileSvg(busy = false) {
+  const tile = busy ? BRAND_COLORS.tileBusy : BRAND_COLORS.tile
+  const route = busy ? BRAND_COLORS.routeOnBusyTile : BRAND_COLORS.routeOnTile
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${tile}"/>${placedMark(1, BRAND_COLORS.onTile, route)}</svg>\n`
+}
 
-  const contentCenterY = 261
-  const carTy = (size / 2 - contentCenterY * scale - size * 0.02).toFixed(2)
-  const carTx = (size / 2 - 256 * scale).toFixed(2)
-  const textY = (parseFloat(carTy) + 490 * scale).toFixed(2)
-  const fontSize = Math.round(size * 0.13)
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" fill="${BG}"/>
-  <path transform="translate(${carTx},${carTy}) scale(${scale.toFixed(4)})" fill="${FG}"
-    d="${carPath}"/>
-  <text x="${size / 2}" y="${textY}" text-anchor="middle"
-        font-family="Arial,sans-serif" font-size="${fontSize}"
-        font-weight="700" letter-spacing="-1" fill="${FG}">GS</text>
-</svg>`
+// App icons: full-bleed blue, purpose "any maskable" in the manifest. Android's adaptive icon
+// keeps only a circle with a radius of 40% of the icon; the mark's farthest point (the top dot) is
+// 32 units from the centre, so 0.76 keeps it inside with a little room. All app icons, maskable or
+// not, use this one layout so they look the same whichever one the OS or browser picks.
+function buildIconSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${BRAND_COLORS.tile}"/>${placedMark(0.76, BRAND_COLORS.onTile, BRAND_COLORS.routeOnTile)}</svg>`
 }
 
 // Android draws a notification badge from its alpha channel alone, tinting it to suit the status
-// bar, so an opaque icon shows as a solid square. The badge is therefore the car alone, in white on
-// transparency: no background, and no "GS", which would be unreadable at status-bar size.
-// The car spans x 0–512, y 32–480 in its own coordinate space.
-function buildBadgeSvg(size) {
-  const scale = (size * 0.9) / 512
-  const tx = ((size - 512 * scale) / 2).toFixed(2)
-  const ty = ((size - 448 * scale) / 2 - 32 * scale).toFixed(2)
+// bar, so an opaque icon shows as a solid square. The badge is therefore the mark alone, all white
+// on transparency, 90% of the badge wide.
+function buildBadgeSvg() {
+  const scale = (64 * 0.9) / MARK_INK.width
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${placedMark(scale, '#ffffff', '#ffffff')}</svg>`
+}
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
-  <path transform="translate(${tx},${ty}) scale(${scale.toFixed(4)})" fill="#ffffff"
-    d="${carPath}"/>
-</svg>`
+// A .ico file holding PNG images, which every browser since IE 11 reads.
+function buildIco(pngs) {
+  const header = Buffer.alloc(6 + 16 * pngs.length)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(pngs.length, 4)
+  let offset = header.length
+  pngs.forEach(({ size, png }, i) => {
+    const entry = 6 + 16 * i
+    header.writeUInt8(size % 256, entry)
+    header.writeUInt8(size % 256, entry + 1)
+    header.writeUInt16LE(1, entry + 4)
+    header.writeUInt16LE(32, entry + 6)
+    header.writeUInt32LE(png.length, entry + 8)
+    header.writeUInt32LE(offset, entry + 12)
+    offset += png.length
+  })
+  return Buffer.concat([header, ...pngs.map(({ png }) => png)])
 }
 
 // Scales the icon path to fill ~72% of the canvas, then centres it.
@@ -99,23 +106,41 @@ const logsIconPath =
 const chargeHistoryIconPath =
   'M192-32c17.7 0 32 14.3 32 32l0 96 128 0 0-96c0-17.7 14.3-32 32-32s32 14.3 32 32l0 96 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l0 48.7c-98.6 8.1-176 90.7-176 191.3 0 27.3 5.7 53.3 16 76.9l0 3.1c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-66.7C165.2 398.1 96 319.1 96 224l0-64c-17.7 0-32-14.3-32-32S78.3 96 96 96l64 0 0-96c0-17.7 14.3-32 32-32zM352 400a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm177.4-77c-5.8-4.2-13.8-4-19.4 .5l-80 64c-5.3 4.2-7.4 11.4-5.1 17.8S433.2 416 440 416l32.9 0-15.9 42.4c-2.5 6.7-.2 14.3 5.6 18.6s13.8 4 19.4-.5l80-64c5.3-4.2 7.4-11.4 5.1-17.8S558.8 384 552 384l-32.9 0 15.9-42.4c2.5-6.7 .2-14.3-5.6-18.6z'
 
-function write(filePath, svg, size, background = BG) {
+function render(svg, size, background = BG) {
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: size },
     ...(background ? { background } : {}),
   })
-  const png = resvg.render().asPng()
-  writeFileSync(filePath, png)
+  return resvg.render().asPng()
+}
+
+function write(filePath, svg, size, background = BG) {
+  writeFileSync(filePath, render(svg, size, background))
+  console.log(`Written: ${filePath}`)
+}
+
+function writeText(filePath, text) {
+  writeFileSync(filePath, text)
   console.log(`Written: ${filePath}`)
 }
 
 const pub = join(__dirname, '..', 'public')
 
-// App icons: full-bleed dark background, purpose: "any maskable" in the manifest
-write(join(pub, 'pwa-64x64.png'), buildIconSvg(64), 64)
-write(join(pub, 'pwa-192x192.png'), buildIconSvg(192), 192)
-write(join(pub, 'pwa-512x512.png'), buildIconSvg(512), 512)
-write(join(pub, 'apple-touch-icon-180x180.png'), buildIconSvg(180), 180)
+// Favicons: the SVG for every browser that takes one, the loading one useFavicon swaps in, and
+// a .ico with the sizes a tab, a bookmark and a Windows shortcut ask for.
+writeText(join(pub, 'logo.svg'), buildTileSvg())
+writeText(join(pub, 'favicon-loading.svg'), buildTileSvg(true))
+writeFileSync(
+  join(pub, 'favicon.ico'),
+  buildIco([16, 32, 48].map((size) => ({ size, png: render(buildTileSvg(), size, null) }))),
+)
+console.log(`Written: ${join(pub, 'favicon.ico')}`)
+
+// App icons
+write(join(pub, 'pwa-64x64.png'), buildIconSvg(), 64)
+write(join(pub, 'pwa-192x192.png'), buildIconSvg(), 192)
+write(join(pub, 'pwa-512x512.png'), buildIconSvg(), 512)
+write(join(pub, 'apple-touch-icon-180x180.png'), buildIconSvg(), 180)
 
 // Shortcut icons
 write(join(pub, 'shortcut-map-96x96.png'), buildShortcutSvg(96, mapIconPath, 384, 512), 96)
@@ -135,4 +160,4 @@ write(
 write(join(pub, 'shortcut-logs-96x96.png'), buildShortcutSvg(96, logsIconPath, 384, 512), 96)
 
 // Notification badge: transparent, so Android can draw its shape (96px is Android's badge size)
-write(join(pub, 'badge-96x96.png'), buildBadgeSvg(96), 96, null)
+write(join(pub, 'badge-96x96.png'), buildBadgeSvg(), 96, null)

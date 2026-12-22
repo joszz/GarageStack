@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#1a1d27"/>
-  <path transform="translate(56, 80) scale(0.78)" fill="#f59e0b"
-    d="M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4
-       c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6
-       c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48
-       c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32
-       c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0-64 0
-       32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
-  <text x="256" y="490" text-anchor="middle" font-family="system-ui,sans-serif"
-        font-size="72" font-weight="700" letter-spacing="-1" fill="#f59e0b">GS</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d97706"/><g transform="translate(32 32) scale(1) translate(-33.6 -32)"><path d="M27.61 42.92 L13.75 42.92 Q9.55 42.92 10.41 38.81 L13.27 25.19 Q14.13 21.08 18.33 21.08 L31.77 21.08" fill="none" stroke-width="6.3" stroke-linejoin="round" stroke="#ffffff"/><path d="M27.19 42.92 L28.96 34.49 Q29.3 32.84 27.62 32.84 L22.58 32.84" fill="none" stroke-width="6.3" stroke-linejoin="round" stroke="#ffffff"/><path d="M55.29 21.08 L41.85 21.08 Q37.65 21.08 36.79 25.19 L36.23 27.89 Q35.36 32 39.56 32 L48.8 32 Q53 32 52.13 36.11 L51.57 38.81 Q50.71 42.92 46.51 42.92 L27.19 42.92" fill="none" stroke-width="6.3" stroke-linejoin="round" stroke="#fde68a"/><circle cx="55.29" cy="21.08" r="4.62" fill="#fde68a"/><circle cx="27.19" cy="42.92" r="4.62" fill="#fde68a"/></g></svg>

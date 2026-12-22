@@ -286,18 +286,25 @@ a.card:hover {
   min-height: var(--topbar-height);
 }
 
+/* The logo tile beside the wordmark, set as in the app: slanted, "Stack" in the light blue. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
   font-size: 1.1rem;
   text-decoration: none;
 }
 
 .brand:hover {
   color: var(--color-text);
+}
+
+.brand-accent {
+  color: var(--color-primary-light);
 }
 
 .topbar-nav {

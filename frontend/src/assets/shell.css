@@ -325,11 +325,8 @@
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
   min-height: var(--page-title-height);
   font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-primary);
   text-decoration: none;
   margin-bottom: 1.5rem;
 

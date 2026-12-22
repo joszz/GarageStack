@@ -1,0 +1,65 @@
+/* The GarageStack logo (BrandLogo.vue): the GS mark beside the wordmark. The mark's shape lives in
+   utils/brandMark.ts, its colours in the --brand-* tokens in main.css. The mark is as tall as the
+   name's capitals plus a little, so the two read as one line. */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand-logo__mark {
+  height: 1.3em;
+  aspect-ratio: 52.6 / 31.2;
+  flex-shrink: 0;
+}
+
+.brand-logo--tile .brand-logo__mark {
+  aspect-ratio: 1;
+}
+
+.brand-logo__g {
+  stroke: var(--brand-mark);
+}
+
+.brand-logo__route {
+  stroke: var(--brand-route);
+}
+
+.brand-logo__dot {
+  fill: var(--brand-route);
+}
+
+.brand-logo__tile {
+  fill: var(--brand-tile);
+}
+
+.brand-logo--tile .brand-logo__g {
+  stroke: var(--brand-on-tile);
+}
+
+.brand-logo--tile .brand-logo__route {
+  stroke: var(--brand-route-on-tile);
+}
+
+.brand-logo--tile .brand-logo__dot {
+  fill: var(--brand-route-on-tile);
+}
+
+.brand-logo__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The wordmark: slanted like the mark, "Garage" in the text colour and "Stack" in the brand blue. */
+.brand-logo__name {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.brand-logo__accent {
+  color: var(--brand-mark);
+}

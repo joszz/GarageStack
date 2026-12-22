@@ -9,6 +9,7 @@ import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import AccountModal from '@/components/AccountModal.vue'
 import AppMeta from '@/components/AppMeta.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 import SettingsButton from '@/components/SettingsButton.vue'
 import SidebarStatus from '@/components/SidebarStatus.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
@@ -295,8 +296,7 @@ watch(
         @click="closeMenuOnLink"
       >
         <RouterLink to="/" class="sidebar-brand">
-          <font-awesome-icon icon="car" />
-          <span>GarageStack</span>
+          <BrandLogo />
         </RouterLink>
         <ul class="sidebar-nav">
           <li class="sidebar-nav__in-bar">

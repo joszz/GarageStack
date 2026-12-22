@@ -10,6 +10,7 @@ import { delay } from '@/utils/async'
 import { useAuthStore } from '@/stores/auth'
 import type { AuthConfigResponse } from '@/services/authApi'
 import SettingsToggle from '@/components/SettingsToggle.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -124,13 +125,9 @@ async function submitLogin() {
   <div class="login-page">
     <section class="login-card" :aria-label="t('auth.formLabel')">
       <div class="login-card__brand">
-        <div class="login-card__brand-icon">
-          <font-awesome-icon icon="car" />
-        </div>
-        <div>
-          <div class="login-card__title">GarageStack</div>
-          <div class="login-card__subtitle">{{ t('auth.subtitle') }}</div>
-        </div>
+        <BrandLogo tile class="login-card__logo">
+          <span class="login-card__subtitle">{{ t('auth.subtitle') }}</span>
+        </BrandLogo>
       </div>
 
       <div v-if="loadingConfig" class="login-status" role="status">
