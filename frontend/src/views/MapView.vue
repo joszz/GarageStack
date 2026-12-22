@@ -502,6 +502,7 @@ onMounted(async () => {
           <LMarker
             v-if="location && selectedTripIndex === null"
             :lat-lng="[location.latitude, location.longitude]"
+            :options="{ title: carLabel ?? undefined, alt: carLabel ?? '' }"
           >
             <LPopup ref="carPopup" :options="{ className: 'car-popup' }">
               <strong class="car-popup__title">{{ carLabel }}</strong>

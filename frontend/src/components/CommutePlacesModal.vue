@@ -75,6 +75,9 @@ const draft = ref<Draft | null>(null)
 const lastChange = ref<CommutePlaceChange | null>(null)
 // Fixed while a place is edited: moving the pin should not pan the map out from under the pointer.
 const mapCenter = ref<[number, number]>(DEFAULT_MAP_CENTER)
+// The pin is placed by clicking the map or dragging it, which the keyboard cannot do, so it is
+// no button to stop at; the hint above the map says what it is for.
+const PIN_OPTIONS = { keyboard: false, alt: '' } as const
 
 const { mapInstance, bindMapReady } = useLeafletMap()
 useBasemap(mapInstance)
@@ -351,7 +354,13 @@ function close() {
         <div class="commute-places__map">
           <LMap :zoom="16" :center="mapCenter" @ready="onMapReady" @click="onMapClick">
             <LCircle v-if="pin" :lat-lng="pin" :radius="draft.radiusMeters" />
-            <LMarker v-if="pin" :lat-lng="pin" draggable @update:lat-lng="moveTo" />
+            <LMarker
+              v-if="pin"
+              :lat-lng="pin"
+              :options="PIN_OPTIONS"
+              draggable
+              @update:lat-lng="moveTo"
+            />
           </LMap>
         </div>
       </div>

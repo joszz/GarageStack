@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
 import { useLeafletMap } from '@/composables/useLeafletMap'
 import { useBasemap } from '@/composables/useBasemap'
-import type { LeafletMap } from '@/utils/leaflet'
+import { STILL_MARKER, type LeafletMap } from '@/utils/leaflet'
 
 const props = defineProps<{
   latitude: number
@@ -42,7 +42,7 @@ function onMapReady(map: LeafletMap): void {
       class="charge-history-map__canvas"
       @ready="onMapReady"
     >
-      <LMarker :lat-lng="[props.latitude, props.longitude]" />
+      <LMarker :lat-lng="[props.latitude, props.longitude]" :options="STILL_MARKER" />
     </LMap>
   </div>
 </template>

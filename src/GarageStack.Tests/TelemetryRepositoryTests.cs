@@ -40,6 +40,44 @@ public class TelemetryRepositoryTests
         Assert.Equal(new BatteryLevel(80, 48, 60), reading);
     }
 
+    // A kWh reading from before last night's charge would set the trip's start against another
+    // moment than its level, and the trip could read as having gained energy.
+    [Fact]
+    public async Task GetBatteryLevelAt_LeavesOutALevelFromLongBeforeTheNewestButKeepsTheCapacity()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+
+        var at = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddDays(-3), HvTotalCapacityKwh = 60 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddHours(-9), HvSocKwh = 20 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(-5), EvSocPercent = 80 });
+        await db.SaveChangesAsync(ct);
+
+        var reading = await new TelemetryRepository(db).GetBatteryLevelAtAsync(vehicle.Id, at, ct);
+
+        Assert.Equal(new BatteryLevel(80, null, 60), reading);
+    }
+
+    [Fact]
+    public async Task GetBatteryLevelAt_IsNullWithoutAnyBatteryReading()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        var at = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.Add(new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = at.AddMinutes(-1), BatteryVoltage = 12.6 });
+        await db.SaveChangesAsync(ct);
+
+        Assert.Null(await new TelemetryRepository(db).GetBatteryLevelAtAsync(vehicle.Id, at, ct));
+    }
+
     [Fact]
     public async Task GetGpsFixes_ReturnsPositionedRowsFromFromUpToTo_OldestFirst()
     {

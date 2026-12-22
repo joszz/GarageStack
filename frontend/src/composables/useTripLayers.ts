@@ -4,7 +4,7 @@ import type { TripMatch } from '@/composables/useTripMatch'
 import type { TelemetrySnapshot, Trip } from '@/services/vehicleApi'
 import { useMapSettingsStore } from '@/stores/settingsMap'
 import { heatLayer as createHeatLayer } from '@/utils/heatLayer'
-import { fitToPoints, L, type LeafletMap } from '@/utils/leaflet'
+import { fitToPoints, L, STILL_MARKER, type LeafletMap } from '@/utils/leaflet'
 import { buildCarMarkerIcon, moveCarMarker } from '@/utils/mapCarIcon'
 import { speedLimitSegments } from '@/utils/speedLimits'
 import { speedSegments, speedToColor, tripColor } from '@/utils/speedColors'
@@ -205,10 +205,15 @@ export function useTripLayers(o: TripLayersOptions) {
     const start = trip.points[0]
     if (!start) return
 
-    startMarker = L.marker([start.latitude, start.longitude], { icon: tripStartIcon() }).addTo(map)
+    // The ends only mark where the trip went; a tap on them reaches the trip's line under them.
+    startMarker = L.marker([start.latitude, start.longitude], {
+      ...STILL_MARKER,
+      icon: tripStartIcon(),
+    }).addTo(map)
 
     if (realIdx === o.activeIndex.value && o.activeCarLatLng.value) {
       endMarker = L.marker(o.activeCarLatLng.value, {
+        ...STILL_MARKER,
         icon: buildCarMarkerIcon(o.status.value?.heading ?? 0),
       }).addTo(map)
       return
@@ -217,7 +222,10 @@ export function useTripLayers(o: TripLayersOptions) {
     const end = trip.points[trip.points.length - 1]
     if (!end) return
 
-    endMarker = L.marker([end.latitude, end.longitude], { icon: tripEndIcon() }).addTo(map)
+    endMarker = L.marker([end.latitude, end.longitude], {
+      ...STILL_MARKER,
+      icon: tripEndIcon(),
+    }).addTo(map)
   }
 
   function fitPoints(pts: [number, number][]) {

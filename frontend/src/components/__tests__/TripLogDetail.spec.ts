@@ -154,6 +154,23 @@ describe('TripLogDetail', () => {
     expect(note.attributes('title')).toBe('Charge level')
   })
 
+  it('says the battery gained energy, not a negative use, when it ends fuller', () => {
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
+    const wrapper = mountDetail(
+      logEntry({
+        batteryStartSocPercent: 50,
+        batteryEndSocPercent: 52,
+        batteryStartHvSocKwh: 32,
+        batteryEndHvSocKwh: 33.3,
+      }),
+    )
+
+    expect(labels(wrapper)).not.toContain('Consumed')
+    expect(figure(wrapper, 'Gained')).toBe('1.3kWh')
+    const notes = wrapper.findAll('.detail-figure__note')
+    expect(notes[notes.length - 1]!.text()).toBe('50% → 52% · 2% gained')
+  })
+
   it('scales the energy to the capacity set for a plug-in hybrid', () => {
     useVehicleStore().vehicles = [{ ...car, vehicleType: 'phev', hvBatteryCapacityKwh: 23 }]
 

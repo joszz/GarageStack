@@ -42,10 +42,11 @@ vi.mock('@/utils/leaflet', () => ({
   L: {
     polyline: (latLngs: unknown, options: Record<string, unknown>) =>
       layer('line', latLngs, options),
-    marker: (latLng: unknown, options: { icon: { html?: string } }) =>
-      layer('marker', latLng, { html: options.icon.html }),
+    marker: (latLng: unknown, options: { icon: { html?: string }; keyboard?: boolean }) =>
+      layer('marker', latLng, { html: options.icon.html, keyboard: options.keyboard }),
     divIcon: (options: { html: string }) => options,
   },
+  STILL_MARKER: { keyboard: false, interactive: false, alt: '' },
   fitToPoints: vi.fn<typeof import('@/utils/leaflet').fitToPoints>(),
 }))
 vi.mock('@/utils/heatLayer', () => ({ heatLayer: () => layer('heat', null) }))
@@ -188,6 +189,11 @@ describe('useTripLayers', () => {
     expect(markers()).toEqual([
       expect.stringContaining('trip-marker--start'),
       expect.stringContaining('trip-marker--end'),
+    ])
+    // They only mark the ends: no button for the keyboard to stop at without a name or a use.
+    expect(drawn.filter((d) => d.kind === 'marker').map((d) => d.options.keyboard)).toEqual([
+      false,
+      false,
     ])
     expect(vi.mocked(fitToPoints).mock.calls[0]![1]).toHaveLength(3)
   })

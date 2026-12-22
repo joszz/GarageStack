@@ -160,12 +160,15 @@ const batteryFigures = computed((): DetailFigure[] => {
   )
   if (start.storedKwh === null || arrival.storedKwh === null) return []
 
+  // A trip can end with more in the battery than it started with (downhill, or a hybrid's engine
+  // charging it), which reads as gained, as the charge level below says, not as a negative use.
+  const used = start.storedKwh - arrival.storedKwh
   return [
     {
       key: 'consumed',
       icon: 'bolt',
-      label: t('tripLog.detail.consumed'),
-      measure: { value: formatNumber(start.storedKwh - arrival.storedKwh), unit: t('common.kwh') },
+      label: used >= 0 ? t('tripLog.detail.consumed') : t('tripLog.detail.gained'),
+      measure: { value: formatNumber(Math.abs(used)), unit: t('common.kwh') },
       note:
         start.socPercent !== null && arrival.socPercent !== null
           ? {

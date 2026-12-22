@@ -36,6 +36,14 @@ const STREET_ZOOM = 15
 export const DEFAULT_MAP_CENTER: [number, number] = [52.3676, 4.9041]
 
 /**
+ * For a marker that only shows a spot and does nothing when tapped. Left to Leaflet's defaults it
+ * would be a focusable button with no name (or "Marker"), which a screen reader announces for
+ * nothing; this way a tap passes through to the map, and the pin's image is left unread, as the
+ * map's own label or the text beside it says where it is.
+ */
+export const STILL_MARKER = { keyboard: false, interactive: false, alt: '' } as const
+
+/**
  * Pixels kept free around what a map frames: the same on every side, or [x, y] from the top-left
  * and bottom-right corners, to stay clear of a button or attribution laid over the map.
  */

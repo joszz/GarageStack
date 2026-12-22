@@ -9,8 +9,9 @@ const clusterLayers: unknown[][] = []
 const clusterCalls: string[] = []
 
 vi.mock('@/utils/leaflet', () => {
-  const marker = (latLng: [number, number]) => ({
+  const marker = (latLng: [number, number], options: unknown) => ({
     latLng,
+    options,
     popup: null as unknown,
     bindPopup(content: unknown) {
       this.popup = content
@@ -260,11 +261,20 @@ describe('createMarker', () => {
   it('builds its popup only when the popup is opened', () => {
     const html = vi.fn<() => string>(() => '<strong>Station</strong>')
 
-    const marker = createMarker(52.1, 5.1, 'poi-marker', 'x', html) as unknown as {
+    const marker = createMarker(52.1, 5.1, 'poi-marker', 'x', 'Station', html) as unknown as {
       popup: () => string
     }
 
     expect(html).not.toHaveBeenCalled()
     expect(marker.popup()).toBe('<strong>Station</strong>')
+  })
+
+  // The marker is a button that opens the popup, so it needs a name a screen reader can give.
+  it('is named after its place', () => {
+    const marker = createMarker(52.1, 5.1, 'poi-marker', 'x', 'Station', () => '') as unknown as {
+      options: { title: string }
+    }
+
+    expect(marker.options.title).toBe('Station')
   })
 })

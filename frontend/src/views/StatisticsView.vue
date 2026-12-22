@@ -11,7 +11,7 @@ import type { Quantity } from '@/utils/units'
 import { vehicleApi } from '@/services/vehicleApi'
 import type { ChargeSession, VehicleAggregateStats } from '@/services/vehicleApi'
 import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
-import { DEFAULT_MAP_CENTER, fitToPoints, type LeafletMap } from '@/utils/leaflet'
+import { DEFAULT_MAP_CENTER, STILL_MARKER, fitToPoints, type LeafletMap } from '@/utils/leaflet'
 import { useLeafletMap } from '@/composables/useLeafletMap'
 import { useBasemap } from '@/composables/useBasemap'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
@@ -711,6 +711,7 @@ const skeletonChartCount = computed(
                 v-for="(spot, i) in parkingCoordinates"
                 :key="i"
                 :lat-lng="[spot.lat, spot.lng]"
+                :options="STILL_MARKER"
               />
             </LMap>
           </div>

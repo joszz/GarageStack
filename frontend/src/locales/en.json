@@ -1186,6 +1186,7 @@
       "speed": "Speed",
       "speedChart": "Speed during the trip",
       "consumed": "Consumed",
+      "gained": "Gained",
       "chargeLevel": "Charge level",
       "percentageUsed": "{percent}% used",
       "percentageGained": "{percent}% gained",

@@ -3,7 +3,14 @@ import '@/assets/dashboard.css'
 import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
-import { L, boundsAroundCar, fitToBounds, fitToPoints, type LeafletMap } from '@/utils/leaflet'
+import {
+  L,
+  STILL_MARKER,
+  boundsAroundCar,
+  fitToBounds,
+  fitToPoints,
+  type LeafletMap,
+} from '@/utils/leaflet'
 import { useLeafletMap } from '@/composables/useLeafletMap'
 import { useBasemap } from '@/composables/useBasemap'
 import { useCarLocation, useParkedAddress } from '@/composables/useCarLocation'
@@ -55,6 +62,7 @@ function buildActiveTripLayers() {
     routeLine = L.polyline(coords, { color: '#3b82f6', weight: 4, opacity: 0.8 }).addTo(map)
   }
   carMarker = L.marker(center.value, {
+    ...STILL_MARKER,
     icon: buildCarMarkerIcon(status.value?.heading ?? 0),
   }).addTo(map)
 }
@@ -147,7 +155,7 @@ onUnmounted(() => {
           class="location-map-card__canvas"
           @ready="onMapReady"
         >
-          <LMarker v-if="!activeTrip" :lat-lng="center" />
+          <LMarker v-if="!activeTrip" :lat-lng="center" :options="STILL_MARKER" />
         </LMap>
         <div v-else class="location-map-card__empty">
           <font-awesome-icon icon="location-dot" />
