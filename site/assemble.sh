@@ -63,6 +63,7 @@ cp "$root"/documentation/screenshots/*.webp "$out/screenshots/"
 cp "$root/frontend/public/logo.svg" \
   "$root/frontend/public/favicon.ico" \
   "$root/frontend/public/apple-touch-icon-180x180.png" \
+  "$root/frontend/public/pwa-512x512.png" \
   "$out/"
 # Served as is: no Jekyll run over the files.
 touch "$out/.nojekyll"
