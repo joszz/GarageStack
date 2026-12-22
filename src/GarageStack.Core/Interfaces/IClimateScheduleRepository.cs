@@ -25,8 +25,14 @@ public interface IClimateScheduleRepository
     /// <returns>false when there is no such schedule.</returns>
     Task<bool> DeleteAsync(int vehicleId, int id, CancellationToken ct = default);
 
-    /// <summary>The switched-on schedules whose next run is at or before <paramref name="nowUtc"/>, with their vehicle.</summary>
+    /// <summary>The switched-on schedules whose next run is at or before <paramref name="nowUtc"/>, with their vehicle and place.</summary>
     Task<IReadOnlyList<ClimateSchedule>> GetDueAsync(DateTime nowUtc, CancellationToken ct = default);
+
+    /// <summary>
+    /// Every switched-on schedule, of any vehicle, that starts before the usual departure: the
+    /// Worker works their next runs out again as the car's routine shows or changes.
+    /// </summary>
+    Task<IReadOnlyList<ClimateSchedule>> ListBeforeDepartureAsync(CancellationToken ct = default);
 
     /// <summary>
     /// Applies <paramref name="claim"/> to <paramref name="due"/> (as <see cref="GetDueAsync"/> read

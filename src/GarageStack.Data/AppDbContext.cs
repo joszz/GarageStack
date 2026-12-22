@@ -341,6 +341,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .WithMany()
              .HasForeignKey(s => s.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
+            // A departure schedule whose place is deleted keeps its settings but has nothing to
+            // learn from, so it does not run until it is given another place.
+            e.HasOne(s => s.Place)
+             .WithMany()
+             .HasForeignKey(s => s.PlaceId)
+             .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<AutoLockRule>(e =>

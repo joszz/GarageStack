@@ -24,6 +24,8 @@ export function toRequest(schedule: ClimateSchedule): ClimateScheduleRequest {
     onlyBelowC: schedule.onlyBelowC,
     onlyAboveC: schedule.onlyAboveC,
     durationMinutes: schedule.durationMinutes,
+    departureLeadMinutes: schedule.departureLeadMinutes,
+    placeId: schedule.placeId,
   }
 }
 

@@ -1454,6 +1454,8 @@
     "notPlanned": "Nothing planned",
     "nextRun": "Next: {when}",
     "seatHeating": "Seat heating",
+    "beforeLeaving": "{minutes} min before leaving {place}",
+    "beforeLeavingSomewhere": "{minutes} min before leaving",
     "activeCount": "None active | 1 active | {n} active",
     "days": {
       "once": "Once",
@@ -1473,6 +1475,7 @@
       "unconfirmed": "No answer",
       "skippedDriving": "Skipped: car in use",
       "skippedTemperature": "Skipped: mild weather",
+      "skippedAway": "Skipped: car not at the place",
       "missed": "Missed"
     },
     "lastRun": {
@@ -1487,6 +1490,13 @@
       "enabled": "Switched on",
       "when": "When",
       "startTime": "Start time",
+      "starts": "Starts",
+      "atSetTime": "At a set time",
+      "beforeLeaving": "Before I usually leave",
+      "place": "Leaving from",
+      "lead": "Start before leaving",
+      "usuallyLeaves": "Usually leaves {place}: {times}. Runs only while the car is parked there.",
+      "noRoutine": "No routine from {place} yet. The car needs to leave it at about the same time on the same weekday, at least 3 times in the last 8 weeks. Until then this schedule does not run.",
       "name": "Name (optional)",
       "namePlaceholder": "e.g. Work",
       "repeat": "Repeat",
@@ -1495,12 +1505,13 @@
       "climate": "Climate",
       "condition": "Condition",
       "onlyColdOrHot": "Only when it is cold or hot",
-      "onlyColdOrHotDesc": "Skips mild days, going by the car's outside temperature from the last 3 hours. Without a recent reading it runs anyway.",
+      "onlyColdOrHotDesc": "Skips mild days, going by the car's outside temperature from the last 3 hours. Without a recent reading it goes by the weather forecast when the server has that switched on, and otherwise runs anyway.",
       "colderThan": "Colder than ({unit})",
       "warmerThan": "Warmer than ({unit})",
       "timingHint": "Starts within a minute of the set time. The car takes up to 30 seconds per setting, so seat heating and the defroster follow shortly after.",
       "zoneHint": "Runs on {zone} time, where this schedule was made.",
       "validationCondition": "Enter at least one outside temperature.",
+      "validationPlace": "Choose the place the car leaves from.",
       "save": "Save schedule"
     }
   },
@@ -1551,7 +1562,10 @@
         "temperatureOutOfRange": "The car takes a temperature from 16 to 28 °C.",
         "seatLevelOutOfRange": "Seat heating runs from off to high.",
         "thresholdOutOfRange": "Outside temperatures must be between -40 and 50 °C.",
-        "conditionAlwaysTrue": "The 'colder than' temperature must be below the 'warmer than' one."
+        "conditionAlwaysTrue": "The 'colder than' temperature must be below the 'warmer than' one.",
+        "departureIncomplete": "Choose the place the car leaves from.",
+        "leadInvalid": "Start 5 to 60 minutes before leaving, in steps of 5.",
+        "placeUnknown": "That place is no longer saved for this car."
       },
       "trip": {
         "notesTooLong": "The notes can be at most 500 characters.",
@@ -1584,7 +1598,8 @@
         "invalidRadius": "The radius must be between 50 and 1000 metres.",
         "labelTooLong": "The name can be at most 60 characters.",
         "labelRequired": "Give the place a name.",
-        "purposeRequired": "Choose what trips to and from this place are for."
+        "purposeRequired": "Choose what trips to and from this place are for.",
+        "timeZoneUnknown": "Your browser's time zone is not known to the server."
       },
       "favouriteRoute": {
         "nameRequired": "Give the route a name.",

@@ -4,7 +4,8 @@ import type {
   IsoWeekday,
 } from '@/services/climateScheduleApi'
 import { MS_PER_DAY, startOfLocalDay } from '@/utils/dates'
-import { DAY_MONTH, formatDate, formatNumber, formatTime } from '@/utils/format'
+import type { UsualDeparture } from '@/services/commutePlacesApi'
+import { DAY_MONTH, formatDate, formatNumber, formatTime, formatTimeOfDay } from '@/utils/format'
 import { CLIMATE_RUN_DEFAULT_MINUTES } from '@/utils/climate'
 import type { UnitFormatter } from '@/utils/units'
 
@@ -13,6 +14,9 @@ type Translate = (key: string, named?: Record<string, unknown>) => string
 export const WEEKDAYS: readonly IsoWeekday[] = [1, 2, 3, 4, 5, 6, 7]
 export const WORKWEEK: readonly IsoWeekday[] = [1, 2, 3, 4, 5]
 export const WEEKEND: readonly IsoWeekday[] = [6, 7]
+
+/** How long before the usual departure a schedule may start, in minutes, as the API checks it. */
+export const DEPARTURE_LEAD = { min: 5, max: 60, step: 5, default: 15 } as const
 
 /** The name of an ISO weekday in the interface language. 1 January 2024 was a Monday. */
 export function weekdayName(day: IsoWeekday, style: 'short' | 'long' = 'short'): string {
@@ -100,6 +104,32 @@ export function settingsSummary(
   return parts.join(' · ')
 }
 
+/**
+ * When a schedule before the usual departure starts: "15 min before leaving Home", or without the
+ * place while it is not known (yet).
+ */
+export function departureLabel(leadMinutes: number, place: string | null, t: Translate): string {
+  const minutes = formatNumber(leadMinutes, 0)
+  return place === null
+    ? t('climateSchedules.beforeLeavingSomewhere', { minutes })
+    : t('climateSchedules.beforeLeaving', { minutes, place })
+}
+
+/**
+ * The usual departures in brief, weekdays that share a time together: "Weekdays 07:40" or
+ * "Mon, Wed 07:40 · Fri 08:10". Empty when there is no routine.
+ */
+export function usualDeparturesSummary(
+  departures: readonly UsualDeparture[],
+  t: Translate,
+): string {
+  const byTime = new Map<string, IsoWeekday[]>()
+  for (const { day, time } of departures) byTime.set(time, [...(byTime.get(time) ?? []), day])
+  return [...byTime]
+    .map(([time, days]) => `${daysSummary(days, t)} ${formatTimeOfDay(time)}`)
+    .join(' · ')
+}
+
 const OUTCOME_VARIANTS: Record<ClimateScheduleOutcome, 'success' | 'warning' | 'danger' | 'info'> =
   {
     running: 'info',
@@ -108,6 +138,7 @@ const OUTCOME_VARIANTS: Record<ClimateScheduleOutcome, 'success' | 'warning' | '
     unconfirmed: 'warning',
     skippedDriving: 'info',
     skippedTemperature: 'info',
+    skippedAway: 'info',
     missed: 'warning',
   }
 

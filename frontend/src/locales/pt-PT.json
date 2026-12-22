@@ -1454,6 +1454,8 @@
     "notPlanned": "Nada previsto",
     "nextRun": "Próximo: {when}",
     "seatHeating": "Aquecimento dos bancos",
+    "beforeLeaving": "{minutes} min antes de sair de {place}",
+    "beforeLeavingSomewhere": "{minutes} min antes de sair",
     "activeCount": "Nenhum ativo | 1 ativo | {n} ativos",
     "days": {
       "once": "Uma vez",
@@ -1473,6 +1475,7 @@
       "unconfirmed": "Sem resposta",
       "skippedDriving": "Ignorado: carro em uso",
       "skippedTemperature": "Ignorado: tempo ameno",
+      "skippedAway": "Ignorado: carro fora do local",
       "missed": "Não executado"
     },
     "lastRun": {
@@ -1487,6 +1490,13 @@
       "enabled": "Ativado",
       "when": "Quando",
       "startTime": "Hora de início",
+      "starts": "Inicia",
+      "atSetTime": "A uma hora definida",
+      "beforeLeaving": "Antes de sair, como de costume",
+      "place": "Saindo de",
+      "lead": "Iniciar antes de sair",
+      "usuallyLeaves": "Costuma sair de {place}: {times}. Só é executado enquanto o carro estiver estacionado aí.",
+      "noRoutine": "Ainda não há rotina de saída de {place}. O carro tem de sair desse local à mesma hora, no mesmo dia da semana, pelo menos 3 vezes nas últimas 8 semanas. Até lá, este agendamento não é executado.",
       "name": "Nome (opcional)",
       "namePlaceholder": "ex.: Trabalho",
       "repeat": "Repetir",
@@ -1495,12 +1505,13 @@
       "climate": "Climatização",
       "condition": "Condição",
       "onlyColdOrHot": "Somente quando estiver frio ou quente",
-      "onlyColdOrHotDesc": "Ignora os dias amenos, com base na temperatura exterior do carro nas últimas 3 horas. Sem uma leitura recente, é executado na mesma.",
+      "onlyColdOrHotDesc": "Ignora os dias amenos, com base na temperatura exterior do carro das últimas 3 horas. Sem uma leitura recente, usa a previsão do tempo quando o servidor tem isso ativado; caso contrário, é executado na mesma.",
       "colderThan": "Mais frio que ({unit})",
       "warmerThan": "Mais quente que ({unit})",
       "timingHint": "Inicia até um minuto após a hora definida. O carro demora até 30 segundos por ajuste, por isso o aquecimento dos bancos e o desembaciador entram logo a seguir.",
       "zoneHint": "É executado na hora de {zone}, onde este agendamento foi criado.",
       "validationCondition": "Informe pelo menos uma temperatura exterior.",
+      "validationPlace": "Escolha o local de onde o carro sai.",
       "save": "Guardar agendamento"
     }
   },
@@ -1551,7 +1562,10 @@
         "temperatureOutOfRange": "O carro aceita temperaturas de 16 a 28 °C.",
         "seatLevelOutOfRange": "O aquecimento dos bancos vai de desligado a alto.",
         "thresholdOutOfRange": "As temperaturas exteriores devem ficar entre -40 e 50 °C.",
-        "conditionAlwaysTrue": "A temperatura de \"mais frio que\" deve ser menor que a de \"mais quente que\"."
+        "conditionAlwaysTrue": "A temperatura de \"mais frio que\" deve ser menor que a de \"mais quente que\".",
+        "departureIncomplete": "Escolha o local de onde o carro sai.",
+        "leadInvalid": "Inicie entre 5 e 60 minutos antes de sair, de 5 em 5.",
+        "placeUnknown": "Esse local já não está guardado para este carro."
       },
       "trip": {
         "notesTooLong": "As observações podem ter no máximo 500 caracteres.",
@@ -1584,7 +1598,8 @@
         "invalidRadius": "O raio deve ficar entre 50 e 1000 metros.",
         "labelTooLong": "O nome pode ter no máximo 60 caracteres.",
         "labelRequired": "Dê um nome ao local.",
-        "purposeRequired": "Escolha para que servem as viagens de e para este local."
+        "purposeRequired": "Escolha para que servem as viagens de e para este local.",
+        "timeZoneUnknown": "O servidor não reconhece o fuso horário do seu navegador."
       },
       "favouriteRoute": {
         "nameRequired": "Dê um nome à rota.",

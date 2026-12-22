@@ -58,6 +58,20 @@ public class ClimateSchedule
     /// </summary>
     public int DurationMinutes { get; set; } = ClimateRunLimits.MinMinutes;
 
+    /// <summary>
+    /// Set when the schedule starts this many minutes before the car usually leaves
+    /// <see cref="Place"/> (<see cref="Helpers.DeparturePattern"/>) rather than at
+    /// <see cref="StartTime"/>; null for a schedule at a set time.
+    /// </summary>
+    public int? DepartureLeadMinutes { get; set; }
+
+    /// <summary>The place a departure schedule learns from and runs at. Null once that place is deleted.</summary>
+    public int? PlaceId { get; set; }
+    public CommutePlace? Place { get; set; }
+
+    /// <summary>Whether it starts before the usual departure rather than at a set time.</summary>
+    public bool StartsBeforeDeparture => DepartureLeadMinutes is not null;
+
     /// <summary>When it runs next, or null while it is switched off.</summary>
     public DateTime? NextRunUtc { get; set; }
 
@@ -171,6 +185,10 @@ public enum ClimateScheduleOutcome
     /// <summary>Not run: GarageStack was not running when it was due.</summary>
     [JsonStringEnumMemberName("missed")]
     Missed,
+
+    /// <summary>Not run: a schedule before the usual departure found the car parked away from its place.</summary>
+    [JsonStringEnumMemberName("skippedAway")]
+    SkippedAway,
 }
 
 public sealed class ClimateScheduleOutcomeJsonConverter()
@@ -188,6 +206,15 @@ public static class ClimateScheduleLimits
     public const double ThresholdMinC = -40;
     public const double ThresholdMaxC = 50;
     public const int FailedCommandMaxLength = 32;
+
+    /// <summary>How long before the usual departure a departure schedule may start, in steps of <see cref="LeadStepMinutes"/>.</summary>
+    public const int LeadMinMinutes = 5;
+    public const int LeadMaxMinutes = 60;
+    public const int LeadStepMinutes = 5;
+    public const int DefaultLeadMinutes = 15;
+
+    public static bool IsValidLead(int minutes) =>
+        minutes is >= LeadMinMinutes and <= LeadMaxMinutes && minutes % LeadStepMinutes == 0;
 
     /// <summary>The gateway's own cap on a failure's detail (GatewayCommandResult).</summary>
     public const int DetailMaxLength = 300;

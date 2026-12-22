@@ -12,11 +12,16 @@ import WeekdayPicker from './WeekdayPicker.vue'
 import TimeOfDaySelect from './TimeOfDaySelect.vue'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useVehicleStore } from '@/stores/vehicle'
+import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import type {
   ClimateSchedule,
   ClimateScheduleRequest,
   IsoWeekday,
 } from '@/services/climateScheduleApi'
+import { commutePlacesApi, type UsualDeparture } from '@/services/commutePlacesApi'
+import { commutePlaceName } from '@/utils/commutePlaces'
+import type { ChipOption } from '@/utils/chips'
+import { formatNumber } from '@/utils/format'
 import { useUnits } from '@/composables/useUnits'
 import { useStoreAction } from '@/composables/useStoreAction'
 import { useMeasureField } from '@/composables/useMeasureField'
@@ -33,12 +38,17 @@ import {
 import { browserTimeZone } from '@/utils/dates'
 import StatusBadge from '@/components/StatusBadge.vue'
 import {
+  DEPARTURE_LEAD,
   WORKWEEK,
   commandLabel,
   daysSummary,
   outcomeVariant,
   runLabel,
+  usualDeparturesSummary,
 } from '@/utils/climateSchedule'
+
+/** Whether a schedule starts at a set time or a while before the car usually leaves a place. */
+type StartMode = 'time' | 'departure'
 
 const props = defineProps<{
   open: boolean
@@ -51,6 +61,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const { t } = useI18n()
 const store = useClimateSchedulesStore()
 const vehicleStore = useVehicleStore()
+const placesStore = useCommutePlacesStore()
 const units = useUnits()
 const { temperatureText, temperatureEdges, modeOptions } = useClimateLabels()
 const {
@@ -69,6 +80,11 @@ const DEFAULT_COLDER_THAN_C = 5
 
 const name = ref('')
 const startTime = ref('07:30')
+const startMode = ref<StartMode>('time')
+const placeId = ref<number | null>(null)
+const leadMinutes = ref<number>(DEPARTURE_LEAD.default)
+// The place's usual departures for the preview: null while they load, or when they could not.
+const usual = ref<UsualDeparture[] | null>(null)
 const days = ref<IsoWeekday[]>([...WORKWEEK])
 const enabled = ref(true)
 const mode = ref<ClimateOnMode>('on')
@@ -88,6 +104,34 @@ const title = computed(() =>
   isEdit.value ? t('climateSchedules.editSchedule') : t('climateSchedules.addSchedule'),
 )
 const temperatureUnit = computed(() => ({ unit: units.value.symbol('temperature') }))
+// A schedule keeps the time zone it was made in, so travelling does not move it.
+const timeZoneId = computed(() => props.schedule?.timeZoneId ?? browserTimeZone())
+
+const startModeOptions = computed<ChipOption<StartMode>[]>(() => [
+  { value: 'time', label: t('climateSchedules.form.atSetTime') },
+  { value: 'departure', label: t('climateSchedules.form.beforeLeaving') },
+])
+// Learning when the car leaves needs a saved place to leave from.
+const offersDeparture = computed(
+  () => placesStore.places.length > 0 || startMode.value === 'departure',
+)
+const selectedPlace = computed(
+  () => placesStore.places.find((place) => place.id === placeId.value) ?? null,
+)
+const leadText = computed(() =>
+  t('control.climateRun.minutes', { minutes: formatNumber(leadMinutes.value, 0) }),
+)
+const departurePreview = computed(() => {
+  const place = selectedPlace.value
+  if (!place || usual.value === null) return null
+  const name = commutePlaceName(place, t)
+  return usual.value.length === 0
+    ? t('climateSchedules.form.noRoutine', { place: name })
+    : t('climateSchedules.form.usuallyLeaves', {
+        place: name,
+        times: usualDeparturesSummary(usual.value, t),
+      })
+})
 
 // The extras show as the climate popup shows them: only for a car that reports them. Before the
 // car has reported anything, all are offered.
@@ -127,6 +171,10 @@ watch(
     const s = props.schedule
     name.value = s?.name ?? ''
     startTime.value = s?.startTime ?? '07:30'
+    startMode.value = s?.departureLeadMinutes != null ? 'departure' : 'time'
+    placeId.value = s?.placeId ?? null
+    leadMinutes.value = s?.departureLeadMinutes ?? DEPARTURE_LEAD.default
+    void placesStore.fetchPlaces(props.vin)
     days.value = s ? [...s.days] : [...WORKWEEK]
     enabled.value = s?.enabled ?? true
     mode.value = s?.mode ?? 'on'
@@ -147,6 +195,26 @@ watch(
     warmerThan.load(s?.onlyAboveC ?? null)
   },
 )
+
+// Before leaving starts from the first place (home, when there is one), as the API lists them.
+watch([startMode, () => placesStore.places], ([mode, places]) => {
+  if (mode === 'departure' && placeId.value === null && places.length > 0)
+    placeId.value = places[0]!.id
+})
+
+// The preview of when the car usually leaves; only the answer for the place still chosen shows.
+let previewRequest = 0
+watch([() => props.open, startMode, placeId], async ([isOpen, mode, id]) => {
+  const request = ++previewRequest
+  usual.value = null
+  if (!isOpen || mode !== 'departure' || id === null) return
+  try {
+    const answer = await commutePlacesApi.departures(props.vin, id, timeZoneId.value)
+    if (request === previewRequest) usual.value = answer.days
+  } catch {
+    // Only a preview: the schedule saves without it.
+  }
+})
 
 // Switching the condition on starts from a frosty morning rather than two empty fields.
 watch(conditionOn, (on) => {
@@ -185,7 +253,6 @@ const lastRun = computed(() => {
   }
 })
 
-// A schedule keeps the time zone it was made in, so travelling does not move it.
 const zoneHint = computed(() => {
   const zone = props.schedule?.timeZoneId
   return zone && zone !== browserTimeZone() ? t('climateSchedules.form.zoneHint', { zone }) : null
@@ -197,6 +264,8 @@ function close() {
 }
 
 function validate(): string | null {
+  if (startMode.value === 'departure' && placeId.value === null)
+    return t('climateSchedules.form.validationPlace')
   if (!conditionOn.value) return null
   const below = colderThan.metric()
   const above = warmerThan.metric()
@@ -207,12 +276,13 @@ function validate(): string | null {
 }
 
 function buildRequest(): ClimateScheduleRequest {
+  const departure = startMode.value === 'departure'
   return {
     name: name.value.trim() || null,
     enabled: enabled.value,
     startTime: startTime.value,
     days: [...days.value].sort((a, b) => a - b),
-    timeZoneId: props.schedule?.timeZoneId ?? browserTimeZone(),
+    timeZoneId: timeZoneId.value,
     mode: mode.value,
     temperatureC: temperatureC.value,
     rearDefroster: offersRearDefroster.value && rearDefroster.value === true,
@@ -221,6 +291,8 @@ function buildRequest(): ClimateScheduleRequest {
     onlyBelowC: conditionOn.value ? colderThan.metric() : null,
     onlyAboveC: conditionOn.value ? warmerThan.metric() : null,
     durationMinutes: durationMinutes.value,
+    departureLeadMinutes: departure ? leadMinutes.value : null,
+    placeId: departure ? placeId.value : null,
   }
 }
 
@@ -270,10 +342,26 @@ async function deleteSchedule() {
 
       <SettingsSection :title="t('climateSchedules.form.when')">
         <div class="form-stack">
+          <div v-if="offersDeparture" class="form-group">
+            <span class="form-group__label">{{ t('climateSchedules.form.starts') }}</span>
+            <ChipGroup
+              v-model="startMode"
+              :options="startModeOptions"
+              :group-label="t('climateSchedules.form.starts')"
+            />
+          </div>
           <div class="form-row">
-            <div class="form-group">
+            <div v-if="startMode === 'time'" class="form-group">
               <label for="climate-schedule-time">{{ t('climateSchedules.form.startTime') }}</label>
               <TimeOfDaySelect id="climate-schedule-time" v-model="startTime" />
+            </div>
+            <div v-else class="form-group">
+              <label for="climate-schedule-place">{{ t('climateSchedules.form.place') }}</label>
+              <select id="climate-schedule-place" v-model="placeId" class="form-select">
+                <option v-for="place in placesStore.places" :key="place.id" :value="place.id">
+                  {{ commutePlaceName(place, t) }}
+                </option>
+              </select>
             </div>
             <div class="form-group">
               <label for="climate-schedule-name">{{ t('climateSchedules.form.name') }}</label>
@@ -287,6 +375,20 @@ async function deleteSchedule() {
               />
             </div>
           </div>
+          <template v-if="startMode === 'departure'">
+            <div class="detail-list">
+              <RangeControl
+                v-model="leadMinutes"
+                icon="hourglass-half"
+                :label="t('climateSchedules.form.lead')"
+                :value-text="leadText"
+                :min="DEPARTURE_LEAD.min"
+                :max="DEPARTURE_LEAD.max"
+                :step="DEPARTURE_LEAD.step"
+              />
+            </div>
+            <p v-if="departurePreview" class="text-muted text-xs">{{ departurePreview }}</p>
+          </template>
           <div class="form-group">
             <span class="form-group__label">{{ t('climateSchedules.form.repeat') }}</span>
             <WeekdayPicker v-model="days" :group-label="t('climateSchedules.form.repeat')" />

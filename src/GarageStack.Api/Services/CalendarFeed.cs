@@ -82,11 +82,14 @@ internal static class CalendarFeed
 
     /// <summary>
     /// The runs after <paramref name="nowUtc"/> up to <paramref name="untilUtc"/>. A schedule without
-    /// weekdays runs once, at the time it holds; a weekly one at every run up to the horizon.
+    /// weekdays runs once, at the time it holds, and one before the usual departure shows its next
+    /// run only; a weekly one at every run up to the horizon.
     /// </summary>
     internal static IEnumerable<DateTime> Runs(ClimateSchedule schedule, TimeZoneInfo zone, DateTime nowUtc, DateTime untilUtc)
     {
-        if (schedule.Days == ClimateScheduleDays.None)
+        // A one-off, or one before the usual departure: only its next run is known, since the runs
+        // after it go by a routine that is still being driven.
+        if (schedule.Days == ClimateScheduleDays.None || schedule.StartsBeforeDeparture)
         {
             if (schedule.NextRunUtc is { } once && once > nowUtc && once <= untilUtc) yield return once;
             yield break;

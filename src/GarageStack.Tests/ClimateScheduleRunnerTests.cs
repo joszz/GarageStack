@@ -2,6 +2,7 @@ using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
+using GarageStack.Data.Services;
 using GarageStack.Worker.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -24,6 +25,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
     public FakeCommandClient Car { get; } = new();
     public FakePushSender Push { get; } = new();
     public FakeWeatherClient Weather { get; } = new();
+    public FakeDepartureSource Departures { get; } = new();
     public IServiceScopeFactory Scopes { get; }
     public ClimateScheduleRunner Runner { get; }
 
@@ -38,6 +40,9 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             .AddScoped<ITelemetryRepository>(sp => new TelemetryRepository(sp.GetRequiredService<AppDbContext>(), time: Clock))
             .AddScoped<IClimateScheduleRepository, ClimateScheduleRepository>()
             .AddScoped<IClimateRunRepository, ClimateRunRepository>()
+            .AddScoped<ICommutePlaceRepository, CommutePlaceRepository>()
+            .AddSingleton<IDepartureSource>(Departures)
+            .AddScoped<DepartureLookup>()
             .BuildServiceProvider();
         Scopes = _services.GetRequiredService<IServiceScopeFactory>();
         Runner = new ClimateScheduleRunner(
@@ -82,6 +87,18 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
         db.ClimateSchedules.Add(schedule);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return schedule;
+    }
+
+    /// <summary>Saves the car's home, 250 m across, at <paramref name="latitude"/>, <paramref name="longitude"/>.</summary>
+    public async Task<CommutePlace> AddHomeAsync(double latitude = 52.37, double longitude = 4.89)
+    {
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var vehicle = await VehicleAsync(db);
+        var home = new CommutePlace { VehicleId = vehicle.Id, Kind = CommutePlaceKind.Home, Latitude = latitude, Longitude = longitude };
+        db.CommutePlaces.Add(home);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return home;
     }
 
     /// <summary>Marks the car as parked at <paramref name="latitude"/>, <paramref name="longitude"/>.</summary>
@@ -412,6 +429,68 @@ public class ClimateScheduleServiceTests : IDisposable
         Assert.Equal(new DateTime(2026, 10, 16, 5, 30, 0), after.NextRunUtc);
         Assert.Equal(ClimateScheduleTestWorker.Now.UtcDateTime, after.LastRunAt);
         Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+    }
+
+    [Fact]
+    public async Task ADueDepartureSchedule_MovesOnToTheNextUsualDeparture()
+    {
+        var home = await _worker.AddHomeAsync();
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Departures.LeaveOnWeekdays(ClimateScheduleTestWorker.Now.UtcDateTime, new TimeOnly(7, 45));
+        var schedule = await _worker.AddScheduleAsync(s =>
+        {
+            s.Days = ClimateScheduleDays.Monday | ClimateScheduleDays.Friday;
+            s.DepartureLeadMinutes = 15;
+            s.PlaceId = home.Id;
+        });
+
+        await PassAsync(_worker.Service());
+
+        var after = await _worker.ReadAsync(schedule.Id);
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        // Monday 12 October, 07:30 in Amsterdam: a quarter of an hour before 07:45.
+        Assert.Equal(new DateTime(2026, 10, 12, 5, 30, 0), after.NextRunUtc);
+    }
+
+    [Fact]
+    public async Task ADepartureScheduleWithoutARoutine_GetsItsFirstRunOnceOneShows()
+    {
+        var home = await _worker.AddHomeAsync();
+        var schedule = await _worker.AddScheduleAsync(s =>
+        {
+            s.DepartureLeadMinutes = 15;
+            s.PlaceId = home.Id;
+            s.NextRunUtc = null;
+        });
+        var service = _worker.Service();
+
+        await PassAsync(service);
+        Assert.Null((await _worker.ReadAsync(schedule.Id)).NextRunUtc);
+
+        // An hour on, with a routine of 07:50 on weekdays: next Friday, 07:35.
+        _worker.Departures.LeaveOnWeekdays(ClimateScheduleTestWorker.Now.UtcDateTime, new TimeOnly(7, 50));
+        _worker.Clock.Advance(ClimateScheduleService.DepartureRefreshInterval);
+        await PassAsync(service);
+
+        Assert.Equal(new DateTime(2026, 10, 16, 5, 35, 0), (await _worker.ReadAsync(schedule.Id)).NextRunUtc);
+    }
+
+    [Fact]
+    public async Task ADepartureSchedule_SkipsACarParkedAwayFromItsPlace()
+    {
+        var home = await _worker.AddHomeAsync();
+        await _worker.ParkAsync(52.16, 5.39);
+        _worker.Departures.LeaveOnWeekdays(ClimateScheduleTestWorker.Now.UtcDateTime, new TimeOnly(7, 45));
+        var schedule = await _worker.AddScheduleAsync(s =>
+        {
+            s.DepartureLeadMinutes = 15;
+            s.PlaceId = home.Id;
+        });
+
+        await PassAsync(_worker.Service());
+
+        Assert.Empty(_worker.Car.Sent);
+        Assert.Equal(ClimateScheduleOutcome.SkippedAway, (await _worker.ReadAsync(schedule.Id)).LastRunOutcome);
     }
 
     [Fact]

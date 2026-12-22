@@ -22,4 +22,16 @@ public static class ClimateScheduleConditions
         var warmEnough = outside > schedule.OnlyAboveC;
         return coldEnough || warmEnough ? null : ClimateScheduleOutcome.SkippedTemperature;
     }
+
+    /// <summary>
+    /// Whether a schedule before the usual departure finds the car parked away from its place (or
+    /// its place deleted): warming a car at the office for a departure from home helps nobody. A
+    /// car whose parked spot is not known is taken to be there.
+    /// </summary>
+    public static bool IsAway(ClimateSchedule schedule, double? parkedLatitude, double? parkedLongitude)
+    {
+        if (!schedule.StartsBeforeDeparture) return false;
+        if (schedule.Place is not { } place) return true;
+        return parkedLatitude is { } lat && parkedLongitude is { } lon && !CommuteRule.IsWithin(place, lat, lon);
+    }
 }

@@ -10,6 +10,11 @@ import { useVehicleStore } from '@/stores/vehicle'
 import type { Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { DetailModalStub } from './stubs'
+import {
+  commutePlacesApi,
+  type CommutePlace,
+  type UsualDepartures,
+} from '@/services/commutePlacesApi'
 
 vi.mock('@/services/climateScheduleApi', () => ({
   climateScheduleApi: {
@@ -19,6 +24,26 @@ vi.mock('@/services/climateScheduleApi', () => ({
     delete: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   },
 }))
+
+const savedPlaces = vi.hoisted(() => ({ list: [] as CommutePlace[] }))
+
+vi.mock('@/services/commutePlacesApi', () => ({
+  commutePlacesApi: {
+    list: vi.fn<() => Promise<CommutePlace[]>>(() => Promise.resolve(savedPlaces.list)),
+    departures: vi.fn<() => Promise<UsualDepartures>>(),
+  },
+}))
+
+const HOME: CommutePlace = {
+  id: 3,
+  kind: 'home',
+  label: null,
+  purpose: null,
+  latitude: 52.37,
+  longitude: 4.89,
+  radiusMeters: 250,
+  notify: false,
+}
 
 const carSettings = vi.hoisted(() => ({ defaultMinutes: 10 }))
 
@@ -76,7 +101,68 @@ describe('ClimateScheduleFormModal', () => {
     vi.clearAllMocks()
     vi.mocked(climateScheduleApi.create).mockResolvedValue(schedule())
     vi.mocked(climateScheduleApi.update).mockResolvedValue(schedule())
+    vi.mocked(commutePlacesApi.departures).mockResolvedValue({ days: [] })
     carSettings.defaultMinutes = 10
+    savedPlaces.list = []
+  })
+
+  describe('before the usual departure', () => {
+    beforeEach(() => {
+      savedPlaces.list = [HOME]
+    })
+
+    it('offers it only once the car has a saved place', async () => {
+      savedPlaces.list = []
+      const wrapper = await openForm()
+      await flushPromises()
+
+      expect(wrapper.text()).not.toContain('Before I usually leave')
+    })
+
+    it('starts from home, previews the routine and saves the lead time and place', async () => {
+      vi.mocked(commutePlacesApi.departures).mockResolvedValue({
+        days: [1, 2, 3, 4, 5].map((day) => ({ day: day as 1, time: '07:40' })),
+      })
+      const wrapper = await openForm()
+      await flushPromises()
+
+      await button(wrapper, 'Before I usually leave').trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('#climate-schedule-time').exists()).toBe(false)
+      expect((wrapper.find('#climate-schedule-place').element as HTMLSelectElement).value).toBe('3')
+      expect(commutePlacesApi.departures).toHaveBeenLastCalledWith(
+        'FAKEVN00000000001',
+        3,
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+      )
+      expect(wrapper.text()).toContain('Usually leaves Home: Weekdays')
+      await save(wrapper)
+
+      const request = vi.mocked(climateScheduleApi.create).mock.calls[0]![1]
+      expect(request.departureLeadMinutes).toBe(15)
+      expect(request.placeId).toBe(3)
+    })
+
+    it('says when the place has no routine yet', async () => {
+      const wrapper = await openForm(schedule({ departureLeadMinutes: 30, placeId: 3 }))
+      await flushPromises()
+
+      expect(wrapper.text()).toContain('No routine from Home yet')
+      expect(wrapper.text()).toContain('30 min')
+    })
+
+    it('saves a set time again once switched back, without the place', async () => {
+      const wrapper = await openForm(schedule({ departureLeadMinutes: 30, placeId: 3 }))
+      await flushPromises()
+
+      await button(wrapper, 'At a set time').trigger('click')
+      await save(wrapper)
+
+      const request = vi.mocked(climateScheduleApi.update).mock.calls[0]![2]
+      expect(request.departureLeadMinutes).toBeNull()
+      expect(request.placeId).toBeNull()
+    })
   })
 
   it("starts a new schedule on the car's default length, and saves the one chosen", async () => {
@@ -120,6 +206,8 @@ describe('ClimateScheduleFormModal', () => {
       onlyBelowC: null,
       onlyAboveC: null,
       durationMinutes: 10,
+      departureLeadMinutes: null,
+      placeId: null,
     })
     expect(wrapper.emitted('close')).toHaveLength(1)
   })

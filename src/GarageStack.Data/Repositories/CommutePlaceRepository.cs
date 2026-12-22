@@ -35,6 +35,15 @@ public class CommutePlaceRepository(AppDbContext db) : ICommutePlaceRepository
         var place = await db.CommutePlaces.FirstOrDefaultAsync(p => p.Id == id && p.VehicleId == vehicleId, ct);
         if (place is null) return false;
 
+        // A schedule that ran before leaving it has no departure left to go by: it is switched off
+        // and kept as a schedule at a set time, for the user to set again.
+        foreach (var schedule in await db.ClimateSchedules.Where(s => s.PlaceId == id).ToListAsync(ct))
+        {
+            schedule.PlaceId = null;
+            schedule.DepartureLeadMinutes = null;
+            schedule.Enabled = false;
+            schedule.NextRunUtc = null;
+        }
         db.CommutePlaces.Remove(place);
         await db.SaveChangesAsync(ct);
         return true;

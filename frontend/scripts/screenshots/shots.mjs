@@ -123,6 +123,14 @@ export const SHOTS = [
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
   // The climate schedules and the maintenance, with what comes up next of both.
   { file: 'planner', path: '/planner' },
+  // A climate schedule that starts a quarter of an hour before the car usually leaves home, with
+  // the weekday routine learned from its trips.
+  {
+    file: 'climate-schedule-departure',
+    path: '/planner',
+    detail: true,
+    prepare: openDepartureSchedule,
+  },
   // Climate kept on longer than the car's own 10 minutes: choosing how long, and a run going on.
   {
     file: 'climate-run-length',
@@ -552,6 +560,14 @@ async function openAutoLockSettings(page) {
   await page
     .getByText('Lock when left unlocked', { exact: true })
     .evaluate((label) => label.closest('.settings-toggle').scrollIntoView({ block: 'start' }))
+  await page.waitForTimeout(500)
+}
+
+// The demo's Work schedule, which starts before the car usually leaves home, opened from its card
+// once the preview of the routine has come in.
+async function openDepartureSchedule(page) {
+  await page.locator('.status-card', { hasText: 'before leaving Home' }).first().click()
+  await page.getByText(/^Usually leaves Home/).waitFor()
   await page.waitForTimeout(500)
 }
 

@@ -46,6 +46,13 @@ public sealed class ClimateScheduleRunner(
     /// <summary>Runs <paramref name="schedule"/>, as read when it was due, with its vehicle.</summary>
     public async Task RunAsync(ClimateSchedule schedule, CancellationToken ct)
     {
+        if (ClimateScheduleConditions.IsAway(schedule, schedule.Vehicle.ParkedLatitude, schedule.Vehicle.ParkedLongitude))
+        {
+            logger.LogInformation("Climate schedule {ScheduleId} skipped: the car is not parked at its place", schedule.Id);
+            await RecordAsync(schedule, new RunResult(ClimateScheduleOutcome.SkippedAway, null, null), ct);
+            return;
+        }
+
         var (engineRunning, exteriorC) = await ReadConditionsAsync(schedule.VehicleId, ct);
         if (ClimateScheduleConditions.SkipReason(schedule, engineRunning, exteriorC) is { } skipped)
         {
