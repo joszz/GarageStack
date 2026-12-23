@@ -1571,7 +1571,8 @@
     "tomorrow": "Tomorrow",
     "atDistance": "At {distance}",
     "climate": "Climate on",
-    "apk": "APK expires"
+    "apk": "APK expires",
+    "registration": "Registration"
   },
   "climateSchedules": {
     "title": "Climate schedules",

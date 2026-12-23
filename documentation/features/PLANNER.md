@@ -67,7 +67,7 @@ For a car with a Dutch licence plate: when the APK runs out, its open recalls an
 1. Set `RDW_ENABLED=true`. Until then nothing is sent, and none of this shows.
 2. Enter the plate under **Settings > Vehicle > Licence plate**, with or without dashes. It is looked up at once, and then once a day.
 
-The **APK & recalls** card shows the days left and the number of open recalls. Click it for the APK date, the insurance, each recall with what can happen and what the dealer does about it, and those already repaired. The recall texts are the RDW's own, in Dutch.
+The planner's **Registration** panel shows all three. On the dashboard, the **APK & recalls** card shows the days left and the number of open recalls. Open either for the APK date, the insurance, each recall with what can happen and what the dealer does about it, and those already repaired. The recall texts are the RDW's own, in Dutch.
 
 The plate is the only thing sent, with the RDW's own codes for its recalls. **Remove** clears it, along with what the RDW said. The other settings are in [`CONFIGURATION.md`](../CONFIGURATION.md#dutch-registration-rdw), and the notifications under [Maintenance and registration](NOTIFICATIONS.md#maintenance-and-registration).
 

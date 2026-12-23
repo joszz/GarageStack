@@ -1571,7 +1571,8 @@
     "tomorrow": "Demain",
     "atDistance": "À {distance}",
     "climate": "Clim. activée",
-    "apk": "Expiration de l'APK"
+    "apk": "Expiration de l'APK",
+    "registration": "Immatriculation"
   },
   "climateSchedules": {
     "title": "Programmations de la climatisation",

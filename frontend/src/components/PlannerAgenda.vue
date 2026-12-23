@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import PlannerDateTile from '@/components/PlannerDateTile.vue'
 import PlannerRow from '@/components/PlannerRow.vue'
 import PlannerSection from '@/components/PlannerSection.vue'
 import { useUnits } from '@/composables/useUnits'
@@ -7,11 +8,10 @@ import { useConnection } from '@/composables/useConnection'
 import { relativeDay, type AgendaEntry } from '@/utils/agenda'
 import { runLabel, settingsSummary } from '@/utils/climateSchedule'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
-import { DAY_MONTH, formatDate } from '@/utils/format'
 import { ODOMETER_FORMAT } from '@/utils/units'
 
-// The planner's "Coming up": the day each next thing falls on, what it is, and how far off. A
-// schedule or a maintenance item opens where it is kept; the APK only says when it runs out.
+// The planner's "Coming up": the day each next thing falls on, what it is, and how far off. Each
+// opens where it is kept: the schedule's form, the item's history, what the RDW says.
 
 const props = defineProps<{
   entries: readonly AgendaEntry[]
@@ -25,22 +25,9 @@ const { t } = useI18n()
 const units = useUnits()
 const connection = useConnection()
 
-// Changing a schedule needs the server; a maintenance item's history is read from what is kept.
+// Changing a schedule needs the server; the rest is read from what is kept.
 function opens(entry: AgendaEntry): boolean {
-  if (entry.kind === 'climate') return connection.reachable
-  return entry.kind === 'maintenance'
-}
-
-/** The day on the tile, its month under it, with the year when that is not this one. */
-function tile(at: Date): { day: string; month: string } {
-  const thisYear = at.getFullYear() === new Date().getFullYear()
-  return {
-    day: formatDate(at, { day: 'numeric' }),
-    month: formatDate(at, {
-      month: DAY_MONTH.month,
-      ...(thisYear ? {} : { year: 'numeric' }),
-    }),
-  }
+  return entry.kind !== 'climate' || connection.reachable
 }
 
 function when(entry: AgendaEntry): string {
@@ -87,10 +74,7 @@ function detail(entry: AgendaEntry): string {
         @open="emit('select', entry)"
       >
         <template #tile>
-          <template v-if="entry.at">
-            <span class="planner-agenda__day">{{ tile(entry.at).day }}</span>
-            <span class="planner-agenda__month">{{ tile(entry.at).month }}</span>
-          </template>
+          <PlannerDateTile v-if="entry.at" :at="entry.at" />
           <!-- Due by distance alone: no day to show. -->
           <font-awesome-icon v-else icon="road" />
         </template>

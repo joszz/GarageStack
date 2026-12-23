@@ -8,13 +8,22 @@ defineProps<{
   opens?: boolean
   /** Switched off: there, but not counting. */
   off?: boolean
+  /** Wants a look: its tile stands out. */
+  warns?: boolean
 }>()
 
 const emit = defineEmits<{ open: [] }>()
 </script>
 
 <template>
-  <li class="planner-row" :class="{ 'planner-row--opens': opens, 'planner-row--off': off }">
+  <li
+    class="planner-row"
+    :class="{
+      'planner-row--opens': opens,
+      'planner-row--off': off,
+      'planner-row--warns': warns,
+    }"
+  >
     <component
       :is="opens ? 'button' : 'div'"
       :type="opens ? 'button' : undefined"
