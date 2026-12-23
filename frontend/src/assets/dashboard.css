@@ -158,6 +158,7 @@
 }
 
 .location-map-card__expand,
+.location-map-card__live,
 .location-map-card__directions {
   width: 32px;
   height: 32px;
@@ -174,6 +175,7 @@
 }
 
 .location-map-card__expand:hover,
+.location-map-card__live:hover,
 .location-map-card__directions:hover {
   background: var(--color-surface-2);
 }

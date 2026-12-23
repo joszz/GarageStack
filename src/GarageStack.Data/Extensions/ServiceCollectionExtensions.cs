@@ -86,6 +86,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICommutePlaceRepository, CommutePlaceRepository>();
         services.AddScoped<IVehicleDriverRepository, VehicleDriverRepository>();
         services.AddScoped<IVehicleTyresRepository, VehicleTyresRepository>();
+        services.AddScoped<ILiveTripLinkRepository, LiveTripLinkRepository>();
         services.AddScoped<DepartureLookup>();
         services.AddScoped<IChargeUseSource, TripChargeUseSource>();
         services.AddScoped<FrostDefrostBooker>();

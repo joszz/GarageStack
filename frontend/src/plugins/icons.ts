@@ -117,6 +117,7 @@ export {
   faTemperatureHalf,
   faTemperatureLow,
   faThermometerHalf,
+  faTowerBroadcast,
   faTrash,
   faTriangleExclamation,
   faTruckPickup,

@@ -1,0 +1,63 @@
+/* ── Live trip link (LiveTripView) ─────────────────────────── */
+
+/* A page of its own, without the app around it: who sent it, where the drive is, and the map
+   filling the rest of the screen. */
+.live-trip {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.live-trip__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.live-trip__title {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.live-trip__status {
+  min-width: 0;
+}
+
+.live-trip__status p {
+  margin: 0;
+}
+
+.live-trip__live {
+  color: var(--color-success);
+  margin-right: 0.35rem;
+}
+
+.live-trip__map {
+  position: relative;
+  flex: 1;
+  min-height: 18rem;
+}
+
+.live-trip__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Nothing to show on a map yet, or any more: a large symbol where it would be. */
+.live-trip__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 4rem;
+  opacity: 0.4;
+}

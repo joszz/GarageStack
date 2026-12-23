@@ -73,6 +73,9 @@ internal static class ApiHostingExtensions
             // The calendar feed is opened by the token in its address, so guessing one is held back
             // the same way. A calendar app fetches it a few times an hour at most.
             opts.AddPolicy(CalendarEndpoints.RateLimitPolicy, FixedWindowPerIp(TimeSpan.FromMinutes(5), permitLimit: 30));
+            // A live trip link's page asks every 15 seconds while it is open: room for a few people
+            // behind one address following the same drive, and no more for anyone guessing tokens.
+            opts.AddPolicy(LiveTripEndpoints.RateLimitPolicy, FixedWindowPerIp(TimeSpan.FromMinutes(1), permitLimit: 30));
 
             // Browser error reports: a page stuck in an error loop must not fill the log files.
             // The page itself caps what it sends; this caps what a misbehaving one could.

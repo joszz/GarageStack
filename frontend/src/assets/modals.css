@@ -463,3 +463,53 @@
   min-width: 0;
   font-size: 0.75rem;
 }
+
+/* ── Live trip links (LiveTripLinksModal) */
+
+.live-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.live-links__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* The address just made: small, so the whole token fits, and selectable on a tap. */
+.live-links .live-links__url {
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.live-links__send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.live-links .live-links__heading {
+  margin: 0.5rem 0 0;
+}
+
+.live-links__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.live-links__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.live-links__row:first-child {
+  border-top: 0;
+}
