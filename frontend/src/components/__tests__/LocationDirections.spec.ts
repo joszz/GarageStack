@@ -4,6 +4,7 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import nl from '@/locales/nl.json'
 import es from '@/locales/es.json'
+import fr from '@/locales/fr.json'
 import pt from '@/locales/pt.json'
 import ptPT from '@/locales/pt-PT.json'
 import type { CarLocation } from '@/utils/carLocation'
@@ -22,12 +23,12 @@ const location: CarLocation = {
 
 function mountDirections(
   point: CarLocation | null = location,
-  locale: 'en' | 'nl' | 'es' | 'pt' | 'pt-PT' = 'en',
+  locale: 'en' | 'nl' | 'es' | 'fr' | 'pt' | 'pt-PT' = 'en',
 ) {
   const i18n = createI18n({
     legacy: false,
     locale,
-    messages: { en, nl, es, pt, 'pt-PT': ptPT },
+    messages: { en, nl, es, fr, pt, 'pt-PT': ptPT },
   })
   return mount(LocationDirections, {
     props: { location: point, open: true },
@@ -103,21 +104,24 @@ describe('LocationDirections', () => {
     expect(getCurrentPosition).not.toHaveBeenCalled()
   })
 
-  it.each(['en', 'nl', 'es', 'pt', 'pt-PT'] as const)('shows the controls in %s', (locale) => {
-    const wrapper = mountDirections(location, locale)
-    const messages = { en, nl, es, pt, 'pt-PT': ptPT }[locale]
+  it.each(['en', 'nl', 'es', 'fr', 'pt', 'pt-PT'] as const)(
+    'shows the controls in %s',
+    (locale) => {
+      const wrapper = mountDirections(location, locale)
+      const messages = { en, nl, es, fr, pt, 'pt-PT': ptPT }[locale]
 
-    expect(wrapper.text()).toContain(messages.directions.osm)
-    expect(wrapper.text()).toContain(messages.directions.google)
-    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe(messages.directions.open)
-    expect(wrapper.text()).toContain(messages.directions.mapApp)
-  })
+      expect(wrapper.text()).toContain(messages.directions.osm)
+      expect(wrapper.text()).toContain(messages.directions.google)
+      expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe(messages.directions.open)
+      expect(wrapper.text()).toContain(messages.directions.mapApp)
+    },
+  )
 
   it('updates the dialog when its language changes', async () => {
     const i18n = createI18n({
       legacy: false,
       locale: 'en',
-      messages: { en, nl, es, pt, 'pt-PT': ptPT },
+      messages: { en, nl, es, fr, pt, 'pt-PT': ptPT },
     })
     const wrapper = mount(LocationDirections, {
       props: { location, open: true },

@@ -100,6 +100,11 @@ public class DrivingSummaryServiceTests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("nl");
             Assert.Equal(("Jouw oktober: 1.312 km", "12 ritten · 81,3 L brandstof · 6,2 L/100 km"),
                 DrivingSummaryService.Compose(month, figures, strings));
+
+            // "En" and not "Votre" or "Le mois de": it reads right before every French month.
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+            Assert.Equal(("En octobre\u00a0: 1\u202f312 km", "12 trajets · 81,3 L de carburant · 6,2 L/100 km"),
+                DrivingSummaryService.Compose(month, figures, strings));
         }
         finally
         {

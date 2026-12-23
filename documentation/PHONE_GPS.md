@@ -54,7 +54,7 @@ the browser never asks for the location. GarageStack's own nginx sends that.
      the host's LAN address and Dawarich's published port.
    - Prefer HTTPS outside a trusted private network. Redirects are refused; supply the final URL.
 5. Open GarageStack's **Settings > Phone GPS** tab for the selected vehicle (**GPS** in Dutch,
-   Spanish and Portuguese; on a small screen, swipe the tab row sideways to reach it). The tab only appears once
+   Spanish, French and Portuguese; on a small screen, swipe the tab row sideways to reach it). The tab only appears once
    both environment variables are set. If the connection check fails, it stays so you can retry.
 6. Check the connection status and identify your phone in the tracker list. GarageStack shows
    each tracker's ID and last-seen time. The ID is Dawarich's `tracker_id`, falling back to

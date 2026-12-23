@@ -26,6 +26,7 @@ export const i18n = createI18n({
 const loadMessages: Record<Exclude<Locale, 'en'>, () => Promise<{ default: typeof en }>> = {
   nl: () => import('./locales/nl.json'),
   es: () => import('./locales/es.json'),
+  fr: () => import('./locales/fr.json'),
   pt: () => import('./locales/pt.json'),
   'pt-PT': () => import('./locales/pt-PT.json'),
 }

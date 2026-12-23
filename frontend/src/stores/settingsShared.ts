@@ -20,7 +20,7 @@ export type ThemeChoice = Theme | 'system'
  * An interface language. A code names only the language, and a country is added only where the
  * language has variants: `pt` is Brazilian Portuguese, `pt-PT` European Portuguese.
  */
-export type Locale = 'en' | 'nl' | 'es' | 'pt' | 'pt-PT'
+export type Locale = 'en' | 'nl' | 'es' | 'fr' | 'pt' | 'pt-PT'
 
 /**
  * The car's two paints as `#rrggbb`: the body (its sides, and the stripes between the roof ribs)
@@ -260,6 +260,7 @@ export function browserLocale(): Locale {
   const lang = navigator.language.toLowerCase()
   if (lang.startsWith('nl')) return 'nl'
   if (lang.startsWith('es')) return 'es'
+  if (lang.startsWith('fr')) return 'fr'
   if (lang.startsWith('pt-') && !lang.startsWith('pt-br')) return 'pt-PT'
   return lang.startsWith('pt') ? 'pt' : 'en'
 }

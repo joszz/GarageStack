@@ -11,6 +11,7 @@ import type { HourCycle, Region } from '@/utils/region'
 function languageLocale(locale: Locale): string {
   if (locale === 'nl') return 'nl-NL'
   if (locale === 'es') return 'es-ES'
+  if (locale === 'fr') return 'fr-FR'
   return locale === 'en' ? 'en-US' : localeTag(locale)
 }
 

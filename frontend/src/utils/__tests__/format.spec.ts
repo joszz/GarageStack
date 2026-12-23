@@ -55,6 +55,14 @@ describe('format', () => {
     expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 de septiembre')
   })
 
+  it('writes numbers and dates in French conventions', () => {
+    i18n.global.locale.value = 'fr'
+
+    expect(numberLocale()).toBe('fr-FR')
+    expect(formatNumber(24852.4, 1, true)).toBe('24\u202f852,4')
+    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 septembre')
+  })
+
   it('writes numbers and dates in Brazilian Portuguese conventions', () => {
     i18n.global.locale.value = 'pt'
 

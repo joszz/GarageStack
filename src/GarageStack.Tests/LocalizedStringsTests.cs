@@ -73,6 +73,27 @@ public class LocalizedStringsTests
     }
 
     [Fact]
+    public void NotificationStrings_ResolveFrench_WhenUiCultureIsFrench()
+    {
+        var strings = WorkerLocalizer.Notifications();
+
+        var title = WithUiCulture("fr", () => strings["EngineStartTitle"]);
+
+        Assert.False(title.ResourceNotFound);
+        Assert.Equal("Moteur d\u00e9marr\u00e9", title.Value);
+    }
+
+    [Fact]
+    public void ChargeForDeparture_NamesTheDayInAFrenchSentence()
+    {
+        var strings = WorkerLocalizer.Notifications();
+
+        var body = WithUiCulture("fr", () => strings["ChargeForDepartureBody", "mardi", "34", "31", "07:40"]);
+
+        Assert.StartsWith("Vos trajets du mardi consomment g\u00e9n\u00e9ralement environ 34\u00a0%", body.Value);
+    }
+
+    [Fact]
     public void NotificationStrings_ResolvePortuguese_WhenUiCultureIsPortuguese()
     {
         var strings = WorkerLocalizer.Notifications();
@@ -119,6 +140,17 @@ public class LocalizedStringsTests
 
         Assert.False(locked.ResourceNotFound);
         Assert.Equal("Bloqueado", locked.Value);
+    }
+
+    [Fact]
+    public void WidgetStrings_ResolveFrench_WhenUiCultureIsFrench()
+    {
+        var strings = Resolve<WidgetStrings>();
+
+        var locked = WithUiCulture("fr", () => strings["Locked"]);
+
+        Assert.False(locked.ResourceNotFound);
+        Assert.Equal("Verrouill\u00e9e", locked.Value);
     }
 
     [Fact]
