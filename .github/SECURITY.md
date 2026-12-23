@@ -72,6 +72,7 @@ This project follows a coordinated vulnerability disclosure model. Good-faith se
 - Sessions are encrypted, HTTP-only, `SameSite=Strict` cookies, revoked server-side on logout
 - Plain HTTP on a LAN is the documented default. Put a TLS-terminating proxy in front for anything reachable from outside the LAN. `AUTH_COOKIE_SECURE=auto`, the default, then marks the session cookie Secure, so it is only sent over HTTPS
 - Read-only API tokens (`Authorization: Bearer gs_...`) are stored as SHA-256 hashes only. A token can only `GET`, cannot manage tokens, and cannot read the full data export or the server logs, which need a signed-in session. Tokens do not expire; revoke unused ones under Settings
+- A live drive link shows one drive to whoever holds it, without signing in. Its token is stored as a SHA-256 hash only, travels in a header rather than the address, and has its own rate limit. The link shows the position and the route since it was made only while the car drives, and ends when the car parks, after at most 12 hours, or when stopped
 - CORS is restricted to the configured origin, and state-changing requests carrying an `Origin` header are rejected unless it matches
 
 ### Frontend

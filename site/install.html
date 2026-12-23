@@ -107,6 +107,7 @@
           <div class="code-block" data-label="Shell">
             <pre><code>docker run -d \
   --name garagestack \
+  --security-opt no-new-privileges:true \
   -p 8080:80 \
   -v ./garagestack-data:/data \
   -e SAIC_USER=your@email.com \
