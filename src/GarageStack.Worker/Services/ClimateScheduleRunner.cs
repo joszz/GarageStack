@@ -37,6 +37,19 @@ public sealed class ClimateScheduleRunner(
     internal TimeSpan BusyRetryDelay { get; init; } = BusyCarRetry.DefaultDelay;
 
     /// <summary>
+    /// How often a command that starts climate goes again when the car answered that it did not
+    /// carry it out (<see cref="CommandAnswer.InstructionFailed"/>). Seen on mornings after the car
+    /// slept through the night. The last try goes about 8 minutes after the first.
+    /// </summary>
+    internal const int InstructionFailedRetries = 3;
+
+    /// <summary>
+    /// The wait before such a command goes again: longer than for a busy car, since the car was not
+    /// busy but out of reach, and waking it takes more than one command's length.
+    /// </summary>
+    internal TimeSpan InstructionFailedRetryDelay { get; init; } = TimeSpan.FromMinutes(2);
+
+    /// <summary>
     /// How a run went: its outcome, the command that failed or went unanswered, if any, and when
     /// the car switched climate on, if it did.
     /// </summary>
@@ -137,13 +150,15 @@ public sealed class ClimateScheduleRunner(
     }
 
     // Stops at the first command the car refuses or does not answer: a car that is asleep or out
-    // of reach takes none of the rest either. A car that is only busy gets the command again first.
+    // of reach takes none of the rest either. A car that is only busy gets the command again first,
+    // and so, until climate is on, does one that did not carry it out. Once climate is on the car is
+    // awake, and an extra it does not carry out is most likely one it does not have.
     internal async Task<RunResult> SendCommandsAsync(ClimateSchedule schedule, CancellationToken ct)
     {
         DateTime? startedAt = null;
         foreach (var step in ClimateSchedulePlan.For(schedule))
         {
-            var answer = await SendStepAsync(schedule, step, ct);
+            var answer = await SendStepAsync(schedule, step, retryFailed: startedAt is null, ct);
             if (answer is { Answered: true, Success: true })
             {
                 if (step.Command == ClimateSchedulePlan.ClimateCommand) startedAt = time.GetUtcNow().UtcDateTime;
@@ -159,16 +174,26 @@ public sealed class ClimateScheduleRunner(
         return new RunResult(ClimateScheduleOutcome.Started, null, null, startedAt);
     }
 
-    private Task<CommandAnswer> SendStepAsync(ClimateSchedule schedule, ScheduledCommand step, CancellationToken ct)
+    private async Task<CommandAnswer> SendStepAsync(
+        ClimateSchedule schedule, ScheduledCommand step, bool retryFailed, CancellationToken ct)
     {
         // Until the car's account is known, no command can be addressed to it.
-        if (schedule.Vehicle.SaicUser is null) return Task.FromResult(new CommandAnswer(true, false, null));
+        if (schedule.Vehicle.SaicUser is null) return new CommandAnswer(true, false, null);
 
-        return commands.SendWhenFreeAsync(schedule.Vehicle.Vin, step.Command, step.Value, BusyRetryDelay, time,
-            retry => logger.LogInformation(
-                "Climate schedule {ScheduleId}: the car was busy, sending {Command} again in {Seconds}s ({Retry}/{Retries})",
-                schedule.Id, step.Command, BusyRetryDelay.TotalSeconds, retry, BusyRetries),
-            ct);
+        for (var retry = 1; ; retry++)
+        {
+            var answer = await commands.SendWhenFreeAsync(schedule.Vehicle.Vin, step.Command, step.Value, BusyRetryDelay, time,
+                busyRetry => logger.LogInformation(
+                    "Climate schedule {ScheduleId}: the car was busy, sending {Command} again in {Seconds}s ({Retry}/{Retries})",
+                    schedule.Id, step.Command, BusyRetryDelay.TotalSeconds, busyRetry, BusyRetries),
+                ct);
+            if (!retryFailed || !answer.InstructionFailed || retry > InstructionFailedRetries) return answer;
+
+            logger.LogInformation(
+                "Climate schedule {ScheduleId}: the car did not carry out {Command}, sending it again in {Seconds}s ({Retry}/{Retries})",
+                schedule.Id, step.Command, InstructionFailedRetryDelay.TotalSeconds, retry, InstructionFailedRetries);
+            await Task.Delay(InstructionFailedRetryDelay, time, ct);
+        }
     }
 
     private async Task RecordAsync(ClimateSchedule schedule, RunResult result, CancellationToken ct)

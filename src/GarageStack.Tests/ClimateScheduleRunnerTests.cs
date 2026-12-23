@@ -49,6 +49,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             Scopes, Car, Push, Weather, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleRunner>.Instance)
         {
             BusyRetryDelay = TimeSpan.Zero,
+            InstructionFailedRetryDelay = TimeSpan.Zero,
         };
     }
 
@@ -174,6 +175,9 @@ public class ClimateScheduleRunnerTests : IDisposable
     // What the car answers, through the gateway, when another command is still running.
     private const string CarBusy = "return code: 8, message: Other remote command in progress. Please try again later.(3)";
 
+    // What the car answered on mornings after a night's sleep, and what one without the feature answers.
+    private const string InstructionFailed = "return code: 4, message: The remote control instruction failed, please try again later.";
+
     private readonly ClimateScheduleTestWorker _worker = new();
 
     public void Dispose() => _worker.Dispose();
@@ -276,6 +280,7 @@ public class ClimateScheduleRunnerTests : IDisposable
 
     [Theory]
     [InlineData(true, false, CarBusy, true)]
+    [InlineData(true, false, InstructionFailed, false)]
     [InlineData(true, false, "return code: 80, message: something else", false)]
     [InlineData(true, false, "vehicle offline", false)]
     [InlineData(true, false, null, false)]
@@ -283,6 +288,68 @@ public class ClimateScheduleRunnerTests : IDisposable
     public void OnlyARefusalWithTheBusyCode_MeansTheCarIsBusy(bool answered, bool success, string? detail, bool busy)
     {
         Assert.Equal(busy, new CommandAnswer(answered, success, detail).CarBusy);
+    }
+
+    // A car that slept through the night can answer code 4 to the climate command, and take it a little later.
+    [Fact]
+    public async Task AClimateCommandNotCarriedOut_GoesAgainAfterAWhile_AndStarts()
+    {
+        _worker.Car.FirstAnswers["climate"] = new([new(true, false, InstructionFailed), new(true, false, InstructionFailed)]);
+
+        var after = await RunAsync();
+
+        Assert.Equal([("climate-temperature", "21"), ("climate", "on"), ("climate", "on"), ("climate", "on")], _worker.Car.Sent);
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Equal("Climate is on", Assert.Single(_worker.Push.Sent).Title);
+    }
+
+    [Fact]
+    public async Task ACarBusyAndThenNotCarryingItOut_GetsBothRetries()
+    {
+        _worker.Car.FirstAnswers["climate"] = new([new(true, false, CarBusy), new(true, false, InstructionFailed)]);
+
+        var after = await RunAsync();
+
+        Assert.Equal(3, _worker.Car.Sent.Count(s => s.Command == "climate"));
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+    }
+
+    [Fact]
+    public async Task AClimateCommandNotCarriedOutAfterEveryRetry_IsFailed_WithItsReason()
+    {
+        _worker.Car.Answers["climate"] = new CommandAnswer(true, false, InstructionFailed);
+
+        var after = await RunAsync(s => s.RearDefroster = true);
+
+        Assert.Equal(1 + ClimateScheduleRunner.InstructionFailedRetries, _worker.Car.Sent.Count(s => s.Command == "climate"));
+        Assert.DoesNotContain(_worker.Car.Sent, s => s.Command == "rear-defroster");
+        Assert.Equal(ClimateScheduleOutcome.Failed, after.LastRunOutcome);
+        Assert.Equal(InstructionFailed, after.LastRunDetail);
+        Assert.Equal("Climate did not start", Assert.Single(_worker.Push.Sent).Title);
+    }
+
+    // Once climate is on the car is awake: an extra it does not carry out is most likely one it does not have.
+    [Fact]
+    public async Task AnExtraNotCarriedOutAfterClimateStarted_IsNotSentAgain()
+    {
+        _worker.Car.Answers["seat-left"] = new CommandAnswer(true, false, InstructionFailed);
+
+        var after = await RunAsync(s => s.SeatLeftLevel = 2);
+
+        Assert.Single(_worker.Car.Sent, s => s.Command == "seat-left");
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Equal("seat-left", after.LastRunFailedCommand);
+    }
+
+    [Theory]
+    [InlineData(true, false, InstructionFailed, true)]
+    [InlineData(true, false, CarBusy, false)]
+    [InlineData(true, false, "return code: 40, message: something else", false)]
+    [InlineData(true, true, InstructionFailed, false)]
+    [InlineData(false, false, null, false)]
+    public void OnlyARefusalWithCode4_MeansTheInstructionFailed(bool answered, bool success, string? detail, bool failed)
+    {
+        Assert.Equal(failed, new CommandAnswer(answered, success, detail).InstructionFailed);
     }
 
     [Fact]
