@@ -45,8 +45,9 @@
 }
 
 /* The car's data being fetched, or the car asked for fresh data (RefreshBar): a line in the accent
-   colour over the top bar's bottom border, and over the open menu, as that is where Refresh is
-   pressed. It runs fast, then ever slower, towards the end meanwhile, then fills the bar and fades.
+   colour over the top bar's bottom border. With the menu open it shows over the dimmed page, and
+   runs behind the menu. It runs fast, then ever slower, towards the end meanwhile, then fills the
+   bar and fades.
    Phone only: a desktop has the Refresh button, which turns, in view all the time. */
 .refresh-bar {
   --refresh-bar-height: 2px;

@@ -121,14 +121,15 @@
   --z-edit-bar: 250;
   --z-drawer: 300;
   --z-drawer-backdrop: 1000;
-  --z-drawer-open: 1001;
+
+  /* The line under the phone's top bar shows over the dimmed page, beside the open menu, but runs
+     behind the menu itself. */
+  --z-refresh-bar: 1001;
+  --z-drawer-open: 1002;
 
   /* The phone's bottom bar stays over the dimmed page with its menu sheet open, which slides out
      from under it, so More can close the sheet again and the other pages are a tap away. */
-  --z-bottom-bar: 1002;
-
-  /* The line under the phone's top bar runs over the open menu too, where Refresh is pressed. */
-  --z-refresh-bar: 1003;
+  --z-bottom-bar: 1003;
   --z-modal: 1100;
   --z-dropdown: 1200;
   --z-toast: 2000;
@@ -1175,7 +1176,8 @@ body,
      with the menu button, or a sheet from the bottom with the bottom bar (below). Shut, it is out
      of the tab order and away from a screen reader too, once it has slid off. As the drawer, its
      right edge is the only one against the page: the others are the screen's, so the top border
-     the sidebar has beside the page goes, and with it the pixel its padding left for it. */
+     the sidebar has beside the page goes, and with it the pixel its padding left for it. It keeps
+     its open layer until it has slid off, so the refresh line does not cross it on the way. */
   .sidebar {
     position: fixed;
     top: 0;
@@ -1185,7 +1187,8 @@ body,
     visibility: hidden;
     transition:
       transform 0.25s ease,
-      visibility 0s linear 0.25s;
+      visibility 0s linear 0.25s,
+      z-index 0s linear 0.25s;
     border-top-width: 0;
     padding-top: var(--title-top);
   }
