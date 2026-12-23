@@ -506,6 +506,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -567,6 +568,24 @@
 .sidebar-connection-btn {
   flex: 1;
   min-width: 0;
+}
+
+/* Every state but "Online" can take more words than fit beside Refresh and the info button, so
+   those may wrap to a second line within the button's own height. The two longest are set smaller,
+   for the one long word they have in some languages. */
+.sidebar-connection-btn:not(.sidebar-connection-btn--online) {
+  gap: 0.5rem;
+  padding-block: 0;
+}
+
+.sidebar-connection-btn:not(.sidebar-connection-btn--online) .sidebar-footer__text {
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.sidebar-connection-btn.sidebar-connection-btn--signedOut .sidebar-footer__text,
+.sidebar-connection-btn.sidebar-connection-btn--unknown .sidebar-footer__text {
+  font-size: 0.72rem;
 }
 
 /* The connection keeps the colour its line had: green online, red offline or signed out, amber

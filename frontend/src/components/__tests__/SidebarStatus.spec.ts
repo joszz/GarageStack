@@ -95,13 +95,25 @@ describe('SidebarStatus', () => {
 
   it.each<[RowProps, string, string]>([
     [{ available: false }, 'offline', 'common.offline'],
-    [{ available: true, gatewaySignedOut: true }, 'signedOut', 'vehicle.gatewaySignedOut'],
+    [{ available: true, gatewaySignedOut: true }, 'signedOut', 'carStatus.signedOut'],
     [{ available: null }, 'unknown', 'carStatus.unknown'],
   ])('names the connection %o as %s', (props, state, text) => {
     const button = mountRow(props).get('.sidebar-connection-btn')
 
     expect(button.classes()).toContain(`sidebar-connection-btn--${state}`)
     expect(button.text()).toBe(text)
+  })
+
+  // The button has room for a few words only: the rest is in its title and in the dialog.
+  it('keeps the full text of a failed MG sign-in for the title and the dialog', () => {
+    const wrapper = mountRow({ available: true, gatewaySignedOut: true })
+    const button = wrapper.get('.sidebar-connection-btn')
+
+    expect(button.attributes('title')).toBe('vehicle.gatewaySignedOut')
+    expect(wrapper.findComponent({ name: 'ConnectionModal' }).props('car')).toEqual({
+      state: 'signedOut',
+      text: 'vehicle.gatewaySignedOut',
+    })
   })
 
   // Without the server nothing new arrives, so the car's last state would pass for the current one.

@@ -370,6 +370,11 @@
   padding-inline: 0.4rem;
 }
 
+/* A long one-word purpose keeps its word inside its chip; the other two give up the room. */
+.trip-log-detail__purpose > .trip-log-purpose {
+  min-width: min-content;
+}
+
 /* Two drivers' phones went along: the line under the drivers asks which of them drove. */
 .trip-log-detail__ask-driver {
   display: flex;

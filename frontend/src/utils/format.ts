@@ -91,6 +91,12 @@ export function formatNumber(value: number, decimals = 1, grouped = false): stri
   })
 }
 
+/** A change with its sign in front: "+0.12", "−0.04", or "±0.00" when nothing moved. */
+export function formatChange(value: number, decimals = 1): string {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '±'
+  return `${sign}${formatNumber(Math.abs(value), decimals)}`
+}
+
 /**
  * A value marked as approximate, "≈ 21", when it was worked out rather than reported by the car.
  * Nothing (null) stays nothing.

@@ -9,7 +9,7 @@ import { useStatisticsCharts } from '@/composables/useStatisticsCharts'
 import { useAuxBatteryWarning } from '@/composables/useAuxBatteryWarning'
 import { recentDailyStats, useHistoryDays } from '@/composables/useHistoryDays'
 import { parseLocalDate } from '@/utils/period'
-import { DAY_MONTH, formatDate, formatNumber } from '@/utils/format'
+import { DAY_MONTH, formatChange, formatDate, formatNumber } from '@/utils/format'
 import { batteryDaysBelow, batteryVoltageChange, lowestBatteryDay } from '@/utils/statistics'
 
 // The 12 V battery over the last month, opened from its dashboard card: where it rested each day
@@ -75,8 +75,7 @@ const trend = computed(() => {
   if (change === null) return null
   // Hundredths, as the statistics page's 12 V trend shows it: a week's average moves by less than
   // the tenth a single reading does.
-  const sign = change > 0 ? '+' : change < 0 ? '−' : '±'
-  const text = `${sign}${formatNumber(Math.abs(change), 2)} V`
+  const text = `${formatChange(change, 2)} V`
   if (Math.abs(change) <= STEADY_VOLTS) return { text, key: 'steady', alert: false }
   return change < 0 ? { text, key: 'dropping', alert: true } : { text, key: 'rising', alert: false }
 })

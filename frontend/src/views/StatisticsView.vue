@@ -24,7 +24,7 @@ import StatusCard from '@/components/StatusCard.vue'
 import StatsChartCard from '@/components/StatsChartCard.vue'
 import EditableCardSlot from '@/components/EditableCardSlot.vue'
 import EditLayoutButton from '@/components/EditLayoutButton.vue'
-import { formatHour, formatNumber } from '@/utils/format'
+import { formatChange, formatHour, formatNumber } from '@/utils/format'
 import { resolveStatsPeriod } from '@/utils/statsPeriod'
 import { formatPeriodRange, periodQuery, STATS_PERIOD } from '@/utils/period'
 import {
@@ -218,7 +218,7 @@ const parkingLocations = computed(() =>
 
 const batteryVoltageTrend = computed(() => {
   const delta = batteryVoltageChange(store.dailyStats)
-  return delta === null ? null : `${delta > 0 ? '+' : ''}${delta} V`
+  return delta === null ? null : `${formatChange(delta, 2)} V`
 })
 
 const batteryVoltageDisplay = computed(() => {

@@ -1870,6 +1870,7 @@
   "carStatus": {
     "unknown": "Estado desconhecido",
     "noServer": "Sem ligação",
+    "signedOut": "MG sem sessão",
     "connectionLabel": "Ligação: {status}",
     "connectionTitle": "Ligação",
     "carSection": "Carro",
