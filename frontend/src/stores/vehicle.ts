@@ -74,27 +74,45 @@ export const useVehicleStore = defineStore('vehicle', () => {
   const liveTrail = shallowRef<readonly TripPoint[]>([])
   const tripSummaries = shallowRef<TripSummary[]>([])
   const { loading, withLoading } = useLoadingTracker()
-  // Command requests on their way to the API.
-  const sendingCount = ref(0)
+  // Commands whose request is on its way to the API, once per request.
+  const sendingCommands = ref<string[]>([])
   // Commands the API took that the gateway has not answered yet, once per useVehicleCommand
   // waiting on one: the request returns at once, the car takes up to ~30s.
   const awaitingAnswer = ref<string[]>([])
   // Any command still busy, which turns the favicon orange.
-  const anySending = computed(() => sendingCount.value > 0 || awaitingAnswer.value.length > 0)
+  const anySending = computed(
+    () => sendingCommands.value.length > 0 || awaitingAnswer.value.length > 0,
+  )
+  // Fresh data on its way: a fetch, or a refresh asked of the car from any screen, from the press
+  // until the gateway answers. Turns the Refresh icon and runs the line under a phone's top bar.
+  const refreshing = computed(
+    () =>
+      loading.value ||
+      sendingCommands.value.includes('refresh') ||
+      awaitingAnswer.value.includes('refresh'),
+  )
+
+  function withoutOne(commands: string[], command: string): string[] {
+    const index = commands.indexOf(command)
+    return index < 0 ? commands : commands.filter((_, i) => i !== index)
+  }
+
+  function markSending(command: string) {
+    sendingCommands.value = [...sendingCommands.value, command]
+  }
+
+  function clearSending(command: string) {
+    sendingCommands.value = withoutOne(sendingCommands.value, command)
+  }
 
   function markAwaitingAnswer(command: string) {
     awaitingAnswer.value = [...awaitingAnswer.value, command]
   }
 
   function clearAwaitingAnswer(command: string) {
-    const index = awaitingAnswer.value.indexOf(command)
-    if (index >= 0) awaitingAnswer.value = awaitingAnswer.value.filter((_, i) => i !== index)
+    awaitingAnswer.value = withoutOne(awaitingAnswer.value, command)
   }
 
-  /** Whether a command was sent, from any screen, and the gateway has not answered it yet. */
-  function isAwaitingAnswer(command: string): boolean {
-    return awaitingAnswer.value.includes(command)
-  }
   // Each fetch action gets its own error ref so concurrent calls (e.g. Promise.all on
   // mount) can't have one action's success silently overwrite another action's error.
   const vehiclesError = ref<Error | null>(null)
@@ -472,7 +490,8 @@ export const useVehicleStore = defineStore('vehicle', () => {
     tripSummaries,
     loading,
     anySending,
-    sendingCount,
+    refreshing,
+    sendingCommands,
     awaitingAnswer,
     vehiclesError,
     statusError,
@@ -499,8 +518,9 @@ export const useVehicleStore = defineStore('vehicle', () => {
     applyLiveStatus,
     notifyTripCompleted,
     applyCommandResult,
+    markSending,
+    clearSending,
     markAwaitingAnswer,
     clearAwaitingAnswer,
-    isAwaitingAnswer,
   }
 })

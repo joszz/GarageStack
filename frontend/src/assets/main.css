@@ -126,6 +126,9 @@
   /* The phone's bottom bar stays over the dimmed page with its menu sheet open, which slides out
      from under it, so More can close the sheet again and the other pages are a tap away. */
   --z-bottom-bar: 1002;
+
+  /* The line under the phone's top bar runs over the open menu too, where Refresh is pressed. */
+  --z-refresh-bar: 1003;
   --z-modal: 1100;
   --z-dropdown: 1200;
   --z-toast: 2000;
@@ -1075,6 +1078,10 @@ body,
   /* Show the top and bottom bars. */
   .mobile-topbar {
     display: flex;
+  }
+
+  .refresh-bar {
+    display: block;
   }
 
   .bottom-nav {

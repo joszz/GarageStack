@@ -1,36 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { SPIN_TURN_MS } from '../useSpin'
 import { useRefresh } from '../useRefresh'
 
 interface StoreState {
   activeVin: string | null
-  loading: boolean
-  awaitingAnswer: string[]
-  isAwaitingAnswer: (command: string) => boolean
+  refreshing: boolean
 }
 const store = vi.hoisted(() => ({ state: null as StoreState | null }))
 const command = vi.hoisted(() => ({
   send: vi.fn<(vin: string, command: string, mode: string) => void>(),
-  sending: null as { value: string | null } | null,
 }))
 const connection = vi.hoisted(() => ({ reachable: true }))
 
 vi.mock('@/stores/vehicle', () => ({ useVehicleStore: () => store.state }))
 vi.mock('@/composables/useVehicleCommand', () => ({
-  useVehicleCommand: () => ({ send: command.send, sending: command.sending }),
+  useVehicleCommand: () => ({ send: command.send }),
 }))
 vi.mock('@/composables/useConnection', () => ({ useConnection: () => connection }))
 
 beforeEach(() => {
-  const state: StoreState = reactive({
-    activeVin: 'FAKEVN00000000001',
-    loading: false,
-    awaitingAnswer: [],
-    isAwaitingAnswer: (name: string) => state.awaitingAnswer.includes(name),
-  })
-  store.state = state
-  command.sending = ref<string | null>(null)
+  store.state = reactive({ activeVin: 'FAKEVN00000000001', refreshing: false })
   command.send.mockClear()
   connection.reachable = true
 })
@@ -49,18 +39,14 @@ describe('useRefresh', () => {
     expect(command.send).toHaveBeenCalledWith('FAKEVN00000000001', 'refresh', 'force')
   })
 
-  it('waits while a refresh runs, whether the store loads or the command is out', async () => {
+  // Also one sent from another screen, as the store knows of them all.
+  it('waits while a refresh runs', async () => {
     const { refreshing, disabled } = useRefresh()
 
-    store.state!.loading = true
+    store.state!.refreshing = true
     await nextTick()
     expect(refreshing.value).toBe(true)
     expect(disabled.value).toBe(true)
-
-    store.state!.loading = false
-    command.sending!.value = 'refresh'
-    await nextTick()
-    expect(refreshing.value).toBe(true)
   })
 
   // The command is out in a moment: the icon turns from the press for a whole turn, and a second
@@ -70,9 +56,9 @@ describe('useRefresh', () => {
     const { refresh, refreshing, disabled } = useRefresh()
 
     refresh()
-    command.sending!.value = 'refresh'
+    store.state!.refreshing = true
     await nextTick()
-    command.sending!.value = null
+    store.state!.refreshing = false
     await nextTick()
     expect(refreshing.value).toBe(true)
     expect(disabled.value).toBe(true)
@@ -88,31 +74,15 @@ describe('useRefresh', () => {
     const { refresh, refreshing, disabled } = useRefresh()
 
     refresh()
-    store.state!.awaitingAnswer = ['refresh']
+    store.state!.refreshing = true
     await nextTick()
     vi.advanceTimersByTime(SPIN_TURN_MS * 5)
     expect(refreshing.value).toBe(true)
     expect(disabled.value).toBe(true)
 
-    store.state!.awaitingAnswer = []
+    store.state!.refreshing = false
     await nextTick()
     vi.advanceTimersByTime(SPIN_TURN_MS)
-    expect(refreshing.value).toBe(false)
-  })
-
-  it('turns for a refresh sent from another screen', async () => {
-    const { refreshing } = useRefresh()
-
-    store.state!.awaitingAnswer = ['refresh']
-    await nextTick()
-    expect(refreshing.value).toBe(true)
-  })
-
-  it('does not turn for another command awaiting its answer', async () => {
-    const { refreshing } = useRefresh()
-
-    store.state!.awaitingAnswer = ['lock']
-    await nextTick()
     expect(refreshing.value).toBe(false)
   })
 

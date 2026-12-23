@@ -44,16 +44,20 @@
   z-index: var(--z-topbar);
 }
 
-/* The car's data being fetched while the menu is shut (RefreshBar): a line in the accent colour
-   over the bar's bottom border. It runs fast, then ever slower, towards the end while the fetch is
-   out, then fills the bar and fades. The menu's own Refresh turns instead while the menu is open,
-   and a desktop has that button in view all the time. */
+/* The car's data being fetched, or the car asked for fresh data (RefreshBar): a line in the accent
+   colour over the top bar's bottom border, and over the open menu, as that is where Refresh is
+   pressed. It runs fast, then ever slower, towards the end meanwhile, then fills the bar and fades.
+   Phone only: a desktop has the Refresh button, which turns, in view all the time. */
 .refresh-bar {
-  position: absolute;
+  --refresh-bar-height: 2px;
+
+  display: none;
+  position: fixed;
+  top: calc(var(--topbar-height) - var(--refresh-bar-height));
   left: 0;
-  bottom: -1px;
   width: 100%;
-  height: 2px;
+  height: var(--refresh-bar-height);
+  z-index: var(--z-refresh-bar);
   background: var(--color-primary);
   transform: scaleX(0);
   transform-origin: left;

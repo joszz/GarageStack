@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
 
-// A thin line along the bottom of the phone's top bar while the car's data is being fetched, as
-// the menu's Refresh turns when the menu is open. It runs most of the way while the fetch is out,
-// then fills the bar and fades once the data is in. Decoration only: the data on the page says
-// when it is new.
+// A thin line along the bottom of the phone's top bar while the car's data is being fetched or the
+// car is asked for fresh data, as the menu's Refresh turns. It runs most of the way meanwhile, then
+// fills the bar and fades once that is done. Decoration only: the data on the page says when it is
+// new.
 
 const props = defineProps<{ active: boolean }>()
 

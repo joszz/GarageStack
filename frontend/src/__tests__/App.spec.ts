@@ -25,12 +25,12 @@ const vehicle = vi.hoisted(() => ({
 }))
 // What the routed page is keyed on, reactive so a test can play the list arriving or a switch.
 const live = vi.hoisted(() => ({
-  state: null as { activeVin: string | null; switchCount: number } | null,
+  state: null as { activeVin: string | null; switchCount: number; refreshing: boolean } | null,
 }))
 
 vi.mock('@/stores/vehicle', async () => {
   const { reactive } = await import('vue')
-  live.state = reactive({ activeVin: null, switchCount: 0 })
+  live.state = reactive({ activeVin: null, switchCount: 0, refreshing: false })
   const state = live.state
   return {
     useVehicleStore: () => ({
@@ -41,6 +41,9 @@ vi.mock('@/stores/vehicle', async () => {
       },
       get switchCount() {
         return state.switchCount
+      },
+      get refreshing() {
+        return state.refreshing
       },
       vehicles: [],
       hasMultipleVehicles: false,
@@ -263,15 +266,24 @@ describe('App top bar', () => {
     expect(children[1]?.classList.contains('notif-bell')).toBe(true)
   })
 
-  // The car's data being fetched shows as a line under the bar while the menu is shut; the open
-  // menu has its Refresh button for that.
-  it('shows the fetch line only while the menu is shut', async () => {
+  // The Refresh button is in the menu, which stays open after the press: the line runs from then,
+  // and on when the menu is shut.
+  it('runs the line under the bar while the data is refreshed, with the menu open or shut', async () => {
     const wrapper = await mountAt('/')
-    expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(false)
+    const line = wrapper.get('.refresh-bar')
+    expect(line.classes()).not.toContain('refresh-bar--running')
+
+    live.state!.refreshing = true
+    await flushPromises()
+    expect(line.classes()).toContain('refresh-bar--running')
 
     await wrapper.find(MENU_BUTTON).trigger('click')
+    expect(wrapper.get('.refresh-bar').element).toBe(line.element)
+    expect(line.classes()).toContain('refresh-bar--running')
 
-    expect(wrapper.find('.mobile-topbar .refresh-bar').exists()).toBe(true)
+    live.state!.refreshing = false
+    await flushPromises()
+    expect(line.classes()).toContain('refresh-bar--done')
   })
 
   // The page's heading takes the room the app's car icon had: home is in the menu.
