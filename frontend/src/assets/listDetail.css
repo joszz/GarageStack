@@ -189,13 +189,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The second line, one line too: what does not fit is cut off rather than wrapped. */
+/* The second line, one line too: what does not fit is cut off rather than wrapped. As tall without text,
+   so a row does not grow once its addresses are in. */
 .list-row__line {
   grid-area: line;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+  min-height: 1lh;
   overflow: hidden;
   white-space: nowrap;
   font-size: 0.9rem;
@@ -220,6 +222,42 @@
   .list-row__pill {
     display: none;
   }
+}
+
+/* ── A row still loading (SkeletonListRow) ────────────────── */
+
+/* Laid out by the row's own classes, so it is as tall as the row that takes its place; the
+   non-breaking spaces in it give each line its height. Nothing in it can be picked. */
+.list-row-skel {
+  pointer-events: none;
+}
+
+.list-row-skel__icon {
+  grid-area: icon;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+}
+
+.list-row-skel__date {
+  width: 5.5rem;
+}
+
+.list-row-skel__time {
+  width: 4.5rem;
+}
+
+.list-row-skel__value {
+  width: 3.5rem;
+}
+
+.list-row-skel__line {
+  flex: 1;
+}
+
+.list-row-skel__arrow {
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 /* ── The detail ───────────────────────────────────────────── */

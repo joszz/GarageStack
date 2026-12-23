@@ -9,6 +9,9 @@ import { useTripLogStore } from '@/stores/tripLog'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import StatusCard from '@/components/StatusCard.vue'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
+import SkeletonCard from '@/components/SkeletonCard.vue'
+import SkeletonListRow from '@/components/SkeletonListRow.vue'
+import SkeletonTripDetail from '@/components/SkeletonTripDetail.vue'
 import TripLogItem from '@/components/TripLogItem.vue'
 import TripLogDetail from '@/components/TripLogDetail.vue'
 import CommutePlacesModal from '@/components/CommutePlacesModal.vue'
@@ -76,6 +79,18 @@ const period = computed<TripLogPeriod>({
   },
 })
 const caption = computed(() => periodLabel(period.value))
+
+// How many trips a period holds is only known once they are in, so this is a guess: about what
+// fills the screen under the totals.
+const SKELETON_ROWS = 8
+
+// True until this car's trips in this period are in, or failed to load: skeletons stand in for
+// them. Reloading the trips on screen, after a place changed or back online, leaves them there.
+const awaitingLog = computed(() => {
+  if (store.loadError) return false
+  if (!vin.value) return !vehicleStore.vehiclesListed && !vehicleStore.vehiclesError
+  return !store.isLoaded(vin.value, period.value)
+})
 
 // Hidden trips stay out of the list unless asked for, as they stay out of the totals and export.
 // The starred-only switch, a favourite route and the search narrow what is left; they leave the
@@ -192,7 +207,7 @@ const {
   clear: closeDetail,
 } = useListDetail(
   (id: number) => store.entries.find((e) => e.id === id),
-  () => newestFirst.value[0],
+  () => (awaitingLog.value ? undefined : newestFirst.value[0]),
 )
 
 const route = useTripRoute(vin, selected)
@@ -456,7 +471,9 @@ async function classifyAll(purpose: TripPurpose) {
         :title="t('tripLog.allTripsTitle')"
         :description="t('tripLog.cardDesc.allTrips')"
       >
+        <SkeletonCard v-if="awaitingLog" icon="car" />
         <StatusCard
+          v-else
           icon="car"
           :label="t('tripLog.allTrips', { n: store.summary.trips })"
           :value="allTrips?.value ?? null"
@@ -473,7 +490,9 @@ async function classifyAll(purpose: TripPurpose) {
         :title="t('tripLog.withPurpose')"
         :description="t('tripLog.cardDesc.withPurpose')"
       >
+        <SkeletonCard v-if="awaitingLog" icon="chart-pie" bar />
         <StatusCard
+          v-else
           icon="chart-pie"
           :label="t('tripLog.withPurpose')"
           :value="purposedShare === null ? null : formatNumber(purposedShare * 100, 0)"
@@ -485,7 +504,7 @@ async function classifyAll(purpose: TripPurpose) {
           @click="purposesOpen = true"
         />
       </CardInfoWrap>
-      <TripLogPurposeCards :cards="purposeCards" @open="openPurpose" />
+      <TripLogPurposeCards :cards="purposeCards" :loading="awaitingLog" @open="openPurpose" />
     </section>
 
     <p v-if="!placesShown" class="text-xs text-muted">{{ t('tripLog.placesOff') }}</p>
@@ -493,7 +512,7 @@ async function classifyAll(purpose: TripPurpose) {
       {{ errorMessage(store.actionError) }}
     </p>
 
-    <label v-if="shown.length > 0" class="trip-log-search">
+    <label v-if="awaitingLog || shown.length > 0" class="trip-log-search">
       <font-awesome-icon icon="magnifying-glass" class="trip-log-search__icon" aria-hidden="true" />
       <input
         v-model="search"
@@ -507,11 +526,14 @@ async function classifyAll(purpose: TripPurpose) {
     <div v-if="store.loadError" class="empty-state text-danger" role="alert">
       {{ errorMessage(store.loadError) }}
     </div>
-    <div v-else-if="!store.loading && listed.length === 0" class="empty-state">
+    <div v-else-if="!awaitingLog && listed.length === 0" class="empty-state">
       {{ emptyText }}
     </div>
-    <div v-else class="list-detail">
-      <ul class="list-detail__list">
+    <div v-else class="list-detail" :aria-busy="awaitingLog">
+      <ul v-if="awaitingLog" class="list-detail__list" aria-hidden="true">
+        <SkeletonListRow v-for="n in SKELETON_ROWS" :key="n" />
+      </ul>
+      <ul v-else class="list-detail__list">
         <TripLogItem
           v-for="entry in newestFirst"
           :key="entry.id"
@@ -526,12 +548,13 @@ async function classifyAll(purpose: TripPurpose) {
       </ul>
 
       <aside
-        v-if="wide && detail"
+        v-if="wide && (awaitingLog || detail)"
         ref="detailPanel"
         class="list-detail__panel"
         :aria-label="t('tripLog.detail.title')"
       >
-        <TripLogDetail v-bind="detail.props" v-on="detail.on" />
+        <SkeletonTripDetail v-if="awaitingLog" />
+        <TripLogDetail v-else-if="detail" v-bind="detail.props" v-on="detail.on" />
       </aside>
     </div>
 

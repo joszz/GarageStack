@@ -26,6 +26,8 @@ export const useTripLogStore = defineStore('tripLog', () => {
   // Each load gets a number, and only the newest may fill the list: paging through months
   // quickly must not let a slow answer for an earlier month land last.
   let latestLoad = 0
+  /** The car and period the entries are of, or null while those are still on their way. */
+  const loadedLog = ref<string | null>(null)
   let placesStopped = false
 
   /** The trips that count: everything but the hidden ones, which stay listable to show again. */
@@ -35,14 +37,31 @@ export const useTripLogStore = defineStore('tripLog', () => {
   const totals = computed(() => purposeTotals(visibleEntries.value))
   const summary = computed(() => periodSummary(visibleEntries.value))
 
+  function logKey(vin: string, period: TripLogPeriod): string {
+    const { from, to } = periodRange(period)
+    return `${vin}|${from.toISOString()}|${to.toISOString()}`
+  }
+
+  /** Whether the entries are this car's trips in this period, rather than another log's. */
+  function isLoaded(vin: string, period: TripLogPeriod): boolean {
+    return loadedLog.value === logKey(vin, period)
+  }
+
   async function fetchLog(vin: string, period: TripLogPeriod) {
     const load = ++latestLoad
     const { from, to } = periodRange(period)
+    // Another car's or period's trips make way at once; the same log's stay while it reloads.
+    if (!isLoaded(vin, period)) {
+      entries.value = []
+      loadedLog.value = null
+    }
     await withLoading(
       loadError,
       async () => {
         const loaded = await tripLogApi.log(vin, from.toISOString(), to.toISOString())
-        if (load === latestLoad) entries.value = loaded
+        if (load !== latestLoad) return
+        entries.value = loaded
+        loadedLog.value = logKey(vin, period)
       },
       () => load === latestLoad,
     )
@@ -238,6 +257,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
     placesAvailable,
     totals,
     summary,
+    isLoaded,
     fetchLog,
     updateEntry,
     classifyUnclassified,

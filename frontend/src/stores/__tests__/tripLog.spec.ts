@@ -94,6 +94,30 @@ describe('useTripLogStore', () => {
     expect(store.loadError?.message).toContain('offline')
   })
 
+  it("clears another period's trips at once, and keeps the same period's while it reloads", async () => {
+    api.log.mockResolvedValue([logEntry()])
+    const store = useTripLogStore()
+    const september = { year: 2026, month: 8 }
+    const october = { year: 2026, month: 9 }
+    expect(store.isLoaded('VIN1', september)).toBe(false)
+
+    await store.fetchLog('VIN1', september)
+    expect(store.isLoaded('VIN1', september)).toBe(true)
+    expect(store.isLoaded('VIN2', september)).toBe(false)
+
+    const again = store.fetchLog('VIN1', september)
+    expect(store.isLoaded('VIN1', september)).toBe(true)
+    expect(store.entries).toHaveLength(1)
+    await again
+
+    const next = store.fetchLog('VIN1', october)
+    expect(store.entries).toHaveLength(0)
+    expect(store.isLoaded('VIN1', september)).toBe(false)
+    expect(store.isLoaded('VIN1', october)).toBe(false)
+    await next
+    expect(store.isLoaded('VIN1', october)).toBe(true)
+  })
+
   it('replaces a trip with the saved version, keeping places the page already has', async () => {
     api.log.mockResolvedValue([logEntry({ endPlace: place() })])
     api.update.mockResolvedValue(logEntry({ purpose: 'business', notes: 'Client visit' }))

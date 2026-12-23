@@ -183,6 +183,51 @@ describe('TripLogView', () => {
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
   })
 
+  it('stands skeletons in for the trips and totals until they are in, not an empty period', async () => {
+    let answer: (value: TripLogEntry[]) => void = () => {}
+    vi.mocked(tripLogApi.log).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const wrapper = await mountView()
+
+    expect(wrapper.findAll('.list-row-skel').length).toBeGreaterThan(0)
+    expect(wrapper.find('.list-detail').attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    expect(wrapper.findAll('.trip-log-totals .status-card__value')).toHaveLength(0)
+
+    answer(trips)
+    await flushPromises()
+
+    expect(wrapper.find('.list-row-skel').exists()).toBe(false)
+    expect(wrapper.find('.list-detail').attributes('aria-busy')).toBe('false')
+    expect(listedIds(wrapper)).toHaveLength(2)
+    expect(wrapper.findAll('.trip-log-totals .skeleton')).toHaveLength(0)
+  })
+
+  it('shows skeletons for another period, beside the list too, but not while the same one reloads', async () => {
+    wideWindow()
+    const wrapper = await mountView()
+    vi.mocked(tripLogApi.log).mockReturnValue(new Promise(() => {}))
+
+    useCommutePlacesStore(pinia).revision++
+    await flushPromises()
+    expect(wrapper.find('.list-row-skel').exists()).toBe(false)
+    expect(listedIds(wrapper)).toHaveLength(2)
+
+    useUiSettingsStore(pinia).tripLogPeriod = { year: 2026, month: 8 }
+    await flushPromises()
+    expect(wrapper.findAll('.list-row-skel').length).toBeGreaterThan(0)
+    expect(listedIds(wrapper)).toHaveLength(0)
+    expect(wrapper.find('.list-detail__panel .skeleton').exists()).toBe(true)
+    expect(wrapper.find('.trip-log-detail').exists()).toBe(false)
+  })
+
+  it('shows the error rather than skeletons when the trips fail to load', async () => {
+    vi.mocked(tripLogApi.log).mockRejectedValue(new Error('offline'))
+    const wrapper = await mountView()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.find('.list-row-skel').exists()).toBe(false)
+  })
+
   it('sums the purposes up in a card that opens their distances in a dialog', async () => {
     const wrapper = await mountView()
     const card = wrapper.get('.trip-log-totals__purposes .status-card')

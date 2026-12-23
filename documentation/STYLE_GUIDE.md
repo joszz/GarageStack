@@ -195,7 +195,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A dashboard reading | `StatusCard` (`.status-card`) in a `.status-grid` |
 | A chart in a card | `StatsChartCard`, with `SkeletonChart` while it loads |
 | A list of items as cards | `.status-card-list` |
-| Something loading | `SkeletonCard`, `SkeletonChart`, `SkeletonLocationMap`, `SkeletonCarDiagram`, `.skeleton` |
+| Something loading | `SkeletonCard`, `SkeletonChart`, `SkeletonListRow`, `SkeletonTripDetail`, `SkeletonLocationMap`, `SkeletonCarDiagram`, `.skeleton` |
 | Nothing to show, or an error | `.empty-state` (`.empty-state--guide` to explain and link), `.error-state` |
 | A note about the page's data | `OfflineNotice`, `StaleDataNotice` (`.page-notice`) |
 | Buttons | `.btn` with `.btn-primary`, `.btn-success`, `.btn-warning`, `.btn-danger`, `.btn-outline-secondary`, `.btn-outline-warning`; `.btn-sm` inside cards and rows |

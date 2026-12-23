@@ -1386,6 +1386,18 @@ body,
   color: transparent;
 }
 
+.card-skel__note {
+  font-size: 0.78rem;
+  color: transparent;
+}
+
+/* As tall as a status card's share bar. */
+.card-skel__bar {
+  height: 4px;
+  margin-top: 0.15rem;
+  border-radius: 2px;
+}
+
 /* ── Skeleton chart (SkeletonChart) */
 
 /* Stands in for the card title, the same way the overview and location skeletons do. */
