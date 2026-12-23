@@ -3,7 +3,8 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import type { RdwInfo, RdwRecall } from '@/services/rdwApi'
+import type { RdwInfo } from '@/services/rdwApi'
+import { rdwInfo as info, recall } from '@/services/__tests__/rdwFixtures'
 import { useRdwStore } from '@/stores/rdw'
 import RdwCard from '../RdwCard.vue'
 
@@ -11,35 +12,6 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 const global = {
   plugins: [i18n],
   stubs: { DetailModal: { template: '<div><slot /></div>' }, FontAwesomeIcon: true },
-}
-
-function recall(overrides: Partial<RdwRecall> = {}): RdwRecall {
-  return {
-    code: 'MGP230061',
-    open: true,
-    defect: 'De aardingskabel van de hoogvoltkachel is mogelijk niet goed vastgezet.',
-    risk: 'De isolatiebekleding kan vlam vatten.',
-    repair: 'De dealer zet de aardingskabel vast.',
-    severity: 'ERN',
-    firstSeenAt: '2026-10-16T08:00:00Z',
-    ...overrides,
-  }
-}
-
-function info(overrides: Partial<RdwInfo> = {}): RdwInfo {
-  return {
-    found: true,
-    make: 'MG',
-    model: 'MG EHS PLUG-IN HYBRID',
-    apkExpiresOn: '2026-11-09',
-    apkDaysLeft: 21,
-    wamInsured: true,
-    openRecallIndicator: true,
-    recalls: [recall()],
-    fetchedAt: '2026-10-19T06:00:00Z',
-    lastError: null,
-    ...overrides,
-  }
 }
 
 function mountWith(lookup: RdwInfo | null, licensePlate = 'HPK98B') {
@@ -82,7 +54,7 @@ describe('RdwCard', () => {
 
   it('says when the RDW was asked', () => {
     const meta = mountWith(info())
-      .findAll('.rdw-card__meta')
+      .findAll('.rdw-details__meta')
       .map((line) => line.text())
 
     expect(meta.some((line) => line.startsWith('From the RDW'))).toBe(true)

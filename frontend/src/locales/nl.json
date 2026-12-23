@@ -1571,7 +1571,8 @@
     "tomorrow": "Morgen",
     "atDistance": "Bij {distance}",
     "climate": "Klimaat aan",
-    "apk": "APK verloopt"
+    "apk": "APK verloopt",
+    "registration": "Registratie"
   },
   "climateSchedules": {
     "title": "Klimaatschema's",

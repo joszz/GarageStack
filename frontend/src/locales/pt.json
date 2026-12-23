@@ -1571,7 +1571,8 @@
     "tomorrow": "Amanhã",
     "atDistance": "Aos {distance}",
     "climate": "Climatização ligada",
-    "apk": "A inspeção vence"
+    "apk": "A inspeção vence",
+    "registration": "Registro"
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",

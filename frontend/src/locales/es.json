@@ -1571,7 +1571,8 @@
     "tomorrow": "Mañana",
     "atDistance": "A los {distance}",
     "climate": "Climatización encendida",
-    "apk": "Vence la ITV"
+    "apk": "Vence la ITV",
+    "registration": "Matriculación"
   },
   "climateSchedules": {
     "title": "Programación del climatizador",

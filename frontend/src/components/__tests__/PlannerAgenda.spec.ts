@@ -69,16 +69,16 @@ describe('PlannerAgenda', () => {
     expect(tyres!.get('.planner-agenda__when').text()).toMatch(/^At 45,000/)
   })
 
-  it('opens a schedule or a maintenance item, and leaves the APK a plain line', async () => {
+  it('opens each where it is kept', async () => {
     const wrapper = mountAgenda()
     const [oil, work, apk] = rows(wrapper)
 
     for (const row of [oil, work, apk]) await row!.get('.planner-row__main').trigger('click')
 
-    expect(apk!.find('button').exists()).toBe(false)
     expect(wrapper.emitted('select')!.map(([entry]) => (entry as AgendaEntry).key)).toEqual([
       'maintenance-2',
       'climate-1',
+      'apk',
     ])
   })
 

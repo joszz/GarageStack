@@ -12,6 +12,8 @@ import AddIcon from '@/components/AddIcon.vue'
 import PlannerAgenda from '@/components/PlannerAgenda.vue'
 import ClimateScheduleSection from '@/components/ClimateScheduleSection.vue'
 import MaintenanceSection from '@/components/MaintenanceSection.vue'
+import RegistrationSection from '@/components/RegistrationSection.vue'
+import { useRegistration } from '@/composables/useRegistration'
 import { useConnection } from '@/composables/useConnection'
 import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
 
@@ -31,6 +33,9 @@ const connection = useConnection()
 const climateSection = useTemplateRef<InstanceType<typeof ClimateScheduleSection>>('climateSection')
 const maintenanceSection =
   useTemplateRef<InstanceType<typeof MaintenanceSection>>('maintenanceSection')
+const registrationSection =
+  useTemplateRef<InstanceType<typeof RegistrationSection>>('registrationSection')
+const { plate } = useRegistration()
 
 // The APK date comes with the plate, where the deployment looks plates up.
 watch(
@@ -52,6 +57,7 @@ const agenda = computed(() =>
 function select(entry: AgendaEntry) {
   if (entry.kind === 'climate') climateSection.value?.openEdit(entry.schedule)
   else if (entry.kind === 'maintenance') maintenanceSection.value?.openDetail(entry.item)
+  else registrationSection.value?.openDetail()
 }
 
 // Arrived from an old address (/maintenance, /climate-schedules) or a link to one section: that
@@ -114,13 +120,10 @@ onMounted(async () => {
     </ViewHeader>
 
     <div class="planner">
-      <PlannerAgenda
-        :entries="agenda"
-        :license-plate="rdw.status?.licensePlate ?? null"
-        @select="select"
-      />
+      <PlannerAgenda :entries="agenda" :license-plate="plate" @select="select" />
       <ClimateScheduleSection id="climate" ref="climateSection" />
       <MaintenanceSection id="maintenance" ref="maintenanceSection" />
+      <RegistrationSection v-if="rdw.hasPlate" id="registration" ref="registrationSection" />
     </div>
   </div>
 </template>

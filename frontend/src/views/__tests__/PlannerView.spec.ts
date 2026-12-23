@@ -11,6 +11,7 @@ import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { rdwApi, type RdwStatus } from '@/services/rdwApi'
+import { rdwInfo, recall } from '@/services/__tests__/rdwFixtures'
 import { useVehicleStore } from '@/stores/vehicle'
 import type { Vehicle } from '@/services/vehicleApi'
 
@@ -107,6 +108,22 @@ describe('PlannerView', () => {
 
     expect(opened.detail).toHaveBeenCalledWith(oil)
     expect(opened.edit).toHaveBeenCalledWith(work)
+  })
+
+  it('shows the registration of a car with a plate, which its APK in the agenda opens', async () => {
+    vi.mocked(rdwApi.get).mockResolvedValue({ licensePlate: 'HPK98B', info: rdwInfo() })
+    const wrapper = await mountView()
+    expect(wrapper.find('#registration').exists()).toBe(false)
+
+    useVehicleStore().vehicles = [{ id: 1, vin: 'FAKEVN00000000001' } as Vehicle]
+    await flushPromises()
+    const apk = wrapper.get('.planner-agenda__entry')
+    expect(apk.text()).toContain('HPK-98-B')
+    await apk.get('button').trigger('click')
+
+    expect(wrapper.find('#registration').exists()).toBe(true)
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(recall().repair)
+    wrapper.unmount()
   })
 
   // Where every page keeps its buttons: in the header, and on a phone in the top bar.

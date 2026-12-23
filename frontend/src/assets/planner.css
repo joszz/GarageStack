@@ -1,8 +1,8 @@
 /* ── Planner (PlannerView) ─────────────────────────────────── */
 
-/* Three panels of one height. On a phone one under the other, what comes up first; on a desktop
-   the coming up lies across the page with the climate schedules and the maintenance side by side
-   under it, and on a large screen all three stand in a row. */
+/* On a phone the panels stand one under the other, what comes up first. On a desktop the coming up
+   lies across the page with the others in two columns under it, and on a large screen there are
+   three columns. The panels in a row are equally tall, and a panel with room under it takes it. */
 .planner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -11,21 +11,46 @@
 
 @media (width >= 1024px) {
   .planner {
+    grid-template-areas:
+      'agenda agenda'
+      'climate maintenance';
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .planner:has(> #registration) {
+    grid-template-areas:
+      'agenda agenda'
+      'climate maintenance'
+      'registration maintenance';
+  }
+
   .planner > .planner-agenda {
-    grid-column: 1 / -1;
+    grid-area: agenda;
+  }
+
+  #climate {
+    grid-area: climate;
+  }
+
+  #maintenance {
+    grid-area: maintenance;
+  }
+
+  #registration {
+    grid-area: registration;
   }
 }
 
 @media (width >= 1440px) {
   .planner {
+    grid-template-areas: 'agenda climate maintenance';
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .planner > .planner-agenda {
-    grid-column: auto;
+  .planner:has(> #registration) {
+    grid-template-areas:
+      'agenda climate maintenance'
+      'agenda registration maintenance';
   }
 }
 
@@ -196,6 +221,14 @@
   overflow-wrap: break-word;
 }
 
+/* A long text, such as a recall's defect, in full where the row opens. */
+.planner-row__detail--clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .planner-row__trailing {
   position: relative;
   flex-shrink: 0;
@@ -216,6 +249,10 @@
   font-size: 0.8rem;
 }
 
+.planner-row--warns .planner-row__tile {
+  color: var(--color-warning-text);
+}
+
 .planner-row--off .planner-row__tile,
 .planner-row--off .planner-row__title,
 .planner-row--off .planner-row__name {
@@ -232,7 +269,7 @@
   }
 }
 
-.planner-agenda__day {
+.planner-date__day {
   color: var(--color-text);
   font-size: 1.15rem;
   font-weight: 700;
@@ -240,7 +277,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.planner-agenda__month {
+.planner-date__month {
   color: var(--color-text-muted);
   font-size: 0.68rem;
   line-height: 1.2;
@@ -254,7 +291,7 @@
   font-size: 0.85rem;
 }
 
-.planner-agenda__entry--overdue .planner-agenda__day,
+.planner-agenda__entry--overdue .planner-date__day,
 .planner-agenda__entry--overdue .planner-agenda__when {
   color: var(--color-danger-text);
 }
