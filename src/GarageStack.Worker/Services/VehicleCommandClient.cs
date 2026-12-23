@@ -9,9 +9,11 @@ namespace GarageStack.Worker.Services;
 /// <summary>What became of one command: whether the gateway answered, and if so how.</summary>
 public readonly record struct CommandAnswer(bool Answered, bool Success, string? Detail)
 {
-    // SAIC's code for "Other remote command in progress. Please try again later.", as the gateway
-    // passes it on. The code, not the English text, so another wording or language still matches.
+    // SAIC's codes as the gateway passes them on: 8 is "Other remote command in progress. Please try
+    // again later.", 4 is "The remote control instruction failed, please try again later." The code,
+    // not the English text, so another wording or language still matches.
     private const string CarBusyPrefix = "return code: 8,";
+    private const string InstructionFailedPrefix = "return code: 4,";
 
     public static CommandAnswer NoAnswer => new(false, false, null);
 
@@ -19,8 +21,17 @@ public readonly record struct CommandAnswer(bool Answered, bool Success, string?
     /// The car refused only because it was still busy with another command, so the same command
     /// can go again a little later.
     /// </summary>
-    public bool CarBusy => Answered && !Success
-        && Detail?.StartsWith(CarBusyPrefix, StringComparison.Ordinal) == true;
+    public bool CarBusy => RefusedWith(CarBusyPrefix);
+
+    /// <summary>
+    /// The car did not carry the command out and asks to try again later. A car that slept through
+    /// the night can answer this when it was not woken in time, but a car without the feature
+    /// answers the same, so only a climate schedule's start sends the command again.
+    /// </summary>
+    public bool InstructionFailed => RefusedWith(InstructionFailedPrefix);
+
+    private bool RefusedWith(string codePrefix) => Answered && !Success
+        && Detail?.StartsWith(codePrefix, StringComparison.Ordinal) == true;
 }
 
 /// <summary>Sends a vehicle command from the Worker and waits for the car's answer.</summary>
