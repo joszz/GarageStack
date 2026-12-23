@@ -40,16 +40,16 @@
     <value>GarageStack</value>
   </data>
   <data name="ApkExpires" xml:space="preserve">
-    <value>APK expire : {0}</value>
+    <value>APK expire : {0}</value>
   </data>
   <data name="MaintenanceDue" xml:space="preserve">
-    <value>Entretien à prévoir : {0}</value>
+    <value>Entretien à prévoir : {0}</value>
   </data>
   <data name="Climate" xml:space="preserve">
     <value>Climatisation active</value>
   </data>
   <data name="ClimateNamed" xml:space="preserve">
-    <value>Climatisation active : {0}</value>
+    <value>Climatisation active : {0}</value>
   </data>
   <data name="ClimateTemperature" xml:space="preserve">
     <value>{0} °C</value>

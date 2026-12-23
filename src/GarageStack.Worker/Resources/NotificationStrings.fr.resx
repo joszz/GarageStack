@@ -46,13 +46,13 @@
     <value>Pression des pneus basse</value>
   </data>
   <data name="LowTyreBody" xml:space="preserve">
-    <value>Pression des pneus basse : {0}</value>
+    <value>Pression des pneus basse : {0}</value>
   </data>
   <data name="HighTyreTitle" xml:space="preserve">
     <value>Pression des pneus élevée</value>
   </data>
   <data name="HighTyreBody" xml:space="preserve">
-    <value>Pression des pneus élevée : {0}</value>
+    <value>Pression des pneus élevée : {0}</value>
   </data>
   <data name="SlowPunctureTitle" xml:space="preserve">
     <value>Crevaison lente possible</value>
@@ -100,7 +100,7 @@
     <value>Pas branchée à {0}</value>
   </data>
   <data name="NotPluggedInBody" xml:space="preserve">
-    <value>La batterie est à {0} % et le chargeur n'est pas connecté.</value>
+    <value>La batterie est à {0} % et le chargeur n'est pas connecté.</value>
   </data>
   <data name="TyreFrontLeft" xml:space="preserve">
     <value>Avant gauche</value>
@@ -118,7 +118,7 @@
     <value>Batterie EV faible</value>
   </data>
   <data name="LowEvBody" xml:space="preserve">
-    <value>Batterie EV à {0} %</value>
+    <value>Batterie EV à {0} %</value>
   </data>
   <data name="ChargingCompleteTitle" xml:space="preserve">
     <value>Recharge terminée</value>
@@ -127,7 +127,7 @@
     <value>Votre voiture a fini de se recharger</value>
   </data>
   <data name="ChargingCompleteBodyWithSoc" xml:space="preserve">
-    <value>Votre voiture a fini de se recharger (SOC : {0} %)</value>
+    <value>Votre voiture a fini de se recharger (SOC : {0} %)</value>
   </data>
   <data name="UnlockedParkedTitle" xml:space="preserve">
     <value>Voiture laissée déverrouillée</value>
@@ -139,19 +139,19 @@
     <value>Porte laissée ouverte</value>
   </data>
   <data name="DoorsOpenBody" xml:space="preserve">
-    <value>Porte(s) ouverte(s) à l'arrêt : {0}</value>
+    <value>Porte(s) ouverte(s) à l'arrêt : {0}</value>
   </data>
   <data name="WindowsOpenTitle" xml:space="preserve">
     <value>Vitre laissée ouverte</value>
   </data>
   <data name="WindowsOpenBody" xml:space="preserve">
-    <value>Vitre(s) ouverte(s) à l'arrêt : {0}</value>
+    <value>Vitre(s) ouverte(s) à l'arrêt : {0}</value>
   </data>
   <data name="RainWindowsOpenTitle" xml:space="preserve">
     <value>Pluie sur une vitre ouverte</value>
   </data>
   <data name="RainWindowsOpenBody" xml:space="preserve">
-    <value>De la pluie est prévue d'ici une heure ({0} mm) et une vitre est ouverte : {1}</value>
+    <value>De la pluie est prévue d'ici une heure ({0} mm) et une vitre est ouverte : {1}</value>
   </data>
   <data name="PositionDriver" xml:space="preserve">
     <value>conducteur</value>
@@ -208,7 +208,7 @@
     <value>La voiture a refusé {0}.</value>
   </data>
   <data name="ClimateScheduleFailedBodyWithDetail" xml:space="preserve">
-    <value>La voiture a refusé {0} : {1}</value>
+    <value>La voiture a refusé {0} : {1}</value>
   </data>
   <data name="ClimateScheduleNoAnswerTitle" xml:space="preserve">
     <value>La climatisation ne s'est peut-être pas lancée</value>
@@ -223,7 +223,7 @@
     <value>La voiture n'a pas voulu relancer la climatisation, qui s'est donc arrêtée après ses 10 minutes.</value>
   </data>
   <data name="ClimateRunFailedBodyWithDetail" xml:space="preserve">
-    <value>La voiture n'a pas voulu relancer la climatisation, qui s'est donc arrêtée après ses 10 minutes : {0}</value>
+    <value>La voiture n'a pas voulu relancer la climatisation, qui s'est donc arrêtée après ses 10 minutes : {0}</value>
   </data>
   <data name="ClimateRunNoAnswerBody" xml:space="preserve">
     <value>La voiture n'a pas répondu quand la climatisation devait se relancer, elle s'est peut-être arrêtée.</value>
@@ -253,16 +253,16 @@
     <value>Jusqu'à {0} °C avant l'heure de départ habituelle de la voiture ({1}). Le dégivrage avant peut démarrer {2} minutes plus tôt.</value>
   </data>
   <data name="TyreSeasonWinterTitle" xml:space="preserve">
-    <value>C'est l'heure des pneus hiver</value>
+    <value>Il est temps de passer aux pneus hiver</value>
   </data>
   <data name="TyreSeasonWinterBody" xml:space="preserve">
-    <value>Chaque jour de la semaine à venir a une moyenne inférieure à 7 °C, {0} °C au plus chaud : trop froid pour des pneus été.</value>
+    <value>Chaque jour de la semaine à venir a une moyenne inférieure à 7 °C, {0} °C au plus chaud : trop froid pour des pneus été.</value>
   </data>
   <data name="TyreSeasonSummerTitle" xml:space="preserve">
-    <value>C'est l'heure des pneus été</value>
+    <value>Il est temps de passer aux pneus été</value>
   </data>
   <data name="TyreSeasonSummerBody" xml:space="preserve">
-    <value>Chaque jour de la semaine à venir a une moyenne supérieure à 7 °C, {0} °C au plus froid : assez chaud pour des pneus été.</value>
+    <value>Chaque jour de la semaine à venir a une moyenne supérieure à 7 °C, {0} °C au plus froid : assez chaud pour des pneus été.</value>
   </data>
   <data name="ActionTyresFittedTitle" xml:space="preserve">
     <value>Montés</value>
@@ -274,13 +274,13 @@
     <value>Trajet sans téléphone connu</value>
   </data>
   <data name="UnknownDriverBody" xml:space="preserve">
-    <value>Aucun téléphone de vos conducteurs n'était à bord du trajet commencé à {0} : ils ont tous signalé une position ailleurs.</value>
+    <value>Aucun téléphone de vos conducteurs n'était à bord du trajet commencé à {0} : ils ont tous signalé une position ailleurs.</value>
   </data>
   <data name="ChargeForDepartureTitle" xml:space="preserve">
     <value>Rechargez avant de partir</value>
   </data>
   <data name="ChargeForDepartureBody" xml:space="preserve">
-    <value>Vos trajets {0} consomment généralement environ {1} % et la batterie est à {2} %. La voiture part habituellement à {3} ; branchez-la avant.</value>
+    <value>Vos trajets du {0} consomment généralement environ {1} % et la batterie est à {2} %. La voiture part habituellement à {3} ; branchez-la avant.</value>
   </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>le réglage de la température</value>
@@ -304,7 +304,7 @@
     <value>Carburant bas</value>
   </data>
   <data name="LowFuelBody" xml:space="preserve">
-    <value>Réservoir à {0} %</value>
+    <value>Réservoir à {0} %</value>
   </data>
   <data name="GatewayLoginTitle" xml:space="preserve">
     <value>Échec de connexion à MG</value>
@@ -322,10 +322,10 @@
     <value>Recharge interrompue</value>
   </data>
   <data name="ChargingInterruptedBody" xml:space="preserve">
-    <value>La recharge s'est arrêtée : {0}.</value>
+    <value>La recharge s'est arrêtée : {0}.</value>
   </data>
   <data name="ChargingInterruptedBodyWithSoc" xml:space="preserve">
-    <value>La recharge s'est arrêtée à {1} % : {0}.</value>
+    <value>La recharge s'est arrêtée à {1} % : {0}.</value>
   </data>
   <data name="ChargingStopReason_CHARGER_STATUS_ABNORMAL" xml:space="preserve">
     <value>le chargeur a signalé un défaut</value>
@@ -343,7 +343,7 @@
     <value>Rappel en cours</value>
   </data>
   <data name="RdwRecallBody" xml:space="preserve">
-    <value>Le RDW signale un rappel en cours ({0}) : {1}</value>
+    <value>Le RDW signale un rappel en cours ({0}) : {1}</value>
   </data>
   <data name="RdwRecallBodyNoDetails" xml:space="preserve">
     <value>Le RDW signale un rappel en cours ({0}). Un concessionnaire de la marque peut vous dire de quoi il s'agit.</value>
@@ -385,10 +385,10 @@
     <value>Enregistré comme fait aujourd'hui.</value>
   </data>
   <data name="WeeklySummaryTitle" xml:space="preserve">
-    <value>Votre semaine : {0} km</value>
+    <value>Votre semaine : {0} km</value>
   </data>
   <data name="MonthlySummaryTitle" xml:space="preserve">
-    <value>Votre {0} : {1} km</value>
+    <value>En {0} : {1} km</value>
   </data>
   <data name="SummaryOneTrip" xml:space="preserve">
     <value>1 trajet</value>
@@ -409,7 +409,7 @@
     <value>{0} kWh/100 km</value>
   </data>
   <data name="FavouriteRouteTitle" xml:space="preserve">
-    <value>{0} : {1}</value>
+    <value>{0} : {1}</value>
   </data>
   <data name="FavouriteRouteFirstBody" xml:space="preserve">
     <value>Première fois sur cet itinéraire favori.</value>

@@ -84,6 +84,16 @@ public class LocalizedStringsTests
     }
 
     [Fact]
+    public void ChargeForDeparture_NamesTheDayInAFrenchSentence()
+    {
+        var strings = WorkerLocalizer.Notifications();
+
+        var body = WithUiCulture("fr", () => strings["ChargeForDepartureBody", "mardi", "34", "31", "07:40"]);
+
+        Assert.StartsWith("Vos trajets du mardi consomment g\u00e9n\u00e9ralement environ 34\u00a0%", body.Value);
+    }
+
+    [Fact]
     public void NotificationStrings_ResolvePortuguese_WhenUiCultureIsPortuguese()
     {
         var strings = WorkerLocalizer.Notifications();
