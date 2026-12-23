@@ -7,7 +7,8 @@ import type { Router } from 'vue-router'
  * Waits for the first navigation to settle first. A signed-out visitor's own session check is
  * answered 401 too, while the router guard is still sending them to the login page with the
  * address they asked for (an app page, or the API reference). Replacing that route would drop the
- * address, so a login page already showing is left as it is.
+ * address, so a login page already showing is left as it is. So is every other page that needs no
+ * session: whoever opens a live trip link has none, and must not be sent to sign in.
  */
 export function createUnauthorizedRedirect(
   router: Router,
@@ -21,7 +22,7 @@ export function createUnauthorizedRedirect(
       .catch(() => {})
       .then(() => {
         const current = router.currentRoute.value
-        if (current.name === 'login') return
+        if (current.meta.public) return
         return router.replace({ name: 'login', query: { redirect: current.fullPath } })
       })
       .finally(done)

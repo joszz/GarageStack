@@ -11,7 +11,8 @@ function makeRouter(): Router {
     routes: [
       { path: '/', name: 'dashboard', component: Empty },
       { path: '/map', name: 'map', component: Empty },
-      { path: '/login', name: 'login', component: Empty },
+      { path: '/login', name: 'login', component: Empty, meta: { public: true } },
+      { path: '/live', name: 'liveTrip', component: Empty, meta: { public: true } },
     ],
   })
 }
@@ -46,6 +47,19 @@ describe('createUnauthorizedRedirect', () => {
     const { done } = await runHandler(router)
 
     expect(router.currentRoute.value.fullPath).toBe('/login?redirect=%2Fapi%2Freference%2F')
+    expect(done).toHaveBeenCalledOnce()
+  })
+
+  // Whoever a live trip link was sent to has no session: with OIDC auto-login the login page would
+  // send them on to the identity provider.
+  it('leaves a page that needs no session as it is', async () => {
+    const router = makeRouter()
+    await router.push('/live#token')
+
+    const { logout, done } = await runHandler(router)
+
+    expect(logout).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.fullPath).toBe('/live#token')
     expect(done).toHaveBeenCalledOnce()
   })
 
