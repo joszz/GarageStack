@@ -8,6 +8,7 @@ import { useConnection } from '@/composables/useConnection'
 import { relativeDay, type AgendaEntry } from '@/utils/agenda'
 import { runLabel, settingsSummary } from '@/utils/climateSchedule'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
+import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { ODOMETER_FORMAT } from '@/utils/units'
 
 // The planner's "Coming up": the day each next thing falls on, what it is, and how far off. Each
@@ -30,13 +31,17 @@ function opens(entry: AgendaEntry): boolean {
   return entry.kind !== 'climate' || connection.reachable
 }
 
+function dueDistance(item: MaintenanceItem): string | null {
+  return units.value.format('distance', item.nextDueOdometerKm, ODOMETER_FORMAT)
+}
+
 function when(entry: AgendaEntry): string {
   const now = new Date()
   if (entry.kind === 'climate') return runLabel(entry.at.toISOString(), now, t)
   if (entry.kind === 'apk') return relativeDay(entry.at, now, t)
   if (entry.at) return relativeDay(entry.at, now, t)
   // Due by distance alone: at the odometer reading it comes due at.
-  const distance = units.value.format('distance', entry.item.nextDueOdometerKm, ODOMETER_FORMAT)
+  const distance = dueDistance(entry.item)
   return distance
     ? t('planner.atDistance', { distance })
     : t(`maintenance.status.${entry.item.dueStatus}`)
@@ -54,7 +59,10 @@ function title(entry: AgendaEntry): string {
 
 function detail(entry: AgendaEntry): string {
   if (entry.kind === 'climate') return settingsSummary(entry.schedule, t, units.value)
-  if (entry.kind === 'maintenance') return t(`maintenance.status.${entry.item.dueStatus}`)
+  if (entry.kind === 'maintenance')
+    return entry.expected
+      ? t('planner.expectedAt', { distance: dueDistance(entry.item) })
+      : t(`maintenance.status.${entry.item.dueStatus}`)
   return props.licensePlate ?? ''
 }
 </script>

@@ -82,6 +82,24 @@ public sealed class VehicleEndpointTests : ApiHostTests
         Assert.DoesNotContain(after.EnumerateArray(), item => item.GetProperty("name").GetString() == name);
     }
 
+    // Due by distance: around when follows from how much the demo car is driven.
+    [Fact]
+    public async Task MaintenanceItem_DueByDistanceHasAnExpectedDate()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+
+        var items = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/maintenance", ct);
+
+        var rotation = items.EnumerateArray().Single(i => i.GetProperty("name").GetString() == "Tyre rotation");
+        var expected = DateOnly.Parse(rotation.GetProperty("expectedDueDate").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(expected > DateOnly.FromDateTime(DateTime.UtcNow));
+        var untracked = items.EnumerateArray().Single(i => i.GetProperty("name").GetString() == "Cabin air filter");
+        Assert.Equal(JsonValueKind.Null, untracked.GetProperty("expectedDueDate").ValueKind);
+    }
+
     [Theory]
     [InlineData("""{"name":"","intervalKm":10000}""", "maintenance.nameRequired")]
     [InlineData("""{"name":"Oil"}""", "maintenance.intervalRequired")]

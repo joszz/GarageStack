@@ -1534,6 +1534,7 @@
       "battery12v": "Contrôle de la batterie 12 V",
       "coolant": "Liquide de refroidissement"
     },
+    "expectedAround": "Au rythme où vous roulez : vers {date}",
     "startCounting": "Ouvrez-la pour consigner la dernière révision et lancer le comptage.",
     "intervalUsed": "Part de l'intervalle écoulée",
     "form": {
@@ -1582,6 +1583,7 @@
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "atDistance": "À {distance}",
+    "expectedAt": "Prévu, à {distance}",
     "climate": "Clim. activée",
     "apk": "Expiration de l'APK",
     "registration": "Immatriculation"

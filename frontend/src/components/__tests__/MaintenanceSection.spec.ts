@@ -81,6 +81,14 @@ describe('MaintenanceSection', () => {
     expect(untracked!.text()).toContain(en.maintenance.startCounting)
   })
 
+  it('says around when an item due by distance comes due', async () => {
+    vi.mocked(maintenanceApi.list).mockResolvedValue([
+      maintenanceItem({ id: 1, nextDueOdometerKm: 25500, expectedDueDate: '2027-02-10' }),
+    ])
+
+    expect((await mountView()).get('.planner-row').text()).toMatch(/around .*2027/)
+  })
+
   it("opens an item's history from its row", async () => {
     const oil = maintenanceItem({ id: 2, name: 'Oil' })
     vi.mocked(maintenanceApi.list).mockResolvedValue([oil])

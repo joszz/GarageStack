@@ -17,6 +17,11 @@ export interface MaintenanceItem {
   daysRemaining: number | null
   kmRemaining: number | null
   createdAt: string
+  /**
+   * Around when an item due by distance comes due, as "YYYY-MM-DD", at the pace the car was driven
+   * lately; null while that cannot be told.
+   */
+  expectedDueDate: string | null
 }
 
 export interface MaintenanceLogEntry {

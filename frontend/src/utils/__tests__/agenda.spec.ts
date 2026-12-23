@@ -81,6 +81,31 @@ describe('buildAgenda', () => {
   })
 })
 
+describe('a maintenance item due by distance', () => {
+  const tyres = maintenanceItem({ nextDueOdometerKm: 45000, expectedDueDate: '2027-02-10' })
+
+  it('stands on the day it is expected to come due', () => {
+    const [entry] = agenda({ items: [tyres] })
+
+    expect(entry).toMatchObject({ expected: true, at: new Date(2027, 1, 10) })
+  })
+
+  it('goes by its own date when that comes first, or has passed', () => {
+    const sooner = { ...tyres, nextDueDate: '2027-01-05T00:00:00Z' }
+    expect(agenda({ items: [sooner] })[0]).toMatchObject({
+      expected: false,
+      at: new Date(2027, 0, 5),
+    })
+
+    const overdue = { ...tyres, dueStatus: 'overdue' as const, nextDueDate: '2027-06-01' }
+    expect(agenda({ items: [overdue] })[0]).toMatchObject({ expected: false, overdue: true })
+  })
+
+  it('is left out while it is fine and no day can be told', () => {
+    expect(agenda({ items: [{ ...tyres, expectedDueDate: null }] })).toEqual([])
+  })
+})
+
 describe('relativeDay', () => {
   it('says today and tomorrow, and otherwise how far off the day is', () => {
     expect(relativeDay(new Date(2026, 11, 2, 18, 0), NOW, t)).toBe('planner.today')

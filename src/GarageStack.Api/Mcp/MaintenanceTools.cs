@@ -13,19 +13,19 @@ internal sealed class MaintenanceTools(
     McpContext context, IMaintenanceRepository maintenance, ITelemetryRepository telemetry, IRdwRepository rdw, RdwOptions rdwOptions)
 {
     [McpServerTool(Name = "get_maintenance", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("The maintenance items the driver keeps (service, tyres, brake fluid, ...) with their interval, last service and whether they are ok, due soon or overdue against today's odometer, plus every service logged with a cost, latest first.")]
+    [Description("The maintenance items the driver keeps (service, tyres, brake fluid, ...) with their interval, last service and whether they are ok, due soon or overdue against today's odometer (expectedDueDate: around when one due by distance comes due at the recent driving pace), plus every service logged with a cost, latest first.")]
     public async Task<McpMaintenance> GetMaintenance(
         [Description("The car's VIN; leave out when there is one car.")] string? vin = null,
         CancellationToken ct = default)
     {
         var vehicle = await context.VehicleAsync(vin, ct);
         var now = context.UtcNow;
-        var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, now, ct);
+        var use = await CarUse.ReadAsync(telemetry, vehicle.Id, now, ct);
         var items = await maintenance.ListAsync(vehicle.Id, ct);
         var costs = await maintenance.ListCostsAsync(vehicle.Id, ct);
         return new McpMaintenance(
-            odometerKm is { } km ? Math.Round(km) : null,
-            [.. items.Select(item => MaintenanceEndpoints.ToDto(item, odometerKm, now))],
+            use.OdometerKm is { } km ? Math.Round(km) : null,
+            [.. items.Select(item => MaintenanceEndpoints.ToDto(item, use, now))],
             [.. costs.Select(c => new MaintenanceCostDto(c.MaintenanceItemId, c.ItemName, c.PerformedAt, c.Cost))]);
     }
 

@@ -40,6 +40,30 @@ public class TelemetryRepositoryTests
         Assert.Equal(new BatteryLevel(80, 48, 60), reading);
     }
 
+    [Fact]
+    public async Task GetFirstOdometerSince_IsThisCarsOldestReadingInTheWindow()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        var other = new Vehicle { Vin = "FAKEVN00000000002" };
+        db.Vehicles.AddRange(vehicle, other);
+        await db.SaveChangesAsync(ct);
+
+        var since = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = since.AddDays(-1), OdometerKm = 900 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = since.AddDays(1), EvSocPercent = 80 },
+            new TelemetrySnapshot { VehicleId = other.Id, RecordedAt = since.AddDays(1), OdometerKm = 5 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = since.AddDays(2), OdometerKm = 1000 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = since.AddDays(3), OdometerKm = 1100 });
+        await db.SaveChangesAsync(ct);
+        var repository = new TelemetryRepository(db);
+
+        Assert.Equal(new(since.AddDays(2), 1000), await repository.GetFirstOdometerSinceAsync(vehicle.Id, since, ct));
+        Assert.Null(await repository.GetFirstOdometerSinceAsync(vehicle.Id, since.AddDays(4), ct));
+    }
+
     // A kWh reading from before last night's charge would set the trip's start against another
     // moment than its level, and the trip could read as having gained energy.
     [Fact]

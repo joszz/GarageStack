@@ -93,6 +93,16 @@ describe('PlannerAgenda', () => {
     expect(wrapper.emitted('select')).toBeUndefined()
   })
 
+  it('says when a date is only expected, and at which reading', () => {
+    const item = maintenanceItem({ nextDueOdometerKm: 45000, expectedDueDate: '2026-12-30' })
+    const [row] = rows(
+      mountAgenda(buildAgenda({ schedules: [], items: [item], apkExpiresOn: null }, NOW)),
+    )
+
+    expect(row!.get('.planner-agenda__when').text()).toBe('In 4 weeks')
+    expect(row!.text()).toContain('Expected, at 45,000')
+  })
+
   it('says so when nothing is planned', () => {
     expect(mountAgenda([]).text()).toContain(en.planner.nothingComingUp)
   })
