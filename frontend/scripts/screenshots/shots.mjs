@@ -111,6 +111,8 @@ export const SHOTS = [
   { file: 'map-trip', path: '/map', prepare: selectTrip },
   { file: 'statistics', path: '/statistics' },
   { file: 'statistics-energy', path: '/statistics', prepare: scrollToEnergy, scrolled: true },
+  // The year so far: its totals and highlights, the distance per month, where the car went most.
+  { file: 'year-review', path: '/year-in-review' },
   { file: 'trip-log', path: '/trip-log' },
   { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
   {

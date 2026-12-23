@@ -42,7 +42,7 @@ And on a phone, with a single trip snapped to the roads and coloured against the
 
 <!-- markdownlint-enable MD033 -->
 
-The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
+The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the year in review, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
 
 **Want to try it?** Read [MG iSmart account and session limits](#mg-ismart-account-and-session-limits) first, because GarageStack and the MG app cannot be signed in to the same account at once, then pick an [installation option](#installation). A single `docker run` is enough to get going.
 
@@ -72,6 +72,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - **Maintenance** -- Keep the car's service items (oil, tyres, the yearly inspection, ...) with a distance interval, a time interval or both. GarageStack works out from the odometer and your service log when each one is due, shows the most urgent on the dashboard, and sends a notification when an item reaches 90 % of its interval. Log each service with its date, odometer reading and notes.
 - **Dutch registration (RDW)** -- For a car with a Dutch licence plate, a dashboard card with the date the APK runs out and the days left, open recalls with what can go wrong and what the dealer does about it, and whether the car is insured, from the [RDW's open data](https://opendata.rdw.nl). Notifications come for a new recall, the APK a month and a week ahead, and a car with no insurance on record. Off until `RDW_ENABLED=true`; the plate, entered under Settings, is the only thing sent. See [Dutch registration (RDW)](#dutch-registration-rdw).
 - **Energy statistics** -- Track daily energy consumption, efficiency (in your chosen unit on a plug-in car, L/100 km on a hybrid), fuel use, electric share, average driving speed, and more, for any period from a week to several years.
+- **Year in review** -- A page per year with its distance, trips, driving time and days driven, the longest trip, busiest month and favourite day, the distance per month, every day of the year as a heatmap, where the car went most and what it used in each season. **Share as picture** turns it into an image for a phone's share sheet, or saves it.
 - **Remote commands** -- Trigger climate pre-conditioning (normal climate, fan only or front defrost) for 10 to 40 minutes, lock or unlock the car, open the boot, and activate the horn and lights remotely from the dashboard. On a plug-in car also start or stop charging, lock or unlock the charging cable, switch battery heating on or off, set the charging and battery heating schedules, and set the charge current limit and, where the car takes one, the charge target. Unlocking the car, opening the boot, stopping a charge and unlocking the cable ask for a second tap. Each command reports whether the car carried it out, and if it refused, the reason the MG servers gave; one the car never answered says so rather than passing for done. The doors show as locked or unlocked only once the car has carried the command out. Each command sent from the app is logged with the account that sent it.
 - **Longer climate** -- The car stops remote climate after 10 minutes by itself. Switching climate on in GarageStack keeps it on for 10, 20, 30 or 40 minutes: the server starts it again each time the car's 10 minutes run out, and the climate card says until when and offers ten minutes more. See [Keeping climate on longer](#keeping-climate-on-longer).
 - **Climate schedules** -- Switch climate on at a set time on chosen weekdays, or once, or a set time before the car usually leaves home, learned from its trips. A schedule sets the temperature or mode, how long it stays on (10 to 40 minutes), seat heating and the rear defroster, and can skip mild days by the car's outside temperature. Schedules run on the server, so no browser needs to be open, and each run sends a push notification saying whether the car started climate.
@@ -156,6 +157,10 @@ The Statistics view shows insight cards and charts for a period of its own: the 
 | Typical charge | The average battery level the period's finished charges started from and ended at |
 
 ---
+
+### Year in review
+
+**Year in review**, a button at the top of the Statistics page, sums up a calendar year from the trip log: the totals, the longest trip, the busiest month, the favourite day to drive, the most days in a row, the distance per month, a heatmap of every day and the five places the car went most (a saved place by its name, anywhere else by its town). On a car with an energy or fuel counter it also shows what the car used per distance in each season. Hidden trips are left out. In January it opens on the year just ended. **Share as picture** draws the year on a card in the browser and hands it to the phone's share sheet, or downloads it where the browser cannot share files; nothing is uploaded.
 
 ## MG iSmart account and session limits
 

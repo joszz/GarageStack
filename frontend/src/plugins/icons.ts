@@ -29,6 +29,7 @@ export {
   faCarRear,
   faCarSide,
   faChargingStation,
+  faChartColumn,
   faChartLine,
   faChartPie,
   faCheck,

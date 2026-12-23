@@ -44,6 +44,12 @@ const router = createRouter({
       component: () => import('@/views/StatisticsView.vue'),
     },
     {
+      path: '/year-in-review',
+      name: 'yearReview',
+      meta: { titleKey: 'yearReview.title' },
+      component: () => import('@/views/YearReviewView.vue'),
+    },
+    {
       path: '/map',
       name: 'map',
       meta: { titleKey: 'nav.map' },
