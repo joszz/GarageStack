@@ -1,0 +1,84 @@
+# Planner
+
+![The planner: the climate schedules and the maintenance items, with Coming up beside them listing the overdue service, the next climate runs and the APK](../screenshots/desktop-planner.webp)
+
+**Planner** in the menu holds what is ahead for the car:
+
+- [Climate schedules](#climate-schedules)
+- [Maintenance](#maintenance)
+- [Dutch registration (RDW)](#dutch-registration-rdw)
+- [Calendar feed](#calendar-feed)
+
+**Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance alone comes last. Choose one to open it.
+
+## Climate schedules
+
+Have the car warm, or cool, when you leave. Schedules run on the server, so no phone or browser has to be open.
+
+### When it starts
+
+| Choice | How it works |
+| --- | --- |
+| **Weekdays** | At a set time on the days you choose |
+| **Once** | Choose no weekday, and it runs the next time that time comes round |
+| **Before I usually leave** | 5 to 60 minutes before the car usually leaves a saved place, such as home |
+
+A set time stays the same across daylight saving time.
+
+**Before I usually leave** learns from the trips of the last eight weeks. A weekday counts once the car has left the place at about the same time at least three times, on at least half of those weekdays. The form shows what it found ("Usually leaves Home: Weekdays 07:40"). It runs only while the car is parked there, and follows your routine as it changes. Removing the [place](TRIP_LOG.md#places) switches the schedule off.
+
+### What it does
+
+- A temperature (16 to 28 °C), the fan only, or the front defrost.
+- Seat heating for either front seat, where the car takes that remotely, and the rear defroster.
+- For 10 to 40 minutes, as in [Keeping climate on longer](REMOTE_CONTROL.md#keeping-climate-on-longer).
+
+### Skipping mild days
+
+A schedule can run only below or above an outside temperature. The car's own reading from the last three hours decides. Without one, the [weather forecast](../CONFIGURATION.md#weather-forecast) does, if you switched that on. Without either, the schedule runs.
+
+### When it does not run
+
+- While the car is being driven.
+- When a schedule before you usually leave finds the car somewhere else.
+- When it is more than 10 minutes late, after a restart of the server for example. The run is then recorded as missed.
+
+A car that answers it is busy, or asks to try again later, is asked up to three times, so climate can start a few minutes late.
+
+Each run sends a notification: started, refused, or no answer. The schedule's card shows the last run and the next one.
+
+## Maintenance
+
+Keep the car's service items, such as the oil, the tyres or the yearly inspection.
+
+- **Intervals.** By distance, by time, or both: then it is due at whichever comes first.
+- **Status.** *OK*, *due soon* once 90 % of the interval has passed, *overdue*, or *not tracked yet* while you have logged no service.
+- **Logging a service.** The date, the odometer (filled in for you), the cost and notes. The interval starts again from there, and the history is kept.
+- **Costs.** The top of the page shows what was spent this year, last year and in total. Amounts show in the currency under **Settings > General**; changing that does not convert them.
+- **Reminders.** A [notification](NOTIFICATIONS.md#maintenance-and-registration) when an item becomes due soon or overdue. The most urgent item is also on the dashboard, in the [Homepage widget](../WIDGET.md) and in [Home Assistant](../HOME_ASSISTANT.md#garagestacks-own-sensors).
+
+## Dutch registration (RDW)
+
+For a car with a Dutch licence plate: when the APK runs out, its open recalls and whether it is insured, from the [RDW's open data](https://opendata.rdw.nl).
+
+1. Set `RDW_ENABLED=true`. Until then nothing is sent, and none of this shows.
+2. Enter the plate under **Settings > Vehicle > Licence plate**, with or without dashes. It is looked up at once, and then once a day.
+
+The **APK & recalls** card shows the days left and the number of open recalls. Click it for the APK date, the insurance, each recall with what can happen and what the dealer does about it, and those already repaired. The recall texts are the RDW's own, in Dutch.
+
+The plate is the only thing sent, with the RDW's own codes for its recalls. **Remove** clears it, along with what the RDW said. The other settings are in [`CONFIGURATION.md`](../CONFIGURATION.md#dutch-registration-rdw), and the notifications under [Maintenance and registration](NOTIFICATIONS.md#maintenance-and-registration).
+
+## Calendar feed
+
+See these dates in Google Calendar, Apple Calendar, Outlook or any other calendar app:
+
+- the APK expiry date;
+- the due date of each maintenance item that has an interval in months;
+- the climate runs of the next two weeks (for a schedule before you usually leave, only the next one).
+
+**To subscribe**, go to **Settings > Data & API > Calendar feed** and choose **Make a calendar link**. **Add to calendar** opens it on the device you are on. Elsewhere, paste the link where the app adds a calendar from a URL (Google Calendar: *Other calendars > From URL*).
+
+- **Changes take a while to show.** The calendar app decides how often it looks, and Google Calendar can take up to a day.
+- **The events are in the language** the app was in when you made the link.
+- **Keep the link to yourself.** Anyone who has it can read these dates, though nothing else, and calendar apps keep it on their own servers. It is shown once. **New link** replaces it, and **Stop** ends it.
+- **Behind a sign-in proxy**, let the feed through: see [Behind a sign-in proxy](../HTTPS.md#behind-a-sign-in-proxy).

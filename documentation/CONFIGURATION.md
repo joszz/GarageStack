@@ -82,7 +82,7 @@ In the all-in-one container, add them as extra variables on the container; the g
 | `POSTGRES_PORT` | `5432` | Database port. |
 | `POSTGRES_DB` | `garagestack` | Database name. Also used by the all-in-one container. |
 | `POSTGRES_USER` | `garagestack` | Database user. Also used by the all-in-one container. |
-| `COMPOSE_PROJECT_NAME` | `garagestack` | Read by Compose itself: the prefix of every volume and network (`garagestack_postgres_data`). `docker-compose.yml` fixes it to `garagestack` so the folder it runs from does not matter. Set it only when your install started in a folder with another name, see [Updating](../README.md#updating). |
+| `COMPOSE_PROJECT_NAME` | `garagestack` | Read by Compose itself: the prefix of every volume and network (`garagestack_postgres_data`). `docker-compose.yml` fixes it to `garagestack` so the folder it runs from does not matter. Set it only when your install started in a folder with another name, see [Updating](UPDATING_AND_BACKUP.md#coming-from-an-older-compose-install). |
 
 ## MQTT broker
 

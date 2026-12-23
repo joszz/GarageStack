@@ -233,7 +233,7 @@ The image bundles PostgreSQL 18, and a PostgreSQL major version cannot read the 
 
 5. **Check the app**, then remove `garagestack-data/db/postgres-old` and the backup copy once you are sure. To go back instead, stop the container, put `garagestack-data-backup` back in place of `garagestack-data`, and run the previous image.
 
-Docker Compose with the bundled database works the same way: dump with `docker compose exec postgres pg_dump ...`, start the new `postgres` image on a fresh volume, and restore with `psql` (see [Backup and restore](../../README.md#backup-and-restore)).
+Docker Compose with the bundled database works the same way: dump with `docker compose exec postgres pg_dump ...`, start the new `postgres` image on a fresh volume, and restore with `psql` (see [Backup and restore](../../documentation/UPDATING_AND_BACKUP.md#backup-and-restore)).
 
 ## Troubleshooting
 
@@ -290,4 +290,4 @@ VAPID keys are optional; leave them blank to skip push notifications.
 
 The **OIDC** fields under "Show advanced settings" are optional too. Fill them in to sign in through Authentik, Authelia, Keycloak or any other OpenID Connect provider instead of the built-in login -- see [`AUTHENTICATION.md`](../../documentation/AUTHENTICATION.md).
 
-> **Note on the MG account:** see the [MG iSmart account and session limits](../../README.md#mg-ismart-account-and-session-limits) section in the main README.
+> **Note on the MG account:** see the [MG iSmart account and session limits](../../documentation/INSTALLATION.md#mg-ismart-account-and-session-limits) section in the installation guide.

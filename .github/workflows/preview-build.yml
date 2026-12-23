@@ -136,7 +136,7 @@ jobs:
           MARKER='<!-- garagestack-preview-build -->'
           SHORT="${HEAD_SHA:0:7}"
           DOCS="https://github.com/$REPO/blob/main/documentation/PREVIEW_BUILDS.md"
-          BACKUP="https://github.com/$REPO/blob/main/README.md#backup-and-restore"
+          BACKUP="https://github.com/$REPO/blob/main/documentation/UPDATING_AND_BACKUP.md#backup-and-restore"
 
           # A tester runs on top of their current release, so a migration counts whether it comes
           # from this pull request or was merged into main after that release. Without any

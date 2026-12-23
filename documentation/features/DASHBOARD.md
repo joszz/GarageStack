@@ -1,0 +1,117 @@
+# Dashboard
+
+![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](../screenshots/desktop-dashboard.webp)
+
+The car's latest state, live. It shows the cards that fit your car: hybrid (HEV), plug-in hybrid (PHEV) or full electric (BEV).
+
+- [Making it yours](#making-it-yours)
+- [The cards](#the-cards)
+- [Tyre history](#tyre-history)
+- [When the data is old](#when-the-data-is-old)
+- [Directions to the car](#directions-to-the-car)
+- [Live drive link](#live-drive-link)
+
+## Making it yours
+
+- **Cards.** The dashboard's edit mode reorders the cards and switches each one on or off.
+- **The car's colour.** A preset, or two colours of your own, under **Settings > Vehicle > Car colour**. The map draws the car in it too.
+- **The car's type.** Set it by hand under **Settings > Vehicle > Vehicle type** when detection gets it wrong.
+
+## The cards
+
+"All" means every car. Cards marked *off by default* are switched on in edit mode.
+
+### Battery, fuel and charging
+
+| Card | Shows | Cars |
+| --- | --- | --- |
+| Fuel Level | How full the tank is | HEV, PHEV |
+| Fuel Range | The remaining range on fuel | HEV, PHEV |
+| EV Battery | State of charge | PHEV, BEV |
+| Electric Range | How far the car expects to drive on the battery alone | PHEV, BEV |
+| HV Battery | State of charge, voltage, current and power, and kWh once `HV_BATTERY_CAPACITY_KWH` is set. On a plug-in car also the charge current limit and the charge target, both settable | All |
+| Charging | Whether the car is charging | PHEV, BEV |
+| Charge Time | Estimated minutes to the charge limit | PHEV, BEV |
+| Charging Session | Charging power, cable lock, charging type, last start and end. Start or stop charging, lock or unlock the cable, set the schedule | PHEV, BEV |
+| Battery Heating | Status and schedule. Switch it on or off, set the schedule | PHEV, BEV |
+| Distance Since Charge | See [below](#distance-since-the-last-charge) | PHEV, BEV |
+| Efficiency Since Charge | Energy used per distance since the last charge | PHEV, BEV |
+| 12V Battery | Voltage, red below the warning level. Opens the last month of where the battery rested each day parked | All |
+
+### Driving
+
+| Card | Shows | Cars |
+| --- | --- | --- |
+| Odometer | Total distance driven | All |
+| Daily Distance | Distance driven today | All |
+| Daily Energy | Energy used today in kWh, or fuel in litres on an HEV. On a PHEV once `HV_BATTERY_CAPACITY_KWH` is set | All |
+| Efficiency Today | Today's energy consumption in your unit, or fuel consumption on an HEV | All |
+| Active Trip | Distance of the trip being driven, or of the last one while parked | All |
+| Top Speed | Highest speed of the last completed trip | All |
+| Speed | Current speed | All, off by default |
+| Favourite route | The [route](TRIP_LOG.md#favourite-routes) you drive most: how long it usually takes, how far it is, and whether the range left covers it | All, off by default |
+
+### Doors, windows and climate
+
+| Card | Shows | Cars |
+| --- | --- | --- |
+| Doors | Lock and door states. Lock, unlock and open the boot, or open and close a power tailgate (switched on under **Settings > Vehicle**) | All |
+| Windows | Window and sunroof states | All |
+| Sunroof | Open or closed | All, off by default |
+| Climate | Temperature, seat heating, steering wheel heating, defroster | All |
+| Next climate start | When a schedule starts climate next | All, off by default |
+| Lights | Main beam, low beam, sidelights | All |
+| Find My Car | Sounds the horn and flashes the lights | All |
+
+### Upkeep
+
+| Card | Shows | Cars |
+| --- | --- | --- |
+| Maintenance | The most urgent of your maintenance items | All |
+| APK & recalls | The APK date and days left, open recalls, and the insurance on record | All, with `RDW_ENABLED` and a plate set |
+
+### Distance since the last charge
+
+Some cars do not report this themselves, or report more than the odometer moved since the charge. GarageStack then works it out from the odometer at the end of the last charge, and shows it with ≈. It takes that charge from a reading that caught it, from the end time the car reports, or from a battery level that climbed 2 points or more while the car stood still.
+
+## Tyre history
+
+Tap a tyre's pressure on the drawn car for a month of daily pressures of all four tyres, and how each one moved against the other three over the last two weeks. A tyre that falls behind while the others hold is a slow puncture, which also sends a [notification](NOTIFICATIONS.md#tyres-battery-and-fuel).
+
+The colours of the dots follow the tyre pressures you set, see [The car](../CONFIGURATION.md#the-car).
+
+## When the data is old
+
+Once the car's last report is a day old, the dashboard says so above the cards, with when it reported. The data details it opens say what may have stopped it. [Troubleshooting](../TROUBLESHOOTING.md#the-data-is-old) has the rest.
+
+## Directions to the car
+
+The directions icon in the top-right corner of the dashboard's map opens walking directions to where the car is, and so does **Directions to car** in the car's marker on the map page. The dialog offers:
+
+- walking directions on [OpenStreetMap](https://www.openstreetmap.org/directions), Google Maps or Apple Maps;
+- a `geo:` link for a map app on your phone, such as Organic Maps or OsmAnd, which may open a pin rather than directions;
+- the coordinates, to copy;
+- **Share location**, which sends a link to the parked car's place, where the browser has a share sheet.
+
+Good to know:
+
+- **The position is the car's own last report**, not your phone's. It can be old or inaccurate, and the update time shown is not that of the GPS fix, which can be older.
+- **There are no directions while the car drives**, or before it has reported a position.
+- **Nothing is sent until you open a link.** The map provider then gets the car's position, and may ask for yours. GarageStack does not ask for your location, wake the car or send it a command.
+
+## Live drive link
+
+Let someone waiting for you follow your drive on a map, without an account.
+
+1. Press the broadcast icon on the dashboard's map and choose **Make a link**.
+2. Share or copy the address. It is shown once.
+
+Whoever opens it sees the car, the route since the link was made, its speed and when it last reported, updated every 15 seconds.
+
+- **Before you leave**, the link waits and shows nothing.
+- **When you park, it ends**, and shows nothing more, not even where the car stopped. It also ends after the hours you chose (1 to 12), or at once with **Stop**.
+- **A car can have five links open** at a time.
+
+**The other person has to be able to reach GarageStack.** A link made on an address that only works at home or over your VPN opens nowhere else. With single sign-on there is nothing to set. Behind a sign-in proxy, let the page through: see [Behind a sign-in proxy](../HTTPS.md#behind-a-sign-in-proxy).
+
+**How the link is protected.** GarageStack keeps only a hash of its token. The token comes after the `#` of the address, which browsers never send to a server, so it ends up in no access log. The API takes at most 30 requests a minute from one IP address for it.

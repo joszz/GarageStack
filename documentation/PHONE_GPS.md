@@ -115,7 +115,7 @@ matched, so they have no driver until you pick one in the trip's details.
 When every driver has a phone that was more than a kilometre from the car while it drove, and none
 was on board, a **Driven without a known phone** notification says so. That needs phones that
 report all the time, such as a Dawarich tracker: the app reports only while it is on screen. See
-[Trip log](../README.md#trip-log).
+[Trip log](features/TRIP_LOG.md#who-drove).
 
 ## Older trips and retries
 
@@ -168,7 +168,7 @@ use your own services, if you do not want that geometry leaving your network.
 Continuous high-accuracy tracking costs battery. With the app, a screen kept on costs more:
 keep the phone on a charger in the car.
 
-For a Dawarich tracker: Enable it only in the car where practical:
+For a Dawarich tracker: enable it only in the car where practical:
 Android can use a Home Assistant or Tasker automation triggered by the car's Bluetooth
 connection; iOS can use a Shortcuts automation on CarPlay or Bluetooth connection where the
 chosen tracker supports it. Configure a matching stop action when leaving the car.

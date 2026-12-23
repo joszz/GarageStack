@@ -26,6 +26,10 @@ const PAGES = [
   { file: 'site/features.html', prefix: 'screenshots/' },
   { file: 'site/index.html', prefix: 'screenshots/' },
   { file: 'README.md', prefix: 'documentation/screenshots/' },
+  ...(await readdir(new URL('documentation/features/', root))).map((name) => ({
+    file: `documentation/features/${name}`,
+    prefix: '../screenshots/',
+  })),
 ]
 
 const problems = []
