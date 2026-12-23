@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { i18n } from '@/i18n'
 import {
+  formatRelativeDays,
   activeHourCycle,
   approximately,
   clockExample,
@@ -18,6 +19,28 @@ import {
 
 // ICU puts a narrow no-break space before AM and PM.
 const plain = (text: string) => text.replace(/\s/g, ' ')
+
+describe('formatRelativeDays', () => {
+  afterEach(() => {
+    i18n.global.locale.value = 'en'
+  })
+
+  it.each([
+    [2, 'In 2 days'],
+    [-13, '13 days ago'],
+    [14, 'In 2 weeks'],
+    [90, 'In 3 months'],
+    [-400, '13 months ago'],
+    [1238, 'In 3 years'],
+  ])('says %i days in the largest unit that still tells it well', (days, text) => {
+    expect(formatRelativeDays(days)).toBe(text)
+  })
+
+  it('follows the interface language', () => {
+    i18n.global.locale.value = 'nl'
+    expect(formatRelativeDays(1238)).toBe('Over 3 jaar')
+  })
+})
 
 describe('format', () => {
   const moment = new Date(2026, 8, 26, 14, 5)

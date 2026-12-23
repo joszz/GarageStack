@@ -1504,7 +1504,7 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "subtitle": "Keep the car's service items, each with a distance interval, a time interval or both, whichever comes first. An item is due soon at 90 % of its interval, and a notification comes then and once it is overdue. Logging a service starts its interval again, and its cost adds up at the top.",
+    "subtitle": "Keep the car's service items, each with a distance interval, a time interval or both, whichever comes first. An item is due soon at 90 % of its interval, and a notification comes then and once it is overdue. Logging a service starts its interval again, and its cost adds up under the items.",
     "addItem": "Add item",
     "editItem": "Edit item",
     "delete": "Delete",
@@ -1521,6 +1521,9 @@
     "or": "or",
     "nextDueOdometer": "Next due",
     "nextDueDate": "Next due",
+    "nextDue": "Next due: {when}",
+    "startCounting": "Open it to log the last service and start counting.",
+    "intervalUsed": "Part of the interval that has passed",
     "form": {
       "name": "Name",
       "namePlaceholder": "e.g. Oil change",
@@ -1544,7 +1547,8 @@
     },
     "costs": {
       "thisYear": "Spent this year",
-      "note": "Last year {lastYear} · All time {allTime}",
+      "lastYear": "Last year",
+      "allTime": "All time",
       "hint": "What the services you logged with a cost add up to, by the year they were done."
     },
     "status": {

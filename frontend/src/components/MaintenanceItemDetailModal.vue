@@ -7,7 +7,7 @@ import { useMaintenanceStore } from '@/stores/maintenance'
 import { useVehicleStore } from '@/stores/vehicle'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { dueStatusVariant, formatIntervalSummary } from '@/utils/maintenance'
-import { localDateKey } from '@/utils/dates'
+import { localDateKey, localDay } from '@/utils/dates'
 import { formatDate } from '@/utils/format'
 import { ODOMETER_FORMAT } from '@/utils/units'
 import { useUnits } from '@/composables/useUnits'
@@ -118,7 +118,7 @@ async function deleteItem() {
           {{ units.format('distance', currentItem.nextDueOdometerKm, ODOMETER_FORMAT) }}
         </p>
         <p v-if="currentItem.nextDueDate" class="text-sm">
-          {{ t('maintenance.nextDueDate') }}: {{ formatDate(currentItem.nextDueDate) }}
+          {{ t('maintenance.nextDueDate') }}: {{ formatDate(localDay(currentItem.nextDueDate)) }}
         </p>
         <p v-if="currentItem.notes" class="text-muted text-sm">{{ currentItem.notes }}</p>
       </section>

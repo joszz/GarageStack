@@ -15,8 +15,8 @@ import MaintenanceSection from '@/components/MaintenanceSection.vue'
 import { useConnection } from '@/composables/useConnection'
 import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
 
-// What is planned for the car: the climate schedules and the maintenance items, each in a section
-// of its own, and beside them what comes up next of both, with the APK. Each section loads and
+// What is planned for the car: the climate schedules and the maintenance items, each in a panel
+// of its own, and before them what comes up next of both, with the APK. Each section loads and
 // keeps its own; the agenda reads what they hold.
 
 const { t } = useI18n()
@@ -115,15 +115,12 @@ onMounted(async () => {
 
     <div class="planner">
       <PlannerAgenda
-        class="planner__agenda"
         :entries="agenda"
         :license-plate="rdw.status?.licensePlate ?? null"
         @select="select"
       />
-      <div class="planner__sections">
-        <ClimateScheduleSection id="climate" ref="climateSection" />
-        <MaintenanceSection id="maintenance" ref="maintenanceSection" />
-      </div>
+      <ClimateScheduleSection id="climate" ref="climateSection" />
+      <MaintenanceSection id="maintenance" ref="maintenanceSection" />
     </div>
   </div>
 </template>

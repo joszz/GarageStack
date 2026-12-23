@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import MaintenanceCostCard from '../MaintenanceCostCard.vue'
+import MaintenanceCosts from '../MaintenanceCosts.vue'
 import type { MaintenanceCost } from '@/services/maintenanceApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 
@@ -14,13 +14,13 @@ function cost(performedAt: string, amount: number): MaintenanceCost {
 }
 
 function mountCard(costs: MaintenanceCost[]) {
-  return mount(MaintenanceCostCard, {
+  return mount(MaintenanceCosts, {
     props: { costs },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true } },
   })
 }
 
-describe('MaintenanceCostCard', () => {
+describe('MaintenanceCosts', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
@@ -28,7 +28,7 @@ describe('MaintenanceCostCard', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it("shows this year's costs, with last year's and the total under them", () => {
+  it("shows this year's costs, last year's and the total", () => {
     useUiSettingsStore().currency = 'EUR'
     const wrapper = mountCard([
       cost('2026-03-01T00:00:00', 89.95),
@@ -36,12 +36,12 @@ describe('MaintenanceCostCard', () => {
       cost('2021-06-01T00:00:00', 685),
     ])
 
-    expect(wrapper.text()).toContain(en.maintenance.costs.thisYear)
-    expect(wrapper.text()).toContain('€89.95')
-    expect(wrapper.text()).toContain('Last year €118.75 · All time €893.70')
+    const { thisYear, lastYear, allTime } = en.maintenance.costs
+    expect(wrapper.findAll('dt').map((dt) => dt.text())).toEqual([thisYear, lastYear, allTime])
+    expect(wrapper.findAll('dd').map((dd) => dd.text())).toEqual(['€89.95', '€118.75', '€893.70'])
   })
 
   it('shows nothing before a service has a cost', () => {
-    expect(mountCard([]).find('.status-card').exists()).toBe(false)
+    expect(mountCard([]).find('dl').exists()).toBe(false)
   })
 })

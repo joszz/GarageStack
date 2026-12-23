@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import MaintenanceItemDetailModal from '../MaintenanceItemDetailModal.vue'
 import MaintenanceSection from '../MaintenanceSection.vue'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
@@ -28,10 +29,6 @@ async function mountView() {
         FontAwesomeIcon: true,
         MaintenanceItemFormModal: true,
         MaintenanceItemDetailModal: true,
-        StatusCard: {
-          props: ['label', 'variant'],
-          template: '<div class="item" :data-variant="variant">{{ label }}</div>',
-        },
       },
     },
   })
@@ -57,11 +54,43 @@ describe('MaintenanceSection', () => {
     const wrapper = await mountView()
 
     expect(maintenanceApi.list).toHaveBeenCalledWith('FAKEVN00000000001')
-    expect(wrapper.findAll('.item').map((i) => [i.text(), i.attributes('data-variant')])).toEqual([
-      ['Oil', 'danger'],
-      ['Brakes', 'warning'],
-      ['Tyres', 'success'],
+    const { overdue, dueSoon, ok } = en.maintenance.status
+    expect(
+      wrapper
+        .findAll('.planner-row')
+        .map((row) => [row.get('.planner-row__title').text(), row.get('.badge').text()]),
+    ).toEqual([
+      ['Oil', overdue],
+      ['Brakes', dueSoon],
+      ['Tyres', ok],
     ])
+  })
+
+  it('draws how much of an interval has passed, and says what one not tracked yet needs', async () => {
+    vi.mocked(maintenanceApi.list).mockResolvedValue([
+      maintenanceItem({ id: 1, dueStatus: 'ok', kmRemaining: 7500, nextDueOdometerKm: 25500 }),
+      maintenanceItem({ id: 2, dueStatus: 'unknown' }),
+    ])
+
+    const [tracked, untracked] = (await mountView()).findAll('.planner-row')
+
+    expect(tracked!.get('progress').attributes('value')).toBe('0.25')
+    expect(tracked!.text()).toContain('Next due: 25,500 km')
+    expect(untracked!.find('progress').exists()).toBe(false)
+    expect(untracked!.text()).toContain(en.maintenance.startCounting)
+  })
+
+  it("opens an item's history from its row", async () => {
+    const oil = maintenanceItem({ id: 2, name: 'Oil' })
+    vi.mocked(maintenanceApi.list).mockResolvedValue([oil])
+    const wrapper = await mountView()
+
+    await wrapper.get('.planner-row__main').trigger('click')
+
+    expect(wrapper.getComponent(MaintenanceItemDetailModal).props()).toMatchObject({
+      open: true,
+      item: oil,
+    })
   })
 
   it('says so when there are no items yet', async () => {

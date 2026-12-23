@@ -1504,7 +1504,7 @@
   },
   "maintenance": {
     "title": "Onderhoud",
-    "subtitle": "Houd de onderhoudsitems van de auto bij, elk met een afstandsinterval, een tijdsinterval of beide, wat het eerst komt. Een item is bijna verschuldigd bij 90 % van het interval; je krijgt dan een melding, en opnieuw zodra het verlopen is. Een onderhoudsbeurt vastleggen laat het interval opnieuw beginnen, en de kosten tellen bovenaan op.",
+    "subtitle": "Houd de service-items van de auto bij, elk met een afstandsinterval, een tijdsinterval of beide, wat het eerst komt telt mee. Een item is binnenkort aan de beurt bij 90 % van het interval, en dan komt er een melding, en nog een keer zodra het item verlopen is. Bij het registreren van een service begint het interval opnieuw, en de kosten tellen onder de items op.",
     "addItem": "Item toevoegen",
     "editItem": "Item bewerken",
     "delete": "Verwijderen",
@@ -1521,6 +1521,9 @@
     "or": "of",
     "nextDueOdometer": "Volgende beurt",
     "nextDueDate": "Volgende beurt",
+    "nextDue": "Volgende beurt: {when}",
+    "startCounting": "Open het om de laatste service te registreren en de telling te starten.",
+    "intervalUsed": "Deel van het interval dat is verstreken",
     "form": {
       "name": "Naam",
       "namePlaceholder": "bijv. Olie verversen",
@@ -1544,7 +1547,8 @@
     },
     "costs": {
       "thisYear": "Uitgegeven dit jaar",
-      "note": "Vorig jaar {lastYear} · Totaal {allTime}",
+      "lastYear": "Vorig jaar",
+      "allTime": "Totaal",
       "hint": "Wat de onderhoudsbeurten die je met kosten hebt vastgelegd bij elkaar kosten, per jaar waarin ze zijn gedaan."
     },
     "status": {

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PlannerRow from '@/components/PlannerRow.vue'
+import PlannerSection from '@/components/PlannerSection.vue'
 import { useUnits } from '@/composables/useUnits'
 import { useConnection } from '@/composables/useConnection'
-import { dayLabel, type AgendaEntry } from '@/utils/agenda'
+import { relativeDay, type AgendaEntry } from '@/utils/agenda'
 import { runLabel, settingsSummary } from '@/utils/climateSchedule'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
+import { DAY_MONTH, formatDate } from '@/utils/format'
 import { ODOMETER_FORMAT } from '@/utils/units'
 
-// The planner's "Coming up": when each next thing is, what it is, and a line more about it. A
+// The planner's "Coming up": the day each next thing falls on, what it is, and how far off. A
 // schedule or a maintenance item opens where it is kept; the APK only says when it runs out.
 
 const props = defineProps<{
@@ -22,7 +24,6 @@ const emit = defineEmits<{ select: [entry: AgendaEntry] }>()
 const { t } = useI18n()
 const units = useUnits()
 const connection = useConnection()
-const headingId = useId()
 
 // Changing a schedule needs the server; a maintenance item's history is read from what is kept.
 function opens(entry: AgendaEntry): boolean {
@@ -30,15 +31,23 @@ function opens(entry: AgendaEntry): boolean {
   return entry.kind === 'maintenance'
 }
 
-function pick(entry: AgendaEntry) {
-  if (opens(entry)) emit('select', entry)
+/** The day on the tile, its month under it, with the year when that is not this one. */
+function tile(at: Date): { day: string; month: string } {
+  const thisYear = at.getFullYear() === new Date().getFullYear()
+  return {
+    day: formatDate(at, { day: 'numeric' }),
+    month: formatDate(at, {
+      month: DAY_MONTH.month,
+      ...(thisYear ? {} : { year: 'numeric' }),
+    }),
+  }
 }
 
 function when(entry: AgendaEntry): string {
   const now = new Date()
   if (entry.kind === 'climate') return runLabel(entry.at.toISOString(), now, t)
-  if (entry.kind === 'apk') return dayLabel(entry.at, now, t)
-  if (entry.at) return dayLabel(entry.at, now, t)
+  if (entry.kind === 'apk') return relativeDay(entry.at, now, t)
+  if (entry.at) return relativeDay(entry.at, now, t)
   // Due by distance alone: at the odometer reading it comes due at.
   const distance = units.value.format('distance', entry.item.nextDueOdometerKm, ODOMETER_FORMAT)
   return distance
@@ -64,36 +73,36 @@ function detail(entry: AgendaEntry): string {
 </script>
 
 <template>
-  <aside class="planner-agenda" :aria-labelledby="headingId">
-    <h2 :id="headingId" class="planner-section__title">
-      <font-awesome-icon icon="calendar-check" aria-hidden="true" />
-      {{ t('planner.comingUp') }}
-    </h2>
-    <p v-if="entries.length === 0" class="planner-agenda__empty text-muted text-sm">
+  <PlannerSection class="planner-agenda" :title="t('planner.comingUp')" icon="calendar-check">
+    <p v-if="entries.length === 0" class="empty-state">
       {{ t('planner.nothingComingUp') }}
     </p>
-    <ul v-else class="planner-agenda__list">
-      <li v-for="entry in entries" :key="entry.key">
-        <component
-          :is="opens(entry) ? 'button' : 'div'"
-          v-bind="opens(entry) ? { type: 'button' } : {}"
-          class="planner-agenda__entry"
-          :class="{
-            'planner-agenda__entry--opens': opens(entry),
-            'planner-agenda__entry--overdue': entry.overdue,
-          }"
-          @click="pick(entry)"
-        >
+    <ul v-else class="planner-list planner-agenda__list">
+      <PlannerRow
+        v-for="entry in entries"
+        :key="entry.key"
+        class="planner-agenda__entry"
+        :class="{ 'planner-agenda__entry--overdue': entry.overdue }"
+        :opens="opens(entry)"
+        @open="emit('select', entry)"
+      >
+        <template #tile>
+          <template v-if="entry.at">
+            <span class="planner-agenda__day">{{ tile(entry.at).day }}</span>
+            <span class="planner-agenda__month">{{ tile(entry.at).month }}</span>
+          </template>
+          <!-- Due by distance alone: no day to show. -->
+          <font-awesome-icon v-else icon="road" />
+        </template>
+        <span class="planner-row__title">
+          <font-awesome-icon :icon="icon(entry)" class="planner-agenda__icon" aria-hidden="true" />
+          {{ title(entry) }}
+        </span>
+        <span class="planner-row__detail">
           <span class="planner-agenda__when">{{ when(entry) }}</span>
-          <span class="planner-agenda__what">
-            <span class="planner-agenda__title">
-              <font-awesome-icon :icon="icon(entry)" class="planner-agenda__icon" />
-              {{ title(entry) }}
-            </span>
-            <span v-if="detail(entry)" class="planner-agenda__detail">{{ detail(entry) }}</span>
-          </span>
-        </component>
-      </li>
+          <template v-if="detail(entry)"> · {{ detail(entry) }}</template>
+        </span>
+      </PlannerRow>
     </ul>
-  </aside>
+  </PlannerSection>
 </template>

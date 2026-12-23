@@ -1,6 +1,6 @@
 # Planner
 
-![The planner: the climate schedules and the maintenance items, with Coming up beside them listing the overdue service, the next climate runs and the APK](../screenshots/desktop-planner.webp)
+![The planner: three panels side by side, with Coming up listing the overdue service, the next climate runs and the APK by date, then the climate schedules and the maintenance items](../screenshots/desktop-planner.webp)
 
 **Planner** in the menu holds what is ahead for the car:
 
@@ -45,7 +45,9 @@ A schedule can run only below or above an outside temperature. The car's own rea
 
 A car that answers it is busy, or asks to try again later, is asked up to three times, so climate can start a few minutes late.
 
-Each run sends a notification: started, refused, or no answer. The schedule's card shows the last run and the next one.
+Each run sends a notification: started, refused, or no answer. The planner shows when each schedule runs next, and marks one whose last run went wrong. Open the schedule to see how that run went.
+
+The switch beside a schedule turns it on or off without opening it.
 
 ## Maintenance
 
@@ -54,7 +56,8 @@ Keep the car's service items, such as the oil, the tyres or the yearly inspectio
 - **Intervals.** By distance, by time, or both: then it is due at whichever comes first.
 - **Status.** *OK*, *due soon* once 90 % of the interval has passed, *overdue*, or *not tracked yet* while you have logged no service.
 - **Logging a service.** The date, the odometer (filled in for you), the cost and notes. The interval starts again from there, and the history is kept.
-- **Costs.** The top of the page shows what was spent this year, last year and in total. Amounts show in the currency under **Settings > General**; changing that does not convert them.
+- **Progress.** A bar shows how much of the interval has passed, by distance or by time, whichever is further along.
+- **Costs.** Under the items is what was spent this year, last year and in total. Amounts show in the currency under **Settings > General**; changing that does not convert them.
 - **Reminders.** A [notification](NOTIFICATIONS.md#maintenance-and-registration) when an item becomes due soon or overdue. The most urgent item is also on the dashboard, in the [Homepage widget](../WIDGET.md) and in [Home Assistant](../HOME_ASSISTANT.md#garagestacks-own-sensors).
 
 ## Dutch registration (RDW)

@@ -19,7 +19,7 @@ export const WEEKEND: readonly IsoWeekday[] = [6, 7]
 export const DEPARTURE_LEAD = { min: 5, max: 60, step: 5, default: 15 } as const
 
 /** The name of an ISO weekday in the interface language. 1 January 2024 was a Monday. */
-export function weekdayName(day: IsoWeekday, style: 'short' | 'long' = 'short'): string {
+export function weekdayName(day: IsoWeekday, style: 'narrow' | 'short' | 'long' = 'short'): string {
   return formatDate(new Date(Date.UTC(2024, 0, day)), { weekday: style, timeZone: 'UTC' })
 }
 

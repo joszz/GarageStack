@@ -194,7 +194,9 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A card's heading | `.card-title` with an icon in front |
 | A dashboard reading | `StatusCard` (`.status-card`) in a `.status-grid` |
 | A chart in a card | `StatsChartCard`, with `SkeletonChart` while it loads |
-| A list of items as cards | `.status-card-list` |
+| A panel of rows, each with a date or an icon in front | `PlannerSection` with `PlannerRow` in a `.planner-list` |
+| A part of a whole as a thin bar | `<progress class="share-bar">`, with `.share-bar--success`, `-warning`, `-danger` or `-info` |
+| The days something repeats on | `WeekdayDots` |
 | Something loading | `SkeletonCard`, `SkeletonChart`, `SkeletonListRow`, `SkeletonTripDetail`, `SkeletonLocationMap`, `SkeletonCarDiagram`, `.skeleton` |
 | Nothing to show, or an error | `.empty-state` (`.empty-state--guide` to explain and link), `.error-state` |
 | A note about the page's data | `OfflineNotice`, `StaleDataNotice` (`.page-notice`) |

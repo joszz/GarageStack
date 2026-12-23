@@ -80,10 +80,10 @@ beforeEach(() => {
 })
 
 describe('PlannerView', () => {
-  it('holds the agenda beside the climate schedules and the maintenance', async () => {
+  it('holds the agenda with the climate schedules and the maintenance', async () => {
     const wrapper = await mountView()
 
-    expect(wrapper.find('.planner__agenda').exists()).toBe(true)
+    expect(wrapper.find('.planner-agenda').exists()).toBe(true)
     expect(wrapper.find('.climate-stub').exists()).toBe(true)
     expect(wrapper.find('.maintenance-stub').exists()).toBe(true)
   })
@@ -101,7 +101,7 @@ describe('PlannerView', () => {
     useMaintenanceStore().items = [oil]
     await flushPromises()
 
-    const [oilRow, workRow] = wrapper.findAll('.planner-agenda__entry')
+    const [oilRow, workRow] = wrapper.findAll('.planner-agenda__entry button')
     await oilRow!.trigger('click')
     await workRow!.trigger('click')
 

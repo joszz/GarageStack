@@ -124,6 +124,26 @@ export function formatDate(value: string | Date, options?: Intl.DateTimeFormatOp
   return toDate(value).toLocaleDateString(dateLocale(), options)
 }
 
+// The largest unit that still says something: days up to two weeks, weeks up to two months, months
+// up to two years, then years.
+const RELATIVE_UNITS: readonly {
+  unit: 'day' | 'week' | 'month' | 'year'
+  days: number
+  upTo: number
+}[] = [
+  { unit: 'day', days: 1, upTo: 14 },
+  { unit: 'week', days: 7, upTo: 61 },
+  { unit: 'month', days: 30.44, upTo: 730 },
+  { unit: 'year', days: 365.25, upTo: Infinity },
+]
+
+/** A number of days from today in words, starting a line: "In 5 months", "3 weeks ago". */
+export function formatRelativeDays(days: number): string {
+  const { unit, days: length } = RELATIVE_UNITS.find(({ upTo }) => Math.abs(days) < upTo)!
+  const text = new Intl.RelativeTimeFormat(numberLocale()).format(Math.round(days / length), unit)
+  return text.charAt(0).toLocaleUpperCase(numberLocale()) + text.slice(1)
+}
+
 /** A time of day on the chosen clock: "14:05" or "2:05 PM". */
 export function formatTime(
   value: string | Date,

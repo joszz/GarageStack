@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda, dayLabel, type AgendaSources } from '../agenda'
+import { buildAgenda, relativeDay, type AgendaSources } from '../agenda'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 
@@ -81,11 +81,11 @@ describe('buildAgenda', () => {
   })
 })
 
-describe('dayLabel', () => {
-  it('says today and tomorrow, and the date otherwise, with its year when not this one', () => {
-    expect(dayLabel(new Date(2026, 11, 2, 18, 0), NOW, t)).toBe('planner.today')
-    expect(dayLabel(new Date(2026, 11, 3), NOW, t)).toBe('planner.tomorrow')
-    expect(dayLabel(new Date(2026, 11, 20), NOW, t)).not.toMatch(/2026/)
-    expect(dayLabel(new Date(2027, 0, 14), NOW, t)).toMatch(/2027/)
+describe('relativeDay', () => {
+  it('says today and tomorrow, and otherwise how far off the day is', () => {
+    expect(relativeDay(new Date(2026, 11, 2, 18, 0), NOW, t)).toBe('planner.today')
+    expect(relativeDay(new Date(2026, 11, 3), NOW, t)).toBe('planner.tomorrow')
+    expect(relativeDay(new Date(2026, 11, 8), NOW, t)).toBe('In 6 days')
+    expect(relativeDay(new Date(2026, 10, 20), NOW, t)).toBe('12 days ago')
   })
 })

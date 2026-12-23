@@ -10,6 +10,12 @@ export function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
+/** The calendar day a date-only value ("2027-06-01", or the date part of a timestamp) names, at local midnight. */
+export function localDay(value: string): Date {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+  return new Date(year!, month! - 1, day!)
+}
+
 /**
  * The local calendar day as "YYYY-MM-DD", which is also what a date input takes. Not
  * toISOString(): that is the day in UTC, which in Europe is still yesterday just after midnight.

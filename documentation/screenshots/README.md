@@ -68,7 +68,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Planner
 
-![The planner: Add schedule and Add item in the header, the climate schedules and the maintenance items in sections of their own, and beside them Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance](desktop-planner.webp)
+![The planner: Add schedule and Add item in the header, and three panels side by side: Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance; the climate schedules, each with its weekdays and a switch; and the maintenance items, each with a bar for how much of its interval has passed](desktop-planner.webp)
 
 A climate schedule can start a while before the car usually leaves a saved place, learned from its trips.
 

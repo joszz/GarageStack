@@ -430,24 +430,6 @@ body,
 
 /* ── Status card grid ─────────────────────────────────────── */
 
-/* Status cards as a list of items (maintenance, climate schedules): as many columns as fit at 18rem
-   or wider, the dashboard's gap between them, and one column on a phone. The columns stay when a
-   row is not full, so a single item keeps a card's width rather than stretching across the page. */
-.status-card-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
-}
-
-/* Beside the sidebar every row is as tall as the list's tallest card, so a card with one line less
-   (a row of its own under a fuller one) does not stand out shorter than the cards above it. A
-   phone's single column keeps each card its own height. */
-@media (width >= 768px) {
-  .status-card-list {
-    grid-auto-rows: 1fr;
-  }
-}
-
 /* Beside the sidebar, as many tiles to a row as fit at 13rem or wider: room for a reading such as
    "Off · 21.0 °C" or "71% · Active" on one line, so a row is rarely taller than its neighbours. */
 .status-grid {
@@ -577,8 +559,9 @@ body,
   overflow-wrap: break-word;
 }
 
-/* A part of a whole under the value, in the card's own accent: primary unless a variant sets one. */
-.status-card__share {
+/* A part of a whole as a thin bar, on a status card and in the planner: primary unless a variant
+   sets its colour. */
+.share-bar {
   --share-color: var(--color-primary);
 
   appearance: none;
@@ -591,33 +574,33 @@ body,
   overflow: hidden;
 }
 
-.status-card__share::-webkit-progress-bar {
+.share-bar::-webkit-progress-bar {
   background: var(--color-surface-2);
 }
 
-.status-card__share::-webkit-progress-value {
+.share-bar::-webkit-progress-value {
   background: var(--share-color);
   border-radius: 2px;
 }
 
-.status-card__share::-moz-progress-bar {
+.share-bar::-moz-progress-bar {
   background: var(--share-color);
   border-radius: 2px;
 }
 
-.status-card--success .status-card__share {
+.share-bar--success {
   --share-color: var(--color-success);
 }
 
-.status-card--warning .status-card__share {
+.share-bar--warning {
   --share-color: var(--color-warning);
 }
 
-.status-card--info .status-card__share {
+.share-bar--info {
   --share-color: var(--color-info);
 }
 
-.status-card--danger .status-card__share {
+.share-bar--danger {
   --share-color: var(--color-danger);
 }
 
@@ -1271,10 +1254,6 @@ body,
   /* Status cards: 2 columns on mobile */
   .status-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-  }
-
-  .status-card-list {
     gap: 0.5rem;
   }
 

@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { costTotals, dueStatusVariant, formatIntervalSummary } from '@/utils/maintenance'
+import {
+  costTotals,
+  dueStatusVariant,
+  formatIntervalSummary,
+  formatNextDue,
+  intervalUsed,
+} from '@/utils/maintenance'
 import { METRIC_UNITS, UnitFormatter } from '@/utils/units'
 
 const t = (key: string, named?: Record<string, unknown>) =>
@@ -28,6 +34,32 @@ describe('formatIntervalSummary', () => {
 
   it('is empty when neither interval is set', () => {
     expect(formatIntervalSummary({ intervalKm: null, intervalMonths: null }, t, units)).toBe('')
+  })
+})
+
+describe('formatNextDue', () => {
+  // The day the API names, wherever the browser stands: not the day its midnight falls on there.
+  it('names the day and the odometer reading, whichever the item counts', () => {
+    const both = { nextDueDate: '2027-05-23T23:30:00Z', nextDueOdometerKm: 25500 }
+
+    expect(formatNextDue(both, t, units)).toMatch(/^May 23, 2027 maintenance\.or 25,500 units\.km$/)
+    expect(formatNextDue({ ...both, nextDueDate: null }, t, units)).toBe('25,500 units.km')
+    expect(formatNextDue({ nextDueDate: null, nextDueOdometerKm: null }, t, units)).toBe('')
+  })
+})
+
+describe('intervalUsed', () => {
+  const item = { intervalKm: 10000, intervalMonths: 12, kmRemaining: 7500, daysRemaining: 300 }
+
+  it('goes by whichever of distance and time is further along', () => {
+    expect(intervalUsed(item)).toBeCloseTo(0.25)
+    expect(intervalUsed({ ...item, daysRemaining: 36 })).toBeCloseTo(0.9, 1)
+  })
+
+  it('stays between nothing and all of it, and is unknown while neither counts', () => {
+    expect(intervalUsed({ ...item, kmRemaining: -500 })).toBe(1)
+    expect(intervalUsed({ ...item, kmRemaining: 10500, daysRemaining: null })).toBe(0)
+    expect(intervalUsed({ ...item, kmRemaining: null, daysRemaining: null })).toBeNull()
   })
 })
 

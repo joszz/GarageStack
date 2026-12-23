@@ -90,7 +90,8 @@ function valueTitle(): string {
       </svg>
       <progress
         v-else-if="share !== undefined"
-        class="status-card__share"
+        class="share-bar"
+        :class="variant ? `share-bar--${variant}` : ''"
         max="1"
         :value="share"
         :aria-label="shareLabel"
