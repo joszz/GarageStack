@@ -188,7 +188,7 @@ function defaultsFor(): UiSettings {
 }
 
 const THEMES: readonly ThemeChoice[] = ['dark', 'light', 'system']
-const LOCALES: readonly Locale[] = ['en', 'nl', 'es', 'pt', 'pt-PT']
+const LOCALES: readonly Locale[] = ['en', 'nl', 'es', 'fr', 'pt', 'pt-PT']
 const VEHICLE_TYPE_OVERRIDES: readonly VehicleTypeOverride[] = ['auto', 'hev', 'phev', 'bev']
 // localStorage is user-editable and survives old builds, and the account's copy may have been
 // saved by an older or newer build on another device: an unknown value would otherwise be applied

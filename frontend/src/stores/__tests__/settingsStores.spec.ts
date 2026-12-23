@@ -50,6 +50,12 @@ describe('useUiSettingsStore', () => {
     expect(browserLocale()).toBe('es')
   })
 
+  it('detects French from the browser language', () => {
+    vi.stubGlobal('navigator', { language: 'fr-FR' })
+
+    expect(browserLocale()).toBe('fr')
+  })
+
   it('follows the device by default, dark when it reports no light preference', () => {
     const store = useUiSettingsStore()
     expect(store.theme).toBe('system')

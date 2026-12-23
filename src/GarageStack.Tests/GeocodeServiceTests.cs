@@ -289,6 +289,8 @@ public class GeocodeServiceTests
     [InlineData("en", "en")]
     [InlineData("es", "es")]
     [InlineData("ES", "es")]
+    [InlineData("fr", "fr")]
+    [InlineData("fr-FR", "fr")]
     [InlineData("pt", "pt")]
     [InlineData("PT", "pt")]
     [InlineData("pt-BR", "pt")]

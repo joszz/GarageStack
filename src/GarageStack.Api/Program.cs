@@ -235,4 +235,4 @@ finally
 // "pt" is Brazilian Portuguese, held in Resources/*.pt.resx; a pt-BR request falls back to it.
 // pt-PT has files of its own.
 static List<CultureInfo> SupportedCultures() =>
-    [.. new[] { "en", "nl", "es", "pt", "pt-PT" }.Select(CultureInfo.GetCultureInfo)];
+    [.. new[] { "en", "nl", "es", "fr", "pt", "pt-PT" }.Select(CultureInfo.GetCultureInfo)];
