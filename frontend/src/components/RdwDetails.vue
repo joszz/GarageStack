@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import '@/assets/rdw.css'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRecallTexts } from '@/composables/useRecallTexts'
 import { useRegistration } from '@/composables/useRegistration'
 import type { RdwRecall } from '@/services/rdwApi'
 import { formatDateTime } from '@/utils/format'
 import type { BadgeVariant } from '@/utils/levels'
 import DetailListItem from './DetailListItem.vue'
+import RecallText from './RecallText.vue'
 import StatusBadge from './StatusBadge.vue'
 
 // Everything the RDW says about the car: the APK, the insurance and each open recall in full. What
@@ -23,7 +25,18 @@ const {
   apkDaysText,
   insurance,
   vehicleName,
+  severityLabel,
 } = useRegistration()
+const { dutch, status: textStatus, translate, show, inDutch, linkFor } = useRecallTexts()
+
+/** Whether the RDW's own words were asked for next to a translation. */
+const original = ref(false)
+const shown = (text: string) => (original.value ? inDutch(text) : show(text))
+
+const textsNote = computed(() => {
+  if (textStatus.value !== 'translated') return t('rdw.dutchTexts')
+  return original.value ? t('rdw.dutchTexts') : t('rdw.translatedTexts')
+})
 
 const SEVERITY_VARIANTS: Record<string, BadgeVariant> = {
   ERN: 'danger',
@@ -33,12 +46,6 @@ const SEVERITY_VARIANTS: Record<string, BadgeVariant> = {
 
 function severityVariant(recall: RdwRecall): BadgeVariant {
   return SEVERITY_VARIANTS[recall.severity ?? ''] ?? 'secondary'
-}
-
-function severityLabel(recall: RdwRecall): string | null {
-  return recall.severity && recall.severity in SEVERITY_VARIANTS
-    ? t(`rdw.severity.${recall.severity}`)
-    : null
 }
 
 const fetchedAt = computed(() =>
@@ -84,17 +91,27 @@ const fetchedAt = computed(() =>
             {{ severityLabel(recall) }}
           </StatusBadge>
         </div>
-        <p v-if="recall.defect" class="rdw-recall__text" lang="nl">{{ recall.defect }}</p>
+        <p v-if="recall.defect" class="rdw-recall__text">
+          <RecallText :content="shown(recall.defect)" />
+        </p>
         <dl class="rdw-recall__details">
           <template v-if="recall.risk">
             <dt>{{ t('rdw.recallRisk') }}</dt>
-            <dd lang="nl">{{ recall.risk }}</dd>
+            <dd><RecallText :content="shown(recall.risk)" /></dd>
           </template>
           <template v-if="recall.repair">
             <dt>{{ t('rdw.recallRepair') }}</dt>
-            <dd lang="nl">{{ recall.repair }}</dd>
+            <dd><RecallText :content="shown(recall.repair)" /></dd>
           </template>
         </dl>
+        <a
+          v-if="!dutch && textStatus === 'original' && recall.defect"
+          class="rdw-recall__translate"
+          :href="linkFor(recall)"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ t('rdw.translateWithGoogle') }}</a
+        >
       </article>
 
       <template v-if="repairedRecalls.length > 0">
@@ -104,13 +121,32 @@ const fetchedAt = computed(() =>
             v-for="recall in repairedRecalls"
             :key="recall.code"
             icon="check"
-            :label="recall.defect ?? t('rdw.repaired')"
+            :label="recall.defect ? shown(recall.defect).text : t('rdw.repaired')"
             :value="recall.code"
           />
         </div>
       </template>
 
-      <p v-if="known.recalls.length > 0" class="rdw-details__meta">{{ t('rdw.dutchTexts') }}</p>
+      <div v-if="known.recalls.length > 0" class="rdw-details__texts">
+        <p class="rdw-details__meta">{{ textsNote }}</p>
+        <button
+          v-if="textStatus === 'offered' || textStatus === 'translating'"
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          :disabled="textStatus === 'translating'"
+          @click="translate"
+        >
+          {{ textStatus === 'translating' ? t('rdw.translating') : t('rdw.translate') }}
+        </button>
+        <button
+          v-else-if="textStatus === 'translated'"
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          @click="original = !original"
+        >
+          {{ original ? t('rdw.showTranslation') : t('rdw.showOriginal') }}
+        </button>
+      </div>
     </template>
 
     <p v-if="fetchedAt" class="rdw-details__meta">{{ fetchedAt }} · {{ t('rdw.source') }}</p>

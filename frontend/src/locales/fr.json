@@ -1887,6 +1887,12 @@
       "NNB": "Pas encore évalué"
     },
     "dutchTexts": "Les textes des rappels sont ceux du RDW, en néerlandais.",
+    "translatedTexts": "Traduit du néerlandais du RDW par votre navigateur.",
+    "translate": "Traduire les textes",
+    "translating": "Traduction...",
+    "showOriginal": "Afficher les textes néerlandais",
+    "showTranslation": "Afficher la traduction",
+    "translateWithGoogle": "Traduire avec Google",
     "notFound": "Le RDW ne connaît aucun véhicule avec la plaque {plate}. Vérifiez-la dans Réglages > Véhicule > Plaque d'immatriculation.",
     "fetchedAt": "Du RDW, {time}",
     "lastAttemptFailed": "La dernière tentative d'interroger le RDW a échoué\u00A0; nouvel essai plus tard.",

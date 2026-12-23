@@ -1887,6 +1887,12 @@
       "NNB": "Nog niet beoordeeld"
     },
     "dutchTexts": "De teksten van de terugroepacties zijn die van de RDW.",
+    "translatedTexts": "Vertaald uit het Nederlands van de RDW door je browser.",
+    "translate": "Vertaal de teksten",
+    "translating": "Vertalen...",
+    "showOriginal": "Toon de Nederlandse teksten",
+    "showTranslation": "Toon de vertaling",
+    "translateWithGoogle": "Vertalen met Google",
     "notFound": "De RDW kent geen voertuig met kenteken {plate}. Controleer het onder Instellingen > Voertuig > Kenteken.",
     "fetchedAt": "Van de RDW, {time}",
     "lastAttemptFailed": "De laatste poging de RDW te vragen is mislukt; later wordt het opnieuw geprobeerd.",

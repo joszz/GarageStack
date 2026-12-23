@@ -1887,6 +1887,12 @@
       "NNB": "Ainda sem classificação"
     },
     "dutchTexts": "Os textos dos recalls são do próprio RDW, em holandês.",
+    "translatedTexts": "Traduzido do holandês do RDW pelo seu navegador.",
+    "translate": "Traduzir os textos",
+    "translating": "Traduzindo...",
+    "showOriginal": "Mostrar os textos em holandês",
+    "showTranslation": "Mostrar a tradução",
+    "translateWithGoogle": "Traduzir com o Google",
     "notFound": "O RDW não conhece nenhum veículo com a placa {plate}. Confira em Configurações > Veículo > Placa.",
     "fetchedAt": "Do RDW, {time}",
     "lastAttemptFailed": "A última tentativa de consultar o RDW falhou; uma nova tentativa será feita mais tarde.",
