@@ -641,7 +641,10 @@ async function openAutoLockSettings(page) {
 // The demo's Work schedule, which starts before the car usually leaves home, opened from its card
 // once the preview of the routine has come in.
 async function openDepartureSchedule(page) {
-  await page.locator('.status-card', { hasText: 'before leaving Home' }).first().click()
+  await page
+    .getByRole('button', { name: /before leaving Home/ })
+    .first()
+    .click()
   await page.getByText(/^Usually leaves Home/).waitFor()
   await page.waitForTimeout(500)
 }

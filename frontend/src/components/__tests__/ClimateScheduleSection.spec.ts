@@ -3,14 +3,23 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import ClimateScheduleFormModal from '../ClimateScheduleFormModal.vue'
 import ClimateScheduleSection from '../ClimateScheduleSection.vue'
-import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
+import {
+  climateScheduleApi,
+  type ClimateSchedule,
+  type ClimateScheduleRequest,
+} from '@/services/climateScheduleApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 import { commutePlacesApi, type CommutePlace } from '@/services/commutePlacesApi'
 
 vi.mock('@/services/climateScheduleApi', () => ({
-  climateScheduleApi: { list: vi.fn<() => Promise<ClimateSchedule[]>>() },
+  climateScheduleApi: {
+    list: vi.fn<() => Promise<ClimateSchedule[]>>(),
+    update:
+      vi.fn<(vin: string, id: number, body: ClimateScheduleRequest) => Promise<ClimateSchedule>>(),
+  },
 }))
 
 vi.mock('@/services/commutePlacesApi', () => ({
@@ -32,17 +41,15 @@ async function mountView() {
       stubs: {
         FontAwesomeIcon: true,
         ClimateScheduleFormModal: true,
-        StatusCard: {
-          props: ['label', 'value', 'variant'],
-          template:
-            '<div class="schedule" :data-variant="variant ?? \'none\'">{{ label }}|{{ value }}</div>',
-        },
       },
     },
   })
   await flushPromises()
   return wrapper
 }
+
+const form = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
+  wrapper.getComponent(ClimateScheduleFormModal)
 
 describe('ClimateScheduleSection', () => {
   beforeEach(() => {
@@ -60,9 +67,11 @@ describe('ClimateScheduleSection', () => {
     const wrapper = await mountView()
 
     expect(climateScheduleApi.list).toHaveBeenCalledWith('FAKEVN00000000001')
-    const row = wrapper.get('.schedule').text()
-    expect(row.startsWith('Work · ')).toBe(true)
-    expect(row).toContain('07:30')
+    const row = wrapper.get('.planner-row')
+    expect(row.get('.planner-row__title').text()).toBe('07:30')
+    expect(row.text()).toContain('Work')
+    expect(row.get('.weekday-dots').attributes('aria-label')).toBe('Weekdays')
+    expect(row.findAll('.weekday-dots__day--on')).toHaveLength(5)
   })
 
   it('shows a schedule before leaving as its lead time and place', async () => {
@@ -75,7 +84,7 @@ describe('ClimateScheduleSection', () => {
 
     const wrapper = await mountView()
 
-    expect(wrapper.get('.schedule').text()).toContain('|15 min before leaving Office')
+    expect(wrapper.get('.planner-row__title').text()).toBe('15 min before leaving Office')
   })
 
   // A schedule whose last run went wrong stands out; one switched off does not compete for it.
@@ -88,11 +97,53 @@ describe('ClimateScheduleSection', () => {
 
     const wrapper = await mountView()
 
-    expect(wrapper.findAll('.schedule').map((s) => s.attributes('data-variant'))).toEqual([
-      'info',
-      'warning',
-      'none',
-    ])
+    const rows = wrapper.findAll('.planner-row')
+    expect(rows.map((row) => row.find('.badge').exists())).toEqual([false, true, false])
+    expect(rows[1]!.get('.badge').text()).toBe(en.climateSchedules.outcome.failed)
+    expect(rows.map((row) => row.classes('planner-row--off'))).toEqual([false, false, true])
+    expect(wrapper.get('.planner-section__summary').text()).toBe('2 active')
+  })
+
+  it('switches a schedule off from its row, without opening it', async () => {
+    const work = schedule({ id: 4, name: 'Work' })
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([work])
+    vi.mocked(climateScheduleApi.update).mockResolvedValue({
+      ...work,
+      enabled: false,
+      nextRunUtc: null,
+    })
+    const wrapper = await mountView()
+
+    await wrapper.get('[role="switch"]').setValue(false)
+    await flushPromises()
+
+    const [vin, id, body] = vi.mocked(climateScheduleApi.update).mock.calls[0]!
+    expect([vin, id, body.enabled]).toEqual(['FAKEVN00000000001', 4, false])
+    expect(wrapper.get('.planner-row').text()).toContain(en.climateSchedules.off)
+    expect(form(wrapper).props('open')).toBe(false)
+  })
+
+  it('puts the switch back and says why when the change is refused', async () => {
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([schedule()])
+    vi.mocked(climateScheduleApi.update).mockRejectedValue(new TypeError('Failed to fetch'))
+    const wrapper = await mountView()
+
+    const toggle = wrapper.get<HTMLInputElement>('[role="switch"]')
+    await toggle.setValue(false)
+    await flushPromises()
+
+    expect(toggle.element.checked).toBe(true)
+    expect(wrapper.get('[role="alert"]').text()).toBe(en.errors.offline)
+  })
+
+  it('opens a schedule from its row', async () => {
+    const work = schedule({ id: 4 })
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([work])
+    const wrapper = await mountView()
+
+    await wrapper.get('.planner-row__main').trigger('click')
+
+    expect(form(wrapper).props()).toMatchObject({ open: true, schedule: work })
   })
 
   it('says so when there are no schedules yet', async () => {

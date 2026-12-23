@@ -4,25 +4,22 @@ import { onMounted, computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useMaintenanceStore } from '@/stores/maintenance'
-import StatusCard from '@/components/StatusCard.vue'
 import PlannerSection from '@/components/PlannerSection.vue'
 import MaintenanceItemFormModal from '@/components/MaintenanceItemFormModal.vue'
 import MaintenanceItemDetailModal from '@/components/MaintenanceItemDetailModal.vue'
-import MaintenanceCostCard from '@/components/MaintenanceCostCard.vue'
+import MaintenanceItemRow from '@/components/MaintenanceItemRow.vue'
+import MaintenanceCosts from '@/components/MaintenanceCosts.vue'
 import type { MaintenanceItem, MaintenanceDueStatus } from '@/services/maintenanceApi'
-import { dueStatusVariant, formatIntervalSummary } from '@/utils/maintenance'
-import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 
 // The planner's maintenance: the car's service items, each due by distance, time or both, and
-// what the services cost. A card opens the item's history; the planner's agenda opens it too, and
+// what the services cost. A row opens the item's history; the planner's agenda opens it too, and
 // its header's add button opens the form.
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const store = useMaintenanceStore()
-const units = useUnits()
 const errorMessage = useErrorMessage()
 
 const vin = computed(() => vehicleStore.activeVin)
@@ -88,20 +85,17 @@ defineExpose({ openAdd, openDetail })
     <div v-else-if="!store.loading && sortedItems.length === 0" class="empty-state">
       {{ t('maintenance.empty') }}
     </div>
-    <div v-else class="status-card-list">
-      <MaintenanceCostCard :costs="store.costs" />
-      <StatusCard
-        v-for="item in sortedItems"
-        :key="item.id"
-        icon="screwdriver-wrench"
-        :label="item.name"
-        :value="t(`maintenance.status.${item.dueStatus}`)"
-        :subtitle="formatIntervalSummary(item, t, units)"
-        :variant="dueStatusVariant(item.dueStatus)"
-        clickable
-        @click="openDetail(item)"
-      />
-    </div>
+    <template v-else>
+      <ul class="planner-list">
+        <MaintenanceItemRow
+          v-for="item in sortedItems"
+          :key="item.id"
+          :item="item"
+          @open="openDetail(item)"
+        />
+      </ul>
+      <MaintenanceCosts :costs="store.costs" />
+    </template>
 
     <MaintenanceItemFormModal
       v-if="vin"

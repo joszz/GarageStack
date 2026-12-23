@@ -1504,7 +1504,7 @@
   },
   "maintenance": {
     "title": "Mantenimiento",
-    "subtitle": "Controla las revisiones del coche, cada una con un intervalo de distancia, de tiempo o ambos, lo que llegue antes. Una revisión está próxima al llegar al 90 % de su intervalo; recibes un aviso entonces y otra vez cuando vence. Registrar una revisión reinicia su intervalo, y su coste se suma arriba.",
+    "subtitle": "Mantenga los elementos de servicio del coche, cada uno con un intervalo de distancia, un intervalo de tiempo o ambos, lo que ocurra primero. Un elemento está próximo a vencer al 90 % de su intervalo, y en ese momento se envía una notificación, y otra cuando ya está vencido. Registrar un servicio reinicia su intervalo, y su coste se suma debajo de los elementos.",
     "addItem": "Añadir elemento",
     "editItem": "Editar elemento",
     "delete": "Eliminar",
@@ -1521,6 +1521,9 @@
     "or": "o",
     "nextDueOdometer": "Próximo vencimiento",
     "nextDueDate": "Próximo vencimiento",
+    "nextDue": "Próximo vencimiento: {when}",
+    "startCounting": "Ábralo para registrar el último servicio y comenzar a contar.",
+    "intervalUsed": "Parte del intervalo que ha transcurrido",
     "form": {
       "name": "Nombre",
       "namePlaceholder": "p. Cambio de aceite",
@@ -1544,7 +1547,8 @@
     },
     "costs": {
       "thisYear": "Gastado este año",
-      "note": "El año pasado {lastYear} · En total {allTime}",
+      "lastYear": "El año pasado",
+      "allTime": "En total",
       "hint": "Lo que suman los mantenimientos que registraste con un coste, por el año en que se hicieron."
     },
     "status": {

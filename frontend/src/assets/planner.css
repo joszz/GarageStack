@@ -1,140 +1,338 @@
 /* ── Planner (PlannerView) ─────────────────────────────────── */
 
-/* The agenda first, then the climate schedules and the maintenance, one under the other. Beside a
-   wide enough page the agenda takes a column of its own on the right and stays in view while the
-   sections scroll past it. */
+/* Three panels of one height. On a phone one under the other, what comes up first; on a desktop
+   the coming up lies across the page with the climate schedules and the maintenance side by side
+   under it, and on a large screen all three stand in a row. */
 .planner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-.planner__sections {
+@media (width >= 1024px) {
+  .planner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .planner > .planner-agenda {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 1440px) {
+  .planner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .planner > .planner-agenda {
+    grid-column: auto;
+  }
+}
+
+/* ── A panel (PlannerSection) ──────────────────────────────── */
+
+.planner-section {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
   min-width: 0;
-}
-
-@media (width >= 1100px) {
-  .planner {
-    grid-template-areas: 'sections agenda';
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    align-items: start;
-  }
-
-  .planner__sections {
-    grid-area: sections;
-  }
-
-  .planner__agenda {
-    grid-area: agenda;
-    position: sticky;
-    top: 0;
-  }
-}
-
-/* A section's heading over its cards. */
-.planner-section__title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.planner-section .empty-state {
-  padding-block: 0.75rem;
-}
-
-/* ── Coming up (PlannerAgenda) ─────────────────────────────── */
-
-.planner-agenda {
+  padding: var(--card-padding);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  padding: 1rem;
-  min-width: 0;
 }
 
-.planner-agenda__empty {
+.planner-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.planner-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
-.planner-agenda__list {
+.planner-section__icon {
+  color: var(--color-text-muted);
+}
+
+.planner-section__summary {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.planner-section .empty-state {
+  margin: 0;
+  padding-block: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* ── A row (PlannerRow) ────────────────────────────────────── */
+
+/* The rows reach a little into the panel's padding, so their tiles line up with its heading while
+   the hover fill keeps room around them. */
+.planner-list {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  margin: 0;
+  gap: 0.25rem;
+  margin: 0 -0.6rem;
   padding: 0;
   list-style: none;
 }
 
-/* When on the left, in a column of its own so the names line up; what under it on the right. */
-.planner-agenda__entry {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+.planner-row {
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: 0.75rem;
-  width: 100%;
-  padding: 0.5rem 0.6rem;
-  border: 0;
+  min-width: 0;
+  padding: 0.6rem;
   border-radius: calc(var(--radius) - 4px);
+  transition: background 0.15s;
+}
+
+.planner-row--opens:hover {
+  background: var(--color-surface-2);
+}
+
+.planner-row__main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
 }
 
-.planner-agenda__entry--opens {
+/* The button covers the whole row; the trailing control comes after it and so stays on top. */
+.planner-row--opens .planner-row__main {
   cursor: pointer;
 }
 
-.planner-agenda__entry--opens:hover {
-  background: var(--color-surface-2);
+.planner-row--opens .planner-row__main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 
-.planner-agenda__entry:focus-visible {
+.planner-row__main:focus-visible {
+  outline: none;
+}
+
+.planner-row:has(> .planner-row__main:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
-.planner-agenda__when {
-  padding-top: 0.1rem;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.planner-agenda__entry--overdue .planner-agenda__when {
-  color: var(--color-danger-text);
-  font-weight: 600;
-}
-
-.planner-agenda__what {
+.planner-row__tile {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3rem;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--color-surface-2);
+  color: var(--color-primary-light);
+  font-size: 1.15rem;
+  transition: background 0.15s;
+}
+
+/* On the hover fill, which is the tile's own colour, the tile steps back to the panel's. */
+.planner-row--opens:hover .planner-row__tile {
+  background: var(--color-surface);
+}
+
+.planner-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
   min-width: 0;
 }
 
-.planner-agenda__title {
+.planner-row__heading {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.88rem;
-  font-weight: 500;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+}
+
+.planner-row__title {
+  font-size: 0.95rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.planner-agenda__icon {
+/* A start time is what a schedule is told apart by. */
+.planner-row__title--lead {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.planner-row__name {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.planner-row__detail {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  overflow-wrap: break-word;
+}
+
+.planner-row__trailing {
+  position: relative;
   flex-shrink: 0;
-  width: 1rem;
+}
+
+/* Under a finger the switch takes a target of its own size, so a near miss does not open the row. */
+@media (pointer: coarse) {
+  .planner-row__trailing .form-check-input::before {
+    content: '';
+    position: absolute;
+    inset: calc((22px - var(--touch-target)) / 2) -6px;
+  }
+}
+
+.planner-row__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.planner-row--off .planner-row__tile,
+.planner-row--off .planner-row__title,
+.planner-row--off .planner-row__name {
   color: var(--color-text-muted);
 }
 
-.planner-agenda__detail {
+/* ── Coming up (PlannerAgenda) ─────────────────────────────── */
+
+/* Lying across the page, as many columns as fit. */
+@media (768px <= width < 1440px) {
+  .planner-agenda__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+}
+
+.planner-agenda__day {
+  color: var(--color-text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.planner-agenda__month {
   color: var(--color-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.planner-agenda__icon {
+  width: 1rem;
+  margin-right: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.planner-agenda__entry--overdue .planner-agenda__day,
+.planner-agenda__entry--overdue .planner-agenda__when {
+  color: var(--color-danger-text);
+}
+
+/* ── The week as letters (WeekdayDots) ─────────────────────── */
+
+.weekday-dots {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.weekday-dots__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.weekday-dots__day--on {
+  background: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.planner-row--off .weekday-dots__day--on {
+  background: var(--color-border);
+}
+
+/* The narrowest phones: a row with a switch gives its chevron's room to the week, which stays on
+   one line. */
+@media (width <= 479px) {
+  .planner-row {
+    gap: 0.5rem;
+  }
+
+  .planner-row__trailing + .planner-row__chevron {
+    display: none;
+  }
+
+  .weekday-dots {
+    gap: 0.1rem;
+  }
+
+  .weekday-dots__day {
+    width: 1.1rem;
+    height: 1.1rem;
+    font-size: 0.65rem;
+  }
+}
+
+/* ── What the services cost (MaintenanceCosts) ─────────────── */
+
+/* At the foot of the maintenance panel, however tall the panels beside it make it. */
+.maintenance-costs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: auto 0 0;
+  padding-top: 1rem;
+}
+
+.maintenance-costs__figure {
+  flex: 1;
+  min-width: 5rem;
+}
+
+.maintenance-costs dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.maintenance-costs dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

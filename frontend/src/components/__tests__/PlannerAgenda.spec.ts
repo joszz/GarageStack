@@ -56,11 +56,15 @@ describe('PlannerAgenda', () => {
     expect(oil!.classes()).toContain('planner-agenda__entry--overdue')
     expect(oil!.text()).toContain('Oil')
     expect(oil!.text()).toContain('Overdue')
-    expect(work!.get('.planner-agenda__title').text()).toBe('Work')
+    expect(oil!.get('.planner-agenda__when').text()).toBe('12 days ago')
+    expect(work!.get('.planner-row__title').text()).toBe('Work')
     expect(work!.get('.planner-agenda__when').text()).toMatch(/^Tomorrow/)
     expect(apk!.text()).toContain('APK expires')
     expect(apk!.text()).toContain('AB-123-C')
-    expect(apk!.get('.planner-agenda__when').text()).toMatch(/2027/)
+    // The tile holds the day itself, with its year once that is another one.
+    expect(work!.get('.planner-row__tile').text()).toBe('3Dec')
+    expect(apk!.get('.planner-row__tile').text()).toBe('1Mar 2027')
+    expect(apk!.get('.planner-agenda__when').text()).toBe('In 3 months')
     // Due by distance alone: at the odometer reading it comes due at.
     expect(tyres!.get('.planner-agenda__when').text()).toMatch(/^At 45,000/)
   })
@@ -69,11 +73,9 @@ describe('PlannerAgenda', () => {
     const wrapper = mountAgenda()
     const [oil, work, apk] = rows(wrapper)
 
-    await oil!.trigger('click')
-    await work!.trigger('click')
-    await apk!.trigger('click')
+    for (const row of [oil, work, apk]) await row!.get('.planner-row__main').trigger('click')
 
-    expect(apk!.element.tagName).toBe('DIV')
+    expect(apk!.find('button').exists()).toBe(false)
     expect(wrapper.emitted('select')!.map(([entry]) => (entry as AgendaEntry).key)).toEqual([
       'maintenance-2',
       'climate-1',
@@ -85,9 +87,9 @@ describe('PlannerAgenda', () => {
     const wrapper = mountAgenda()
     const work = rows(wrapper)[1]!
 
-    await work.trigger('click')
+    await work.get('.planner-row__main').trigger('click')
 
-    expect(work.element.tagName).toBe('DIV')
+    expect(work.find('button').exists()).toBe(false)
     expect(wrapper.emitted('select')).toBeUndefined()
   })
 

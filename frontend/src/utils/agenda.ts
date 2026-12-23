@@ -1,6 +1,7 @@
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
-import { DAY_MONTH, formatDate } from '@/utils/format'
+import { MS_PER_DAY, localDay, startOfLocalDay } from '@/utils/dates'
+import { formatRelativeDays } from '@/utils/format'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -28,25 +29,13 @@ export interface AgendaSources {
   apkExpiresOn: string | null
 }
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
-
-/** The calendar day a date-only value ("2027-06-01", or the date part of a timestamp) names, at local midnight. */
-function localDay(value: string): Date {
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  return new Date(year!, month! - 1, day!)
-}
-
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
 /**
  * What is coming up, soonest first: anything overdue at the top, then everything with a date, then
  * the items coming due by distance alone. A schedule shows its next run only (its card says how it
  * repeats), and one switched off is left out, as is a maintenance item with nothing due to show.
  */
 export function buildAgenda(sources: AgendaSources, now: Date = new Date()): AgendaEntry[] {
-  const today = startOfDay(now)
+  const today = startOfLocalDay(now)
   const entries: AgendaEntry[] = []
 
   for (const schedule of sources.schedules) {
@@ -87,12 +76,12 @@ export function buildAgenda(sources: AgendaSources, now: Date = new Date()): Age
   })
 }
 
-/** A day as the agenda says it: "Today", "Tomorrow", "14 Dec", or with its year when not this one. */
-export function dayLabel(at: Date, now: Date, t: Translate): string {
-  const days = Math.round((startOfDay(at).getTime() - startOfDay(now).getTime()) / MS_PER_DAY)
+/** How far off a day is, as the agenda says it: "Today", "Tomorrow", "In 5 months", "3 weeks ago". */
+export function relativeDay(at: Date, now: Date, t: Translate): string {
+  const days = Math.round(
+    (startOfLocalDay(at).getTime() - startOfLocalDay(now).getTime()) / MS_PER_DAY,
+  )
   if (days === 0) return t('planner.today')
   if (days === 1) return t('planner.tomorrow')
-  return at.getFullYear() === now.getFullYear()
-    ? formatDate(at, DAY_MONTH)
-    : formatDate(at, { ...DAY_MONTH, year: 'numeric' })
+  return formatRelativeDays(days)
 }

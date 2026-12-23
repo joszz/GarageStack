@@ -1504,7 +1504,7 @@
   },
   "maintenance": {
     "title": "Manutenção",
-    "subtitle": "Acompanhe as revisões do carro, cada uma com um intervalo de distância, de tempo ou ambos, o que vier primeiro. Uma revisão vence em breve aos 90 % do intervalo; recebe um aviso nessa altura e outro quando fica em atraso. Registar uma revisão reinicia o intervalo, e o custo é somado no topo.",
+    "subtitle": "Mantenha os itens de revisão do carro, cada um com um intervalo de distância, um intervalo de tempo ou ambos, pelo que ocorrer primeiro. Um item conta-se próximo a 90 % do seu intervalo, e nesse momento é enviada uma notificação, e outra quando fica em atraso. Registar uma revisão recomeça o intervalo, e o respetivo custo soma-se sob os itens.",
     "addItem": "Adicionar item",
     "editItem": "Editar item",
     "delete": "Eliminar",
@@ -1521,6 +1521,9 @@
     "or": "ou",
     "nextDueOdometer": "Próxima revisão",
     "nextDueDate": "Próxima revisão",
+    "nextDue": "Próxima revisão: {when}",
+    "startCounting": "Abra-o para registar a última revisão e começar a contar.",
+    "intervalUsed": "Parte do intervalo já decorrida",
     "form": {
       "name": "Nome",
       "namePlaceholder": "ex.: Mudança de óleo",
@@ -1544,7 +1547,8 @@
     },
     "costs": {
       "thisYear": "Gasto este ano",
-      "note": "Ano passado {lastYear} · No total {allTime}",
+      "lastYear": "Ano passado",
+      "allTime": "No total",
       "hint": "O que somam as manutenções que registou com um custo, pelo ano em que foram feitas."
     },
     "status": {
