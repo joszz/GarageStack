@@ -128,6 +128,7 @@ function close() {
   <DetailModal :open="open" :title="title" @close="close">
     <template v-if="!draft">
       <p class="text-muted text-sm drivers__intro">{{ t('drivers.intro') }}</p>
+      <p class="text-muted text-sm drivers__intro">{{ t('drivers.unknownHint') }}</p>
 
       <p v-if="changeText" class="text-sm drivers__change" role="status">
         <font-awesome-icon icon="check" />{{ changeText }}

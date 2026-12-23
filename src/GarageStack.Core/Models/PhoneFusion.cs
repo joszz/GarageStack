@@ -11,10 +11,14 @@ public enum PhoneFusionOutcome { Pending, Fused, NoMatch, NotLinked, Failed }
 /// <summary>
 /// The trip's points after fusion and how it went. <see cref="MatchedTrackerIds"/> holds every
 /// phone that travelled in the car, whether or not its points were added: who was on board.
+/// <see cref="AwayTrackerIds"/> holds the phones that reported from somewhere else while the car
+/// drove: who was not.
 /// </summary>
 public sealed record PhoneFusionResult(IReadOnlyList<TripPoint> Points, PhoneFusionOutcome Outcome)
 {
     public IReadOnlyList<string> MatchedTrackerIds { get; init; } = [];
+
+    public IReadOnlyList<string> AwayTrackerIds { get; init; } = [];
 }
 
 public class VehiclePhoneTracker

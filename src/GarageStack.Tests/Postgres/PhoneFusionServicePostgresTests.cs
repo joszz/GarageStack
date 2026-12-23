@@ -62,6 +62,11 @@ public class PhoneFusionServicePostgresTests
         services.AddScoped<IPhoneFusionRepository, PhoneFusionRepository>();
         services.AddScoped<IPhonePositionRepository, PhonePositionRepository>();
         services.AddSingleton<IDawarichClient>(client);
+        services.AddScoped<IVehicleDriverRepository, VehicleDriverRepository>();
+        services.AddSingleton<IPushSender>(new FakePushSender());
+        services.AddSingleton(WorkerLocalizer.Notifications());
+        services.AddSingleton<TimeProvider>(clock);
+        services.AddScoped<UnknownDriverAlert>();
         var provider = services.BuildServiceProvider();
         await using (var scope = provider.CreateAsyncScope())
         {

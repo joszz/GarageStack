@@ -17,6 +17,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'windows-open-parked',
   'rain-windows-open',
   'frost-warning',
+  'unknown-driver',
   'moved-parked',
   'vehicle-message',
   'climate-schedule',

@@ -48,6 +48,8 @@ public static class DemoSeeder
             await SeedPlugInReminderAsync(db, ct);
         if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.ChargeForDeparture, ct))
             await SeedChargeForDepartureAsync(db, ct);
+        if (!await db.AppNotifications.AnyAsync(n => n.Category == NotificationCategories.UnknownDriver, ct))
+            await SeedUnknownDriverAsync(db, ct);
 
         foreach (var vehicle in vehicles)
         {
@@ -463,6 +465,21 @@ public static class DemoSeeder
             Body = "The battery is at 38% and the charger is not connected.",
             CreatedAt = DateTime.UtcNow.Date.AddDays(-3).AddHours(18).AddMinutes(45),
             Category = NotificationCategories.NotPluggedIn,
+            VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+        });
+        await db.SaveChangesAsync(ct);
+    }
+
+    // The ZS was taken out four days ago while Sam's and Robin's phones both reported from home,
+    // as a valet or a borrower would: the push phone fusion sent once the trip's phones were read.
+    private static async Task SeedUnknownDriverAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.AppNotifications.Add(new AppNotification
+        {
+            Title = "Driven without a known phone",
+            Body = "The trip that started at 14:10 had none of your drivers' phones on board; they reported from elsewhere.",
+            CreatedAt = DateTime.UtcNow.Date.AddDays(-4).AddHours(13).AddMinutes(55),
+            Category = NotificationCategories.UnknownDriver,
             VehicleId = DemoVehicleRepository.DemoVehicle.Id,
         });
         await db.SaveChangesAsync(ct);

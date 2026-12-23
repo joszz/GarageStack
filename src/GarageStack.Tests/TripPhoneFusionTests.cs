@@ -60,6 +60,23 @@ public class TripPhoneFusionTests
         Assert.Equal(["a", "b"], fused.MatchedTrackerIds);
         Assert.Equal(PhoneFusionOutcome.NoMatch, nothingAdded.Outcome);
         Assert.Equal(["b"], nothingAdded.MatchedTrackerIds);
+        Assert.Equal(["c"], fused.AwayTrackerIds);
+    }
+
+    [Fact]
+    public void NamesThePhonesThatReportedFromElsewhere_WhileTheCarDrove()
+    {
+        // One report mid-trip 5.5 km off, as a phone left at home sends now and then; one 550 m off,
+        // which could be the car's own surroundings; one from after the trip.
+        PhoneFix[] elsewhere = [Phone(150, 52.05, "home"), Phone(130, 52.005, "near"), Phone(600, 53, "later")];
+        var withDriver = TripPhoneFusion.Apply(Points, null, null,
+            [Phone(0, tracker: "a"), Phone(120, tracker: "a"), Phone(240, tracker: "a"), .. elsewhere]);
+        var withoutDriver = TripPhoneFusion.Apply(Points, null, null, elsewhere);
+
+        Assert.Equal(["a"], withDriver.MatchedTrackerIds);
+        Assert.Equal(["home"], withDriver.AwayTrackerIds);
+        Assert.Empty(withoutDriver.MatchedTrackerIds);
+        Assert.Equal(["home"], withoutDriver.AwayTrackerIds);
     }
 
     [Fact]

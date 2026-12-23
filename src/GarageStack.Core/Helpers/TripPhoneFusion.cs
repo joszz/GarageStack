@@ -18,6 +18,10 @@ public static class TripPhoneFusion
     public const int CarPrioritySeconds = 20;
     /// <summary>A recovered start must leave the car's known parking spot.</summary>
     public const double ParkedMetres = 200;
+    /// <summary>A phone this far from the car while it drove was not in it.</summary>
+    public const double AwayMetres = 1000;
+    /// <summary>How near in time a car fix has to be to a phone fix to say where the car was then.</summary>
+    public const int AwaySeconds = 300;
 
     public static PhoneFusionResult Apply(
         IReadOnlyList<TripPoint> points, TripPoint? parked, DateTime? previousEnd,
@@ -31,7 +35,8 @@ public static class TripPhoneFusion
         var bestMatches = 0;
         // Every phone that travelled along, not only the one whose points are added: who was on board.
         var matched = new List<string>();
-        foreach (var tracker in fixes.Where(Valid).GroupBy(f => f.TrackerId).OrderBy(g => g.Key, StringComparer.Ordinal))
+        var trackers = fixes.Where(Valid).GroupBy(f => f.TrackerId!).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+        foreach (var tracker in trackers)
         {
             var ordered = tracker.OrderBy(p => p.RecordedAt).DistinctBy(p => p.RecordedAt).ToArray();
             var paired = 0;
@@ -51,17 +56,33 @@ public static class TripPhoneFusion
             }
             var ratio = paired == 0 ? 0 : (double)matches / paired;
             if (matches < MinimumMatches || matchedTimes.Count < MinimumMatches || ratio < MinimumMatchRatio) continue;
-            matched.Add(tracker.Key!);
+            matched.Add(tracker.Key);
             if (best is null || ratio > bestRatio || ratio == bestRatio && matches > bestMatches)
                 (best, bestRatio, bestMatches) = (ordered, ratio, matches);
         }
-        if (best is null) return new(points, PhoneFusionOutcome.NoMatch);
+        var away = Away(car, trackers.Where(t => !matched.Contains(t.Key)));
+        if (best is null) return new(points, PhoneFusionOutcome.NoMatch) { AwayTrackerIds = away };
 
         var fused = Fuse(points, parked, previousEnd, car, best);
         return fused is null
-            ? new(points, PhoneFusionOutcome.NoMatch) { MatchedTrackerIds = matched }
-            : new(fused, PhoneFusionOutcome.Fused) { MatchedTrackerIds = matched };
+            ? new(points, PhoneFusionOutcome.NoMatch) { MatchedTrackerIds = matched, AwayTrackerIds = away }
+            : new(fused, PhoneFusionOutcome.Fused) { MatchedTrackerIds = matched, AwayTrackerIds = away };
     }
+
+    // The phones among trackers that reported, while the car drove, from at least AwayMetres off
+    // where the car was within AwaySeconds of it. A phone at home reports seldom and its fixes seldom
+    // pair with the car's, so where the car was is taken from its nearest fix in time.
+    private static List<string> Away(TripPoint[] car, IEnumerable<IGrouping<string, PhoneFix>> trackers) =>
+    [
+        .. trackers
+            .Where(tracker => tracker.Any(fix =>
+                fix.RecordedAt >= car[0].RecordedAt && fix.RecordedAt <= car[^1].RecordedAt
+                && car.MinBy(p => Math.Abs((p.RecordedAt - fix.RecordedAt).TotalSeconds)) is { } near
+                && Math.Abs((near.RecordedAt - fix.RecordedAt).TotalSeconds) <= AwaySeconds
+                && GeoHelper.Haversine(near.Latitude, near.Longitude, fix.Latitude, fix.Longitude) * 1000
+                    > Math.Max(AwayMetres, 2 * (fix.AccuracyM ?? 0))))
+            .Select(tracker => tracker.Key),
+    ];
 
     // The trip's points with the best phone's added where the car has none of its own; null when
     // the phone adds nothing.

@@ -120,6 +120,7 @@ export {
   faTriangleExclamation,
   faTruckPickup,
   faUser,
+  faUserSlash,
   faWandMagicSparkles,
   faWaveSquare,
   faWifi,
