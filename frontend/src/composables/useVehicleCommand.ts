@@ -172,7 +172,7 @@ export function useVehicleCommand() {
     if (!vin || isPending(command)) return false
     sending.value = command
     lastResult.value = null
-    store.sendingCount++
+    store.markSending(command)
     try {
       await vehicleApi.sendCommand(vin, command, value)
       lastResult.value = { key: command, ok: true, detail: null }
@@ -201,7 +201,7 @@ export function useVehicleCommand() {
       return false
     } finally {
       sending.value = null
-      store.sendingCount--
+      store.clearSending(command)
     }
   }
 

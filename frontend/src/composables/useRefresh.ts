@@ -11,22 +11,14 @@ import { useSpin } from '@/composables/useSpin'
  */
 export function useRefresh() {
   const vehicleStore = useVehicleStore()
-  const { sending, send } = useVehicleCommand()
+  const { send } = useVehicleCommand()
   const connection = useConnection()
 
   const vin = computed(() => vehicleStore.activeVin)
   const canRefresh = computed(() => connection.reachable)
-  // Until the gateway answers, as the request itself returns at once and the car takes up to ~30s.
-  // Asked of the store, so a refresh sent from another screen turns this button's icon too.
-  const running = computed(
-    () =>
-      vehicleStore.loading ||
-      sending.value === 'refresh' ||
-      vehicleStore.isAwaitingAnswer('refresh'),
-  )
   // The icon turns from the press to the end of a whole turn after the answer, and a second press
-  // waits for it.
-  const { spinning: refreshing, start: startSpin } = useSpin(() => running.value)
+  // waits for it. Asked of the store, so a refresh sent from another screen turns it too.
+  const { spinning: refreshing, start: startSpin } = useSpin(() => vehicleStore.refreshing)
   const disabled = computed(() => refreshing.value || !vin.value)
 
   function refresh() {

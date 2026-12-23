@@ -492,7 +492,7 @@ describe('useVehicleCommand', () => {
     })
   })
 
-  // The store's sendingCount turns the favicon orange. The POST returns at once, so it has to
+  // The store's anySending turns the favicon orange. The POST returns at once, so it has to
   // count a command until the gateway answers it, not only while the request is out.
   describe('busy count', () => {
     function answer(command: string, success: boolean) {
@@ -542,7 +542,7 @@ describe('useVehicleCommand', () => {
       const store = useVehicleStore()
       const { send } = useVehicleCommand()
       await send('VIN1', 'refresh', 'force')
-      expect(store.sendingCount).toBe(0)
+      expect(store.anySending).toBe(false)
     })
 
     it('counts each command once, across instances', async () => {
@@ -556,7 +556,31 @@ describe('useVehicleCommand', () => {
       first.clearPending('refresh')
       first.clearPending('refresh')
       expect(store.awaitingAnswer).toEqual(['refresh'])
-      expect(store.isAwaitingAnswer('refresh')).toBe(true)
+      expect(store.refreshing).toBe(true)
+    })
+
+    // What turns the Refresh icon and runs the line under a phone's top bar.
+    it('refreshes from the press until the gateway answers', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      expect(store.refreshing).toBe(false)
+
+      const request = send('VIN1', 'refresh', 'force')
+      expect(store.refreshing).toBe(true)
+      await request
+      expect(store.refreshing).toBe(true)
+
+      answer('refresh', true)
+      expect(store.refreshing).toBe(false)
+    })
+
+    it('does not refresh for another command', async () => {
+      const store = useVehicleStore()
+      const { send } = useVehicleCommand()
+      const request = send('VIN1', 'lock', 'True')
+      expect(store.refreshing).toBe(false)
+      await request
+      expect(store.refreshing).toBe(false)
     })
   })
 })

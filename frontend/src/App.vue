@@ -275,9 +275,10 @@ watch(
           <CountBadge :count="unreadCount" alert corner />
         </button>
       </div>
-      <!-- The car's data being fetched; the open menu shows it on its Refresh button instead. -->
-      <RefreshBar v-if="!menuOpen" :active="vehicleStore.loading" />
     </header>
+    <!-- Fresh data on its way, as long as the menu's Refresh turns for it. Outside the top bar, which
+         the open menu's backdrop covers. -->
+    <RefreshBar :active="vehicleStore.refreshing" />
 
     <!-- Backdrop (phone only), behind the open menu -->
     <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" />
