@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222213734_AddVehicleTyres";
+    public override string LastMigrationId => "20261222222006_AddLiveTripLinks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -495,6 +495,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_GeocodeCacheEntries_Precision_Language_CellLatLng");
 
                 b.ToTable("GeocodeCacheEntries");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.LiveTripLink", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("StoppedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("LiveTripLinks");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.MaintenanceItem", b =>
@@ -1567,6 +1602,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.FavouriteRoute", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.LiveTripLink", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()

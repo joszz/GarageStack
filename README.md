@@ -42,7 +42,7 @@ And on a phone, with a single trip snapped to the roads and coloured against the
 
 <!-- markdownlint-enable MD033 -->
 
-The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the year in review, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
+The map behind the dashboard, the layout editor, the offline view, the HV battery, the statistics with energy and efficiency, the year in review, the trip log, route editor, charge history, maintenance list, climate schedules, climate kept on longer, settings for each car, walk-away locking, the live drive link, logs, sign-in page and light theme are in the [screenshot gallery](documentation/screenshots/README.md).
 
 **Want to try it?** Read [MG iSmart account and session limits](#mg-ismart-account-and-session-limits) first, because GarageStack and the MG app cannot be signed in to the same account at once, then pick an [installation option](#installation). A single `docker run` is enough to get going.
 
@@ -56,7 +56,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 - [Trip log](#trip-log), [Charge history](#charge-history) and the [Planner](#planner): [Climate schedules](#climate-schedules) and [Maintenance](#maintenance)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Homepage dashboard widget](#homepage-dashboard-widget), [Read-only API tokens](#read-only-api-tokens) and [Calendar feed](#calendar-feed)
-- [Directions to the car](#directions-to-the-car) and [Map overlays](#map-overlays)
+- [Directions to the car](#directions-to-the-car), [Live drive link](#live-drive-link) and [Map overlays](#map-overlays)
 - [Security defaults](#security-defaults), [HTTPS](#https) and [What leaves your network](#what-leaves-your-network)
 - [Documentation](#documentation)
 
@@ -64,6 +64,7 @@ The map behind the dashboard, the layout editor, the offline view, the HV batter
 
 - **Live dashboard** -- Real-time vehicle telemetry displayed as configurable cards. Cards are automatically shown or hidden based on your vehicle type (HEV, PHEV, BEV) and can be reordered or toggled individually in the dashboard's edit mode. The car drawn on the dashboard and the map takes your car's colour, a preset or two colours of your own (Settings > Vehicle > Car colour), and the vehicle type can be set by hand under Settings > Vehicle > Vehicle type when detection gets it wrong. Once the car's last report is a day old, the dashboard says so above the cards, with when it reported, and the data details it opens tell what may have stopped it.
 - **Directions to the car** -- Open walking directions to the car's last known location from the dashboard or the car's map marker, on OpenStreetMap or, if you prefer, Google Maps, Apple Maps or a map app on your phone. See [Directions to the car](#directions-to-the-car).
+- **Live drive link** -- Send someone waiting for you a link that shows your drive live on a map, without an account. It shows nothing before you set off and ends when you park. See [Live drive link](#live-drive-link).
 - **Tyre history** -- Tap a tyre's pressure on the dashboard's car to see a month of daily pressures for all four tyres, and how each one moved against the other three over the last two weeks: a tyre falling behind the others while they hold is a slow puncture, which also sends a notification.
 - **Trip history** -- Browse past journeys on an interactive map, each drawn on the roads it took and coloured by speed or by the speed limit, with a heatmap of the roads you drive most. Each trip is saved to the database a few minutes after the car parks. After upgrading from a version that did not save trips, the existing history is saved in the background on the Worker's first start.
 - **Phone GPS** -- Fill gaps in recorded car trips with the phone's own GPS: from the installed app, kept on screen in a holder during the drive, or from your own Dawarich instance. Identify trackers by their app/device ID and last-seen time; you can link multiple phones, and GarageStack uses the best match for each trip. See [Phone GPS setup](documentation/PHONE_GPS.md).
@@ -636,6 +637,12 @@ The coordinates are the car's own telemetry, not a phone fix or a historical tri
 Opening an external map or map app shares the destination coordinates with it. No external directions request is made just by viewing GarageStack. The chosen provider may also use or ask for your location under its own permissions and privacy policy.
 
 ---
+
+## Live drive link
+
+The broadcast icon on the dashboard map opens **Live drive link**. **Make a link** gives an address to share or copy, for anyone: whoever opens it sees the car on a map with the route it took since the link was made, its speed and when it last reported, updated every 15 seconds, without signing in. A link made while parked waits, showing nothing, until the car sets off. Once the car parks again the link has ended and shows nothing more, not even where the car stopped. It also ends after the hours chosen (1 to 12), whatever the drive does, and **Stop** ends it at once. A car can have five open at a time.
+
+The address is shown once: only a hash of its token is kept. The token sits after the `#` of the address, which the browser never sends to a server, so it is in no access log; the page sends it in a header. The page asks at most every 15 seconds and the API limits it to 30 requests a minute per IP address. Map tiles come from the same map provider as the rest of the app.
 
 ## Map overlays
 

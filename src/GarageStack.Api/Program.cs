@@ -201,6 +201,7 @@ try
     app.MapCommutePlaceEndpoints();
     app.MapVehicleDriverEndpoints();
     app.MapVehicleTyresEndpoints();
+    app.MapLiveTripEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();

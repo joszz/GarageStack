@@ -170,7 +170,8 @@ watch(
 const isInitialLoading = computed(() => vehicleStore.loading && !vehicleStore.currentStatus)
 
 const menuOpen = ref(false)
-const isLoginRoute = computed(() => route.name === 'login')
+// The sign-in page and a live trip link stand on their own, without the app around them.
+const isBareRoute = computed(() => route.meta.bare === true)
 const mainContent = ref<HTMLElement | null>(null)
 
 function toggleMenu() {
@@ -242,7 +243,7 @@ watch(
 </script>
 
 <template>
-  <RouterView v-if="isLoginRoute" />
+  <RouterView v-if="isBareRoute" />
 
   <div
     v-else

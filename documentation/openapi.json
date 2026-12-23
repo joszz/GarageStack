@@ -337,6 +337,39 @@
         ]
       }
     },
+    "/api/live": {
+      "get": {
+        "tags": [
+          "Live trip links"
+        ],
+        "summary": "What a live trip link shows, read by its token in the X-Live-Token header without signing in: waiting, the car's position and route while it drives, or ended",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveTripDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        }
+      }
+    },
     "/api/dawarich/status": {
       "get": {
         "tags": [
@@ -7338,6 +7371,245 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/live-links": {
+      "get": {
+        "tags": [
+          "Live trip links"
+        ],
+        "summary": "The car's live trip links that have not ended, without their tokens",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LiveTripLinkDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Live trip links"
+        ],
+        "summary": "Make a live trip link for the drive under way, or else the next one, open for at most the hours given; the response is the only time its token is shown",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLiveTripLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedLiveTripLinkDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/live-links/{id}": {
+      "delete": {
+        "tags": [
+          "Live trip links"
+        ],
+        "summary": "Stop a live trip link: its page shows nothing more",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/favourite-routes": {
       "get": {
         "tags": [
@@ -10067,6 +10339,38 @@
         },
         "description": "A calendar link just made."
       },
+      "CreatedLiveTripLinkDto": {
+        "required": [
+          "link",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "link": {
+            "description": "What the owner sees of it from now on.",
+            "$ref": "#/components/schemas/LiveTripLinkDto"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token for its address, shown this once and never again."
+          }
+        },
+        "description": "A live trip link just made."
+      },
+      "CreateLiveTripLinkRequest": {
+        "required": [
+          "hours"
+        ],
+        "type": "object",
+        "properties": {
+          "hours": {
+            "type": "integer",
+            "description": "The most hours it stays open, 1 to 12, should the drive not end first.",
+            "format": "int32"
+          }
+        },
+        "description": "A live trip link to make."
+      },
       "CreateMaintenanceItemRequest": {
         "required": [
           "name",
@@ -10683,6 +10987,138 @@
           }
         },
         "description": "Linked tracker identifiers only. No credentials or phone positions."
+      },
+      "LiveTripDto": {
+        "required": [
+          "state",
+          "expiresAt",
+          "position",
+          "trail"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "waiting (the drive has not started), driving, or ended."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the link stops showing anything, even if the drive goes on.",
+            "format": "date-time"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where the car is, while it drives and has reported since setting off.",
+                "$ref": "#/components/schemas/LiveTripPosition"
+              }
+            ]
+          },
+          "trail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveTripPoint"
+            },
+            "description": "The drive's route since the link was made, oldest first; empty unless driving."
+          }
+        },
+        "description": "What a live trip link's page shows."
+      },
+      "LiveTripLinkDto": {
+        "required": [
+          "id",
+          "createdAt",
+          "expiresAt",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The link, for stopping it.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was made: the route it shows starts there.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When it stops showing anything, even if the drive goes on.",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "description": "waiting or driving; a link that ended is not listed."
+          }
+        },
+        "description": "A live trip link as its owner sees it."
+      },
+      "LiveTripPoint": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "One fix of a live trip's route."
+      },
+      "LiveTripPosition": {
+        "required": [
+          "latitude",
+          "longitude",
+          "speedKmh",
+          "heading",
+          "recordedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Where it is, in degrees.",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Where it is, in degrees.",
+            "format": "double"
+          },
+          "speedKmh": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Its speed then, when the car said.",
+            "format": "double"
+          },
+          "heading": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Its heading then in degrees from north, when the car said.",
+            "format": "double"
+          },
+          "recordedAt": {
+            "type": "string",
+            "description": "When the car reported it.",
+            "format": "date-time"
+          }
+        },
+        "description": "The car's newest position on a live trip link."
       },
       "LogEntry": {
         "required": [
@@ -14660,6 +15096,10 @@
     {
       "name": "Gateway",
       "description": "Whether the SAIC gateway is signed in to the MG account: when it is not, no car sends data, whatever the car itself is doing."
+    },
+    {
+      "name": "Live trip links",
+      "description": "Addresses that show one drive of a car on a map to anyone who has them, and end with the drive. Made and stopped while signed in; the page reads them without signing in, by the token in a header."
     },
     {
       "name": "Logs",

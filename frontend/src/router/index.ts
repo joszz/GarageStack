@@ -9,6 +9,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** Reachable without a session: the guard lets anyone through. */
     public?: boolean
+    /** Shown on its own, without the menu, the top bar and the rest of the app around it. */
+    bare?: boolean
     /** Other origins the view fetches from as it first renders (see preconnectRouteOrigins). */
     preconnect?: readonly string[]
     /** The locale key of the view's name, which the browser tab shows (see usePageTitle). */
@@ -28,7 +30,14 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { public: true, titleKey: 'auth.login' },
+      meta: { public: true, bare: true, titleKey: 'auth.login' },
+    },
+    {
+      // A live trip link, for whoever it was sent to: the token is after the #.
+      path: '/live',
+      name: 'liveTrip',
+      component: () => import('@/views/LiveTripView.vue'),
+      meta: { public: true, bare: true, titleKey: 'liveTrip.title' },
     },
     {
       path: '/',

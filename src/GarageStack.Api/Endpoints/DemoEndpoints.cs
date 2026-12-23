@@ -26,13 +26,23 @@ public static class DemoEndpoints
 
         group.MapGroup("/status/{vin}")
             .ResolvesVehicle()
-            .MapPost("/", async (HttpContext httpContext, DemoStatusOverrideDto dto, IHubContext<TelemetryHub> hub, CancellationToken ct) =>
+            .MapPost("/", async (
+                HttpContext httpContext, DemoStatusOverrideDto dto, IHubContext<TelemetryHub> hub, TimeProvider clock,
+                CancellationToken ct) =>
             {
-                var vehicleId = httpContext.ResolvedVehicle().Id;
+                var vehicle = httpContext.ResolvedVehicle();
+                var vehicleId = vehicle.Id;
+                var wasRunning = (await demoRepo.GetMergedLatestAsync(vehicleId, ct))?.EngineRunning == true;
                 demoRepo.ApplyOverride(vehicleId, dto);
+                var snapshot = await demoRepo.GetMergedLatestAsync(vehicleId, ct);
+                // Switched off (parked, or the engine alone): the car parked, as the Worker records it
+                // for a real car, so what goes by the last parking (a live trip link ending with its
+                // drive) follows the controls.
+                if (wasRunning && snapshot?.EngineRunning != true)
+                    vehicle.LastParkedAt = clock.GetUtcNow().UtcDateTime;
                 // Out to the car's viewers as a real car's new reading goes, so every open dashboard
                 // follows the change live, not only the page that made it.
-                if (await demoRepo.GetMergedLatestAsync(vehicleId, ct) is { } snapshot)
+                if (snapshot is not null)
                     await hub.Clients.Group(TelemetryHub.GroupFor(vehicleId)).SendAsync("telemetryUpdated", snapshot, ct);
                 return Results.NoContent();
             })

@@ -33,6 +33,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PhonePosition> PhonePositions => Set<PhonePosition>();
     public DbSet<VehicleDriver> VehicleDrivers => Set<VehicleDriver>();
     public DbSet<VehicleTyres> VehicleTyres => Set<VehicleTyres>();
+    public DbSet<LiveTripLink> LiveTripLinks => Set<LiveTripLink>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,6 +58,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(t => t.Fitted).HasConversion<string>().HasMaxLength(16);
             e.HasOne(t => t.Vehicle).WithOne().HasForeignKey<VehicleTyres>(t => t.VehicleId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(t => t.LogItem).WithMany().HasForeignKey(t => t.LogItemId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<LiveTripLink>(e =>
+        {
+            e.HasKey(l => l.Id);
+            e.HasIndex(l => l.TokenHash).IsUnique();
+            e.HasIndex(l => l.VehicleId);
+            e.Property(l => l.TokenHash).HasMaxLength(64).IsRequired();
+            e.HasOne(l => l.Vehicle).WithMany().HasForeignKey(l => l.VehicleId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PhoneBackfillRequest>(e =>
         {

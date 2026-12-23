@@ -107,6 +107,10 @@ export const SHOTS = [
   { file: 'dashboard-edit', path: '/', prepare: editLayout },
   { file: 'dashboard-offline', path: '/', prepare: goOffline, after: goOnline },
   { file: 'hv-battery', path: '/', prepare: openHvBattery },
+  // A live drive link just made, ready to share, from the broadcast button on the dashboard map.
+  { file: 'live-trip-link', path: '/', detail: true, prepare: makeLiveLink, after: stopLiveLinks },
+  // What whoever got such a link sees, without signing in: the car on its way.
+  { file: 'live-trip', path: '/', prepare: openLiveTrip, after: stopLiveLinks },
   { file: 'map', path: '/map' },
   { file: 'map-trip', path: '/map', prepare: selectTrip },
   { file: 'statistics', path: '/statistics' },
@@ -412,6 +416,47 @@ async function openHvBattery(page) {
     .click()
   await page.getByRole('dialog').waitFor()
   await page.waitForTimeout(500)
+}
+
+async function makeLiveLink(page) {
+  await page
+    .getByRole('button', { name: /Live drive link/i })
+    .first()
+    .click()
+  await page.getByRole('dialog').waitFor()
+  await page.getByRole('button', { name: /Make a link/i }).click()
+  await page.locator('.live-links__url').waitFor()
+  await page.waitForTimeout(500)
+}
+
+// The demo car is on the road, so a link made now shows it driving.
+async function openLiveTrip(page) {
+  const vin = await firstVin(page)
+  const token = await page.evaluate(async (vin) => {
+    const response = await fetch(`/api/vehicles/${vin}/live-links`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ hours: 2 }),
+    })
+    return (await response.json()).token
+  }, vin)
+  await page.goto(new URL(`/live#${token}`, page.url()).href)
+  await page.locator('.live-trip__map .leaflet-marker-icon').waitFor()
+  await settled(page)
+}
+
+// Stops every live link of every demo car, so none is left open for the next run. Through the
+// context's own requests: the page may be on its way somewhere else by then.
+async function stopLiveLinks(page) {
+  const origin = new URL(page.url()).origin
+  const cars = await (await page.request.get(`${origin}/api/vehicles`)).json()
+  for (const { vin } of cars) {
+    const links = await (await page.request.get(`${origin}/api/vehicles/${vin}/live-links`)).json()
+    for (const link of links) {
+      await page.request.delete(`${origin}/api/vehicles/${vin}/live-links/${link.id}`)
+    }
+  }
 }
 
 // The energy and efficiency charts further down the statistics.
