@@ -10,7 +10,8 @@ namespace GarageStack.Worker.Services;
 /// <summary>
 /// Warnings that need the weather where the car is parked (WEATHER_ENABLED): rain on its way to a
 /// car left with a window open, and frost before the car usually leaves the place it is parked at
-/// (<see cref="FrostWarning"/>). A parked car is not polled after its first minutes, so its windows
+/// (<see cref="FrostWarning"/>), and the swap to winter or summer tyres when the coming week turns
+/// (<see cref="TyreSeason"/>). A parked car is not polled after its first minutes, so its windows
 /// are as its last polls left them, and the weather comes from the forecast for the parked spot.
 /// </summary>
 public sealed class WeatherAlertService(
@@ -47,12 +48,39 @@ public sealed class WeatherAlertService(
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
         var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
         var schedules = scope.ServiceProvider.GetRequiredService<IClimateScheduleRepository>();
+        var tyres = scope.ServiceProvider.GetRequiredService<IVehicleTyresRepository>();
 
         foreach (var vehicle in await vehicles.GetAllAsync(ct))
         {
             await CheckVehicleAsync(vehicle, telemetry, notifications, ct);
             await CheckFrostAsync(vehicle, telemetry, notifications, departures, schedules, ct);
+            await CheckTyreSeasonAsync(vehicle, tyres, notifications, ct);
         }
+    }
+
+    internal async Task CheckTyreSeasonAsync(
+        Vehicle vehicle, IVehicleTyresRepository tyres, INotificationRepository notifications, CancellationToken ct)
+    {
+        if (vehicle is not { ParkedLatitude: { } lat, ParkedLongitude: { } lon }) return;
+        var fitted = (await tyres.GetAsync(vehicle.Id, ct)).Fitted;
+        if (fitted == TyreSet.AllSeason) return;
+        if (await weather.GetForecastAsync(lat, lon, ct) is not { } forecast) return;
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var means = TyreSeason.DailyMeansC(forecast, time.LocalTimeZone, now);
+        if (TyreSeason.Suggest(means, fitted) is not { } set) return;
+        var category = NotificationCategories.TyreSeasonFor(set);
+        if (await notifications.WasSentSinceAsync(category, vehicle.Id, now - TyreSeason.NotAgainWithin, ct)) return;
+
+        var culture = CultureInfo.CurrentUICulture;
+        var (title, body) = set == TyreSet.Winter
+            ? ("TyreSeasonWinterTitle", "TyreSeasonWinterBody")
+            : ("TyreSeasonSummerTitle", "TyreSeasonSummerBody");
+        // Winter tyres are asked for by the warmest of the cold days, summer tyres by the coldest of the warm ones.
+        var edge = set == TyreSet.Winter ? means.Max() : means.Min();
+        var text = strings[body, ((int)Math.Round(edge)).ToString(culture)].Value;
+        await pushSender.SendToAllAsync(strings[title].Value, text, ct, category, vehicle.Id);
+        logger.LogInformation("Vehicle {VehicleId}: the coming week asks for {Set} tyres; reminded", vehicle.Id, set);
     }
 
     internal async Task CheckVehicleAsync(

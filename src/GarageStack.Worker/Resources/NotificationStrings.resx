@@ -252,6 +252,24 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Down to {0} °C before the car usually leaves at {1}. Front defrost can start {2} minutes before.</value>
   </data>
+  <data name="TyreSeasonWinterTitle" xml:space="preserve">
+    <value>Time for winter tyres</value>
+  </data>
+  <data name="TyreSeasonWinterBody" xml:space="preserve">
+    <value>Every day of the coming week averages below 7 °C, {0} °C at the warmest: too cold for summer tyres.</value>
+  </data>
+  <data name="TyreSeasonSummerTitle" xml:space="preserve">
+    <value>Time for summer tyres</value>
+  </data>
+  <data name="TyreSeasonSummerBody" xml:space="preserve">
+    <value>Every day of the coming week averages above 7 °C, {0} °C at the coldest: warm enough for summer tyres again.</value>
+  </data>
+  <data name="ActionTyresFittedTitle" xml:space="preserve">
+    <value>Fitted</value>
+  </data>
+  <data name="ActionTyresFittedSent" xml:space="preserve">
+    <value>Noted as fitted.</value>
+  </data>
   <data name="UnknownDriverTitle" xml:space="preserve">
     <value>Driven without a known phone</value>
   </data>

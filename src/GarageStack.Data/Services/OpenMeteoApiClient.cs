@@ -30,7 +30,13 @@ public sealed class OpenMeteoApiClient(
 
     private const string HourlySeries = "temperature_2m,precipitation,precipitation_probability";
 
-    // Two days of four hourly series: about 5 KB.
+    /// <summary>
+    /// A week ahead: the rain and frost warnings look a day ahead at most, the tyre season reminder
+    /// at the whole coming week.
+    /// </summary>
+    internal const int ForecastDays = 7;
+
+    // A week of four hourly series: about 17 KB.
     private const long MaxResponseBytes = 256 * 1024;
 
     public bool Enabled => options.Enabled;
@@ -52,7 +58,7 @@ public sealed class OpenMeteoApiClient(
     private async Task<WeatherForecast?> FetchAsync(double lat, double lon, CancellationToken ct)
     {
         var url = string.Create(CultureInfo.InvariantCulture,
-            $"{options.BaseUrl}/v1/forecast?latitude={lat}&longitude={lon}&hourly={HourlySeries}&forecast_days=2&timeformat=unixtime&timezone=GMT");
+            $"{options.BaseUrl}/v1/forecast?latitude={lat}&longitude={lon}&hourly={HourlySeries}&forecast_days={ForecastDays}&timeformat=unixtime&timezone=GMT");
         try
         {
             using var response = await httpClientFactory.CreateClient(HttpClientName).GetAsync(url, ct);

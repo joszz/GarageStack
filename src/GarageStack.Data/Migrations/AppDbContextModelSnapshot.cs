@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222194949_AddTripDrivers";
+    public override string LastMigrationId => "20261222213734_AddVehicleTyres";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1495,6 +1495,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("VehiclePhoneTrackers");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.VehicleTyres", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Fitted")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTime?>("FittedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("LogItemId")
+                    .HasColumnType("integer");
+
+                b.HasKey("VehicleId");
+
+                b.HasIndex("LogItemId");
+
+                b.ToTable("VehicleTyres");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", null)
@@ -1704,6 +1726,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("VehicleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.VehicleTyres", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.MaintenanceItem", "LogItem")
+                    .WithMany()
+                    .HasForeignKey("LogItemId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithOne()
+                    .HasForeignKey("GarageStack.Core.Models.VehicleTyres", "VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("LogItem");
 
                 b.Navigation("Vehicle");
             });

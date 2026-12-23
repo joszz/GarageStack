@@ -30,6 +30,11 @@ describe('notificationCategoryId', () => {
     expect(notificationCategoryId('rdw-uninsured')).toBe('rdw')
   })
 
+  it('groups the two tyre reminders under "tyre-season"', () => {
+    expect(notificationCategoryId('tyre-season-winter')).toBe('tyre-season')
+    expect(notificationCategoryId('tyre-season-summer')).toBe('tyre-season')
+  })
+
   it('groups the climate run categories under "climate-run"', () => {
     expect(notificationCategoryId('climate-run-failed')).toBe('climate-run')
     expect(notificationCategoryId('climate-schedule')).toBe('climate-schedule')

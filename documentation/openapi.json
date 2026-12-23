@@ -7096,6 +7096,248 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/tyre-set": {
+      "get": {
+        "tags": [
+          "Tyre sets"
+        ],
+        "summary": "Which tyres are on the car, since when, and the maintenance item a swap is logged under",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleTyresDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Tyre sets"
+        ],
+        "summary": "Set which tyres are on the car (summer, winter, all-season or null for unknown) and the maintenance item to log swaps under",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleTyresRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleTyresDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/tyre-set/fitted": {
+      "post": {
+        "tags": [
+          "Tyre sets"
+        ],
+        "summary": "Say summer or winter tyres were just fitted, as the tyre season reminder's button does, logging the swap under the chosen maintenance item",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TyresFittedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleTyresDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/favourite-routes": {
       "get": {
         "tags": [
@@ -13015,6 +13257,21 @@
           }
         }
       },
+      "TyresFittedRequest": {
+        "required": [
+          "fitted"
+        ],
+        "type": "object",
+        "properties": {
+          "fitted": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "summer or winter."
+          }
+        }
+      },
       "UpdateInfo": {
         "required": [
           "updateAvailable",
@@ -13663,6 +13920,63 @@
           }
         },
         "description": "Every per-car setting. In a change, a field left out stays as it is and null clears it; in an\nanswer, null is a value not set."
+      },
+      "VehicleTyresDto": {
+        "required": [
+          "fitted",
+          "fittedAt",
+          "logItemId"
+        ],
+        "type": "object",
+        "properties": {
+          "fitted": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "summer, winter, all-season, or null when unknown."
+          },
+          "fittedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the reminder's button said the set was fitted; null when set in the settings only.",
+            "format": "date-time"
+          },
+          "logItemId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The maintenance item a swap is logged under, or null.",
+            "format": "int32"
+          }
+        }
+      },
+      "VehicleTyresRequest": {
+        "required": [
+          "fitted",
+          "logItemId"
+        ],
+        "type": "object",
+        "properties": {
+          "fitted": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "summer, winter, all-season, or null when unknown."
+          },
+          "logItemId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The car's maintenance item a swap is logged under, or null to log nothing.",
+            "format": "int32"
+          }
+        }
       },
       "WeatherStatus": {
         "required": [
@@ -14382,6 +14696,10 @@
     {
       "name": "Trips",
       "description": "Trips as recorded, and the trip log: purposes, notes, hiding, joining and editing a route."
+    },
+    {
+      "name": "Tyre sets",
+      "description": "Which tyres are on a car, summer, winter or all-season, for the reminder to swap them when the coming week's weather turns. Saying a set was fitted logs the swap under the maintenance item chosen for it."
     },
     {
       "name": "Updates",

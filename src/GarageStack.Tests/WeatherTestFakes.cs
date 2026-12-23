@@ -21,6 +21,9 @@ internal sealed class FakeWeatherClient : IWeatherClient
     /// <summary>The first hour the forecast covers; the start of the current day when not set.</summary>
     public DateTime? From { get; set; }
 
+    /// <summary>How many days of hours the forecast covers.</summary>
+    public int Days { get; set; } = 3;
+
     public List<(double Latitude, double Longitude)> Asked { get; } = [];
 
     public Task<WeatherForecast?> GetForecastAsync(double latitude, double longitude, CancellationToken ct = default)
@@ -30,7 +33,7 @@ internal sealed class FakeWeatherClient : IWeatherClient
         if (TemperatureC is null && Hours.Count == 0) return Task.FromResult<WeatherForecast?>(null);
 
         var first = From ?? ClimateScheduleTestWorker.Now.UtcDateTime.Date;
-        var hours = Enumerable.Range(0, 72)
+        var hours = Enumerable.Range(0, Days * 24)
             .Select(i => first.AddHours(i))
             .Select(start => Hours.GetValueOrDefault(start) ??
                              new WeatherHour(start, TemperatureC, PrecipitationMm, PrecipitationProbability))

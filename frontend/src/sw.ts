@@ -154,6 +154,8 @@ interface NotificationData {
   url: string
   vin?: string
   maintenanceItemId?: number
+  /** The notification's type, for a button that depends on it: which tyres "Fitted" means. */
+  category?: string
   actions?: PushAction[]
 }
 
@@ -183,6 +185,7 @@ self.addEventListener('push', (event) => {
   if (actions.length > 0) {
     data.vin = payload.vin
     data.maintenanceItemId = payload.maintenanceItemId
+    data.category = payload.category
     data.actions = actions
   }
   // renotify (alert again for a tag that is already showing) and actions (buttons, which Safari on
@@ -275,6 +278,12 @@ async function carryOut(action: PushAction, data: NotificationData): Promise<boo
       // The server looks the departure up again, so a button pressed late books the next one.
       case 'frost-defrost':
         return await postJson(`${car}/climate-schedules/defrost-before-departure`, {})
+      // The set the reminder asked for is the one fitted: tyre-season-winter says winter.
+      case 'tyres-fitted': {
+        const fitted = data.category?.replace('tyre-season-', '')
+        if (fitted !== 'winter' && fitted !== 'summer') return false
+        return await postJson(`${car}/tyre-set/fitted`, { fitted })
+      }
       case 'maintenance-done': {
         if (data.maintenanceItemId == null) return false
         // The odometer as the car reports it now, as the maintenance page fills it in.

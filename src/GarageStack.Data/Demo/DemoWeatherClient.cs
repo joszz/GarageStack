@@ -23,7 +23,7 @@ public sealed class DemoWeatherClient(TimeProvider time, WeatherOptions options)
 
         var now = time.GetUtcNow().UtcDateTime;
         var firstHour = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0, DateTimeKind.Utc);
-        var hours = Enumerable.Range(0, 48).Select(i => Hour(firstHour.AddHours(i))).ToList();
+        var hours = Enumerable.Range(0, 7 * 24).Select(i => Hour(firstHour.AddHours(i))).ToList();
         return Task.FromResult<WeatherForecast?>(new WeatherForecast(hours));
     }
 

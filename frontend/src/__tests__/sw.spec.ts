@@ -261,6 +261,7 @@ describe('service worker', () => {
         url: '/',
         vin: VIN,
         maintenanceItemId: undefined,
+        category: 'unlocked-parked',
         actions: [lock],
       })
     })
@@ -323,6 +324,44 @@ describe('service worker', () => {
         silent: true,
       })
       expect(scope.clients.openWindow).not.toHaveBeenCalled()
+    })
+
+    it.each(['winter', 'summer'])(
+      'says the %s tyres the reminder asked for were fitted without opening the app',
+      async (set) => {
+        const fetch = stubFetch(Response.json({ fitted: set }))
+        const scope = await loadWorker()
+        const fitted = { name: 'tyres-fitted', title: 'Fitted', sent: 'Noted as fitted.' }
+
+        await dispatch(
+          scope,
+          'notificationclick',
+          clickEvent('tyres-fitted', { category: `tyre-season-${set}`, actions: [fitted] }),
+        )
+
+        expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/vehicles/${VIN}/tyre-set/fitted`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fitted: set }),
+        })
+        expect(shown(scope)[1]).toMatchObject({ body: fitted.sent, silent: true })
+      },
+    )
+
+    it('opens the app for a tyres button that names no set', async () => {
+      const fetch = stubFetch()
+      const scope = await loadWorker()
+      const fitted = { name: 'tyres-fitted', title: 'Fitted', sent: 'Noted as fitted.' }
+
+      await dispatch(
+        scope,
+        'notificationclick',
+        clickEvent('tyres-fitted', { category: 'tyre-season', actions: [fitted] }),
+      )
+
+      expect(fetch).not.toHaveBeenCalled()
+      expect(scope.clients.openWindow).toHaveBeenCalled()
     })
 
     it('books a front defrost before the usual departure without opening the app', async () => {

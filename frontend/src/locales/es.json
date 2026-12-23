@@ -1,4 +1,15 @@
 {
+  "tyreSet": {
+    "title": "Neumáticos del coche",
+    "desc": "Con la previsión activada, una notificación avisa de cuándo la próxima semana conviene montar neumáticos de invierno, y de cuándo volver a los de verano en primavera. Su botón «Montados» lo configura por ti.",
+    "unknown": "Sin definir",
+    "summer": "Neumáticos de verano",
+    "winter": "Neumáticos de invierno",
+    "allSeason": "Neumáticos todoterreno",
+    "logTitle": "Registrar un cambio de neumáticos en",
+    "logDesc": "Pulsar «Montados» en la notificación añade un servicio a este elemento de mantenimiento, con el odómetro que el coche informó por última vez.",
+    "logNone": "Nada"
+  },
   "drivers": {
     "title": "Conductores",
     "settingDesc": "Indica quién conduce el coche y qué teléfonos llevan, para que el registro de viajes muestre quién condujo cada viaje.",
@@ -666,6 +677,7 @@
       "climateSchedule": "Clima programado",
       "climateRun": "Climatizador durante más tiempo (se para pronto, parado antes)",
       "maintenance": "Recordatorios de mantenimiento",
+      "tyreSeason": "Neumáticos de invierno y de verano",
       "rdw": "APK, llamadas a revisión y seguro (RDW)",
       "low12v": "Batería baja de 12 V",
       "lowFuel": "Bajo nivel de combustible",

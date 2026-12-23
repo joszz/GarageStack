@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
+using GarageStack.Core.Models;
 
 namespace GarageStack.Api.Services;
 
@@ -17,6 +18,7 @@ internal sealed class DataExport(
     IClimateScheduleRepository schedules,
     ICommutePlaceRepository places,
     IVehicleDriverRepository drivers,
+    IVehicleTyresRepository tyres,
     INotificationRepository notifications,
     IUserSettingsRepository settings,
     IPhoneFusionRepository phones,
@@ -46,6 +48,7 @@ internal sealed class DataExport(
                 ["vehicles/{vin}/vehicle.json"] = "The car as GarageStack knows it",
                 ["vehicles/{vin}/trips.json"] = "Every saved trip, with its places, odometer readings, purpose, notes and driver",
                 ["vehicles/{vin}/drivers.json"] = "The car's drivers and the phones they carry",
+                ["vehicles/{vin}/tyre-set.json"] = "Which tyres are on the car, and the maintenance item a swap is logged under",
                 ["vehicles/{vin}/maintenance.json"] = "Maintenance items, each with its service history",
                 ["vehicles/{vin}/climate-schedules.json"] = "Climate schedules",
                 ["vehicles/{vin}/commute-places.json"] = "Home, work and other places, with the purpose of an other place",
@@ -159,6 +162,14 @@ internal sealed class DataExport(
                 d.Name,
                 d.TrackerIds,
             }), ct);
+
+            var tyreSet = await tyres.GetAsync(car.Id, ct);
+            await ZipExport.WriteJsonAsync(zip, $"{folder}/tyre-set.json", new
+            {
+                Fitted = VehicleTyres.NameOf(tyreSet.Fitted),
+                tyreSet.FittedAt,
+                tyreSet.LogItemId,
+            }, ct);
 
             await ZipExport.WriteCsvAsync(zip, $"{folder}/telemetry.csv", ZipExport.TelemetryColumns, telemetry.StreamAllAsync(car.Id, ct: ct), ct);
         }

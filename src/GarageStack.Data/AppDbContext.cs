@@ -32,6 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PhoneBackfillRequest> PhoneBackfillRequests => Set<PhoneBackfillRequest>();
     public DbSet<PhonePosition> PhonePositions => Set<PhonePosition>();
     public DbSet<VehicleDriver> VehicleDrivers => Set<VehicleDriver>();
+    public DbSet<VehicleTyres> VehicleTyres => Set<VehicleTyres>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +50,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(d => d.Name).HasMaxLength(VehicleDriver.NameMaxLength).IsRequired();
             e.PrimitiveCollection(d => d.TrackerIds).HasDefaultValueSql("'{}'::text[]");
             e.HasOne(d => d.Vehicle).WithMany().HasForeignKey(d => d.VehicleId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<VehicleTyres>(e =>
+        {
+            e.HasKey(t => t.VehicleId);
+            e.Property(t => t.Fitted).HasConversion<string>().HasMaxLength(16);
+            e.HasOne(t => t.Vehicle).WithOne().HasForeignKey<VehicleTyres>(t => t.VehicleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(t => t.LogItem).WithMany().HasForeignKey(t => t.LogItemId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<PhoneBackfillRequest>(e =>
         {

@@ -26,11 +26,18 @@ public static class NotificationActions
     /// </summary>
     public const string FrostDefrost = "frost-defrost";
 
+    /// <summary>
+    /// Tells GarageStack the set the tyre season reminder asked for is on the car now, logging the
+    /// swap under the car's chosen maintenance item (POST /api/vehicles/{vin}/tyre-set/fitted).
+    /// </summary>
+    public const string TyresFitted = "tyres-fitted";
+
     /// <summary>The actions a notification of <paramref name="category"/> offers, none for most.</summary>
     public static IReadOnlyList<string> For(string? category) =>
         category == NotificationCategories.UnlockedParked ? [Lock]
         : category == NotificationCategories.ClimateRunEnding ? [ClimateExtend]
         : category == NotificationCategories.FrostWarning ? [FrostDefrost]
+        : NotificationCategories.GroupOf(category) == NotificationCategories.TyreSeason ? [TyresFitted]
         : NotificationCategories.MaintenanceItemId(category) is not null ? [MaintenanceDone]
         : [];
 }
