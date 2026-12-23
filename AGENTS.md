@@ -4,6 +4,7 @@ For coding agents and people alike. GarageStack is a self-hosted dashboard for M
 
 ## Where to read first
 
+- [`documentation/README.md`](documentation/README.md): every guide, by what you want to know. A feature is explained in its guide in `documentation/features/`, not in the README: see [Documentation](documentation/STYLE_GUIDE.md#documentation).
 - [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md): how the parts fit together.
 - [`documentation/STYLE_GUIDE.md`](documentation/STYLE_GUIDE.md): how it looks and reads: the logo, the colour and spacing tokens, the components to reuse, and how its text is written. Read it before changing anything a user sees.
 - [`documentation/openapi.json`](documentation/openapi.json): every API endpoint, what it takes and answers, and its refusal codes. Quicker than reading the endpoint files. [`documentation/API.md`](documentation/API.md) explains it.

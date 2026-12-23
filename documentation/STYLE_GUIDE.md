@@ -244,6 +244,13 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 - An error says what went wrong and what to do: "An API token can only read. Sign in to change anything."
 - No em dashes: use a colon, a comma, brackets or a new sentence.
 
+### Documentation
+
+- The [README](../README.md) is the front page: what GarageStack is, a line or two per feature, and the quickest way to run it. It does not explain how a feature works.
+- A feature is explained in one place, its guide in [`features/`](features/), and every setting's default is in [`CONFIGURATION.md`](CONFIGURATION.md). Everything else links there.
+- A new guide goes into the [index](README.md). A new feature goes into the guide it belongs to, and into the README only when someone would choose GarageStack for it.
+- In a guide, what to do comes first and how it works after. Put a fact under a heading someone would look for, and what only a few need in a `<details>` block.
+
 ### Translations
 
 - Every text a user sees is a vue-i18n key. A new key goes into every file in `frontend/src/locales/` (`en`, `nl`, `es`, `fr`, `pt`, `pt-PT`), or the type check fails. Adding a language: see [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).

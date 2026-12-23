@@ -4,7 +4,7 @@ GarageStack and [Home Assistant](https://www.home-assistant.io) can share the sa
 
 GarageStack adds sensors of its own to the same device, for what only it knows: the APK date and the days it has left, the open recalls and the insurance from the RDW, the maintenance item due first, and the last trip. See [GarageStack's own sensors](#garagestacks-own-sensors).
 
-**Don't install a separate MG / SAIC integration in Home Assistant as well.** The MG iSmart API allows one active session per account, so a second client logging in with the same account keeps kicking GarageStack out (see [MG iSmart account and session limits](../README.md#mg-ismart-account-and-session-limits)). Sharing the broker means one login and one set of polls against the MG cloud, used by both.
+**Don't install a separate MG / SAIC integration in Home Assistant as well.** The MG iSmart API allows one active session per account, so a second client logging in with the same account keeps kicking GarageStack out (see [MG iSmart account and session limits](INSTALLATION.md#mg-ismart-account-and-session-limits)). Sharing the broker means one login and one set of polls against the MG cloud, used by both.
 
 ---
 
@@ -152,7 +152,7 @@ Each reads its value from one retained JSON message, `garagestack/<VIN>/state`, 
 
 (For an AI assistant rather than a sensor, see [`MCP.md`](MCP.md). Home Assistant's own *Model Context Protocol Client* integration cannot use it: it signs in with OAuth only, and GarageStack takes a token.)
 
-The broker gives Home Assistant the car's entities and the sensors above. Anything else GarageStack works out (the full maintenance list, the merged status it shows on the dashboard) can be read with a [read-only API token](../README.md#read-only-api-tokens) and a [REST sensor](https://www.home-assistant.io/integrations/sensor.rest/). Make the token under **Settings > Data & API > API tokens**, keep it in `secrets.yaml`, and use the car's VIN in the URL:
+The broker gives Home Assistant the car's entities and the sensors above. Anything else GarageStack works out (the full maintenance list, the merged status it shows on the dashboard) can be read with a [read-only API token](API.md#read-only-api-tokens) and a [REST sensor](https://www.home-assistant.io/integrations/sensor.rest/). Make the token under **Settings > Data & API > API tokens**, keep it in `secrets.yaml`, and use the car's VIN in the URL:
 
 ```yaml
 # configuration.yaml

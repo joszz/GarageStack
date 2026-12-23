@@ -1,0 +1,64 @@
+# Charging and statistics
+
+- [Charge history](#charge-history)
+- [Statistics](#statistics)
+- [Year in review](#year-in-review)
+
+## Charge history
+
+![The charge history: a list of AC and DC sessions with their charge levels, peak power and energy, the newest one opened on its charging power curve](../screenshots/desktop-charge-history.webp)
+
+**Charge history** in the menu lists every charge, the ongoing one included: how long it took, the battery level before and after, the odometer and the peak power. Pick the period under **Filters**: the last 90 days to begin with, up to a year.
+
+Open a charge for its power curve, where it was, and the distance and energy since the charge before.
+
+- **The kWh are the car's own**: the change in its battery reading, not what the charger delivered.
+- **On a plug-in hybrid** they show once `HV_BATTERY_CAPACITY_KWH` is set, because MG counts them on a battery of another size. Consumption since the last charge shows on a full electric car only.
+- **A charge no reading caught**, such as one on a timer while the car slept, is marked with a crossed-out eye. It is rebuilt from the start and end times the car reported afterwards, so its power is not known. See [A charge is missing](../TROUBLESHOOTING.md#a-charge-is-missing).
+
+A plain hybrid never charges from a plug, so it has no charge history.
+
+## Statistics
+
+![The statistics: insight cards for the month's distance, average trip length, energy used, efficiency, remote preconditioning, peak drive time, 12V trend, parking spots and average speed, above charts of the EV battery and the tyre pressures](../screenshots/desktop-statistics.webp)
+
+Pick the period under **Filters**: the last 7, 30 or 90 days, this or last month, this or last year, or dates of your own. Charts show a point per day up to about three months, per week up to a year, and per month beyond that. A period longer than a month also gets a table per month.
+
+The cards can be dragged into another order, and switched off one by one.
+
+### The insight cards
+
+| Insight | What it says |
+| --- | --- |
+| Distance in period | The distance by the car's own day counter, or of all trips where it has none |
+| Energy used, or Fuel used | What the car's own counter says it used. Energy lost while parked counts too |
+| Efficiency, or Consumption | What it used per distance, over the same days |
+| Avg trip length | The average distance per trip |
+| Avg speed | The average speed while moving, stops left out |
+| Peak drive time | The hour most trips start in |
+| Parking locations | How many different spots the car was parked in |
+| Remote preconditioning | How much of the readings had remote climate on |
+| 12V trend | How far the 12V battery's resting voltage moved: the last week against the first |
+| Electric share today | The estimated share of today's driving on electric power (PHEV) |
+| Range on a full battery | How far a full battery would go the way the car was driven (BEV). It needs at least three usable pairs of charges |
+| Distance per charge | The distance usually driven between charges: the middle value, so one missed charge does not pull it up. On a PHEV this includes driving on petrol |
+| Typical charge | The average battery level charges started from and ended at |
+
+### Two charts worth knowing
+
+- **Consumption by outside temperature** shows how much more the car uses in winter: L/100 km on a plain hybrid, kWh/100 km on a plug-in car, in steps of five degrees. A bar needs at least 5 km of driving, so a longer period fills more of them.
+- **12V battery** shows the lowest voltage of each day with the engine off, against the warning level. While driving, the car holds it near 14 V, which says nothing about the battery.
+
+## Year in review
+
+![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the places the car went most](../screenshots/desktop-year-review.webp)
+
+A button at the top of Statistics sums up a calendar year from the trip log:
+
+- the distance, trips, driving time and days driven;
+- the longest trip, the busiest month, the favourite day and the most days in a row;
+- the distance per month, and every day of the year as a heatmap;
+- the five places the car went most;
+- what it used per distance in each season, on a car that counts energy or fuel.
+
+Hidden trips are left out. In January it opens on the year just ended. **Share as picture** turns it into an image to share or save. The image is made in your browser, and nothing is uploaded.

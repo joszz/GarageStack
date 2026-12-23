@@ -44,7 +44,7 @@ The tools return trips with their routes and coordinates, where the car is parke
 
 2. Give the address and the token to the assistant, as below. It sends the token as the header `Authorization: Bearer gs_...`.
 
-A token used here is an ordinary read-only API token: the list shows when it was last used, and revoking it cuts the assistant off at once. See [Read-only API tokens](../README.md#read-only-api-tokens).
+A token used here is an ordinary read-only API token: the list shows when it was last used, and revoking it cuts the assistant off at once. See [Read-only API tokens](API.md#read-only-api-tokens).
 
 ### Open WebUI
 

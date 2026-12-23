@@ -1,7 +1,7 @@
 # Compose puts the project name in front of every volume and network (garagestack_postgres_data).
 # Without this line it takes the folder's name, so the same file run from another folder (a fresh
 # clone, a renamed directory) starts on new, empty volumes. An install that began in a folder with
-# another name keeps its volumes by setting COMPOSE_PROJECT_NAME in .env, see "Updating" in README.md.
+# another name keeps its volumes by setting COMPOSE_PROJECT_NAME in .env, see documentation/UPDATING_AND_BACKUP.md.
 name: garagestack
 
 # The worker, api and frontend run the published images. GARAGESTACK_TAG picks the tag: latest

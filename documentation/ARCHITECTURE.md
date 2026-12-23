@@ -1,7 +1,7 @@
 # Architecture
 
 This is an overview of how GarageStack's services fit together, for contributors who need
-the map before their first PR. For end-user setup, see [README.md](../README.md); for local dev
+the map before their first PR. For end-user setup, see [INSTALLATION.md](INSTALLATION.md); for local dev
 without a real car, see [DEMO.md](DEMO.md).
 
 ## Services
@@ -317,7 +317,7 @@ process-local one doesn't already provide. The caches, each in memory or in Post
 
 ### Map POI tiles
 
-All four POI types share the same tile-based PostgreSQL cache:
+All POI types share the same tile-based PostgreSQL cache:
 
 - The map is divided into a 0.5 deg x 0.5 deg grid (roughly 55 x 40 km at European latitudes).
 - Each tile is fetched once and stored for 7 days; subsequent requests for the same area are served from the database with no external API call.

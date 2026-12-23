@@ -1,0 +1,67 @@
+# The app and its settings
+
+- [Install it as an app](#install-it-as-an-app)
+- [Without a connection](#without-a-connection)
+- [Language, region and units](#language-region-and-units)
+- [Settings follow you](#settings-follow-you)
+- [Your data](#your-data)
+- [Logs](#logs)
+
+## Install it as an app
+
+GarageStack is a web app you can install on a phone or computer, with an icon on the home screen and push notifications. Where the browser allows it, GarageStack offers to install itself; you can turn that offer down for good. On other browsers, use the browser's **Install app** or **Add to Home Screen**.
+
+Installing and push both need [HTTPS](../HTTPS.md).
+
+## Without a connection
+
+The installed app also opens without a connection, in an underground car park for example, or away from home without your VPN.
+
+- **Every page shows what this device last loaded**, and says from when.
+- **Buttons that need the server are hidden** until it can be reached again.
+- **The map keeps the areas you looked at**, for a month. It never downloads areas you have not looked at, which OpenStreetMap's tile policy forbids.
+- **Directions to the car** still offers the coordinates, and a link for a map app with offline maps.
+
+Signing out removes the saved pages and maps from the device.
+
+## Language, region and units
+
+**Language.** English, Dutch, Spanish, French, Brazilian Portuguese and European Portuguese. The app follows the browser until you pick one under Settings. Notifications have [a language of their own](NOTIFICATIONS.md#language).
+
+**Region and units**, also under **Settings > General**, follow the region your browser is in, taken from its time zone. Each can be set by hand:
+
+| Setting | Choices |
+| --- | --- |
+| Distance | Kilometres or miles |
+| Temperature | Celsius or Fahrenheit |
+| Tyre pressure | bar, psi or kPa |
+| Fuel consumption | L/100 km, or miles per UK or US gallon |
+| Clock | 24-hour or 12-hour |
+| Currency | What maintenance costs show in |
+| Region | The date order, and the default for the rest |
+
+Everything is stored in metric and converted only for display, so switching back and forth loses nothing. The Homepage widget, Home Assistant and the settings in [`CONFIGURATION.md`](../CONFIGURATION.md) stay metric.
+
+## Settings follow you
+
+Theme, language, units, the dashboard's layout and the map's layers are saved to your account, so every device you sign in on looks the same. The theme can also be **System**, which follows each device's own light or dark setting. Notification choices are the exception: those are [per device](NOTIFICATIONS.md#choosing-what-you-get).
+
+Settings has the tabs General, Vehicle, Map, Phone GPS, Notifications and Data & API. A tab with nothing to set for your car or installation is left out.
+
+## Your data
+
+All under **Settings > Data & API**:
+
+| Download | What is in it |
+| --- | --- |
+| **Your data** | Everything GarageStack keeps, as one zip: per car its trips, drivers, maintenance, schedules, places, tyres and every reading (as CSV), and your notifications and settings |
+| **Trip log** | A month or a year of trips as a spreadsheet, see [Export](TRIP_LOG.md#export) |
+| **Diagnostics** | A small zip to attach to a bug report, see [Asking for help](../TROUBLESHOOTING.md#asking-for-help) |
+
+The diagnostics hold the version, which parts are on and healthy, the car's type and configuration codes, and a week of readings and warnings. VINs become car-1 and car-2. Plates, positions, email and IP addresses, web addresses, host names and sign-in names are taken out.
+
+The same page makes [API tokens](../API.md#read-only-api-tokens) and the [calendar feed](PLANNER.md#calendar-feed).
+
+## Logs
+
+The **Logs** page shows what the API and the Worker logged, newest first, filtered by service, level and text. A live mode adds what was written every ten seconds. The files stay on the server, one per day, and `LOG_RETAINED_FILES` sets how many are kept.

@@ -11,7 +11,7 @@ On a new install the dashboard says it is waiting for the car.
 - **Give it a few minutes.** After the first start the gateway signs in to the MG account and asks the car for its status. A car that is asleep reports when it next wakes up, which can be the next drive or charge.
 - **Check the MG sign-in.** If the connection button says **MG signed out**, see [MG sign-in failed](#mg-sign-in-failed).
 - **Check the logs.** **Logs** in the menu shows the API's and the Worker's log. A Worker that cannot reach the MQTT broker, or a broker that refuses the Worker's password, says so there.
-- **Check the car is the owner's.** GarageStack needs the vehicle owner's MG account. A shared or secondary account fails with error 1100003 (see [MG iSmart account and session limits](../README.md#mg-ismart-account-and-session-limits)).
+- **Check the car is the owner's.** GarageStack needs the vehicle owner's MG account. A shared or secondary account fails with error 1100003 (see [MG iSmart account and session limits](INSTALLATION.md#mg-ismart-account-and-session-limits)).
 
 ## MG sign-in failed
 
@@ -19,7 +19,7 @@ The connection button says **MG signed out**, and a notification of the same nam
 
 The usual causes:
 
-- **Someone signed in elsewhere with the same account.** The MG servers allow one session per account. Signing in to the official MG app, or adding an MG integration to Home Assistant, with the account GarageStack uses ends GarageStack's session. Keep the owner account for GarageStack and give the MG app a secondary account; see [MG iSmart account and session limits](../README.md#mg-ismart-account-and-session-limits). For Home Assistant, connect it to GarageStack's broker instead ([HOME_ASSISTANT.md](HOME_ASSISTANT.md)).
+- **Someone signed in elsewhere with the same account.** The MG servers allow one session per account. Signing in to the official MG app, or adding an MG integration to Home Assistant, with the account GarageStack uses ends GarageStack's session. Keep the owner account for GarageStack and give the MG app a secondary account; see [MG iSmart account and session limits](INSTALLATION.md#mg-ismart-account-and-session-limits). For Home Assistant, connect it to GarageStack's broker instead ([HOME_ASSISTANT.md](HOME_ASSISTANT.md)).
 - **The password changed.** Put the new one in `SAIC_PASSWORD` and restart the container.
 - **The MG servers are down.** Then the official app fails too. Nothing to do but wait.
 
@@ -42,7 +42,7 @@ If Refresh brings nothing:
 - **A longer silence.** When nothing at all arrived for more than two days (the gateway or the server was down), drives in that stretch cannot be told apart, and none is made up.
 - **A hidden trip.** Switch on **Show hidden trips** under **Filters** in the trip log.
 
-A route that is wrong can be fixed with **Edit route**; see the [trip log](../README.md#trip-log).
+A route that is wrong can be fixed with **Edit route**; see the [trip log](features/TRIP_LOG.md#edit-the-route).
 
 ## A charge is missing
 
