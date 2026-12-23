@@ -5,9 +5,8 @@ import PlannerRow from '@/components/PlannerRow.vue'
 import PlannerSection from '@/components/PlannerSection.vue'
 import { useUnits } from '@/composables/useUnits'
 import { useConnection } from '@/composables/useConnection'
-import { relativeDay, type AgendaEntry } from '@/utils/agenda'
+import { entryIcon, entryTitle, relativeDay, type AgendaEntry } from '@/utils/agenda'
 import { runLabel, settingsSummary } from '@/utils/climateSchedule'
-import { CLIMATE_MODE_ICONS } from '@/utils/climate'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { ODOMETER_FORMAT } from '@/utils/units'
 
@@ -47,16 +46,6 @@ function when(entry: AgendaEntry): string {
     : t(`maintenance.status.${entry.item.dueStatus}`)
 }
 
-function icon(entry: AgendaEntry): string {
-  if (entry.kind === 'climate') return CLIMATE_MODE_ICONS[entry.schedule.mode]
-  return entry.kind === 'maintenance' ? 'screwdriver-wrench' : 'clipboard-check'
-}
-
-function title(entry: AgendaEntry): string {
-  if (entry.kind === 'climate') return entry.schedule.name || t('planner.climate')
-  return entry.kind === 'maintenance' ? entry.item.name : t('planner.apk')
-}
-
 function detail(entry: AgendaEntry): string {
   if (entry.kind === 'climate') return settingsSummary(entry.schedule, t, units.value)
   if (entry.kind === 'maintenance')
@@ -87,8 +76,12 @@ function detail(entry: AgendaEntry): string {
           <font-awesome-icon v-else icon="road" />
         </template>
         <span class="planner-row__title">
-          <font-awesome-icon :icon="icon(entry)" class="planner-agenda__icon" aria-hidden="true" />
-          {{ title(entry) }}
+          <font-awesome-icon
+            :icon="entryIcon(entry)"
+            class="planner-agenda__icon"
+            aria-hidden="true"
+          />
+          {{ entryTitle(entry, t) }}
         </span>
         <span class="planner-row__detail">
           <span class="planner-agenda__when">{{ when(entry) }}</span>

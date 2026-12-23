@@ -58,6 +58,8 @@ describe('format', () => {
   })
 
   it('writes numbers the English way by default', () => {
+    expect(formatNumber(-0.4, 0)).toBe('0')
+    expect(formatNumber(-0.6, 0)).toBe('-1')
     expect(formatNumber(12.345)).toBe('12.3')
     expect(formatNumber(12, 2)).toBe('12.00')
     expect(formatNumber(24852.4, 0, true)).toBe('24,852')

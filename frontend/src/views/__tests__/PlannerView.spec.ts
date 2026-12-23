@@ -20,6 +20,10 @@ vi.mock('@/services/rdwApi', () => ({
   rdwApi: { get: vi.fn<() => Promise<RdwStatus>>() },
 }))
 
+vi.mock('@/services/weatherApi', () => ({
+  weatherApi: { week: () => Promise.resolve([]) },
+}))
+
 const opened = vi.hoisted(() => ({
   edit: vi.fn<(s: unknown) => void>(),
   detail: vi.fn<(i: unknown) => void>(),

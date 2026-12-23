@@ -164,6 +164,8 @@ What uses it:
 - **Climate schedules.** A schedule that runs "only when cold" or "only when hot" needs an outside
   temperature, and a car parked overnight has no recent reading of its own. The forecast for that
   hour then decides.
+- **The planner's week.** The coldest and warmest hour of each of the next seven days, and the rain,
+  where the car last was. Asked when the planner is opened.
 - **Rain on an open window.** A car parked with a window open gets a notification when rain is
   forecast within the hour, once per parking. The notification type is only offered while this is on.
 - **Frost before you leave.** The evening before the car usually leaves the saved place it is

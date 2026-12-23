@@ -1586,7 +1586,13 @@
     "expectedAt": "Prevista, aos {distance}",
     "climate": "Climatização ligada",
     "apk": "A inspeção vence",
-    "registration": "Registro"
+    "registration": "Registro",
+    "week": "Os próximos sete dias",
+    "forecastSource": "Previsão: Open-Meteo.com",
+    "coldest": "Mais fria {temperature}",
+    "warmest": "Mais quente {temperature}",
+    "rainChance": "{percent}% de chance de chuva",
+    "frost": "Geada"
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",

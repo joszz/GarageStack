@@ -487,6 +487,71 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/weather": {
+      "get": {
+        "tags": [
+          "Weather"
+        ],
+        "summary": "The forecast for the coming week where the car last was, one row per local day",
+        "description": "Days run from midnight to midnight in timeZone (UTC when left out). Empty while the forecast is switched off (WEATHER_ENABLED), before the car's first GPS fix, or when the forecast could not be fetched.",
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeatherDay"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/gateway": {
       "get": {
         "tags": [
@@ -14423,6 +14488,47 @@
           }
         }
       },
+      "WeatherDay": {
+        "required": [
+          "date",
+          "minTemperatureC",
+          "maxTemperatureC",
+          "precipitationMm",
+          "precipitationProbability"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The day, on the clock of the zone asked for.",
+            "format": "date"
+          },
+          "minTemperatureC": {
+            "type": "number",
+            "description": "The coldest hour of the day.",
+            "format": "double"
+          },
+          "maxTemperatureC": {
+            "type": "number",
+            "description": "The warmest hour of the day.",
+            "format": "double"
+          },
+          "precipitationMm": {
+            "type": "number",
+            "description": "Rain, showers and snow over the day, in millimetres.",
+            "format": "double"
+          },
+          "precipitationProbability": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The highest chance of precipitation in any hour, 0 to 100.",
+            "format": "int32"
+          }
+        },
+        "description": "One local day of a forecast."
+      },
       "WeatherStatus": {
         "required": [
           "enabled"
@@ -15164,7 +15270,7 @@
     },
     {
       "name": "Weather",
-      "description": "Whether the weather forecast for where the car is parked is fetched (WEATHER_ENABLED)."
+      "description": "The weather forecast for where the car is parked: whether it is fetched (WEATHER_ENABLED), and the coming week's."
     },
     {
       "name": "Widget",

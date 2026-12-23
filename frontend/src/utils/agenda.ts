@@ -1,5 +1,6 @@
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
+import { CLIMATE_MODE_ICONS } from '@/utils/climate'
 import { MS_PER_DAY, localDay, startOfLocalDay } from '@/utils/dates'
 import { expectsBeforeDueDate } from '@/utils/maintenance'
 import { formatRelativeDays } from '@/utils/format'
@@ -77,6 +78,18 @@ export function buildAgenda(sources: AgendaSources, now: Date = new Date()): Age
     if (!a.at || !b.at) return a.at ? -1 : b.at ? 1 : 0
     return a.at.getTime() - b.at.getTime()
   })
+}
+
+/** The icon an entry is told apart by. */
+export function entryIcon(entry: AgendaEntry): string {
+  if (entry.kind === 'climate') return CLIMATE_MODE_ICONS[entry.schedule.mode]
+  return entry.kind === 'maintenance' ? 'screwdriver-wrench' : 'clipboard-check'
+}
+
+/** What an entry is called: the name it was given, or what it is. */
+export function entryTitle(entry: AgendaEntry, t: Translate): string {
+  if (entry.kind === 'climate') return entry.schedule.name || t('planner.climate')
+  return entry.kind === 'maintenance' ? entry.item.name : t('planner.apk')
 }
 
 /** How far off a day is, as the agenda says it: "Today", "Tomorrow", "In 5 months", "3 weeks ago". */

@@ -4,12 +4,21 @@
 
 **Planner** in the menu holds what is ahead for the car:
 
+- [The next seven days](#the-next-seven-days)
 - [Climate schedules](#climate-schedules)
 - [Maintenance](#maintenance)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Calendar feed](#calendar-feed)
 
 **Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance shows the day it is expected, at the pace you drive, and comes last while that cannot be told. Choose one to open it.
+
+## The next seven days
+
+A strip across the top with a column per day: the climate runs at their time, and the services and the APK that come due. Choose one to open it. On a phone the strip scrolls sideways. It is there when one of the seven days has something in it.
+
+With the [weather forecast](../CONFIGURATION.md#weather-forecast) switched on, each day also shows its coldest and warmest hour where the car last was, and the chance of rain. A snowflake marks a day that gets down to freezing. The strip then always shows.
+
+A schedule before you usually leave shows its next run only, as the ones after it follow your routine.
 
 ## Climate schedules
 

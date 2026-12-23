@@ -82,6 +82,23 @@ public sealed class VehicleEndpointTests : ApiHostTests
         Assert.DoesNotContain(after.EnumerateArray(), item => item.GetProperty("name").GetString() == name);
     }
 
+    [Fact]
+    public async Task Weather_IsAWeekOfDaysInTheZoneAskedFor()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        var url = $"/api/vehicles/{DemoVin}/weather";
+
+        var days = await client.GetFromJsonAsync<JsonElement>($"{url}?timeZone=Europe/Amsterdam", ct);
+        var unknown = await client.GetAsync($"{url}?timeZone=Nowhere/Land", ct);
+
+        Assert.InRange(days.GetArrayLength(), 6, 7);
+        Assert.True(days[1].GetProperty("minTemperatureC").GetDouble() < days[1].GetProperty("maxTemperatureC").GetDouble());
+        Assert.Equal("stats.timeZoneUnknown", await ProblemCodeAsync(unknown, ct));
+    }
+
     // Due by distance: around when follows from how much the demo car is driven.
     [Fact]
     public async Task MaintenanceItem_DueByDistanceHasAnExpectedDate()

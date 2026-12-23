@@ -1586,7 +1586,13 @@
     "expectedAt": "Verwacht, bij {distance}",
     "climate": "Klimaat aan",
     "apk": "APK verloopt",
-    "registration": "Registratie"
+    "registration": "Registratie",
+    "week": "De komende zeven dagen",
+    "forecastSource": "Verwachting: Open-Meteo.com",
+    "coldest": "Koelst {temperature}",
+    "warmest": "Warmst {temperature}",
+    "rainChance": "{percent}% kans op regen",
+    "frost": "Vorst"
   },
   "climateSchedules": {
     "title": "Klimaatschema's",

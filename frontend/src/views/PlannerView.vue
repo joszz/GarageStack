@@ -10,6 +10,7 @@ import { useRdwStore } from '@/stores/rdw'
 import ViewHeader from '@/components/ViewHeader.vue'
 import AddIcon from '@/components/AddIcon.vue'
 import PlannerAgenda from '@/components/PlannerAgenda.vue'
+import PlannerWeek from '@/components/PlannerWeek.vue'
 import ClimateScheduleSection from '@/components/ClimateScheduleSection.vue'
 import MaintenanceSection from '@/components/MaintenanceSection.vue'
 import RegistrationSection from '@/components/RegistrationSection.vue'
@@ -119,6 +120,13 @@ onMounted(async () => {
       </template>
     </ViewHeader>
 
+    <PlannerWeek
+      id="week"
+      :vin="vehicleStore.activeVin"
+      :entries="agenda"
+      :schedules="schedules.schedules"
+      @select="select"
+    />
     <div class="planner">
       <PlannerAgenda :entries="agenda" :license-plate="plate" @select="select" />
       <ClimateScheduleSection id="climate" ref="climateSection" />

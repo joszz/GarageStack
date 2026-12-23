@@ -1586,7 +1586,13 @@
     "expectedAt": "Prévu, à {distance}",
     "climate": "Clim. activée",
     "apk": "Expiration de l'APK",
-    "registration": "Immatriculation"
+    "registration": "Immatriculation",
+    "week": "Les sept prochains jours",
+    "forecastSource": "Prévisions : Open-Meteo.com",
+    "coldest": "Le plus froid {temperature}",
+    "warmest": "Le plus chaud {temperature}",
+    "rainChance": "{percent}% de risque de pluie",
+    "frost": "Gel"
   },
   "climateSchedules": {
     "title": "Programmations de la climatisation",
