@@ -262,6 +262,13 @@
   border-left: 2px solid var(--color-border);
 }
 
+/* An address still on its way, as tall as the line it becomes, so the map below stays put. */
+.trip-log-detail__ends > .skeleton {
+  flex: none;
+  width: 100%;
+  height: 1lh;
+}
+
 /* A button, so a trip end can be set as home or work, that still reads as the address. */
 .trip-log-detail__place {
   padding: 0;
