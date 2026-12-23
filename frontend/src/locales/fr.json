@@ -1522,6 +1522,18 @@
     "nextDueOdometer": "Prochaine échéance",
     "nextDueDate": "Prochaine échéance",
     "nextDue": "Prochaine échéance : {when}",
+    "suggestions": {
+      "title": "Suggestions",
+      "hint": "Suggestions. Le carnet d'entretien de la voiture indique la fréquence de chacune d'elles.",
+      "tyreRotation": "Permutation des pneus",
+      "brakeFluid": "Liquide de frein",
+      "cabinFilter": "Filtre d'habitacle",
+      "engineOil": "Vidange",
+      "airConditioning": "Révision de la climatisation",
+      "wipers": "Balais d'essuie-glace",
+      "battery12v": "Contrôle de la batterie 12 V",
+      "coolant": "Liquide de refroidissement"
+    },
     "startCounting": "Ouvrez-la pour consigner la dernière révision et lancer le comptage.",
     "intervalUsed": "Part de l'intervalle écoulée",
     "form": {

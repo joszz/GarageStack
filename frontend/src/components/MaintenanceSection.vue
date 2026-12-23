@@ -9,9 +9,11 @@ import MaintenanceItemFormModal from '@/components/MaintenanceItemFormModal.vue'
 import MaintenanceItemDetailModal from '@/components/MaintenanceItemDetailModal.vue'
 import MaintenanceItemRow from '@/components/MaintenanceItemRow.vue'
 import MaintenanceCosts from '@/components/MaintenanceCosts.vue'
+import MaintenanceSuggestions from '@/components/MaintenanceSuggestions.vue'
 import type { MaintenanceItem, MaintenanceDueStatus } from '@/services/maintenanceApi'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
+import { useConnection } from '@/composables/useConnection'
 
 // The planner's maintenance: the car's service items, each due by distance, time or both, and
 // what the services cost. A row opens the item's history; the planner's agenda opens it too, and
@@ -21,11 +23,17 @@ const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const store = useMaintenanceStore()
 const errorMessage = useErrorMessage()
+// Adding an item needs the server.
+const connection = useConnection()
 
 const vin = computed(() => vehicleStore.activeVin)
 
 const formOpen = ref(false)
 const detailOpen = ref(false)
+// A car with fewer items than this gets suggestions in the panel; the form always has them.
+const FEW_ITEMS = 3
+
+const suggestedName = ref<string>()
 const editingItem = ref<MaintenanceItem | null>(null)
 const selectedItem = ref<MaintenanceItem | null>(null)
 
@@ -45,6 +53,15 @@ const STATUS_ORDER: Record<MaintenanceDueStatus, number> = {
   unknown: 3,
 }
 
+const suggests = computed(
+  () =>
+    vin.value !== null &&
+    connection.reachable &&
+    !store.loading &&
+    !store.itemsError &&
+    store.items.length < FEW_ITEMS,
+)
+
 const sortedItems = computed(() =>
   [...store.items].sort((a, b) => {
     const order = STATUS_ORDER[a.dueStatus] - STATUS_ORDER[b.dueStatus]
@@ -52,7 +69,8 @@ const sortedItems = computed(() =>
   }),
 )
 
-function openAdd() {
+function openAdd(name?: string) {
+  suggestedName.value = name
   editingItem.value = null
   formOpen.value = true
 }
@@ -85,23 +103,23 @@ defineExpose({ openAdd, openDetail })
     <div v-else-if="!store.loading && sortedItems.length === 0" class="empty-state">
       {{ t('maintenance.empty') }}
     </div>
-    <template v-else>
-      <ul class="planner-list">
-        <MaintenanceItemRow
-          v-for="item in sortedItems"
-          :key="item.id"
-          :item="item"
-          @open="openDetail(item)"
-        />
-      </ul>
-      <MaintenanceCosts :costs="store.costs" />
-    </template>
+    <ul v-else class="planner-list">
+      <MaintenanceItemRow
+        v-for="item in sortedItems"
+        :key="item.id"
+        :item="item"
+        @open="openDetail(item)"
+      />
+    </ul>
+    <MaintenanceSuggestions v-if="suggests" @pick="openAdd" />
+    <MaintenanceCosts v-if="!store.itemsError" :costs="store.costs" />
 
     <MaintenanceItemFormModal
       v-if="vin"
       :open="formOpen"
       :vin="vin"
       :item="editingItem"
+      :suggested-name="suggestedName"
       @close="formOpen = false"
     />
     <MaintenanceItemDetailModal

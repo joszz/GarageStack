@@ -1522,6 +1522,18 @@
     "nextDueOdometer": "Next due",
     "nextDueDate": "Next due",
     "nextDue": "Next due: {when}",
+    "suggestions": {
+      "title": "Suggestions",
+      "hint": "Suggestions. The car's service booklet says how often each is due.",
+      "tyreRotation": "Tyre rotation",
+      "brakeFluid": "Brake fluid",
+      "cabinFilter": "Cabin air filter",
+      "engineOil": "Oil change",
+      "airConditioning": "Air conditioning service",
+      "wipers": "Wiper blades",
+      "battery12v": "12 V battery check",
+      "coolant": "Coolant"
+    },
     "startCounting": "Open it to log the last service and start counting.",
     "intervalUsed": "Part of the interval that has passed",
     "form": {

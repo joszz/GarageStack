@@ -1522,6 +1522,18 @@
     "nextDueOdometer": "Próximo vencimiento",
     "nextDueDate": "Próximo vencimiento",
     "nextDue": "Próximo vencimiento: {when}",
+    "suggestions": {
+      "title": "Sugerencias",
+      "hint": "Sugerencias. El manual de servicio del auto indica cada cuánto corresponde hacer cada una.",
+      "tyreRotation": "Rotación de neumáticos",
+      "brakeFluid": "Líquido de frenos",
+      "cabinFilter": "Filtro de aire de la cabina",
+      "engineOil": "Cambio de aceite",
+      "airConditioning": "Servicio de aire acondicionado",
+      "wipers": "Escobillas del limpiaparabrisas",
+      "battery12v": "Revisión de la batería de 12 V",
+      "coolant": "Refrigerante"
+    },
     "startCounting": "Ábralo para registrar el último servicio y comenzar a contar.",
     "intervalUsed": "Parte del intervalo que ha transcurrido",
     "form": {

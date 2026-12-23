@@ -54,6 +54,7 @@ The switch beside a schedule turns it on or off without opening it.
 Keep the car's service items, such as the oil, the tyres or the yearly inspection.
 
 - **Intervals.** By distance, by time, or both: then it is due at whichever comes first.
+- **Suggestions.** The form for a new item names common services to choose from, and so does the panel while a car has fewer than three items. How often each is due is for you to fill in: the car's service booklet says.
 - **Status.** *OK*, *due soon* once 90 % of the interval has passed, *overdue*, or *not tracked yet* while you have logged no service.
 - **Logging a service.** The date, the odometer (filled in for you), the cost and notes. The interval starts again from there, and the history is kept.
 - **Progress.** A bar shows how much of the interval has passed, by distance or by time, whichever is further along.

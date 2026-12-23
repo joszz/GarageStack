@@ -2,6 +2,7 @@
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
+import MaintenanceSuggestions from './MaintenanceSuggestions.vue'
 import { useMaintenanceStore } from '@/stores/maintenance'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { useUnits } from '@/composables/useUnits'
@@ -12,6 +13,8 @@ const props = defineProps<{
   open: boolean
   vin: string
   item: MaintenanceItem | null
+  /** The name a new item starts with, from a suggestion chosen in the planner. */
+  suggestedName?: string
 }>()
 
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -41,7 +44,7 @@ watch(
     validationError.value = null
     actionError.value = null
     const item = props.item
-    name.value = item?.name ?? ''
+    name.value = item?.name ?? props.suggestedName ?? ''
     notes.value = item?.notes ?? ''
     interval.load(item?.intervalKm ?? null)
     intervalMonths.value = item?.intervalMonths ?? null
@@ -100,6 +103,7 @@ async function submit() {
           :placeholder="t('maintenance.form.namePlaceholder')"
           maxlength="200"
         />
+        <MaintenanceSuggestions v-if="!isEdit" @pick="name = $event" />
       </div>
 
       <div class="form-group">

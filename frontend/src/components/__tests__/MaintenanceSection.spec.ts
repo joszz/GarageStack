@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import MaintenanceItemDetailModal from '../MaintenanceItemDetailModal.vue'
+import MaintenanceItemFormModal from '../MaintenanceItemFormModal.vue'
 import MaintenanceSection from '../MaintenanceSection.vue'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
@@ -97,6 +98,29 @@ describe('MaintenanceSection', () => {
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain(en.maintenance.empty)
+  })
+
+  it('suggests services while there are few items, and opens the form with the one chosen', async () => {
+    const wrapper = await mountView()
+    const chip = wrapper
+      .findAll('.toggle-chip')
+      .find((c) => c.text() === en.maintenance.suggestions.wipers)!
+
+    await chip.trigger('click')
+
+    expect(wrapper.getComponent(MaintenanceItemFormModal).props()).toMatchObject({
+      open: true,
+      item: null,
+      suggestedName: en.maintenance.suggestions.wipers,
+    })
+  })
+
+  it('stops suggesting in the panel once the car has a list', async () => {
+    vi.mocked(maintenanceApi.list).mockResolvedValue(
+      [1, 2, 3].map((id) => maintenanceItem({ id, name: `Item ${id}` })),
+    )
+
+    expect((await mountView()).find('.toggle-chip').exists()).toBe(false)
   })
 
   it('says why the list could not be loaded', async () => {
