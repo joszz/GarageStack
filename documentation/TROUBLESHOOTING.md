@@ -9,13 +9,13 @@ New data travels a chain: the car, the MG servers, the gateway (signed in to you
 On a new install the dashboard says it is waiting for the car.
 
 - **Give it a few minutes.** After the first start the gateway signs in to the MG account and asks the car for its status. A car that is asleep reports when it next wakes up, which can be the next drive or charge.
-- **Check the MG sign-in.** If the connection button says **MG sign-in failed**, see [MG sign-in failed](#mg-sign-in-failed).
+- **Check the MG sign-in.** If the connection button says **MG signed out**, see [MG sign-in failed](#mg-sign-in-failed).
 - **Check the logs.** **Logs** in the menu shows the API's and the Worker's log. A Worker that cannot reach the MQTT broker, or a broker that refuses the Worker's password, says so there.
 - **Check the car is the owner's.** GarageStack needs the vehicle owner's MG account. A shared or secondary account fails with error 1100003 (see [MG iSmart account and session limits](../README.md#mg-ismart-account-and-session-limits)).
 
 ## MG sign-in failed
 
-The connection button says **MG sign-in failed**, and a notification of the same name may have arrived. No new data comes from the car until the gateway can sign in again. It tries every 15 minutes by itself.
+The connection button says **MG signed out**, and a notification of the same name may have arrived. No new data comes from the car until the gateway can sign in again. It tries every 15 minutes by itself.
 
 The usual causes:
 

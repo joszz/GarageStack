@@ -1870,6 +1870,7 @@
   "carStatus": {
     "unknown": "Status unknown",
     "noServer": "No connection",
+    "signedOut": "MG signed out",
     "connectionLabel": "Connection: {status}",
     "connectionTitle": "Connection",
     "carSection": "Car",

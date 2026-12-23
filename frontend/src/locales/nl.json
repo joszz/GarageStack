@@ -1870,6 +1870,7 @@
   "carStatus": {
     "unknown": "Status onbekend",
     "noServer": "Geen verbinding",
+    "signedOut": "MG uitgelogd",
     "connectionLabel": "Verbinding: {status}",
     "connectionTitle": "Verbinding",
     "carSection": "Auto",

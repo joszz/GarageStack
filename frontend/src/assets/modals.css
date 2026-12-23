@@ -228,11 +228,11 @@
   color: var(--color-warning-text);
 }
 
-/* value comes first - bold, no wrapping */
+/* value comes first - bold. It stays on one line until the label's longest word needs the room, as a
+   date beside a long label does on a narrow phone. */
 .detail-list__item-value {
   font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
+  text-wrap: balance;
 }
 
 .detail-list__item--alert .detail-list__item-value {
@@ -246,11 +246,11 @@
   flex-shrink: 0;
 }
 
-/* label follows value - muted, takes remaining space */
+/* label follows value - muted, takes remaining space, never less than its longest word */
 .detail-list__item-label {
   flex: 1;
   color: var(--color-text-muted);
-  min-width: 0;
+  min-width: min-content;
 }
 
 /* ── Modal transitions ────────────────────────────────────────── */

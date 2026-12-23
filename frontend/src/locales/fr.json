@@ -134,7 +134,7 @@
     "map": "Carte",
     "tripLog": "Journal des trajets",
     "chargeHistory": "Historique des recharges",
-    "planner": "Planificateur",
+    "planner": "Planning",
     "logs": "Journaux",
     "menuLabel": "Menu",
     "mainLabel": "Principal",
@@ -243,7 +243,7 @@
       "climateUsage": "Préconditionnement à distance",
       "commutePattern": "Heure de pointe",
       "batteryVoltageTrend": "Tendance 12 V",
-      "parkingLocations": "Lieux de stationnement",
+      "parkingLocations": "Lieux de parking",
       "electricShare": "Part électrique aujourd'hui",
       "avgSpeed": "Vitesse moy.",
       "fullBatteryRange": "Autonomie à batterie pleine",
@@ -418,7 +418,7 @@
       "efficiencySinceCharge": "Efficacité depuis la recharge",
       "efficiency": "Efficacité du jour",
       "consumption": "Consommation aujourd'hui",
-      "fuelEconomy": "Consommation de carburant (est.)"
+      "fuelEconomy": "Conso. carburant (est.)"
     },
     "hvBattery": {
       "title": "Batterie HT",
@@ -506,7 +506,7 @@
       }
     },
     "batteryHeating": {
-      "title": "Chauffage de la batterie",
+      "title": "Chauffage batterie",
       "schedule": "Programmation",
       "startTime": "Heure de début",
       "scheduleOnly": "Cette voiture ne chauffe sa batterie que sur programmation : MG n'accepte pas de demande de démarrage immédiat."
@@ -610,9 +610,9 @@
     "speedLimitUnder": "Dans la limite",
     "speedLimitOver": "Au-dessus de la limite",
     "speedLimitUnknown": "Pas de limite dans OSM",
-    "speedLimitOverSummary": "{distance} au-dessus de la limite ({pct} %), jusqu'à {speed} de plus",
+    "speedLimitOverSummary": "{distance} au-dessus de la limite ({pct}%), jusqu'à {speed} de plus",
     "speedLimitNoneOver": "Aucun dépassement",
-    "speedLimitCoverage": "Limites connues pour {pct} % du trajet",
+    "speedLimitCoverage": "Limites connues pour {pct}% du trajet",
     "speedLimitUnmapped": "Aucune limitation de vitesse cartographiée sur ce trajet",
     "legend": "Légende",
     "speedLimitTolerance": "Compté comme dépassement seulement au-delà de {speed} au-dessus de la limite. Les limites valables à certaines heures seulement, comme une autoroute limitée plus bas de jour, ne figurent pas dans les données.",
@@ -868,7 +868,7 @@
       "activeTrip": "Trajet en cours",
       "remainingCharge": "Durée de recharge",
       "chargingSession": "Session de recharge",
-      "batteryHeating": "Chauffage de la batterie",
+      "batteryHeating": "Chauffage batterie",
       "maintenance": "Entretien",
       "rdw": "APK et rappels",
       "climateSchedule": "Prochaine mise en route de la clim",
@@ -1037,7 +1037,7 @@
       "title": "Jetons d'API",
       "desc": "Permettez à un script, un tableau de bord ou une montre de lire les données de GarageStack sans connexion. Un jeton agit comme votre compte et ne peut que lire : il ne peut ni envoyer de commandes ni rien modifier. Envoyez-le dans l'en-tête \"Authorization: Bearer\" suivi du jeton.",
       "nameLabel": "Nom du jeton",
-      "namePlaceholder": "Nom, par ex. Home Assistant",
+      "namePlaceholder": "Nom, ex. Home Assistant",
       "create": "Créer un jeton",
       "copyNow": "Copiez ce jeton maintenant : il ne sera plus affiché.",
       "newToken": "Nouveau jeton d'API",
@@ -1225,7 +1225,7 @@
     "classifyOpen": "Leur attribuer un motif à tous",
     "allTrips": "Tous les trajets ({n})",
     "allTripsTitle": "Tous les trajets",
-    "shareOfDistance": "{percent} % de la distance",
+    "shareOfDistance": "{percent}% de la distance",
     "summary": {
       "label": "Conduite sur cette période",
       "drivingTime": "Temps de conduite",
@@ -1267,8 +1267,8 @@
       "consumed": "Consommé",
       "gained": "Gagné",
       "chargeLevel": "Niveau de charge",
-      "percentageUsed": "{percent} % utilisés",
-      "percentageGained": "{percent} % gagnés",
+      "percentageUsed": "{percent}% utilisés",
+      "percentageGained": "{percent}% gagnés",
       "elevation": "Altitude",
       "elevationChart": "Altitude pendant le trajet"
     },
@@ -1280,7 +1280,7 @@
       "unclassified": "Non classé"
     },
     "notesLabel": "Notes",
-    "notesPlaceholder": "Notes, p. ex. à qui vous avez rendu visite",
+    "notesPlaceholder": "Notes, p. ex. qui vous avez vu",
     "odometer": "Compteur kilométrique au départ et à l'arrivée du trajet",
     "distanceFromOdometer": "Distance au compteur kilométrique",
     "distanceFromGps": "Distance selon les points GPS ; la voiture n'a envoyé aucun relevé du compteur pour ce trajet",
@@ -1397,7 +1397,7 @@
     "unseenHint": "La voiture n'a envoyé aucune position pendant ce trajet. L'itinéraire est tracé en pointillés, en ligne droite entre ses points d'arrêt, et la distance provient du compteur kilométrique.",
     "search": {
       "label": "Rechercher dans les trajets",
-      "placeholder": "Rechercher par itinéraire, notes ou lieu",
+      "placeholder": "Itinéraire, notes ou lieu",
       "empty": "Aucun trajet de cette période ne correspond à la recherche."
     }
   },
@@ -1559,7 +1559,7 @@
     }
   },
   "planner": {
-    "title": "Planificateur",
+    "title": "Planning",
     "subtitle": "« À venir » liste les prochaines échéances de la voiture, les plus proches d'abord : la prochaine exécution de chaque programmation de climatisation, l'entretien bientôt dû et l'APK, avec les retards en haut. Choisissez une programmation ou une opération pour l'ouvrir.",
     "comingUp": "À venir",
     "nothingComingUp": "Rien de prévu pour l'instant. Ajoutez une programmation de climatisation ou une opération d'entretien, et la suite s'affichera ici.",
@@ -1870,6 +1870,7 @@
   "carStatus": {
     "unknown": "État inconnu",
     "noServer": "Pas de connexion",
+    "signedOut": "MG déconnecté",
     "connectionLabel": "Connexion : {status}",
     "connectionTitle": "Connexion",
     "carSection": "Voiture",

@@ -47,12 +47,19 @@ const car = computed<CarConnection>(() => {
 
 // The row itself: the car's state, unless the server cannot be reached. The dialog behind it keeps
 // the car's last known state, marked as such.
-const row = computed<{ state: MenuConnectionState; text: string; icon: string }>(() => {
-  const state = menuConnectionState(car.value.state, connection.reachable)
-  return state === 'noServer'
-    ? { state, text: t('carStatus.noServer'), icon: 'link-slash' }
-    : { state, text: car.value.text, icon: 'wifi' }
-})
+// The button is narrow, so signed out is said in fewer words there, with the full text as its title.
+const row = computed<{ state: MenuConnectionState; text: string; title: string; icon: string }>(
+  () => {
+    const state = menuConnectionState(car.value.state, connection.reachable)
+    if (state === 'noServer') {
+      const text = t('carStatus.noServer')
+      return { state, text, title: text, icon: 'link-slash' }
+    }
+    const title = car.value.text
+    const text = state === 'signedOut' ? t('carStatus.signedOut') : title
+    return { state, text, title, icon: 'wifi' }
+  },
+)
 
 const hasStatus = computed(() => vehicleStore.currentStatus !== null)
 const hasData = computed(() => hasStatus.value || vehicleStore.lastUpdated !== null)
@@ -75,7 +82,7 @@ const dataOpen = ref(false)
       class="sidebar-action sidebar-connection-btn"
       :class="`sidebar-connection-btn--${row.state}`"
       :aria-label="t('carStatus.connectionLabel', { status: row.text })"
-      :title="row.text"
+      :title="row.title"
       @click="connectionOpen = true"
     >
       <font-awesome-icon :icon="row.icon" aria-hidden="true" />

@@ -5,6 +5,7 @@ import {
   approximately,
   clockExample,
   dayPeriodNames,
+  formatChange,
   formatDate,
   formatDateTime,
   formatHour,
@@ -45,6 +46,14 @@ describe('format', () => {
 
     expect(formatNumber(12.345)).toBe('12,3')
     expect(formatNumber(24852.4, 0, true)).toBe('24.852')
+  })
+
+  it('puts the sign in front of a change, in the interface language', () => {
+    expect(formatChange(0.123, 2)).toBe('+0.12')
+    expect(formatChange(0)).toBe('±0.0')
+
+    i18n.global.locale.value = 'nl'
+    expect(formatChange(-0.04, 2)).toBe('−0,04')
   })
 
   it('writes numbers and dates in Spanish conventions', () => {

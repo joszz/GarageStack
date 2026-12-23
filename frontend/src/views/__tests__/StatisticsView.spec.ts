@@ -196,6 +196,16 @@ describe('StatisticsView', () => {
     expect(shown[insights.batteryVoltageTrend]).toBe('12.6 V')
   })
 
+  // Written as every other number is, not as JavaScript prints it.
+  it("writes the 12 V battery's change with its sign and two decimals", async () => {
+    vi.mocked(vehicleApi.dailyStats).mockResolvedValue([
+      { date: '2026-10-17', batteryVoltageLow: 12.6 } as DailyStat,
+      { date: '2026-10-18', batteryVoltageLow: 12.2 } as DailyStat,
+    ])
+
+    expect(shownInsights(await mountView())[insights.batteryVoltageTrend]).toBe('−0.40 V')
+  })
+
   it('leaves out the electric share for a car without a plug', async () => {
     const wrapper = await mountView()
 

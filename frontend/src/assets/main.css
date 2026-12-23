@@ -554,6 +554,13 @@ body,
   text-overflow: ellipsis;
 }
 
+/* On the narrowest phones a label has room for a word or so a line, so it may take a third. */
+@media (width < 375px) {
+  .status-card__label {
+    -webkit-line-clamp: 3;
+  }
+}
+
 /* Balanced, so "Off · 21.0 °C" breaks before the reading rather than leaving its unit alone. */
 .status-card__value {
   font-size: 1.05rem;
