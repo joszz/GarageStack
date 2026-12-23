@@ -178,7 +178,7 @@ Change the page's spacing through these tokens, never on `.main-content` directl
 
 ### Layers
 
-Stack with the `--z-*` tokens, lowest first: `--z-map-overlay`, `--z-demo-banner`, `--z-topbar`, `--z-edit-bar`, `--z-drawer`, `--z-drawer-backdrop`, `--z-drawer-open`, `--z-bottom-bar`, `--z-refresh-bar`, `--z-modal`, `--z-dropdown`, `--z-toast`. Never a bare `z-index` number.
+Stack with the `--z-*` tokens, lowest first: `--z-map-overlay`, `--z-demo-banner`, `--z-topbar`, `--z-edit-bar`, `--z-drawer`, `--z-drawer-backdrop`, `--z-refresh-bar`, `--z-drawer-open`, `--z-bottom-bar`, `--z-modal`, `--z-dropdown`, `--z-toast`. Never a bare `z-index` number.
 
 ### Overlays and glass
 

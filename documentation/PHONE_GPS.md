@@ -103,6 +103,20 @@ phone has added points to a trip) leaves them out, so the map shows only what th
 itself; the trips themselves keep them. The route editor can remove phone points. Reset
 restores the fused route as recorded, not the sparse route from before fusion.
 
+## Who drove
+
+The phones that travelled with a trip also say who drove it. Name the car's drivers and the phones
+they carry under **Settings > Vehicle > Drivers**: phones that sent positions from the app in the
+last 30 days, and linked Dawarich trackers. Every phone that matches a trip counts, not only the
+one whose points were used, so a trip with two drivers' phones on board asks who drove. Changing
+the drivers labels the trips again. Trips filled before version 0.41 did not keep which phones
+matched, so they have no driver until you pick one in the trip's details.
+
+When every driver has a phone that was more than a kilometre from the car while it drove, and none
+was on board, a **Driven without a known phone** notification says so. That needs phones that
+report all the time, such as a Dawarich tracker: the app reports only while it is on screen. See
+[Trip log](../README.md#trip-log).
+
 ## Older trips and retries
 
 Linking a tracker only enables trips starting after the link. To fill older trips, select a
