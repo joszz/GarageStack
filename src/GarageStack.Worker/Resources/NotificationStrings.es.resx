@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Hasta {0} °C antes de que el coche suela salir, a las {1}. El descongelador frontal puede empezar {2} minutos antes.</value>
   </data>
+  <data name="ChargeForDepartureTitle" xml:space="preserve">
+    <value>Carga antes de salir</value>
+  </data>
+  <data name="ChargeForDepartureBody" xml:space="preserve">
+    <value>Tus trayectos del {0} suelen usar un {1}% y la batería está al {2}%. El coche suele salir a las {3}; conéctalo antes.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar la temperatura</value>
   </data>

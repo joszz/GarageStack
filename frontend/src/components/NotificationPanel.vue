@@ -30,6 +30,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'charging-complete': ['fas', 'plug-circle-check'],
   'charging-interrupted': ['fas', 'plug-circle-exclamation'],
   'not-plugged-in': ['fas', 'plug'],
+  'charge-for-departure': ['fas', 'plug-circle-bolt'],
   'engine-start': ['fas', 'car'],
   'unlocked-parked': ['fas', 'lock-open'],
   'auto-locked': ['fas', 'lock'],

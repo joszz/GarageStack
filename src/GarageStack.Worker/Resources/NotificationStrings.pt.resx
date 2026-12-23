@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Até {0} °C antes de o carro costumar sair, às {1}. O desembaçador do para-brisa pode ligar {2} minutos antes.</value>
   </data>
+  <data name="ChargeForDepartureTitle" xml:space="preserve">
+    <value>Carregue antes de sair</value>
+  </data>
+  <data name="ChargeForDepartureBody" xml:space="preserve">
+    <value>Os seus trajetos de {0} costumam gastar cerca de {1}% e a bateria está em {2}%. O carro costuma sair às {3}; conecte-o antes disso.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>ajustar a temperatura</value>
   </data>

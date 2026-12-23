@@ -91,10 +91,10 @@ public sealed class WeatherAlertService(
         var zone = time.LocalTimeZone;
         var now = time.GetUtcNow().UtcDateTime;
         if (await departures.NextFromParkedPlaceAsync(vehicle, zone, now, ct) is not { } next) return;
-        if (!FrostWarning.InWindow(next.DepartureUtc, now)) return;
+        if (!DepartureEve.InWindow(next.DepartureUtc, now)) return;
         // Once per departure: the warning can go out from 14 hours before it, so one sent since then was about this one.
         if (await notifications.WasSentSinceAsync(
-                NotificationCategories.FrostWarning, vehicle.Id, next.DepartureUtc - FrostWarning.LatestAhead, ct))
+                NotificationCategories.FrostWarning, vehicle.Id, DepartureEve.WarnedSince(next.DepartureUtc), ct))
             return;
         if (FrostWarning.Covered(await schedules.ListAsync(vehicle.Id, ct), next.DepartureUtc)) return;
         if (await weather.GetForecastAsync(lat, lon, ct) is not { } forecast) return;

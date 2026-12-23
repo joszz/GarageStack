@@ -15,7 +15,7 @@ public class FrostWarningTests
     [InlineData(14, true)]
     [InlineData(14.1, false)]
     public void TheWarning_GoesOut10To14HoursBeforeLeaving(double hoursAhead, bool inWindow) =>
-        Assert.Equal(inWindow, FrostWarning.InWindow(Departure, Departure.AddHours(-hoursAhead)));
+        Assert.Equal(inWindow, DepartureEve.InWindow(Departure, Departure.AddHours(-hoursAhead)));
 
     [Fact]
     public void TheColdest_IsTheLowestHourBetweenNowAndLeaving()

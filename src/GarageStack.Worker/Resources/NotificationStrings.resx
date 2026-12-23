@@ -252,6 +252,12 @@
   <data name="FrostWarningBody" xml:space="preserve">
     <value>Down to {0} °C before the car usually leaves at {1}. Front defrost can start {2} minutes before.</value>
   </data>
+  <data name="ChargeForDepartureTitle" xml:space="preserve">
+    <value>Charge before you leave</value>
+  </data>
+  <data name="ChargeForDepartureBody" xml:space="preserve">
+    <value>Your {0} drives usually use about {1}% and the battery is at {2}%. The car usually leaves at {3}; plug it in before then.</value>
+  </data>
   <data name="ClimateScheduleCommandTemperature" xml:space="preserve">
     <value>setting the temperature</value>
   </data>

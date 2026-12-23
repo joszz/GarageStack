@@ -48,7 +48,13 @@ describe('notificationCategoryIdsFor', () => {
     expect(notificationCategoryIdsFor('hev')).toEqual(
       NOTIFICATION_CATEGORY_IDS.filter(
         (id) =>
-          !['low-ev', 'charging-complete', 'charging-interrupted', 'not-plugged-in'].includes(id),
+          ![
+            'low-ev',
+            'charging-complete',
+            'charging-interrupted',
+            'not-plugged-in',
+            'charge-for-departure',
+          ].includes(id),
       ),
     )
   })
