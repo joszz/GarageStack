@@ -520,6 +520,12 @@
   white-space: nowrap;
 }
 
+/* Most languages take more words than fit on one line here. */
+.sidebar-online-status .sidebar-footer__text {
+  line-height: 1.2;
+  white-space: normal;
+}
+
 .sidebar-timestamp {
   display: flex;
   align-items: center;
