@@ -41,6 +41,11 @@ interface CardDefinition {
   hasData?: (ctx: CardDataContext) => boolean
 }
 
+/** Whether the car reports at least one of these readings. */
+function reportsAny(status: TelemetrySnapshot, readings: readonly (keyof TelemetrySnapshot)[]) {
+  return readings.some((reading) => status[reading] != null)
+}
+
 export const CARD_DEFINITIONS = [
   {
     id: 'fuelLevel',
@@ -76,19 +81,69 @@ export const CARD_DEFINITIONS = [
   },
   { id: 'odometer', icon: 'gauge' },
   { id: 'battery12v', icon: 'battery-three-quarters' },
-  { id: 'doors', icon: 'lock' },
-  { id: 'windows', icon: 'car-side' },
+  // These draw nothing for a car that reports none of their readings, as the cards themselves say.
+  {
+    id: 'doors',
+    icon: 'lock',
+    hasData: ({ status }) =>
+      reportsAny(status, [
+        'isLocked',
+        'driverDoorOpen',
+        'passengerDoorOpen',
+        'rearLeftDoorOpen',
+        'rearRightDoorOpen',
+        'bonnetOpen',
+        'trunkOpen',
+      ]),
+  },
+  {
+    id: 'windows',
+    icon: 'car-side',
+    hasData: ({ status }) =>
+      reportsAny(status, [
+        'driverWindowOpen',
+        'passengerWindowOpen',
+        'rearLeftWindowOpen',
+        'rearRightWindowOpen',
+      ]),
+  },
   {
     id: 'sunRoof',
     icon: 'sun',
     defaultVisible: () => false,
     hasData: ({ status }) => status.sunRoofOpen !== null,
   },
-  { id: 'climate', icon: 'wind' },
-  { id: 'hvBattery', icon: 'battery-half' },
+  {
+    id: 'climate',
+    icon: 'wind',
+    hasData: ({ status }) =>
+      reportsAny(status, [
+        'climateOn',
+        'remoteTemperature',
+        'interiorTemperature',
+        'exteriorTemperature',
+        'heatedSeatFrontLeft',
+        'heatedSeatFrontRight',
+        'rearWindowDefroster',
+        'steeringWheelHeating',
+      ]),
+  },
+  {
+    id: 'hvBattery',
+    icon: 'battery-half',
+    // Its kWh say how full the battery is only beside the capacity they are counted on.
+    hasData: ({ status }) =>
+      reportsAny(status, ['evSocPercent', 'hvVoltage', 'hvPower']) ||
+      (status.hvSocKwh != null && (status.hvTotalCapacityKwh ?? 0) > 0),
+  },
   // Only a command: without the server there is nothing to show, not even its info button.
   { id: 'findMyCar', icon: 'car-burst', hasData: ({ reachable }) => reachable },
-  { id: 'lights', icon: 'lightbulb' },
+  {
+    id: 'lights',
+    icon: 'lightbulb',
+    hasData: ({ status }) =>
+      reportsAny(status, ['lightsMainBeam', 'lightsDippedBeam', 'lightsSide']),
+  },
   {
     id: 'efficiencyDistance',
     icon: 'route',

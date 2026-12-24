@@ -63,8 +63,9 @@
   white-space: nowrap;
 }
 
-/* The car filter, with two or more cars: above the list, wrapping on a narrow phone. */
+/* The car filter, with two or more cars: a line of its own above the list. */
 .notif-panel__cars {
+  width: 100%;
   margin-bottom: 0.75rem;
 }
 

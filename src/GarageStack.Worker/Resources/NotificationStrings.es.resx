@@ -450,4 +450,22 @@
   <data name="AutoLockFailedBody" xml:space="preserve">
     <value>Tu coche está aparcado y sin cerrar, y no se ha podido cerrar automáticamente.</value>
   </data>
+  <data name="CommandReasonUnreachable" xml:space="preserve">
+    <value>no se ha podido contactar con él</value>
+  </data>
+  <data name="CommandReasonBusy" xml:space="preserve">
+    <value>seguía ocupado con otro comando</value>
+  </data>
+  <data name="CommandReasonNotLocked" xml:space="preserve">
+    <value>no estaba cerrado</value>
+  </data>
+  <data name="CommandReasonUnavailable" xml:space="preserve">
+    <value>el servicio de MG no estaba disponible</value>
+  </data>
+  <data name="CommandReasonSignIn" xml:space="preserve">
+    <value>no se ha podido iniciar sesión en MG</value>
+  </data>
+  <data name="CommandReasonNoReply" xml:space="preserve">
+    <value>el servicio de MG no ha dado una respuesta válida</value>
+  </data>
 </root>

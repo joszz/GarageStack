@@ -77,9 +77,9 @@ const openDoors = computed(() => doorList.value.filter((d) => d.open))
 
 const summary = computed((): string | null => {
   if (effectiveLocked.value === null && doorList.value.length === 0) return null
-  if (openDoors.value.length > 0) return t('common.open')
+  if (openDoors.value.length > 0) return t('vehicle.doorsOpen')
   if (effectiveLocked.value === true) return t('vehicle.locked')
-  if (doorList.value.length > 0) return t('common.closed')
+  if (doorList.value.length > 0) return t('vehicle.doorsClosed')
   return effectiveLocked.value !== null
     ? effectiveLocked.value
       ? t('vehicle.locked')

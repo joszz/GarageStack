@@ -31,6 +31,8 @@ function trip(id: number, start: Date, km: number) {
     startedAt: start.toISOString(),
     endedAt: new Date(start.getTime() + 30 * 60_000).toISOString(),
     distanceKm: km,
+    odometerStartKm: null,
+    odometerEndKm: null,
     endPlace: {
       road: null,
       houseNumber: null,
@@ -42,12 +44,12 @@ function trip(id: number, start: Date, km: number) {
   })
 }
 
-async function mountView() {
+async function mountView(vehicles = [{ id: 1, vin: VIN } as Vehicle]) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: { render: () => null } }],
   })
-  useVehicleStore().vehicles = [{ id: 1, vin: VIN } as Vehicle]
+  useVehicleStore().vehicles = vehicles
   const wrapper = mount(YearReviewView, {
     global: {
       plugins: [i18n, router],
@@ -80,6 +82,28 @@ afterEach(() => {
 })
 
 describe('YearReviewView', () => {
+  it('opens the days of the year under way on today, where they do not fit', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(730)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    const wrapper = await mountView()
+
+    // 1 January 2026 is a Thursday, so 15 July is in the 29th of 53 weeks: that whole week ends at
+    // the right edge of the 200 in view.
+    const { scrollLeft } = wrapper.find('.year-review__heatmap-scroll').element
+    expect(scrollLeft).toBeCloseTo((29 / 53) * 730 - 200, 0)
+  })
+
+  it('opens the days of a year gone by at its start', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(730)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    vi.mocked(tripLogApi.log).mockResolvedValue([trip(1, new Date(2025, 2, 2, 8), 120)])
+    const wrapper = await mountView()
+    await wrapper.find('select').setValue(2025)
+    await flushPromises()
+
+    expect(wrapper.find('.year-review__heatmap-scroll').element.scrollLeft).toBe(0)
+  })
+
   it('asks for the year so far and shows what it added up to', async () => {
     const wrapper = await mountView()
 
@@ -138,5 +162,27 @@ describe('YearReviewView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toBe(en.yearReview.shareFailed)
     expect(shareOrSave).not.toHaveBeenCalled()
+  })
+
+  // From a bookmark, say: the other pages ask for the cars themselves.
+  it('asks for the cars when it is the first page opened', async () => {
+    const list = vi
+      .spyOn(vehicleApi, 'list')
+      .mockResolvedValue([{ id: 1, vin: VIN, model: 'MG4' } as Vehicle])
+
+    const wrapper = await mountView([])
+
+    expect(list).toHaveBeenCalledOnce()
+    expect(wrapper.text()).toContain('150')
+    expect(wrapper.text()).not.toContain(en.yearReview.empty.replace('{year}', '2026'))
+  })
+
+  it('says so when the cars could not be loaded, not that the year had no trips', async () => {
+    vi.spyOn(vehicleApi, 'list').mockRejectedValue(new Error('API error 500'))
+
+    const wrapper = await mountView([])
+
+    expect(wrapper.find('[role="alert"]').text()).not.toBe('')
+    expect(wrapper.text()).not.toContain(en.yearReview.empty.replace('{year}', '2026'))
   })
 })
