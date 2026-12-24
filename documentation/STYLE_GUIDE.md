@@ -85,8 +85,10 @@ GarageStack is dark first, with a full light theme. Every colour is a custom pro
 | `--color-border` | `#2e3347` | `#cdd5df` | Card and field borders, dividers |
 | `--color-text` | `#e2e8f0` | `#1a202c` | Body text |
 | `--color-text-muted` | `#8892a4` | `#5a6a7e` | Labels, captions, card titles |
-| `--color-primary` | `#3b82f6` | `#2563eb` | Primary buttons, links, focus, selected state |
+| `--color-primary` | `#3b82f6` | `#2563eb` | Links, focus, selected state, bars |
 | `--color-primary-light` | `#60a5fa` | `#1d4ed8` | Primary text on a surface (the active nav item) |
+| `--color-primary-fill` | `#2563eb` | `#2563eb` | Behind white text: primary buttons, count badges, chosen options |
+| `--color-danger-fill` | `#dc2626` | `#dc2626` | Behind white text: danger buttons |
 
 ### Status colours
 
