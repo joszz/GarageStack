@@ -26,6 +26,7 @@ A few features ask public services for what they know. Each one except the MG se
 | --- | --- | --- | --- |
 | [OpenFreeMap](https://openfreemap.org) and [OpenStreetMap](https://www.openstreetmap.org) tiles | The basemap | The map tiles your browser shows | Serve your own tiles, see [Basemap](features/MAP.md#basemap) |
 | OpenStreetMap, Google Maps, Apple Maps or a map app | Directions to the car | The car's last known position. The provider may also use your own location | Only when you follow a map link |
+| [Google Translate](https://translate.google.com) | A recall text in your language | The RDW's public text of that recall | Only when you follow **Translate with Google** |
 
 Requests to the map, lookup and update services identify themselves as `GarageStack/1.0 (+https://github.com/joszz/GarageStack)`, as Nominatim's usage policy asks.
 

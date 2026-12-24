@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { RdwRecall } from '@/services/rdwApi'
 import { useRdwStore } from '@/stores/rdw'
 import { formatDate } from '@/utils/format'
 import { formatPlate } from '@/utils/licensePlate'
@@ -9,6 +10,9 @@ export type RegistrationVariant = 'success' | 'warning' | 'danger'
 
 /** An APK within this many days wants an appointment. */
 const APK_SOON_DAYS = 30
+
+/** The RDW's ratings that have a name; it may add others. */
+const SEVERITIES = ['ERN', 'GEM', 'NNB']
 
 /**
  * The active car's Dutch registration as the RDW has it, put into words: the APK, the insurance and
@@ -88,6 +92,12 @@ export function useRegistration() {
     return model.toUpperCase().startsWith(make.toUpperCase()) ? model : `${make} ${model}`.trim()
   })
 
+  function severityLabel(recall: RdwRecall): string | null {
+    return recall.severity && SEVERITIES.includes(recall.severity)
+      ? t(`rdw.severity.${recall.severity}`)
+      : null
+  }
+
   return {
     plate,
     info,
@@ -103,5 +113,6 @@ export function useRegistration() {
     apkDaysText,
     insurance,
     vehicleName,
+    severityLabel,
   }
 }

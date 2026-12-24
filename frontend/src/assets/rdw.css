@@ -49,6 +49,27 @@
   margin: 0;
 }
 
+.rdw-recall__translate {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.84rem;
+  color: var(--color-primary);
+}
+
+/* What language the texts are in, and the way to the other one. */
+.rdw-details__texts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.rdw-details__texts .rdw-details__meta {
+  margin: 0;
+}
+
 .rdw-details__meta {
   margin: 0.75rem 0 0;
   font-size: 0.78rem;

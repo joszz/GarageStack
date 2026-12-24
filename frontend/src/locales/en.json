@@ -1887,6 +1887,12 @@
       "NNB": "Not rated yet"
     },
     "dutchTexts": "The recall texts are the RDW's own, in Dutch.",
+    "translatedTexts": "Translated from the RDW's Dutch by your browser.",
+    "translate": "Translate the texts",
+    "translating": "Translating...",
+    "showOriginal": "Show the Dutch texts",
+    "showTranslation": "Show the translation",
+    "translateWithGoogle": "Translate with Google",
     "notFound": "The RDW knows no vehicle by the plate {plate}. Check it under Settings > Vehicle > Licence plate.",
     "fetchedAt": "From the RDW, {time}",
     "lastAttemptFailed": "The last attempt to ask the RDW failed; trying again later.",
