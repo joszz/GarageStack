@@ -69,7 +69,7 @@ const { t } = useI18n()
          takes its height from CSS here instead of from the title above it. A finger held on the
          plot reads its tooltip, so it does not open the layout editor (useLongPress). -->
     <div class="chart-container__plot long-press-exempt">
-      <Chart :type="type" :data="data" :options="options" />
+      <Chart :type="type" :data="data" :options="options" :aria-label="title" />
     </div>
   </div>
 </template>

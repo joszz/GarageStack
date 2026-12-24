@@ -353,6 +353,7 @@ function downloadRoute() {
         <span
           v-if="end.pending"
           class="skeleton skeleton--text skeleton--text-md"
+          role="img"
           :aria-label="t('tripLog.resolvingPlaces')"
         />
         <button

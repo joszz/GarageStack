@@ -137,6 +137,13 @@
   flex-shrink: 0;
 }
 
+/* Apart enough that what a finger can hit around each button (main.css) does not overlap. */
+@media (pointer: coarse) {
+  .notif-item__actions {
+    gap: 8px;
+  }
+}
+
 /* The row is already the raised surface, so a button lights up in the dialog's own one. */
 .notif-item__btn {
   background: none;

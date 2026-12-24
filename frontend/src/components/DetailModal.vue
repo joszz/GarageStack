@@ -47,7 +47,7 @@ useDialogFocus(dialog, () => props.open)
           :aria-label="title"
         >
           <div class="detail-modal__header">
-            <h3 class="detail-modal__title">{{ title }}</h3>
+            <h2 class="detail-modal__title">{{ title }}</h2>
             <div v-if="$slots.navigation" class="detail-modal__navigation">
               <slot name="navigation" />
             </div>
