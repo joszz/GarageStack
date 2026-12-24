@@ -183,7 +183,7 @@ async function deleteItem() {
         </p>
         <ul v-else class="maintenance-history">
           <li v-for="entry in logEntries" :key="entry.id" class="maintenance-history__row">
-            <span>{{ formatDate(entry.performedAt) }}</span>
+            <span>{{ formatDate(localDay(entry.performedAt)) }}</span>
             <span v-if="entry.odometerKm != null" class="text-muted">
               {{ units.format('distance', entry.odometerKm, ODOMETER_FORMAT) }}
             </span>
