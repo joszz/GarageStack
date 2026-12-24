@@ -1,5 +1,6 @@
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
+import type { Reminder } from '@/services/reminderApi'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
 import { MS_PER_DAY, localDay, startOfLocalDay } from '@/utils/dates'
 import { expectsBeforeDueDate } from '@/utils/maintenance'
@@ -9,7 +10,7 @@ type Translate = (key: string, named?: Record<string, unknown>) => string
 
 /**
  * One line of the planner's "Coming up": the next run of a climate schedule, a maintenance item
- * coming due, or the APK running out. The same things the calendar feed puts in a calendar app,
+ * coming due, one of the driver's reminders, or the APK running out. The same things the calendar feed puts in a calendar app,
  * read from what the page already holds, so the list follows every change made on the page.
  */
 export type AgendaEntry =
@@ -24,11 +25,13 @@ export type AgendaEntry =
       expected: boolean
       item: MaintenanceItem
     }
+  | { kind: 'reminder'; key: string; at: Date; overdue: boolean; reminder: Reminder }
   | { kind: 'apk'; key: string; at: Date; overdue: boolean }
 
 export interface AgendaSources {
   schedules: readonly ClimateSchedule[]
   items: readonly MaintenanceItem[]
+  reminders: readonly Reminder[]
   /** The APK's last valid day, "YYYY-MM-DD", or null without a plate looked up. */
   apkExpiresOn: string | null
 }
@@ -68,6 +71,17 @@ export function buildAgenda(sources: AgendaSources, now: Date = new Date()): Age
     })
   }
 
+  for (const reminder of sources.reminders) {
+    const at = localDay(reminder.dueOn)
+    entries.push({
+      kind: 'reminder',
+      key: `reminder-${reminder.id}`,
+      at,
+      overdue: at < today,
+      reminder,
+    })
+  }
+
   if (sources.apkExpiresOn) {
     const at = localDay(sources.apkExpiresOn)
     entries.push({ kind: 'apk', key: 'apk', at, overdue: at < today })
@@ -80,15 +94,23 @@ export function buildAgenda(sources: AgendaSources, now: Date = new Date()): Age
   })
 }
 
+const ENTRY_ICONS = {
+  maintenance: 'screwdriver-wrench',
+  reminder: 'note-sticky',
+  apk: 'clipboard-check',
+} as const
+
 /** The icon an entry is told apart by. */
 export function entryIcon(entry: AgendaEntry): string {
-  if (entry.kind === 'climate') return CLIMATE_MODE_ICONS[entry.schedule.mode]
-  return entry.kind === 'maintenance' ? 'screwdriver-wrench' : 'clipboard-check'
+  return entry.kind === 'climate'
+    ? CLIMATE_MODE_ICONS[entry.schedule.mode]
+    : ENTRY_ICONS[entry.kind]
 }
 
 /** What an entry is called: the name it was given, or what it is. */
 export function entryTitle(entry: AgendaEntry, t: Translate): string {
   if (entry.kind === 'climate') return entry.schedule.name || t('planner.climate')
+  if (entry.kind === 'reminder') return entry.reminder.name
   return entry.kind === 'maintenance' ? entry.item.name : t('planner.apk')
 }
 

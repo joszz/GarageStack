@@ -7,6 +7,7 @@ import { useVehicleStore } from '@/stores/vehicle'
 import { useMaintenanceStore } from '@/stores/maintenance'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useRdwStore } from '@/stores/rdw'
+import { useRemindersStore } from '@/stores/reminders'
 import ViewHeader from '@/components/ViewHeader.vue'
 import AddIcon from '@/components/AddIcon.vue'
 import PlannerAgenda from '@/components/PlannerAgenda.vue'
@@ -14,12 +15,13 @@ import PlannerWeek from '@/components/PlannerWeek.vue'
 import ClimateScheduleSection from '@/components/ClimateScheduleSection.vue'
 import MaintenanceSection from '@/components/MaintenanceSection.vue'
 import RegistrationSection from '@/components/RegistrationSection.vue'
+import RemindersSection from '@/components/RemindersSection.vue'
 import { useRegistration } from '@/composables/useRegistration'
 import { useConnection } from '@/composables/useConnection'
 import { buildAgenda, type AgendaEntry } from '@/utils/agenda'
 
-// What is planned for the car: the climate schedules and the maintenance items, each in a panel
-// of its own, and before them what comes up next of both, with the APK. Each section loads and
+// What is planned for the car: the climate schedules, the maintenance items and the driver's own
+// reminders, each in a panel of its own, and before them what comes up next of all, with the APK. Each section loads and
 // keeps its own; the agenda reads what they hold.
 
 const { t } = useI18n()
@@ -28,12 +30,14 @@ const vehicleStore = useVehicleStore()
 const maintenance = useMaintenanceStore()
 const schedules = useClimateSchedulesStore()
 const rdw = useRdwStore()
+const reminders = useRemindersStore()
 // Adding needs the server, and a car to add to.
 const connection = useConnection()
 
 const climateSection = useTemplateRef<InstanceType<typeof ClimateScheduleSection>>('climateSection')
 const maintenanceSection =
   useTemplateRef<InstanceType<typeof MaintenanceSection>>('maintenanceSection')
+const remindersSection = useTemplateRef<InstanceType<typeof RemindersSection>>('remindersSection')
 const registrationSection =
   useTemplateRef<InstanceType<typeof RegistrationSection>>('registrationSection')
 const { plate } = useRegistration()
@@ -51,6 +55,7 @@ const agenda = computed(() =>
   buildAgenda({
     schedules: schedules.schedules,
     items: maintenance.items,
+    reminders: reminders.reminders,
     apkExpiresOn: rdw.hasPlate && rdw.status?.info?.found ? rdw.status.info.apkExpiresOn : null,
   }),
 )
@@ -58,6 +63,7 @@ const agenda = computed(() =>
 function select(entry: AgendaEntry) {
   if (entry.kind === 'climate') climateSection.value?.openEdit(entry.schedule)
   else if (entry.kind === 'maintenance') maintenanceSection.value?.openDetail(entry.item)
+  else if (entry.kind === 'reminder') remindersSection.value?.openEdit(entry.reminder)
   else registrationSection.value?.openDetail()
 }
 
@@ -98,6 +104,15 @@ onMounted(async () => {
             t('maintenance.addItem')
           }}</span>
         </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="!vehicleStore.activeVin"
+          :title="t('reminders.add')"
+          @click="remindersSection?.openAdd()"
+        >
+          <AddIcon icon="note-sticky" /><span class="btn__label">{{ t('reminders.add') }}</span>
+        </button>
       </template>
       <template #about>
         <div class="card-info-sections">
@@ -116,6 +131,13 @@ onMounted(async () => {
             </p>
             <p class="card-info-desc">{{ t('maintenance.subtitle') }}</p>
           </div>
+          <div class="card-info-section">
+            <p class="card-info-section__title">
+              <font-awesome-icon icon="note-sticky" />
+              {{ t('reminders.title') }}
+            </p>
+            <p class="card-info-desc">{{ t('reminders.subtitle') }}</p>
+          </div>
         </div>
       </template>
     </ViewHeader>
@@ -131,6 +153,7 @@ onMounted(async () => {
       <PlannerAgenda :entries="agenda" :license-plate="plate" @select="select" />
       <ClimateScheduleSection id="climate" ref="climateSection" />
       <MaintenanceSection id="maintenance" ref="maintenanceSection" />
+      <RemindersSection id="reminders" ref="remindersSection" />
       <RegistrationSection v-if="rdw.hasPlate" id="registration" ref="registrationSection" />
     </div>
   </div>

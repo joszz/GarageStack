@@ -1094,7 +1094,7 @@ body,
      touch-sized square, no box. A page button's words stay for screen readers and in its
      tooltip. */
   .mobile-topbar .view-header__actions .btn {
-    width: var(--touch-target);
+    width: var(--topbar-button-width);
     height: var(--touch-target);
     padding: 0;
     justify-content: center;

@@ -741,6 +741,7 @@
       "climateSchedule": "Climatisation programmée",
       "climateRun": "Climatisation prolongée (fin proche, arrêt anticipé)",
       "maintenance": "Rappels d'entretien",
+      "reminder": "Vos propres rappels",
       "tyreSeason": "Pneus hiver et été",
       "rdw": "Contrôle APK, rappels et assurance (RDW)",
       "low12v": "Batterie 12 V faible",
@@ -1056,7 +1057,7 @@
     },
     "calendarFeed": {
       "title": "Flux de calendrier",
-      "desc": "Abonnez-vous à la date d'expiration de l'APK, aux échéances d'entretien et aux programmations de climatisation des deux prochaines semaines dans n'importe quelle application de calendrier. Le lien ouvre ce calendrier et rien d'autre, mais toute personne qui l'a peut lire ces dates.",
+      "desc": "Abonnez-vous à la date d'expiration de l'APK, aux échéances d'entretien, à vos rappels et aux deux prochaines semaines de climatisation programmée dans n'importe quelle application de calendrier. Le lien ouvre ce calendrier et rien d'autre, mais toute personne qui le détient peut lire ces dates.",
       "create": "Créer un lien de calendrier",
       "copyNow": "Copiez ce lien maintenant\u00A0: il ne sera plus affiché. Votre application de calendrier le récupère d'elle-même toutes les quelques heures.",
       "link": "Lien du calendrier",
@@ -1073,7 +1074,7 @@
     },
     "export": {
       "title": "Vos données",
-      "desc": "Tout ce que GarageStack conserve, dans un seul zip\u00A0: par voiture ses trajets, son entretien, ses programmations, ses lieux et chaque relevé de télémétrie, ainsi que vos notifications et réglages. La télémétrie est un fichier CSV qu'un tableur ouvre, le reste du JSON. Un historique volumineux prend un moment à rassembler.",
+      "desc": "Tout ce que GarageStack conserve, dans un zip : par voiture ses trajets, entretiens, rappels, programmations, lieux et chaque relevé de télémétrie, ainsi que vos notifications et vos réglages. La télémétrie est fournie dans un fichier CSV qu'un tableur ouvre, le reste en JSON. Un grand historique prend un moment à rassembler.",
       "download": "Tout télécharger"
     },
     "tripLogExport": {
@@ -1577,9 +1578,9 @@
   },
   "planner": {
     "title": "Planning",
-    "subtitle": "«\u00A0À venir\u00A0» liste les prochaines échéances de la voiture, les plus proches d'abord\u00A0: la prochaine exécution de chaque programmation de climatisation, l'entretien bientôt dû et l'APK, avec les retards en haut. Choisissez une programmation ou une opération pour l'ouvrir.",
+    "subtitle": "« À venir » liste ce qui attend la voiture, du plus proche au plus lointain : la prochaine exécution de chaque climatisation programmée, les entretiens à échéance, vos rappels et l'APK, les éléments en retard en tête. Choisissez-en un pour l'ouvrir.",
     "comingUp": "À venir",
-    "nothingComingUp": "Rien de prévu pour l'instant. Ajoutez une programmation de climatisation ou une opération d'entretien, et la suite s'affichera ici.",
+    "nothingComingUp": "Rien de prévu pour l'instant. Ajoutez une climatisation programmée, un point d'entretien ou un rappel, et ce qui vient ensuite s'affiche ici.",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "atDistance": "À {distance}",
@@ -1593,6 +1594,28 @@
     "warmest": "Le plus chaud {temperature}",
     "rainChance": "{percent}% de risque de pluie",
     "frost": "Gel"
+  },
+  "reminders": {
+    "title": "Rappels",
+    "subtitle": "Tout le reste avec une date : renouveler l'assurance, monter les pneus hiver. Une notification arrive une semaine avant et le jour même, puis chaque semaine jusqu'à ce que vous la marquiez comme terminée. Un rappel qui se répète passe ensuite à sa date suivante.",
+    "add": "Ajouter un rappel",
+    "edit": "Modifier le rappel",
+    "empty": "Aucun rappel pour l'instant. Ajoutez-en un pour toute chose avec une date, comme le renouvellement de l'assurance.",
+    "everyMonths": "Chaque mois | Tous les {n} mois",
+    "done": "Marquer comme terminé",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer ?",
+    "form": {
+      "name": "Quoi",
+      "namePlaceholder": "ex. Renouveler l'assurance",
+      "date": "Date",
+      "repeat": "Se répéter tous les (mois)",
+      "hint": "Laissez la répétition vide pour un événement unique.",
+      "notes": "Note",
+      "save": "Enregistrer",
+      "nameRequired": "Indiquez son objet",
+      "dateRequired": "Choisissez une date"
+    }
   },
   "climateSchedules": {
     "title": "Programmations de la climatisation",
@@ -1704,6 +1727,13 @@
         "serviceDateInFuture": "La date de la révision ne peut pas être dans le futur.",
         "odometerNegative": "Le kilométrage ne peut pas être négatif.",
         "costOutOfRange": "Le coût doit être compris entre 0 et 1 000 000, au centime près."
+      },
+      "reminder": {
+        "nameRequired": "Indiquez l'objet du rappel.",
+        "nameTooLong": "Le nom peut comporter au plus 200 caractères.",
+        "notesTooLong": "La note peut comporter au plus 1000 caractères.",
+        "dateOutOfRange": "La date doit être comprise entre 2000 et 2100.",
+        "repeatOutOfRange": "La répétition doit être comprise entre 1 et 120 mois."
       },
       "climateSchedule": {
         "limitReached": "Une voiture peut avoir 20 programmations au maximum.",

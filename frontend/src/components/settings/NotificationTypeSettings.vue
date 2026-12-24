@@ -68,6 +68,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'place-departure': 'placeDeparture',
   'favourite-route': 'favouriteRoute',
   maintenance: 'maintenance',
+  reminder: 'reminder',
   'tyre-season': 'tyreSeason',
   rdw: 'rdw',
   'weekly-summary': 'weeklySummary',

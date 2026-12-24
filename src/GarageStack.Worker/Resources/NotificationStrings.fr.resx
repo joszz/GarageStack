@@ -348,6 +348,18 @@
   <data name="RdwRecallBodyNoDetails" xml:space="preserve">
     <value>Le RDW signale un rappel en cours ({0}). Un concessionnaire de la marque peut vous dire de quoi il s'agit.</value>
   </data>
+  <data name="ReminderAheadBody" xml:space="preserve">
+    <value>Le {0}, dans {1} jours.</value>
+  </data>
+  <data name="ReminderTomorrowBody" xml:space="preserve">
+    <value>Demain, {0}.</value>
+  </data>
+  <data name="ReminderTodayBody" xml:space="preserve">
+    <value>Aujourd'hui, {0}.</value>
+  </data>
+  <data name="ReminderPassedBody" xml:space="preserve">
+    <value>C'était prévu pour le {0} et ce n'est pas encore fait.</value>
+  </data>
   <data name="RdwApkDueTitle" xml:space="preserve">
     <value>APK bientôt à renouveler</value>
   </data>

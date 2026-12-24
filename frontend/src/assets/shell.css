@@ -25,6 +25,7 @@
    (see .mobile-topbar__actions). Frosted glass over the page that scrolls under it. */
 .mobile-topbar {
   --topbar-gap: 0.25rem;
+  --topbar-button-width: var(--touch-target);
   --topbar-icon-size: 1.15rem;
   --topbar-icon-inset: calc((var(--touch-target) - var(--topbar-icon-size)) / 2);
   --topbar-badge-inset: 2px;
@@ -141,6 +142,14 @@
   top: var(--topbar-badge-inset);
   right: var(--topbar-badge-inset);
   transform: none;
+}
+
+/* The narrowest phones: three page buttons and the bell still leave the title its room. */
+@media (width < 375px) {
+  .mobile-topbar {
+    --topbar-gap: 0;
+    --topbar-button-width: 2.5rem;
+  }
 }
 
 /* Only a place for the teleported buttons to land: they join the group's own row. */

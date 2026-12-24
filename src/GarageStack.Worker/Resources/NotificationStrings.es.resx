@@ -348,6 +348,18 @@
   <data name="RdwRecallBodyNoDetails" xml:space="preserve">
     <value>La RDW registra una llamada a revisión pendiente ({0}). Un concesionario de la marca puede informarte de los detalles.</value>
   </data>
+  <data name="ReminderAheadBody" xml:space="preserve">
+    <value>El {0}, dentro de {1} días.</value>
+  </data>
+  <data name="ReminderTomorrowBody" xml:space="preserve">
+    <value>Mañana, {0}.</value>
+  </data>
+  <data name="ReminderTodayBody" xml:space="preserve">
+    <value>Hoy, {0}.</value>
+  </data>
+  <data name="ReminderPassedBody" xml:space="preserve">
+    <value>Era para el {0} y aún no está hecho.</value>
+  </data>
   <data name="RdwApkDueTitle" xml:space="preserve">
     <value>Próximo vencimiento de la APK</value>
   </data>

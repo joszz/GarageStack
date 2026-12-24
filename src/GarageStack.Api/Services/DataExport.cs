@@ -15,6 +15,7 @@ internal sealed class DataExport(
     ITelemetryRepository telemetry,
     ITripRepository trips,
     IMaintenanceRepository maintenance,
+    IReminderRepository reminders,
     IClimateScheduleRepository schedules,
     ICommutePlaceRepository places,
     IVehicleDriverRepository drivers,
@@ -50,6 +51,7 @@ internal sealed class DataExport(
                 ["vehicles/{vin}/drivers.json"] = "The car's drivers and the phones they carry",
                 ["vehicles/{vin}/tyre-set.json"] = "Which tyres are on the car, and the maintenance item a swap is logged under",
                 ["vehicles/{vin}/maintenance.json"] = "Maintenance items, each with its service history",
+                ["vehicles/{vin}/reminders.json"] = "Your own reminders",
                 ["vehicles/{vin}/climate-schedules.json"] = "Climate schedules",
                 ["vehicles/{vin}/commute-places.json"] = "Home, work and other places, with the purpose of an other place",
                 ["vehicles/{vin}/phone-trackers.json"] = "Linked Dawarich trackers, without credentials",
@@ -118,6 +120,9 @@ internal sealed class DataExport(
                 });
             }
             await ZipExport.WriteJsonAsync(zip, $"{folder}/maintenance.json", withHistory, ct);
+
+            await ZipExport.WriteJsonAsync(zip, $"{folder}/reminders.json",
+                (await reminders.ListAsync(car.Id, ct)).Select(r => new { r.Id, r.Name, r.Notes, r.DueOn, r.RepeatMonths, r.CreatedAt }), ct);
 
             var carSchedules = await schedules.ListAsync(car.Id, ct);
             await ZipExport.WriteJsonAsync(zip, $"{folder}/climate-schedules.json", carSchedules.Select(s => new

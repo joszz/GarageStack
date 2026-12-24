@@ -13,7 +13,8 @@
   .planner {
     grid-template-areas:
       'agenda agenda'
-      'climate maintenance';
+      'climate maintenance'
+      'reminders maintenance';
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -21,7 +22,8 @@
     grid-template-areas:
       'agenda agenda'
       'climate maintenance'
-      'registration maintenance';
+      'registration maintenance'
+      'registration reminders';
   }
 
   .planner > .planner-agenda {
@@ -36,6 +38,10 @@
     grid-area: maintenance;
   }
 
+  #reminders {
+    grid-area: reminders;
+  }
+
   #registration {
     grid-area: registration;
   }
@@ -43,14 +49,17 @@
 
 @media (width >= 1440px) {
   .planner {
-    grid-template-areas: 'agenda climate maintenance';
+    grid-template-areas:
+      'agenda climate maintenance'
+      'agenda reminders maintenance';
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .planner:has(> #registration) {
     grid-template-areas:
       'agenda climate maintenance'
-      'agenda registration maintenance';
+      'agenda registration maintenance'
+      'agenda registration reminders';
   }
 }
 
@@ -387,6 +396,10 @@
 
 .planner-week__event--maintenance {
   --event-color: var(--color-warning);
+}
+
+.planner-week__event--reminder {
+  --event-color: var(--color-success);
 }
 
 .planner-week__event--apk {

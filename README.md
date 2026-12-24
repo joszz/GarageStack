@@ -39,7 +39,7 @@ Each links to a guide with the details.
 
 **Planning ahead**
 
-- **[Planner](documentation/features/PLANNER.md)**: climate schedules that have the car warm when you leave, maintenance that says when it is due, and the APK and recalls of a car with a Dutch plate.
+- **[Planner](documentation/features/PLANNER.md)**: climate schedules that have the car warm when you leave, maintenance that says when it is due, reminders of your own, and the APK and recalls of a car with a Dutch plate.
 
 **Around it**
 

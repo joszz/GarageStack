@@ -90,9 +90,9 @@ function eventLabel(event: WeekEvent): string {
   return event.kind === 'climate' ? `${title}, ${formatTime(event.at)}` : title
 }
 
-// Changing a schedule needs the server, as in the agenda.
+// Changing a schedule or a reminder needs the server, as in the agenda.
 function closed(event: WeekEvent): boolean {
-  return event.kind === 'climate' && !connection.reachable
+  return (event.kind === 'climate' || event.kind === 'reminder') && !connection.reachable
 }
 </script>
 

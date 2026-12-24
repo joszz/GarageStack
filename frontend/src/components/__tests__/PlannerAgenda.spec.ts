@@ -23,6 +23,7 @@ const ENTRIES = buildAgenda(
       maintenanceItem({ id: 2, name: 'Oil', dueStatus: 'overdue', nextDueDate: '2026-11-20' }),
       maintenanceItem({ id: 3, name: 'Tyres', dueStatus: 'dueSoon', nextDueOdometerKm: 45000 }),
     ],
+    reminders: [],
     apkExpiresOn: '2027-03-01',
   },
   NOW,
@@ -96,7 +97,9 @@ describe('PlannerAgenda', () => {
   it('says when a date is only expected, and at which reading', () => {
     const item = maintenanceItem({ nextDueOdometerKm: 45000, expectedDueDate: '2026-12-30' })
     const [row] = rows(
-      mountAgenda(buildAgenda({ schedules: [], items: [item], apkExpiresOn: null }, NOW)),
+      mountAgenda(
+        buildAgenda({ schedules: [], items: [item], reminders: [], apkExpiresOn: null }, NOW),
+      ),
     )
 
     expect(row!.get('.planner-agenda__when').text()).toBe('In 4 weeks')

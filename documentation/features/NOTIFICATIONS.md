@@ -142,6 +142,7 @@ Each of these is switched on per [place](TRIP_LOG.md#places) or [favourite route
 | Notification | When |
 | --- | --- |
 | Maintenance due | An item reaches 90 % of its interval, or passes it. Checked every 6 hours, at most once a week per item |
+| Your own reminders | A week before a [reminder's](PLANNER.md#reminders) date and on it, from 08:00. Then once a week until it is done |
 | APK due | The APK runs out within 30 days, and again within 7 |
 | APK expired | The last valid day has passed. Repeated monthly |
 | Open recall | The RDW lists a recall that has not been repaired. Once per recall |

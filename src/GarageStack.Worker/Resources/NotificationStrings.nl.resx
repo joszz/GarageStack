@@ -348,6 +348,18 @@
   <data name="RdwRecallBodyNoDetails" xml:space="preserve">
     <value>De RDW meldt een openstaande terugroepactie ({0}). Een dealer van het merk weet waar die over gaat.</value>
   </data>
+  <data name="ReminderAheadBody" xml:space="preserve">
+    <value>Op {0}, over {1} dagen.</value>
+  </data>
+  <data name="ReminderTomorrowBody" xml:space="preserve">
+    <value>Morgen, {0}.</value>
+  </data>
+  <data name="ReminderTodayBody" xml:space="preserve">
+    <value>Vandaag, {0}.</value>
+  </data>
+  <data name="ReminderPassedBody" xml:space="preserve">
+    <value>Dit was voor {0} en is nog niet gedaan.</value>
+  </data>
   <data name="RdwApkDueTitle" xml:space="preserve">
     <value>APK verloopt binnenkort</value>
   </data>

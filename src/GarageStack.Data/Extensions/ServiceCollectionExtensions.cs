@@ -92,6 +92,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<FrostDefrostBooker>();
         services.AddScoped<IFavouriteRouteRepository, FavouriteRouteRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
+        services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
         services.AddScoped<IApiTokenRepository, ApiTokenRepository>();

@@ -11,7 +11,7 @@ import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { ODOMETER_FORMAT } from '@/utils/units'
 
 // The planner's "Coming up": the day each next thing falls on, what it is, and how far off. Each
-// opens where it is kept: the schedule's form, the item's history, what the RDW says.
+// opens where it is kept: the schedule's or reminder's form, the item's history, what the RDW says.
 
 const props = defineProps<{
   entries: readonly AgendaEntry[]
@@ -25,9 +25,9 @@ const { t } = useI18n()
 const units = useUnits()
 const connection = useConnection()
 
-// Changing a schedule needs the server; the rest is read from what is kept.
+// Changing a schedule or a reminder needs the server; the rest is read from what is kept.
 function opens(entry: AgendaEntry): boolean {
-  return entry.kind !== 'climate' || connection.reachable
+  return (entry.kind !== 'climate' && entry.kind !== 'reminder') || connection.reachable
 }
 
 function dueDistance(item: MaintenanceItem): string | null {
@@ -37,7 +37,7 @@ function dueDistance(item: MaintenanceItem): string | null {
 function when(entry: AgendaEntry): string {
   const now = new Date()
   if (entry.kind === 'climate') return runLabel(entry.at.toISOString(), now, t)
-  if (entry.kind === 'apk') return relativeDay(entry.at, now, t)
+  if (entry.kind !== 'maintenance') return relativeDay(entry.at, now, t)
   if (entry.at) return relativeDay(entry.at, now, t)
   // Due by distance alone: at the odometer reading it comes due at.
   const distance = dueDistance(entry.item)
@@ -52,7 +52,7 @@ function detail(entry: AgendaEntry): string {
     return entry.expected
       ? t('planner.expectedAt', { distance: dueDistance(entry.item) })
       : t(`maintenance.status.${entry.item.dueStatus}`)
-  return props.licensePlate ?? ''
+  return (entry.kind === 'reminder' ? entry.reminder.notes : props.licensePlate) ?? ''
 }
 </script>
 

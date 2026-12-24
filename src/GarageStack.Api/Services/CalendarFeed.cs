@@ -7,7 +7,7 @@ namespace GarageStack.Api.Services;
 
 /// <summary>
 /// The calendar feed's events: the APK expiry date, the date each maintenance item comes due by
-/// time, and the climate schedule runs of the next two weeks. Built afresh on every fetch, so a
+/// time, the driver's own reminders, and the climate schedule runs of the next two weeks. Built afresh on every fetch, so a
 /// calendar app always has what GarageStack knows now.
 /// </summary>
 internal static class CalendarFeed
@@ -23,6 +23,7 @@ internal static class CalendarFeed
         int VehicleId,
         RdwVehicleInfo? Rdw,
         IReadOnlyList<MaintenanceItem> Maintenance,
+        IReadOnlyList<Reminder> Reminders,
         IReadOnlyList<ClimateSchedule> ClimateSchedules);
 
     public static string Build(IEnumerable<Car> cars, DateTime nowUtc, IStringLocalizer<CalendarStrings> strings)
@@ -32,6 +33,7 @@ internal static class CalendarFeed
         {
             AddApk(calendar, car, strings);
             AddMaintenance(calendar, car, nowUtc, strings);
+            AddReminders(calendar, car);
             AddClimate(calendar, car, nowUtc, strings);
         }
         return calendar.Write(nowUtc);
@@ -56,6 +58,16 @@ internal static class CalendarFeed
             var date = DateOnly.FromDateTime(dueAt);
             calendar.AddAllDay(Uid("maintenance", item.Id, date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)),
                 date, strings["MaintenanceDue", item.Name], item.Notes);
+        }
+    }
+
+    // The day it is for now; a repeating one gets its next event once this one is done.
+    private static void AddReminders(IcsCalendar calendar, Car car)
+    {
+        foreach (var reminder in car.Reminders)
+        {
+            calendar.AddAllDay(Uid("reminder", reminder.Id, reminder.DueOn.ToString("yyyyMMdd", CultureInfo.InvariantCulture)),
+                reminder.DueOn, reminder.Name, reminder.Notes);
         }
     }
 

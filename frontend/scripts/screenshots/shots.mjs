@@ -138,7 +138,7 @@ export const SHOTS = [
     scrolled: true,
   },
   { file: 'charge-history', path: '/charge-history', prepare: openChargeSession },
-  // The climate schedules and the maintenance, with what comes up next of both.
+  // The coming week, what comes up next, and the panels under them.
   { file: 'planner', path: '/planner' },
   // A climate schedule that starts a quarter of an hour before the car usually leaves home, with
   // the weekday routine learned from its trips.

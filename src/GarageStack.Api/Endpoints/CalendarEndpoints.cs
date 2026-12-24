@@ -10,7 +10,7 @@ using Microsoft.OpenApi;
 namespace GarageStack.Api.Endpoints;
 
 /// <summary>
-/// A calendar feed (iCalendar) of the APK expiry date, maintenance due dates and the coming climate
+/// A calendar feed (iCalendar) of the APK expiry date, maintenance due dates, reminders and the coming climate
 /// schedule runs, for a calendar app to subscribe to. Calendar apps send no header, so the feed is
 /// opened by a token in its address: a token that opens the feed and nothing else
 /// (<see cref="ApiTokenScope.Calendar"/>), one per account, made and revoked from a signed-in
@@ -42,6 +42,7 @@ public static class CalendarEndpoints
                 IVehicleRepository vehicles,
                 IRdwRepository rdw,
                 IMaintenanceRepository maintenance,
+                IReminderRepository reminders,
                 IClimateScheduleRepository schedules,
                 IStringLocalizer<CalendarStrings> strings,
                 CancellationToken ct) =>
@@ -62,6 +63,7 @@ public static class CalendarEndpoints
                     ? (await rdw.ListAsync(ct)).ToDictionary(r => r.VehicleId)
                     : [];
                 var itemsByVehicle = (await maintenance.ListAllAsync(ct)).ToLookup(m => m.VehicleId);
+                var remindersByVehicle = (await reminders.ListAllAsync(ct: ct)).ToLookup(r => r.VehicleId);
                 var cars = new List<CalendarFeed.Car>();
                 foreach (var vehicle in await vehicles.GetAllAsync(ct))
                 {
@@ -69,6 +71,7 @@ public static class CalendarEndpoints
                         vehicle.Id,
                         rdwByVehicle.GetValueOrDefault(vehicle.Id),
                         [.. itemsByVehicle[vehicle.Id]],
+                        [.. remindersByVehicle[vehicle.Id]],
                         await schedules.ListAsync(vehicle.Id, ct)));
                 }
 
@@ -81,7 +84,7 @@ public static class CalendarEndpoints
             .RequireRateLimiting(RateLimitPolicy)
             .Produces<string>(StatusCodes.Status200OK, "text/calendar")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .WithSummary("The calendar feed: APK expiry, maintenance due dates and the next two weeks of climate schedules, as iCalendar")
+            .WithSummary("The calendar feed: APK expiry, maintenance due dates, reminders and the next two weeks of climate schedules, as iCalendar")
             .AddOpenApiOperationTransformer((operation, context, _) =>
             {
                 operation.Security =

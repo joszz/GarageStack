@@ -348,6 +348,18 @@
   <data name="RdwRecallBodyNoDetails" xml:space="preserve">
     <value>The RDW lists an open recall ({0}). A dealer of the make can tell you what it is about.</value>
   </data>
+  <data name="ReminderAheadBody" xml:space="preserve">
+    <value>On {0}, in {1} days.</value>
+  </data>
+  <data name="ReminderTomorrowBody" xml:space="preserve">
+    <value>Tomorrow, {0}.</value>
+  </data>
+  <data name="ReminderTodayBody" xml:space="preserve">
+    <value>Today, {0}.</value>
+  </data>
+  <data name="ReminderPassedBody" xml:space="preserve">
+    <value>This was for {0} and is not done yet.</value>
+  </data>
   <data name="RdwApkDueTitle" xml:space="preserve">
     <value>APK due soon</value>
   </data>
