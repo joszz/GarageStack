@@ -176,4 +176,13 @@ describe('YearReviewView', () => {
     expect(wrapper.text()).toContain('150')
     expect(wrapper.text()).not.toContain(en.yearReview.empty.replace('{year}', '2026'))
   })
+
+  it('says so when the cars could not be loaded, not that the year had no trips', async () => {
+    vi.spyOn(vehicleApi, 'list').mockRejectedValue(new Error('API error 500'))
+
+    const wrapper = await mountView([])
+
+    expect(wrapper.find('[role="alert"]').text()).not.toBe('')
+    expect(wrapper.text()).not.toContain(en.yearReview.empty.replace('{year}', '2026'))
+  })
 })

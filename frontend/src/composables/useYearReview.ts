@@ -39,7 +39,12 @@ export function useYearReview(year: Ref<number>) {
       // Opened by its address, so no other page has asked for the cars yet. The one that comes in
       // loads its year (the watch below).
       await vehicleStore.fetchVehicles()
-      if (!vehicleStore.activeVin) loading.value = false
+      if (!vehicleStore.activeVin) {
+        // The store keeps its failure rather than throwing it. Without it, a year that could not be
+        // asked for would read as a year without trips.
+        error.value = errorMessage(vehicleStore.vehiclesError)
+        loading.value = false
+      }
       return
     }
     try {
