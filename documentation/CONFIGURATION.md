@@ -200,7 +200,7 @@ than one.
 
 ## The car
 
-Each car can also have its own battery size, tyre pressures, warning levels and climate run length, under Settings > Vehicle (`/api/vehicles/{vin}/settings`). These variables are the defaults: a car takes them for every value its own settings leave empty, so an install that never opens those settings behaves as before. `STALE_DATA_HOURS` stays the same for every car. The vehicle type override is kept with the car there too.
+Each car can also have a name of your own, and its own battery size, tyre pressures, warning levels and climate run length, under Settings > Vehicle (`/api/vehicles/{vin}/settings`). These variables are the defaults: a car takes them for every value its own settings leave empty, so an install that never opens those settings behaves as before. `STALE_DATA_HOURS` stays the same for every car. The vehicle type override is kept with the car there too.
 
 | Variable | Default | What it does |
 | --- | --- | --- |

@@ -9,6 +9,9 @@ namespace GarageStack.Core.Models;
 /// </summary>
 public class VehicleSettings
 {
+    /// <summary>What the user calls the car. Null shows MG's own name for it (<see cref="Vehicle.Model"/>).</summary>
+    public string? Name { get; set; }
+
     /// <summary>Usable traction battery size in kWh (HV_BATTERY_CAPACITY_KWH). Not taken on a plain hybrid.</summary>
     public double? HvBatteryCapacityKwh { get; set; }
 

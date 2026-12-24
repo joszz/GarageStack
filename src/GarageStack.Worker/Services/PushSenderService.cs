@@ -55,13 +55,14 @@ public sealed class PushSenderService : IPushSender, IDisposable
 
     /// <summary>
     /// The push title with the car in front ("MG4 · Engine started") when the account has more
-    /// than one car, named as the app names it (frontend/src/utils/vehicleLabels.ts): its model,
-    /// with the end of the VIN when another car shares that model. Unchanged with one car.
+    /// than one car, named as the app names it (frontend/src/utils/vehicleLabels.ts): the user's own
+    /// name for it or else its model, with the end of the VIN when another car shares that. Unchanged
+    /// with one car.
     /// </summary>
     internal static string TitleWithCar(string title, IReadOnlyList<Vehicle> vehicles, int? vehicleId)
     {
         if (vehicles.Count < 2 || vehicles.FirstOrDefault(v => v.Id == vehicleId) is not { } car) return title;
-        static string Name(Vehicle v) => v.Model ?? v.Series ?? v.Vin;
+        static string Name(Vehicle v) => v.Settings?.Name ?? v.Model ?? v.Series ?? v.Vin;
         var name = Name(car);
         var shared = name != car.Vin && vehicles.Count(v => Name(v) == name) > 1;
         var label = shared ? $"{name} (…{car.Vin[^Math.Min(6, car.Vin.Length)..]})" : name;

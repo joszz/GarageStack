@@ -30,6 +30,7 @@ const { noSettings } = vi.hoisted(() => ({
     lowEvPercent: null,
     climateRunMinutes: null,
     vehicleType: null,
+    name: null,
   },
 }))
 
@@ -57,6 +58,7 @@ function vehicle(vehicleType: Vehicle['vehicleType']): Vehicle {
   return {
     id: 1,
     vin: 'FAKEVN00000000001',
+    name: null,
     model: 'MG',
     series: null,
     createdAt: '2026-01-01T00:00:00Z',
@@ -310,6 +312,7 @@ describe('useVehicleStore - fetchVehicles', () => {
       {
         id: 1,
         vin: 'FAKEVN00000000002',
+        name: null,
         model: 'MG ZS EV',
         series: null,
         createdAt: '',

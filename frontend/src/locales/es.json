@@ -952,12 +952,13 @@
     },
     "vehicleSettings": {
       "title": "Ajustes de {car}",
-      "desc": "La capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado del servidor, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
+      "desc": "El nombre de este coche en la aplicación, y la capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
       "noDefault": "Sin definir",
       "save": "Guardar",
       "undo": "Deshacer cambios",
       "saved": "Guardado.",
       "fields": {
+        "name": "Nombre",
         "hvBatteryCapacityKwh": "Capacidad de batería (kWh)",
         "tyreLowBar": "Presión baja de neumáticos ({unit})",
         "tyreGoodBar": "Presión correcta de neumáticos ({unit})",
@@ -1820,6 +1821,7 @@
         "invalidPlate": "Una placa consta de letras y dígitos, como máximo 8 sin guiones."
       },
       "vehicleSettings": {
+        "nameTooLong": "El nombre puede tener hasta 30 caracteres.",
         "outOfRange": "Un valor está fuera del rango permitido.",
         "tyreOrder": "Las presiones de neumáticos deben ir de baja a correcta a alta.",
         "batteryOnHybrid": "Un híbrido sin enchufe no admite una capacidad de batería propia.",

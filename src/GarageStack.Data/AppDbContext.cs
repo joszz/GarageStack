@@ -98,6 +98,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 settings.WithOwner().HasForeignKey("VehicleId");
                 settings.HasKey("VehicleId");
                 settings.Property(x => x.VehicleType).HasMaxLength(8);
+                settings.Property(x => x.Name).HasMaxLength(VehicleSettingsRules.MaxNameLength);
             });
         });
 

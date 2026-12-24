@@ -24,6 +24,7 @@ const empty = {
   lowEvPercent: null,
   climateRunMinutes: null,
   vehicleType: null,
+  name: null,
 }
 
 const settings: VehicleSettings = {
@@ -38,6 +39,7 @@ const settings: VehicleSettings = {
     lowFuelPercent: 15,
     lowEvPercent: 20,
     climateRunMinutes: 10,
+    name: 'MG HS',
   },
 }
 
@@ -45,6 +47,7 @@ function car(vehicleType: VehicleType): Vehicle {
   return {
     id: 1,
     vin: 'FAKEVN00000000001',
+    name: null,
     model: 'MG HS',
     series: null,
     createdAt: '2026-01-01T00:00:00Z',
@@ -100,6 +103,25 @@ describe('VehicleSettingsForm', () => {
     expect(field(wrapper, 'hvBatteryCapacityKwh').attributes('placeholder')).toBe(
       en.settings.vehicleSettings.noDefault,
     )
+  })
+
+  it("saves a name of the car's own, and puts MG's back once it is emptied", async () => {
+    const store = setUp('bev')
+    const save = vi.spyOn(store, 'saveSettings').mockResolvedValue()
+    const wrapper = await render()
+    const name = wrapper.find<HTMLInputElement>('#vehicle-setting-name')
+
+    expect(name.element.value).toBe('')
+    expect(name.attributes('placeholder')).toBe('MG HS')
+    await name.setValue('  Family car ')
+    await wrapper.find('form').trigger('submit')
+    expect(save).toHaveBeenLastCalledWith('FAKEVN00000000001', { name: 'Family car' })
+
+    store.vehicleSettings = { ...settings, values: { ...settings.values, name: 'Family car' } }
+    await flushPromises()
+    await name.setValue(' ')
+    await wrapper.find('form').trigger('submit')
+    expect(save).toHaveBeenLastCalledWith('FAKEVN00000000001', { name: null })
   })
 
   it('takes the climate run in whole steps of ten minutes, up to forty', async () => {

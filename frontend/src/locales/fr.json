@@ -952,12 +952,13 @@
     },
     "vehicleSettings": {
       "title": "Réglages de {car}",
-      "desc": "La capacité de batterie, les pressions de pneus, les seuils d'alerte et la durée de climatisation propres à cette voiture. Laissez un champ vide pour la valeur par défaut du serveur, affichée en grisé. Les couleurs du tableau de bord et les notifications s'y conforment.",
+      "desc": "Le nom de cette voiture dans l'application, et la capacité de batterie, les pressions de pneus, les seuils d'alerte et la durée de climatisation propres à cette voiture. Laissez un champ vide pour la valeur par défaut, affichée en grisé. Les couleurs du tableau de bord et les notifications s'y conforment.",
       "noDefault": "Non défini",
       "save": "Enregistrer",
       "undo": "Annuler les modifications",
       "saved": "Enregistré.",
       "fields": {
+        "name": "Nom",
         "hvBatteryCapacityKwh": "Capacité de la batterie (kWh)",
         "tyreLowBar": "Pression des pneus basse ({unit})",
         "tyreGoodBar": "Bonne pression des pneus ({unit})",
@@ -1820,6 +1821,7 @@
         "invalidPlate": "Une plaque comporte des lettres et des chiffres, 8 au maximum sans les tirets."
       },
       "vehicleSettings": {
+        "nameTooLong": "Le nom peut comporter jusqu'à 30 caractères.",
         "outOfRange": "Une valeur est en dehors de la plage autorisée.",
         "tyreOrder": "Les pressions des pneus doivent aller de basse à bonne puis à haute.",
         "batteryOnHybrid": "Un hybride sans prise n'a pas de capacité de batterie propre.",

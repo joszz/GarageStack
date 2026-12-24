@@ -8,8 +8,8 @@ using Microsoft.OpenApi;
 namespace GarageStack.Api.Endpoints;
 
 /// <summary>
-/// One car's own settings: its battery size, tyre bands, alert levels, climate run and type override, each
-/// falling back to the deployment's default while it is empty.
+/// One car's own settings: its name, battery size, tyre bands, alert levels, climate run and type override,
+/// each falling back to MG's own or the deployment's default while it is empty.
 /// </summary>
 public static class VehicleSettingsEndpoints
 {
@@ -74,6 +74,15 @@ public static class VehicleSettingsEndpoints
                 continue;
             }
 
+            if (property.Name.Equals("name", StringComparison.OrdinalIgnoreCase))
+            {
+                if (property.Value.ValueKind is not (JsonValueKind.String or JsonValueKind.Null))
+                    return (null, new ValidationError(WrongTypeCode, "name must be text or null"));
+                var name = property.Value.GetString()?.Trim();
+                updated.Name = string.IsNullOrEmpty(name) ? null : name;
+                continue;
+            }
+
             var rule = VehicleSettingsRules.Numbers.FirstOrDefault(r => r.Name.Equals(property.Name, StringComparison.OrdinalIgnoreCase));
             if (rule is null)
                 return (null, new ValidationError(UnknownFieldCode, $"{property.Name} is not a vehicle setting"));
@@ -101,11 +110,13 @@ public static class VehicleSettingsEndpoints
         return new VehicleSettingsDto(
             new VehicleSettingsValues(
                 own.HvBatteryCapacityKwh, own.TyreLowBar, own.TyreGoodBar, own.TyreHighBar, own.TyreDropBar,
-                own.AuxBatteryLowVolt, own.LowFuelPercent, own.LowEvPercent, own.ClimateRunMinutes, own.VehicleType),
+                own.AuxBatteryLowVolt, own.LowFuelPercent, own.LowEvPercent, own.ClimateRunMinutes, own.VehicleType,
+                own.Name),
             new VehicleSettingsValues(
                 defaults.Battery.Kwh, defaults.Tyres.LowBar, defaults.Tyres.GoodBar, defaults.Tyres.HighBar,
                 defaults.Tyres.DropBar, defaults.Alerts.AuxBatteryLowVolt, defaults.Alerts.LowFuelPercent,
-                defaults.Alerts.LowEvPercent, defaults.ClimateRunMinutes, detected == "unknown" ? null : detected));
+                defaults.Alerts.LowEvPercent, defaults.ClimateRunMinutes, detected == "unknown" ? null : detected,
+                vehicle.Model ?? vehicle.Series));
     }
 }
 
@@ -123,6 +134,7 @@ public static class VehicleSettingsEndpoints
 /// <param name="LowEvPercent">Charge level a plug-in is warned below, 0 to 100 %; 0 switches the alert off.</param>
 /// <param name="ClimateRunMinutes">How long climate runs when started, 10 to 40 minutes in steps of 10.</param>
 /// <param name="VehicleType">The drivetrain: hev, phev or bev. As a default, the detected one, or null while none is.</param>
+/// <param name="Name">What the car is called in the app and its notifications, up to 30 characters. As a default, MG's own name for it.</param>
 public record VehicleSettingsValues(
     double? HvBatteryCapacityKwh,
     double? TyreLowBar,
@@ -133,9 +145,10 @@ public record VehicleSettingsValues(
     double? LowFuelPercent,
     double? LowEvPercent,
     double? ClimateRunMinutes,
-    string? VehicleType);
+    string? VehicleType,
+    string? Name);
 
 /// <summary>A car's own settings, and the deployment's default each empty one takes.</summary>
 /// <param name="Values">What is set for this car; null where nothing is.</param>
-/// <param name="Defaults">The deployment's defaults: its environment variables, and the detected vehicle type.</param>
+/// <param name="Defaults">The deployment's defaults: its environment variables, the detected vehicle type and MG's name for the car.</param>
 public record VehicleSettingsDto(VehicleSettingsValues Values, VehicleSettingsValues Defaults);

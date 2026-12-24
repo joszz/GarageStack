@@ -952,12 +952,13 @@
     },
     "vehicleSettings": {
       "title": "Settings for {car}",
-      "desc": "This car's own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the server's default, shown greyed out. The dashboard colours and the notifications follow them.",
+      "desc": "This car's name in the app, and its own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the default, shown greyed out. The dashboard colours and the notifications follow them.",
       "noDefault": "Not set",
       "save": "Save",
       "undo": "Undo changes",
       "saved": "Saved.",
       "fields": {
+        "name": "Name",
         "hvBatteryCapacityKwh": "Battery capacity (kWh)",
         "tyreLowBar": "Low tyre pressure ({unit})",
         "tyreGoodBar": "Good tyre pressure ({unit})",
@@ -1820,6 +1821,7 @@
         "invalidPlate": "A plate is letters and digits, at most 8 without the dashes."
       },
       "vehicleSettings": {
+        "nameTooLong": "A name may be up to 30 characters long.",
         "outOfRange": "A value is outside the range it may take.",
         "tyreOrder": "The tyre pressures must run from low to good to high.",
         "batteryOnHybrid": "A hybrid without a plug takes no battery capacity of its own.",

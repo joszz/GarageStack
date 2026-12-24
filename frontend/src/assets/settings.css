@@ -520,6 +520,11 @@
   gap: 0.75rem;
 }
 
+/* The name is text among numbers: a line of its own. */
+.vehicle-settings-form__name {
+  grid-column: 1 / -1;
+}
+
 .vehicle-settings-form__actions,
 .auto-lock-form__actions {
   display: flex;

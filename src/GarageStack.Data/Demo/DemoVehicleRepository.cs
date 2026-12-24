@@ -54,7 +54,7 @@ public sealed class DemoVehicleRepository(DemoOptions options) : IVehicleReposit
         ConfigJson = """{"hw_version":"AS23 PHEV","BType":"2","DOOR":"1111","WINDOW":"1111","S35":"0","CTRLBOOT":"2","HeatedSeat":"2","SWH":"0","SBH":"1","BHI":"0"}""",
         // GarageStack takes a plug-in hybrid's battery size only from its settings, as the gateway's
         // figure for one is MG's nominal pack. Set, as an owner would, so its kWh figures show.
-        Settings = new VehicleSettings { HvBatteryCapacityKwh = 24.7 },
+        Settings = new VehicleSettings { Name = "Family car", HvBatteryCapacityKwh = 24.7 },
     };
 
     private IReadOnlyList<Vehicle> All => options.Vehicles;
