@@ -56,7 +56,7 @@ public class TelemetryRepository(
             conditions.Aggregate(Expression.OrElse), snapshot);
     }
 
-    // Daily counters reset at midnight - a stale value from a prior day must not be carried
+    // Daily counters reset at local midnight - a stale value from a prior day must not be carried
     // forward into "today's" merged snapshot, so these two are merged with an extra date guard.
     private static readonly HashSet<string> DailyCounterFields =
     [
@@ -156,7 +156,9 @@ public class TelemetryRepository(
 
         if (rows.Count == 0) return null;
 
-        var todayStart = UtcNow.Date;
+        // The car resets its counters at its own midnight, so the day is the one on the server's clock.
+        var zone = (time ?? TimeProvider.System).LocalTimeZone;
+        var todayStart = ZoneTime.StartOfDay(ZoneTime.DateOf(UtcNow, zone), zone);
         var merged = new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = rows[0].RecordedAt };
         foreach (var row in rows)
         {

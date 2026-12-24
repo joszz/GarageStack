@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
@@ -418,6 +419,36 @@ public class TelemetryRepositoryTests
         Assert.True(result.BatteryHeating);
         Assert.Equal(55.0, result.Elevation);
         Assert.Equal(16.0, result.ObcCurrent);
+    }
+
+    // 24 December in São Paulo runs from 03:00 UTC to 03:00 UTC on the 25th.
+    [Theory]
+    [InlineData("2026-12-24T22:30:00Z", "2026-12-25T00:05:00Z", 45.0)] // 19:30, seen at 21:05: still today
+    [InlineData("2026-12-25T01:00:00Z", "2026-12-25T11:00:00Z", null)] // 22:00, seen at 08:00 the next day
+    public async Task GetMergedLatest_DayCounters_FollowTheLocalDay(string recordedAt, string seenAt, double? expected)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        db.TelemetrySnapshots.Add(new TelemetrySnapshot
+        {
+            VehicleId = vehicle.Id,
+            RecordedAt = DateTimeOffset.Parse(recordedAt, CultureInfo.InvariantCulture).UtcDateTime,
+            MileageOfTheDay = 45,
+            PowerUsageOfDay = 45,
+        });
+        await db.SaveChangesAsync(ct);
+        var clock = new FixedTimeProvider(DateTimeOffset.Parse(seenAt, CultureInfo.InvariantCulture))
+        {
+            Zone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo"),
+        };
+
+        var result = await new TelemetryRepository(db, time: clock).GetMergedLatestAsync(vehicle.Id, ct);
+
+        Assert.Equal(expected, result!.MileageOfTheDay);
+        Assert.Equal(expected, result.PowerUsageOfDay);
     }
 
     [Fact]
