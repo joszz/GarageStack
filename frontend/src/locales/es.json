@@ -579,7 +579,15 @@
     "accepted": "Hecho por el auto - esperando su nuevo estado...",
     "noAnswer": "Aún no hay respuesta del auto. Puede que todavía lo haga; vuelva a comprobarlo en un minuto.",
     "error": "Comando fallido",
-    "rejected": "El auto no ejecutó el comando"
+    "rejected": "El auto no ejecutó el comando",
+    "reason": {
+      "unreachable": "No se ha podido contactar con el coche. Puede estar en reposo o sin cobertura: inténtelo de nuevo en un momento.",
+      "busy": "El coche sigue ocupado con otro comando. Inténtelo de nuevo en un momento.",
+      "notLocked": "Primero hay que bloquear el coche.",
+      "unavailable": "El servicio de MG no está disponible ahora. Inténtelo más tarde.",
+      "signIn": "GarageStack no ha podido iniciar sesión en la cuenta de MG.",
+      "noReply": "El servicio de MG no ha dado una respuesta válida. Inténtelo más tarde."
+    }
   },
   "trips": {
     "title": "Historial de viaje",

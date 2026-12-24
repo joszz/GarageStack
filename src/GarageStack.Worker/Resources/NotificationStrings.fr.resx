@@ -450,4 +450,22 @@
   <data name="AutoLockFailedBody" xml:space="preserve">
     <value>Votre voiture est garée et déverrouillée, et le verrouillage automatique n'a pas fonctionné</value>
   </data>
+  <data name="CommandReasonUnreachable" xml:space="preserve">
+    <value>elle était injoignable</value>
+  </data>
+  <data name="CommandReasonBusy" xml:space="preserve">
+    <value>elle était encore occupée par une autre commande</value>
+  </data>
+  <data name="CommandReasonNotLocked" xml:space="preserve">
+    <value>elle n'était pas verrouillée</value>
+  </data>
+  <data name="CommandReasonUnavailable" xml:space="preserve">
+    <value>le service de MG n'était pas disponible</value>
+  </data>
+  <data name="CommandReasonSignIn" xml:space="preserve">
+    <value>la connexion au compte MG a échoué</value>
+  </data>
+  <data name="CommandReasonNoReply" xml:space="preserve">
+    <value>le service de MG n'a pas donné de réponse exploitable</value>
+  </data>
 </root>
