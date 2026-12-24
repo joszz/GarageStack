@@ -964,12 +964,13 @@
     },
     "vehicleSettings": {
       "title": "Definições de {car}",
-      "desc": "A capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor predefinido do servidor, mostrado a cinzento. As cores do painel e as notificações seguem estes valores.",
+      "desc": "O nome deste carro na aplicação, e a capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor predefinido, mostrado a cinzento. As cores do painel e as notificações seguem estes valores.",
       "noDefault": "Não definido",
       "save": "Guardar",
       "undo": "Anular alterações",
       "saved": "Guardado.",
       "fields": {
+        "name": "Nome",
         "hvBatteryCapacityKwh": "Capacidade da bateria (kWh)",
         "tyreLowBar": "Pressão baixa dos pneus ({unit})",
         "tyreGoodBar": "Pressão correta dos pneus ({unit})",
@@ -1832,6 +1833,7 @@
         "invalidPlate": "Uma matrícula tem letras e números, no máximo 8 caracteres sem os hífenes."
       },
       "vehicleSettings": {
+        "nameTooLong": "O nome pode ter até 30 caracteres.",
         "outOfRange": "Um valor está fora do intervalo permitido.",
         "tyreOrder": "As pressões dos pneus devem ir de baixa para correta e alta.",
         "batteryOnHybrid": "Um híbrido não recarregável não aceita uma capacidade de bateria própria.",

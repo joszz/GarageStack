@@ -6,6 +6,7 @@ function car(id: number, vin: string, model: string | null, series: string | nul
   return {
     id,
     vin,
+    name: null,
     model,
     series,
     createdAt: '2026-01-01T00:00:00Z',
@@ -27,6 +28,12 @@ describe('vehicleLabels', () => {
       car(2, 'VIN00000000000002', 'MG4'),
     ])
     expect(labels.map((l) => l.label)).toEqual(['MG HS', 'MG4'])
+  })
+
+  it('names a car as the user does, which also tells two of one model apart', () => {
+    const urban = { ...car(1, 'VIN00000000AAAAAA', 'MG4 EV URBAN 2025 BLACK PEARL'), name: 'Urban' }
+    const labels = vehicleLabels([urban, car(2, 'VIN00000000BBBBBB', urban.model)])
+    expect(labels.map((l) => l.label)).toEqual(['Urban', 'MG4 EV URBAN 2025 BLACK PEARL'])
   })
 
   it('adds the end of the VIN when two cars share a model', () => {

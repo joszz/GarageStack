@@ -13,6 +13,10 @@ public static class VehicleSettingsRules
     /// <summary>The types a car can be set to; "unknown" is only ever detected.</summary>
     public static readonly IReadOnlyList<string> VehicleTypes = ["hev", "phev", "bev"];
 
+    /// <summary>Short enough to stay on one line of a phone, in front of a notification's title.</summary>
+    public const int MaxNameLength = 30;
+
+    public const string NameTooLongCode = "vehicleSettings.nameTooLong";
     public const string OutOfRangeCode = "vehicleSettings.outOfRange";
     public const string TyreOrderCode = "vehicleSettings.tyreOrder";
     public const string BatteryOnHybridCode = "vehicleSettings.batteryOnHybrid";
@@ -51,6 +55,9 @@ public static class VehicleSettingsRules
                 return (OutOfRangeCode, string.Create(CultureInfo.InvariantCulture,
                     $"{rule.Name} must be from {rule.Min} to {rule.Max}"));
         }
+
+        if (settings.Name?.Length > MaxNameLength)
+            return (NameTooLongCode, $"name must be at most {MaxNameLength} characters");
 
         // The car runs climate in 10-minute cycles, so a run is a whole number of them.
         if (settings.ClimateRunMinutes is { } minutes && !ClimateRunLimits.IsValidMinutes(minutes))

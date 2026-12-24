@@ -96,6 +96,18 @@ public class PushSenderServiceTests
     }
 
     [Fact]
+    public void TitleWithCar_ANameOfItsOwn_WinsOverTheModel()
+    {
+        var named = Car(1, "VIN00000000AAAAAA", "MG4 EV URBAN 2025 BLACK PEARL");
+        named.Settings = new VehicleSettings { Name = "Urban" };
+        Vehicle[] cars = [named, Car(2, "VIN00000000BBBBBB", "MG4 EV URBAN 2025 BLACK PEARL")];
+
+        Assert.Equal("Urban · Low tyre", PushSenderService.TitleWithCar("Low tyre", cars, 1));
+        // The other one no longer shares its name, so it needs no VIN to be told apart.
+        Assert.Equal("MG4 EV URBAN 2025 BLACK PEARL · Low tyre", PushSenderService.TitleWithCar("Low tyre", cars, 2));
+    }
+
+    [Fact]
     public void TitleWithCar_NoCarOrUnknownCar_LeavesTheTitleAlone()
     {
         Vehicle[] cars = [Car(1, "VIN00000000000001", "MG HS"), Car(2, "VIN00000000000002", "MG4")];
