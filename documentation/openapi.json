@@ -5503,7 +5503,7 @@
           "Maintenance"
         ],
         "summary": "List every service with a cost, latest first",
-        "description": "For the totals per year: the frontend adds them up in the browser's time zone and shows them in the currency it is set to. A service logged without a cost is left out.",
+        "description": "For the totals per year: the frontend adds them up by the day of the service and shows them in the currency it is set to. A service logged without a cost is left out.",
         "responses": {
           "200": {
             "description": "OK",

@@ -3,7 +3,7 @@ import type {
   MaintenanceDueStatus,
   MaintenanceItem,
 } from '@/services/maintenanceApi'
-import { localDay } from '@/utils/dates'
+import { localDay, MS_PER_DAY } from '@/utils/dates'
 import { DAY_MONTH, formatDate, numberLocale } from '@/utils/format'
 import { ODOMETER_FORMAT, type UnitFormatter } from '@/utils/units'
 
@@ -72,21 +72,36 @@ export function formatNextDue(
   return parts.join(` ${t('maintenance.or')} `)
 }
 
-// As the API counts it (MaintenanceDueCalculator), so the bar and the status agree.
 const DAYS_PER_MONTH = 30.44
+
+// The days between the last service and the due date, as the API counts them
+// (MaintenanceDueCalculator), so the bar and the status agree.
+function intervalDays(
+  months: number,
+  {
+    lastServiceDate,
+    nextDueDate,
+  }: Partial<Pick<MaintenanceItem, 'lastServiceDate' | 'nextDueDate'>>,
+): number {
+  if (!lastServiceDate || !nextDueDate) return months * DAYS_PER_MONTH
+  return Math.round(
+    (localDay(nextDueDate).getTime() - localDay(lastServiceDate).getTime()) / MS_PER_DAY,
+  )
+}
 
 /**
  * How much of its interval has passed, from 0 to 1, by whichever of distance and time is further
  * along: that one decides when it is due. Null while neither counts yet.
  */
 export function intervalUsed(
-  item: Pick<MaintenanceItem, 'intervalKm' | 'intervalMonths' | 'kmRemaining' | 'daysRemaining'>,
+  item: Pick<MaintenanceItem, 'intervalKm' | 'intervalMonths' | 'kmRemaining' | 'daysRemaining'> &
+    Partial<Pick<MaintenanceItem, 'lastServiceDate' | 'nextDueDate'>>,
 ): number | null {
   const used: number[] = []
   if (item.intervalKm && item.kmRemaining !== null)
     used.push(1 - item.kmRemaining / item.intervalKm)
   if (item.intervalMonths && item.daysRemaining !== null)
-    used.push(1 - item.daysRemaining / (item.intervalMonths * DAYS_PER_MONTH))
+    used.push(1 - item.daysRemaining / intervalDays(item.intervalMonths, item))
   return used.length === 0 ? null : Math.min(1, Math.max(0, ...used))
 }
 
@@ -98,7 +113,7 @@ export interface CostTotals {
 }
 
 /**
- * The costs added up by the local calendar year each service fell in. Null without any cost, so
+ * The costs added up by the calendar year each service was done in. Null without any cost, so
  * a car whose history holds none shows no totals at all rather than three zeroes.
  */
 export function costTotals(
@@ -109,7 +124,8 @@ export function costTotals(
   const year = today.getFullYear()
   const totals: CostTotals = { thisYear: 0, lastYear: 0, allTime: 0 }
   for (const { performedAt, cost } of costs) {
-    const performed = new Date(performedAt).getFullYear()
+    // A service is on a day, sent as its midnight in UTC: west of there that is still the day before.
+    const performed = localDay(performedAt).getFullYear()
     if (performed === year) totals.thisYear += cost
     else if (performed === year - 1) totals.lastYear += cost
     totals.allTime += cost
