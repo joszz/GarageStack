@@ -10,7 +10,7 @@ import { burnsFuel, plugsIn } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { cityName } from '@/utils/places'
 import { commutePlaceAt, commutePlaceName } from '@/utils/commutePlaces'
-import { reviewYear, seasonEfficiencies, yearBounds } from '@/utils/yearReview'
+import { drivenInTheSouth, reviewYear, seasonEfficiencies, yearBounds } from '@/utils/yearReview'
 
 /**
  * A year of the active car's trips and daily counters, summed up for the year in review: the
@@ -34,8 +34,19 @@ export function useYearReview(year: Ref<number>) {
     entries.value = []
     days.value = []
     error.value = null
-    if (!vin) return
     loading.value = true
+    if (!vin) {
+      // Opened by its address, so no other page has asked for the cars yet. The one that comes in
+      // loads its year (the watch below).
+      await vehicleStore.fetchVehicles()
+      if (!vehicleStore.activeVin) {
+        // The store keeps its failure rather than throwing it. Without it, a year that could not be
+        // asked for would read as a year without trips.
+        error.value = errorMessage(vehicleStore.vehiclesError)
+        loading.value = false
+      }
+      return
+    }
     try {
       const { from, to } = yearBounds(asked)
       // The daily rows stop at today: the API has none for days still to come.
@@ -69,7 +80,12 @@ export function useYearReview(year: Ref<number>) {
   const seasons = computed(() => {
     const type = vehicleStore.effectiveVehicleType
     if (!burnsFuel(type) && !plugsIn(type)) return []
-    return seasonEfficiencies(days.value, vehicleStore.energyCounterScale, energyUnit(type))
+    return seasonEfficiencies(
+      days.value,
+      vehicleStore.energyCounterScale,
+      energyUnit(type),
+      drivenInTheSouth(entries.value),
+    )
   })
 
   return { review, seasons, loading, error, reload: load }

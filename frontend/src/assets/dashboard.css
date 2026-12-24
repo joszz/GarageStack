@@ -180,6 +180,13 @@
   background: var(--color-surface-2);
 }
 
+/* Apart enough that what a finger can hit around each button (main.css) does not overlap. */
+@media (pointer: coarse) {
+  .location-map-card__actions {
+    gap: 8px;
+  }
+}
+
 /* ── Map behind the dashboard ─────────────────────────────── */
 
 /* The setting "Map behind the dashboard" (DashboardMapBackdrop): the map fills the main column,

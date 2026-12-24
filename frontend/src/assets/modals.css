@@ -136,9 +136,46 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* In a dialog that scrolls as a whole its buttons stay in view at the bottom, over what scrolls on
+   under them, out to the dialog's edges through its padding. The dialog with tabs scrolls only its
+   body, so its footer is in view as it is. */
+.detail-modal:not(.detail-modal--with-navigation) {
+  /* A control reached with the keyboard is not left behind the footer, two rows of buttons high. */
+  scroll-padding-bottom: 8rem;
+}
+
+.detail-modal:not(.detail-modal--with-navigation) .detail-modal__body {
+  isolation: isolate;
+}
+
+.detail-modal:not(.detail-modal--with-navigation) .detail-modal__footer {
+  position: sticky;
+
+  /* Measured from inside the dialog's padding, so this is its very edge. */
+  bottom: -1.25rem;
+  z-index: 1;
+  margin-inline: -1.25rem;
+  margin-bottom: -1.25rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+  border-top: 0;
+
+  /* The line on top stays as wide as the one under the title. */
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) 1.25rem 0 / calc(100% - 2.5rem) 1px
+      no-repeat,
+    var(--color-surface);
+}
+
 /* A footer whose dialog has nothing to offer right now (no server to save to, say) takes no room. */
 .detail-modal__footer:empty {
   display: none;
+}
+
+/* How a command sent from the footer is doing: a line of its own above the buttons, so a long text
+   does not push one of them to the next line. */
+.detail-modal__footer .detail-modal__footer-status {
+  flex-basis: 100%;
+  margin-top: 0;
 }
 
 .detail-modal__section + .detail-modal__section {

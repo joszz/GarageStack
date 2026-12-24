@@ -59,6 +59,19 @@ describe('card registry', () => {
     expect(cardHasData('fuelLevel', context({ fuelLevelPercent: 42 }))).toBe(true)
   })
 
+  // An MG4 can leave the windows out altogether: its card drew nothing in a slot of its own.
+  it.each([
+    ['doors', { isLocked: null, trunkOpen: null }, { isLocked: true }],
+    ['windows', { driverWindowOpen: null }, { rearLeftWindowOpen: false }],
+    ['lights', { lightsSide: null }, { lightsSide: false }],
+    ['climate', { climateOn: null }, { exteriorTemperature: 0 }],
+    ['hvBattery', { evSocPercent: null, hvPower: null }, { hvPower: 0 }],
+    ['hvBattery', { hvSocKwh: 30 }, { hvSocKwh: 30, hvTotalCapacityKwh: 54 }],
+  ] as const)('leaves the %s card out for a car that reports none of it', (id, none, some) => {
+    expect(cardHasData(id, context(none))).toBe(false)
+    expect(cardHasData(id, context(some))).toBe(true)
+  })
+
   it('hides charge-related cards on a vehicle that cannot charge externally', () => {
     const charging = { remainingChargingTime: 30, mileageSinceLastCharge: 12 }
     expect(cardHasData('remainingCharge', context(charging, 'hev'))).toBe(false)

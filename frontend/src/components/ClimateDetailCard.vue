@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { commandReasonText } from '@/utils/commandReason'
 import { useRouter } from 'vue-router'
 import ExpandableStatusCard from './ExpandableStatusCard.vue'
 import DetailListItem from './DetailListItem.vue'
 import DetailListSwitch from './DetailListSwitch.vue'
 import RangeControl from './RangeControl.vue'
-import CommandFailure from './CommandFailure.vue'
+import CommandFeedback from './CommandFeedback.vue'
 import ChipGroup from './ChipGroup.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useConnection } from '@/composables/useConnection'
@@ -61,7 +62,7 @@ const props = defineProps<{
 
 const modalOpen = ref(false)
 const applyInProgress = ref(false)
-const { sending, lastResult, isPending, send, waitUntilSettled } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send, waitUntilSettled } = useVehicleCommand()
 // Without the server no command reaches the car: the controls are hidden meanwhile.
 const connection = useConnection()
 const canSend = computed(() => connection.reachable)
@@ -124,7 +125,9 @@ const runFailure = computed(() => {
   if (run.endReason !== 'restartFailed' && run.endReason !== 'restartUnanswered') return null
   if (now.value - Date.parse(run.endedAt) > RUN_FAILURE_SHOWN_MS) return null
   return run.endReason === 'restartFailed'
-    ? t('control.climateRun.restartFailed', { detail: run.endDetail ?? '' })
+    ? t('control.climateRun.restartFailed', {
+        detail: run.endDetail ? commandReasonText(run.endDetail, t) : '',
+      })
     : t('control.climateRun.restartUnanswered')
 })
 
@@ -196,6 +199,11 @@ const commandKeys = [
 ] as const
 
 const anyPending = computed(() => commandKeys.some((k) => isPending(k)))
+// Of the commands Apply sent, one the car has yet to answer says more than one it carried out.
+const pendingNow = computed(() => {
+  const states = commandKeys.map(pendingState)
+  return states.find((s) => s === 'sent') ?? states.find((s) => s !== null) ?? null
+})
 const isApplying = computed(() => anyPending.value || commandKeys.some((k) => sending.value === k))
 
 const temperatureApplies = computed(() => !localClimateOn.value || localMode.value === 'on')
@@ -481,10 +489,11 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
     </div>
 
     <template #footer="{ close }">
-      <CommandFailure
-        v-if="lastResult && !lastResult.ok && !anyPending"
-        class="me-auto"
-        :detail="lastResult.detail"
+      <CommandFeedback
+        class="detail-modal__footer-status"
+        :command="lastResult?.key ?? ''"
+        :pending="pendingNow"
+        :last-result="lastResult"
       />
       <button class="btn btn-outline-secondary" @click="close">
         {{ t('common.cancel') }}
@@ -497,7 +506,7 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
         @click="applyAll"
       >
         <font-awesome-icon v-if="isApplying" icon="spinner" spin />
-        {{ anyPending ? t('control.pending') : t('common.apply') }}
+        {{ t('common.apply') }}
       </button>
     </template>
   </ExpandableStatusCard>

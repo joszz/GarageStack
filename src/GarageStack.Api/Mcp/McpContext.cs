@@ -37,6 +37,14 @@ internal sealed class McpContext(IVehicleRepository vehicles, VehicleDefaults de
     /// <summary>The drivetrain to treat the car as (hev, phev, bev or unknown): the user's override, else the detected one.</summary>
     public string VehicleType(Vehicle vehicle) => VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType;
 
+    /// <summary>What the car's kWh figures are multiplied by to fit its real pack (<see cref="DrivingSummary.EnergyScale"/>).</summary>
+    public async Task<double?> EnergyScaleAsync(Vehicle vehicle, ITelemetryRepository telemetry, CancellationToken ct)
+    {
+        var settings = VehicleSettingsResolver.Resolve(vehicle, defaults);
+        var reported = await telemetry.GetBatteryLevelAtAsync(vehicle.Id, UtcNow, ct);
+        return DrivingSummary.EnergyScale(settings.VehicleType, settings.HvBatteryCapacityKwh, reported?.HvTotalCapacityKwh);
+    }
+
     public VehicleDefaults Defaults => defaults;
 
     /// <summary>The zone named, or the deployment's own (its TZ) when none is.</summary>

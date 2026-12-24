@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { commandReasonText } from '@/utils/commandReason'
 import DetailModal from './DetailModal.vue'
 import ConfirmButton from './ConfirmButton.vue'
 import SettingsSection from './settings/SettingsSection.vue'
@@ -244,7 +245,7 @@ const lastRun = computed(() => {
   const detail =
     s.lastRunOutcome === 'started' && failed
       ? t('climateSchedules.lastRun.extraFailed', { what: commandLabel(failed, t) })
-      : s.lastRunDetail
+      : s.lastRunDetail && commandReasonText(s.lastRunDetail, t)
   return {
     label: t(`climateSchedules.outcome.${s.lastRunOutcome}`),
     variant: outcomeVariant(s.lastRunOutcome),

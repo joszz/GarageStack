@@ -58,6 +58,9 @@ async function fetchApi(path: string, init: RequestInit): Promise<Response> {
  */
 export const STARTUP_REQUEST_TIMEOUT_MS = 8000
 
+/** How long signing out waits on the server for each of its requests before it goes on without. */
+export const SIGN_OUT_REQUEST_TIMEOUT_MS = 4000
+
 // Absolute URL for an API path. Needed for links and WebSocket connections, which the browser
 // resolves itself instead of going through request()/send().
 export function apiUrl(path: string): string {

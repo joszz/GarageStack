@@ -1,7 +1,7 @@
 import type { VehicleSettingsValues, VehicleType } from '@/services/vehicleApi'
 import { CLIMATE_RUN_MAX_MINUTES, CLIMATE_RUN_STEP_MINUTES } from '@/utils/climate'
 
-export type NumberField = Exclude<keyof VehicleSettingsValues, 'vehicleType'>
+export type NumberField = Exclude<keyof VehicleSettingsValues, 'vehicleType' | 'name'>
 
 export interface NumberFieldDefinition {
   key: NumberField

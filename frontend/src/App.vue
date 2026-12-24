@@ -5,6 +5,7 @@ import { computed, ref, watch, onBeforeUnmount, defineAsyncComponent } from 'vue
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { dropPushSubscription } from '@/composables/usePush'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import AccountModal from '@/components/AccountModal.vue'
@@ -32,6 +33,7 @@ import { usePageTitle } from '@/composables/usePageTitle'
 import { useScreenWakeLock } from '@/composables/useScreenWakeLock'
 import { usePhoneGpsRecorder } from '@/composables/usePhoneGpsRecorder'
 import { useVehicleNotificationTidy } from '@/composables/useVehicleNotificationTidy'
+import { usePushAfterSignIn } from '@/composables/usePushAfterSignIn'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useDialogFocus } from '@/composables/useDialogFocus'
 import { useHideOnScroll } from '@/composables/useHideOnScroll'
@@ -119,6 +121,7 @@ useScreenWakeLock()
 usePhoneGpsRecorder()
 // Per-car notification types follow the cars on the account.
 useVehicleNotificationTidy()
+usePushAfterSignIn()
 const browserNotifications = useBrowserNotifications()
 
 const {
@@ -227,7 +230,8 @@ const bottomBarHidden = useHideOnScroll(mainContent, () => bottomBar.value && !m
 async function logout() {
   accountOpen.value = false
   await stopSignalR()
-  await auth.logout()
+  // Not waited for: on a poor connection the server is told in its own time.
+  void auth.logout(dropPushSubscription)
   // loggedOut tells the login page this was deliberate, so OIDC auto-login does not
   // immediately sign the user back in through the provider's still-valid session.
   await router.replace({ name: 'login', query: { loggedOut: '1' } })

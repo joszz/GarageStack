@@ -229,6 +229,25 @@
   color: var(--color-text-muted);
 }
 
+/* In a narrow list (a phone, or beside the detail on a small window) the two places side by side
+   leave each a word ("Meester ... to Vertrekp..."), so each gets a line: where from, and under it
+   the arrow and where to. As tall while the trips load or the addresses are looked up, so the row
+   does not grow. */
+@container (width < 26rem) {
+  .trip-log-item .list-row__line,
+  .list-row-skel .list-row__line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.15rem 0.4rem;
+    min-height: calc(2lh + 0.15rem);
+  }
+
+  .trip-log-item .list-row__line > :first-child,
+  .list-row-skel .list-row__line > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ── Purpose colours ──────────────────────────────────────── */
 
 /* Business has no status colour of its own, so its badge takes the primary one, as its chip. */

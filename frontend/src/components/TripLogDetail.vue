@@ -115,10 +115,11 @@ const durationLabel = computed(() =>
 
 const purposeKey = computed(() => props.entry.purpose ?? 'unclassified')
 
-// The odometer at either end, which the log records; the list leaves it to this detail.
+// The odometer at either end, which the log records; the list leaves it to this detail. Thousands
+// are grouped, as on every other odometer, but the decimal stays: a short trip needs it.
 const odometerLabel = computed(() => {
-  const start = units.value.measure('distance', props.entry.odometerStartKm)
-  const finish = units.value.measure('distance', props.entry.odometerEndKm)
+  const start = units.value.measure('distance', props.entry.odometerStartKm, { grouped: true })
+  const finish = units.value.measure('distance', props.entry.odometerEndKm, { grouped: true })
   return start && finish ? `${start.value} - ${finish.value}` : null
 })
 
@@ -352,6 +353,7 @@ function downloadRoute() {
         <span
           v-if="end.pending"
           class="skeleton skeleton--text skeleton--text-md"
+          role="img"
           :aria-label="t('tripLog.resolvingPlaces')"
         />
         <button

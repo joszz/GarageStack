@@ -11,6 +11,7 @@ import EquipmentSetting from '../EquipmentSetting.vue'
 const car: Vehicle = {
   id: 1,
   vin: 'FAKEVN00000000001',
+  name: null,
   model: 'Test car',
   series: null,
   createdAt: '2026-01-01T00:00:00Z',

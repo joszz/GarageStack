@@ -18,6 +18,10 @@ import { SAVED_API_CACHE } from '@/utils/savedApi'
 const AUTH_USERNAME_KEY = 'garagestack-auth-username'
 const AUTH_EXPIRES_KEY = 'garagestack-auth-expires'
 
+// Set while the server has yet to hear of a sign-out made without a connection: its session cookie
+// is out of the page's reach, and would otherwise sign the user back in once the server answers.
+const LOGOUT_PENDING_KEY = 'garagestack-logout-pending'
+
 export const useAuthStore = defineStore('auth', () => {
   const username = ref<string>(localStorage.getItem(AUTH_USERNAME_KEY) ?? '')
   const expiresAtUtc = ref<string>(localStorage.getItem(AUTH_EXPIRES_KEY) ?? '')
@@ -76,7 +80,36 @@ export const useAuthStore = defineStore('auth', () => {
     void forgetCaches(MAP_TILE_CACHE, BASEMAP_CACHE, SAVED_API_CACHE)
   }
 
+  // The sign-out on its way to the server, so a new sign-in waits for it: arriving after one, it
+  // would end the new session instead.
+  let _ending: Promise<boolean> | null = null
+
+  /** Ends the session a sign-out left on the server, if there is one: true once none is left. */
+  function finishLogout(): Promise<boolean> {
+    if (localStorage.getItem(LOGOUT_PENDING_KEY) === null) return Promise.resolve(true)
+    _ending ??= endSession().finally(() => {
+      _ending = null
+    })
+    return _ending
+  }
+
+  async function endSession(): Promise<boolean> {
+    try {
+      await authApi.logout()
+    } catch (error) {
+      // Refused as signed out already is as good; a server that cannot be reached is told later.
+      if (!(error instanceof ApiError) || error.status !== 401) return false
+    }
+    localStorage.removeItem(LOGOUT_PENDING_KEY)
+    return true
+  }
+
   async function verifySession(): Promise<void> {
+    if (localStorage.getItem(LOGOUT_PENDING_KEY) !== null) {
+      // Signed out as far as the user is concerned; tried again on the next navigation if need be.
+      if (!(await finishLogout())) _verifyPromise = null
+      return
+    }
     const generation = ++_generation
     try {
       // A session held in storage is not kept waiting on a connection that never answers (one
@@ -129,7 +162,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(usernameInput: string, password: string, rememberMe = false) {
     const generation = ++_generation
+    // The old session first: its cookie gives way to the new one, and nothing could end it after.
+    await finishLogout()
     const result = await authApi.login(usernameInput, password, rememberMe)
+    localStorage.removeItem(LOGOUT_PENDING_KEY)
     if (generation !== _generation) return
     persistSession(result.username, result.expiresAtUtc)
     // Fresh login: reset the verify cache so next guard check reflects the new session.
@@ -141,10 +177,17 @@ export const useAuthStore = defineStore('auth', () => {
     await authApi.signOutOthers()
   }
 
-  async function logout() {
-    _verifyPromise = null
+  /**
+   * Signs out here at once, and on the server now or, without a connection, as soon as there is
+   * one. `whileSignedIn` is what still needs the session on the server, before it ends.
+   */
+  async function logout(whileSignedIn?: () => Promise<void>) {
+    localStorage.setItem(LOGOUT_PENDING_KEY, '1')
+    // Nothing to ask the server about on the way to the login page.
+    _verifyPromise = Promise.resolve()
     clearSession()
-    await authApi.logout()
+    await whileSignedIn?.()
+    if (await finishLogout()) _verifyPromise = null
   }
 
   return {
@@ -157,6 +200,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     login,
     logout,
+    finishLogout,
     signOutOtherDevices,
     verifySession,
     ensureVerified,

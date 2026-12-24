@@ -11,6 +11,8 @@ export type SettableVehicleType = Exclude<VehicleType, 'unknown'>
 export interface Vehicle {
   id: number
   vin: string
+  /** What the user calls the car, or null while it goes by its model. */
+  name: string | null
   model: string | null
   series: string | null
   createdAt: string
@@ -307,9 +309,17 @@ export interface VehicleSettingsValues {
   /** How long climate runs when started, in minutes: 10 to 40 in steps of 10. */
   climateRunMinutes: number | null
   vehicleType: SettableVehicleType | null
+  /** What the user calls the car, up to VEHICLE_NAME_MAX_LENGTH characters. */
+  name: string | null
 }
 
-/** A car's own settings, and the deployment default each empty one takes (the detected type for vehicleType). */
+/** The longest name the API takes for a car (VehicleSettingsRules.MaxNameLength). */
+export const VEHICLE_NAME_MAX_LENGTH = 30
+
+/**
+ * A car's own settings, and the deployment default each empty one takes (the detected type for
+ * vehicleType, MG's own name for name).
+ */
 export interface VehicleSettings {
   values: VehicleSettingsValues
   defaults: VehicleSettingsValues
