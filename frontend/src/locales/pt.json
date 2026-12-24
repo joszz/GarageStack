@@ -1522,6 +1522,18 @@
     "nextDueOdometer": "Próxima revisão",
     "nextDueDate": "Próxima revisão",
     "nextDue": "Próxima revisão: {when}",
+    "suggestions": {
+      "title": "Sugestões",
+      "hint": "Sugestões. O manual de revisões do carro diz com que frequência cada uma é necessária.",
+      "tyreRotation": "Rodízio dos pneus",
+      "brakeFluid": "Fluido de freio",
+      "cabinFilter": "Filtro de ar da cabine",
+      "engineOil": "Troca de óleo",
+      "airConditioning": "Revisão do ar-condicionado",
+      "wipers": "Palhetas do limpador",
+      "battery12v": "Verificação da bateria 12 V",
+      "coolant": "Líquido de arrefecimento"
+    },
     "startCounting": "Abra-o para registrar a última revisão e começar a contar.",
     "intervalUsed": "Parte do intervalo que já passou",
     "form": {

@@ -17,6 +17,15 @@
   gap: 0.6rem;
 }
 
+/* ── Suggestions ──────────────────────────────────────────── */
+
+.maintenance-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 /* ── Service history ──────────────────────────────────────── */
 
 .maintenance-history {

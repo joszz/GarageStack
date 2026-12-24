@@ -1522,6 +1522,18 @@
     "nextDueOdometer": "Volgende beurt",
     "nextDueDate": "Volgende beurt",
     "nextDue": "Volgende beurt: {when}",
+    "suggestions": {
+      "title": "Suggesties",
+      "hint": "Suggesties. In het serviceboek van de auto staat hoe vaak elk item aan beurt is.",
+      "tyreRotation": "Banden wisselen",
+      "brakeFluid": "Remvloeistof",
+      "cabinFilter": "Cabinefilter",
+      "engineOil": "Olie verversen",
+      "airConditioning": "Airconditioningservice",
+      "wipers": "Ruitenwissers",
+      "battery12v": "12 V-batterij controleren",
+      "coolant": "Koelvloeistof"
+    },
     "startCounting": "Open het om de laatste service te registreren en de telling te starten.",
     "intervalUsed": "Deel van het interval dat is verstreken",
     "form": {
