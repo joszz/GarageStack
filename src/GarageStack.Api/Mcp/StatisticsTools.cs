@@ -27,11 +27,12 @@ internal sealed class StatisticsTools(McpContext context, ITelemetryRepository t
         var vehicleType = context.VehicleType(vehicle);
         var period = context.Period(from, to, timeZone, VehicleEndpoints.DefaultStatisticsDays, VehicleEndpoints.LongestStatisticsDays);
         var (start, end) = period.Utc;
+        var energyScale = await context.EnergyScaleAsync(vehicle, telemetry, ct);
 
         var figures = DrivingSummary.Build(
             await trips.GetSummariesAsync(vehicle.Id, start, end, ct),
             await telemetry.GetDailyStatsAsync(vehicle.Id, period.First, period.Last, period.Zone, period.Today, ct),
-            vehicleType);
+            vehicleType, energyScale);
         var charges = ChargeSessionHistory.Applies(vehicleType)
             ? await telemetry.GetChargeSessionsAsync(vehicle.Id, start, end, ct)
             : null;
@@ -46,7 +47,7 @@ internal sealed class StatisticsTools(McpContext context, ITelemetryRepository t
             McpTime.Round(figures.PerHundredKm, 1),
             figures.PerHundredKm is null ? null : DrivingSummary.CountsFuel(vehicleType) ? "L/100km" : "kWh/100km",
             charges?.Count,
-            charges is null ? null : McpTime.Round(charges.Sum(c => c.BatteryEnergyGainedKwh ?? 0), 1),
+            charges is null ? null : McpTime.Round(charges.Sum(c => c.BatteryEnergyGainedKwh ?? 0) * energyScale, 1),
             climate.ClimateUsagePct);
     }
 
@@ -64,7 +65,8 @@ internal sealed class StatisticsTools(McpContext context, ITelemetryRepository t
         var period = context.Period(from, to, timeZone, VehicleEndpoints.DefaultStatisticsDays, MaxDailyDays);
 
         var days = await telemetry.GetDailyStatsAsync(vehicle.Id, period.First, period.Last, period.Zone, period.Today, ct);
-        return new McpDailyStats(period.First, period.Last, vehicleType, [.. days.Select(d => McpDay.From(d, vehicleType))]);
+        var energyScale = await context.EnergyScaleAsync(vehicle, telemetry, ct);
+        return new McpDailyStats(period.First, period.Last, vehicleType, [.. days.Select(d => McpDay.From(d, vehicleType, energyScale))]);
     }
 
     [McpServerTool(Name = "get_tyre_health", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -125,9 +127,9 @@ internal sealed record McpDay(
     double? Battery12VLowVolts,
     double? OutsideTemperatureC)
 {
-    public static McpDay From(DailyStat d, string vehicleType)
+    public static McpDay From(DailyStat d, string vehicleType, double? energyScale = 1)
     {
-        var used = DrivingSummary.DayUsed(d, vehicleType);
+        var used = DrivingSummary.DayUsed(d, vehicleType, energyScale);
         var fuel = DrivingSummary.CountsFuel(vehicleType);
         double? perHundred = used is { } u && d.DistanceKm is >= DrivingSummary.MinEfficiencyKm ? u / d.DistanceKm.Value * 100 : null;
         return new(
