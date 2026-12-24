@@ -61,8 +61,13 @@ describe('CommandButton', () => {
     expect(wrapper.text()).toBe('Open')
   })
 
-  it('says it is waiting for the car while pending', () => {
-    expect(mountButton({ pending: true }).text()).toBe(en.control.pending)
+  // The line under it (CommandFeedback) says so: a longer label would push a neighbour away.
+  it('keeps its label while pending', () => {
+    const wrapper = mountButton({ pending: true })
+
+    expect(wrapper.text()).toBe('Open')
+    expect(wrapper.get('button').classes()).toContain('btn--pending')
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
   })
 })
 

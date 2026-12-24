@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Helpers;
 
 namespace GarageStack.Tests;
@@ -89,6 +90,25 @@ public class MaintenanceDueCalculatorTests
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
         Assert.Equal(lastServiceDate.AddMonths(12), result.NextDueDate);
+    }
+
+    // Six months from 1 March are 184 days and from 1 September 181, neither of them 6 average months.
+    [Theory]
+    [InlineData("2026-03-01", "2026-08-31", MaintenanceDueStatus.DueSoon, 1)]
+    [InlineData("2026-03-01", "2026-09-01", MaintenanceDueStatus.Overdue, 0)]
+    [InlineData("2026-09-01", "2027-02-28", MaintenanceDueStatus.DueSoon, 1)]
+    [InlineData("2026-09-01", "2027-03-01", MaintenanceDueStatus.Overdue, 0)]
+    public void MonthsOnly_TurnsOverdueOnTheDueDateItself(string lastService, string today, MaintenanceDueStatus expected, int daysLeft)
+    {
+        static DateTime Day(string day) => DateTime.SpecifyKind(DateTime.Parse(day, CultureInfo.InvariantCulture), DateTimeKind.Utc);
+
+        var result = MaintenanceDueCalculator.Calculate(
+            intervalKm: null, intervalMonths: 6,
+            lastServiceDate: Day(lastService), lastServiceOdometerKm: null,
+            currentOdometerKm: null, nowUtc: Day(today));
+
+        Assert.Equal(expected, result.Status);
+        Assert.Equal(daysLeft, result.DaysRemaining);
     }
 
     // ── both intervals set: "whichever comes first" ─────────────────────────

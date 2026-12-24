@@ -32,13 +32,27 @@ public static class DrivingSummary
     public static bool CountsFuel(string vehicleType) => vehicleType == "hev";
 
     /// <summary>
+    /// What the car's kWh figures are multiplied by to fit its real pack, as the pages do
+    /// (counterScale in utils/energy.ts): they come on the capacity the car reports, so a
+    /// configured one rescales them. Null when one is configured but the car has not said which it
+    /// counts on, and with none configured on any car but a BEV, whose pack alone MG gets right.
+    /// </summary>
+    public static double? EnergyScale(string vehicleType, double? configuredKwh, double? reportedKwh) =>
+        configuredKwh is { } configured
+            ? reportedKwh is > 0 ? configured / reportedKwh : null
+            : vehicleType == "bev" ? 1 : null;
+
+    /// <summary>
     /// What a day used, in litres for a plain hybrid and kWh for a BEV; null for a plug-in hybrid,
     /// whose kWh come on a nominal pack, and for a day the counter said nothing.
     /// </summary>
-    public static double? DayUsed(DailyStat day, string vehicleType) => vehicleType switch
+    /// <param name="day">The day.</param>
+    /// <param name="vehicleType">The drivetrain.</param>
+    /// <param name="energyScale">From <see cref="EnergyScale"/>.</param>
+    public static double? DayUsed(DailyStat day, string vehicleType, double? energyScale = 1) => vehicleType switch
     {
         "hev" => day.CounterTotal / HundredthsPerLitre,
-        "bev" => day.CounterUnbacked ? day.SinceChargeTotal : day.CounterTotal,
+        "bev" => (day.CounterUnbacked ? day.SinceChargeTotal : day.CounterTotal) * energyScale,
         _ => null,
     };
 
@@ -51,13 +65,14 @@ public static class DrivingSummary
         CountsFuel(vehicleType) ? counterUsed / HundredthsPerLitre : null;
 
     public static DrivingSummaryFigures Build(
-        IReadOnlyList<TripSummaryDto> trips, IReadOnlyList<DailyStat> days, string vehicleType)
+        IReadOnlyList<TripSummaryDto> trips, IReadOnlyList<DailyStat> days, string vehicleType, double? energyScale = 1)
     {
         var counted = days.Where(d => d.DistanceKm is not null).Sum(d => d.DistanceKm!.Value);
         var distance = counted > 0 ? counted : trips.Sum(t => t.DistanceKm);
 
-        if (vehicleType is not ("hev" or "bev")) return new(trips.Count, distance, null, null, null);
-        double? Used(DailyStat d) => DayUsed(d, vehicleType);
+        if (vehicleType is not ("hev" or "bev") || (vehicleType == "bev" && energyScale is null))
+            return new(trips.Count, distance, null, null, null);
+        double? Used(DailyStat d) => DayUsed(d, vehicleType, energyScale);
 
         var total = days.Sum(d => Used(d) ?? 0);
         var paired = days.Where(d => Used(d) is not null && d.DistanceKm is not null).ToList();

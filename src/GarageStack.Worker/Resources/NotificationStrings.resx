@@ -450,4 +450,22 @@
   <data name="AutoLockFailedBody" xml:space="preserve">
     <value>Your car is parked and unlocked, and locking it automatically did not work</value>
   </data>
+  <data name="CommandReasonUnreachable" xml:space="preserve">
+    <value>it could not be reached</value>
+  </data>
+  <data name="CommandReasonBusy" xml:space="preserve">
+    <value>it was still busy with another command</value>
+  </data>
+  <data name="CommandReasonNotLocked" xml:space="preserve">
+    <value>it was not locked</value>
+  </data>
+  <data name="CommandReasonUnavailable" xml:space="preserve">
+    <value>MG's service was not available</value>
+  </data>
+  <data name="CommandReasonSignIn" xml:space="preserve">
+    <value>GarageStack could not sign in to MG</value>
+  </data>
+  <data name="CommandReasonNoReply" xml:space="preserve">
+    <value>MG's service gave no usable answer</value>
+  </data>
 </root>

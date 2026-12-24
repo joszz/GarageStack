@@ -583,7 +583,15 @@
     "accepted": "Feito pelo carro - aguardando o novo estado...",
     "noAnswer": "Ainda sem resposta do carro. Ele ainda pode fazer isso; verifique de novo em um minuto.",
     "error": "Falha no comando",
-    "rejected": "O carro não executou o comando"
+    "rejected": "O carro não executou o comando",
+    "reason": {
+      "unreachable": "Não foi possível alcançar o carro. Ele pode estar em repouso ou sem sinal: tente de novo em instantes.",
+      "busy": "O carro ainda está ocupado com outro comando. Tente de novo em instantes.",
+      "notLocked": "O carro precisa estar trancado primeiro.",
+      "unavailable": "O serviço da MG não está disponível agora. Tente mais tarde.",
+      "signIn": "O GarageStack não conseguiu entrar na conta da MG.",
+      "noReply": "O serviço da MG não deu uma resposta válida. Tente mais tarde."
+    }
   },
   "trips": {
     "title": "Histórico de viagens",
