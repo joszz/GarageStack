@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ExpandableStatusCard from './ExpandableStatusCard.vue'
 import CommandButton from './CommandButton.vue'
-import CommandFailure from './CommandFailure.vue'
+import CommandFeedback from './CommandFeedback.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 
 const { t } = useI18n()
@@ -12,7 +12,7 @@ const props = defineProps<{
   vin: string | null
 }>()
 
-const { sending, lastResult, isPending, send } = useVehicleCommand()
+const { sending, lastResult, isPending, pendingState, send } = useVehicleCommand()
 const active = ref(false)
 
 // No telemetry reports the horn, so the card shows the request as soon as the API takes it and
@@ -38,10 +38,11 @@ async function request(target: boolean) {
   >
     <p class="card-info-desc">{{ t('control.findMyCarConfirm') }}</p>
     <template #footer="{ close }">
-      <CommandFailure
-        v-if="lastResult && !lastResult.ok && !isPending('find-my-car')"
-        class="me-auto"
-        :detail="lastResult.detail"
+      <CommandFeedback
+        class="detail-modal__footer-status"
+        command="find-my-car"
+        :pending="pendingState('find-my-car')"
+        :last-result="lastResult"
       />
       <button class="btn btn-outline-secondary" @click="close">
         {{ t('common.cancel') }}

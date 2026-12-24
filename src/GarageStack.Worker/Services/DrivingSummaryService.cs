@@ -72,7 +72,10 @@ public class DrivingSummaryService(
 
         foreach (var vehicle in vehicles)
         {
-            var vehicleType = VehicleSettingsResolver.Resolve(vehicle, defaults).VehicleType;
+            var settings = VehicleSettingsResolver.Resolve(vehicle, defaults);
+            var reported = await telemetry.GetBatteryLevelAtAsync(vehicle.Id, nowUtc, ct);
+            var energyScale = DrivingSummary.EnergyScale(
+                settings.VehicleType, settings.HvBatteryCapacityKwh, reported?.HvTotalCapacityKwh);
             foreach (var summary in due)
             {
                 if (await notifications.WasSentSinceAsync(summary.Category, vehicle.Id, sentToday, ct)) continue;
@@ -81,7 +84,7 @@ public class DrivingSummaryService(
                 var figures = DrivingSummary.Build(
                     await trips.GetSummariesAsync(vehicle.Id, start, end, ct),
                     await telemetry.GetDailyStatsAsync(vehicle.Id, summary.From, summary.To, zone, today, ct),
-                    vehicleType);
+                    settings.VehicleType, energyScale);
                 if (!figures.HasDriving) continue;
 
                 var (title, body) = Compose(summary, figures, strings);
