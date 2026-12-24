@@ -956,6 +956,36 @@ body,
     position: absolute;
     inset: -9px -5px -9px -13px;
   }
+
+  /* The same for the other small icon buttons: they keep their look, and what a finger can hit
+     reaches out to --touch-target around them. */
+  .dialog-close,
+  .view-header__info,
+  .map-control-btn,
+  .trip-route-map__button,
+  .location-map-card__expand,
+  .location-map-card__live,
+  .location-map-card__directions,
+  .notif-item__btn {
+    position: relative;
+  }
+
+  .dialog-close::before,
+  .view-header__info::before,
+  .map-control-btn::before,
+  .trip-route-map__button::before,
+  .location-map-card__expand::before,
+  .location-map-card__live::before,
+  .location-map-card__directions::before,
+  .notif-item__btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    transform: translate(-50%, -50%);
+  }
 }
 
 .card-info-btn:hover,
