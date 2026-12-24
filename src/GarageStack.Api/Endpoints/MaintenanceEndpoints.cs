@@ -40,16 +40,7 @@ public static class MaintenanceEndpoints
                     ?? ValidateService(req.LastServiceDate, req.LastServiceOdometerKm, clock.GetUtcNow().UtcDateTime)) is { } error)
                 return ApiProblems.BadRequest(error);
 
-            var item = await maintenance.AddAsync(new MaintenanceItem
-            {
-                VehicleId = vehicle.Id,
-                Name = req.Name.Trim(),
-                Notes = req.Notes,
-                IntervalKm = req.IntervalKm,
-                IntervalMonths = req.IntervalMonths,
-                LastServiceDate = req.LastServiceDate,
-                LastServiceOdometerKm = req.LastServiceOdometerKm,
-            }, ct);
+            var item = await maintenance.AddAsync(NewItem(vehicle.Id, req), ct);
 
             return Results.Ok(await ToDtoAsync(item, telemetry, clock.GetUtcNow().UtcDateTime, ct));
         })
@@ -112,13 +103,7 @@ public static class MaintenanceEndpoints
             if (ValidateLogEntry(req.PerformedAt, req.OdometerKm, req.Notes, req.Cost, clock.GetUtcNow().UtcDateTime) is { } error)
                 return ApiProblems.BadRequest(error);
 
-            var logged = await maintenance.LogServiceAsync(vehicle.Id, id, new MaintenanceLogEntry
-            {
-                PerformedAt = req.PerformedAt,
-                OdometerKm = req.OdometerKm,
-                Notes = req.Notes,
-                Cost = req.Cost,
-            }, ct);
+            var logged = await maintenance.LogServiceAsync(vehicle.Id, id, NewLogEntry(req), ct);
             if (logged is null) return Results.NotFound();
 
             return Results.Ok(new LogMaintenanceServiceResponse(await ToDtoAsync(logged.Item, telemetry, clock.GetUtcNow().UtcDateTime, ct), ToDto(logged.Entry)));
@@ -151,7 +136,7 @@ public static class MaintenanceEndpoints
         })
         .Produces<MaintenanceCostDto[]>()
         .WithSummary("List every service with a cost, latest first")
-        .WithDescription("For the totals per year: the frontend adds them up in the browser's time zone and shows them in the currency it is set to. A service logged without a cost is left out.");
+        .WithDescription("For the totals per year: the frontend adds them up by the day of the service and shows them in the currency it is set to. A service logged without a cost is left out.");
 
         return app;
     }
@@ -172,6 +157,30 @@ public static class MaintenanceEndpoints
             return new("maintenance.intervalMonthsOutOfRange", "Time interval must be between 1 and 120 months");
         return null;
     }
+
+    internal static MaintenanceItem NewItem(int vehicleId, CreateMaintenanceItemRequest req) => new()
+    {
+        VehicleId = vehicleId,
+        Name = req.Name.Trim(),
+        Notes = req.Notes,
+        IntervalKm = req.IntervalKm,
+        IntervalMonths = req.IntervalMonths,
+        LastServiceDate = req.LastServiceDate is { } date ? AsUtc(date) : null,
+        LastServiceOdometerKm = req.LastServiceOdometerKm,
+    };
+
+    internal static MaintenanceLogEntry NewLogEntry(LogMaintenanceServiceRequest req) => new()
+    {
+        PerformedAt = AsUtc(req.PerformedAt),
+        OdometerKm = req.OdometerKm,
+        Notes = req.Notes,
+        Cost = req.Cost,
+    };
+
+    // The page sends a day ("2026-12-24"), which reads as a time without a zone. PostgreSQL refuses
+    // one of those, so the day is kept as its midnight in UTC, as a tyre change's is.
+    private static DateTime AsUtc(DateTime value) =>
+        value.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(value, DateTimeKind.Utc) : value.ToUniversalTime();
 
     internal static ValidationError? ValidateLogEntry(DateTime performedAt, double? odometerKm, string? notes, decimal? cost, DateTime now) =>
         ValidateService(performedAt, odometerKm, now) ?? NotesError(notes) ?? CostError(cost);

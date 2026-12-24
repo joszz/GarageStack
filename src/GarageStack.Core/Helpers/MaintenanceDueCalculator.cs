@@ -37,7 +37,6 @@ public readonly record struct MaintenanceDueResult(
 public static class MaintenanceDueCalculator
 {
     public const double DueSoonFractionElapsed = 0.9;
-    private const double DaysPerMonth = 30.44;
 
     public static MaintenanceDueResult Calculate(
         double? intervalKm,
@@ -67,7 +66,8 @@ public static class MaintenanceDueCalculator
         {
             nextDueDate = lastServiceDate.Value.AddMonths(intervalMonths.Value);
             daysRemaining = (int)(nextDueDate.Value.Date - nowUtc.Date).TotalDays;
-            var intervalDays = intervalMonths.Value * DaysPerMonth;
+            // The interval's own days rather than an average month's, so it turns overdue on the due date.
+            var intervalDays = (nextDueDate.Value.Date - lastServiceDate.Value.Date).TotalDays;
             var daysElapsed = (nowUtc.Date - lastServiceDate.Value.Date).TotalDays;
             dateStatus = ClassifyFraction(daysElapsed / intervalDays);
         }

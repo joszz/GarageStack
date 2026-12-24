@@ -236,7 +236,7 @@ public sealed class ClimateScheduleRunner(
             ClimateScheduleOutcome.Failed => Text(
                 "ClimateScheduleFailedTitle",
                 result.Detail is { } detail
-                    ? strings["ClimateScheduleFailedBodyWithDetail", reference, detail]
+                    ? strings["ClimateScheduleFailedBodyWithDetail", reference, CommandReason.Describe(detail, strings)]
                     : strings["ClimateScheduleFailedBody", reference]),
             ClimateScheduleOutcome.Unconfirmed => Text(
                 "ClimateScheduleNoAnswerTitle",

@@ -24,7 +24,7 @@ const activeLights = computed(() => lightList.value.filter((l) => l.open))
 
 const summary = computed((): string | null => {
   if (lightList.value.length === 0) return null
-  if (activeLights.value.length === 0) return t('common.off')
+  if (activeLights.value.length === 0) return t('vehicle.lightsOff')
   return activeLights.value.map((l) => l.label).join(' · ')
 })
 </script>

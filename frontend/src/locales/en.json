@@ -511,6 +511,10 @@
       "startTime": "Start time",
       "scheduleOnly": "This car heats its battery on a schedule only: MG does not take a request to start now."
     },
+    "doorsOpen": "Open",
+    "doorsClosed": "Closed",
+    "lightsOff": "Off",
+    "windowsClosed": "Closed",
     "windowsOpenCount": "{n} open"
   },
   "control": {
@@ -579,7 +583,15 @@
     "accepted": "Done by the car - waiting for its new status...",
     "noAnswer": "No answer from the car yet. It may still do it; check again in a minute.",
     "error": "Command failed",
-    "rejected": "The car did not carry out the command"
+    "rejected": "The car did not carry out the command",
+    "reason": {
+      "unreachable": "The car could not be reached. It may be asleep or without a signal: try again in a moment.",
+      "busy": "The car is still busy with another command. Try again in a moment.",
+      "notLocked": "The car has to be locked first.",
+      "unavailable": "MG's service is not available right now. Try again later.",
+      "signIn": "GarageStack could not sign in to the MG account.",
+      "noReply": "MG's service gave no usable answer. Try again later."
+    }
   },
   "trips": {
     "title": "Trip history",

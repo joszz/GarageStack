@@ -357,8 +357,8 @@
     "fuel": "Combustível",
     "range": "Autonomia",
     "odometer": "Conta-quilómetros",
-    "locked": "Trancado",
-    "unlocked": "Destrancado",
+    "locked": "Trancadas",
+    "unlocked": "Destrancadas",
     "climateOn": "Ligada",
     "climateOff": "Desligada",
     "doors": "Portas",
@@ -511,7 +511,11 @@
       "startTime": "Hora de início",
       "scheduleOnly": "Este carro só aquece a bateria por agendamento: a MG não aceita um pedido para começar agora."
     },
-    "windowsOpenCount": "{n} abertas"
+    "doorsOpen": "Abertas",
+    "doorsClosed": "Fechadas",
+    "lightsOff": "Desligadas",
+    "windowsClosed": "Fechadas",
+    "windowsOpenCount": "{n} aberta | {n} abertas"
   },
   "control": {
     "climate": "Climatização",
@@ -579,7 +583,15 @@
     "accepted": "Feito pelo carro - a aguardar o novo estado...",
     "noAnswer": "Ainda sem resposta do carro. Pode ainda fazê-lo; verifique de novo dentro de um minuto.",
     "error": "Falha no comando",
-    "rejected": "O carro não executou o comando"
+    "rejected": "O carro não executou o comando",
+    "reason": {
+      "unreachable": "Não foi possível contactar o carro. Pode estar em repouso ou sem rede: tente de novo dentro de momentos.",
+      "busy": "O carro ainda está ocupado com outro comando. Tente de novo dentro de momentos.",
+      "notLocked": "O carro tem de estar trancado primeiro.",
+      "unavailable": "O serviço da MG não está disponível de momento. Tente mais tarde.",
+      "signIn": "O GarageStack não conseguiu iniciar sessão na conta da MG.",
+      "noReply": "O serviço da MG não deu uma resposta válida. Tente mais tarde."
+    }
   },
   "trips": {
     "title": "Histórico de viagens",

@@ -200,12 +200,13 @@
 }
 
 /* Up here the info button is a small mark raised off the heading's top right, like a footnote
-   sign, so the heading keeps the bar's middle. Its hit area stays 28px, past the 24px minimum. */
+   sign, so the heading keeps the bar's middle. On touch a finger can hit more around it than the
+   28px it takes up (main.css). */
 .mobile-topbar__title .view-header__title {
   gap: 0;
 }
 
-/* Its negative block margin keeps the 28px hit area from spacing the caption off the heading. */
+/* Its negative block margin keeps its 28px from spacing the caption off the heading. */
 .mobile-topbar__title .view-header__info {
   width: 28px;
   height: 28px;
@@ -518,6 +519,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Most languages take more words than fit on one line here. */
+.sidebar-online-status .sidebar-footer__text {
+  line-height: 1.2;
+  white-space: normal;
 }
 
 .sidebar-timestamp {

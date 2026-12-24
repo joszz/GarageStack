@@ -357,8 +357,8 @@
     "fuel": "Carburant",
     "range": "Autonomie",
     "odometer": "Kilométrage",
-    "locked": "Verrouillée",
-    "unlocked": "Déverrouillée",
+    "locked": "Verrouillées",
+    "unlocked": "Déverrouillées",
     "climateOn": "Activée",
     "climateOff": "Désactivée",
     "doors": "Portes",
@@ -511,7 +511,11 @@
       "startTime": "Heure de début",
       "scheduleOnly": "Cette voiture ne chauffe sa batterie que sur programmation\u00A0: MG n'accepte pas de demande de démarrage immédiat."
     },
-    "windowsOpenCount": "{n} ouverte(s)"
+    "doorsOpen": "Ouvertes",
+    "doorsClosed": "Fermées",
+    "lightsOff": "Éteints",
+    "windowsClosed": "Fermées",
+    "windowsOpenCount": "{n} ouverte | {n} ouvertes"
   },
   "control": {
     "climate": "Climatisation",
@@ -579,7 +583,15 @@
     "accepted": "Exécuté par la voiture, en attente de son nouvel état...",
     "noAnswer": "Pas encore de réponse de la voiture. Elle peut encore l'exécuter\u00A0: vérifiez de nouveau dans une minute.",
     "error": "Échec de la commande",
-    "rejected": "La voiture n'a pas exécuté la commande"
+    "rejected": "La voiture n'a pas exécuté la commande",
+    "reason": {
+      "unreachable": "La voiture est injoignable. Elle est peut-être en veille ou sans réseau\u00A0: réessayez dans un instant.",
+      "busy": "La voiture est encore occupée par une autre commande. Réessayez dans un instant.",
+      "notLocked": "La voiture doit d'abord être verrouillée.",
+      "unavailable": "Le service de MG n'est pas disponible pour le moment. Réessayez plus tard.",
+      "signIn": "GarageStack n'a pas pu se connecter au compte MG.",
+      "noReply": "Le service de MG n'a pas donné de réponse exploitable. Réessayez plus tard."
+    }
   },
   "trips": {
     "title": "Historique des trajets",
@@ -1129,7 +1141,7 @@
     "refreshing": "Actualisation...",
     "error": "Une erreur s'est produite",
     "liveUpdatesPaused": "Mises à jour en direct suspendues",
-    "open": "Ouvrir",
+    "open": "Ouvert",
     "closed": "Fermé",
     "cancel": "Annuler",
     "tapAgainToConfirm": "{question} Appuyez à nouveau pour confirmer.",

@@ -450,4 +450,22 @@
   <data name="AutoLockFailedBody" xml:space="preserve">
     <value>Je auto staat geparkeerd en is niet vergrendeld, en automatisch vergrendelen lukte niet</value>
   </data>
+  <data name="CommandReasonUnreachable" xml:space="preserve">
+    <value>hij was niet bereikbaar</value>
+  </data>
+  <data name="CommandReasonBusy" xml:space="preserve">
+    <value>hij was nog bezig met een ander commando</value>
+  </data>
+  <data name="CommandReasonNotLocked" xml:space="preserve">
+    <value>hij was niet vergrendeld</value>
+  </data>
+  <data name="CommandReasonUnavailable" xml:space="preserve">
+    <value>de dienst van MG was niet beschikbaar</value>
+  </data>
+  <data name="CommandReasonSignIn" xml:space="preserve">
+    <value>inloggen bij MG lukte niet</value>
+  </data>
+  <data name="CommandReasonNoReply" xml:space="preserve">
+    <value>de dienst van MG gaf geen bruikbaar antwoord</value>
+  </data>
 </root>

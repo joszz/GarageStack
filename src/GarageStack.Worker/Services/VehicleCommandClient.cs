@@ -12,8 +12,8 @@ public readonly record struct CommandAnswer(bool Answered, bool Success, string?
     // SAIC's codes as the gateway passes them on: 8 is "Other remote command in progress. Please try
     // again later.", 4 is "The remote control instruction failed, please try again later." The code,
     // not the English text, so another wording or language still matches.
-    private const string CarBusyPrefix = "return code: 8,";
-    private const string InstructionFailedPrefix = "return code: 4,";
+    internal const string CarBusyPrefix = "return code: 8,";
+    internal const string InstructionFailedPrefix = "return code: 4,";
 
     public static CommandAnswer NoAnswer => new(false, false, null);
 
