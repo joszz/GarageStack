@@ -29,6 +29,8 @@ const opened = vi.hoisted(() => ({
   detail: vi.fn<(i: unknown) => void>(),
   addSchedule: vi.fn<() => void>(),
   addItem: vi.fn<() => void>(),
+  editReminder: vi.fn<(r: unknown) => void>(),
+  addReminder: vi.fn<() => void>(),
 }))
 
 // The sections load and keep their own (their own specs); here they only record what the agenda opens.
@@ -50,6 +52,17 @@ vi.mock('@/components/MaintenanceSection.vue', async () => {
       setup(_, { expose }) {
         expose({ openDetail: opened.detail, openAdd: opened.addItem })
         return () => h('section', { class: 'maintenance-stub' })
+      },
+    }),
+  }
+})
+vi.mock('@/components/RemindersSection.vue', async () => {
+  const { defineComponent: define, h } = await import('vue')
+  return {
+    default: define({
+      setup(_, { expose }) {
+        expose({ openEdit: opened.editReminder, openAdd: opened.addReminder })
+        return () => h('section', { class: 'reminders-stub' })
       },
     }),
   }
@@ -131,9 +144,9 @@ describe('PlannerView', () => {
   })
 
   // Where every page keeps its buttons: in the header, and on a phone in the top bar.
-  it('adds a schedule or an item from the header, once a car is known', async () => {
+  it('adds a schedule, an item or a reminder from the header, once a car is known', async () => {
     const wrapper = await mountView()
-    const [schedule, item] = wrapper.findAll('.header-stub button')
+    const [schedule, item, reminder] = wrapper.findAll('.header-stub button')
     expect(schedule!.attributes('disabled')).toBeDefined()
     expect(item!.attributes('disabled')).toBeDefined()
 
@@ -141,10 +154,13 @@ describe('PlannerView', () => {
     await flushPromises()
     await schedule!.trigger('click')
     await item!.trigger('click')
+    await reminder!.trigger('click')
 
     expect(schedule!.text()).toBe(en.climateSchedules.addSchedule)
     expect(item!.text()).toBe(en.maintenance.addItem)
     expect(opened.addSchedule).toHaveBeenCalledOnce()
     expect(opened.addItem).toHaveBeenCalledOnce()
+    expect(reminder!.text()).toBe(en.reminders.add)
+    expect(opened.addReminder).toHaveBeenCalledOnce()
   })
 })

@@ -74,6 +74,9 @@ public static class DemoSeeder
                 && n.Category == NotificationCategories.ChargingComplete, ct))
             await SeedHsPhevChargedAsync(db, ct);
 
+        if (!await db.Reminders.AnyAsync(ct))
+            await SeedRemindersAsync(db, ct);
+
         if (await db.MaintenanceItems.AnyAsync(ct))
             return;
 
@@ -140,6 +143,29 @@ public static class DemoSeeder
             EndLatitude = route.End.Latitude,
             EndLongitude = route.End.Longitude,
         }));
+        await db.SaveChangesAsync(ct);
+    }
+
+    // One within the week, so the planner's week and the bell have it, and one that comes back every year.
+    private static async Task SeedRemindersAsync(AppDbContext db, CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        db.Reminders.AddRange(
+            new Reminder
+            {
+                VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+                Name = "Winter tyres on",
+                Notes = "Garage De Vries, 09:00. The set is in the shed.",
+                DueOn = today.AddDays(3),
+            },
+            new Reminder
+            {
+                VehicleId = DemoVehicleRepository.DemoVehicle.Id,
+                Name = "Renew the insurance",
+                Notes = "Compare prices first.",
+                DueOn = today.AddDays(75),
+                RepeatMonths = 12,
+            });
         await db.SaveChangesAsync(ct);
     }
 

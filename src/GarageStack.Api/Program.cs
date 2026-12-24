@@ -195,6 +195,7 @@ try
     app.MapPushEndpoints();
     app.MapNotificationEndpoints();
     app.MapMaintenanceEndpoints();
+    app.MapReminderEndpoints();
     app.MapClimateScheduleEndpoints();
     app.MapClimateRunEndpoints();
     app.MapAutoLockEndpoints();

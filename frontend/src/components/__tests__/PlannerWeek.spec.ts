@@ -21,7 +21,8 @@ const work = schedule({
   days: [],
   nextRunUtc: new Date(2026, 11, 25, 7, 30).toISOString(),
 })
-const agenda = () => buildAgenda({ schedules: [work], items: [], apkExpiresOn: null }, NOW)
+const agenda = () =>
+  buildAgenda({ schedules: [work], items: [], reminders: [], apkExpiresOn: null }, NOW)
 
 function day(overrides: Partial<WeatherDay> = {}): WeatherDay {
   return {

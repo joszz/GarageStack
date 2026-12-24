@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222222006_AddLiveTripLinks";
+    public override string LastMigrationId => "20261223233944_AddReminders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -932,6 +932,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RdwVehicleInfos");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.Reminder", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("date");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<int?>("RepeatMonths")
+                    .HasColumnType("integer");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId", "DueOn");
+
+                b.ToTable("Reminders");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.RevokedToken", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1668,6 +1704,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.RdwVehicleInfo", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.Reminder", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()

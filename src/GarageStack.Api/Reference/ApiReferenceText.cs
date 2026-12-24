@@ -80,6 +80,7 @@ internal static class ApiReferenceText
         ["Vehicles"] = "The cars: their latest telemetry, statistics, charge sessions and tyre pressures, their own settings, and the commands sent to them.",
         ["Trips"] = "Trips as recorded, and the trip log: purposes, notes, hiding, joining and editing a route.",
         ["Maintenance"] = "Service items with their intervals and when they are due, and each item's service history.",
+        ["Reminders"] = "The driver's own reminders for a car: a day, a note, and how many months later it comes back once done.",
         ["Climate schedules"] = "Climate the Worker switches on at set times on set days.",
         ["Climate runs"] = "Climate kept on longer than the car's own 10 minutes: the Worker starts it again each time a cycle runs out.",
         ["Walk-away locking"] = "Locking a car left unlocked: the Worker locks it once its polls, or the phone moving away from it, say the driver has gone.",
@@ -103,7 +104,7 @@ internal static class ApiReferenceText
         ["Gateway"] = "Whether the SAIC gateway is signed in to the MG account: when it is not, no car sends data, whatever the car itself is doing.",
         ["Diagnostics"] = "Errors the web app ran into in the browser, for the API's log, and an anonymized zip to attach to a bug report.",
         ["Widget"] = "The car's status in one call, for a Homepage dashboard widget.",
-        ["Calendar"] = "A calendar feed (iCalendar) of the APK, maintenance due dates and climate schedules, opened by the token in its address. The link is made and stopped from a signed-in session.",
+        ["Calendar"] = "A calendar feed (iCalendar) of the APK, maintenance due dates, reminders and climate schedules, opened by the token in its address. The link is made and stopped from a signed-in session.",
         ["Demo"] = "Demo mode only: change the demo car's state, as the Demo Controls panel does.",
     };
 }

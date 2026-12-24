@@ -7,10 +7,12 @@ import { useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { useDriversStore } from '@/stores/drivers'
 import { useFavouriteRoutesStore } from '@/stores/favouriteRoutes'
+import { useRemindersStore } from '@/stores/reminders'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
 import { commutePlacesApi, type CommutePlace } from '@/services/commutePlacesApi'
 import { driversApi, type VehicleDrivers } from '@/services/driversApi'
+import { reminderApi, type Reminder } from '@/services/reminderApi'
 import { favouriteRoutesApi, type FavouriteRoute } from '@/services/favouriteRoutesApi'
 import type { Vehicle } from '@/services/vehicleApi'
 
@@ -25,6 +27,9 @@ vi.mock('@/services/commutePlacesApi', () => ({
 }))
 vi.mock('@/services/driversApi', () => ({
   driversApi: { list: vi.fn<(vin: string) => Promise<VehicleDrivers>>() },
+}))
+vi.mock('@/services/reminderApi', () => ({
+  reminderApi: { list: vi.fn<(vin: string) => Promise<Reminder[]>>() },
 }))
 vi.mock('@/services/favouriteRoutesApi', () => ({
   favouriteRoutesApi: { list: vi.fn<(vin: string) => Promise<FavouriteRoute[]>>() },
@@ -74,6 +79,15 @@ const cases = [
     fetch: (vin: string) => useMaintenanceStore().fetchItems(vin),
     read: () => useMaintenanceStore().items,
     error: () => useMaintenanceStore().itemsError,
+    answer: plainList,
+  },
+  {
+    name: 'reminders',
+    list: () => vi.mocked(reminderApi.list),
+    store: () => useRemindersStore(),
+    fetch: (vin: string) => useRemindersStore().fetchReminders(vin),
+    read: () => useRemindersStore().reminders,
+    error: () => useRemindersStore().loadError,
     answer: plainList,
   },
   {

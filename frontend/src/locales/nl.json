@@ -741,6 +741,7 @@
       "climateSchedule": "Geplande klimaatregeling",
       "climateRun": "Klimaatregeling langer aan (stopt zo, eerder gestopt)",
       "maintenance": "Onderhoudsherinneringen",
+      "reminder": "Je eigen herinneringen",
       "tyreSeason": "Winter- en zomerbanden",
       "rdw": "APK, terugroepacties en verzekering (RDW)",
       "low12v": "Lage 12V-accu",
@@ -1056,7 +1057,7 @@
     },
     "calendarFeed": {
       "title": "Agenda-feed",
-      "desc": "Abonneer je in elke agenda-app op de vervaldatum van de APK, de onderhoudsdata en de klimaatschema's van de komende twee weken. De link opent alleen deze agenda, maar iedereen die hem heeft kan die data lezen.",
+      "desc": "Abonneer je in een agenda-app op de APK-vervaldatum, de data waarop onderhoud nodig is, je herinneringen en de geplande klimaatregelingen van de komende twee weken. De link opent alleen deze agenda, maar iedereen die hem heeft kan die data lezen.",
       "create": "Agendalink maken",
       "copyNow": "Kopieer deze link nu: hij wordt niet opnieuw getoond. Je agenda-app haalt hem zelf elke paar uur op.",
       "link": "Agendalink",
@@ -1073,7 +1074,7 @@
     },
     "export": {
       "title": "Je gegevens",
-      "desc": "Alles wat GarageStack bewaart, in één zip: per auto de ritten, het onderhoud, de schema’s, de plaatsen en elke meting, en je meldingen en instellingen. De metingen komen als CSV-bestand dat een spreadsheet opent, de rest als JSON. Een grote geschiedenis verzamelen duurt even.",
+      "desc": "Alles wat GarageStack bewaart, in één zip: per auto de ritten, het onderhoud, de herinneringen, planningen, plekken en elke meetwaarde, plus je meldingen en instellingen. De meetgegevens komen als CSV-bestand dat een spreadsheet opent, de rest als JSON. Een grote geschiedenis duurt even om bij elkaar te zoeken.",
       "download": "Alles downloaden"
     },
     "tripLogExport": {
@@ -1577,9 +1578,9 @@
   },
   "planner": {
     "title": "Planning",
-    "subtitle": "Binnenkort toont wat er voor de auto aankomt, het eerstvolgende bovenaan: de volgende keer dat elk klimaatschema loopt, het onderhoud dat eraan komt en de APK, met alles wat over tijd is helemaal bovenaan. Kies een schema of onderdeel om het te openen.",
+    "subtitle": "Binnenkort toont wat er voor de auto aankomt, eerst wat het soonst is: de volgende run van elke klimaatregeling, het onderhoud dat eraan komt, je herinneringen en de APK, met alles dat te laat is bovenaan. Kies er een om te openen.",
     "comingUp": "Binnenkort",
-    "nothingComingUp": "Nog niets gepland. Voeg een klimaatschema of onderhoudsonderdeel toe, dan verschijnt hier wat eraan komt.",
+    "nothingComingUp": "Nog niets gepland. Voeg een klimaatregeling, een onderhoudsonderdeel of een herinnering toe, en wat dan volgt verschijnt hier.",
     "today": "Vandaag",
     "tomorrow": "Morgen",
     "atDistance": "Bij {distance}",
@@ -1593,6 +1594,28 @@
     "warmest": "Warmst {temperature}",
     "rainChance": "{percent}% kans op regen",
     "frost": "Vorst"
+  },
+  "reminders": {
+    "title": "Herinneringen",
+    "subtitle": "Alles andere met een datum: de verzekering verlengen, de winterbanden eropzetten. Je krijgt een melding een week vooraf en op de dag zelf, en daarna elke week totdat je hem als gedaan markeert. Een herhaling gaat daarna verder naar de volgende datum.",
+    "add": "Herinnering toevoegen",
+    "edit": "Herinnering bewerken",
+    "empty": "Nog geen herinneringen. Voeg er een toe voor alles met een datum, zoals het verlengen van de verzekering.",
+    "everyMonths": "Elke maand | Elke {n} maanden",
+    "done": "Markeren als gedaan",
+    "delete": "Verwijderen",
+    "confirmDelete": "Verwijderen?",
+    "form": {
+      "name": "Wat",
+      "namePlaceholder": "bijv. Verzekering verlengen",
+      "date": "Datum",
+      "repeat": "Herhaal elke (maanden)",
+      "hint": "Laat de herhaling leeg voor iets dat maar een keer gebeurt.",
+      "notes": "Notitie",
+      "save": "Opslaan",
+      "nameRequired": "Zeg waar het over gaat",
+      "dateRequired": "Kies een datum"
+    }
   },
   "climateSchedules": {
     "title": "Klimaatschema's",
@@ -1704,6 +1727,13 @@
         "serviceDateInFuture": "De servicedatum kan niet in de toekomst liggen.",
         "odometerNegative": "De kilometerstand kan niet negatief zijn.",
         "costOutOfRange": "De kosten moeten tussen 0 en 1.000.000 liggen, in hele centen."
+      },
+      "reminder": {
+        "nameRequired": "Zeg waar de herinnering over gaat.",
+        "nameTooLong": "De naam is maximaal 200 tekens.",
+        "notesTooLong": "De notitie is maximaal 1000 tekens.",
+        "dateOutOfRange": "De datum moet tussen 2000 en 2100 liggen.",
+        "repeatOutOfRange": "De herhaling moet tussen 1 en 120 maanden liggen."
       },
       "climateSchedule": {
         "limitReached": "Een auto kan hooguit 20 schema's hebben.",

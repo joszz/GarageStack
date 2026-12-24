@@ -10,10 +10,10 @@ namespace GarageStack.Api.Mcp;
 /// <summary>What the car needs: its services, and what the Dutch registry says about it.</summary>
 [McpServerToolType]
 internal sealed class MaintenanceTools(
-    McpContext context, IMaintenanceRepository maintenance, ITelemetryRepository telemetry, IRdwRepository rdw, RdwOptions rdwOptions)
+    McpContext context, IMaintenanceRepository maintenance, IReminderRepository reminders, ITelemetryRepository telemetry, IRdwRepository rdw, RdwOptions rdwOptions)
 {
     [McpServerTool(Name = "get_maintenance", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("The maintenance items the driver keeps (service, tyres, brake fluid, ...) with their interval, last service and whether they are ok, due soon or overdue against today's odometer (expectedDueDate: around when one due by distance comes due at the recent driving pace), plus every service logged with a cost, latest first.")]
+    [Description("The maintenance items the driver keeps (service, tyres, brake fluid, ...) with their interval, last service and whether they are ok, due soon or overdue against today's odometer (expectedDueDate: around when one due by distance comes due at the recent driving pace), plus every service logged with a cost, latest first, and the driver's own reminders by date, soonest first.")]
     public async Task<McpMaintenance> GetMaintenance(
         [Description("The car's VIN; leave out when there is one car.")] string? vin = null,
         CancellationToken ct = default)
@@ -26,7 +26,8 @@ internal sealed class MaintenanceTools(
         return new McpMaintenance(
             use.OdometerKm is { } km ? Math.Round(km) : null,
             [.. items.Select(item => MaintenanceEndpoints.ToDto(item, use, now))],
-            [.. costs.Select(c => new MaintenanceCostDto(c.MaintenanceItemId, c.ItemName, c.PerformedAt, c.Cost))]);
+            [.. costs.Select(c => new MaintenanceCostDto(c.MaintenanceItemId, c.ItemName, c.PerformedAt, c.Cost))],
+            [.. (await reminders.ListAsync(vehicle.Id, ct)).Select(ReminderEndpoints.ToDto)]);
     }
 
     [McpServerTool(Name = "get_registration", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -43,4 +44,5 @@ internal sealed class MaintenanceTools(
     }
 }
 
-internal sealed record McpMaintenance(double? OdometerKm, IReadOnlyList<MaintenanceItemDto> Items, IReadOnlyList<MaintenanceCostDto> Costs);
+internal sealed record McpMaintenance(
+    double? OdometerKm, IReadOnlyList<MaintenanceItemDto> Items, IReadOnlyList<MaintenanceCostDto> Costs, IReadOnlyList<ReminderDto> Reminders);

@@ -30,6 +30,11 @@ describe('notificationCategoryId', () => {
     expect(notificationCategoryId('rdw-uninsured')).toBe('rdw')
   })
 
+  it('groups the reminders under "reminder", whatever their day', () => {
+    expect(notificationCategoryId('reminder-ahead-3-20270301')).toBe('reminder')
+    expect(notificationCategoryId('reminder-due-3-20270301')).toBe('reminder')
+  })
+
   it('groups the two tyre reminders under "tyre-season"', () => {
     expect(notificationCategoryId('tyre-season-winter')).toBe('tyre-season')
     expect(notificationCategoryId('tyre-season-summer')).toBe('tyre-season')

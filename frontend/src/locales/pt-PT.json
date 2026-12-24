@@ -741,6 +741,7 @@
       "climateSchedule": "Climatização agendada",
       "climateRun": "Climatização durante mais tempo (vai parar, parou mais cedo)",
       "maintenance": "Lembretes de manutenção",
+      "reminder": "Os seus lembretes",
       "tyreSeason": "Pneus de inverno e de verão",
       "rdw": "APK, recalls e seguro (RDW)",
       "low12v": "Bateria de 12 V baixa",
@@ -1056,7 +1057,7 @@
     },
     "calendarFeed": {
       "title": "Calendário",
-      "desc": "Subscreva em qualquer aplicação de calendário a data de validade da APK, as datas de manutenção e os agendamentos de climatização das próximas duas semanas. O link abre só este calendário, mas quem o tiver pode ler essas datas.",
+      "desc": "Subscreva a data de validade da APK, as datas de manutenção, os seus lembretes e as próximas duas semanas de climatizações agendadas em qualquer aplicação de calendário. O link abre este calendário e mais nada, mas qualquer pessoa que o tenha pode ler essas datas.",
       "create": "Criar link do calendário",
       "copyNow": "Copie este link agora: não volta a ser mostrado. A sua aplicação de calendário consulta-o sozinha a cada poucas horas.",
       "link": "Link do calendário",
@@ -1073,7 +1074,7 @@
     },
     "export": {
       "title": "Os seus dados",
-      "desc": "Tudo o que o GarageStack guarda, num único zip: por carro, as viagens, a manutenção, os agendamentos, os lugares e todas as leituras de telemetria, além das suas notificações e definições. A telemetria vem num ficheiro CSV que uma folha de cálculo abre, e o resto em JSON. Um histórico grande demora um instante a ser reunido.",
+      "desc": "Tudo o que o GarageStack guarda, num zip: por carro as viagens, a manutenção, os lembretes, os agendamentos, os locais e todas as leituras de telemetria, e as suas notificações e definições. A telemetria vem num ficheiro CSV que uma folha de cálculo abre, o resto em JSON. Um histórico grande demora um momento a ser reunido.",
       "download": "Transferir tudo"
     },
     "tripLogExport": {
@@ -1577,9 +1578,9 @@
   },
   "planner": {
     "title": "Planeador",
-    "subtitle": "Em breve mostra o que vem a seguir para o carro, o mais próximo primeiro: a próxima execução de cada agendamento de climatização, a manutenção que vai vencer e a inspeção, com o que está em atraso no topo. Escolha um agendamento ou um item para o abrir.",
+    "subtitle": "«Em breve» lista o que se segue para o carro, primeiro o mais próximo: a próxima execução de cada climatização agendada, a manutenção a chegar, os seus lembretes e a APK, com o que está atrasado no topo. Escolha um para o abrir.",
     "comingUp": "Em breve",
-    "nothingComingUp": "Nada planeado ainda. Adicione um agendamento de climatização ou um item de manutenção e o que vem a seguir aparece aqui.",
+    "nothingComingUp": "Ainda não há nada planeado. Adicione uma climatização agendada, um item de manutenção ou um lembrete, e o que vier a seguir aparece aqui.",
     "today": "Hoje",
     "tomorrow": "Amanhã",
     "atDistance": "Aos {distance}",
@@ -1593,6 +1594,28 @@
     "warmest": "Mais quente {temperature}",
     "rainChance": "{percent}% de probabilidade de chuva",
     "frost": "Geada"
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "subtitle": "Qualquer outra coisa com data: renovar o seguro, montar os pneus de inverno. É enviada uma notificação uma semana antes e no dia, e depois todas as semanas até a marcar como concluído. Um que se repete passa então para a data seguinte.",
+    "add": "Adicionar lembrete",
+    "edit": "Editar lembrete",
+    "empty": "Ainda não há lembretes. Adicione um para qualquer coisa com data, como renovar o seguro.",
+    "everyMonths": "Todos os meses | A cada {n} meses",
+    "done": "Marcar como concluído",
+    "delete": "Eliminar",
+    "confirmDelete": "Eliminar?",
+    "form": {
+      "name": "O quê",
+      "namePlaceholder": "por ex. Renovar o seguro",
+      "date": "Data",
+      "repeat": "Repetir a cada (meses)",
+      "hint": "Deixe a repetição vazia para algo que acontece uma vez.",
+      "notes": "Nota",
+      "save": "Guardar",
+      "nameRequired": "Indique do que se trata",
+      "dateRequired": "Escolha uma data"
+    }
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",
@@ -1704,6 +1727,13 @@
         "serviceDateInFuture": "A data da revisão não pode ser no futuro.",
         "odometerNegative": "A leitura do conta-quilómetros não pode ser negativa.",
         "costOutOfRange": "O custo deve ficar entre 0 e 1.000.000, com no máximo duas casas decimais."
+      },
+      "reminder": {
+        "nameRequired": "Indique do que se trata o lembrete.",
+        "nameTooLong": "O nome pode ter no máximo 200 caracteres.",
+        "notesTooLong": "A nota pode ter no máximo 1000 caracteres.",
+        "dateOutOfRange": "A data tem de estar entre 2000 e 2100.",
+        "repeatOutOfRange": "A repetição tem de estar entre 1 e 120 meses."
       },
       "climateSchedule": {
         "limitReached": "Cada carro pode ter no máximo 20 agendamentos.",

@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MapMatchCacheEntry> MapMatchCacheEntries => Set<MapMatchCacheEntry>();
     public DbSet<MaintenanceItem> MaintenanceItems => Set<MaintenanceItem>();
     public DbSet<MaintenanceLogEntry> MaintenanceLogEntries => Set<MaintenanceLogEntry>();
+    public DbSet<Reminder> Reminders => Set<Reminder>();
     public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
     public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
@@ -292,6 +293,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(l => l.MaintenanceItem)
              .WithMany(m => m.LogEntries)
              .HasForeignKey(l => l.MaintenanceItemId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Reminder>(e =>
+        {
+            e.HasKey(r => r.Id);
+            e.HasIndex(r => new { r.VehicleId, r.DueOn });
+            e.Property(r => r.Name).HasMaxLength(ReminderLimits.NameMaxLength).IsRequired();
+            e.Property(r => r.Notes).HasMaxLength(ReminderLimits.NotesMaxLength);
+            e.HasOne(r => r.Vehicle)
+             .WithMany()
+             .HasForeignKey(r => r.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
         });
 

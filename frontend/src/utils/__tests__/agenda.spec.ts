@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda, relativeDay, type AgendaSources } from '../agenda'
+import { buildAgenda, entryTitle, relativeDay, type AgendaSources } from '../agenda'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
+import { reminder } from '@/services/__tests__/reminderFixtures'
 
 // A Wednesday morning.
 const NOW = new Date(2026, 11, 2, 9, 0)
@@ -9,7 +10,10 @@ const NOW = new Date(2026, 11, 2, 9, 0)
 const t = (key: string) => key
 
 function agenda(sources: Partial<AgendaSources>) {
-  return buildAgenda({ schedules: [], items: [], apkExpiresOn: null, ...sources }, NOW)
+  return buildAgenda(
+    { schedules: [], items: [], reminders: [], apkExpiresOn: null, ...sources },
+    NOW,
+  )
 }
 
 describe('buildAgenda', () => {
@@ -54,6 +58,21 @@ describe('buildAgenda', () => {
     })
 
     expect(entries.map((e) => e.key)).toEqual(['climate-1'])
+  })
+
+  it('has the reminders, one gone by first', () => {
+    const entries = agenda({
+      reminders: [
+        reminder({ id: 1, dueOn: '2026-12-02' }),
+        reminder({ id: 2, dueOn: '2026-12-01' }),
+      ],
+    })
+
+    expect(entries.map((e) => [e.key, e.overdue])).toEqual([
+      ['reminder-2', true],
+      ['reminder-1', false],
+    ])
+    expect(entryTitle(entries[0]!, String)).toBe('Renew the insurance')
   })
 
   it('leaves out a maintenance item with nothing due to show', () => {

@@ -16,7 +16,11 @@ function week(
   items: MaintenanceItem[] = [],
   apk: string | null = null,
 ) {
-  return buildWeek(buildAgenda({ schedules, items, apkExpiresOn: apk }, NOW), schedules, NOW)
+  return buildWeek(
+    buildAgenda({ schedules, items, reminders: [], apkExpiresOn: apk }, NOW),
+    schedules,
+    NOW,
+  )
 }
 
 let weekdays: ClimateSchedule

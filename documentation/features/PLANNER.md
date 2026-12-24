@@ -1,20 +1,21 @@
 # Planner
 
-![The planner: three panels side by side, with Coming up listing the overdue service, the next climate runs and the APK by date, then the climate schedules and the maintenance items](../screenshots/desktop-planner.webp)
+![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules and the maintenance items](../screenshots/desktop-planner.webp)
 
 **Planner** in the menu holds what is ahead for the car:
 
 - [The next seven days](#the-next-seven-days)
 - [Climate schedules](#climate-schedules)
 - [Maintenance](#maintenance)
+- [Reminders](#reminders)
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Calendar feed](#calendar-feed)
 
-**Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance shows the day it is expected, at the pace you drive, and comes last while that cannot be told. Choose one to open it.
+**Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, your own reminders, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance shows the day it is expected, at the pace you drive, and comes last while that cannot be told. Choose one to open it.
 
 ## The next seven days
 
-A strip across the top with a column per day: the climate runs at their time, and the services and the APK that come due. Choose one to open it. On a phone the strip scrolls sideways. It is there when one of the seven days has something in it.
+A strip across the top with a column per day: the climate runs at their time, and the services, reminders and the APK that come due. Choose one to open it. On a phone the strip scrolls sideways. It is there when one of the seven days has something in it.
 
 With the [weather forecast](../CONFIGURATION.md#weather-forecast) switched on, each day also shows its coldest and warmest hour where the car last was, and the chance of rain. A snowflake marks a day that gets down to freezing. The strip then always shows.
 
@@ -71,6 +72,15 @@ Keep the car's service items, such as the oil, the tyres or the yearly inspectio
 - **Costs.** Under the items is what was spent this year, last year and in total. Amounts show in the currency under **Settings > General**; changing that does not convert them.
 - **Reminders.** A [notification](NOTIFICATIONS.md#maintenance-and-registration) when an item becomes due soon or overdue. The most urgent item is also on the dashboard, in the [Homepage widget](../WIDGET.md) and in [Home Assistant](../HOME_ASSISTANT.md#garagestacks-own-sensors).
 
+## Reminders
+
+For anything else with a date: renewing the insurance, putting the winter tyres on. A reminder has a name, a date and a note, and can repeat every so many months.
+
+- **A notification** comes a week ahead and on the day, from 08:00 in the server's time zone (`TZ`). After that it comes once a week until the reminder is done.
+- **Mark as done** removes a reminder. One that repeats moves on to its next date, counted from the date it was for, so doing it late does not shift the rest.
+
+Use [maintenance](#maintenance) for what depends on the distance driven, or for what you want to keep the history and costs of.
+
 ## Dutch registration (RDW)
 
 For a car with a Dutch licence plate: when the APK runs out, its open recalls and whether it is insured, from the [RDW's open data](https://opendata.rdw.nl).
@@ -93,6 +103,7 @@ See these dates in Google Calendar, Apple Calendar, Outlook or any other calenda
 
 - the APK expiry date;
 - the due date of each maintenance item that has an interval in months;
+- your reminders;
 - the climate runs of the next two weeks (for a schedule before you usually leave, only the next one).
 
 **To subscribe**, go to **Settings > Data & API > Calendar feed** and choose **Make a calendar link**. **Add to calendar** opens it on the device you are on. Elsewhere, paste the link where the app adds a calendar from a URL (Google Calendar: *Other calendars > From URL*).

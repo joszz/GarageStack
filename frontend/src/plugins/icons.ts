@@ -85,6 +85,7 @@ export {
   faMobileScreen,
   faMoon,
   faMountain,
+  faNoteSticky,
   faPalette,
   faPenToSquare,
   faPercent,

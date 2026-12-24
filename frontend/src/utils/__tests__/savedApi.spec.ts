@@ -29,6 +29,7 @@ describe('isSavedApiPath', () => {
     `${CAR}/trips/log`,
     `${CAR}/trips/7/editor`,
     `${CAR}/maintenance`,
+    `${CAR}/reminders`,
     `${CAR}/maintenance/12/log`,
     `${CAR}/climate-schedules`,
     `${CAR}/commute-places`,

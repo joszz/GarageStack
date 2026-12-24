@@ -23,7 +23,7 @@ New here? Start with [Installing GarageStack](INSTALLATION.md).
 | [Trip log](features/TRIP_LOG.md) | Purposes, places, drivers, correcting a trip, export |
 | [Phone GPS](PHONE_GPS.md) | Filling gaps in a trip with your phone, from the app or Dawarich |
 | [Charging and statistics](features/CHARGING_AND_STATISTICS.md) | Charge history, consumption, year in review |
-| [Planner](features/PLANNER.md) | Climate schedules, maintenance, Dutch registration (RDW), calendar feed |
+| [Planner](features/PLANNER.md) | Climate schedules, maintenance, reminders, Dutch registration (RDW), calendar feed |
 | [The app and its settings](features/APP_AND_SETTINGS.md) | Installing it on a phone, offline use, languages and units, downloading your data |
 | [Screenshots](screenshots/README.md) | Every page, on a desktop and on a phone |
 

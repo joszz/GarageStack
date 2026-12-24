@@ -86,6 +86,20 @@ public static class NotificationCategories
         return null;
     }
 
+    // What the driver's own reminders below are grouped as.
+    public const string Reminder = "reminder";
+
+    /// <summary>
+    /// The notice a week before a reminder. The day is part of it, so a reminder put on another day,
+    /// or come back a year later, is not held back by the notice for the day it had.
+    /// </summary>
+    public static string ReminderAhead(int reminderId, DateOnly dueOn) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Reminder}-ahead-{reminderId}-{dueOn:yyyyMMdd}");
+
+    /// <summary>The reminder on its day, and after it until it is done.</summary>
+    public static string ReminderDue(int reminderId, DateOnly dueOn) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Reminder}-due-{reminderId}-{dueOn:yyyyMMdd}");
+
     // What the tyre season reminders are grouped as: winter tyres in autumn, summer tyres in spring (WEATHER_ENABLED).
     public const string TyreSeason = "tyre-season";
 
@@ -121,7 +135,7 @@ public static class NotificationCategories
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, NotPluggedIn, ChargeForDeparture, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
         WindowsOpenParked, RainWindowsOpen, FrostWarning, UnknownDriver, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
-        PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, TyreSeason, Rdw, WeeklySummary, MonthlySummary,
+        PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Reminder, TyreSeason, Rdw, WeeklySummary, MonthlySummary,
     };
 
     /// <summary>
@@ -136,7 +150,7 @@ public static class NotificationCategories
 
     /// <summary>
     /// The type <paramref name="category"/> is switched off as: itself, "maintenance" for the
-    /// per-item maintenance categories, "rdw" for the RDW ones, "climate-run" for the climate run
+    /// per-item maintenance categories, "reminder" for the driver's own, "rdw" for the RDW ones, "climate-run" for the climate run
     /// ones, or "tyre-season" for the two tyre reminders. Mirrors notificationCategoryId in the frontend.
     /// </summary>
     public static string? GroupOf(string? category) =>
@@ -144,6 +158,7 @@ public static class NotificationCategories
         {
             null => null,
             _ when category.StartsWith(Maintenance + "-", StringComparison.Ordinal) => Maintenance,
+            _ when category.StartsWith(Reminder + "-", StringComparison.Ordinal) => Reminder,
             _ when category.StartsWith(Rdw + "-", StringComparison.Ordinal) => Rdw,
             _ when category.StartsWith(ClimateRun + "-", StringComparison.Ordinal) => ClimateRun,
             _ when category.StartsWith(TyreSeason + "-", StringComparison.Ordinal) => TyreSeason,

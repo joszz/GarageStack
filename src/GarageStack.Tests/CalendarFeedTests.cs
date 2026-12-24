@@ -25,8 +25,9 @@ public class CalendarFeedTests
     private static string Build(
         RdwVehicleInfo? rdw = null,
         IReadOnlyList<MaintenanceItem>? maintenance = null,
-        IReadOnlyList<ClimateSchedule>? schedules = null) =>
-        Unfolded(CalendarFeed.Build([new CalendarFeed.Car(1, rdw, maintenance ?? [], schedules ?? [])], Now, Strings()));
+        IReadOnlyList<ClimateSchedule>? schedules = null,
+        IReadOnlyList<Reminder>? reminders = null) =>
+        Unfolded(CalendarFeed.Build([new CalendarFeed.Car(1, rdw, maintenance ?? [], reminders ?? [], schedules ?? [])], Now, Strings()));
 
     private static ClimateSchedule Weekdays(int id = 3) => new()
     {
@@ -48,6 +49,17 @@ public class CalendarFeedTests
         Assert.Contains("UID:apk-1-20270301@garagestack", ics);
         Assert.Contains("DTSTART;VALUE=DATE:20270301", ics);
         Assert.Contains("SUMMARY:APK expires: AB123C", ics);
+    }
+
+    [Fact]
+    public void AReminder_IsAnAllDayEventInTheDriversOwnWords()
+    {
+        var ics = Build(reminders: [new Reminder { Id = 4, VehicleId = 1, Name = "Winter tyres on", Notes = "In the shed", DueOn = new DateOnly(2026, 11, 20) }]);
+
+        Assert.Contains("UID:reminder-4-20261120@garagestack", ics);
+        Assert.Contains("DTSTART;VALUE=DATE:20261120", ics);
+        Assert.Contains("SUMMARY:Winter tyres on", ics);
+        Assert.Contains("DESCRIPTION:In the shed", ics);
     }
 
     [Fact]

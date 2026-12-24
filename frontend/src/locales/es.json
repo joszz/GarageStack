@@ -741,6 +741,7 @@
       "climateSchedule": "Clima programado",
       "climateRun": "Climatizador durante más tiempo (se para pronto, parado antes)",
       "maintenance": "Recordatorios de mantenimiento",
+      "reminder": "Tus propios recordatorios",
       "tyreSeason": "Neumáticos de invierno y de verano",
       "rdw": "APK, llamadas a revisión y seguro (RDW)",
       "low12v": "Batería baja de 12 V",
@@ -1056,7 +1057,7 @@
     },
     "calendarFeed": {
       "title": "Calendario",
-      "desc": "Suscríbete en cualquier app de calendario a la fecha de vencimiento de la APK, las fechas de mantenimiento y los horarios de climatización de las próximas dos semanas. El enlace solo abre este calendario, pero quien lo tenga puede leer esas fechas.",
+      "desc": "Suscríbete a la fecha de caducidad del APK, las fechas de mantenimiento, tus recordatorios y los climas programados de las próximas dos semanas en cualquier app de calendario. El enlace abre este calendario y nada más, pero cualquiera que lo tenga puede leer esas fechas.",
       "create": "Crear enlace de calendario",
       "copyNow": "Copia este enlace ahora: no se vuelve a mostrar. Tu app de calendario lo consulta sola cada pocas horas.",
       "link": "Enlace de calendario",
@@ -1073,7 +1074,7 @@
     },
     "export": {
       "title": "Tus datos",
-      "desc": "Descarga en un archivo ZIP todo lo que guarda GarageStack: trayectos, mantenimiento, programaciones, lugares, lecturas de telemetría, notificaciones y ajustes. Las lecturas se incluyen como CSV, que puedes abrir en una hoja de cálculo; el resto se guarda en archivos JSON.",
+      "desc": "Todo lo que guarda GarageStack, en un zip: por cada coche sus trayectos, mantenimiento, recordatorios, programaciones, lugares y cada lectura de telemetría, y tus notificaciones y ajustes. La telemetría se exporta como un archivo CSV que se abre en una hoja de cálculo, y el resto como JSON. Un historial grande tarda un momento en reunirse.",
       "download": "Descargar todo"
     },
     "tripLogExport": {
@@ -1577,9 +1578,9 @@
   },
   "planner": {
     "title": "Planificador",
-    "subtitle": "Próximamente muestra lo siguiente para el coche, lo más cercano primero: la próxima vez que se ejecuta cada programación del climatizador, el mantenimiento que vence y la ITV, con lo vencido arriba del todo. Elige una programación o un elemento para abrirlo.",
+    "subtitle": "Próximamente lista lo que sigue para el coche, primero lo más próximo: la próxima ejecución de cada clima programado, el mantenimiento que está por vencer, tus recordatorios y el APK, con lo que esté atrasado arriba. Elige uno para abrirlo.",
     "comingUp": "Próximamente",
-    "nothingComingUp": "Nada planificado todavía. Añade una programación del climatizador o un elemento de mantenimiento y aquí verás lo próximo.",
+    "nothingComingUp": "Aún no hay nada planificado. Añade un clima programado, un elemento de mantenimiento o un recordatorio, y lo que venga después aparecerá aquí.",
     "today": "Hoy",
     "tomorrow": "Mañana",
     "atDistance": "A los {distance}",
@@ -1593,6 +1594,28 @@
     "warmest": "Más cálido {temperature}",
     "rainChance": "{percent}% de probabilidad de lluvia",
     "frost": "Helada"
+  },
+  "reminders": {
+    "title": "Recordatorios",
+    "subtitle": "Cualquier otra cosa con fecha: renovar el seguro, montar los neumáticos de invierno. Se avisa una semana antes y el día, y luego cada semana hasta que lo marques como hecho. Uno que se repite pasa entonces a su siguiente fecha.",
+    "add": "Añadir recordatorio",
+    "edit": "Editar recordatorio",
+    "empty": "Aún no hay recordatorios. Añade uno para cualquier cosa con fecha, como renovar el seguro.",
+    "everyMonths": "Cada mes | Cada {n} meses",
+    "done": "Marcar como hecho",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar?",
+    "form": {
+      "name": "Qué",
+      "namePlaceholder": "p. ej. Renovar el seguro",
+      "date": "Fecha",
+      "repeat": "Repetir cada (meses)",
+      "hint": "Deja la repetición vacía para algo que ocurre una sola vez.",
+      "notes": "Nota",
+      "save": "Guardar",
+      "nameRequired": "Indica de qué se trata",
+      "dateRequired": "Elige una fecha"
+    }
   },
   "climateSchedules": {
     "title": "Programación del climatizador",
@@ -1704,6 +1727,13 @@
         "serviceDateInFuture": "La fecha del servicio no puede ser futura.",
         "odometerNegative": "La lectura del odómetro no puede ser negativa.",
         "costOutOfRange": "El coste debe estar entre 0 y 1.000.000, con dos decimales como mucho."
+      },
+      "reminder": {
+        "nameRequired": "Indica de qué trata el recordatorio.",
+        "nameTooLong": "El nombre puede tener como máximo 200 caracteres.",
+        "notesTooLong": "La nota puede tener como máximo 1000 caracteres.",
+        "dateOutOfRange": "La fecha debe estar entre 2000 y 2100.",
+        "repeatOutOfRange": "La repetición debe estar entre 1 y 120 meses."
       },
       "climateSchedule": {
         "limitReached": "Cada coche puede tener hasta 20 programaciones.",

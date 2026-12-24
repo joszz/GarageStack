@@ -68,7 +68,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Planner
 
-![The planner: Add schedule and Add item in the header, and three panels side by side: Coming up, listing the overdue service first, then the next climate runs, the APK and the service due by date, then what comes due by distance; the climate schedules, each with its weekdays and a switch; and the maintenance items, each with a bar for how much of its interval has passed](desktop-planner.webp)
+![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules and the maintenance items](desktop-planner.webp)
 
 A climate schedule can start a while before the car usually leaves a saved place, learned from its trips.
 
@@ -170,7 +170,7 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | **Statistics** | **Trip log** | **Editing a route** | **Charge history** |
 | <img src="mobile-statistics.webp" alt="The statistics on a phone" width="180"> | <img src="mobile-trip-log.webp" alt="The trip log on a phone" width="180"> | <img src="mobile-trip-edit.webp" alt="The route editor on a phone, the map above the controls" width="180"> | <img src="mobile-charge-history.webp" alt="The charge history on a phone: the period's totals above the list of charge sessions" width="180"> |
 | **Planner** | **Settings** | **Logs** | **Changing the layout** |
-| <img src="mobile-planner.webp" alt="The planner on a phone: Coming up first, then the climate schedules and the maintenance" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> | <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> |
+| <img src="mobile-planner.webp" alt="The planner on a phone: the next seven days with the forecast, which scroll sideways, and Coming up under them" width="180"> | <img src="mobile-settings.webp" alt="The settings on a phone, the tabs as icons under the title" width="180"> | <img src="mobile-logs.webp" alt="The Worker's log entries on a phone" width="180"> | <img src="mobile-dashboard-edit.webp" alt="The dashboard in edit mode on a phone, opened with a long press on a card, with Reset and Done in a bar floating at the bottom" width="180"> |
 | **Without a connection** | **High-voltage battery** | **Energy and efficiency** | **Settings for each car** |
 | <img src="mobile-dashboard-offline.webp" alt="The dashboard on a phone with no connection, showing the car as this device last loaded it" width="180"> | <img src="mobile-hv-battery.webp" alt="The HV Battery dialog on a phone, with the charge current limit and the charge target" width="180"> | <img src="mobile-statistics-energy.webp" alt="The energy used per day and the efficiency on a phone" width="180"> | <img src="mobile-settings-vehicle.webp" alt="The Vehicle tab of the settings on a phone" width="180"> |
 | **Bottom bar** | | | |

@@ -24,7 +24,7 @@ The server only reads. It offers these tools, and nothing that sends a command, 
 | `get_period_summary` | A period added up: trips, distance, energy or fuel, consumption per 100 km, charges, kWh charged, climate use |
 | `get_daily_stats` | One row per day: distance, energy or fuel, consumption, charge level, the 12 V battery's lowest voltage, outside temperature |
 | `get_tyre_health` | 30 days of tyre pressures and which tyre is losing air, by the same rule as the slow-puncture alert |
-| `get_maintenance` | The maintenance items with their due status, and the services logged with a cost |
+| `get_maintenance` | The maintenance items with their due status, the services logged with a cost, and the reminders |
 | `get_registration` | What the RDW last said about the plate (only with `RDW_ENABLED`) |
 | `get_recent_alerts` | The newest notifications GarageStack sent |
 

@@ -741,6 +741,7 @@
       "climateSchedule": "Scheduled climate",
       "climateRun": "Climate kept on longer (ending soon, stopped early)",
       "maintenance": "Maintenance reminders",
+      "reminder": "Your own reminders",
       "tyreSeason": "Winter and summer tyres",
       "rdw": "APK, recalls and insurance (RDW)",
       "low12v": "Low 12V battery",
@@ -1056,7 +1057,7 @@
     },
     "calendarFeed": {
       "title": "Calendar feed",
-      "desc": "Subscribe to the APK expiry date, maintenance due dates and the next two weeks of climate schedules in any calendar app. The link opens this calendar and nothing else, but anyone who has it can read those dates.",
+      "desc": "Subscribe to the APK expiry date, maintenance due dates, your reminders and the next two weeks of climate schedules in any calendar app. The link opens this calendar and nothing else, but anyone who has it can read those dates.",
       "create": "Make a calendar link",
       "copyNow": "Copy this link now: it is not shown again. Your calendar app fetches it by itself every few hours.",
       "link": "Calendar link",
@@ -1073,7 +1074,7 @@
     },
     "export": {
       "title": "Your data",
-      "desc": "Everything GarageStack keeps, in one zip: per car its trips, maintenance, schedules, places and every telemetry reading, and your notifications and settings. Telemetry comes as a CSV file a spreadsheet opens, the rest as JSON. A big history takes a moment to gather.",
+      "desc": "Everything GarageStack keeps, in one zip: per car its trips, maintenance, reminders, schedules, places and every telemetry reading, and your notifications and settings. Telemetry comes as a CSV file a spreadsheet opens, the rest as JSON. A big history takes a moment to gather.",
       "download": "Download everything"
     },
     "tripLogExport": {
@@ -1577,9 +1578,9 @@
   },
   "planner": {
     "title": "Planner",
-    "subtitle": "Coming up lists what is next for the car, soonest first: each climate schedule's next run, the maintenance coming due and the APK, with anything overdue at the top. Choose a schedule or an item to open it.",
+    "subtitle": "Coming up lists what is next for the car, soonest first: each climate schedule's next run, the maintenance coming due, your reminders and the APK, with anything overdue at the top. Choose one to open it.",
     "comingUp": "Coming up",
-    "nothingComingUp": "Nothing planned yet. Add a climate schedule or a maintenance item, and what comes up next shows here.",
+    "nothingComingUp": "Nothing planned yet. Add a climate schedule, a maintenance item or a reminder, and what comes up next shows here.",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "atDistance": "At {distance}",
@@ -1593,6 +1594,28 @@
     "warmest": "Warmest {temperature}",
     "rainChance": "{percent}% chance of rain",
     "frost": "Freezing"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "subtitle": "Anything else with a date: renewing the insurance, putting the winter tyres on. A notification comes a week ahead and on the day, and then every week until you mark it as done. One that repeats then moves on to its next date.",
+    "add": "Add reminder",
+    "edit": "Edit reminder",
+    "empty": "No reminders yet. Add one for anything with a date, such as renewing the insurance.",
+    "everyMonths": "Every month | Every {n} months",
+    "done": "Mark as done",
+    "delete": "Delete",
+    "confirmDelete": "Delete?",
+    "form": {
+      "name": "What",
+      "namePlaceholder": "e.g. Renew the insurance",
+      "date": "Date",
+      "repeat": "Repeat every (months)",
+      "hint": "Leave the repeat empty for something that happens once.",
+      "notes": "Note",
+      "save": "Save",
+      "nameRequired": "Say what it is about",
+      "dateRequired": "Choose a date"
+    }
   },
   "climateSchedules": {
     "title": "Climate schedules",
@@ -1704,6 +1727,13 @@
         "serviceDateInFuture": "The service date cannot be in the future.",
         "odometerNegative": "The odometer reading cannot be negative.",
         "costOutOfRange": "The cost must be between 0 and 1,000,000, in cents at most."
+      },
+      "reminder": {
+        "nameRequired": "Say what the reminder is about.",
+        "nameTooLong": "The name can be at most 200 characters.",
+        "notesTooLong": "The note can be at most 1000 characters.",
+        "dateOutOfRange": "The date must be between 2000 and 2100.",
+        "repeatOutOfRange": "The repeat must be between 1 and 120 months."
       },
       "climateSchedule": {
         "limitReached": "A car can have at most 20 schedules.",
