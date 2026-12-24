@@ -55,7 +55,7 @@ The cards can be dragged into another order, and switched off one by one.
 
 A button at the top of Statistics sums up a calendar year from the trip log:
 
-- the distance, trips, driving time and days driven;
+- the distance (the odometer's, as in the trip log), trips, driving time and days driven;
 - the longest trip, the busiest month, the favourite day and the most days in a row;
 - the distance per month, and every day of the year as a heatmap;
 - the five places the car went most;

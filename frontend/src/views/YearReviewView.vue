@@ -54,7 +54,10 @@ const longestTrip = computed(() => {
   const date = formatDate(trip.startedAt, { day: 'numeric', month: 'short' })
   const place = cityName(trip.endPlace)
   return {
-    measure: units.value.measure('distance', trip.distanceKm, { decimals: 0, grouped: true }),
+    measure: units.value.measure('distance', review.value.longestTripKm, {
+      decimals: 0,
+      grouped: true,
+    }),
     note: place ? t('yearReview.longestTripTo', { date, place }) : date,
   }
 })
@@ -157,7 +160,7 @@ const card = computed<ReviewCard>(() => {
     lines: [
       ...(longestTrip.value
         ? [
-            `${t('yearReview.longestTrip')}: ${units.value.format('distance', r.longestTrip!.distanceKm, { decimals: 0, grouped: true })}`,
+            `${t('yearReview.longestTrip')}: ${units.value.format('distance', r.longestTripKm, { decimals: 0, grouped: true })}`,
           ]
         : []),
       ...highlights.value.filter((h) => h.value).map((h) => `${h.label}: ${h.value}`),

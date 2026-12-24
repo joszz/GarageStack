@@ -1,4 +1,5 @@
 import type { TripLogEntry } from '@/services/tripLogApi'
+import { loggedDistanceKm } from '@/utils/tripLog'
 import type { DailyStat } from '@/services/vehicleApi'
 import {
   counterOverDistance,
@@ -38,6 +39,8 @@ export interface YearReview {
   /** The most days in a row the car was driven. */
   longestStreakDays: number
   longestTrip: TripLogEntry | null
+  /** How far it went, as the trip log counts it. */
+  longestTripKm: number
   months: ReviewMonth[]
   /** The month with the most distance, or null in a year without trips. */
   busiestMonth: number | null
@@ -105,21 +108,27 @@ export function reviewYear(
   let distanceKm = 0
   let drivingMinutes = 0
   let longestTrip: TripLogEntry | null = null
+  let longestTripKm = 0
   let trips = 0
 
   for (const entry of entries) {
     const start = new Date(entry.startedAt)
     if (entry.isHidden || start.getFullYear() !== year) continue
+    // As the trip log counts it: the odometer's distance, where the trip has it.
+    const km = loggedDistanceKm(entry)
     trips++
-    distanceKm += entry.distanceKm
+    distanceKm += km
     drivingMinutes += Math.max(0, new Date(entry.endedAt).getTime() - start.getTime()) / 60_000
     const month = months[start.getMonth()]!
-    month.distanceKm += entry.distanceKm
+    month.distanceKm += km
     month.trips++
     weekdays[start.getDay()]!++
     days.push(dayNumber(start))
-    dayKm[dayNumber(start) - firstDay]! += entry.distanceKm
-    if (!longestTrip || entry.distanceKm > longestTrip.distanceKm) longestTrip = entry
+    dayKm[dayNumber(start) - firstDay]! += km
+    if (!longestTrip || km > longestTripKm) {
+      longestTrip = entry
+      longestTripKm = km
+    }
     const destination = destinationOf(entry)
     if (destination) destinations.set(destination, (destinations.get(destination) ?? 0) + 1)
   }
@@ -132,6 +141,7 @@ export function reviewYear(
     daysDriven: new Set(days).size,
     longestStreakDays: longestRun(days),
     longestTrip,
+    longestTripKm,
     months,
     busiestMonth: trips === 0 ? null : mostCommon(months.map((m) => m.distanceKm)),
     favouriteWeekday: mostCommon(weekdays),

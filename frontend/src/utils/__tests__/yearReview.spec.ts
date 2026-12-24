@@ -21,6 +21,8 @@ function trip(id: number, start: string, minutes: number, km: number, to = 'Utre
     startedAt: startedAt.toISOString(),
     endedAt: new Date(startedAt.getTime() + minutes * 60_000).toISOString(),
     distanceKm: km,
+    odometerStartKm: null,
+    odometerEndKm: null,
     notes: to,
   })
 }
@@ -70,6 +72,27 @@ describe('reviewYear', () => {
     expect(review.distanceKm).toBe(210)
     expect(review.drivingMinutes).toBe(150)
     expect(review.daysDriven).toBe(4)
+  })
+
+  it("counts a trip's distance on the odometer, as the trip log does, where it has one", () => {
+    const review = reviewYear(
+      [
+        trip(1, '2026-03-02T08:00:00', 30, 115),
+        // GPS cuts the corners: 112.3 km of fixes on 120 km of road.
+        {
+          ...trip(2, '2026-03-03T08:00:00', 90, 112.3),
+          odometerStartKm: 12000,
+          odometerEndKm: 12120,
+        },
+      ],
+      2026,
+      byNotes,
+    )
+    expect(review.distanceKm).toBe(235)
+    expect(review.months[2]!.distanceKm).toBe(235)
+    expect(review.dayKm[61]).toBe(120)
+    expect(review.longestTrip?.id).toBe(2)
+    expect(review.longestTripKm).toBe(120)
   })
 
   it('finds the longest trip, run of days, busiest month and favourite weekday', () => {

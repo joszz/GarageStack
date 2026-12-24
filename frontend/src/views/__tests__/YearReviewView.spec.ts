@@ -31,6 +31,8 @@ function trip(id: number, start: Date, km: number) {
     startedAt: start.toISOString(),
     endedAt: new Date(start.getTime() + 30 * 60_000).toISOString(),
     distanceKm: km,
+    odometerStartKm: null,
+    odometerEndKm: null,
     endPlace: {
       road: null,
       houseNumber: null,
