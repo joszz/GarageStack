@@ -56,6 +56,19 @@ describe('intervalUsed', () => {
     expect(intervalUsed({ ...item, daysRemaining: 36 })).toBeCloseTo(0.9, 1)
   })
 
+  it("goes by the interval's own days, so the bar is as full as the status says", () => {
+    const halfYear = {
+      ...item,
+      intervalKm: null,
+      intervalMonths: 6,
+      lastServiceDate: '2026-03-01T00:00:00Z',
+      nextDueDate: '2026-09-01T00:00:00Z',
+    }
+    expect(intervalUsed({ ...halfYear, daysRemaining: 184 })).toBe(0)
+    expect(intervalUsed({ ...halfYear, daysRemaining: 92 })).toBeCloseTo(0.5)
+    expect(intervalUsed({ ...halfYear, daysRemaining: 0 })).toBe(1)
+  })
+
   it('stays between nothing and all of it, and is unknown while neither counts', () => {
     expect(intervalUsed({ ...item, kmRemaining: -500 })).toBe(1)
     expect(intervalUsed({ ...item, kmRemaining: 10500, daysRemaining: null })).toBe(0)
