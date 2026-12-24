@@ -239,8 +239,14 @@ describe('NotificationPanel car filter', () => {
   const titles = (wrapper: ReturnType<typeof mountPanel>) =>
     wrapper.findAll('.notif-item__title').map((n) => n.text())
 
-  function chip(wrapper: ReturnType<typeof mountPanel>, label: string) {
-    return wrapper.findAll('.toggle-chip').find((b) => b.text() === label)
+  const cars = (wrapper: ReturnType<typeof mountPanel>) =>
+    wrapper.get<HTMLSelectElement>('.notif-panel__cars')
+
+  async function chooseCar(wrapper: ReturnType<typeof mountPanel>, label: string) {
+    const option = cars(wrapper)
+      .findAll('option')
+      .find((o) => o.text() === label)!
+    await cars(wrapper).setValue(option.element.value)
   }
 
   const footer = (wrapper: ReturnType<typeof mountPanel>, text: string) =>
@@ -283,10 +289,10 @@ describe('NotificationPanel car filter', () => {
     useVehicleStore().vehicles = [first, second]
     const wrapper = mountPanel({ notifications: [hs, mg4, account] })
 
-    expect(chip(wrapper, en.notifications.scopeAll)!.attributes('aria-pressed')).toBe('true')
+    expect(cars(wrapper).element.selectedOptions[0]!.text).toBe(en.notifications.scopeAll)
     expect(titles(wrapper)).toEqual(['HS tyre', 'MG4 tyre', 'MG sign-in failed'])
 
-    await chip(wrapper, 'MG4')!.trigger('click')
+    await chooseCar(wrapper, 'MG4')
 
     expect(titles(wrapper)).toEqual(['MG4 tyre', 'MG sign-in failed'])
     wrapper.unmount()
@@ -296,7 +302,7 @@ describe('NotificationPanel car filter', () => {
     useVehicleStore().vehicles = [first, second]
     const wrapper = mountPanel({ notifications: [hs, mg4, account] })
 
-    await chip(wrapper, 'MG HS')!.trigger('click')
+    await chooseCar(wrapper, 'MG HS')
     await confirmInFooter(wrapper, en.notifications.archiveAll, en.notifications.confirmArchiveAll)
     await confirmInFooter(wrapper, en.notifications.deleteAll, en.notifications.confirmDeleteAll)
 
@@ -309,7 +315,7 @@ describe('NotificationPanel car filter', () => {
     const vehicles = useVehicleStore()
     vehicles.vehicles = [first, second]
     const wrapper = mountPanel({ notifications: [hs, mg4, account] })
-    await chip(wrapper, 'MG4')!.trigger('click')
+    await chooseCar(wrapper, 'MG4')
 
     vehicles.vehicles = [first]
     await flushPromises()
@@ -325,7 +331,7 @@ describe('NotificationPanel car filter', () => {
     const wrapper = mountPanel({ notifications: [hs, mg4] })
 
     await footer(wrapper, en.notifications.deleteAll)!.trigger('click')
-    await chip(wrapper, 'MG4')!.trigger('click')
+    await chooseCar(wrapper, 'MG4')
 
     expect(footer(wrapper, en.notifications.confirmDeleteAll)).toBeUndefined()
     await footer(wrapper, en.notifications.deleteAll)!.trigger('click')
@@ -336,7 +342,7 @@ describe('NotificationPanel car filter', () => {
   it('opens on all cars again', async () => {
     useVehicleStore().vehicles = [first, second]
     const wrapper = mountPanel({ notifications: [hs, mg4] })
-    await chip(wrapper, 'MG4')!.trigger('click')
+    await chooseCar(wrapper, 'MG4')
 
     await wrapper.setProps({ open: false })
     await wrapper.setProps({ open: true })
