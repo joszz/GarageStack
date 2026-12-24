@@ -1586,7 +1586,13 @@
     "expectedAt": "Esperado, a los {distance}",
     "climate": "Climatización encendida",
     "apk": "Vence la ITV",
-    "registration": "Matriculación"
+    "registration": "Matriculación",
+    "week": "Los próximos siete días",
+    "forecastSource": "Pronóstico: Open-Meteo.com",
+    "coldest": "Más frío {temperature}",
+    "warmest": "Más cálido {temperature}",
+    "rainChance": "{percent}% de probabilidad de lluvia",
+    "frost": "Helada"
   },
   "climateSchedules": {
     "title": "Programación del climatizador",

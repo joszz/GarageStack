@@ -84,7 +84,9 @@ function onClock(
  * in Dutch. Thousands are grouped only when asked for, as on the odometer.
  */
 export function formatNumber(value: number, decimals = 1, grouped = false): string {
-  return value.toLocaleString(numberLocale(), {
+  // What rounds to zero is zero: "0", never "-0".
+  const shown = Number(value.toFixed(decimals)) === 0 ? 0 : value
+  return shown.toLocaleString(numberLocale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     useGrouping: grouped,

@@ -99,7 +99,7 @@ internal static class ApiReferenceText
         ["Export"] = "Everything GarageStack keeps, as one zip.",
         ["Logs"] = "The API's and the Worker's log entries, as the log viewer pages through them.",
         ["Updates"] = "Whether a newer GarageStack release is out.",
-        ["Weather"] = "Whether the weather forecast for where the car is parked is fetched (WEATHER_ENABLED).",
+        ["Weather"] = "The weather forecast for where the car is parked: whether it is fetched (WEATHER_ENABLED), and the coming week's.",
         ["Gateway"] = "Whether the SAIC gateway is signed in to the MG account: when it is not, no car sends data, whatever the car itself is doing.",
         ["Diagnostics"] = "Errors the web app ran into in the browser, for the API's log, and an anonymized zip to attach to a bug report.",
         ["Widget"] = "The car's status in one call, for a Homepage dashboard widget.",

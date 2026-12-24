@@ -1586,7 +1586,13 @@
     "expectedAt": "Expected, at {distance}",
     "climate": "Climate on",
     "apk": "APK expires",
-    "registration": "Registration"
+    "registration": "Registration",
+    "week": "The next seven days",
+    "forecastSource": "Forecast: Open-Meteo.com",
+    "coldest": "Coldest {temperature}",
+    "warmest": "Warmest {temperature}",
+    "rainChance": "{percent}% chance of rain",
+    "frost": "Freezing"
   },
   "climateSchedules": {
     "title": "Climate schedules",
