@@ -34,8 +34,14 @@ export function useYearReview(year: Ref<number>) {
     entries.value = []
     days.value = []
     error.value = null
-    if (!vin) return
     loading.value = true
+    if (!vin) {
+      // Opened by its address, so no other page has asked for the cars yet. The one that comes in
+      // loads its year (the watch below).
+      await vehicleStore.fetchVehicles()
+      if (!vehicleStore.activeVin) loading.value = false
+      return
+    }
     try {
       const { from, to } = yearBounds(asked)
       // The daily rows stop at today: the API has none for days still to come.

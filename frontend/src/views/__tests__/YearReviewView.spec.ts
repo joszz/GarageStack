@@ -44,12 +44,12 @@ function trip(id: number, start: Date, km: number) {
   })
 }
 
-async function mountView() {
+async function mountView(vehicles = [{ id: 1, vin: VIN } as Vehicle]) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: { render: () => null } }],
   })
-  useVehicleStore().vehicles = [{ id: 1, vin: VIN } as Vehicle]
+  useVehicleStore().vehicles = vehicles
   const wrapper = mount(YearReviewView, {
     global: {
       plugins: [i18n, router],
@@ -162,5 +162,18 @@ describe('YearReviewView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toBe(en.yearReview.shareFailed)
     expect(shareOrSave).not.toHaveBeenCalled()
+  })
+
+  // From a bookmark, say: the other pages ask for the cars themselves.
+  it('asks for the cars when it is the first page opened', async () => {
+    const list = vi
+      .spyOn(vehicleApi, 'list')
+      .mockResolvedValue([{ id: 1, vin: VIN, model: 'MG4' } as Vehicle])
+
+    const wrapper = await mountView([])
+
+    expect(list).toHaveBeenCalledOnce()
+    expect(wrapper.text()).toContain('150')
+    expect(wrapper.text()).not.toContain(en.yearReview.empty.replace('{year}', '2026'))
   })
 })
