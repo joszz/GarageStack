@@ -322,6 +322,7 @@ public static class VehicleEndpoints
 /// <c>SupportsTargetSoc</c> says whether the car takes a charge target, by the gateway's own test.
 /// <c>HasPowerTailgate</c> says whether the boot can be opened and closed: what the user set, else
 /// what the car's codes report.
+/// <c>Name</c> is what the user calls the car, null while it goes by its model.
 /// <c>SeatHeatingMaxLevel</c> is the highest level the front seats' heating can be switched to
 /// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
 /// <c>HasSteeringWheelHeating</c> says whether the steering wheel heating can be switched remotely:
@@ -332,6 +333,7 @@ public static class VehicleEndpoints
 public record VehicleListItemDto(
     int Id,
     string Vin,
+    string? Name,
     string? Model,
     string? Series,
     DateTime CreatedAt,
@@ -348,7 +350,8 @@ public record VehicleListItemDto(
     {
         var effective = VehicleSettingsResolver.Resolve(vehicle, defaults);
         return new VehicleListItemDto(
-            vehicle.Id, vehicle.Vin, vehicle.Model, vehicle.Series, vehicle.CreatedAt, effective.DetectedVehicleType,
+            vehicle.Id, vehicle.Vin, vehicle.Settings?.Name, vehicle.Model, vehicle.Series, vehicle.CreatedAt,
+            effective.DetectedVehicleType,
             vehicle.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
             VehicleTypeHelper.SupportsTargetSoc(vehicle), VehicleEquipment.HasPowerTailgate(vehicle),
             VehicleEquipment.SeatHeatingMaxLevel(vehicle), VehicleEquipment.HasSteeringWheelHeating(vehicle),

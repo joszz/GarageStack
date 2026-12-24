@@ -450,4 +450,22 @@
   <data name="AutoLockFailedBody" xml:space="preserve">
     <value>Seu carro está estacionado e destrancado, e não foi possível trancá-lo automaticamente</value>
   </data>
+  <data name="CommandReasonUnreachable" xml:space="preserve">
+    <value>não foi possível alcançá-lo</value>
+  </data>
+  <data name="CommandReasonBusy" xml:space="preserve">
+    <value>ainda estava ocupado com outro comando</value>
+  </data>
+  <data name="CommandReasonNotLocked" xml:space="preserve">
+    <value>não estava trancado</value>
+  </data>
+  <data name="CommandReasonUnavailable" xml:space="preserve">
+    <value>o serviço da MG não estava disponível</value>
+  </data>
+  <data name="CommandReasonSignIn" xml:space="preserve">
+    <value>não foi possível entrar na conta da MG</value>
+  </data>
+  <data name="CommandReasonNoReply" xml:space="preserve">
+    <value>o serviço da MG não deu uma resposta válida</value>
+  </data>
 </root>

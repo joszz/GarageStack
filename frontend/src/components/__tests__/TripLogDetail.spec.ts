@@ -41,6 +41,7 @@ beforeEach(() => {
 const car: Vehicle = {
   id: 1,
   vin: 'FAKEVN00000000001',
+  name: null,
   model: 'Test car',
   series: null,
   createdAt: '2026-01-01T00:00:00Z',
@@ -135,7 +136,7 @@ describe('TripLogDetail', () => {
   })
 
   it('shows the odometer at either end under the distance', () => {
-    expect(mountDetail(logEntry()).find('.detail-figure__note').text()).toBe('24010.0 - 24052.5')
+    expect(mountDetail(logEntry()).find('.detail-figure__note').text()).toBe('24,010.0 - 24,052.5')
     expect(
       mountDetail(logEntry({ odometerEndKm: null }))
         .find('.detail-figure__note')

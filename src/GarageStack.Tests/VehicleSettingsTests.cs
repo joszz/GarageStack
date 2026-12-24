@@ -41,6 +41,41 @@ public class VehicleSettingsTests
         Assert.Equal(40, effective.ClimateRunMinutes);
     }
 
+    [Fact]
+    public void Check_NameUpToThirtyCharacters_IsTaken_AndALongerOneRefused()
+    {
+        Assert.Null(VehicleSettingsRules.Check(Car(ElectricConfig), new VehicleSettings { Name = new string('a', 30) }, Configured));
+
+        var refusal = VehicleSettingsRules.Check(Car(ElectricConfig), new VehicleSettings { Name = new string('a', 31) }, Configured);
+        Assert.Equal(VehicleSettingsRules.NameTooLongCode, refusal?.Code);
+    }
+
+    [Theory]
+    [InlineData("""{"name":"  Urban "}""", "Urban")]
+    [InlineData("""{"name":"  "}""", null)]
+    [InlineData("""{"name":null}""", null)]
+    [InlineData("""{"lowEvPercent":20}""", "Old name")]
+    public void ApplyPatch_Name_IsTrimmed_AndClearedWhenEmpty(string body, string? expected)
+    {
+        var (updated, refusal) = VehicleSettingsEndpoints.ApplyPatch(
+            JsonDocument.Parse(body).RootElement, new VehicleSettings { Name = "Old name" });
+
+        Assert.Null(refusal);
+        Assert.Equal(expected, updated!.Name);
+    }
+
+    [Fact]
+    public void ToDto_NamesMgsOwnNameAsTheDefault()
+    {
+        var car = Car(ElectricConfig, new VehicleSettings { Name = "Urban" });
+        car.Model = "MG4 EV URBAN 2025 BLACK PEARL";
+
+        var dto = VehicleSettingsEndpoints.ToDto(car, Configured);
+
+        Assert.Equal("Urban", dto.Values.Name);
+        Assert.Equal("MG4 EV URBAN 2025 BLACK PEARL", dto.Defaults.Name);
+    }
+
     [Theory]
     [InlineData(25)]
     [InlineData(10.5)]

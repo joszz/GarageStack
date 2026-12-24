@@ -29,6 +29,7 @@ import { carLocation } from '@/utils/carLocation'
 import { buildTripRow } from '@/utils/tripRows'
 import { distanceWeightedSamples } from '@/utils/heatSamples'
 import type { GeoPoint } from '@/services/mapApi'
+import { vehicleName } from '@/utils/vehicleLabels'
 import { DEFAULT_MAP_CENTER, type LeafletMap } from '@/utils/leaflet'
 import '@/assets/map.css'
 import '@/assets/tripLines.css'
@@ -348,7 +349,7 @@ watch(
 const carAddress = computed(() =>
   addressLabel(placeFor(parkedCarLatLng.value?.lat, parkedCarLatLng.value?.lng, 'address')),
 )
-const carLabel = computed(() => store.activeVehicle?.model ?? store.activeVin)
+const carLabel = computed(() => (store.activeVehicle ? vehicleName(store.activeVehicle) : null))
 
 // Leaflet must remeasure the rendered content before it can auto-pan an open popup.
 watch(

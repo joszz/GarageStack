@@ -16,7 +16,7 @@ The server only reads. It offers these tools, and nothing that sends a command, 
 
 | Tool | What it answers |
 | --- | --- |
-| `list_vehicles` | The cars: VIN, model, drivetrain (hev, phev, bev), battery size |
+| `list_vehicles` | The cars: VIN, your own name for it, model, drivetrain (hev, phev, bev), battery size |
 | `get_vehicle_status` | How the car stands now: charge or fuel and range, charging, locks, open doors and windows, climate, temperatures, 12 V battery, tyre pressures, position and where it parked, the APK, recalls, next maintenance and last trip |
 | `get_trips` | The saved trips in a period: times, distance, start and end coordinates, the address where the trip log has looked it up, speeds, fuel (plain hybrids), purpose and notes |
 | `get_trip_route` | One trip's GPS points with their times and speeds, thinned to 300 |

@@ -19,6 +19,7 @@ const VIN = 'FAKEVN00000000001'
 const car: Vehicle = {
   id: 1,
   vin: VIN,
+  name: null,
   model: 'Test car',
   series: null,
   createdAt: '2026-01-01T00:00:00Z',

@@ -1,4 +1,4 @@
-import { apiUrl, request, requestJson, send } from '@/services/apiCore'
+import { apiUrl, request, requestJson, send, SIGN_OUT_REQUEST_TIMEOUT_MS } from '@/services/apiCore'
 
 export interface LoginResponse {
   username: string
@@ -31,7 +31,10 @@ export const authApi = {
   config: () => request<AuthConfigResponse>('/api/auth/config'),
   login: (username: string, password: string, rememberMe = false) =>
     requestJson<LoginResponse>('/api/auth/login', 'POST', { username, password, rememberMe }),
-  logout: () => send('/api/auth/logout', 'POST'),
+  logout: () =>
+    send('/api/auth/logout', 'POST', undefined, {
+      signal: AbortSignal.timeout(SIGN_OUT_REQUEST_TIMEOUT_MS),
+    }),
   me: (signal?: AbortSignal) => request<MeResponse>('/api/auth/me', { signal }),
   /** Signs out every other session of the account; this one stays signed in. */
   signOutOthers: () => send('/api/auth/sessions/sign-out-others', 'POST'),

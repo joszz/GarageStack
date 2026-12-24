@@ -14,7 +14,7 @@ namespace GarageStack.Api.Mcp;
 internal sealed class VehicleTools(McpContext context, IVehicleRepository vehicles, ITelemetryRepository telemetry, VehicleFactsService facts)
 {
     [McpServerTool(Name = "list_vehicles", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
-    [Description("List the cars in GarageStack: VIN, model, drivetrain (hev, phev, bev) and battery size. Other tools take one of these VINs; with a single car they can be left out.")]
+    [Description("List the cars in GarageStack: VIN, the user's own name for it (null when not given), model, drivetrain (hev, phev, bev) and battery size. Other tools take one of these VINs; with a single car they can be left out.")]
     public async Task<IReadOnlyList<VehicleListItemDto>> ListVehicles(CancellationToken ct) =>
         [.. (await vehicles.GetAllAsync(ct)).Select(v => VehicleListItemDto.From(v, context.Defaults))];
 

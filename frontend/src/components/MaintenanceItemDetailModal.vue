@@ -124,7 +124,7 @@ async function deleteItem() {
       </section>
 
       <section v-if="connection.reachable" class="detail-modal__section">
-        <h4 class="detail-modal__section-title">{{ t('maintenance.logService') }}</h4>
+        <h3 class="detail-modal__section-title">{{ t('maintenance.logService') }}</h3>
         <form class="form-stack maintenance-log-form" @submit.prevent="submitLog">
           <div class="form-row">
             <div class="form-group">
@@ -176,14 +176,14 @@ async function deleteItem() {
       </section>
 
       <section class="detail-modal__section">
-        <h4 class="detail-modal__section-title">{{ t('maintenance.history') }}</h4>
+        <h3 class="detail-modal__section-title">{{ t('maintenance.history') }}</h3>
         <p v-if="historyError" class="text-danger text-sm" role="alert">{{ historyError }}</p>
         <p v-if="logEntries.length === 0" class="text-muted text-sm">
           {{ t('maintenance.noHistory') }}
         </p>
         <ul v-else class="maintenance-history">
           <li v-for="entry in logEntries" :key="entry.id" class="maintenance-history__row">
-            <span>{{ formatDate(entry.performedAt) }}</span>
+            <span>{{ formatDate(localDay(entry.performedAt)) }}</span>
             <span v-if="entry.odometerKm != null" class="text-muted">
               {{ units.format('distance', entry.odometerKm, ODOMETER_FORMAT) }}
             </span>

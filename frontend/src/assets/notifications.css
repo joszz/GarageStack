@@ -63,8 +63,9 @@
   white-space: nowrap;
 }
 
-/* The car filter, with two or more cars: above the list, wrapping on a narrow phone. */
+/* The car filter, with two or more cars: a line of its own above the list. */
 .notif-panel__cars {
+  width: 100%;
   margin-bottom: 0.75rem;
 }
 
@@ -134,6 +135,13 @@
   display: flex;
   gap: 0.25rem;
   flex-shrink: 0;
+}
+
+/* Apart enough that what a finger can hit around each button (main.css) does not overlap. */
+@media (pointer: coarse) {
+  .notif-item__actions {
+    gap: 8px;
+  }
 }
 
 /* The row is already the raised surface, so a button lights up in the dialog's own one. */

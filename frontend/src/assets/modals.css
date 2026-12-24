@@ -171,6 +171,13 @@
   display: none;
 }
 
+/* How a command sent from the footer is doing: a line of its own above the buttons, so a long text
+   does not push one of them to the next line. */
+.detail-modal__footer .detail-modal__footer-status {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
 .detail-modal__section + .detail-modal__section {
   margin-top: 1rem;
   padding-top: 1rem;

@@ -90,6 +90,12 @@ describe('LoginView', () => {
 
   // ── Sign-in methods ───────────────────────────────────────────────────────
 
+  it('has a main landmark and a heading, as the pages of the app do', async () => {
+    const wrapper = await mountLogin(passwordConfig)
+
+    expect(wrapper.find('main h1').text()).toBe(en.auth.login)
+  })
+
   it('shows the single sign-on button with the provider name when OIDC is enabled', async () => {
     const wrapper = await mountLogin(oidcConfig)
 
@@ -257,5 +263,25 @@ describe('LoginView', () => {
     const wrapper = await mountLogin(oidcConfig)
 
     expect(wrapper.text()).toContain('Single sign-on failed')
+  })
+
+  // The provider's new session would be the one that ends, once the server answers again.
+  it('does not leave for the provider while an earlier sign-out cannot be finished', async () => {
+    localStorage.setItem('garagestack-logout-pending', '1')
+    vi.mocked(authApi.logout).mockRejectedValue(new TypeError('Failed to fetch'))
+    const wrapper = await mountLogin(oidcConfig)
+
+    await wrapper.get('[data-testid="oidc-login"]').trigger('click')
+    await flushPromises()
+
+    expect(vi.mocked(redirectTo)).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain(en.auth.apiUnreachable)
+
+    vi.mocked(authApi.logout).mockResolvedValue(undefined)
+    await wrapper.get('[data-testid="oidc-login"]').trigger('click')
+    await flushPromises()
+
+    expect(vi.mocked(redirectTo)).toHaveBeenCalledOnce()
+    localStorage.clear()
   })
 })

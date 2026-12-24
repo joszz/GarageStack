@@ -21,5 +21,6 @@ export const pushApi = {
       includedCategories,
       excludedCategoriesByVehicle,
     }),
-  unsubscribe: (endpoint: string) => send('/api/push/unsubscribe', 'POST', { endpoint }),
+  unsubscribe: (endpoint: string, signal?: AbortSignal) =>
+    send('/api/push/unsubscribe', 'POST', { endpoint }, { signal }),
 }

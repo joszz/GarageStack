@@ -20,6 +20,9 @@ name: garagestack
 # The few defaults below are this deployment's own: its service names and plain HTTP.
 x-dotnet-environment: &dotnet-environment
   ASPNETCORE_ENVIRONMENT: "Production"
+  # The zone "today" and the times in notifications follow. Without a value, so that Compose leaves
+  # it out when it is not set: an empty one would be UTC, whatever zone the container has.
+  TZ:
   DEBUG_LOGS: "${DEBUG_LOGS:-}"
   LOG_RETAINED_FILES: "${LOG_RETAINED_FILES:-}"
   ConnectionStrings__DefaultConnection: "Host=${POSTGRES_HOST:-postgres};Port=${POSTGRES_PORT:-5432};Database=${POSTGRES_DB:-garagestack};Username=${POSTGRES_USER:-garagestack};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file, see .env.example}"
