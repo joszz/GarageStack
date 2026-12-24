@@ -6,12 +6,14 @@ import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { reloadTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { formatNumber } from '@/utils/format'
-import type { VehicleSettingsValues } from '@/services/vehicleApi'
+import { vehicleName } from '@/utils/vehicleLabels'
+import { VEHICLE_NAME_MAX_LENGTH, type VehicleSettingsValues } from '@/services/vehicleApi'
 import { numberFields, type NumberField } from './vehicleSettingsFields'
 import SettingsToggle from '../SettingsToggle.vue'
 
-// The car's own battery size, tyre bands and alert levels, kept on the server so the Worker's
-// alerts follow them too. An empty field takes the deployment's default, shown as its placeholder.
+// The car's own name, battery size, tyre bands and alert levels, kept on the server so the Worker's
+// notifications follow them too. An empty field takes MG's name for the car or the deployment's
+// default, shown as its placeholder.
 const { t } = useI18n()
 const errorMessage = useErrorMessage()
 const units = useUnits()
@@ -27,10 +29,11 @@ const draft = reactive<Record<NumberField, number | string>>(
   Object.fromEntries(numberFields.map((f) => [f.key, ''])) as Record<NumberField, number | string>,
 )
 
-const carName = computed(() => {
-  const car = vehicleStore.activeVehicle
-  return car?.model ?? car?.series ?? car?.vin ?? ''
-})
+const nameDraft = ref('')
+
+const carName = computed(() =>
+  vehicleStore.activeVehicle ? vehicleName(vehicleStore.activeVehicle) : '',
+)
 
 // A plain hybrid has no battery setting: its buffer is not the pack the kWh figures are about.
 const visibleFields = computed(() =>
@@ -69,6 +72,7 @@ function label(key: NumberField): string {
 
 function reset() {
   const values = vehicleStore.vehicleSettings?.values
+  nameDraft.value = values?.name ?? ''
   for (const field of numberFields)
     draft[field.key] = toShown(field.key, values?.[field.key] ?? null)
 }
@@ -95,6 +99,8 @@ watch(
 const changes = computed((): Partial<VehicleSettingsValues> => {
   const saved = vehicleStore.vehicleSettings?.values
   const out: Partial<VehicleSettingsValues> = {}
+  const name = nameDraft.value.trim() || null
+  if (name !== (saved?.name ?? null)) out.name = name
   for (const field of visibleFields.value) {
     const typed = draft[field.key]
     if (typed === toShown(field.key, saved?.[field.key] ?? null)) continue
@@ -132,6 +138,18 @@ async function save() {
   >
     <template #control>
       <form class="vehicle-settings-form" novalidate @submit.prevent="save">
+        <div class="form-group vehicle-settings-form__name">
+          <label for="vehicle-setting-name">{{ t('settings.vehicleSettings.fields.name') }}</label>
+          <input
+            id="vehicle-setting-name"
+            v-model="nameDraft"
+            class="form-control"
+            type="text"
+            autocomplete="off"
+            :maxlength="VEHICLE_NAME_MAX_LENGTH"
+            :placeholder="vehicleStore.vehicleSettings?.defaults.name ?? ''"
+          />
+        </div>
         <div v-for="field in visibleFields" :key="field.key" class="form-group">
           <label :for="`vehicle-setting-${field.key}`">{{ label(field.key) }}</label>
           <input

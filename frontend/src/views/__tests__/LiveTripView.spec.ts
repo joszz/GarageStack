@@ -52,6 +52,12 @@ describe('LiveTripView', () => {
     expect(wrapper.find('.map-stub').exists()).toBe(false)
   })
 
+  it('has a main landmark and a heading, as the pages of the app do', async () => {
+    vi.spyOn(liveTripApi, 'read').mockResolvedValue(base)
+
+    expect((await mountView()).find('main [role=heading]').text()).toBe(en.liveTrip.title)
+  })
+
   it('shows the car on the map while it drives', async () => {
     vi.spyOn(liveTripApi, 'read').mockResolvedValue({
       ...base,

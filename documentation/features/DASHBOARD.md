@@ -43,7 +43,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | Card | Shows | Cars |
 | --- | --- | --- |
 | Odometer | Total distance driven | All |
-| Daily Distance | Distance driven today | All |
+| Daily Distance | Distance driven today, by the car's own counter. An MG4 starts it, and the energy, again at every charge; the statistics add the whole day up | All |
 | Daily Energy | Energy used today in kWh, or fuel in litres on an HEV. On a PHEV once `HV_BATTERY_CAPACITY_KWH` is set | All |
 | Efficiency Today | Today's energy consumption in your unit, or fuel consumption on an HEV | All |
 | Active Trip | Distance of the trip being driven, or of the last one while parked | All |

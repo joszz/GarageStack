@@ -84,10 +84,12 @@ onUnmounted(clear)
 </script>
 
 <template>
-  <div class="live-trip">
+  <main class="live-trip">
     <header class="live-trip__header">
       <BrandLogo tile class="live-trip__brand">
-        <span class="live-trip__title">{{ t('liveTrip.title') }}</span>
+        <span class="live-trip__title" role="heading" aria-level="1">{{
+          t('liveTrip.title')
+        }}</span>
       </BrandLogo>
       <div class="live-trip__status">
         <p role="status" aria-live="polite">
@@ -115,5 +117,5 @@ onUnmounted(clear)
     <p v-else class="live-trip__empty text-muted">
       <font-awesome-icon :icon="trip?.state === 'ended' ? 'flag-checkered' : 'car'" />
     </p>
-  </div>
+  </main>
 </template>

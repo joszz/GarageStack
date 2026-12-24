@@ -28,10 +28,11 @@ internal sealed class ChargingTools(McpContext context, ITelemetryRepository tel
         var sessions = (await telemetry.GetChargeSessionsAsync(vehicle.Id, start, end, ct))
             .OrderByDescending(s => s.StartedAt)
             .ToList();
+        var energyScale = await context.EnergyScaleAsync(vehicle, telemetry, ct);
         return new McpChargeSessions(
             period.First, period.Last, sessions.Count,
-            McpTime.Round(sessions.Sum(s => s.BatteryEnergyGainedKwh ?? 0), 1),
-            [.. sessions.Select(s => McpChargeSession.From(s, period))],
+            McpTime.Round(sessions.Sum(s => s.BatteryEnergyGainedKwh ?? 0) * energyScale, 1),
+            [.. sessions.Select(s => McpChargeSession.From(s, period, energyScale))],
             null);
     }
 }
@@ -54,13 +55,13 @@ internal sealed record McpChargeSession(
     double? Longitude,
     bool? Unseen)
 {
-    public static McpChargeSession From(ChargeSession s, McpPeriod period) => new(
+    public static McpChargeSession From(ChargeSession s, McpPeriod period, double? energyScale) => new(
         period.Local(s.StartedAt),
         period.Local(s.EndedAt),
         s.EndedAt is { } ended ? Math.Round((ended - s.StartedAt).TotalMinutes) : null,
         McpTime.Round(s.StartSocPercent, 0),
         McpTime.Round(s.EndSocPercent, 0),
-        McpTime.Round(s.BatteryEnergyGainedKwh, 1),
+        McpTime.Round(s.BatteryEnergyGainedKwh * energyScale, 1),
         McpTime.Round(s.MaxPowerKw, 1),
         ChargingKind.FromGateway(s.ChargingType),
         McpTime.Round(s.OdometerKm, 0),

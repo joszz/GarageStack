@@ -511,6 +511,10 @@
       "startTime": "Starttijd",
       "scheduleOnly": "Deze auto verwarmt zijn accu alleen volgens een schema: MG neemt geen verzoek aan om nu te starten."
     },
+    "doorsOpen": "Open",
+    "doorsClosed": "Gesloten",
+    "lightsOff": "Uit",
+    "windowsClosed": "Gesloten",
     "windowsOpenCount": "{n} open"
   },
   "control": {
@@ -579,7 +583,15 @@
     "accepted": "Uitgevoerd door de auto - wachten op de nieuwe status...",
     "noAnswer": "Nog geen antwoord van de auto. Misschien voert hij het nog uit; kijk over een minuut opnieuw.",
     "error": "Commando mislukt",
-    "rejected": "De auto heeft het commando niet uitgevoerd"
+    "rejected": "De auto heeft het commando niet uitgevoerd",
+    "reason": {
+      "unreachable": "De auto was niet bereikbaar. Misschien slaapt hij of heeft hij geen bereik: probeer het zo opnieuw.",
+      "busy": "De auto is nog bezig met een ander commando. Probeer het zo opnieuw.",
+      "notLocked": "De auto moet eerst vergrendeld zijn.",
+      "unavailable": "De dienst van MG is nu niet beschikbaar. Probeer het later opnieuw.",
+      "signIn": "GarageStack kon niet inloggen op het MG-account.",
+      "noReply": "De dienst van MG gaf geen bruikbaar antwoord. Probeer het later opnieuw."
+    }
   },
   "trips": {
     "title": "Ritgeschiedenis",
@@ -952,12 +964,13 @@
     },
     "vehicleSettings": {
       "title": "Instellingen voor {car}",
-      "desc": "De eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaard van de server, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
+      "desc": "De naam van deze auto in de app, en de eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaardwaarde, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
       "noDefault": "Niet ingesteld",
       "save": "Opslaan",
       "undo": "Wijzigingen ongedaan maken",
       "saved": "Opgeslagen.",
       "fields": {
+        "name": "Naam",
         "hvBatteryCapacityKwh": "Accucapaciteit (kWh)",
         "tyreLowBar": "Lage bandenspanning ({unit})",
         "tyreGoodBar": "Goede bandenspanning ({unit})",
@@ -1820,6 +1833,7 @@
         "invalidPlate": "Een kenteken bestaat uit letters en cijfers, hoogstens 8 zonder de streepjes."
       },
       "vehicleSettings": {
+        "nameTooLong": "Een naam mag hooguit 30 tekens lang zijn.",
         "outOfRange": "Een waarde valt buiten het bereik dat is toegestaan.",
         "tyreOrder": "De bandenspanningen moeten oplopen van laag via goed naar hoog.",
         "batteryOnHybrid": "Een hybride zonder stekker heeft geen eigen accucapaciteit.",

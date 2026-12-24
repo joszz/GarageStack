@@ -35,6 +35,7 @@ function vehicle(vehicleType: VehicleType): Vehicle {
   return {
     id: 1,
     vin: 'FAKEVN00000000001',
+    name: null,
     model: 'ZS EV',
     series: null,
     createdAt: '2026-01-01T00:00:00Z',

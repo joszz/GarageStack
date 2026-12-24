@@ -136,7 +136,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         v-if="start"
         :key="markerClass('start')"
         :lat-lng="start"
-        :title="t('tripEdit.markerStart')"
+        :options="{ title: t('tripEdit.markerStart') }"
         draggable
         @dragend="onDragEnd('start', $event)"
       >
@@ -152,7 +152,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         v-if="end"
         :key="markerClass('end')"
         :lat-lng="end"
-        :title="t('tripEdit.markerEnd')"
+        :options="{ title: t('tripEdit.markerEnd') }"
         draggable
         @dragend="onDragEnd('end', $event)"
       >

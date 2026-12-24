@@ -67,6 +67,7 @@ describe('useTyrePressureThresholds', () => {
       {
         id: 1,
         vin: 'FAKEVN00000000001',
+        name: null,
         model: null,
         series: null,
         createdAt: '2026-01-01T00:00:00Z',
@@ -105,6 +106,7 @@ describe('useTyrePressureThresholds', () => {
       {
         id: 1,
         vin: 'FAKEVN00000000001',
+        name: null,
         model: null,
         series: null,
         createdAt: '2026-01-01T00:00:00Z',

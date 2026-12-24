@@ -227,7 +227,7 @@ public sealed class ClimateRunService(
         ClimateRunEnd reason, string? detail, IStringLocalizer<NotificationStrings> strings) =>
         (strings["ClimateRunFailedTitle"].Value, reason switch
         {
-            ClimateRunEnd.RestartFailed when detail is not null => strings["ClimateRunFailedBodyWithDetail", detail].Value,
+            ClimateRunEnd.RestartFailed when detail is not null => strings["ClimateRunFailedBodyWithDetail", CommandReason.Describe(detail, strings)].Value,
             ClimateRunEnd.RestartFailed => strings["ClimateRunFailedBody"].Value,
             _ => strings["ClimateRunNoAnswerBody"].Value,
         });

@@ -65,6 +65,7 @@ function car(vehicleType: Vehicle['vehicleType']): Vehicle {
 const parked = {
   recordedAt: '2026-10-19T10:00:00Z',
   evSocPercent: 71,
+  lightsSide: false,
   fuelLevelPercent: null,
   fuelRangeKm: null,
   odometerKm: 24852,

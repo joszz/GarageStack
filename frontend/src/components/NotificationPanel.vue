@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import SettingsTabs from './SettingsTabs.vue'
 import ConfirmButton from './ConfirmButton.vue'
-import ChipGroup from './ChipGroup.vue'
 import type { AppNotification } from '@/services/notificationsApi'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useRelativeTime } from '@/composables/useRelativeTime'
@@ -15,7 +14,6 @@ import { useVehicleStore } from '@/stores/vehicle'
 import { scrollParent } from '@/utils/viewport'
 import { vehicleLabels } from '@/utils/vehicleLabels'
 import { shownForCar } from '@/utils/notificationCategories'
-import type { ChipOption } from '@/utils/chips'
 
 const PAGE_SIZE = 10
 
@@ -102,12 +100,13 @@ const activeTab = ref<NotificationTab>('active')
 // whatever was chosen before, so a one-car account always sees every notification.
 const ALL_CARS = 'all'
 const carChoice = ref<string>(ALL_CARS)
-const carOptions = computed((): ChipOption<string>[] => [
+// A list to pick from, as in the settings' notification types: MG's names for its cars run to
+// "MG4 EV URBAN 2025 BLACK PEARL", and a chip each would stack them up on a phone.
+const carOptions = computed((): { value: string; label: string }[] => [
   { value: ALL_CARS, label: t('notifications.scopeAll') },
   ...vehicleLabels(vehicleStore.vehicles).map((car) => ({
     value: String(car.id),
     label: car.label,
-    icon: 'car',
   })),
 ])
 const carFilter = computed((): number | null =>
@@ -116,6 +115,11 @@ const carFilter = computed((): number | null =>
     ? Number(carChoice.value)
     : null,
 )
+// A car that has left the account leaves the list on all cars, not on nothing.
+const shownCar = computed({
+  get: () => (carFilter.value === null ? ALL_CARS : String(carFilter.value)),
+  set: (choice) => (carChoice.value = choice),
+})
 const carNotifications = computed(() =>
   props.notifications.filter((n) => shownForCar(n, carFilter.value)),
 )
@@ -195,13 +199,16 @@ watch([activeTab, carFilter], async () => {
       </button>
     </div>
 
-    <ChipGroup
+    <select
       v-if="vehicleStore.hasMultipleVehicles"
-      v-model="carChoice"
-      class="notif-panel__cars"
-      :options="carOptions"
-      :group-label="t('notifications.scope')"
-    />
+      v-model="shownCar"
+      class="form-select notif-panel__cars"
+      :aria-label="t('notifications.scope')"
+    >
+      <option v-for="option in carOptions" :key="option.value" :value="option.value">
+        {{ option.label }}
+      </option>
+    </select>
 
     <!-- One panel, holding the chosen tab's list. -->
     <div

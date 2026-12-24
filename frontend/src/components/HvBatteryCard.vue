@@ -198,7 +198,6 @@ function setChargeTarget() {
           :aria-pressed="isActiveLimit(limit.value)"
           :pending="isPending('charge-limit')"
           :sending="sending === 'charge-limit'"
-          :show-pending-label="false"
           :label="limit.label"
           @click="setChargeLimit(limit.value)"
         />

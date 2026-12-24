@@ -9,6 +9,12 @@ import { DetailModalStub } from './stubs'
 import type { ClimateRun } from '@/services/climateRunApi'
 import type { Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
+import type { CommandOutcome, PendingState } from '@/composables/useVehicleCommand'
+
+const commandState = vi.hoisted(() => ({
+  pending: {} as Record<string, PendingState>,
+  lastResult: null as CommandOutcome | null,
+}))
 
 const send = vi.fn<(...args: unknown[]) => Promise<boolean>>().mockResolvedValue(true)
 const push = vi.fn<(to: unknown) => void>()
@@ -81,8 +87,9 @@ function run(overrides: Partial<ClimateRun> = {}): ClimateRun {
 vi.mock('@/composables/useVehicleCommand', () => ({
   useVehicleCommand: () => ({
     sending: ref(null),
-    lastResult: ref(null),
-    isPending: () => false,
+    lastResult: ref(commandState.lastResult),
+    isPending: (key: string) => key in commandState.pending,
+    pendingState: (key: string) => commandState.pending[key] ?? null,
     send,
     waitUntilSettled: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   }),
@@ -129,6 +136,42 @@ describe('ClimateDetailCard', () => {
     runApi.start.mockReset().mockResolvedValue(run())
     runApi.extend.mockReset().mockResolvedValue(run())
     carSettings.defaultMinutes = 10
+    commandState.pending = {}
+    commandState.lastResult = null
+  })
+
+  describe('while a command is on its way', () => {
+    async function openModal() {
+      const wrapper = mountCard()
+      await open(wrapper)
+      return wrapper
+    }
+
+    it('says so on a line of its own, and Apply keeps its label', async () => {
+      commandState.pending = { climate: 'sent' }
+      const wrapper = await openModal()
+
+      expect(wrapper.get('.detail-modal__footer-status').text()).toBe(en.control.pending)
+      expect(wrapper.get('.btn--pending').text()).toBe(en.common.apply)
+    })
+
+    it('goes by the one still unanswered when the car carried out another', async () => {
+      commandState.pending = { 'climate-temperature': 'accepted', climate: 'sent' }
+      expect((await openModal()).get('.detail-modal__footer-status').text()).toBe(
+        en.control.pending,
+      )
+
+      commandState.pending = { climate: 'accepted' }
+      expect((await openModal()).get('.detail-modal__footer-status').text()).toBe(
+        en.control.accepted,
+      )
+    })
+
+    it('says why the car refused, whichever command it was', async () => {
+      commandState.lastResult = { key: 'seat-left', ok: false, detail: 'vehicle asleep' }
+
+      expect((await openModal()).get('[role=alert]').text()).toContain('vehicle asleep')
+    })
   })
 
   it("offers how long to keep climate on when switching it on, starting on the car's default", async () => {

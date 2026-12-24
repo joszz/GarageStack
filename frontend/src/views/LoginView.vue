@@ -129,7 +129,8 @@ async function submitLogin() {
 </script>
 
 <template>
-  <div class="login-page">
+  <main class="login-page">
+    <h1 class="visually-hidden">{{ t('auth.login') }}</h1>
     <section class="login-card" :aria-label="t('auth.formLabel')">
       <div class="login-card__brand">
         <BrandLogo tile class="login-card__logo">
@@ -245,5 +246,5 @@ async function submitLogin() {
         </div>
       </template>
     </section>
-  </div>
+  </main>
 </template>

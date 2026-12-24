@@ -90,6 +90,12 @@ describe('LoginView', () => {
 
   // ── Sign-in methods ───────────────────────────────────────────────────────
 
+  it('has a main landmark and a heading, as the pages of the app do', async () => {
+    const wrapper = await mountLogin(passwordConfig)
+
+    expect(wrapper.find('main h1').text()).toBe(en.auth.login)
+  })
+
   it('shows the single sign-on button with the provider name when OIDC is enabled', async () => {
     const wrapper = await mountLogin(oidcConfig)
 
