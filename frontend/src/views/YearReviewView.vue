@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/yearReview.css'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ViewHeader from '@/components/ViewHeader.vue'
 import StatusCard from '@/components/StatusCard.vue'
@@ -54,7 +54,10 @@ const longestTrip = computed(() => {
   const date = formatDate(trip.startedAt, { day: 'numeric', month: 'short' })
   const place = cityName(trip.endPlace)
   return {
-    measure: units.value.measure('distance', trip.distanceKm, { decimals: 0, grouped: true }),
+    measure: units.value.measure('distance', review.value.longestTripKm, {
+      decimals: 0,
+      grouped: true,
+    }),
     note: place ? t('yearReview.longestTripTo', { date, place }) : date,
   }
 })
@@ -128,6 +131,21 @@ const chartOptions = computed(() => {
 
 const heatmap = computed(() => heatmapDays(review.value.year, review.value.dayKm))
 
+// The squares of a whole year do not fit a phone, and the year under way opened on its first months,
+// which are empty for a car added later: it opens on today, at the right edge. A year gone by opens
+// at its start.
+const heatmapScroll = ref<HTMLElement | null>(null)
+watch(heatmapScroll, async (box) => {
+  if (!box) return
+  await nextTick()
+  if (year.value !== now.getFullYear()) return
+  // A column is a week, and the first one starts with the empty places before 1 January.
+  const { lead, days } = heatmap.value
+  const weeksSoFar = Math.ceil((lead + days.filter((day) => day.date <= now).length) / 7)
+  const weeks = Math.ceil((lead + days.length) / 7)
+  box.scrollLeft = Math.max(0, (weeksSoFar / weeks) * box.scrollWidth - box.clientWidth)
+})
+
 function dayTitle(day: HeatmapDay): string {
   const date = formatDate(day.date, { weekday: 'short', day: 'numeric', month: 'short' })
   if (day.distanceKm === 0) return date
@@ -157,7 +175,7 @@ const card = computed<ReviewCard>(() => {
     lines: [
       ...(longestTrip.value
         ? [
-            `${t('yearReview.longestTrip')}: ${units.value.format('distance', r.longestTrip!.distanceKm, { decimals: 0, grouped: true })}`,
+            `${t('yearReview.longestTrip')}: ${units.value.format('distance', r.longestTripKm, { decimals: 0, grouped: true })}`,
           ]
         : []),
       ...highlights.value.filter((h) => h.value).map((h) => `${h.label}: ${h.value}`),
@@ -304,7 +322,7 @@ async function share() {
           <font-awesome-icon icon="calendar-days" />
           {{ t('yearReview.calendar') }}
         </h2>
-        <div class="year-review__heatmap-scroll">
+        <div ref="heatmapScroll" class="year-review__heatmap-scroll">
           <div class="year-review__heatmap" role="img" :aria-label="t('yearReview.calendarLabel')">
             <span
               v-for="n in heatmap.lead"

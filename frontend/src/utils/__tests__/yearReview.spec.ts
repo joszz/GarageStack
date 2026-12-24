@@ -3,6 +3,7 @@ import type { DailyStat } from '@/services/vehicleApi'
 import type { TripLogEntry } from '@/services/tripLogApi'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import {
+  drivenInTheSouth,
   DAY_LEVELS,
   REVIEW_DESTINATIONS,
   heatmapDays,
@@ -20,6 +21,8 @@ function trip(id: number, start: string, minutes: number, km: number, to = 'Utre
     startedAt: startedAt.toISOString(),
     endedAt: new Date(startedAt.getTime() + minutes * 60_000).toISOString(),
     distanceKm: km,
+    odometerStartKm: null,
+    odometerEndKm: null,
     notes: to,
   })
 }
@@ -69,6 +72,27 @@ describe('reviewYear', () => {
     expect(review.distanceKm).toBe(210)
     expect(review.drivingMinutes).toBe(150)
     expect(review.daysDriven).toBe(4)
+  })
+
+  it("counts a trip's distance on the odometer, as the trip log does, where it has one", () => {
+    const review = reviewYear(
+      [
+        trip(1, '2026-03-02T08:00:00', 30, 115),
+        // GPS cuts the corners: 112.3 km of fixes on 120 km of road.
+        {
+          ...trip(2, '2026-03-03T08:00:00', 90, 112.3),
+          odometerStartKm: 12000,
+          odometerEndKm: 12120,
+        },
+      ],
+      2026,
+      byNotes,
+    )
+    expect(review.distanceKm).toBe(235)
+    expect(review.months[2]!.distanceKm).toBe(235)
+    expect(review.dayKm[61]).toBe(120)
+    expect(review.longestTrip?.id).toBe(2)
+    expect(review.longestTripKm).toBe(120)
   })
 
   it('finds the longest trip, run of days, busiest month and favourite weekday', () => {
@@ -136,6 +160,26 @@ describe('seasonOf', () => {
   it('puts December with the winter that follows it', () => {
     expect([11, 0, 1].map(seasonOf)).toEqual(['winter', 'winter', 'winter'])
     expect([2, 5, 8].map(seasonOf)).toEqual(['spring', 'summer', 'autumn'])
+  })
+})
+
+describe('seasons south of the equator', () => {
+  it('are half a year apart from the north', () => {
+    const days = [day('2026-01-10', 20, 100), day('2026-12-20', 10, 50), day('2026-07-01', 15, 100)]
+    expect(seasonEfficiencies(days, { unit: 'kwh', factor: 1 }, 'kwh', true)).toEqual([
+      { season: 'winter', efficiency: { quantity: 'energyPerDistance', metric: 150 } },
+      { season: 'summer', efficiency: { quantity: 'energyPerDistance', metric: 200 } },
+    ])
+  })
+
+  it('go by where most trips ended', () => {
+    const north = { endLatitude: 52.4, isHidden: false }
+    const south = { endLatitude: -23.5, isHidden: false }
+    const hidden = { ...south, isHidden: true }
+    expect(drivenInTheSouth([south, south, north])).toBe(true)
+    expect(drivenInTheSouth([south, north])).toBe(false)
+    expect(drivenInTheSouth([])).toBe(false)
+    expect(drivenInTheSouth([north, hidden, hidden])).toBe(false)
   })
 })
 
