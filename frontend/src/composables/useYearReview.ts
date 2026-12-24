@@ -10,7 +10,7 @@ import { burnsFuel, plugsIn } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
 import { cityName } from '@/utils/places'
 import { commutePlaceAt, commutePlaceName } from '@/utils/commutePlaces'
-import { reviewYear, seasonEfficiencies, yearBounds } from '@/utils/yearReview'
+import { drivenInTheSouth, reviewYear, seasonEfficiencies, yearBounds } from '@/utils/yearReview'
 
 /**
  * A year of the active car's trips and daily counters, summed up for the year in review: the
@@ -69,7 +69,12 @@ export function useYearReview(year: Ref<number>) {
   const seasons = computed(() => {
     const type = vehicleStore.effectiveVehicleType
     if (!burnsFuel(type) && !plugsIn(type)) return []
-    return seasonEfficiencies(days.value, vehicleStore.energyCounterScale, energyUnit(type))
+    return seasonEfficiencies(
+      days.value,
+      vehicleStore.energyCounterScale,
+      energyUnit(type),
+      drivenInTheSouth(entries.value),
+    )
   })
 
   return { review, seasons, loading, error, reload: load }

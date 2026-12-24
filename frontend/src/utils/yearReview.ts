@@ -179,6 +179,14 @@ export function seasonOf(month: number): Season {
   return SEASONS[Math.floor(((month + 1) % 12) / 3)]!
 }
 
+/** Whether the car was driven south of the equator, by where most trips ended, hidden ones left out. */
+export function drivenInTheSouth(
+  entries: readonly Pick<TripLogEntry, 'endLatitude' | 'isHidden'>[],
+): boolean {
+  const counted = entries.filter((entry) => !entry.isHidden)
+  return counted.filter((entry) => entry.endLatitude < 0).length > counted.length / 2
+}
+
 /**
  * What the car used per distance in each season of the year, off the same daily counters the
  * statistics page reads. A season with too little driving to mean anything is left out.
@@ -187,9 +195,14 @@ export function seasonEfficiencies(
   days: readonly DailyStat[],
   scale: CounterScale,
   unit: EnergyUnit,
+  southern = false,
 ): SeasonEfficiency[] {
+  // South of the equator the seasons are half a year apart from the north.
+  const shift = southern ? 6 : 0
   return SEASONS.flatMap((season) => {
-    const inSeason = days.filter((day) => seasonOf(Number(day.date.slice(5, 7)) - 1) === season)
+    const inSeason = days.filter(
+      (day) => seasonOf((Number(day.date.slice(5, 7)) - 1 + shift) % 12) === season,
+    )
     const used = efficiency(counterOverDistance(inSeason, scale), unit)
     return used ? [{ season, efficiency: used }] : []
   })

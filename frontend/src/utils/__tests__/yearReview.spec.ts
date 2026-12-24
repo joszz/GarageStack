@@ -3,6 +3,7 @@ import type { DailyStat } from '@/services/vehicleApi'
 import type { TripLogEntry } from '@/services/tripLogApi'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import {
+  drivenInTheSouth,
   DAY_LEVELS,
   REVIEW_DESTINATIONS,
   heatmapDays,
@@ -136,6 +137,26 @@ describe('seasonOf', () => {
   it('puts December with the winter that follows it', () => {
     expect([11, 0, 1].map(seasonOf)).toEqual(['winter', 'winter', 'winter'])
     expect([2, 5, 8].map(seasonOf)).toEqual(['spring', 'summer', 'autumn'])
+  })
+})
+
+describe('seasons south of the equator', () => {
+  it('are half a year apart from the north', () => {
+    const days = [day('2026-01-10', 20, 100), day('2026-12-20', 10, 50), day('2026-07-01', 15, 100)]
+    expect(seasonEfficiencies(days, { unit: 'kwh', factor: 1 }, 'kwh', true)).toEqual([
+      { season: 'winter', efficiency: { quantity: 'energyPerDistance', metric: 150 } },
+      { season: 'summer', efficiency: { quantity: 'energyPerDistance', metric: 200 } },
+    ])
+  })
+
+  it('go by where most trips ended', () => {
+    const north = { endLatitude: 52.4, isHidden: false }
+    const south = { endLatitude: -23.5, isHidden: false }
+    const hidden = { ...south, isHidden: true }
+    expect(drivenInTheSouth([south, south, north])).toBe(true)
+    expect(drivenInTheSouth([south, north])).toBe(false)
+    expect(drivenInTheSouth([])).toBe(false)
+    expect(drivenInTheSouth([north, hidden, hidden])).toBe(false)
   })
 })
 
