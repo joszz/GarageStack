@@ -511,6 +511,10 @@
       "startTime": "Starttijd",
       "scheduleOnly": "Deze auto verwarmt zijn accu alleen volgens een schema: MG neemt geen verzoek aan om nu te starten."
     },
+    "doorsOpen": "Open",
+    "doorsClosed": "Gesloten",
+    "lightsOff": "Uit",
+    "windowsClosed": "Gesloten",
     "windowsOpenCount": "{n} open"
   },
   "control": {

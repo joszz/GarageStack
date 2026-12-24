@@ -357,8 +357,8 @@
     "fuel": "Combustible",
     "range": "Alcance",
     "odometer": "Odómetro",
-    "locked": "Bloqueado",
-    "unlocked": "Desbloqueado",
+    "locked": "Bloqueadas",
+    "unlocked": "Desbloqueadas",
     "climateOn": "Encendido",
     "climateOff": "Apagado",
     "doors": "Puertas",
@@ -511,7 +511,11 @@
       "startTime": "Hora de inicio",
       "scheduleOnly": "Este coche solo calienta su batería según una programación: MG no acepta una orden para empezar ahora."
     },
-    "windowsOpenCount": "{n} abierto"
+    "doorsOpen": "Abiertas",
+    "doorsClosed": "Cerradas",
+    "lightsOff": "Apagadas",
+    "windowsClosed": "Cerradas",
+    "windowsOpenCount": "{n} abierta | {n} abiertas"
   },
   "control": {
     "climate": "Climatización",

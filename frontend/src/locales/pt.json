@@ -357,8 +357,8 @@
     "fuel": "Combustível",
     "range": "Autonomia",
     "odometer": "Odômetro",
-    "locked": "Trancado",
-    "unlocked": "Destrancado",
+    "locked": "Trancadas",
+    "unlocked": "Destrancadas",
     "climateOn": "Ligada",
     "climateOff": "Desligada",
     "doors": "Portas",
@@ -511,7 +511,11 @@
       "startTime": "Horário de início",
       "scheduleOnly": "Este carro só aquece a bateria por agendamento: a MG não aceita um pedido para começar agora."
     },
-    "windowsOpenCount": "{n} abertas"
+    "doorsOpen": "Abertas",
+    "doorsClosed": "Fechadas",
+    "lightsOff": "Desligados",
+    "windowsClosed": "Fechadas",
+    "windowsOpenCount": "{n} aberta | {n} abertas"
   },
   "control": {
     "climate": "Climatização",
