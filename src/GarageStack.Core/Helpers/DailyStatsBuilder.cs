@@ -12,8 +12,11 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
     // A reading below this is taken for a counter reset rather than noise.
     private const double ResetNoiseFloor = 0.05;
 
-    // A reading below this fraction of the day's running peak is taken for a counter reset.
+    // A reading below this fraction of the running peak is taken for a counter reset.
     private const double ResetPeakFraction = 0.05;
+
+    // Set once the distance counter started again, until the energy counter is seen to do so too.
+    private bool _distanceRestarted;
 
     private readonly Dictionary<DateOnly, Day> _days = [];
 
@@ -24,6 +27,10 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
     // The last odometer reading so far, across days, so a day's distance can be checked against
     // what the odometer gained from the reading before it.
     private double? _lastOdometer;
+
+    // The last reading of each day counter so far, across days: what a day's first readings can
+    // still hold of the day before.
+    private double? _lastCounter, _lastDistance;
 
     private sealed class Mean
     {
@@ -64,6 +71,12 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
         // The odometer before the day's first reading, and its last reading of the day.
         public double? OdometerStart, OdometerEnd;
 
+        // The day counters before the day's first reading.
+        public double? CounterBefore, DistanceBefore;
+
+        // The energy readings that came lower after the distance counter had started again.
+        public readonly HashSet<int> CounterRestarts = [];
+
         /// <summary>
         /// The day's distance counter total, checked against the odometer as <see cref="DayDistance"/>
         /// checks the dashboard's. A car that keeps its distance since delivery in that counter
@@ -97,21 +110,32 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
         var date = ZoneTime.DateOf(utc, zone);
         var since = reading.PowerUsageSinceLastCharge is { } s && double.IsFinite(s) ? s : (double?)null;
         var odometer = reading.OdometerKm is { } o && double.IsFinite(o) ? o : (double?)null;
+        var counter = reading.PowerUsageOfDay is { } c && double.IsFinite(c) ? c : (double?)null;
+        var distance = reading.MileageOfTheDay is { } m && double.IsFinite(m) ? m : (double?)null;
         if (date < from)
         {
             _lastSinceCharge = since ?? _lastSinceCharge;
             _lastOdometer = odometer ?? _lastOdometer;
+            _lastCounter = counter ?? _lastCounter;
+            _lastDistance = distance ?? _lastDistance;
             return;
         }
         if (date > to) return;
 
-        if (!_days.TryGetValue(date, out var day)) _days[date] = day = new Day { OdometerStart = _lastOdometer };
+        if (!_days.TryGetValue(date, out var day))
+        {
+            _days[date] = day = new Day
+            {
+                OdometerStart = _lastOdometer,
+                CounterBefore = _lastCounter,
+                DistanceBefore = _lastDistance,
+            };
+        }
         // Without a reading before the day (a fresh install), its first one starts it.
         day.OdometerStart ??= odometer;
         if (odometer is not null) day.OdometerEnd = odometer;
         _lastOdometer = odometer ?? _lastOdometer;
-        day.Energy.Add(reading.PowerUsageOfDay is { } c && double.IsFinite(c) ? c : null, since, _lastSinceCharge,
-            reading.IsCharging == true);
+        day.Energy.Add(counter, since, _lastSinceCharge, reading.IsCharging == true);
         _lastSinceCharge = since ?? _lastSinceCharge;
         day.EvSoc.Add(reading.EvSocPercent);
         day.Fuel.Add(reading.FuelLevelPercent);
@@ -121,8 +145,22 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
         day.RearRight.Add(reading.TyrePressureRearRight);
         if (reading.EngineRunning == false) day.VoltageParked.Add(reading.BatteryVoltage);
         day.Outside.Add(reading.ExteriorTemperature);
-        if (reading.PowerUsageOfDay is { } counter && double.IsFinite(counter)) day.Counter.Add(counter);
-        if (reading.MileageOfTheDay is { } distance && double.IsFinite(distance)) day.Distance.Add(distance);
+        if (distance is { } driven)
+        {
+            if (_lastDistance is { } lastDriven && IsCounterReset(lastDriven, lastDriven, driven, mayFall: false)) _distanceRestarted = true;
+            day.Distance.Add(driven);
+        }
+        if (counter is { } used)
+        {
+            if (_distanceRestarted && used < _lastCounter)
+            {
+                day.CounterRestarts.Add(day.Counter.Count);
+                _distanceRestarted = false;
+            }
+            day.Counter.Add(used);
+        }
+        _lastCounter = counter ?? _lastCounter;
+        _lastDistance = distance ?? _lastDistance;
     }
 
     /// <summary>Every day of the period up to today, a day without readings included, oldest first.</summary>
@@ -137,10 +175,10 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
                 stats.Add(new DailyStat(date, null, null, null, null, null, null, null, null));
                 continue;
             }
-            var counter = CounterTotal(day.Counter, date == today);
+            var counter = CounterTotal(day.Counter, date == today, day.CounterBefore, day.CounterRestarts);
             // The distance counter resets with the energy counter, so it is read the same way. A
             // parked day reads 0 rather than null: its energy is standby use, part of the total.
-            var distance = day.CheckedDistance(DistanceTotal(day.Distance, date == today));
+            var distance = day.CheckedDistance(DistanceTotal(day.Distance, date == today, day.DistanceBefore));
             stats.Add(new DailyStat(date, day.EvSoc.Value, day.Fuel.Value, day.FrontLeft.Value, day.FrontRight.Value,
                 day.RearLeft.Value, day.RearRight.Value, day.VoltageParked.Value, counter,
                 day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value));
@@ -244,37 +282,67 @@ public sealed class DailyStatsBuilder(TimeZoneInfo zone, DateOnly from, DateOnly
     }
 
     /// <summary>
-    /// One day's total from its cumulative counter readings, oldest first. A finished day's total is
-    /// its peak. Today is still running: the counter can still hold yesterday's total until the car
-    /// resets it, so only what came after a reset, or the rise since the first reading, counts.
+    /// One day's total from its cumulative counter readings, oldest first. A counter that only rose
+    /// gives a finished day its peak, and today the rise since its first reading: until the car
+    /// resets it, it can still hold yesterday's total.
+    /// <para>
+    /// The car resets the counter at midnight, and an MG4 at every charge as well, so a day charged
+    /// at noon holds two totals or more. Each stretch between resets then counts for its own peak,
+    /// the first one without what the counter still held from <paramref name="before"/>.
+    /// </para>
     /// </summary>
-    public static double? CounterTotal(IReadOnlyList<double> readings, bool isPartialDay)
+    /// <param name="readings">The day's readings.</param>
+    /// <param name="isPartialDay">Whether the day is still running.</param>
+    /// <param name="before">The last reading before the day, or null without one.</param>
+    /// <param name="restarts">
+    /// The readings before which the distance counter started again. By the first poll after a charge
+    /// the car may have driven on, so the counter need not read next to nothing; but energy also falls
+    /// by itself, down a long hill, and only the distance tells the two apart. Null for a counter that
+    /// never falls by itself.
+    /// </param>
+    public static double? CounterTotal(
+        IReadOnlyList<double> readings, bool isPartialDay, double? before = null, IReadOnlySet<int>? restarts = null)
     {
         if (readings.Count == 0) return null;
-        if (!isPartialDay) return readings.Max();
 
-        var lastReset = -1;
+        bool MayFall(int i) => restarts is not null && !restarts.Contains(i);
+        var finished = 0.0;
         var peak = readings[0];
+        var reset = false;
+        // Where the first stretch starts. Without a reading before it, today's first one is taken to
+        // be yesterday's total still, and a finished day's to be its own.
+        var start = before is { } held ? (IsCounterReset(held, held, readings[0], MayFall(0)) ? 0 : Math.Min(held, readings[0]))
+            : isPartialDay ? readings[0] : 0;
         for (var i = 1; i < readings.Count; i++)
         {
-            peak = Math.Max(peak, readings[i - 1]);
-            if (readings[i] < Math.Max(peak * ResetPeakFraction, ResetNoiseFloor)) lastReset = i;
+            if (!IsCounterReset(readings[i - 1], peak, readings[i], MayFall(i)))
+            {
+                peak = Math.Max(peak, readings[i]);
+                continue;
+            }
+            finished += reset ? peak : peak - start;
+            reset = true;
+            peak = readings[i];
         }
 
-        if (lastReset >= 0)
-        {
-            var usage = readings.Skip(lastReset).Max();
-            return usage > 0 ? usage : null;
-        }
-
-        var delta = readings.Max() - readings.Min();
-        return delta > 0 ? delta : null;
+        // A parked day whose counter only ever held the day before's total used nothing of its own.
+        if (!reset && !isPartialDay) return readings.All(r => r == before) ? 0 : peak;
+        // Rounded as the counters are, or adding them up would show 13.100000000000001.
+        var total = reset ? Math.Round(finished + peak, 2)
+            : before is null ? peak - readings.Min()
+            : Math.Round(peak - start, 2);
+        return total > 0 || !isPartialDay ? total : null;
     }
+
+    private static bool IsCounterReset(double last, double peak, double next, bool mayFall) =>
+        next < last
+        && (next < Math.Max(peak * ResetPeakFraction, ResetNoiseFloor)
+            || (!mayFall && EnergyCheck.IsSinceReset(last, next)));
 
     /// <summary>
     /// One day's distance off the distance-of-the-day counter, read as <see cref="CounterTotal"/>
     /// reads the energy counter, except that today without driving yet is 0 km rather than nothing.
     /// </summary>
-    public static double? DistanceTotal(IReadOnlyList<double> readings, bool isPartialDay) =>
-        readings.Count == 0 ? null : CounterTotal(readings, isPartialDay) ?? 0;
+    public static double? DistanceTotal(IReadOnlyList<double> readings, bool isPartialDay, double? before = null) =>
+        readings.Count == 0 ? null : CounterTotal(readings, isPartialDay, before) ?? 0;
 }
