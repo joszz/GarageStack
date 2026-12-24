@@ -15,11 +15,12 @@ internal static class CommandReason
     private static string? KeyFor(string detail)
     {
         // MG gives code 8 for several refusals, which only the text tells apart.
-        if (detail.StartsWith("return code: 8,", StringComparison.Ordinal))
+        if (detail.StartsWith(CommandAnswer.CarBusyPrefix, StringComparison.Ordinal))
             return Says(detail, "in progress") ? "CommandReasonBusy"
                 : Says(detail, "not locked") ? "CommandReasonNotLocked"
                 : null;
-        if (detail.StartsWith("return code: 4,", StringComparison.Ordinal)) return "CommandReasonUnreachable";
+        if (detail.StartsWith(CommandAnswer.InstructionFailedPrefix, StringComparison.Ordinal))
+            return "CommandReasonUnreachable";
         if (detail.StartsWith("return code: 6,", StringComparison.Ordinal)) return "CommandReasonUnavailable";
         if (detail.StartsWith("return code: 401,", StringComparison.Ordinal)
             || detail.StartsWith("return code: 403,", StringComparison.Ordinal)

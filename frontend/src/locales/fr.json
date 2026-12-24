@@ -581,7 +581,7 @@
     "error": "Échec de la commande",
     "rejected": "La voiture n'a pas exécuté la commande",
     "reason": {
-      "unreachable": "La voiture est injoignable. Elle est peut-être en veille ou sans réseau : réessayez dans un instant.",
+      "unreachable": "La voiture est injoignable. Elle est peut-être en veille ou sans réseau\u00A0: réessayez dans un instant.",
       "busy": "La voiture est encore occupée par une autre commande. Réessayez dans un instant.",
       "notLocked": "La voiture doit d'abord être verrouillée.",
       "unavailable": "Le service de MG n'est pas disponible pour le moment. Réessayez plus tard.",
