@@ -2,7 +2,13 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { pushApi } from '@/services/pushApi'
-import { resyncPushSubscription, usePush, type UsePushOptions } from '@/composables/usePush'
+import {
+  dropPushSubscription,
+  restorePushSubscription,
+  resyncPushSubscription,
+  usePush,
+  type UsePushOptions,
+} from '@/composables/usePush'
 
 vi.mock('@/services/pushApi', () => ({
   pushApi: {
@@ -387,6 +393,56 @@ describe('usePush and the types this device switched off', () => {
     await api().syncExclusions()
 
     expect(subscribeMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('dropPushSubscription', () => {
+  it('ends the subscription on the server and in the browser', async () => {
+    const subscription = makeSubscription()
+    pushManager.getSubscription.mockResolvedValue(subscription)
+
+    await dropPushSubscription()
+
+    expect(unsubscribeMock).toHaveBeenCalledWith(subscription.endpoint, expect.any(AbortSignal))
+    expect(subscription.unsubscribe).toHaveBeenCalledOnce()
+  })
+
+  it('still ends it in the browser when the server cannot be reached', async () => {
+    const subscription = makeSubscription()
+    pushManager.getSubscription.mockResolvedValue(subscription)
+    unsubscribeMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(dropPushSubscription()).resolves.toBeUndefined()
+
+    expect(subscription.unsubscribe).toHaveBeenCalledOnce()
+  })
+})
+
+describe('restorePushSubscription', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('subscribes again after a sign-out that stopped the notifications, once', async () => {
+    getVapidPublicKeyMock.mockResolvedValue({ publicKey: VAPID_KEY })
+    setPermission('granted')
+    pushManager.getSubscription.mockResolvedValue(makeSubscription())
+    await dropPushSubscription()
+    pushManager.subscribe.mockResolvedValue(makeSubscription('https://push.example/new'))
+
+    await restorePushSubscription({})
+    await restorePushSubscription({})
+
+    expect(subscribeMock).toHaveBeenCalledOnce()
+    expect(subscribeMock.mock.calls[0]![0]).toBe('https://push.example/new')
+  })
+
+  it('leaves a device alone that had no notifications when it signed out', async () => {
+    setPermission('granted')
+    pushManager.getSubscription.mockResolvedValue(null)
+    await dropPushSubscription()
+
+    await restorePushSubscription({})
+
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
   })
 })
 

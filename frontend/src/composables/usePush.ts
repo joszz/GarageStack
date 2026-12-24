@@ -1,4 +1,5 @@
 import { ref, onMounted } from 'vue'
+import { SIGN_OUT_REQUEST_TIMEOUT_MS } from '@/services/apiCore'
 import { pushApi } from '@/services/pushApi'
 import type { VehicleExclusions } from '@/utils/notificationCategories'
 
@@ -55,32 +56,71 @@ export async function resyncPushSubscription(options: UsePushOptions): Promise<v
   }
 }
 
+// Set while a sign-out keeps this device's notifications off, so signing in brings them back.
+const PUSH_DROPPED_KEY = 'garagestack-push-signed-out'
+
+/**
+ * Stops this device's notifications as it signs out: they say where the car is and what is wrong
+ * with it. Says nothing on failure, so it never stands in the way of signing out.
+ */
+export async function dropPushSubscription(): Promise<void> {
+  if (!('serviceWorker' in navigator && 'PushManager' in window)) return
+  try {
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = await reg?.pushManager.getSubscription()
+    if (!sub) return
+    localStorage.setItem(PUSH_DROPPED_KEY, '1')
+    // Without the server, the push service answers 410 for it and the Worker prunes the row.
+    await pushApi
+      .unsubscribe(sub.endpoint, AbortSignal.timeout(SIGN_OUT_REQUEST_TIMEOUT_MS))
+      .catch(() => {})
+    await sub.unsubscribe()
+  } catch {
+    // Offline, or refused by the browser.
+  }
+}
+
+/** Brings back the notifications a sign-out stopped, once someone is signed in here again. */
+export async function restorePushSubscription(options: UsePushOptions): Promise<void> {
+  if (localStorage.getItem(PUSH_DROPPED_KEY) === null) return
+  if (!('serviceWorker' in navigator && 'PushManager' in window)) return
+  if (Notification.permission !== 'granted') return
+  try {
+    const reg = await navigator.serviceWorker.getRegistration()
+    if (!reg) return
+    await registerWithServer(await subscribeInBrowser(reg), options)
+    localStorage.removeItem(PUSH_DROPPED_KEY)
+  } catch {
+    // Offline or refused: the next visit, or the settings page, tries again.
+  }
+}
+
+// Subscribes against the server's current VAPID key. A subscription left over from an earlier
+// key pair makes subscribe() reject with InvalidStateError, which would otherwise leave the
+// browser permanently unable to resubscribe: drop that one and retry instead.
+async function subscribeInBrowser(reg: ServiceWorkerRegistration): Promise<PushSubscription> {
+  const { publicKey } = await pushApi.getVapidPublicKey()
+  const options: PushSubscriptionOptionsInit = {
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(publicKey),
+  }
+
+  try {
+    return await reg.pushManager.subscribe(options)
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== 'InvalidStateError') throw err
+    const stale = await reg.pushManager.getSubscription()
+    await stale?.unsubscribe()
+    return reg.pushManager.subscribe(options)
+  }
+}
+
 export function usePush(options: UsePushOptions = {}) {
   const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window
   const pushState = ref<PushState>('unknown')
   // Set when an explicit subscribe attempt failed for any reason other than a refused permission.
   // Without it the UI would just show "off" again and give no hint that anything went wrong.
   const pushError = ref(false)
-
-  // Subscribes against the server's current VAPID key. A subscription left over from an earlier
-  // key pair makes subscribe() reject with InvalidStateError, which would otherwise leave the
-  // browser permanently unable to resubscribe: drop that one and retry instead.
-  async function subscribeInBrowser(reg: ServiceWorkerRegistration): Promise<PushSubscription> {
-    const { publicKey } = await pushApi.getVapidPublicKey()
-    const options: PushSubscriptionOptionsInit = {
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey),
-    }
-
-    try {
-      return await reg.pushManager.subscribe(options)
-    } catch (err) {
-      if (!(err instanceof DOMException) || err.name !== 'InvalidStateError') throw err
-      const stale = await reg.pushManager.getSubscription()
-      await stale?.unsubscribe()
-      return reg.pushManager.subscribe(options)
-    }
-  }
 
   async function initPushState() {
     if (!pushSupported) return

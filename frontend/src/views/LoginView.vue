@@ -58,8 +58,15 @@ const justLoggedOut = computed(() => route.query.loggedOut === '1')
 
 const oidcUrl = computed(() => oidcLoginUrl(redirectTarget.value))
 
-function startOidcLogin() {
+async function startOidcLogin() {
   redirecting.value = true
+  // A session a sign-out left behind ends first, or giving up at the provider would bring it back.
+  // Left standing, it would take the provider's new session with it once the server answers.
+  if (!(await auth.finishLogout())) {
+    redirecting.value = false
+    errorText.value = t('auth.apiUnreachable')
+    return
+  }
   redirectTo(oidcUrl.value)
 }
 
@@ -150,7 +157,7 @@ async function submitLogin() {
           class="btn btn-primary login-submit login-sso"
           :href="oidcUrl"
           data-testid="oidc-login"
-          @click="redirecting = true"
+          @click.exact.prevent="startOidcLogin"
         >
           <font-awesome-icon
             :icon="redirecting ? 'spinner' : 'arrow-right-to-bracket'"
