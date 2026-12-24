@@ -1209,8 +1209,9 @@ body,
   }
 
   /* The bottom bar, when the settings choose it, is as tall as the top one, with the screen's
-     safe area under it. */
-  .app-layout--bottom-bar {
+     safe area under it. Set on the root, as what floats over the page (the layout editor's bar)
+     can sit in the body, outside the layout. */
+  :root:has(.app-layout--bottom-bar) {
     --bottom-bar-height: calc(var(--topbar-height) + env(safe-area-inset-bottom));
   }
 
