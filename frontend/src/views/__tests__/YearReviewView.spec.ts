@@ -82,6 +82,28 @@ afterEach(() => {
 })
 
 describe('YearReviewView', () => {
+  it('opens the days of the year under way on today, where they do not fit', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(730)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    const wrapper = await mountView()
+
+    // 1 January 2026 is a Thursday, so 15 July is in the 29th of 53 weeks: that whole week ends at
+    // the right edge of the 200 in view.
+    const { scrollLeft } = wrapper.find('.year-review__heatmap-scroll').element
+    expect(scrollLeft).toBeCloseTo((29 / 53) * 730 - 200, 0)
+  })
+
+  it('opens the days of a year gone by at its start', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(730)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    vi.mocked(tripLogApi.log).mockResolvedValue([trip(1, new Date(2025, 2, 2, 8), 120)])
+    const wrapper = await mountView()
+    await wrapper.find('select').setValue(2025)
+    await flushPromises()
+
+    expect(wrapper.find('.year-review__heatmap-scroll').element.scrollLeft).toBe(0)
+  })
+
   it('asks for the year so far and shows what it added up to', async () => {
     const wrapper = await mountView()
 
