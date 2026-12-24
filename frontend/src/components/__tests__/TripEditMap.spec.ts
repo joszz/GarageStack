@@ -36,7 +36,7 @@ vi.mock('@vue-leaflet/vue-leaflet', () => {
       'interactive',
       'bubblingMouseEvents',
     ]),
-    LMarker: stub('LMarker', ['latLng', 'title', 'draggable']),
+    LMarker: stub('LMarker', ['options', 'latLng', 'title', 'draggable']),
     LIcon: stub('LIcon', ['iconSize', 'iconAnchor', 'className']),
   }
 })
@@ -84,6 +84,15 @@ describe('TripEditMap', () => {
       'trip-edit-line',
       'trip-added-line',
     ])
+  })
+
+  // Leaflet puts a marker's title option on its icon; LMarker has no title of its own.
+  it('names both ends', () => {
+    const names = mountMap()
+      .findAllComponents({ name: 'LMarker' })
+      .map((m) => m.props('options').title)
+
+    expect(names).toEqual([en.tripEdit.markerStart, en.tripEdit.markerEnd])
   })
 
   it('marks the end a tap moves', () => {
