@@ -357,8 +357,8 @@
     "fuel": "Carburant",
     "range": "Autonomie",
     "odometer": "Kilométrage",
-    "locked": "Verrouillée",
-    "unlocked": "Déverrouillée",
+    "locked": "Verrouillées",
+    "unlocked": "Déverrouillées",
     "climateOn": "Activée",
     "climateOff": "Désactivée",
     "doors": "Portes",
@@ -511,7 +511,11 @@
       "startTime": "Heure de début",
       "scheduleOnly": "Cette voiture ne chauffe sa batterie que sur programmation\u00A0: MG n'accepte pas de demande de démarrage immédiat."
     },
-    "windowsOpenCount": "{n} ouverte(s)"
+    "doorsOpen": "Ouvertes",
+    "doorsClosed": "Fermées",
+    "lightsOff": "Éteints",
+    "windowsClosed": "Fermées",
+    "windowsOpenCount": "{n} ouverte | {n} ouvertes"
   },
   "control": {
     "climate": "Climatisation",
@@ -1128,7 +1132,7 @@
     "refreshing": "Actualisation...",
     "error": "Une erreur s'est produite",
     "liveUpdatesPaused": "Mises à jour en direct suspendues",
-    "open": "Ouvrir",
+    "open": "Ouvert",
     "closed": "Fermé",
     "cancel": "Annuler",
     "tapAgainToConfirm": "{question} Appuyez à nouveau pour confirmer.",

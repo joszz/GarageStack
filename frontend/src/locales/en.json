@@ -511,6 +511,10 @@
       "startTime": "Start time",
       "scheduleOnly": "This car heats its battery on a schedule only: MG does not take a request to start now."
     },
+    "doorsOpen": "Open",
+    "doorsClosed": "Closed",
+    "lightsOff": "Off",
+    "windowsClosed": "Closed",
     "windowsOpenCount": "{n} open"
   },
   "control": {
