@@ -37,6 +37,37 @@ public class DrivingSummaryTests
         Assert.Null(figures.FuelLitres);
     }
 
+    // The statistics page shows 79.6 kWh for this: a 43 kWh pack the car counts as 54.
+    [Fact]
+    public void ABevsEnergy_FitsItsConfiguredPack()
+    {
+        var figures = DrivingSummary.Build([Trip(530)], [Day(-7, 100, 530)], "bev", DrivingSummary.EnergyScale("bev", 43, 54));
+
+        Assert.Equal(79.63, figures.EnergyKwh!.Value, 2);
+        Assert.Equal(15.02, figures.PerHundredKm!.Value, 2);
+    }
+
+    [Theory]
+    [InlineData("bev", null, 54.0, 1.0)]
+    [InlineData("bev", null, null, 1.0)]
+    [InlineData("bev", 43.0, 0.0, null)]
+    [InlineData("bev", 43.0, null, null)]
+    [InlineData("phev", 29.0, 72.5, 0.4)]
+    // MG's nominal 72.5 kWh for a pack nobody configured says nothing.
+    [InlineData("phev", null, 72.5, null)]
+    public void EnergyScale_TrustsTheReportedPackOfABevOnly(string vehicleType, double? configured, double? reported, double? expected)
+    {
+        Assert.Equal(expected, DrivingSummary.EnergyScale(vehicleType, configured, reported));
+    }
+
+    [Fact]
+    public void ABevWhosePackCannotBeTold_GetsNoEnergy()
+    {
+        var figures = DrivingSummary.Build([Trip(9)], [Day(-7, 2, 9)], "bev", energyScale: null);
+
+        Assert.Equal(new DrivingSummaryFigures(1, 9, null, null, null), figures);
+    }
+
     [Fact]
     public void APlugInHybrid_GetsNoEnergy_AndAPeriodWithoutCountedDistance_TheTrips()
     {
