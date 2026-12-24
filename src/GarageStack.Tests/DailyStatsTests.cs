@@ -24,6 +24,13 @@ public class DailyCounterTotalTests
     // Hundredths of a litre: yesterday's 907.7 carried over, reset, then 394 burned today.
     [InlineData(new[] { 907.7, 0, 106.6, 394 }, true, 394.0)]
     [InlineData(new[] { 106.6, 394 }, false, 394.0)]
+    // An MG4 charged at 08:20 and 18:05 on the way (kWh): its counter starts again at each charge.
+    [InlineData(new[] { 0.0, 12.31, 0.63, 40.87, 0, 5.14 }, false, 58.32)]
+    [InlineData(new[] { 0.0, 12.31, 0.63, 40.87, 0, 5.14 }, true, 58.32)]
+    // The first poll after the charge found the car driving again.
+    [InlineData(new[] { 2.0, 9.14, 3.45, 13.58 }, false, 22.72)]
+    // Regeneration takes a little back: no reset.
+    [InlineData(new[] { 4.2, 6.1, 5.8, 7.3 }, false, 7.3)]
     public void CounterTotal_ReadsADaysCounterLikeThePageDid(double[] readings, bool isPartialDay, double? expected)
     {
         Assert.Equal(expected, DailyStatsBuilder.CounterTotal(readings, isPartialDay));
@@ -210,6 +217,85 @@ public class DailyStatsBuilderTests
         builder.Add(Reading(second.AddHours(10), distance: 5, odometer: 24035));
 
         Assert.Equal([30.0, 5.0], builder.Build().Select(s => s.DistanceKm));
+    }
+
+    // As an MG4 counts: 14 kWh over 59 km by lunch, charged, and 7.18 kWh over 47 km after it.
+    [Fact]
+    public void AChargeDuringTheDay_AddsUpTheCountersOnBothSidesOfIt()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-2), Today, Today);
+        var dayBefore = new DateTime(2026, 10, 10, 16, 0, 0, DateTimeKind.Utc);
+        var charged = new DateTime(2026, 10, 11, 6, 0, 0, DateTimeKind.Utc);
+        var today = new DateTime(2026, 10, 12, 6, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(dayBefore, counter: 0, distance: 0, odometer: 3000));
+        builder.Add(Reading(dayBefore.AddHours(1), counter: 4.71, distance: 31, odometer: 3031));
+        // Still yesterday's until the first drive.
+        builder.Add(Reading(charged, counter: 4.71, distance: 31, odometer: 3031));
+        builder.Add(Reading(charged.AddHours(1), counter: 0, distance: 0, odometer: 3031));
+        builder.Add(Reading(charged.AddHours(4), counter: 14, distance: 59, odometer: 3090));
+        builder.Add(Reading(charged.AddHours(5), counter: 0.07, distance: 0, odometer: 3090));
+        builder.Add(Reading(charged.AddHours(9), counter: 7.18, distance: 47, odometer: 3137));
+        // Today so far, with a charge at breakfast.
+        builder.Add(Reading(today, counter: 7.18, distance: 47, odometer: 3137));
+        builder.Add(Reading(today.AddHours(1), counter: 2.5, distance: 14, odometer: 3151));
+        builder.Add(Reading(today.AddHours(2), counter: 0, distance: 0, odometer: 3151));
+        builder.Add(Reading(today.AddHours(3), counter: 1.5, distance: 9, odometer: 3160));
+
+        var days = builder.Build();
+
+        Assert.Equal([4.71, 21.18, 4.0], days.Select(d => d.CounterTotal));
+        Assert.Equal([31.0, 106.0, 23.0], days.Select(d => d.DistanceKm));
+    }
+
+    // Seven hundred metres down a mountain pass puts back more than half of what the car had used.
+    [Fact]
+    public void RegenerationDownALongHill_IsNoReset_AsTheDistanceGoesOn()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var yesterday = new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(yesterday, counter: 0, distance: 0));
+        builder.Add(Reading(yesterday.AddHours(1), counter: 1.6, distance: 6));
+        builder.Add(Reading(yesterday.AddHours(2), counter: 0.7, distance: 19));
+        builder.Add(Reading(yesterday.AddHours(3), counter: 5, distance: 41));
+
+        Assert.Equal(5, Assert.Single(builder.Build()).CounterTotal);
+    }
+
+    // The two counters can come in different polls.
+    [Fact]
+    public void ACounterSeenAfterTheCarDroveOnFromACharge_StartsAgain()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var yesterday = new DateTime(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(yesterday, counter: 0, distance: 0));
+        builder.Add(Reading(yesterday.AddHours(1), counter: 9.14, distance: 46));
+        builder.Add(Reading(yesterday.AddHours(4), distance: 16));
+        builder.Add(Reading(yesterday.AddHours(5), counter: 3.45, distance: 17));
+        builder.Add(Reading(yesterday.AddHours(9), counter: 13.58, distance: 68));
+
+        var day = Assert.Single(builder.Build());
+        Assert.Equal((22.72, 114.0), (day.CounterTotal, day.DistanceKm));
+    }
+
+    // The counter was seen starting again overnight, so today's first reading is all today's.
+    [Fact]
+    public void TodayCountsFromTheLastReadingBeforeIt_AndAParkedDayUsesNothing()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-2), Today, Today);
+        var drove = new DateTime(2026, 10, 10, 8, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(drove, counter: 0, distance: 0));
+        builder.Add(Reading(drove.AddHours(8), counter: 7.18, distance: 47));
+        builder.Add(Reading(drove.AddDays(1), counter: 7.18, distance: 47));
+        builder.Add(Reading(drove.AddDays(2), counter: 2.5, distance: 14));
+        builder.Add(Reading(drove.AddDays(2).AddHours(1), counter: 6, distance: 33));
+
+        var days = builder.Build();
+        Assert.Equal([7.18, 0.0, 6.0], days.Select(d => d.CounterTotal));
+        Assert.Equal([47.0, 0.0, 33.0], days.Select(d => d.DistanceKm));
     }
 
     // A charging day polled for its charge status only has no odometer reading of its own.
