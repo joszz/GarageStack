@@ -64,7 +64,7 @@ The endpoint returns a flat JSON object. Numeric fields are `null` when the vehi
 | `hvCurrent` | number | HV system current (A) |
 | `hvPower` | number | HV system power (W) |
 | `odometerKm` | number | Total odometer reading (km) |
-| `mileageOfTheDayKm` | number | Distance driven today (km) |
+| `mileageOfTheDayKm` | number | Distance driven today (km), by the car's own counter, which an MG4 starts again at every charge |
 | `powerUsageOfDayKwh` | number | Energy used today (kWh). On a plain hybrid this counter holds the trip computer's fuel total in hundredths of a litre instead, so divide by 100 for litres. It is the gateway's figure as it comes: on a plug-in hybrid that is on MG's nominal 72.5 kWh pack, so multiply by your real capacity divided by 72.5 |
 | `electricSharePercent` | number | % of today's distance driven on electric power (PHEV). Null when `mileageSinceLastCharge` was worked out rather than reported by the car |
 | `isLocked` | string | Lock state: `"Locked"` or `"Unlocked"` |
