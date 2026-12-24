@@ -44,7 +44,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Statistics
 
-![The statistics: insight cards for the month's distance, average trip length, energy used, efficiency, remote preconditioning, peak drive time, 12V trend, parking spots and average speed, above charts of the EV battery and the tyre pressures](desktop-statistics.webp)
+![The statistics: insight cards for the month's distance, average trip length, energy used, efficiency, remote preconditioning, peak drive time, 12V trend, parking spots, average speed, range on a full battery, distance per charge and typical charge, above charts of the EV battery and the tyre pressures](desktop-statistics.webp)
 
 ### Energy and efficiency
 
@@ -52,7 +52,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Year in review
 
-![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the places the car went most](desktop-year-review.webp)
+![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the days the car was on the road](desktop-year-review.webp)
 
 ### Trip log
 
@@ -88,7 +88,7 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ### Settings for each car
 
-![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate switch, and the car's own name, battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
+![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate and steering wheel heating switches, and the car's own name, battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
 
 ### Following a live drive
 
@@ -154,7 +154,7 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 
 | All well | Refreshing | Car offline | MG sign-in failed |
 | -------- | ---------- | ----------- | ----------------- |
-| <img src="status-online.webp" alt="The status row with the car online in green, Refresh, and the info button" width="160"> | <img src="status-refreshing.webp" alt="Refresh turning while the car is asked for fresh data" width="160"> | <img src="status-car-offline.webp" alt="The connection button saying Offline in amber, as the car is out of reach" width="160"> | <img src="status-signed-out.webp" alt="The connection button saying MG signed out in red, as the gateway cannot sign in to the MG account" width="160"> |
+| <img src="status-online.webp" alt="The status row with the car online in green, Refresh, and the info button" width="160"> | <img src="status-refreshing.webp" alt="Refresh turning while the car is asked for fresh data" width="160"> | <img src="status-car-offline.webp" alt="The connection button saying Offline in red, as the car is out of reach" width="160"> | <img src="status-signed-out.webp" alt="The connection button saying MG signed out in red, as the gateway cannot sign in to the MG account" width="160"> |
 | **No report for a day** | **No report for two days** | **Live updates paused** | **No connection to GarageStack** |
 | <img src="status-data-aging.webp" alt="The info button turned into an amber warning, the car's last report over 24 hours old" width="160"> | <img src="status-data-stale.webp" alt="The info button turned into a red warning, the car's last report over 48 hours old" width="160"> | <img src="status-live-paused.webp" alt="A red Live updates paused line above the status row" width="160"> | <img src="status-no-server.webp" alt="The connection button saying No connection in amber, and no Refresh, while the server cannot be reached" width="160"> |
 

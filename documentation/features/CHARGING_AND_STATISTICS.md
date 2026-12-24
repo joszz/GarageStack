@@ -51,7 +51,7 @@ The cards can be dragged into another order, and switched off one by one.
 
 ## Year in review
 
-![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the places the car went most](../screenshots/desktop-year-review.webp)
+![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the days the car was on the road](../screenshots/desktop-year-review.webp)
 
 A button at the top of Statistics sums up a calendar year from the trip log:
 
