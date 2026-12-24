@@ -75,7 +75,8 @@
 
 /* The whole row picks it, so it is one button laid out as the row: an icon down the left, when on
    the first line, the row's own line under it, and the headline figure and chevron down the
-   right, centred on both lines. Never more than the two lines. */
+   right, centred on both lines. Never more than the two lines, but for a trip's places in a
+   narrow list (tripLog.css). */
 .list-row__select {
   display: grid;
   grid-template-areas:
@@ -217,8 +218,14 @@
   }
 }
 
-/* On a 320 px phone not for the duration either, which the detail shows too. */
+/* On a 320 px phone not for the duration either, which the detail shows too, and the row gives up
+   some of its own room so that its date stays whole. */
 @container (width < 20rem) {
+  .list-row__select {
+    column-gap: 0.5rem;
+    padding-inline: 0.7rem;
+  }
+
   .list-row__pill {
     display: none;
   }
