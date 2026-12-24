@@ -59,11 +59,20 @@ export async function resyncPushSubscription(options: UsePushOptions): Promise<v
 // Set while a sign-out keeps this device's notifications off, so signing in brings them back.
 const PUSH_DROPPED_KEY = 'garagestack-push-signed-out'
 
+// The sign-out's stop, while it runs. Signing in again waits for it: until it is through, the
+// browser hands out the very subscription that is about to end.
+let dropping: Promise<void> = Promise.resolve()
+
 /**
  * Stops this device's notifications as it signs out: they say where the car is and what is wrong
  * with it. Says nothing on failure, so it never stands in the way of signing out.
  */
-export async function dropPushSubscription(): Promise<void> {
+export function dropPushSubscription(): Promise<void> {
+  dropping = endSubscription()
+  return dropping
+}
+
+async function endSubscription(): Promise<void> {
   if (!('serviceWorker' in navigator && 'PushManager' in window)) return
   try {
     const reg = await navigator.serviceWorker.getRegistration()
@@ -82,6 +91,7 @@ export async function dropPushSubscription(): Promise<void> {
 
 /** Brings back the notifications a sign-out stopped, once someone is signed in here again. */
 export async function restorePushSubscription(options: UsePushOptions): Promise<void> {
+  await dropping
   if (localStorage.getItem(PUSH_DROPPED_KEY) === null) return
   if (!('serviceWorker' in navigator && 'PushManager' in window)) return
   if (Notification.permission !== 'granted') return

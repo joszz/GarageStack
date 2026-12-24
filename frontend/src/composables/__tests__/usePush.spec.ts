@@ -435,6 +435,36 @@ describe('restorePushSubscription', () => {
     expect(subscribeMock.mock.calls[0]![0]).toBe('https://push.example/new')
   })
 
+  it('waits for a sign-out that is still stopping them, so the new one is not ended too', async () => {
+    setPermission('granted')
+    const old = makeSubscription()
+    // As a browser does: the subscription it has, until that one ended.
+    let ended = false
+    old.unsubscribe.mockImplementation(() => {
+      ended = true
+      return Promise.resolve(true)
+    })
+    pushManager.getSubscription.mockResolvedValue(old)
+    pushManager.subscribe.mockImplementation(() =>
+      Promise.resolve(ended ? makeSubscription('https://push.example/new') : old),
+    )
+    let serverAnswers = () => {}
+    unsubscribeMock.mockReturnValue(new Promise<void>((resolve) => (serverAnswers = resolve)))
+
+    const drop = dropPushSubscription()
+    await flush()
+    expect(unsubscribeMock).toHaveBeenCalledOnce()
+    const restore = restorePushSubscription({})
+    await flush()
+    expect(subscribeMock).not.toHaveBeenCalled()
+
+    serverAnswers()
+    await Promise.all([drop, restore])
+
+    expect(subscribeMock).toHaveBeenCalledOnce()
+    expect(subscribeMock.mock.calls[0]![0]).toBe('https://push.example/new')
+  })
+
   it('leaves a device alone that had no notifications when it signed out', async () => {
     setPermission('granted')
     pushManager.getSubscription.mockResolvedValue(null)
