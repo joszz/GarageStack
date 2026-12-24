@@ -579,7 +579,15 @@
     "accepted": "Uitgevoerd door de auto - wachten op de nieuwe status...",
     "noAnswer": "Nog geen antwoord van de auto. Misschien voert hij het nog uit; kijk over een minuut opnieuw.",
     "error": "Commando mislukt",
-    "rejected": "De auto heeft het commando niet uitgevoerd"
+    "rejected": "De auto heeft het commando niet uitgevoerd",
+    "reason": {
+      "unreachable": "De auto was niet bereikbaar. Misschien slaapt hij of heeft hij geen bereik: probeer het zo opnieuw.",
+      "busy": "De auto is nog bezig met een ander commando. Probeer het zo opnieuw.",
+      "notLocked": "De auto moet eerst vergrendeld zijn.",
+      "unavailable": "De dienst van MG is nu niet beschikbaar. Probeer het later opnieuw.",
+      "signIn": "GarageStack kon niet inloggen op het MG-account.",
+      "noReply": "De dienst van MG gaf geen bruikbaar antwoord. Probeer het later opnieuw."
+    }
   },
   "trips": {
     "title": "Ritgeschiedenis",

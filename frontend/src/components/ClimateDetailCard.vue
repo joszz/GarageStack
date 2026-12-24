@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { commandReasonText } from '@/utils/commandReason'
 import { useRouter } from 'vue-router'
 import ExpandableStatusCard from './ExpandableStatusCard.vue'
 import DetailListItem from './DetailListItem.vue'
@@ -124,7 +125,9 @@ const runFailure = computed(() => {
   if (run.endReason !== 'restartFailed' && run.endReason !== 'restartUnanswered') return null
   if (now.value - Date.parse(run.endedAt) > RUN_FAILURE_SHOWN_MS) return null
   return run.endReason === 'restartFailed'
-    ? t('control.climateRun.restartFailed', { detail: run.endDetail ?? '' })
+    ? t('control.climateRun.restartFailed', {
+        detail: run.endDetail ? commandReasonText(run.endDetail, t) : '',
+      })
     : t('control.climateRun.restartUnanswered')
 })
 
