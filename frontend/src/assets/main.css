@@ -19,6 +19,11 @@
   --color-text-muted: #8892a4;
   --color-primary: #3b82f6;
   --color-primary-light: #60a5fa;
+
+  /* Behind white text (buttons, count badges, chosen options), where the primary and danger colours
+     themselves read at under 3.8:1: the 600 shades, as the light theme has them. */
+  --color-primary-fill: #2563eb;
+  --color-danger-fill: #dc2626;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
@@ -218,7 +223,7 @@
   --color-info: #0891b2;
   --color-success-text: #15803d;
   --color-warning-text: #b45309;
-  --color-danger-text: #dc2626;
+  --color-danger-text: #b91c1c;
   --color-info-text: #0e7490;
   --color-on-success: #fff;
   --badge-fill: 100%;
@@ -322,7 +327,7 @@ body,
 }
 
 .text-danger {
-  color: var(--color-danger);
+  color: var(--color-danger-text);
 }
 
 .text-info {
@@ -1393,7 +1398,7 @@ body,
 }
 
 .availability-toast--offline {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
   color: #fff;
 }
 

@@ -50,7 +50,7 @@
 /* A ConfirmButton waiting for its second tap. */
 .btn.btn--armed {
   border-color: transparent;
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
   color: #fff;
 }
 
@@ -68,6 +68,13 @@
   filter: var(--btn-hover-filter);
 }
 
+/* Under white text a hover goes a shade deeper in both themes: lighter, the text would fade. */
+.btn-primary:not(:disabled):hover,
+.btn-danger:not(:disabled):hover,
+.btn--armed:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+
 /* For a button inside a card or a list row. The page header's actions take the regular size. */
 .btn-sm {
   min-height: var(--control-height-sm);
@@ -76,7 +83,7 @@
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: var(--color-primary-fill);
   color: #fff;
 }
 
@@ -87,7 +94,7 @@
   position: relative;
   display: inline-flex;
 
-  --add-icon-cutout: var(--color-primary);
+  --add-icon-cutout: var(--color-primary-fill);
 }
 
 .add-icon__plus {
@@ -111,7 +118,7 @@
 }
 
 .btn-danger {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
   color: #fff;
 }
 
@@ -189,7 +196,7 @@
   height: var(--count-badge-size);
   padding: 0 0.3rem;
   border-radius: 999px;
-  background: var(--color-primary);
+  background: var(--color-primary-fill);
   box-shadow: 0 0 0 2px var(--count-badge-ring, transparent);
   color: #fff;
   font-size: 0.68rem;

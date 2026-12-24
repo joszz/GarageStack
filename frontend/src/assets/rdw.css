@@ -53,7 +53,7 @@
   display: inline-block;
   margin-top: 0.4rem;
   font-size: 0.84rem;
-  color: var(--color-primary);
+  color: var(--color-primary-light);
 }
 
 /* What language the texts are in, and the way to the other one. */

@@ -342,7 +342,7 @@
 }
 
 .diagram-level--danger {
-  color: var(--color-danger);
+  color: var(--color-danger-text);
 }
 
 .diagram-level--fuel {

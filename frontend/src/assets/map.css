@@ -708,7 +708,7 @@
 .trip-list__live-badge {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-success, #10b981);
+  color: var(--color-success-text);
 
   /* Never squeezed by a long route headline beside it; the city names truncate instead. */
   flex-shrink: 0;

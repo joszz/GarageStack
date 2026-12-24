@@ -253,7 +253,7 @@
 /* Business has no status colour of its own, so its badge takes the primary one, as its chip. */
 .trip-log-badge--business {
   --badge-color: var(--color-primary);
-  --badge-text: var(--badge-on, var(--color-primary));
+  --badge-text: var(--badge-on, var(--color-primary-light));
 }
 
 /* Two classes, so the colour wins over .toggle-chip whichever stylesheet loads last. */

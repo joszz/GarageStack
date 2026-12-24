@@ -130,7 +130,7 @@
 }
 
 .card-slot__badge--hide {
-  background: var(--color-danger);
+  background: var(--color-danger-fill);
   color: #fff;
 }
 
