@@ -47,6 +47,17 @@ export function formatIntervalSummary(
   return parts.join(` ${t('maintenance.or')} `)
 }
 
+/**
+ * Whether the item is expected to come due by its distance, before any date it is due on. Not once
+ * it is overdue: then the date it was due on is what counts.
+ */
+export function expectsBeforeDueDate(
+  item: Pick<MaintenanceItem, 'dueStatus' | 'nextDueDate' | 'expectedDueDate'>,
+): boolean {
+  if (!item.expectedDueDate || item.dueStatus === 'overdue') return false
+  return !item.nextDueDate || localDay(item.expectedDueDate) < localDay(item.nextDueDate)
+}
+
 /** "23 May 2027 or 25,500 km": when the item is due, from whichever intervals it counts. */
 export function formatNextDue(
   item: Pick<MaintenanceItem, 'nextDueDate' | 'nextDueOdometerKm'>,

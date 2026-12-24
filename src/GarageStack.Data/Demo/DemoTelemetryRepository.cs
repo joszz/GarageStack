@@ -79,6 +79,13 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
         lock (_lock) { return Task.FromResult(Current(vehicleId).OdometerKm); }
     }
 
+    public Task<OdometerReading?> GetFirstOdometerSinceAsync(int vehicleId, DateTime since, CancellationToken ct = default) =>
+        Task.FromResult(DemoCars.For(vehicleId).History.Snapshots
+            .Where(s => s.RecordedAt >= since && s.OdometerKm is not null)
+            .OrderBy(s => s.RecordedAt)
+            .Select(s => new OdometerReading(s.RecordedAt, s.OdometerKm!.Value))
+            .FirstOrDefault());
+
     // Only the Worker's 12V alert asks, and demo mode runs no Worker.
     public Task<double?> GetBatteryVoltageAtAsync(int vehicleId, DateTime at, CancellationToken ct = default)
     {

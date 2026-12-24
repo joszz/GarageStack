@@ -82,6 +82,12 @@ public interface ITelemetryRepository
     Task<double?> GetOdometerAtAsync(int vehicleId, DateTime at, CancellationToken ct = default);
 
     /// <summary>
+    /// The first odometer reading at or after <paramref name="since"/>, or null when there is none:
+    /// what the car's driving pace is counted from. See <see cref="Helpers.DrivingPace"/>.
+    /// </summary>
+    Task<Helpers.OdometerReading?> GetFirstOdometerSinceAsync(int vehicleId, DateTime since, CancellationToken ct = default);
+
+    /// <summary>
     /// The last battery level reported at or before <paramref name="at"/>: the newest charge level
     /// and kWh from the rows of about one poll, and the newest capacity from any time before.
     /// </summary>

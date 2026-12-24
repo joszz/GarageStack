@@ -542,6 +542,14 @@ public class TelemetryRepository(
             .Select(s => s.OdometerKm)
             .FirstOrDefaultAsync(ct);
 
+    public Task<OdometerReading?> GetFirstOdometerSinceAsync(int vehicleId, DateTime since, CancellationToken ct = default) =>
+        db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt >= since && s.OdometerKm != null)
+            .OrderBy(s => s.RecordedAt)
+            .Select(s => new OdometerReading(s.RecordedAt, s.OdometerKm!.Value))
+            .FirstOrDefaultAsync(ct);
+
     // How far before the newest level a poll's other battery rows may lie and still be merged
     // with it. See GetBatteryLevelAtAsync.
     private static readonly TimeSpan BatteryLevelSpread = TimeSpan.FromMinutes(30);

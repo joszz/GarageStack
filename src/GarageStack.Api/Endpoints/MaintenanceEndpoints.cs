@@ -22,12 +22,13 @@ public static class MaintenanceEndpoints
 
             var items = await maintenance.ListAsync(vehicle.Id, ct);
             var now = clock.GetUtcNow().UtcDateTime;
-            var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, now, ct);
+            var use = await CarUse.ReadAsync(telemetry, vehicle.Id, now, ct);
 
-            return Results.Ok(items.Select(m => ToDto(m, odometerKm, now)));
+            return Results.Ok(items.Select(m => ToDto(m, use, now)));
         })
         .Produces<MaintenanceItemDto[]>()
-        .WithSummary("List maintenance items with computed due status");
+        .WithSummary("List maintenance items with computed due status")
+        .WithDescription("expectedDueDate is around when an item due by distance comes due, at the pace the car was driven over the last 90 days. Null without a distance interval, with less than two weeks of readings, or more than five years ahead.");
 
         group.MapPost("/", async (
             HttpContext httpContext, CreateMaintenanceItemRequest req,
@@ -203,17 +204,17 @@ public static class MaintenanceEndpoints
     private static MaintenanceLogEntryDto ToDto(MaintenanceLogEntry entry) =>
         new(entry.Id, entry.MaintenanceItemId, entry.PerformedAt, entry.OdometerKm, entry.Notes, entry.Cost, entry.CreatedAt);
 
-    // An item as it stands now: due against the car's current odometer reading.
+    // An item as it stands now: due against the car's current odometer reading and driving pace.
     private static async Task<MaintenanceItemDto> ToDtoAsync(
         MaintenanceItem item, ITelemetryRepository telemetry, DateTime now, CancellationToken ct) =>
-        ToDto(item, await telemetry.GetOdometerAtAsync(item.VehicleId, now, ct), now);
+        ToDto(item, await CarUse.ReadAsync(telemetry, item.VehicleId, now, ct), now);
 
-    internal static MaintenanceItemDto ToDto(MaintenanceItem item, double? currentOdometerKm, DateTime now)
+    internal static MaintenanceItemDto ToDto(MaintenanceItem item, CarUse use, DateTime now)
     {
         var result = MaintenanceDueCalculator.Calculate(
             item.IntervalKm, item.IntervalMonths,
             item.LastServiceDate, item.LastServiceOdometerKm,
-            currentOdometerKm, now);
+            use.OdometerKm, now);
 
         var status = result.Status.ApiName();
 
@@ -222,7 +223,20 @@ public static class MaintenanceEndpoints
             item.IntervalKm, item.IntervalMonths,
             item.LastServiceDate, item.LastServiceOdometerKm,
             status, result.NextDueDate, result.NextDueOdometerKm,
-            result.DaysRemaining, result.KmRemaining, item.CreatedAt);
+            result.DaysRemaining, result.KmRemaining, item.CreatedAt,
+            DrivingPace.DayReached(result.KmRemaining, use.KmPerDay, now));
+    }
+}
+
+/// <summary>What a car's items are due against: its odometer now, and how far it is driven a day.</summary>
+internal sealed record CarUse(double? OdometerKm, double? KmPerDay)
+{
+    public static async Task<CarUse> ReadAsync(
+        ITelemetryRepository telemetry, int vehicleId, DateTime now, CancellationToken ct)
+    {
+        var odometerKm = await telemetry.GetOdometerAtAsync(vehicleId, now, ct);
+        var first = await telemetry.GetFirstOdometerSinceAsync(vehicleId, now - DrivingPace.Window, ct);
+        return new CarUse(odometerKm, DrivingPace.KmPerDay(first, odometerKm, now));
     }
 }
 
@@ -231,7 +245,7 @@ public record MaintenanceItemDto(
     double? IntervalKm, int? IntervalMonths,
     DateTime? LastServiceDate, double? LastServiceOdometerKm,
     string DueStatus, DateTime? NextDueDate, double? NextDueOdometerKm,
-    int? DaysRemaining, double? KmRemaining, DateTime CreatedAt);
+    int? DaysRemaining, double? KmRemaining, DateTime CreatedAt, DateOnly? ExpectedDueDate);
 
 public record CreateMaintenanceItemRequest(
     string Name, string? Notes, double? IntervalKm, int? IntervalMonths,

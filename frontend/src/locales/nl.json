@@ -1534,6 +1534,7 @@
       "battery12v": "12 V-batterij controleren",
       "coolant": "Koelvloeistof"
     },
+    "expectedAround": "Bij jouw rijpatroon: ongeveer {date}",
     "startCounting": "Open het om de laatste service te registreren en de telling te starten.",
     "intervalUsed": "Deel van het interval dat is verstreken",
     "form": {
@@ -1582,6 +1583,7 @@
     "today": "Vandaag",
     "tomorrow": "Morgen",
     "atDistance": "Bij {distance}",
+    "expectedAt": "Verwacht, bij {distance}",
     "climate": "Klimaat aan",
     "apk": "APK verloopt",
     "registration": "Registratie"

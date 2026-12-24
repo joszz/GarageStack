@@ -4,8 +4,11 @@ import { useI18n } from 'vue-i18n'
 import PlannerRow from '@/components/PlannerRow.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
+import { localDay } from '@/utils/dates'
+import { DAY_MONTH, formatDate } from '@/utils/format'
 import {
   dueStatusVariant,
+  expectsBeforeDueDate,
   formatIntervalSummary,
   formatNextDue,
   intervalUsed,
@@ -24,6 +27,16 @@ const units = useUnits()
 const status = computed(() => t(`maintenance.status.${props.item.dueStatus}`))
 const variant = computed(() => dueStatusVariant(props.item.dueStatus))
 const used = computed(() => intervalUsed(props.item))
+// Due by distance: around when that will be, at the pace the car is driven.
+const expected = computed(() => {
+  const { expectedDueDate } = props.item
+  return expectedDueDate && expectsBeforeDueDate(props.item)
+    ? t('maintenance.expectedAround', {
+        date: formatDate(localDay(expectedDueDate), { ...DAY_MONTH, year: 'numeric' }),
+      })
+    : null
+})
+
 const due = computed(() => {
   if (props.item.dueStatus === 'unknown') return t('maintenance.startCounting')
   const when = formatNextDue(props.item, t, units.value)
@@ -50,5 +63,6 @@ const due = computed(() => {
       :aria-label="t('maintenance.intervalUsed')"
     />
     <span v-if="due" class="planner-row__detail">{{ due }}</span>
+    <span v-if="expected" class="planner-row__detail">{{ expected }}</span>
   </PlannerRow>
 </template>

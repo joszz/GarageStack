@@ -1534,6 +1534,7 @@
       "battery12v": "Verificação da bateria de 12 V",
       "coolant": "Refrigerante"
     },
+    "expectedAround": "Ao ritmo em que conduz: cerca de {date}",
     "startCounting": "Abra-o para registar a última revisão e começar a contar.",
     "intervalUsed": "Parte do intervalo já decorrida",
     "form": {
@@ -1582,6 +1583,7 @@
     "today": "Hoje",
     "tomorrow": "Amanhã",
     "atDistance": "Aos {distance}",
+    "expectedAt": "Prevista, aos {distance}",
     "climate": "Climatização ligada",
     "apk": "A inspeção expira",
     "registration": "Registo"

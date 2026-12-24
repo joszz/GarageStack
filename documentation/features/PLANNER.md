@@ -9,7 +9,7 @@
 - [Dutch registration (RDW)](#dutch-registration-rdw)
 - [Calendar feed](#calendar-feed)
 
-**Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance alone comes last. Choose one to open it.
+**Coming up** lists it all, soonest first: the next climate runs, maintenance coming due, and the APK of a car with a Dutch plate. Overdue items come first. A service due by distance shows the day it is expected, at the pace you drive, and comes last while that cannot be told. Choose one to open it.
 
 ## Climate schedules
 
@@ -57,6 +57,7 @@ Keep the car's service items, such as the oil, the tyres or the yearly inspectio
 - **Suggestions.** The form for a new item names common services to choose from, and so does the panel while a car has fewer than three items. How often each is due is for you to fill in: the car's service booklet says.
 - **Status.** *OK*, *due soon* once 90 % of the interval has passed, *overdue*, or *not tracked yet* while you have logged no service.
 - **Logging a service.** The date, the odometer (filled in for you), the cost and notes. The interval starts again from there, and the history is kept.
+- **Expected date.** For an item due by distance, around when that will be, from how much the car was driven over the last 90 days. It needs two weeks of readings, and the calendar feed leaves it out, as it moves with every trip.
 - **Progress.** A bar shows how much of the interval has passed, by distance or by time, whichever is further along.
 - **Costs.** Under the items is what was spent this year, last year and in total. Amounts show in the currency under **Settings > General**; changing that does not convert them.
 - **Reminders.** A [notification](NOTIFICATIONS.md#maintenance-and-registration) when an item becomes due soon or overdue. The most urgent item is also on the dashboard, in the [Homepage widget](../WIDGET.md) and in [Home Assistant](../HOME_ASSISTANT.md#garagestacks-own-sensors).

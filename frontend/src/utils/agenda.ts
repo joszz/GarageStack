@@ -1,6 +1,7 @@
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { MS_PER_DAY, localDay, startOfLocalDay } from '@/utils/dates'
+import { expectsBeforeDueDate } from '@/utils/maintenance'
 import { formatRelativeDays } from '@/utils/format'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
@@ -18,6 +19,8 @@ export type AgendaEntry =
       /** Null for an item due by distance alone: it has no date to stand on. */
       at: Date | null
       overdue: boolean
+      /** The date is worked out from how much the car is driven, not one the item is due on. */
+      expected: boolean
       item: MaintenanceItem
     }
   | { kind: 'apk'; key: string; at: Date; overdue: boolean }
@@ -31,7 +34,7 @@ export interface AgendaSources {
 
 /**
  * What is coming up, soonest first: anything overdue at the top, then everything with a date, then
- * the items coming due by distance alone. A schedule shows its next run only (its card says how it
+ * the items coming due by distance alone whose date cannot be told from the driving pace. A schedule shows its next run only (its card says how it
  * repeats), and one switched off is left out, as is a maintenance item with nothing due to show.
  */
 export function buildAgenda(sources: AgendaSources, now: Date = new Date()): AgendaEntry[] {
@@ -51,17 +54,17 @@ export function buildAgenda(sources: AgendaSources, now: Date = new Date()): Age
 
   for (const item of sources.items) {
     const overdue = item.dueStatus === 'overdue'
-    if (item.nextDueDate) {
-      entries.push({
-        kind: 'maintenance',
-        key: `maintenance-${item.id}`,
-        at: localDay(item.nextDueDate),
-        overdue,
-        item,
-      })
-    } else if (overdue || item.dueStatus === 'dueSoon') {
-      entries.push({ kind: 'maintenance', key: `maintenance-${item.id}`, at: null, overdue, item })
-    }
+    const expected = expectsBeforeDueDate(item)
+    const day = expected ? item.expectedDueDate : item.nextDueDate
+    if (!day && !overdue && item.dueStatus !== 'dueSoon') continue
+    entries.push({
+      kind: 'maintenance',
+      key: `maintenance-${item.id}`,
+      at: day ? localDay(day) : null,
+      overdue,
+      expected,
+      item,
+    })
   }
 
   if (sources.apkExpiresOn) {
