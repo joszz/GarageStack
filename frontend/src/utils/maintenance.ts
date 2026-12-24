@@ -98,7 +98,7 @@ export interface CostTotals {
 }
 
 /**
- * The costs added up by the local calendar year each service fell in. Null without any cost, so
+ * The costs added up by the calendar year each service was done in. Null without any cost, so
  * a car whose history holds none shows no totals at all rather than three zeroes.
  */
 export function costTotals(
@@ -109,7 +109,8 @@ export function costTotals(
   const year = today.getFullYear()
   const totals: CostTotals = { thisYear: 0, lastYear: 0, allTime: 0 }
   for (const { performedAt, cost } of costs) {
-    const performed = new Date(performedAt).getFullYear()
+    // A service is on a day, sent as its midnight in UTC: west of there that is still the day before.
+    const performed = localDay(performedAt).getFullYear()
     if (performed === year) totals.thisYear += cost
     else if (performed === year - 1) totals.lastYear += cost
     totals.allTime += cost

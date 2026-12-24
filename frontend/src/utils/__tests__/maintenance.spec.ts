@@ -88,6 +88,11 @@ describe('costTotals', () => {
     ).toEqual({ thisYear: 501.95, lastYear: 118.75, allTime: 1305.7 })
   })
 
+  it('counts a service on New Year in the new year, whatever the time zone', () => {
+    const service = { performedAt: '2026-01-01T00:00:00Z', cost: 100 }
+    expect(costTotals([service], today)).toEqual({ thisYear: 100, lastYear: 0, allTime: 100 })
+  })
+
   it('has no totals without a cost', () => {
     expect(costTotals([], today)).toBeNull()
   })
