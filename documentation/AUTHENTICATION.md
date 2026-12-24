@@ -255,7 +255,7 @@ The usual reason to want it: your identity provider runs on the same machine as 
 | Cookie | `garagestack-auth`, HTTP-only, `SameSite=Strict`, path `/` |
 | Contents | Encrypted with the ASP.NET Data Protection keys in the `api_dataprotection` volume (`/data/dataprotection` for all-in-one). Losing them logs everyone out; nothing else breaks. |
 | Lifetime | `AUTH_SESSION_LIFETIME_HOURS` (default 7 days) for OIDC; 12 hours or 30 days for the password login |
-| Logout | Deletes the cookie **and** records the session as revoked in the database, so a copied cookie is refused on its next request |
+| Logout | Deletes the cookie **and** records the session as revoked in the database, so a copied cookie is refused on its next request. Push notifications to the device stop too, until someone signs in on it again. Without a connection to the server the page signs out at once and ends the session as soon as it can |
 | Sign out other devices | In the account dialog (the name at the bottom of the menu). Ends every session of the account except the one that asked, at once. API tokens and calendar feeds are not sessions and keep working; revoke those in Settings > Data & API |
 
 `AUTH_COOKIE_SECURE` defaults to `auto`: the cookie is `Secure` whenever the browser reaches GarageStack over HTTPS, including through a TLS-terminating proxy that sends `X-Forwarded-Proto`, and plain-HTTP LAN installs still work. Set `true` only if GarageStack is never reached over plain HTTP.

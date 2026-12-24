@@ -182,6 +182,62 @@ describe('useAuthStore', () => {
     expect(vi.mocked(authApi.logout)).toHaveBeenCalledOnce()
   })
 
+  // The session cookie is out of the page's reach: only the server can end it.
+  it('stays signed out after a logout without a connection, and ends the session once there is one', async () => {
+    localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
+    localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
+    vi.mocked(authApi.logout).mockRejectedValue(new TypeError('Failed to fetch'))
+    vi.mocked(authApi.me).mockResolvedValue(me('testuser', futureExpiry()))
+    const store = useAuthStore()
+
+    await expect(store.logout()).resolves.toBeUndefined()
+    // On to the login page, without asking the server again.
+    await store.ensureVerified()
+    expect(vi.mocked(authApi.logout)).toHaveBeenCalledOnce()
+
+    // The next visit, still without a connection, and the one after with one.
+    await store.verifySession()
+    expect(store.isAuthenticated).toBe(false)
+    vi.mocked(authApi.logout).mockResolvedValue(undefined)
+    await store.verifySession()
+    expect(store.isAuthenticated).toBe(false)
+    expect(vi.mocked(authApi.me)).not.toHaveBeenCalled()
+
+    // Told now, so the visit after that asks who is signed in, as ever.
+    await store.verifySession()
+    expect(vi.mocked(authApi.logout)).toHaveBeenCalledTimes(3)
+    expect(vi.mocked(authApi.me)).toHaveBeenCalledOnce()
+  })
+
+  it('signs out here before anything is said to the server', () => {
+    localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
+    localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
+    const store = useAuthStore()
+
+    void store.logout(() => new Promise(() => {}))
+
+    expect(store.isAuthenticated).toBe(false)
+    expect(localStorage.getItem(AUTH_USERNAME_KEY)).toBeNull()
+  })
+
+  it('ends the old session before a new sign-in, and leaves the new one alone', async () => {
+    vi.mocked(authApi.logout).mockRejectedValueOnce(new ApiError(502, '/api/auth/logout'))
+    vi.mocked(authApi.logout).mockResolvedValue(undefined)
+    vi.mocked(authApi.login).mockResolvedValue({ username: 'demo', expiresAtUtc: futureExpiry() })
+    const store = useAuthStore()
+    await store.logout()
+
+    await store.login('demo', 'demo')
+    vi.mocked(authApi.me).mockResolvedValue(me('demo', futureExpiry()))
+    await store.verifySession()
+
+    expect(vi.mocked(authApi.logout)).toHaveBeenCalledTimes(2)
+    expect(vi.mocked(authApi.logout).mock.invocationCallOrder[1]).toBeLessThan(
+      vi.mocked(authApi.login).mock.invocationCallOrder[0]!,
+    )
+    expect(store.isAuthenticated).toBe(true)
+  })
+
   // ── verifySession() ───────────────────────────────────────────────────────
 
   it('verifySession() on success updates username and expiry in localStorage', async () => {
