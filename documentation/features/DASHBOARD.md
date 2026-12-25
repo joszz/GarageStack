@@ -43,7 +43,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | Card | Shows | Cars |
 | --- | --- | --- |
 | Odometer | Total distance driven | All |
-| Daily Distance | Distance driven today, by the car's own counter. An MG4 starts it, and the energy, again at every charge; the statistics add the whole day up | All |
+| Daily Distance | Distance driven today, by the car's own counter. An MG4 starts it, and the energy, again at every charge; the statistics add the whole day up. A car without that counter gets it [worked out](#what-the-car-does-not-count) | All |
 | Daily Energy | Energy used today in kWh, or fuel in litres on an HEV. On a PHEV once `HV_BATTERY_CAPACITY_KWH` is set | All |
 | Efficiency Today | Today's energy consumption in your unit, or fuel consumption on an HEV | All |
 | Active Trip | Distance of the trip being driven, or of the last one while parked | All |
@@ -69,6 +69,16 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | --- | --- | --- |
 | Maintenance | The most urgent of your maintenance items | All |
 | APK & recalls | The APK date and days left, open recalls, and the insurance on record | All, with `RDW_ENABLED` and a plate set |
+
+### What the car does not count
+
+Not every car counts what it drove and used today and since the last charge: an MG4 EV Urban counts none of it. GarageStack then works the figures out, and shows them with ≈:
+
+- **the distance** from the odometer, on any car;
+- **the energy** from how far the battery level fell, charges left out, on a fully electric car. A hybrid's engine charges its battery too, so its level says little about what was used;
+- **the efficiency** from the two together.
+
+There is no energy or efficiency for a day on which the car drove more than 2 km to or from a charger without a reading in between, or a long way with a charge in it that no reading caught: the charge hides what that drive took. The statistics fill in such cars' days the same way. A period with such a day in it shows its energy with ≈, the weekly and monthly summaries leave the total out, and the efficiency is over the other days.
 
 ### Distance since the last charge
 

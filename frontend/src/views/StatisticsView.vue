@@ -24,7 +24,7 @@ import StatusCard from '@/components/StatusCard.vue'
 import StatsChartCard from '@/components/StatsChartCard.vue'
 import EditableCardSlot from '@/components/EditableCardSlot.vue'
 import EditLayoutButton from '@/components/EditLayoutButton.vue'
-import { formatChange, formatHour, formatNumber } from '@/utils/format'
+import { approximately, formatChange, formatHour, formatNumber } from '@/utils/format'
 import { resolveStatsPeriod } from '@/utils/statsPeriod'
 import { formatPeriodRange, periodQuery, STATS_PERIOD } from '@/utils/period'
 import {
@@ -51,6 +51,7 @@ import {
   monthlyTotals,
   parkingSpots,
   peakDriveHour as peakTripHour,
+  missesDriving,
   periodCounterTotal,
   periodDistanceKm,
 } from '@/utils/statistics'
@@ -193,6 +194,9 @@ const averageTripKm = computed(() => averageTripDistanceKm(store.tripSummaries))
 // car, fuel on a hybrid. The efficiency pairs it with the distance the car counted on the same
 // days, so the two describe the same driving.
 const periodCounter = computed(() => periodCounterTotal(store.dailyStats, energyCounterScale.value))
+const periodCounterPartial = computed(() =>
+  missesDriving(store.dailyStats, energyCounterScale.value),
+)
 const periodEfficiency = computed(() =>
   monthEnergyUnit.value
     ? efficiency(
@@ -238,8 +242,9 @@ const usualCharge = computed(() => chargeHabit(chargeSessions.value))
 const electricShareToday = computed(() => {
   const s = status.value
   if (!s?.mileageSinceLastCharge || !s?.mileageOfTheDay || s.mileageOfTheDay === 0) return null
-  // Only off the car's own counter: a distance the API worked out is itself an estimate.
-  if (s.mileageSinceLastChargeCalculated === true) return null
+  // Only off the car's own counters: a distance the API worked out is itself an estimate.
+  if (s.mileageSinceLastChargeCalculated === true || s.mileageOfTheDayCalculated === true)
+    return null
   return Math.min(100, Math.round((s.mileageSinceLastCharge / s.mileageOfTheDay) * 100))
 })
 
@@ -298,8 +303,10 @@ function measuredInsight(
 // The period's energy in kWh, or a hybrid's fuel in litres (or gallons).
 function periodEnergyInsight(): Pick<InsightDef, 'value' | 'unit'> {
   const counter = periodCounter.value
-  if (countsFuel.value) return measuredInsight('volume', litres(counter))
-  return { value: counter !== null ? formatNumber(counter, 1, true) : null, unit: t('common.kwh') }
+  const insight = countsFuel.value
+    ? measuredInsight('volume', litres(counter))
+    : { value: counter !== null ? formatNumber(counter, 1, true) : null, unit: t('common.kwh') }
+  return { ...insight, value: approximately(insight.value, periodCounterPartial.value) }
 }
 
 const insightDefs = computed((): InsightDef[] => [

@@ -79,6 +79,16 @@ public class DrivingSummaryTests
     }
 
     [Fact]
+    public void ADayWithDrivingAndNoEnergy_MakesTheTotalPartial_AndAParkedOneDoesNot()
+    {
+        DailyStat Day(int day, double? km, double? kwh) =>
+            new(new DateOnly(2026, 11, day), null, null, null, null, null, null, null, kwh, DistanceKm: km);
+
+        Assert.True(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 300, null)], "bev").Partial);
+        Assert.False(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 0, null), Day(18, null, null)], "bev").Partial);
+    }
+
+    [Fact]
     public void TooLittleDriving_HasNoConsumption()
     {
         Assert.Null(DrivingSummary.Build([Trip(3)], [Day(-7, 20, 3)], "hev").PerHundredKm);
@@ -127,6 +137,9 @@ public class DrivingSummaryServiceTests
                 DrivingSummaryService.Compose(week, figures, strings));
             Assert.Equal("1 trip · 4.5 kWh",
                 DrivingSummaryService.Compose(week, new DrivingSummaryFigures(1, 30, null, 4.5, null), strings).Body);
+            // A day's energy is missing from the total, not from the consumption.
+            Assert.Equal("2 trips · 15.0 kWh/100 km",
+                DrivingSummaryService.Compose(week, new DrivingSummaryFigures(2, 400, null, 15, 15, Partial: true), strings).Body);
 
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("nl");
             Assert.Equal(("Jouw oktober: 1.312 km", "12 ritten · 81,3 L brandstof · 6,2 L/100 km"),

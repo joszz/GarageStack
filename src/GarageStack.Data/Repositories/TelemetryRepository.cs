@@ -22,6 +22,16 @@ public class TelemetryRepository(
 {
     private DateTime UtcNow => (time ?? TimeProvider.System).GetUtcNow().UtcDateTime;
 
+    // The car resets its counters at its own midnight, so the day is the one on the server's clock.
+    private DateTime TodayStart
+    {
+        get
+        {
+            var zone = (time ?? TimeProvider.System).LocalTimeZone;
+            return ZoneTime.StartOfDay(ZoneTime.DateOf(UtcNow, zone), zone);
+        }
+    }
+
     // GetMergedLatestAsync scans up to 200 rows (plus a few fallback queries) and runs on
     // every /status, /widget/status and SignalR-broadcast call. A write
     // (AddAsync/MergeIntoAsync) always invalidates the entry immediately via NotifyUpdatedAsync,
@@ -126,6 +136,7 @@ public class TelemetryRepository(
         // outlive the write that just happened, since TelemetryNotificationService reads
         // through this same cache to build the "live" SignalR broadcast.
         cache?.Remove(LatestCacheKey(vehicleId));
+        cache?.Remove(BatteryUseTodayCacheKey(vehicleId));
 
         try
         {
@@ -156,9 +167,7 @@ public class TelemetryRepository(
 
         if (rows.Count == 0) return null;
 
-        // The car resets its counters at its own midnight, so the day is the one on the server's clock.
-        var zone = (time ?? TimeProvider.System).LocalTimeZone;
-        var todayStart = ZoneTime.StartOfDay(ZoneTime.DateOf(UtcNow, zone), zone);
+        var todayStart = TodayStart;
         var merged = new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = rows[0].RecordedAt };
         foreach (var row in rows)
         {
@@ -250,13 +259,46 @@ public class TelemetryRepository(
         // Not every car reports the distance since its last charge, and some report the distance since
         // delivery in its place. Then it is the odometer now less the odometer where the last charge
         // ended, which the readings hold.
-        if (merged is { OdometerKm: { } odometerNow } &&
-            DistanceSinceCharge.Between(odometerNow, await GetOdometerAtLastChargeAsync(vehicleId, ct)) is { } distance &&
-            DistanceSinceCharge.UseOdometer(merged.MileageSinceLastCharge, distance))
+        if (merged is { OdometerKm: { } odometerNow })
         {
-            current = merged.Clone();
-            current.MileageSinceLastCharge = distance;
-            current.MileageSinceLastChargeCalculated = true;
+            var charge = await GetLastChargeAsync(vehicleId, ct);
+            if (DistanceSinceCharge.Between(odometerNow, charge.OdometerKm) is { } distance &&
+                DistanceSinceCharge.UseOdometer(merged.MileageSinceLastCharge, distance))
+            {
+                current = merged.Clone();
+                current.MileageSinceLastCharge = distance;
+                current.MileageSinceLastChargeCalculated = true;
+            }
+
+            // The energy since that charge in the same way: what the battery held after it, less what
+            // it holds now.
+            if (merged is { PowerUsageSinceLastCharge: null, EvSocPercent: { } socNow } &&
+                charge.SocPercentAfter is { } socAfter &&
+                BatteryUse.Kwh(socAfter - socNow, merged.HvTotalCapacityKwh) is { } usedSince)
+            {
+                current ??= merged.Clone();
+                current.PowerUsageSinceLastCharge = usedSince;
+                current.PowerUsageSinceLastChargeCalculated = true;
+            }
+
+            // Nor does every car count its day. The odometer's gain since midnight is that distance.
+            if (merged.MileageOfTheDay is null &&
+                await GetDistanceSinceAsync(vehicleId, odometerNow, TodayStart, ct) is { } today)
+            {
+                current ??= merged.Clone();
+                current.MileageOfTheDay = today;
+                current.MileageOfTheDayCalculated = true;
+            }
+        }
+
+        // And what the battery lost since midnight is the day's energy.
+        if (merged is { PowerUsageOfDay: null, HvTotalCapacityKwh: > 0 } &&
+            await GetBatteryUseTodayAsync(vehicleId, ct) is { } usedPercent &&
+            BatteryUse.Kwh(usedPercent, merged.HvTotalCapacityKwh) is { } usedToday)
+        {
+            current ??= merged.Clone();
+            current.PowerUsageOfDay = usedToday;
+            current.PowerUsageOfDayCalculated = true;
         }
 
         // A car that reports its rated electric range rather than a live one gets it worked out
@@ -297,37 +339,93 @@ public class TelemetryRepository(
         return rated;
     }
 
-    private static string OdometerAtChargeCacheKey(int vehicleId) => $"odometer-at-last-charge/{vehicleId}";
+    // The setting wins over what the car's configuration says, as everywhere else.
+    private async Task<string?> GetDrivetrainAsync(int vehicleId, CancellationToken ct) =>
+        await db.Vehicles.AsNoTracking().FirstOrDefaultAsync(v => v.Id == vehicleId, ct) is { } vehicle
+            ? vehicle.Settings?.VehicleType ?? VehicleTypeHelper.GetVehicleType(vehicle)
+            : null;
 
-    // Kept apart from the odometer itself so that "no charge found" is remembered too: a car that
-    // was never plugged in would otherwise be searched for again on every read.
-    private sealed record OdometerAtCharge(double? Km);
+    private static string BatteryUseTodayCacheKey(int vehicleId) => $"battery-use-today/{vehicleId}";
+
+    private sealed record BatteryUseToday(double? Percent);
 
     /// <summary>
-    /// The odometer where the car's last charge ended, or null when no charge is in the readings
-    /// (a car's first charge after GarageStack began recording has not happened yet). Remembered for
-    /// <see cref="DistanceSinceCharge.CacheFor"/>.
+    /// Points of the battery a BEV used since midnight, or null for any other car (see
+    /// <see cref="DailyStatsBuilder"/>), and on a day a charge hid part of the driving.
     /// </summary>
-    private async Task<double?> GetOdometerAtLastChargeAsync(int vehicleId, CancellationToken ct)
+    private async Task<double?> GetBatteryUseTodayAsync(int vehicleId, CancellationToken ct)
     {
-        var key = OdometerAtChargeCacheKey(vehicleId);
-        if (cache is not null && cache.TryGetValue(key, out OdometerAtCharge? known) && known is not null)
-            return known.Km;
+        var key = BatteryUseTodayCacheKey(vehicleId);
+        if (cache?.TryGetValue(key, out BatteryUseToday? known) == true && known is not null) return known.Percent;
 
-        var km = await ReadOdometerAtLastChargeAsync(vehicleId, ct);
-        cache?.Set(key, new OdometerAtCharge(km), km is null ? DistanceSinceCharge.CacheNoChargeFor : DistanceSinceCharge.CacheFor);
-        return km;
+        var percent = await ReadBatteryUseTodayAsync(vehicleId, ct);
+        cache?.Set(key, new BatteryUseToday(percent), MergedLatestCacheTtl);
+        return percent;
     }
 
-    private async Task<double?> ReadOdometerAtLastChargeAsync(int vehicleId, CancellationToken ct)
+    private async Task<double?> ReadBatteryUseTodayAsync(int vehicleId, CancellationToken ct)
+    {
+        if (await GetDrivetrainAsync(vehicleId, ct) != "bev") return null;
+
+        var todayStart = TodayStart;
+        var use = new BatteryUse();
+        double? used = null;
+        if (await LastSocBeforeAsync(vehicleId, todayStart, ct) is { } before)
+        {
+            use.Add(before.OdometerKm, before.EvSocPercent, before.IsCharging, before.LastChargeStateAt);
+            used = 0;
+        }
+
+        var readings = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt >= todayStart &&
+                        (s.EvSocPercent != null || s.OdometerKm != null || s.IsCharging != null))
+            .OrderBy(s => s.RecordedAt)
+            .Select(s => new { s.OdometerKm, s.EvSocPercent, s.IsCharging, s.LastChargeStateAt })
+            .ToListAsync(ct);
+        foreach (var reading in readings)
+        {
+            if (use.Add(reading.OdometerKm, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt) is not { } step) continue;
+            if (step.Unseen) return null;
+            used = (used ?? 0) + step.Percent;
+        }
+
+        return used;
+    }
+
+    private static string LastChargeCacheKey(int vehicleId) => $"last-charge/{vehicleId}";
+
+    /// <summary>
+    /// Where the car's last charge ended: the odometer, null when no charge is in the readings (a
+    /// car's first charge after GarageStack began recording has not happened yet), and the state of
+    /// charge a BEV left it with, null as well until a reading after it, and when the readings since
+    /// have a charge in them that hides part of the driving (see <see cref="BatteryUse"/>).
+    /// </summary>
+    private sealed record LastCharge(double? OdometerKm, double? SocPercentAfter = null);
+
+    /// <summary>
+    /// The car's last charge. Remembered for <see cref="DistanceSinceCharge.CacheFor"/>, and so is
+    /// that there was none: a car that was never plugged in would otherwise be searched for again on
+    /// every read.
+    /// </summary>
+    private async Task<LastCharge> GetLastChargeAsync(int vehicleId, CancellationToken ct)
+    {
+        var key = LastChargeCacheKey(vehicleId);
+        if (cache is not null && cache.TryGetValue(key, out LastCharge? known) && known is not null)
+            return known;
+
+        var charge = await ReadLastChargeAsync(vehicleId, ct);
+        cache?.Set(key, charge, charge.OdometerKm is null ? DistanceSinceCharge.CacheNoChargeFor : DistanceSinceCharge.CacheFor);
+        return charge;
+    }
+
+    private async Task<LastCharge> ReadLastChargeAsync(int vehicleId, CancellationToken ct)
     {
         // Only a car known to plug in. A plain hybrid never charges from a plug: what its battery does
         // at a standstill (an engine topping it up at a red light) is not a charge, and there is none
         // to count from. A car whose drivetrain is not known yet could be one, so it gets nothing either.
-        var vehicle = await db.Vehicles.AsNoTracking().FirstOrDefaultAsync(v => v.Id == vehicleId, ct);
-        if (vehicle is null
-            || !VehicleTypeHelper.CanCharge(vehicle.Settings?.VehicleType ?? VehicleTypeHelper.GetVehicleType(vehicle)))
-            return null;
+        if (await GetDrivetrainAsync(vehicleId, ct) is not { } drivetrain || !VehicleTypeHelper.CanCharge(drivetrain))
+            return new(null);
 
         var now = UtcNow;
 
@@ -371,18 +469,45 @@ public class TelemetryRepository(
         // one, and it is the later charge if it came after. Never read further back than the lookback.
         var lookbackStart = now - DistanceSinceCharge.SocRiseLookback;
         var riseFrom = endedAt is { } knownEnd && knownEnd > lookbackStart ? knownEnd : lookbackStart;
-        var rise = DistanceSinceCharge.LastSocRiseCharge(await db.TelemetrySnapshots
+        var rows = await db.TelemetrySnapshots
             .AsNoTracking()
             .Where(s => s.VehicleId == vehicleId
                 && s.RecordedAt >= riseFrom
                 && (s.EvSocPercent != null || s.OdometerKm != null))
             .OrderBy(s => s.RecordedAt)
-            .Select(s => new DistanceSinceCharge.SocReading(s.RecordedAt, s.OdometerKm, s.EvSocPercent))
-            .ToListAsync(ct));
+            .Select(s => new { s.RecordedAt, s.OdometerKm, s.EvSocPercent, s.IsCharging, s.LastChargeStateAt })
+            .ToListAsync(ct);
+        var readings = BatteryUse.WithoutReplays(rows, r => r.LastChargeStateAt).ToList();
+        var rise = DistanceSinceCharge.LastSocRiseCharge(
+            readings.Select(r => new DistanceSinceCharge.SocReading(r.RecordedAt, r.OdometerKm, r.EvSocPercent)));
 
-        return rise is { } missed && (endedAt is not { } known || missed.At > known)
-            ? missed.OdometerKm
-            : odometerAtEnd;
+        var (chargeAt, odometer) = rise is { } missed && (endedAt is not { } known || missed.At > known)
+            ? (missed.At, missed.OdometerKm)
+            : (endedAt, odometerAtEnd);
+
+        // What a BEV used since is what it left the charge with less what it holds now, as long as every
+        // step in between is known. A charge from before the readings above has none to start from.
+        if (drivetrain != "bev" || chargeAt is not { } at || odometer is not { } km || at < lookbackStart)
+            return new(odometer);
+
+        var use = new BatteryUse();
+        use.Add(km, null, null);
+        double? socAfter = null;
+        foreach (var reading in readings.Where(r => r.RecordedAt >= at))
+        {
+            var step = use.Add(reading.OdometerKm, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt);
+            if (step is { Unseen: true }) return new(odometer);
+            if (use.IsCharging)
+                socAfter = null;
+            else if (socAfter is null && reading.EvSocPercent is { } soc)
+            {
+                // First seen again down the road: what it took to get there nobody knows.
+                if (use.OdometerKm - km > BatteryUse.UnseenKm) return new(odometer);
+                socAfter = soc;
+            }
+        }
+
+        return new(odometer, socAfter);
     }
 
     // A finished day's statistics cannot change: every row is stamped when it arrives, so no row
@@ -392,13 +517,16 @@ public class TelemetryRepository(
     private static readonly TimeSpan DayFinishedMargin = TimeSpan.FromHours(1);
     private static readonly TimeSpan DailyStatCacheTtl = TimeSpan.FromDays(7);
 
-    private static string DailyStatCacheKey(int vehicleId, TimeZoneInfo zone, DateOnly date) =>
-        $"daily-stat/{vehicleId}/{zone.Id}/{date:yyyy-MM-dd}";
+    // With the kind of car: what a day used is read off the battery on a BEV only, and the owner can
+    // correct the drivetrain at any time.
+    private static string DailyStatCacheKey(int vehicleId, bool isBev, TimeZoneInfo zone, DateOnly date) =>
+        $"daily-stat/{vehicleId}/{(isBev ? "bev" : "other")}/{zone.Id}/{date:yyyy-MM-dd}";
 
     public async Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {
-        if (cache is null) return await ReadDailyStatsAsync(vehicleId, from, to, zone, today, ct);
+        var isBev = await GetDrivetrainAsync(vehicleId, ct) == "bev";
+        if (cache is null) return await ReadDailyStatsAsync(vehicleId, isBev, from, to, zone, today, ct);
 
         // Finished days come from the cache, and only the span from the first day it lacks to the
         // last is read: a statistics page opened again reads today (and, for an hour after
@@ -411,7 +539,7 @@ public class TelemetryRepository(
         DateOnly? firstMissing = null, lastMissing = null;
         for (var date = from; date <= last; date = date.AddDays(1))
         {
-            if (IsFinished(date) && cache.TryGetValue(DailyStatCacheKey(vehicleId, zone, date), out DailyStat? hit) && hit is not null)
+            if (IsFinished(date) && cache.TryGetValue(DailyStatCacheKey(vehicleId, isBev, zone, date), out DailyStat? hit) && hit is not null)
             {
                 byDate[date] = hit;
                 continue;
@@ -423,10 +551,10 @@ public class TelemetryRepository(
         if (firstMissing is { } readFrom && lastMissing is { } readTo)
         {
             // A day the cache held inside the span is read again too; the fresh answer wins.
-            foreach (var day in await ReadDailyStatsAsync(vehicleId, readFrom, readTo, zone, today, ct))
+            foreach (var day in await ReadDailyStatsAsync(vehicleId, isBev, readFrom, readTo, zone, today, ct))
             {
                 if (IsFinished(day.Date))
-                    cache.Set(DailyStatCacheKey(vehicleId, zone, day.Date), day, DailyStatCacheTtl);
+                    cache.Set(DailyStatCacheKey(vehicleId, isBev, zone, day.Date), day, DailyStatCacheTtl);
                 byDate[day.Date] = day;
             }
         }
@@ -435,13 +563,14 @@ public class TelemetryRepository(
     }
 
     private async Task<IReadOnlyList<DailyStat>> ReadDailyStatsAsync(
-        int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct)
+        int vehicleId, bool isBev, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct)
     {
-        var builder = new DailyStatsBuilder(zone, from, to, today);
+        var builder = new DailyStatsBuilder(zone, from, to, today, energyFromBattery: isBev);
         var (start, end) = DailyStatsBuilder.UtcRange(from, to < today ? to : today, zone);
 
         // The since-last-charge reading the first day's share of that counter starts from, the
-        // odometer reading its distance is checked from, and what the day counters held before it.
+        // odometer reading its distance is checked from, what the day counters held before it, and on
+        // a BEV the state of charge its use is read from.
         // Always the last ones before that day,
         // whichever span is read, so a cached day and a day read inside a longer span come out the
         // same. Oldest first, as the builder reads them in arrival order.
@@ -449,7 +578,8 @@ public class TelemetryRepository(
         var odometerBefore = await LastBeforeAsync(vehicleId, start, s => s.OdometerKm != null, ct);
         var counterBefore = await LastBeforeAsync(vehicleId, start, s => s.PowerUsageOfDay != null, ct);
         var distanceBefore = await LastBeforeAsync(vehicleId, start, s => s.MileageOfTheDay != null, ct);
-        foreach (var reading in new[] { before, odometerBefore, counterBefore, distanceBefore }
+        var socBefore = isBev ? await LastSocBeforeAsync(vehicleId, start, ct) : null;
+        foreach (var reading in new[] { before, odometerBefore, counterBefore, distanceBefore, socBefore }
             .OfType<TelemetryHistoryPoint>().OrderBy(r => r.RecordedAt))
             builder.Add(reading);
 
@@ -469,6 +599,12 @@ public class TelemetryRepository(
 
         return builder.Build();
     }
+
+    // The last state of charge before a moment, with the odometer the car stood at.
+    private async Task<TelemetryHistoryPoint?> LastSocBeforeAsync(int vehicleId, DateTime before, CancellationToken ct) =>
+        await LastBeforeAsync(vehicleId, before, s => s.EvSocPercent != null, ct) is { } reading
+            ? reading with { OdometerKm = reading.OdometerKm ?? await GetOdometerAtAsync(vehicleId, reading.RecordedAt, ct) }
+            : null;
 
     private Task<TelemetryHistoryPoint?> LastBeforeAsync(
         int vehicleId, DateTime before, Expression<Func<TelemetrySnapshot, bool>> carrying, CancellationToken ct) =>
@@ -670,13 +806,16 @@ public class TelemetryRepository(
         if (windowStart is not { } start || !DayDistance.IsBeyondOdometer(counterKm, odometerKm, start))
             return counterKm;
 
-        var dayStart = await GetOdometerAtAsync(vehicleId, todayStart, ct) ?? await GetFirstOdometerAsync(vehicleId, ct);
-        var distance = DayDistance.FromOdometer(odometerKm, dayStart);
+        var distance = await GetDistanceSinceAsync(vehicleId, odometerKm, todayStart, ct);
         logger?.LogDebug(
             "Day distance counter {CounterKm} km exceeds the odometer's gain since {WindowStartKm} km; using {DistanceKm} km for vehicleId={VehicleId}",
             counterKm, start, distance, vehicleId);
         return distance;
     }
+
+    private async Task<double?> GetDistanceSinceAsync(int vehicleId, double odometerKm, DateTime since, CancellationToken ct) =>
+        DayDistance.FromOdometer(
+            odometerKm, await GetOdometerAtAsync(vehicleId, since, ct) ?? await GetFirstOdometerAsync(vehicleId, ct));
 
     private Task<double?> GetFirstOdometerAsync(int vehicleId, CancellationToken ct) =>
         db.TelemetrySnapshots

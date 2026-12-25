@@ -51,6 +51,24 @@ public class WidgetStatusDtoTests
     }
 
     [Fact]
+    public void FromSnapshot_FiguresOfTheDay_CarryWhetherTheyWereWorkedOut_AndGiveNoElectricShare()
+    {
+        var dto = WidgetStatusDto.FromSnapshot(
+            new TelemetrySnapshot
+            {
+                MileageSinceLastCharge = 30,
+                MileageOfTheDay = 40,
+                MileageOfTheDayCalculated = true,
+                PowerUsageOfDay = 6,
+                PowerUsageOfDayCalculated = true,
+            },
+            NoFacts, new KeyEchoLocalizer());
+
+        Assert.True(dto.MileageOfTheDayCalculated && dto.PowerUsageOfDayCalculated);
+        Assert.Null(dto.ElectricSharePercent);
+    }
+
+    [Fact]
     public void FromSnapshot_NoPowerUsageOfDay_ReturnsNull()
     {
         var dto = WidgetStatusDto.FromSnapshot(new TelemetrySnapshot(), NoFacts, new KeyEchoLocalizer());

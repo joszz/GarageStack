@@ -37,6 +37,14 @@ export function countedDistanceKm(stats: readonly DailyStat[]): number | null {
   return counted.length ? counted.reduce((sum, km) => sum + km, 0) : null
 }
 
+/**
+ * Whether a day with driving has no figure of what it used, as when a charge hid part of it, so
+ * that a total over these days falls short of the distance beside it.
+ */
+export function missesDriving(stats: readonly DailyStat[], scale: CounterScale): boolean {
+  return stats.some((day) => (day.distanceKm ?? 0) > 0 && dailyCounterTotal(day, scale) === null)
+}
+
 /** The distance over a period: the car's own count where it keeps one, its trips' otherwise. */
 export function periodDistanceKm(
   stats: readonly DailyStat[],
@@ -265,6 +273,8 @@ export interface MonthTotal {
   distanceKm: number
   /** The energy counter's total over the month, in its own unit; null when it reported none. */
   counterTotal: number | null
+  /** A day with driving had no figure of what it used, so the total falls short of the distance. */
+  counterPartial: boolean
   /** The counter over the month's days that also counted a distance, for its efficiency. */
   used: CounterOverDistance | null
 }
@@ -293,6 +303,7 @@ export function monthlyTotals(
       trips: 0,
       distanceKm: 0,
       counterTotal: null,
+      counterPartial: false,
       used: null,
     })
   }
@@ -310,6 +321,7 @@ export function monthlyTotals(
     daysOf.set(month.key, [...(daysOf.get(month.key) ?? []), stat])
     const total = dailyCounterTotal(stat, scale)
     if (total !== null) month.counterTotal = (month.counterTotal ?? 0) + total
+    month.counterPartial ||= missesDriving([stat], scale)
     month.used = addCounterOverDistance(month.used, counterOverDistance([stat], scale))
   }
 

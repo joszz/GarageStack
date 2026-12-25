@@ -528,6 +528,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             MileageSinceLastChargeCalculated = !car.ReportsDistanceSinceCharge,
             ElectricRangeEstimated = !car.ReportsLiveElectricRange,
             MileageOfTheDay = Math.Round(history.DayKm + drivingKm, 1),
+            MileageOfTheDayCalculated = !car.ReportsDayDistance,
             PowerUsageOfDay = Math.Round(history.DayKwh + drivingKwh, 2),
             PowerUsageSinceLastCharge = Math.Round(history.SinceChargeKwh + drivingKwh, 2),
             ChargingScheduleMode = "UNTIL_CONFIGURED_TIME",

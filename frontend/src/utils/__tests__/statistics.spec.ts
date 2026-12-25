@@ -255,6 +255,19 @@ describe('monthlyTotals', () => {
     expect(months.map((m) => m.used)).toEqual([null, { counter: 4.3, distanceKm: 30 }])
     expect(months.map((m) => m.distanceKm)).toEqual([0, 30])
     expect(months[1]!.counterTotal).toBeCloseTo(6.3, 6)
+    expect(months.map((m) => m.counterPartial)).toEqual([false, false])
+  })
+
+  it('marks a month with a day of driving whose energy nobody knows', () => {
+    const days = [
+      day('2026-08-20', { counterTotal: 4, distanceKm: 30 }),
+      day('2026-09-02', { counterTotal: null, distanceKm: 48 }),
+      day('2026-09-03', { counterTotal: 2, distanceKm: 15 }),
+    ]
+
+    const months = monthlyTotals([], days, new Date(2026, 7, 20), new Date(2026, 8, 3), BEV)
+
+    expect(months.map((m) => m.counterPartial)).toEqual([false, true])
   })
 })
 

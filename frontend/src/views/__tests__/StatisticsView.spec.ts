@@ -225,13 +225,16 @@ describe('StatisticsView', () => {
     expect(shownInsights(wrapper)[insights.electricShare]).toBe('75%')
   })
 
-  it('leaves out the electric share when the distance since the last charge was worked out', async () => {
+  it.each([
+    ['since the last charge', { mileageSinceLastChargeCalculated: true }],
+    ['of today', { mileageOfTheDayCalculated: true }],
+  ])('leaves out the electric share when the distance %s was worked out', async (_, calculated) => {
     vi.mocked(vehicleApi.list).mockResolvedValue([car('phev')])
     vi.mocked(vehicleApi.status).mockResolvedValue({
       ...parked,
       mileageOfTheDay: 40,
       mileageSinceLastCharge: 30,
-      mileageSinceLastChargeCalculated: true,
+      ...calculated,
     } as TelemetrySnapshot)
 
     const wrapper = await mountView()

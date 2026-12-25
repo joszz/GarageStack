@@ -107,18 +107,20 @@ public class DrivingSummaryService(
             ? strings["WeeklySummaryTitle", distance]
             : strings["MonthlySummaryTitle", culture.DateTimeFormat.GetMonthName(summary.From.Month), distance];
 
+        // A total that misses a day's driving would sit wrong beside the distance, so it is left out; the
+        // consumption is over the days that have both.
         var parts = new List<string>(3)
         {
             figures.Trips == 1 ? strings["SummaryOneTrip"] : strings["SummaryTrips", figures.Trips.ToString(culture)],
         };
         if (figures.FuelLitres is { } litres)
         {
-            parts.Add(strings["SummaryFuel", Number(litres, 1)]);
+            if (!figures.Partial) parts.Add(strings["SummaryFuel", Number(litres, 1)]);
             if (figures.PerHundredKm is { } l100) parts.Add(strings["SummaryFuelConsumption", Number(l100, 1)]);
         }
         else if (figures.EnergyKwh is { } kwh)
         {
-            parts.Add(strings["SummaryEnergy", Number(kwh, 1)]);
+            if (!figures.Partial) parts.Add(strings["SummaryEnergy", Number(kwh, 1)]);
             if (figures.PerHundredKm is { } kwh100) parts.Add(strings["SummaryEnergyConsumption", Number(kwh100, 1)]);
         }
 

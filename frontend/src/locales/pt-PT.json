@@ -212,10 +212,10 @@
       "hvBattery": "Detalhes da bateria de alta tensão: nível de carga, tensão, corrente e fluxo de potência em tempo real. Num PHEV ou BEV, também mostra o objetivo de carga e o limite de corrente de carregamento, que pode alterar. Num HEV, permite acompanhar em tempo real a regeneração e a assistência do motor elétrico. Os valores em kWh só aparecem quando a capacidade real da bateria está configurada, pois o gateway presume, para todos os carros, uma bateria do tamanho da de um carro elétrico.",
       "findMyCar": "Aciona a buzina e as luzes para ajudar a encontrar o seu carro num parque de estacionamento.",
       "lights": "Estado ligado ou desligado dos máximos, dos médios e dos mínimos.",
-      "efficiencyDistance": "Distância total percorrida até agora hoje.",
-      "efficiencyEnergy": "O que o carro consumiu desde a meia-noite. Num BEV ou PHEV, é energia elétrica da bateria de alta tensão, em quilowatts-hora. Num HEV, o mesmo contador traz o total de combustível do computador de bordo, por isso aparece em litros.",
+      "efficiencyDistance": "Distância total percorrida até agora hoje. Aparece com ≈ quando o carro não conta este valor e o GarageStack o obtém do conta-quilómetros.",
+      "efficiencyEnergy": "O que o carro consumiu desde a meia-noite. Num BEV ou PHEV, é energia elétrica da bateria de alta tensão, em quilowatts-hora. Num HEV, o mesmo contador traz o total de combustível do computador de bordo, por isso aparece em litros. Num BEV que não conta este valor, ele vem de quanto o nível da bateria desceu, sem os carregamentos, e aparece com ≈.",
       "efficiencyCharge": "Distância percorrida desde o fim do último carregamento. Se o carro comunica este valor, é esse que se mostra. Se não, ou se comunica mais do que o conta-quilómetros avançou desde o carregamento (alguns carros enviam a distância desde a entrega), o GarageStack calcula-o: o conta-quilómetros atual menos o conta-quilómetros em que terminou o último carregamento. Esse carregamento é um que uma leitura apanhou, um de que o carro indica quando terminou ou, para um carregamento entre duas leituras, uma subida de 2 pontos ou mais no nível da bateria com o carro parado. Aparece quando um carregamento assim é conhecido, e um valor calculado desta forma aparece com ≈ à frente. Só relevante para PHEV e BEV.",
-      "efficiencySinceCharge": "Energia consumida por distância desde o último carregamento, em {energyPerDistance}, onde {energyBetter}. Vem dos próprios contadores da bateria desde o último carregamento, que recomeçam a cada carga. Relevante apenas para PHEV e BEV.",
+      "efficiencySinceCharge": "Energia consumida por distância desde o último carregamento, em {energyPerDistance}, onde {energyBetter}. Vem dos próprios contadores da bateria desde o último carregamento, que recomeçam a cada carga. Relevante apenas para PHEV e BEV. Se um BEV não enviar esses contadores, o GarageStack calcula os dois e mostra o valor com ≈.",
       "efficiencyRatio": "Quanto o carro consumiu na distância percorrida hoje. Num BEV ou PHEV, é {energyPerDistance}, onde {energyBetter}, e isso traduz-se diretamente no custo de eletricidade por {distance}. Num HEV, é o consumo de combustível em {fuelConsumption}, onde {fuelBetter}: conduzir em autoestrada dá um resultado melhor do que trajetos curtos em pára-arranca com o motor frio. Quando ainda não há dados de condução, HEV e PHEV usam a economia de combustível estimada ({distancePerPercent}), calculada pelo computador de autonomia do próprio carro, onde quanto maior, mais eficiente.",
       "speed": "Velocidade atual do veículo, conforme comunicada pelo gateway.",
       "topSpeed": "Maior velocidade registada entre todos os pontos de GPS da última viagem concluída.",
@@ -251,9 +251,9 @@
       "chargeHabit": "Carregamento típico"
     },
     "cardDesc": {
-      "distanceInRange": "Distância que o carro contou no período selecionado, pelo próprio contador diário, para corresponder à energia consumida. Se o carro não comunicar esse contador, é usado o total das suas viagens.",
+      "distanceInRange": "Distância que o carro contou no período selecionado, pelo próprio contador diário, para corresponder à energia consumida. Se o carro não comunicar esse contador, é usado o que o conta-quilómetros avançou.",
       "avgTripLength": "Distância média por viagem no período selecionado.",
-      "periodEnergy": "Energia que o carro retirou da bateria de alta tensão no período selecionado, conforme indica o próprio contador. O que a bateria perde com o carro estacionado também conta.",
+      "periodEnergy": "Energia que o carro retirou da bateria de alta tensão no período selecionado, conforme indica o próprio contador. O que a bateria perde com o carro estacionado também conta. Num BEV sem esse contador, vem do nível da bateria. Aparece com ≈ se um carregamento ocultou parte do consumo.",
       "periodFuel": "Combustível consumido no período selecionado, a partir do contador do próprio computador de bordo.",
       "periodEfficiency": "Quanto o carro consumiu por distância no período selecionado: a energia (ou o combustível) que ele contou, dividida pela distância que contou nos mesmos dias. Quanto menor, melhor. As perdas com o carro estacionado também contam, por isso um carro que fica muito tempo parado mostra um valor mais alto. Aparece quando o período tem pelo menos {min} de condução.",
       "climateUsage": "Percentagem dos registos em que a pré-climatização remota estava ativa. Não inclui o uso do ar-condicionado dentro do carro durante a condução.",
@@ -270,7 +270,7 @@
       "evChart": "Nível de carga médio diário da bateria do EV no período selecionado.",
       "tyreChart": "Pressão média diária dos pneus, por roda, no período selecionado. A faixa típica de um carro de passeio é de {low} a {high} {unit}.",
       "hybridSocChart": "Nível médio diário da bateria do EV e do combustível no período selecionado. Permite comparar como as duas fontes de energia variam juntas.",
-      "dailyKwhChart": "As barras são os kWh retirados da bateria por dia, semana ou mês, conforme indica o próprio contador do carro, incluindo as perdas com o carro estacionado. Um dia concluído conta o pico do seu contador; hoje conta apenas o aumento desde a meia-noite ou desde a última reposição do contador. A linha é a eficiência nos mesmos dias, em {unit}, no eixo da direita; um ponto com menos de {min} de condução fica sem valor.",
+      "dailyKwhChart": "As barras são os kWh retirados da bateria por dia, semana ou mês, conforme indica o próprio contador do carro (ou o nível da bateria, num BEV sem contador), incluindo as perdas com o carro estacionado. Um dia concluído conta o pico do seu contador; hoje conta apenas o aumento desde a meia-noite ou desde a última reposição do contador. A linha é a eficiência nos mesmos dias, em {unit}, no eixo da direita; um ponto com menos de {min} de condução fica sem valor.",
       "dailyFuelChart": "As barras são o combustível consumido por dia, semana ou mês, a partir do contador do próprio computador de bordo. Um dia concluído conta o pico do seu contador; hoje conta apenas o aumento desde a meia-noite ou desde a última reposição do contador. A linha é o consumo nos mesmos dias, em {unit}, no eixo da direita; um ponto com menos de {min} de condução fica sem valor.",
       "temperatureChart": "O que o carro gastou por distância, em {unit}, nos dias do período escolhido agrupados pela temperatura exterior média, os mais frios à esquerda. Quanto menor, melhor. Mostra quanto mais o carro gasta com frio. Um grupo cujos dias somam menos de {min} de condução fica de fora.",
       "battery12vChart": "A leitura mais baixa da bateria de 12V em cada dia com o carro estacionado, que é onde ela repousa: cerca de 12,6 V cheia, 12,4 V três quartos, 12,2 V metade e abaixo de 12,0 V baixa. A conduzir, o carro mantém-na perto de 14 V, por isso essas leituras ficam de fora. Uma semana ou um mês mostra o seu dia mais baixo. Uma linha que não para de descer, ou que fica abaixo do nível de alerta, indica uma bateria fraca ou algo a descarregá-la."
@@ -295,7 +295,7 @@
     "periodDesc": "Os dias abrangidos pelas estatísticas. Períodos mais longos aparecem por semana e, acima de um ano, por mês.",
     "months": {
       "title": "Por mês",
-      "description": "Cada mês do calendário que o período selecionado abrange, pelo que o primeiro e o último mês podem ser parciais. A distância vem do contador diário do próprio carro, ou do total das suas viagens quando ele não envia nenhum. A energia (ou combustível) é o que o contador do carro comunicou, e a eficiência divide-o pela distância contada nos mesmos dias, pelo que um mês com pouca condução mostra um traço. A linha inferior soma todo o período.",
+      "description": "Cada mês do calendário que o período selecionado abrange, pelo que o primeiro e o último mês podem ser parciais. A distância vem do contador diário do próprio carro, ou do conta-quilómetros quando ele não envia nenhum. A energia (ou combustível) é o que o contador do carro comunicou, ou o nível da bateria num BEV sem contador, com ≈ se um carregamento ocultou parte do consumo, e a eficiência divide-o pela distância contada nos mesmos dias, pelo que um mês com pouca condução mostra um traço. A linha inferior soma todo o período.",
       "month": "Mês",
       "trips": "Viagens",
       "distance": "Distância ({unit})",
@@ -1868,7 +1868,7 @@
       "title": "Histórico da bateria",
       "chartDesc": "O nível médio de carga da bateria por dia nos últimos {days} dias.",
       "noData": "Nenhum nível de bateria comunicado nos últimos {days} dias.",
-      "usageDesc": "Energia retirada da bateria por dia, a partir do contador do próprio computador de bordo."
+      "usageDesc": "Energia retirada da bateria por dia, a partir do contador do próprio computador de bordo, ou do nível da bateria num carro sem contador."
     }
   },
   "logs": {

@@ -67,6 +67,24 @@ public class TelemetrySnapshot
     public bool MileageSinceLastChargeCalculated { get; set; }
 
     /// <summary>
+    /// True when today's distance was worked out from the odometer rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool MileageOfTheDayCalculated { get; set; }
+
+    /// <summary>
+    /// True when today's energy was worked out from the state of charge rather than reported by the car (see <see cref="Helpers.BatteryUse"/>). Only the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool PowerUsageOfDayCalculated { get; set; }
+
+    /// <summary>
+    /// True when the energy since the last charge was worked out from the state of charge rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool PowerUsageSinceLastChargeCalculated { get; set; }
+
+    /// <summary>
     /// True when the electric range was worked out from the state of charge, as the car reports
     /// its rated range rather than a live one (see <see cref="Helpers.RatedElectricRange"/>). Only
     /// the current-state view sets it; it is not stored, merged or exported.

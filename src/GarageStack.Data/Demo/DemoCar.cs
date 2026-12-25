@@ -26,6 +26,9 @@ internal sealed class DemoCar
     /// </summary>
     public bool ReportsDistanceSinceCharge { get; init; } = true;
 
+    /// <summary>Whether the car counts its day's distance itself; if not, the dashboard shows it worked out from the odometer.</summary>
+    public bool ReportsDayDistance { get; init; } = true;
+
     /// <summary>
     /// Whether the car sends a live electric range. One that sends its rated range instead has it
     /// worked out from the state of charge, as for a real car like that (RatedElectricRange), which

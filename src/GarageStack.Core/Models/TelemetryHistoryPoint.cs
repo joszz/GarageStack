@@ -30,7 +30,8 @@ public sealed record TelemetryHistoryPoint(
     double? PowerUsageSinceLastCharge,
     double? ExteriorTemperature,
     double? OdometerKm,
-    bool? EngineRunning = null)
+    bool? EngineRunning = null,
+    DateTime? LastChargeStateAt = null)
 {
     /// <summary>
     /// Fields read from the rows the other fields select, without selecting a row themselves, so
@@ -39,12 +40,13 @@ public sealed record TelemetryHistoryPoint(
     /// pressures, which the Worker folds into one row, so every reading of them lands in a row the
     /// statistics read anyway. Whether the engine runs comes in that row too (every row with a 12 V
     /// reading carried it, checked on a production database), and tells a parked reading of the
-    /// 12 V battery from one the DC-DC converter holds up while driving. Adding them to the filter
+    /// 12 V battery from one the DC-DC converter holds up while driving. The charge poll's stamp comes
+    /// with the state of charge, and tells a poll sent again from a new one. Adding them to the filter
     /// would only change the index on the largest table for nothing.
     /// </summary>
     public static readonly IReadOnlySet<string> ReadAlongOnly = new HashSet<string>
     {
-        nameof(ExteriorTemperature), nameof(OdometerKm), nameof(EngineRunning),
+        nameof(ExteriorTemperature), nameof(OdometerKm), nameof(EngineRunning), nameof(LastChargeStateAt),
     };
 
     /// <summary>
@@ -71,7 +73,8 @@ public sealed record TelemetryHistoryPoint(
             s.PowerUsageSinceLastCharge,
             s.ExteriorTemperature,
             s.OdometerKm,
-            s.EngineRunning);
+            s.EngineRunning,
+            s.LastChargeStateAt);
 
     private static readonly Func<TelemetrySnapshot, TelemetryHistoryPoint> Compiled = Projection.Compile();
 

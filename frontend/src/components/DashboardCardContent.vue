@@ -177,15 +177,20 @@ const simpleCards = computed((): SimpleCardConfig[] => {
     {
       id: 'efficiencyDistance',
       label: t('vehicle.efficiency.todayDistance'),
-      ...measured('distance', s.mileageOfTheDay),
+      ...approximate(measured('distance', s.mileageOfTheDay), s.mileageOfTheDayCalculated === true),
     },
     // efficiencyEnergy - kWh through the traction battery on a plug-in car
     {
       id: 'efficiencyEnergy',
       match: !reportsFuelCounter.value && energyTodayKwh !== null,
       label: t('vehicle.efficiency.todayEnergy'),
-      value: energyTodayKwh !== null ? formatNumber(energyTodayKwh) : null,
-      unit: t('common.kwh'),
+      ...approximate(
+        {
+          value: energyTodayKwh !== null ? formatNumber(energyTodayKwh) : null,
+          unit: t('common.kwh'),
+        },
+        s.powerUsageOfDayCalculated === true,
+      ),
     },
     // efficiencyEnergy - litres burned on a hybrid, whose counter reports fuel
     {
@@ -206,21 +211,30 @@ const simpleCards = computed((): SimpleCardConfig[] => {
     {
       id: 'efficiencySinceCharge',
       label: t('vehicle.efficiency.efficiencySinceCharge'),
-      ...measured('energyPerDistance', sinceChargeWhPerKm(s, ctx.vehicleType, ctx.counterScale)),
+      ...approximate(
+        measured('energyPerDistance', sinceChargeWhPerKm(s, ctx.vehicleType, ctx.counterScale)),
+        s.powerUsageSinceLastChargeCalculated === true,
+      ),
     },
     // efficiencyRatio - measured fuel consumption on a hybrid, which beats the estimate below
     {
       id: 'efficiencyRatio',
       match: hasFuelConsumption(ctx),
       label: t('vehicle.efficiency.consumption'),
-      ...measured('fuelConsumption', consumptionL100Km),
+      ...approximate(
+        measured('fuelConsumption', consumptionL100Km),
+        s.mileageOfTheDayCalculated === true,
+      ),
     },
     // efficiencyRatio - energy per distance when driving data is available
     {
       id: 'efficiencyRatio',
       match: hasEnergyEfficiency(ctx),
       label: t('vehicle.efficiency.efficiency'),
-      ...measured('energyPerDistance', efficiencyWhPerKm),
+      ...approximate(
+        measured('energyPerDistance', efficiencyWhPerKm),
+        s.powerUsageOfDayCalculated === true || s.mileageOfTheDayCalculated === true,
+      ),
     },
     // efficiencyRatio - fuel economy estimate for HEV/PHEV from range computer: the distance
     // one percent of the tank is good for
@@ -336,6 +350,7 @@ const activeSimpleCard = computed(() => {
           ? scaledCounter(status.powerUsageSinceLastCharge, store.energyCounterScale)
           : null
       "
+      :power-usage-calculated="status.powerUsageSinceLastChargeCalculated === true"
       :soc-target-percent="supportsExternalCharge ? status.socTargetPercent : null"
       :charge-current-limit="supportsExternalCharge ? status.chargeCurrentLimit : null"
       :can-set-charge-limit="supportsExternalCharge"
