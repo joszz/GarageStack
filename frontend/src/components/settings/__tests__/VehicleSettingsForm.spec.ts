@@ -58,6 +58,7 @@ function car(vehicleType: VehicleType): Vehicle {
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
     hasSteeringWheelHeating: true,
+    hasSunroof: false,
     canHeatBatteryNow: true,
   }
 }

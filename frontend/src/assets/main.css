@@ -876,6 +876,36 @@ body,
   opacity: 0.18;
 }
 
+/* The parts only some drawings have (assets/cars): windows and the bars across them, lamps, the
+   seats of an open car, and surfaces in shadow and panel gaps, which darken whichever paint is under them. */
+.car-svg-glass {
+  fill: #222a33;
+}
+
+.car-svg-pillar {
+  fill: #12161b;
+}
+
+.car-svg-lamp {
+  fill: #dfeaf5;
+}
+
+.car-svg-seat {
+  fill: #a8483a;
+}
+
+.car-svg-shade {
+  fill: #000;
+  opacity: 0.17;
+}
+
+.car-svg-line {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.5;
+  opacity: 0.45;
+}
+
 [data-theme='light'] .car-svg-detail {
   fill: #4a3c20;
 }

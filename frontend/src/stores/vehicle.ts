@@ -202,6 +202,8 @@ export const useVehicleStore = defineStore('vehicle', () => {
     vehicles.value = vehicles.value.map((v) =>
       v.vin === vin ? { ...v, [field]: saved.enabled } : v,
     )
+    // The status leaves out what a car without the equipment reports, so it may read otherwise now.
+    if (vin === activeVin.value) await fetchStatus(vin)
   }
 
   // True for an answer about a car other than the one shown: one switched away from while the

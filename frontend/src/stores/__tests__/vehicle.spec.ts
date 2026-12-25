@@ -69,6 +69,7 @@ function vehicle(vehicleType: Vehicle['vehicleType']): Vehicle {
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
     hasSteeringWheelHeating: true,
+    hasSunroof: false,
     canHeatBatteryNow: true,
   }
 }
@@ -120,6 +121,20 @@ describe('useVehicleStore - setEquipment', () => {
 
     expect(store.activeVehicle?.hasSteeringWheelHeating).toBe(false)
     expect(store.activeVehicle?.hasPowerTailgate).toBe(false)
+  })
+
+  // The API leaves the reading of missing equipment out of the status: a sunroof switched on would
+  // otherwise have nothing on its card until the car next reports.
+  it('reads the status of the car on screen again, and of no other', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [vehicle('bev'), { ...vehicle('phev'), vin: 'FAKEVN00000000002' }]
+    vi.mocked(vehicleApi.status).mockClear()
+
+    await store.setEquipment('FAKEVN00000000001', 'sunroof', true)
+    expect(vehicleApi.status).toHaveBeenCalledExactlyOnceWith('FAKEVN00000000001')
+
+    await store.setEquipment('FAKEVN00000000002', 'sunroof', true)
+    expect(vehicleApi.status).toHaveBeenCalledOnce()
   })
 })
 
@@ -323,6 +338,7 @@ describe('useVehicleStore - fetchVehicles', () => {
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
         hasSteeringWheelHeating: true,
+        hasSunroof: false,
         canHeatBatteryNow: true,
       },
     ])

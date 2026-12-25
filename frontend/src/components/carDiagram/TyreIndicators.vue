@@ -1,24 +1,36 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { CarDrawing } from '@/assets/cars'
 import { useTyreDisplay, type TyrePosition, type TyrePressures } from './useTyreDisplay'
 
-// The coloured line and dot at each wheel, drawn inside the diagram's SVG. The coordinates come
-// from the car body's bounds; see the ViewBox comment in CarDiagram.vue.
-const props = defineProps<{ pressures: TyrePressures }>()
+// The coloured line and dot at each wheel, drawn inside the diagram's SVG. The dots sit beside the
+// drawn car's own axles, and the lines run from there to the labels, which stay where they are; see
+// the ViewBox comment in CarDiagram.vue.
+const props = defineProps<{ pressures: TyrePressures; axles: CarDrawing['axles'] }>()
 
 const { t } = useI18n()
 const { color, reading } = useTyreDisplay()
 
-const INDICATORS: { key: TyrePosition; x1: number; y1: number; x2: number; y2: number }[] = [
-  { key: 'frontLeft', x1: 110, y1: 145, x2: 72, y2: 131 },
-  { key: 'frontRight', x1: 230, y1: 145, x2: 268, y2: 131 },
-  { key: 'rearLeft', x1: 110, y1: 327, x2: 72, y2: 341 },
-  { key: 'rearRight', x1: 230, y1: 327, x2: 268, y2: 341 },
+const INDICATORS: {
+  key: TyrePosition
+  axle: keyof CarDrawing['axles']
+  x1: number
+  x2: number
+  y2: number
+}[] = [
+  { key: 'frontLeft', axle: 'front', x1: 110, x2: 72, y2: 131 },
+  { key: 'frontRight', axle: 'front', x1: 230, x2: 268, y2: 131 },
+  { key: 'rearLeft', axle: 'rear', x1: 110, x2: 72, y2: 341 },
+  { key: 'rearRight', axle: 'rear', x1: 230, x2: 268, y2: 341 },
 ]
 
 const indicators = computed(() =>
-  INDICATORS.map((indicator) => ({ ...indicator, value: props.pressures[indicator.key] })),
+  INDICATORS.map((indicator) => ({
+    ...indicator,
+    y1: props.axles[indicator.axle],
+    value: props.pressures[indicator.key],
+  })),
 )
 </script>
 

@@ -503,7 +503,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             PassengerWindowOpen = false,
             RearLeftWindowOpen = false,
             RearRightWindowOpen = false,
-            SunRoofOpen = null,
+            // Sent by a car without a sunroof too, as real ones do: S35 says which has one.
+            SunRoofOpen = false,
             TyrePressureFrontLeft = car.FrontTyreBar,
             TyrePressureFrontRight = car.FrontTyreBar,
             TyrePressureRearLeft = car.RearTyreBar,

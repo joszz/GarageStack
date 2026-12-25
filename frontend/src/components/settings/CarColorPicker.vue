@@ -7,7 +7,7 @@ import {
   useUiSettingsStore,
   type CarColors,
 } from '@/stores/settingsUi'
-import { CAR_SILHOUETTE_MARKUP, CAR_SILHOUETTE_VIEWBOX } from '@/assets/carSilhouette'
+import CarDrawing from '../CarDrawing.vue'
 import SettingsToggle from '../SettingsToggle.vue'
 import ColorSwatches, { type SwatchChoice } from '../ColorSwatches.vue'
 
@@ -61,12 +61,7 @@ function setCustomColor(key: keyof CarColors, event: Event) {
         />
         <div v-if="customActive" class="car-color-custom">
           <!-- The dialog hides the dashboard's car, so the picked paints show on this one. -->
-          <svg
-            class="car-color-preview"
-            :viewBox="CAR_SILHOUETTE_VIEWBOX"
-            aria-hidden="true"
-            v-html="CAR_SILHOUETTE_MARKUP"
-          />
+          <CarDrawing :model="settings.carModel" class="car-preview" aria-hidden="true" />
           <div class="car-color-custom__fields">
             <label v-for="field in customFields" :key="field.key" class="car-color-custom__field">
               <input

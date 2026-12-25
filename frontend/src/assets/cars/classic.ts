@@ -1,9 +1,7 @@
-// Top-view car silhouette shared between CarDiagram.vue (vehicle status page) and the
-// live position marker on MapView.vue, so both stay visually identical from one source.
-// Colours come from the .car-svg-* classes in main.css (themeable via --car-primary/--car-secondary).
-export const CAR_SILHOUETTE_VIEWBOX = '137 237 108 208'
+import type { CarDrawing } from './drawing'
 
-export const CAR_SILHOUETTE_MARKUP = `
+// The app's own car, no model in particular: the drawing every car starts on.
+const MARKUP = `
   <path class="car-svg-body" d="M148.853,256.308c-3.086,10.185-2.419,27.602-1.841,36.201c0.227,3.379,0.242,6.767,0.047,10.148
 c-1.162,20.18-0.234,55.6,0.352,73.267c0.205,6.167-0.378,12.325-1.6,18.373c-4.588,22.71,4.517,34.219,4.517,34.219
 c6.428,9.208,30.042,9.251,38.142,8.982c1.834-0.061,3.664-0.061,5.498,0c8.101,0.269,31.714,0.226,38.142-8.982
@@ -62,3 +60,15 @@ C226.714,434.282,227.263,433.275,227.263,432.237z"/>
   <polygon class="car-svg-gloss" points="162.733,278.637 183.308,322.957 178.233,323.238 158.579,280.664"/>
   <polygon class="car-svg-gloss" points="171.301,276.097 192.896,322.939 187.604,322.87 166.362,277.358"/>
 `
+
+const SUNROOF = `
+  <path class="car-svg-detail" d="M191.2,328.4C198.16,328.4 203.38,328.86 206.4,329.7C207.94,330.09 208.6,331.02 208.6,332.78L208.6,352.62C208.6,354.6 207.72,355.96 206.4,356.22C203.38,356.74 198.16,357 191.2,357C184.24,357 179.02,356.74 176,356.22C174.68,355.96 173.8,354.6 173.8,352.62L173.8,332.78C173.8,331.02 174.46,330.09 176,329.7C179.02,328.86 184.24,328.4 191.2,328.4Z"/>
+  <path class="car-svg-gloss" d="M173.8,338L173.8,332.6C173.8,331 174.5,330 176,329.7L181.6,328.8L202.6,357L188.8,356.9Z"/>
+`
+
+export const CLASSIC: CarDrawing = {
+  viewBox: '137 237 108 208',
+  markup: MARKUP,
+  sunroof: SUNROOF,
+  axles: { front: 145, rear: 327 },
+}

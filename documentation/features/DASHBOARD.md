@@ -14,6 +14,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 ## Making it yours
 
 - **Cards.** The dashboard's edit mode reorders the cards and switches each one on or off.
+- **The car itself.** The app's own car, or an MG4, MG5, HS, ZS EV or Cyberster, under **Settings > Vehicle > Car model**. The map draws the same one. It has a sunroof if the car reports one, or if **Sunroof** is switched on there. The Cyberster is drawn with its roof down, so it shows none. With more than one car on the account, each keeps its own model and colour.
 - **The car's colour.** A preset, or two colours of your own, under **Settings > Vehicle > Car colour**. The map draws the car in it too.
 - **The car's type.** Set it by hand under **Settings > Vehicle > Vehicle type** when detection gets it wrong.
 
@@ -57,7 +58,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | --- | --- | --- |
 | Doors | Lock and door states. Lock, unlock and open the boot, or open and close a power tailgate (switched on under **Settings > Vehicle**) | All |
 | Windows | Window and sunroof states | All |
-| Sunroof | Open or closed | All, off by default |
+| Sunroof | Open or closed, for a car that has one (**Sunroof** under **Settings > Vehicle**) | All, off by default |
 | Climate | Temperature, seat heating, steering wheel heating, defroster | All |
 | Next climate start | When a schedule starts climate next | All, off by default |
 | Lights | Main beam, low beam, sidelights | All |

@@ -887,6 +887,16 @@
       "climateSchedule": "Próxima climatização",
       "favouriteRoutes": "Rota favorita"
     },
+    "carModel": {
+      "title": "Modelo do carro",
+      "desc": "Qual carro o painel e o mapa desenham.",
+      "classic": "Clássico",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Cor do carro",
       "desc": "Como o carro é desenhado no painel e no mapa.",
@@ -999,6 +1009,10 @@
     "steeringWheelHeating": {
       "label": "Aquecimento do volante",
       "desc": "Desative se o carro não tem volante aquecido ou se a MG não consegue ligá-lo remotamente. Os controles de climatização deixam então de mostrar o botão. Vem ativado, a menos que o carro informe que não tem. Um carro sem volante aquecido recusa o comando."
+    },
+    "sunroof": {
+      "label": "Teto solar",
+      "desc": "Ative isto se o carro tem teto solar ou teto de vidro. Assim, o carro é desenhado com ele, e o cartão Teto solar pode mostrar se está aberto. Vem ativado, a menos que o carro informe que não tem nenhum."
     },
     "commutePlaces": {
       "title": "Locais",

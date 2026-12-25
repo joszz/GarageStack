@@ -22,6 +22,7 @@ const car: Vehicle = {
   hasPowerTailgate: false,
   seatHeatingMaxLevel: 3,
   hasSteeringWheelHeating: true,
+  hasSunroof: false,
   canHeatBatteryNow: true,
 }
 
@@ -48,16 +49,18 @@ function checkbox(wrapper: ReturnType<typeof render>) {
 describe('EquipmentSetting', () => {
   it('shows what the vehicle has saved, for each equipment', () => {
     useVehicleStore(pinia).vehicles = [
-      { ...car, hasPowerTailgate: true, hasSteeringWheelHeating: false },
+      { ...car, hasPowerTailgate: true, hasSteeringWheelHeating: false, hasSunroof: true },
     ]
 
     expect(checkbox(render('powerTailgate')).element.checked).toBe(true)
     expect(checkbox(render('steeringWheelHeating')).element.checked).toBe(false)
+    expect(checkbox(render('sunroof')).element.checked).toBe(true)
   })
 
   it('names the equipment it is for', () => {
     expect(render('powerTailgate').text()).toContain('Power tailgate')
     expect(render('steeringWheelHeating').text()).toContain('Steering wheel heating')
+    expect(render('sunroof').text()).toContain('Sunroof')
   })
 
   it('saves the switch on the active vehicle', async () => {

@@ -5,6 +5,7 @@
 export const EQUIPMENT = {
   powerTailgate: { field: 'hasPowerTailgate', route: 'power-tailgate' },
   steeringWheelHeating: { field: 'hasSteeringWheelHeating', route: 'steering-wheel-heating' },
+  sunroof: { field: 'hasSunroof', route: 'sunroof' },
 } as const
 
 export type Equipment = keyof typeof EQUIPMENT

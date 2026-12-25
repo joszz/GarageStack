@@ -2,6 +2,7 @@
 import '@/assets/carDiagram.css'
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, ref, shallowRef } from 'vue'
+import CarDrawing from './CarDrawing.vue'
 import CardInfoWrap from './CardInfoWrap.vue'
 import CarLightBeams from './carDiagram/CarLightBeams.vue'
 import ChargeOverlay from './carDiagram/ChargeOverlay.vue'
@@ -9,16 +10,18 @@ import LevelBadge from './carDiagram/LevelBadge.vue'
 import SpeedGauge from './carDiagram/SpeedGauge.vue'
 import TyreIndicators from './carDiagram/TyreIndicators.vue'
 import TyreLabels from './carDiagram/TyreLabels.vue'
-import { CAR_SILHOUETTE_VIEWBOX, CAR_SILHOUETTE_MARKUP } from '@/assets/carSilhouette'
+import { CAR_DRAWINGS } from '@/assets/cars'
 import type { ChargingNow } from '@/composables/useChargingNow'
 import type { LevelKind } from '@/composables/useStatisticsCharts'
 import { useTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { useUnits } from '@/composables/useUnits'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import { evLevelVariant, fuelLevelVariant, type LevelVariant } from '@/utils/levels'
 
 const { t } = useI18n()
 const tyreThresholds = useTyrePressureThresholds()
 const units = useUnits()
+const settings = useUiSettingsStore()
 
 // Tapping a tyre's pressure opens its history, and tapping the fuel or battery level its own.
 // The level stays set after closing, so the dialog keeps its title while it fades out.
@@ -221,11 +224,10 @@ const motionBlurAmount = computed(() => {
         <div class="tyre-car-wrap" :class="`tyre-car-wrap--charge-${chargeTone}`">
           <!--
           ViewBox: -40 0 420 480  (widened by 40 px each side; car stays at x=170 = 50%)
-          Orange car: nested SVG, original bounds x≈137–245 y≈237–445
+          Car: nested SVG of the chosen drawing (assets/cars), whose box of 108 by 208 is
             placed at x=105 y=115 width=130 height=250 in parent coords.
-          Car body parent coords: x≈119–222; center x=170.
-          Wheel corners (parent): FL(127,123) FR(213,123) RL(127,349) RR(213,349)
-          Dots at outer side of each wheel: FL(110,145) FR(230,145) RL(110,327) RR(230,327)
+          Car body parent coords: x≈119–222 y≈118–362; center x=170.
+          Dots at outer side of each wheel: x=110 and x=230, at the drawing's own axles
           Labels at (~20° from horizontal):  FL→(72,131) FR→(268,131) RL→(72,341) RR→(268,341)
           CSS % = (svg_x + 40) / 420: FL/RL=26.7%  FR/RR=73.3%
           Side light cones: left x=72–118 y=137–147 / right x=222–268 y=137–147
@@ -303,17 +305,10 @@ const motionBlurAmount = computed(() => {
               :dipped-beam="!!lightsDippedBeam"
             />
 
-            <!-- Orange car illustration (top-view) -->
+            <!-- The car (top-view) -->
             <g filter="url(#car-shadow)" class="tyre-diagram__car">
               <g :filter="motionBlurAmount > 0 ? 'url(#motion-blur)' : undefined">
-                <svg
-                  :viewBox="CAR_SILHOUETTE_VIEWBOX"
-                  x="105"
-                  y="115"
-                  width="130"
-                  height="250"
-                  v-html="CAR_SILHOUETTE_MARKUP"
-                />
+                <CarDrawing :model="settings.carModel" x="105" y="115" width="130" height="250" />
               </g>
             </g>
 
@@ -333,7 +328,10 @@ const motionBlurAmount = computed(() => {
               <path d="M 170,440 L 170,370" class="charge-cable" />
             </g>
 
-            <TyreIndicators :pressures="tyrePressures" />
+            <TyreIndicators
+              :pressures="tyrePressures"
+              :axles="CAR_DRAWINGS[settings.carModel].axles"
+            />
           </svg>
 
           <TyreLabels :pressures="tyrePressures" @select="openTyreHistory" />

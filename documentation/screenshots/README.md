@@ -88,7 +88,7 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ### Settings for each car
 
-![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate and steering wheel heating switches, and the car's own name, battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
+![The Vehicle tab of the settings: which car is drawn, its colour, its type as the gateway reports it, and the switches for what it is fitted with, such as a power tailgate](desktop-settings-vehicle.webp)
 
 ### Following a live drive
 

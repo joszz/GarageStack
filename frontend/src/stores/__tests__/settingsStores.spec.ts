@@ -540,6 +540,60 @@ describe('useUiSettingsStore', () => {
     })
   })
 
+  describe('car drawing', () => {
+    it('draws the classic car until another is chosen', () => {
+      expect(useUiSettingsStore().carModel).toBe('classic')
+    })
+
+    it('saves the chosen car, and loads it back', async () => {
+      useUiSettingsStore().carModel = 'hs'
+      await nextTick()
+      vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+
+      setActivePinia(createPinia())
+      expect(useUiSettingsStore().carModel).toBe('hs')
+    })
+
+    it.each(['delorean', 'constructor', 7, null])('falls back to classic for %j', (carModel) => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ carModel }))
+
+      expect(useUiSettingsStore().carModel).toBe('classic')
+    })
+
+    it('draws each car of an account as itself, and one without a choice as the account does', () => {
+      const store = useUiSettingsStore()
+      store.setColorVin('FAKEVN00000000001')
+      store.carModel = 'hs'
+
+      store.setColorVin('FAKEVN00000000002')
+      expect(store.carModel).toBe('classic')
+      // A colour of its own leaves the drawing shared.
+      store.chooseCarColorScheme('blue')
+      expect(store.vehicleSettings.FAKEVN00000000002).not.toHaveProperty('carModel')
+
+      store.setColorVin('FAKEVN00000000001')
+      expect(store.carModel).toBe('hs')
+      expect(store.carColorScheme).toBe('orange')
+    })
+
+    it("keeps a car's stored drawing, and drops one it does not know", () => {
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({
+          vehicleSettings: {
+            FAKEVN00000000001: { carColorScheme: 'blue', carModel: 'hs' },
+            FAKEVN00000000002: { carColorScheme: 'black', carModel: 'delorean' },
+          },
+        }),
+      )
+
+      expect(useUiSettingsStore().vehicleSettings).toStrictEqual({
+        FAKEVN00000000001: { carColorScheme: 'blue', carCustomColors: null, carModel: 'hs' },
+        FAKEVN00000000002: { carColorScheme: 'black', carCustomColors: null },
+      })
+    })
+  })
+
   it('defaults notificationTypeExclusions to an empty array (no exclusions, show all)', () => {
     const store = useUiSettingsStore()
     expect(store.notificationTypeExclusions).toEqual([])
