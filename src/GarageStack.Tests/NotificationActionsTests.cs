@@ -20,8 +20,19 @@ public class NotificationActionsTests
     public void ClimateEndingSoon_CanBeExtended() =>
         Assert.Equal(["climate-extend"], NotificationActions.For(NotificationCategories.ClimateRunEnding));
 
+    [Fact]
+    public void AScheduledRun_CanBeSkippedBefore_AndSwitchedOffAfter()
+    {
+        var soon = NotificationCategories.ClimateScheduleSoonFor(4, new DateTime(2026, 10, 9, 5, 30, 0, DateTimeKind.Utc));
+
+        Assert.Equal("climate-schedule-soon-4-20261009T0530", soon);
+        Assert.Equal(["climate-skip"], NotificationActions.For(soon));
+        Assert.Equal(["climate-off"], NotificationActions.For(NotificationCategories.ClimateScheduleStarted));
+    }
+
     [Theory]
     [InlineData(null)]
+    [InlineData("climate-schedule")]
     [InlineData("climate-run-failed")]
     [InlineData("doors-open-parked")]
     [InlineData("charging-complete")]

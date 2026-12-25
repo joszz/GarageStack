@@ -755,6 +755,7 @@
       "chargeForDeparture": "Short of charge for your usual drives",
       "movedParked": "Moved while parked",
       "vehicleMessage": "MG app messages",
+      "climateScheduleSoon": "Scheduled climate about to start",
       "climateSchedule": "Scheduled climate",
       "climateRun": "Climate kept on longer (ending soon, stopped early)",
       "maintenance": "Maintenance reminders",
@@ -1652,7 +1653,7 @@
   },
   "climateSchedules": {
     "title": "Climate schedules",
-    "subtitle": "Warm or cool the car before you leave. Schedules run on the GarageStack server, so your phone can stay off. A schedule can run only on cold or warm days, going by the car's outside temperature. Each run sends a notification saying whether the car started climate, and a run the server finds more than 10 minutes late is skipped.",
+    "subtitle": "Warm or cool the car before you leave. Schedules run on the GarageStack server, so your phone can stay off. A schedule can run only on cold or warm days, going by the car's outside temperature. A notification 15 minutes ahead lets you skip that run, another says whether the car started climate, and a run the server finds more than 10 minutes late is skipped.",
     "addSchedule": "Add schedule",
     "editSchedule": "Edit schedule",
     "delete": "Delete",
@@ -1661,6 +1662,11 @@
     "off": "Switched off",
     "notPlanned": "Nothing planned",
     "nextRun": "Next: {when}",
+    "skip": "Skip",
+    "skipLabel": "Skip {when}: {name}",
+    "skipped": "Skipped: {when}",
+    "undoSkip": "Undo",
+    "undoSkipLabel": "Undo skipping {when}: {name}",
     "seatHeating": "Seat heating",
     "beforeLeaving": "{minutes} min before leaving {place}",
     "beforeLeavingSomewhere": "{minutes} min before leaving",
@@ -1781,6 +1787,7 @@
         "departureIncomplete": "Choose the place the car leaves from.",
         "leadInvalid": "Start 5 to 60 minutes before leaving, in steps of 5.",
         "placeUnknown": "That place is no longer saved for this car.",
+        "runGone": "That run has already started or was changed. The list now shows what is next.",
         "noDeparture": "The car is not parked at a saved place it usually leaves at a set time."
       },
       "trip": {

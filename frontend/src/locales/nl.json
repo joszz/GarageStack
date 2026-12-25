@@ -755,6 +755,7 @@
       "chargeForDeparture": "Te weinig accu voor je gebruikelijke ritten",
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
+      "climateScheduleSoon": "Geplande klimaatregeling staat te beginnen",
       "climateSchedule": "Geplande klimaatregeling",
       "climateRun": "Klimaatregeling langer aan (stopt zo, eerder gestopt)",
       "maintenance": "Onderhoudsherinneringen",
@@ -1652,7 +1653,7 @@
   },
   "climateSchedules": {
     "title": "Klimaatschema's",
-    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. Elke keer dat een schema draait, krijg je een melding of de auto de klimaatregeling startte, en een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
+    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. 15 minuten vooraf krijg je een melding waarmee je die keer kunt overslaan, daarna een of de auto de klimaatregeling startte. Een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
     "addSchedule": "Schema toevoegen",
     "editSchedule": "Schema bewerken",
     "delete": "Verwijderen",
@@ -1661,6 +1662,11 @@
     "off": "Uitgeschakeld",
     "notPlanned": "Niets gepland",
     "nextRun": "Volgende: {when}",
+    "skip": "Overslaan",
+    "skipLabel": "Overslaan: {when}, {name}",
+    "skipped": "Overgeslagen: {when}",
+    "undoSkip": "Herstel",
+    "undoSkipLabel": "Herstel: {when}, {name}",
     "seatHeating": "Stoelverwarming",
     "beforeLeaving": "{minutes} min voor vertrek vanaf {place}",
     "beforeLeavingSomewhere": "{minutes} min voor vertrek",
@@ -1781,6 +1787,7 @@
         "departureIncomplete": "Kies de plaats waar de auto vandaan vertrekt.",
         "leadInvalid": "Start 5 tot 60 minuten voor vertrek, in stappen van 5.",
         "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto.",
+        "runGone": "Die uitvoering is al gestart of is gewijzigd. De lijst toont nu wat er volgt.",
         "noDeparture": "De auto staat niet op een opgeslagen plaats waar hij meestal op een vaste tijd vandaan vertrekt."
       },
       "trip": {

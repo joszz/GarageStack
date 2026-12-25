@@ -216,6 +216,24 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>El coche no ha respondido a {0}.</value>
   </data>
+  <data name="ClimateScheduleSoonTitle" xml:space="preserve">
+    <value>El climatizador se encenderá pronto</value>
+  </data>
+  <data name="ClimateScheduleSoonBody" xml:space="preserve">
+    <value>El climatizador se encenderá en unos {0} min, por {1}.</value>
+  </data>
+  <data name="ActionClimateSkipTitle" xml:space="preserve">
+    <value>Omitir esta vez</value>
+  </data>
+  <data name="ActionClimateSkipSent" xml:space="preserve">
+    <value>Omitido: el climatizador no se encenderá esta vez.</value>
+  </data>
+  <data name="ActionClimateOffTitle" xml:space="preserve">
+    <value>Apagar</value>
+  </data>
+  <data name="ActionClimateOffSent" xml:space="preserve">
+    <value>Orden de apagado enviada al coche.</value>
+  </data>
   <data name="ClimateRunFailedTitle" xml:space="preserve">
     <value>El climatizador se ha parado antes</value>
   </data>

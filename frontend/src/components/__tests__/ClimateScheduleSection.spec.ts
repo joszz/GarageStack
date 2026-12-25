@@ -19,6 +19,8 @@ vi.mock('@/services/climateScheduleApi', () => ({
     list: vi.fn<() => Promise<ClimateSchedule[]>>(),
     update:
       vi.fn<(vin: string, id: number, body: ClimateScheduleRequest) => Promise<ClimateSchedule>>(),
+    skip: vi.fn<(vin: string, id: number, runUtc: string) => Promise<ClimateSchedule>>(),
+    undoSkip: vi.fn<(vin: string, id: number) => Promise<ClimateSchedule>>(),
   },
 }))
 
@@ -134,6 +136,53 @@ describe('ClimateScheduleSection', () => {
 
     expect(toggle.element.checked).toBe(true)
     expect(wrapper.get('[role="alert"]').text()).toBe(en.errors.offline)
+  })
+
+  it('skips the next run from its row, says so, and undoes it', async () => {
+    const run = new Date(Date.now() + 3_600_000).toISOString()
+    const after = new Date(Date.now() + 90_000_000).toISOString()
+    const work = schedule({ id: 4, name: 'Work', nextRunUtc: run })
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([work])
+    vi.mocked(climateScheduleApi.skip).mockResolvedValue({
+      ...work,
+      nextRunUtc: after,
+      skippedRunUtc: run,
+    })
+    vi.mocked(climateScheduleApi.undoSkip).mockResolvedValue(work)
+    const wrapper = await mountView()
+    const button = () => wrapper.get('.planner-row__trailing button')
+
+    expect(button().text()).toBe(en.climateSchedules.skip)
+    expect(button().attributes('aria-label')).toMatch(/^Skip .+: Work$/)
+    await button().trigger('click')
+    await flushPromises()
+
+    expect(climateScheduleApi.skip).toHaveBeenCalledWith('FAKEVN00000000001', 4, run)
+    expect(wrapper.get('.planner-row').text()).toContain('Skipped: ')
+    expect(wrapper.get<HTMLInputElement>('[role="switch"]').element.checked).toBe(true)
+    expect(form(wrapper).props('open')).toBe(false)
+
+    expect(button().text()).toBe(en.climateSchedules.undoSkip)
+    await button().trigger('click')
+    await flushPromises()
+
+    expect(climateScheduleApi.undoSkip).toHaveBeenCalledWith('FAKEVN00000000001', 4)
+    expect(wrapper.get('.planner-row').text()).not.toContain('Skipped: ')
+  })
+
+  // Switched off there is nothing to skip, and a skip whose time has passed is over.
+  it('offers no skip without a next run, and forgets one that has passed', async () => {
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([
+      schedule({ id: 1, enabled: false, nextRunUtc: null }),
+      schedule({ id: 2, skippedRunUtc: '2026-10-09T05:30:00Z' }),
+    ])
+
+    const wrapper = await mountView()
+
+    const rows = wrapper.findAll('.planner-row')
+    expect(rows[0]!.find('.planner-row__trailing button').exists()).toBe(false)
+    expect(rows[1]!.get('.planner-row__trailing button').text()).toBe(en.climateSchedules.skip)
+    expect(rows[1]!.text()).not.toContain('Skipped: ')
   })
 
   it('opens a schedule from its row', async () => {

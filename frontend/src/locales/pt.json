@@ -755,6 +755,7 @@
       "chargeForDeparture": "Carga insuficiente para seus trajetos habituais",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens do app MG",
+      "climateScheduleSoon": "Climatização agendada prestes a começar",
       "climateSchedule": "Climatização agendada",
       "climateRun": "Climatização por mais tempo (vai parar, parou mais cedo)",
       "maintenance": "Lembretes de manutenção",
@@ -1652,7 +1653,7 @@
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",
-    "subtitle": "Aqueça ou resfrie o carro antes de sair. Os agendamentos rodam no servidor do GarageStack, então seu celular pode ficar desligado. Um agendamento pode rodar só em dias frios ou quentes, conforme a temperatura externa do carro. Cada execução envia um aviso dizendo se o carro ligou a climatização, e uma execução que o servidor encontra com mais de 10 minutos de atraso é pulada.",
+    "subtitle": "Aqueça ou resfrie o carro antes de sair. Os agendamentos rodam no servidor do GarageStack, então seu celular pode ficar desligado. Um agendamento pode rodar só em dias frios ou quentes, conforme a temperatura externa do carro. Um aviso 15 minutos antes permite pular essa execução, outro diz se o carro ligou a climatização, e uma execução que o servidor encontra com mais de 10 minutos de atraso é pulada.",
     "addSchedule": "Adicionar agendamento",
     "editSchedule": "Editar agendamento",
     "delete": "Excluir",
@@ -1661,6 +1662,11 @@
     "off": "Desligado",
     "notPlanned": "Nada previsto",
     "nextRun": "Próximo: {when}",
+    "skip": "Pular",
+    "skipLabel": "Pular {when}: {name}",
+    "skipped": "Pulado: {when}",
+    "undoSkip": "Desfazer",
+    "undoSkipLabel": "Desfazer o pulo de {when}: {name}",
     "seatHeating": "Aquecimento dos bancos",
     "beforeLeaving": "{minutes} min antes de sair de {place}",
     "beforeLeavingSomewhere": "{minutes} min antes de sair",
@@ -1781,6 +1787,7 @@
         "departureIncomplete": "Escolha o local de onde o carro sai.",
         "leadInvalid": "Inicie de 5 a 60 minutos antes de sair, em passos de 5.",
         "placeUnknown": "Esse local não está mais salvo para este carro.",
+        "runGone": "Essa execução já começou ou foi alterada. A lista agora mostra o que vem a seguir.",
         "noDeparture": "O carro não está estacionado em um local salvo de onde costuma sair em um horário definido."
       },
       "trip": {

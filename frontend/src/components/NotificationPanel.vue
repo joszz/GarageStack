@@ -13,7 +13,7 @@ import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
 import { scrollParent } from '@/utils/viewport'
 import { vehicleLabels } from '@/utils/vehicleLabels'
-import { shownForCar } from '@/utils/notificationCategories'
+import { notificationCategoryId, shownForCar } from '@/utils/notificationCategories'
 
 const PAGE_SIZE = 10
 
@@ -39,6 +39,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'unknown-driver': ['fas', 'user-slash'],
   'moved-parked': ['fas', 'truck-pickup'],
   'vehicle-message': ['fas', 'message'],
+  'climate-schedule-soon': ['fas', 'calendar-days'],
   'climate-schedule': ['fas', 'calendar-days'],
   'climate-run': ['fas', 'clock'],
   'low-12v': ['fas', 'car-battery'],
@@ -57,7 +58,8 @@ function categoryIcon(category: string | null): string[] {
   if (category?.startsWith('reminder-')) return ['fas', 'note-sticky']
   if (category?.startsWith('rdw-')) return ['fas', 'clipboard-check']
   if (category?.startsWith('tyre-season-')) return ['fas', 'temperature-half']
-  return (category && CATEGORY_ICONS[category]) || ['fas', 'bell']
+  // By type, since some name what they are about too: climate-run-ending, climate-schedule-soon-4-...
+  return CATEGORY_ICONS[notificationCategoryId(category) ?? ''] ?? ['fas', 'bell']
 }
 
 const props = defineProps<{

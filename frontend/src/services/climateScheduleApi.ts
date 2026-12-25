@@ -55,6 +55,8 @@ export interface ClimateSchedule extends ClimateScheduleRequest {
   lastRunFailedCommand: string | null
   /** The car's reason for that failure, as it gave it. */
   lastRunDetail: string | null
+  /** The run last skipped (UTC): it can still be undone while it is ahead. */
+  skippedRunUtc: string | null
 }
 
 const base = (vin: string) => `/api/vehicles/${vin}/climate-schedules`
@@ -65,5 +67,11 @@ export const climateScheduleApi = {
     requestJson<ClimateSchedule>(base(vin), 'POST', body),
   update: (vin: string, id: number, body: ClimateScheduleRequest) =>
     requestJson<ClimateSchedule>(`${base(vin)}/${id}`, 'PUT', body),
+  /** Skips the run at `runUtc`, refused (409) when that is not the schedule's next one any more. */
+  skip: (vin: string, id: number, runUtc: string) =>
+    requestJson<ClimateSchedule>(`${base(vin)}/${id}/skip`, 'POST', { runUtc }),
+  /** Has a skipped run go ahead after all. */
+  undoSkip: (vin: string, id: number) =>
+    request<ClimateSchedule>(`${base(vin)}/${id}/skip`, { method: 'DELETE' }),
   delete: (vin: string, id: number) => send(`${base(vin)}/${id}`, 'DELETE'),
 }

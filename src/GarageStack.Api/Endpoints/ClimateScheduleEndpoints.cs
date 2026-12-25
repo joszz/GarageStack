@@ -89,6 +89,35 @@ public static class ClimateScheduleEndpoints
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Delete a climate schedule");
 
+        group.MapPost("/{id:int}/skip", async (
+            HttpContext httpContext, int id, SkipClimateRunRequest req, IClimateScheduleRepository schedules,
+            DepartureLookup departures, CancellationToken ct) =>
+        {
+            var skipped = false;
+            var schedule = await ReplanAsync(httpContext.ResolvedVehicle().Id, id, schedules, departures, clock,
+                (s, zone, now, usual) => skipped = ClimateScheduleSkip.TrySkip(s, req.RunUtc.UtcDateTime, zone, now, usual), ct);
+            if (schedule is null) return Results.NotFound();
+            return skipped
+                ? Results.Ok(ToDto(schedule))
+                : ApiProblems.Problem(StatusCodes.Status409Conflict, "climateSchedule.runGone",
+                    "That is not the schedule's next run: it has started already, or the schedule was changed");
+        })
+        .Produces<ClimateScheduleDto>()
+        .Produces(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .WithSummary("Skip a schedule's next run, named by its nextRunUtc. A repeating schedule goes on with the day after it, a one-off switches off; 409 when that run is not the next one any more");
+
+        group.MapDelete("/{id:int}/skip", async (
+            HttpContext httpContext, int id, IClimateScheduleRepository schedules, DepartureLookup departures, CancellationToken ct) =>
+        {
+            var schedule = await ReplanAsync(httpContext.ResolvedVehicle().Id, id, schedules, departures, clock,
+                ClimateScheduleSkip.Undo, ct);
+            return schedule is null ? Results.NotFound() : Results.Ok(ToDto(schedule));
+        })
+        .Produces<ClimateScheduleDto>()
+        .Produces(StatusCodes.Status404NotFound)
+        .WithSummary("Run a skipped run after all. Changes nothing when none was skipped, or its time has passed");
+
         var defaults = app.ServiceProvider.GetRequiredService<VehicleDefaults>();
         group.MapPost("/defrost-before-departure", async (
             HttpContext httpContext, FrostDefrostBooker booker, CancellationToken ct) =>
@@ -171,9 +200,32 @@ public static class ClimateScheduleEndpoints
             ? Task.FromResult(UsualDepartures.None)
             : departures.ForPlaceAsync(vehicleId, req.PlaceId, valid.Zone, nowUtc, ct);
 
-    // Every save works out the next run afresh: a changed time or day moves it, switching off clears it.
+    // Changes when a saved schedule runs next, with the routine of its place at hand. Null when there
+    // is no such schedule.
+    private static async Task<ClimateSchedule?> ReplanAsync(
+        int vehicleId, int id, IClimateScheduleRepository schedules, DepartureLookup departures, TimeProvider clock,
+        Action<ClimateSchedule, TimeZoneInfo, DateTime, UsualDepartures> change, CancellationToken ct)
+    {
+        if ((await schedules.ListAsync(vehicleId, ct)).FirstOrDefault(s => s.Id == id) is not { } saved) return null;
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var zone = ZoneTime.FindOrUtc(saved.TimeZoneId);
+        var usual = saved.StartsBeforeDeparture
+            ? await departures.ForPlaceAsync(vehicleId, saved.PlaceId, zone, now, ct)
+            : UsualDepartures.None;
+        return await schedules.UpdateAsync(vehicleId, id, s => change(s, zone, now, usual), ct);
+    }
+
+    // Every save works out the next run afresh: a changed time or day moves it, switching off clears
+    // it. A skipped run stays skipped only while the schedule still starts at the same times: a new
+    // temperature is no reason to run after all, another time or switching it on again is.
     private static void Apply(ClimateSchedule schedule, ClimateScheduleRequest req, ValidSchedule valid, DateTime nowUtc, UsualDepartures usual)
     {
+        var sameTimes = schedule.Enabled && req.Enabled
+            && schedule.StartTime == valid.StartTime && schedule.Days == valid.Days && schedule.TimeZoneId == req.TimeZoneId
+            && schedule.DepartureLeadMinutes == req.DepartureLeadMinutes && schedule.PlaceId == req.PlaceId;
+        if (!sameTimes) schedule.SkippedRunUtc = null;
+
         schedule.Name = string.IsNullOrWhiteSpace(req.Name) ? null : req.Name.Trim();
         schedule.Enabled = req.Enabled;
         schedule.StartTime = valid.StartTime;
@@ -190,9 +242,7 @@ public static class ClimateScheduleEndpoints
         schedule.DurationMinutes = req.DurationMinutes ?? ClimateRunLimits.MinMinutes;
         schedule.DepartureLeadMinutes = req.DepartureLeadMinutes;
         schedule.PlaceId = req.PlaceId;
-        schedule.NextRunUtc = req.Enabled
-            ? ClimateScheduleCalendar.NextRunUtc(schedule, valid.Zone, nowUtc, usual)
-            : null;
+        ClimateScheduleCalendar.PlanNextRun(schedule, valid.Zone, nowUtc, usual);
     }
 
     internal static ClimateScheduleDto ToDto(ClimateSchedule s) => new(
@@ -201,7 +251,7 @@ public static class ClimateScheduleEndpoints
         s.Mode, s.TemperatureC, s.RearDefroster, s.SeatLeftLevel, s.SeatRightLevel,
         s.OnlyBelowC, s.OnlyAboveC, s.DurationMinutes,
         AsUtc(s.NextRunUtc), AsUtc(s.LastRunAt), s.LastRunOutcome, s.LastRunFailedCommand, s.LastRunDetail,
-        s.DepartureLeadMinutes, s.PlaceId);
+        s.DepartureLeadMinutes, s.PlaceId, AsUtc(s.SkippedRunUtc));
 
     // Postgres hands timestamps back as UTC, the in-memory demo database without a kind; either
     // way they are UTC and must serialize with their Z.
@@ -223,10 +273,17 @@ public record ClimateScheduleRequest(
     double? OnlyBelowC, double? OnlyAboveC, int? DurationMinutes = null,
     int? DepartureLeadMinutes = null, int? PlaceId = null);
 
+/// <summary>The run to skip, by when it starts: the schedule's nextRunUtc, to the minute.</summary>
+public record SkipClimateRunRequest(DateTimeOffset RunUtc);
+
+/// <summary>
+/// A climate schedule. NextRunUtc is when it runs next, null while it is switched off. SkippedRunUtc
+/// is the run last skipped, which can be undone while it is still ahead.
+/// </summary>
 public record ClimateScheduleDto(
     int Id, string? Name, bool Enabled, string StartTime, int[] Days, string TimeZoneId,
     ClimateScheduleMode Mode, int TemperatureC, bool RearDefroster, int SeatLeftLevel, int SeatRightLevel,
     double? OnlyBelowC, double? OnlyAboveC, int DurationMinutes,
     DateTime? NextRunUtc, DateTime? LastRunAt, ClimateScheduleOutcome? LastRunOutcome,
     string? LastRunFailedCommand, string? LastRunDetail,
-    int? DepartureLeadMinutes = null, int? PlaceId = null);
+    int? DepartureLeadMinutes = null, int? PlaceId = null, DateTime? SkippedRunUtc = null);

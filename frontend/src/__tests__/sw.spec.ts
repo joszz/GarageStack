@@ -326,6 +326,75 @@ describe('service worker', () => {
       expect(scope.clients.openWindow).not.toHaveBeenCalled()
     })
 
+    it('skips the run a climate schedule is about to start, and no other', async () => {
+      const fetch = stubFetch(Response.json({ id: 4 }))
+      const scope = await loadWorker()
+      const skip = { name: 'climate-skip', title: 'Skip this time', sent: 'Skipped.' }
+
+      await dispatch(
+        scope,
+        'notificationclick',
+        clickEvent('climate-skip', {
+          category: 'climate-schedule-soon-4-20261009T0530',
+          actions: [skip],
+        }),
+      )
+
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        `/api/vehicles/${VIN}/climate-schedules/4/skip`,
+        {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ runUtc: '2026-10-09T05:30:00Z' }),
+        },
+      )
+      expect(shown(scope)[1]).toMatchObject({ body: 'Skipped.', silent: true })
+      expect(scope.clients.openWindow).not.toHaveBeenCalled()
+    })
+
+    it('opens the app for a skip button that names no run', async () => {
+      const fetch = stubFetch()
+      const scope = await loadWorker()
+      const skip = { name: 'climate-skip', title: 'Skip this time', sent: 'Skipped.' }
+
+      await dispatch(
+        scope,
+        'notificationclick',
+        clickEvent('climate-skip', { category: 'climate-schedule', actions: [skip] }),
+      )
+
+      expect(fetch).not.toHaveBeenCalled()
+      expect(scope.clients.openWindow).toHaveBeenCalled()
+    })
+
+    it('switches climate off again once a schedule started it', async () => {
+      const fetch = stubFetch(Response.json({}))
+      const scope = await loadWorker()
+      const off = { name: 'climate-off', title: 'Switch off', sent: 'Switch-off sent.' }
+
+      await dispatch(scope, 'notificationclick', clickEvent('climate-off', { actions: [off] }))
+
+      expect(fetch.mock.calls[0]![0]).toBe(`/api/vehicles/${VIN}/commands/climate`)
+      expect(fetch.mock.calls[0]![1]!.body).toBe(JSON.stringify({ value: 'off' }))
+      expect(shown(scope)[1]).toMatchObject({ body: 'Switch-off sent.', silent: true })
+    })
+
+    // Otherwise "starts soon" stays in the tray, with a button for a run that has started.
+    it('has "climate is on" take the place of "climate starts soon"', async () => {
+      const scope = await loadWorker()
+
+      for (const category of [
+        'climate-schedule-soon-4-20261009T0530',
+        'climate-schedule-started',
+        'climate-schedule',
+      ])
+        await dispatch(scope, 'push', pushEvent({ title: 't', category }))
+
+      const tags = [0, 1, 2].map((call) => shown(scope, call)[1].tag)
+      expect(tags).toEqual(['climate-schedule', 'climate-schedule', 'climate-schedule'])
+    })
+
     it.each(['winter', 'summer'])(
       'says the %s tyres the reminder asked for were fitted without opening the app',
       async (set) => {

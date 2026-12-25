@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { toRequest, useClimateSchedulesStore } from '@/stores/climateSchedules'
 import { climateScheduleApi, type ClimateSchedule } from '@/services/climateScheduleApi'
+import { ApiError } from '@/services/apiCore'
 import { schedule } from '@/services/__tests__/climateScheduleFixtures'
 
 vi.mock('@/services/climateScheduleApi', () => ({
@@ -9,6 +10,8 @@ vi.mock('@/services/climateScheduleApi', () => ({
     list: vi.fn<() => Promise<ClimateSchedule[]>>().mockResolvedValue([]),
     create: vi.fn<() => Promise<ClimateSchedule>>(),
     update: vi.fn<() => Promise<ClimateSchedule>>(),
+    skip: vi.fn<() => Promise<ClimateSchedule>>(),
+    undoSkip: vi.fn<() => Promise<ClimateSchedule>>(),
     delete: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   },
 }))
@@ -42,6 +45,41 @@ describe('useClimateSchedulesStore', () => {
       enabled: false,
     })
     expect(store.schedules[0]!.enabled).toBe(false)
+  })
+
+  it('skips the next run by naming it, and takes the skip back', async () => {
+    const store = useClimateSchedulesStore()
+    const work = schedule({ id: 3, nextRunUtc: '2026-10-12T05:30:00Z' })
+    const skipped = {
+      ...work,
+      nextRunUtc: '2026-10-13T05:30:00Z',
+      skippedRunUtc: '2026-10-12T05:30:00Z',
+    }
+    store.schedules = [work]
+    vi.mocked(climateScheduleApi.skip).mockResolvedValue(skipped)
+    vi.mocked(climateScheduleApi.undoSkip).mockResolvedValue(work)
+
+    await store.skipNextRun('VIN1', work)
+    expect(climateScheduleApi.skip).toHaveBeenCalledWith('VIN1', 3, '2026-10-12T05:30:00Z')
+    expect(store.schedules).toEqual([skipped])
+
+    await store.undoSkip('VIN1', 3)
+    expect(store.schedules).toEqual([work])
+  })
+
+  // The run started, or was skipped from a notification, while the page stood open.
+  it('reads the schedules again when the run to skip is not the next one any more', async () => {
+    const store = useClimateSchedulesStore()
+    const now = schedule({ id: 3, nextRunUtc: '2026-10-13T05:30:00Z' })
+    store.schedules = [schedule({ id: 3 })]
+    const refused = new ApiError(409, '/skip', { code: 'climateSchedule.runGone' })
+    vi.mocked(climateScheduleApi.skip).mockRejectedValue(refused)
+    vi.mocked(climateScheduleApi.list).mockResolvedValue([now])
+
+    await store.skipNextRun('VIN1', store.schedules[0]!)
+
+    expect(store.schedules).toEqual([now])
+    expect(store.actionError).toBe(refused)
   })
 
   it('names the switched-on schedule that runs first as the next one', () => {
