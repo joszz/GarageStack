@@ -1,5 +1,5 @@
 import { bothSides, CENTRED_BOX, mirrors, type CarDrawing } from './drawing'
-import { bonnet, doors, hatch, sunroof } from './openings'
+import { bonnet, doors, hatch, sunroof, windows } from './openings'
 
 // The MG5 estate (from 2022) from above, to its own proportions: 4600 mm long on a 2659 mm
 // wheelbase.
@@ -77,6 +77,10 @@ export const MG5: CarDrawing = {
     ...doors(
       { side: 41.2, from: -32.6, to: 5.2, window: [5.6, 9.9], mirror: MIRROR },
       { side: 41.3, from: 5.4, to: 42, window: [9.9, 9.4] },
+    ),
+    ...windows(
+      { from: -29.4, to: 2, roof: [34.9, 32.1, 31.3], door: [37.3, 37.6, 37.7] },
+      { from: 5.4, to: 33.8, roof: [31.3, 31.3, 31.5], door: [37.7, 37.6, 37.4] },
     ),
     bonnet: bonnet(BONNET, bothSides(CREASES), -43),
     boot: hatch(70, 31),

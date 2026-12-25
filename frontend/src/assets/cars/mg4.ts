@@ -1,5 +1,5 @@
 import { bothSides, CENTRED_BOX, mirrors, type CarDrawing } from './drawing'
-import { bonnet, doors, hatch, sunroof } from './openings'
+import { bonnet, doors, hatch, sunroof, windows } from './openings'
 
 // The MG4 (from 2022) from above, to its own proportions: 4287 mm long on a 2705 mm wheelbase.
 const CREASES = `
@@ -71,6 +71,10 @@ export const MG4: CarDrawing = {
     ...doors(
       { side: 42.4, from: -37.4, to: 2.2, window: [5.8, 10.2], mirror: MIRROR },
       { side: 42.6, from: 2.4, to: 41.4, window: [10.2, 9.6] },
+    ),
+    ...windows(
+      { from: -34, to: -1, roof: [36.1, 33.2, 32.3], door: [38.6, 38.9, 38.9] },
+      { from: 2.4, to: 29.4, roof: [32.2, 32.2, 32.2], door: [38.9, 38.8, 38.4] },
     ),
     bonnet: bonnet(BONNET, bothSides(CREASES), -48),
     boot: hatch(58, 31.4),

@@ -671,6 +671,18 @@
   transform: translate(-50%, -50%);
 }
 
+.car-badge--windowRl {
+  top: 64%;
+  left: 42%;
+  transform: translate(-50%, -50%);
+}
+
+.car-badge--windowRr {
+  top: 64%;
+  left: 58%;
+  transform: translate(-50%, -50%);
+}
+
 .car-badge--sunroof {
   top: 48%;
   left: 50%;
@@ -678,37 +690,61 @@
 }
 
 /* ── Open parts ───────────────────────────────────────────
-   A door, the bonnet, the boot or the sunroof standing open (assets/cars/openings.ts). Each is drawn
-   as it looks open; it starts and ends lying closed, so it swings instead of popping up. */
+   A door, the bonnet, the boot or the sunroof standing open (assets/cars/openings.ts), each drawn as
+   it looks open, and an open window, which is lit up as it is too narrow to see otherwise. */
 
 /* An open door or tailgate reaches past the car's own box. */
 .tyre-diagram__car svg {
   overflow: visible;
 }
 
-.car-panel {
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+/* A panel starts and ends lying closed, so it swings instead of popping up. */
+@media (prefers-reduced-motion: no-preference) {
+  .car-panel {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  :is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--door {
+    transform: rotate(62deg);
+  }
+
+  :is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--scissor {
+    transform: scaleY(2.17) rotate(20deg);
+  }
+
+  :is(.car-opening-enter-from, .car-opening-leave-to) :is(.car-panel--bonnet, .car-panel--lid) {
+    transform: scaleY(2.5);
+  }
+
+  :is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--hatch {
+    transform: scaleY(0.62);
+  }
+
+  :is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--sunroof {
+    transform: translateY(-70%);
+    transform-box: fill-box;
+  }
 }
 
-:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--door {
-  transform: rotate(62deg);
+/* A window fades, having nothing to swing. So does every part for someone who wants no motion. */
+.car-windows .car-opening {
+  transition: opacity 0.5s ease;
 }
 
-:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--scissor {
-  transform: scaleY(2.17) rotate(20deg);
+.car-windows :is(.car-opening-enter-from, .car-opening-leave-to) {
+  opacity: 0;
 }
 
-:is(.car-opening-enter-from, .car-opening-leave-to) :is(.car-panel--bonnet, .car-panel--lid) {
-  transform: scaleY(2.5);
-}
+@media (prefers-reduced-motion: reduce) {
+  .car-opening,
+  .car-windows .car-opening {
+    transition: opacity 0.3s ease;
+  }
 
-:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--hatch {
-  transform: scaleY(0.62);
-}
-
-:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--sunroof {
-  transform: translateY(-70%);
-  transform-box: fill-box;
+  .car-opening-enter-from,
+  .car-opening-leave-to {
+    opacity: 0;
+  }
 }
 
 /* A stronger contour than the car's own, so a black door or tailgate stands off a dark card. */
@@ -719,13 +755,53 @@
 }
 
 /* The mirror goes along with its door. */
-.tyre-diagram__car svg:has(> .car-opening--doorFl) .car-mirror--left,
-.tyre-diagram__car svg:has(> .car-opening--doorFr) .car-mirror--right {
+.tyre-diagram__car svg:has(.car-opening--doorFl) .car-mirror--left,
+.tyre-diagram__car svg:has(.car-opening--doorFr) .car-mirror--right {
   visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .car-panel {
-    transition: none;
+  .tyre-diagram__car svg:has(.car-opening--doorFl.car-opening-leave-active) .car-mirror--left,
+  .tyre-diagram__car svg:has(.car-opening--doorFr.car-opening-leave-active) .car-mirror--right {
+    visibility: visible;
+  }
+}
+
+/* The same amber on every paint and theme, as the lamps are the same: its dark edge keeps it off a
+   yellow car. */
+.car-window,
+.car-opening--window-open .car-door-glass {
+  fill: #ff9b12;
+  stroke: #12161b;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+
+.car-window-glow {
+  fill: #ff8f00;
+  stroke: #ff8f00;
+  stroke-width: 3.5;
+  filter: blur(3.5px);
+}
+
+.car-window-core {
+  fill: none;
+  stroke: #fff1d0;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+/* The light breathes; the window itself stays as it is, so it can be seen at any moment. */
+@media (prefers-reduced-motion: no-preference) {
+  .car-window-glow,
+  .car-window-core {
+    animation: car-window-breathe 1.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes car-window-breathe {
+  from {
+    opacity: 0.12;
   }
 }

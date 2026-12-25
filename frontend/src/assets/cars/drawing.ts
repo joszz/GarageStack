@@ -1,5 +1,9 @@
+/** A side window, by front or rear and left or right. */
+export type CarWindow = 'windowFl' | 'windowFr' | 'windowRl' | 'windowRr'
+
 /** A part of the car that opens: its doors by front or rear and left or right. */
-export type CarOpening = 'bonnet' | 'doorFl' | 'doorFr' | 'doorRl' | 'doorRr' | 'boot' | 'sunroof'
+export type CarOpening =
+  'bonnet' | 'doorFl' | 'doorFr' | 'doorRl' | 'doorRr' | 'boot' | 'sunroof' | CarWindow
 
 /**
  * A car seen from above, nose up, as the dashboard, the map's live marker and the settings all draw
@@ -15,7 +19,7 @@ export interface CarDrawing {
    */
   sunroof: string
   /**
-   * Each part that opens, as it looks standing open, drawn over the closed car (see openings.ts).
+   * Each part that opens, as it shows when open, drawn over the closed car (see openings.ts).
    * One that the drawing cannot show is left out.
    */
   openings: Partial<Record<CarOpening, string>>

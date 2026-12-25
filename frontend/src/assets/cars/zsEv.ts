@@ -1,5 +1,5 @@
 import { bothSides, CENTRED_BOX, mirrors, type CarDrawing } from './drawing'
-import { bonnet, doors, hatch, sunroof } from './openings'
+import { bonnet, doors, hatch, sunroof, windows } from './openings'
 
 // The MG ZS EV (from 2021) from above, to its own proportions: 4323 mm long on a 2585 mm
 // wheelbase.
@@ -77,6 +77,10 @@ export const ZS_EV: CarDrawing = {
     ...doors(
       { side: 42.4, from: -33.2, to: 3.8, window: [5.9, 10], mirror: MIRROR },
       { side: 42.4, from: 4, to: 40, window: [10, 9.4] },
+    ),
+    ...windows(
+      { from: -30.6, to: 0.6, roof: [36.2, 33.3, 32.4], door: [38.4, 38.7, 38.7] },
+      { from: 4, to: 28.4, roof: [32.4, 32.4, 32.6], door: [38.7, 38.5, 38.1] },
     ),
     bonnet: bonnet(BONNET, bothSides(CREASES), -43.6),
     boot: hatch(62, 32.4),

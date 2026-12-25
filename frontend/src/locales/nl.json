@@ -377,8 +377,8 @@
     "diagram": {
       "infoTyreTitle": "Bandenspanning",
       "infoTyreDesc": "Kleurgecodeerde stippen bij elke wielhoek tonen de actuele spanning. Groen is goed ({good} – {high} {unit}), oranje is laag ({low} – {good} {unit}) en rood is kritiek laag (< {low} {unit}) of te hoog (> {high} {unit}).",
-      "infoDoorsTitle": "Portieren & Panelen",
-      "infoDoorsDesc": "Een open portier, motorkap, bagageruimte of schuifdak wordt open getekend. Heeft het gekozen auto-model zo'n onderdeel niet, dan verschijnt er daar een pictogram 'ontgrendeld' in plaats daarvan.",
+      "infoDoorsTitle": "Deuren, ramen & panelen",
+      "infoDoorsDesc": "Een open deur, motorkap, kofferruimte of schuifdak wordt open getekend, en een open raam licht amber op. Als het gekozen auto-model geen dergelijk onderdeel heeft, verschijnt er daar een pictogram van een open slot.",
       "infoLightsTitle": "Verlichting",
       "infoLightsDesc": "Lichtbundelvormen worden getekend wanneer groot licht, dimlicht of stadslichten actief zijn.",
       "infoLevelTitle": "Brandstof & Accu",
@@ -409,6 +409,12 @@
       "rearRight": "Achter rechts",
       "bonnet": "Motorkap",
       "boot": "Kofferruimte"
+    },
+    "windows_detail": {
+      "driver": "Raam bestuurder",
+      "passenger": "Raam passagier",
+      "rearLeft": "Raam linksachter",
+      "rearRight": "Raam rechtsachter"
     },
     "efficiency": {
       "todayDistance": "Afst. vandaag",

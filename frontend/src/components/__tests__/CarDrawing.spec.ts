@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { CAR_DRAWINGS } from '@/assets/cars'
 import type { Vehicle } from '@/services/vehicleApi'
+import { CAR_MODEL_IDS } from '@/stores/settingsShared'
 import { useVehicleStore } from '@/stores/vehicle'
 import CarDrawing from '../CarDrawing.vue'
 
@@ -67,5 +68,62 @@ describe('CarDrawing', () => {
     await wrapper.setProps({ open: {} })
 
     expect(wrapper.find('.car-opening').exists()).toBe(false)
+  })
+
+  it.each(CAR_MODEL_IDS)('lights up the open windows of %s, under its doors', (model) => {
+    const open = { windowFl: "Driver's window", windowFr: "Passenger's window" }
+    const wrapper = mount(CarDrawing, { props: { model, open } })
+    const windows = wrapper.get('.car-windows')
+
+    expect(windows.findAll('title').map((title) => title.text())).toStrictEqual(Object.values(open))
+    expect(windows.findAll('.car-window')).toHaveLength(2)
+    expect(windows.element.nextElementSibling).toBe(wrapper.get('.car-panels').element)
+  })
+
+  it.each(CAR_MODEL_IDS)(
+    'shows an open window of %s in its door while that is open',
+    async (model) => {
+      const wrapper = mount(CarDrawing, {
+        props: {
+          model,
+          open: { windowFl: "Driver's window", doorFl: 'Driver', doorFr: 'Passenger' },
+        },
+      })
+
+      expect(wrapper.find('.car-opening--windowFl').exists()).toBe(false)
+      expect(
+        wrapper.findAll('.car-opening--window-open').map((door) => door.get('title').text()),
+      ).toStrictEqual(['Driver'])
+      expect(wrapper.findAll('.car-opening--window-open .car-door-glass')).toHaveLength(1)
+
+      await wrapper.setProps({ open: { windowFl: "Driver's window" } })
+
+      expect(wrapper.find('.car-opening--windowFl').exists()).toBe(true)
+      expect(wrapper.find('.car-opening--window-open').exists()).toBe(false)
+    },
+  )
+
+  it('has windows opened one after the other glow in step', async () => {
+    class Glow {
+      startTime: number | null = null
+    }
+    const swing = { startTime: 5 }
+    const glows: Glow[] = []
+    vi.stubGlobal('CSSAnimation', Glow)
+    Element.prototype.getAnimations = () => {
+      const glow = new Glow()
+      glows.push(glow)
+      return [glow, swing] as unknown as Animation[]
+    }
+    try {
+      const wrapper = mount(CarDrawing, { props: { model: 'hs', open: { windowFl: 'One' } } })
+      await wrapper.setProps({ open: { windowFl: 'One', windowFr: 'Two' } })
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'getAnimations')
+      vi.unstubAllGlobals()
+    }
+
+    expect(glows.map((glow) => glow.startTime)).toStrictEqual([0, 0])
+    expect(swing.startTime).toBe(5)
   })
 })

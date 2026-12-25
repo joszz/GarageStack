@@ -1,5 +1,5 @@
 import { bothSides, CENTRED_BOX, mirrors, type CarDrawing } from './drawing'
-import { bonnet, bootLid, onBothSides, scissorDoor } from './openings'
+import { bonnet, bootLid, onBothSides, scissorDoor, windows } from './openings'
 
 // The MG Cyberster (from 2024) from above with its roof down, to its own proportions: 4535 mm long
 // on a 2690 mm wheelbase.
@@ -76,12 +76,14 @@ export const CYBERSTER: CarDrawing = {
     ...onBothSides(
       scissorDoor(
         'M41.2,-30C40.2,-20 40,-8 40.6,4C41,10 41.6,15 42.2,19.6L36.4,19.4C35.6,4 35.4,-14 36,-29.6Z',
-        `<path class="car-svg-highlight" d="M36.8,-28L37,18.6L36.2,18.6L35.8,-28Z"/>${MIRROR}`,
+        `<path class="car-svg-highlight car-door-glass" d="M36.8,-28L37,18.6L36.2,18.6L35.8,-28Z"/>${MIRROR}`,
         [38.6, -29],
         'M41.2,-30C40.2,-20 40,-8 40.6,4C41,10 41.6,15 42.2,19.6L33.6,19.4C34.2,8 34.2,-4 33.6,-12L36.4,-28Z',
         'M41.2,-30C40.2,-20 40,-8 40.6,4C41,10 41.6,15 42.2,19.6L40.6,19.6C39.4,10 38.6,-4 39,-14C39.2,-20 39.8,-26 40.4,-30Z',
       ),
     ),
+    // With the roof down only the top edge of a window shows, along the door.
+    ...windows({ from: -27, to: 17.4, roof: [35.4, 34.6, 34.6], door: [38.6, 37.9, 38.3] }),
     bonnet: bonnet(BONNET, bothSides(CREASES), -34),
     boot: bootLid(
       LID,

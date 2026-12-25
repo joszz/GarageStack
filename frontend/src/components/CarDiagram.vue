@@ -61,6 +61,10 @@ const props = defineProps<{
   trunkOpen?: boolean | null
   bonnetOpen?: boolean | null
   sunroofOpen?: boolean | null
+  driverWindowOpen?: boolean | null
+  passengerWindowOpen?: boolean | null
+  rearLeftWindowOpen?: boolean | null
+  rearRightWindowOpen?: boolean | null
   lightsMainBeam?: boolean | null
   lightsDippedBeam?: boolean | null
   lightsSide?: boolean | null
@@ -103,6 +107,10 @@ const openParts = computed(() => {
     ['doorRr', props.rearRightDoorOpen, 'vehicle.doors_detail.rearRight'],
     ['boot', props.trunkOpen, 'vehicle.doors_detail.boot'],
     ['sunroof', props.sunroofOpen, 'settings.cards.sunRoof'],
+    ['windowFl', props.driverWindowOpen, 'vehicle.windows_detail.driver'],
+    ['windowFr', props.passengerWindowOpen, 'vehicle.windows_detail.passenger'],
+    ['windowRl', props.rearLeftWindowOpen, 'vehicle.windows_detail.rearLeft'],
+    ['windowRr', props.rearRightWindowOpen, 'vehicle.windows_detail.rearRight'],
   ]
   const open = parts.filter(([, isOpen]) => isOpen).map(([id, , title]) => [id, t(title)] as const)
   return Object.fromEntries(open) as Partial<Record<CarOpening, string>>

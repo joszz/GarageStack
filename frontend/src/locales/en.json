@@ -377,8 +377,8 @@
     "diagram": {
       "infoTyreTitle": "Tyre Pressure",
       "infoTyreDesc": "Colour-coded dots at each wheel corner show the current pressure. Green means healthy ({good} – {high} {unit}), orange means low ({low} – {good} {unit}) and red means critically low (< {low} {unit}) or over-inflated (> {high} {unit}).",
-      "infoDoorsTitle": "Doors & Panels",
-      "infoDoorsDesc": "An open door, bonnet, boot or sunroof is drawn open. If the chosen car model has no such part, a lock-open icon appears there instead.",
+      "infoDoorsTitle": "Doors, windows & panels",
+      "infoDoorsDesc": "An open door, bonnet, boot or sunroof is drawn open, and an open window glows amber. If the chosen car model has no such part, a lock-open icon appears there instead.",
       "infoLightsTitle": "Lights",
       "infoLightsDesc": "Light beam shapes are drawn when high beam, low beam or sidelights are active.",
       "infoLevelTitle": "Fuel & Battery",
@@ -409,6 +409,12 @@
       "rearRight": "Rear right",
       "bonnet": "Bonnet",
       "boot": "Boot"
+    },
+    "windows_detail": {
+      "driver": "Driver's window",
+      "passenger": "Passenger's window",
+      "rearLeft": "Rear left window",
+      "rearRight": "Rear right window"
     },
     "efficiency": {
       "todayDistance": "Dist. today",

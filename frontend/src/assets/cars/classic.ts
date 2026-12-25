@@ -1,5 +1,5 @@
 import type { CarDrawing } from './drawing'
-import { bonnet, doors, hatch, sunroof } from './openings'
+import { bonnet, doors, hatch, sunroof, windows } from './openings'
 
 // The app's own car, no model in particular: the drawing every car starts on.
 const MARKUP = `
@@ -91,6 +91,10 @@ export const CLASSIC: CarDrawing = {
   openings: Object.fromEntries(
     Object.entries({
       ...DOORS,
+      ...windows(
+        { from: -38, to: 3, roof: [38.8, 34.2, 32.7], door: [42.2, 42.3, 41.6] },
+        { from: 5.4, to: 45, roof: [32.7, 32.6, 32.6], door: [41.5, 40.8, 39.7] },
+      ),
       bonnet: bonnet(BONNET, '', -58),
       boot: hatch(62, 32.4, 'detail'),
       sunroof: sunroof(17.4, -12.6, 16, 'detail'),

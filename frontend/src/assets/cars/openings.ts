@@ -2,7 +2,8 @@ import { bothSides, type CarOpening } from './drawing'
 
 // The parts of a car that open, each drawn as it looks standing open: what comes into view behind
 // it, and the panel itself in a .car-panel--* group, which carDiagram.css starts from closed when
-// the part opens. The numbers are those of a car centred on 0,0 (see CENTRED_BOX).
+// the part opens. Only a window is not: it is lit up. The numbers are those of a car centred on 0,0
+// (see CENTRED_BOX).
 
 type Point = readonly [x: number, y: number]
 type Motion = 'door' | 'scissor' | 'bonnet' | 'hatch' | 'lid' | 'sunroof'
@@ -79,7 +80,7 @@ function door({ side: s, from: a, to: b, window, glass = 'glass', mirror = '' }:
       d`M${s - 4},${a + 0.8}L${s - 4},${b - 0.4}L${end - 0.6},${b - 1}C${end - 0.4},${b - 13} ${begin - 2.8},${a + 11} ${begin - 0.6},${a + 0.8}Z`,
     ),
     path(
-      glass,
+      `${glass} car-door-glass`,
       d`M${s - 4.4},${a + 2.6}L${s - 4.4},${b - 2.6}L${end + 0.7},${b - 3}C${end + 0.9},${b - 14} ${begin - 1.4},${a + 12} ${begin + 0.7},${a + 2.6}Z`,
     ),
     path(
@@ -99,6 +100,45 @@ function door({ side: s, from: a, to: b, window, glass = 'glass', mirror = '' }:
 export function doors(front: DoorShape, rear: DoorShape): Partial<Record<CarOpening, string>> {
   const [fr, rr] = [door(front), door(rear)]
   return { doorRl: mirrored(rr), doorRr: rr, doorFl: mirrored(fr), doorFr: fr }
+}
+
+interface WindowShape {
+  /** Where its glass begins and ends down the car. */
+  from: number
+  to: number
+  /** How far from the car's middle it meets the roof: where it begins, halfway, and where it ends. */
+  roof: readonly [number, number, number]
+  /** How far from the car's middle it meets the door, at the same three. */
+  door: readonly [number, number, number]
+}
+
+/**
+ * An open window on the car's right. From above the gap is a sliver, as dark as the glass, so it is
+ * lit up instead of drawn as it looks: its glow, the window itself and the bright line down it.
+ */
+function sideWindow({ from: a, to: b, roof, door: sill }: WindowShape) {
+  // The pillars lean back, so a window reaches further back at the door than at the roof.
+  const lean = 1.4
+  const bend = ([begin, half, end]: WindowShape['roof']) => 2 * half - (begin + end) / 2
+  const middle = (a + b) / 2
+  const shape = d`M${roof[0]},${a}Q${bend(roof)},${middle} ${roof[2]},${b}L${sill[2]},${b + lean}Q${bend(sill)},${middle + lean} ${sill[0]},${a + lean}Z`
+  const x = (i: 0 | 1 | 2) => roof[i] + (sill[i] - roof[i]) * 0.55
+  const core = d`M${x(0)},${a + 5}Q${bend([x(0), x(1), x(2)])},${middle} ${x(2)},${b - 2.4}`
+  return `<path class="car-window-glow" d="${shape}"/><path class="car-window" d="${shape}"/><path class="car-window-core" d="${core}"/>`
+}
+
+/** The windows on both sides, those of the rear doors only on a car that has them. */
+export function windows(
+  front: WindowShape,
+  rear?: WindowShape,
+): Partial<Record<CarOpening, string>> {
+  const fr = sideWindow(front)
+  const rr = rear && sideWindow(rear)
+  return {
+    windowFl: mirrored(fr),
+    windowFr: fr,
+    ...(rr && { windowRl: mirrored(rr), windowRr: rr }),
+  }
 }
 
 /** A lid raised at the end away from its hinge, over the shadow it throws on what is under it. */

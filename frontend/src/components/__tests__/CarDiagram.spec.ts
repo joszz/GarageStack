@@ -105,6 +105,26 @@ describe('CarDiagram', () => {
     )
   })
 
+  it('lights up each open window, and gives one the drawing does not have a badge', async () => {
+    const wrapper = mountDiagram({
+      driverWindowOpen: true,
+      passengerWindowOpen: false,
+      rearLeftWindowOpen: null,
+      rearRightWindowOpen: true,
+    })
+    const names = () => wrapper.findAll('.car-windows title').map((title) => title.text())
+    const { driver, rearRight } = en.vehicle.windows_detail
+
+    expect(names()).toStrictEqual([driver, rearRight])
+    expect(wrapper.find('.car-badge').exists()).toBe(false)
+
+    useUiSettingsStore().carModel = 'cyberster'
+    await flushPromises()
+
+    expect(names()).toStrictEqual([driver])
+    expect(wrapper.get('.car-badge--windowRr').attributes('title')).toBe(rearRight)
+  })
+
   it('leaves the history dialogs out until one is asked for', () => {
     const wrapper = mountDiagram()
 

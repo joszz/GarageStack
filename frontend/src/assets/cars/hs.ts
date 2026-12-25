@@ -1,5 +1,5 @@
 import { bothSides, CENTRED_BOX, mirrors, type CarDrawing } from './drawing'
-import { bonnet, doors, hatch, sunroof } from './openings'
+import { bonnet, doors, hatch, sunroof, windows } from './openings'
 
 // The MG HS (second generation) from above, to its own proportions: 4655 mm long on a 2765 mm
 // wheelbase.
@@ -73,6 +73,10 @@ export const HS: CarDrawing = {
     ...doors(
       { side: 42.3, from: -33.4, to: 4.2, window: [5.9, 10], mirror: MIRROR },
       { side: 42.4, from: 4.4, to: 41.4, window: [10, 9.4] },
+    ),
+    ...windows(
+      { from: -30, to: 1, roof: [35.8, 32.9, 32.1], door: [38.3, 38.6, 38.6] },
+      { from: 4.4, to: 30.8, roof: [32.1, 32.2, 32.4], door: [38.6, 38.5, 38.1] },
     ),
     bonnet: bonnet(BONNET, bothSides(CREASES), -44),
     boot: hatch(66, 32.4),
