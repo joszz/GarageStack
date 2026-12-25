@@ -97,6 +97,7 @@ public sealed class ChargeForTomorrowTests : IDisposable
         new FakeServiceScopeFactory(),
         _push,
         new VehicleDefaults(TyrePressureThresholds.Default, AlertThresholds.Default, HvBatteryCapacity.Unknown),
+        new ParkedDepartures(),
         WorkerLocalizer.Notifications(),
         new FixedTimeProvider(now) { Zone = Amsterdam });
 

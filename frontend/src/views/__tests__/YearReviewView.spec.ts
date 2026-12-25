@@ -138,6 +138,42 @@ describe('YearReviewView', () => {
     expect(wrapper.find('.header-stub button').attributes('disabled')).toBeDefined()
   })
 
+  // The first year's answer comes in while the second is still on its way.
+  it('waits for the year chosen last, not for one left behind', async () => {
+    const answers: ((log: ReturnType<typeof trip>[]) => void)[] = []
+    vi.mocked(tripLogApi.log).mockImplementation(
+      () => new Promise((resolve) => answers.push(resolve)),
+    )
+    const wrapper = await mountView()
+    await wrapper.find('select').setValue('2025')
+    await flushPromises()
+
+    answers[0]!([trip(1, new Date(2026, 2, 2, 8), 120)])
+    await flushPromises()
+    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No trips in 2025.')
+
+    answers[1]!([trip(2, new Date(2025, 2, 2, 8), 345)])
+    await flushPromises()
+    expect(wrapper.text()).toContain('345')
+  })
+
+  it('keeps the failure of a year left behind to itself', async () => {
+    let fail!: (reason: Error) => void
+    vi.mocked(tripLogApi.log)
+      .mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValueOnce([trip(2, new Date(2025, 2, 2, 8), 345)])
+    const wrapper = await mountView()
+    await wrapper.find('select').setValue('2025')
+    await flushPromises()
+
+    fail(new Error('API error 500'))
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('345')
+  })
+
   it('shares the year as a picture', async () => {
     const png = new Blob(['png'], { type: 'image/png' })
     vi.mocked(reviewCardPng).mockResolvedValue(png)

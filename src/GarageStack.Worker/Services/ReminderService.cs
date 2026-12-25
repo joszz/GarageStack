@@ -17,9 +17,6 @@ public class ReminderService(
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
-    /// <summary>The hour a day's reminders go out from, as the summaries do.</summary>
-    internal const int FromHour = 8;
-
     private readonly NotificationCooldownGate _cooldownGate = new(TimeSpan.FromDays(ReminderRules.NoticeDays), time);
 
     protected override string Name => "Reminder check";
@@ -30,9 +27,8 @@ public class ReminderService(
 
     internal async Task CheckAsync(CancellationToken ct)
     {
-        var now = TimeZoneInfo.ConvertTimeFromUtc(time.GetUtcNow().UtcDateTime, time.LocalTimeZone);
-        if (now.Hour < FromHour) return;
-        var today = DateOnly.FromDateTime(now);
+        if (QuietHours.AreNow(time)) return;
+        var today = ZoneTime.Today(time);
 
         using var scope = scopeFactory.CreateScope();
         var due = await scope.ServiceProvider.GetRequiredService<IReminderRepository>()

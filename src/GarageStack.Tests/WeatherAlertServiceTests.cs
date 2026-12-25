@@ -20,7 +20,7 @@ public class WeatherAlertServiceTests
     private WeatherAlertService Service() => new(
         NullLogger<WeatherAlertService>.Instance,
         new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
-        _push, _weather, WorkerLocalizer.Notifications(), new FixedTimeProvider(Now));
+        _push, _weather, new ParkedDepartures(), WorkerLocalizer.Notifications(), new FixedTimeProvider(Now));
 
     private static AppDbContext CreateDb() =>
         new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);

@@ -10,7 +10,8 @@ namespace GarageStack.Worker.Services;
 /// <summary>
 /// Warns about a slow puncture: one tyre losing air the other three keep, over the last two weeks
 /// (see <see cref="TyreTrend"/>). A pressure that drifts this slowly never trips the low-tyre alert
-/// until it is already low; this catches the leak while the tyre is still fine.
+/// until it is already low; this catches the leak while the tyre is still fine, so it can wait for
+/// the morning (<see cref="QuietHours"/>).
 /// </summary>
 public class TyreTrendCheckService(
     ILogger<TyreTrendCheckService> logger,
@@ -39,6 +40,8 @@ public class TyreTrendCheckService(
 
     protected override async Task RunOnceAsync(CancellationToken ct)
     {
+        if (QuietHours.AreNow(time)) return;
+
         using var scope = scopeFactory.CreateScope();
         var telemetry = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
@@ -46,7 +49,7 @@ public class TyreTrendCheckService(
 
         // Days by the server's clock: over two weeks, where a day starts makes no difference.
         var zone = time.LocalTimeZone;
-        var today = ZoneTime.DateOf(time.GetUtcNow().UtcDateTime, zone);
+        var today = ZoneTime.Today(time);
         var first = today.AddDays(-(TyreTrend.WindowDays - 1));
 
         foreach (var vehicle in vehicles)

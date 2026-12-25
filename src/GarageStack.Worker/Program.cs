@@ -36,6 +36,7 @@ try
     builder.Services.AddSingleton<GatewaySignInState>();
     builder.Services.AddHostedService<MqttConsumerService>();
     builder.Services.AddHostedService<WorkerHeartbeatService>();
+    builder.Services.AddSingleton<ParkedDepartures>();
     builder.Services.AddHostedService<PushNotificationCheckService>();
     builder.Services.AddHostedService<MaintenanceCheckService>();
     builder.Services.AddHostedService<ReminderService>();

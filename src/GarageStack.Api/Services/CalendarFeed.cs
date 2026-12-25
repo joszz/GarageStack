@@ -46,13 +46,14 @@ internal static class CalendarFeed
             expiresOn, strings["ApkExpires", rdw.LicensePlate]);
     }
 
-    // Only a time interval gives a date; an item due by distance alone has none to show.
+    // Only a time interval gives a date; an item due by distance alone has none to show. The date does
+    // not depend on the day it is, only the status does, and the feed shows none.
     private static void AddMaintenance(IcsCalendar calendar, Car car, DateTime nowUtc, IStringLocalizer<CalendarStrings> strings)
     {
         foreach (var item in car.Maintenance)
         {
             var due = MaintenanceDueCalculator.Calculate(
-                item.IntervalKm, item.IntervalMonths, item.LastServiceDate, item.LastServiceOdometerKm, null, nowUtc);
+                item.IntervalKm, item.IntervalMonths, item.LastServiceDate, item.LastServiceOdometerKm, null, DateOnly.FromDateTime(nowUtc));
             if (due.NextDueDate is not { } dueAt) continue;
 
             var date = DateOnly.FromDateTime(dueAt);

@@ -21,10 +21,9 @@ public static class MaintenanceEndpoints
             var vehicle = httpContext.ResolvedVehicle();
 
             var items = await maintenance.ListAsync(vehicle.Id, ct);
-            var now = clock.GetUtcNow().UtcDateTime;
-            var use = await CarUse.ReadAsync(telemetry, vehicle.Id, now, ct);
+            var use = await CarUse.ReadAsync(telemetry, vehicle.Id, clock, ct);
 
-            return Results.Ok(items.Select(m => ToDto(m, use, now)));
+            return Results.Ok(items.Select(m => ToDto(m, use)));
         })
         .Produces<MaintenanceItemDto[]>()
         .WithSummary("List maintenance items with computed due status")
@@ -42,7 +41,7 @@ public static class MaintenanceEndpoints
 
             var item = await maintenance.AddAsync(NewItem(vehicle.Id, req), ct);
 
-            return Results.Ok(await ToDtoAsync(item, telemetry, clock.GetUtcNow().UtcDateTime, ct));
+            return Results.Ok(await ToDtoAsync(item, telemetry, clock, ct));
         })
         .Produces<MaintenanceItemDto>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -66,7 +65,7 @@ public static class MaintenanceEndpoints
             }, ct);
             if (item is null) return Results.NotFound();
 
-            return Results.Ok(await ToDtoAsync(item, telemetry, clock.GetUtcNow().UtcDateTime, ct));
+            return Results.Ok(await ToDtoAsync(item, telemetry, clock, ct));
         })
         .Produces<MaintenanceItemDto>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -106,7 +105,7 @@ public static class MaintenanceEndpoints
             var logged = await maintenance.LogServiceAsync(vehicle.Id, id, NewLogEntry(req), ct);
             if (logged is null) return Results.NotFound();
 
-            return Results.Ok(new LogMaintenanceServiceResponse(await ToDtoAsync(logged.Item, telemetry, clock.GetUtcNow().UtcDateTime, ct), ToDto(logged.Entry)));
+            return Results.Ok(new LogMaintenanceServiceResponse(await ToDtoAsync(logged.Item, telemetry, clock, ct), ToDto(logged.Entry)));
         })
         .Produces<LogMaintenanceServiceResponse>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -122,7 +121,7 @@ public static class MaintenanceEndpoints
             var item = await maintenance.DeleteLogEntryAsync(vehicle.Id, id, logId, ct);
             if (item is null) return Results.NotFound();
 
-            return Results.Ok(await ToDtoAsync(item, telemetry, clock.GetUtcNow().UtcDateTime, ct));
+            return Results.Ok(await ToDtoAsync(item, telemetry, clock, ct));
         })
         .Produces<MaintenanceItemDto>()
         .Produces(StatusCodes.Status404NotFound)
@@ -215,15 +214,15 @@ public static class MaintenanceEndpoints
 
     // An item as it stands now: due against the car's current odometer reading and driving pace.
     private static async Task<MaintenanceItemDto> ToDtoAsync(
-        MaintenanceItem item, ITelemetryRepository telemetry, DateTime now, CancellationToken ct) =>
-        ToDto(item, await CarUse.ReadAsync(telemetry, item.VehicleId, now, ct), now);
+        MaintenanceItem item, ITelemetryRepository telemetry, TimeProvider clock, CancellationToken ct) =>
+        ToDto(item, await CarUse.ReadAsync(telemetry, item.VehicleId, clock, ct));
 
-    internal static MaintenanceItemDto ToDto(MaintenanceItem item, CarUse use, DateTime now)
+    internal static MaintenanceItemDto ToDto(MaintenanceItem item, CarUse use)
     {
         var result = MaintenanceDueCalculator.Calculate(
             item.IntervalKm, item.IntervalMonths,
             item.LastServiceDate, item.LastServiceOdometerKm,
-            use.OdometerKm, now);
+            use.OdometerKm, use.Today);
 
         var status = result.Status.ApiName();
 
@@ -233,19 +232,23 @@ public static class MaintenanceEndpoints
             item.LastServiceDate, item.LastServiceOdometerKm,
             status, result.NextDueDate, result.NextDueOdometerKm,
             result.DaysRemaining, result.KmRemaining, item.CreatedAt,
-            DrivingPace.DayReached(result.KmRemaining, use.KmPerDay, now));
+            DrivingPace.DayReached(result.KmRemaining, use.KmPerDay, use.Today));
     }
 }
 
-/// <summary>What a car's items are due against: its odometer now, and how far it is driven a day.</summary>
-internal sealed record CarUse(double? OdometerKm, double? KmPerDay)
+/// <summary>
+/// What a car's items are due against: the day it is for the server (TZ), its odometer now, and how
+/// far it is driven a day.
+/// </summary>
+internal sealed record CarUse(DateOnly Today, double? OdometerKm, double? KmPerDay)
 {
     public static async Task<CarUse> ReadAsync(
-        ITelemetryRepository telemetry, int vehicleId, DateTime now, CancellationToken ct)
+        ITelemetryRepository telemetry, int vehicleId, TimeProvider clock, CancellationToken ct)
     {
+        var now = clock.GetUtcNow().UtcDateTime;
         var odometerKm = await telemetry.GetOdometerAtAsync(vehicleId, now, ct);
         var first = await telemetry.GetFirstOdometerSinceAsync(vehicleId, now - DrivingPace.Window, ct);
-        return new CarUse(odometerKm, DrivingPace.KmPerDay(first, odometerKm, now));
+        return new CarUse(ZoneTime.Today(clock), odometerKm, DrivingPace.KmPerDay(first, odometerKm, now));
     }
 }
 

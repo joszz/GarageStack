@@ -16,6 +16,8 @@ namespace GarageStack.Api.Mcp;
 /// </summary>
 internal sealed class McpContext(IVehicleRepository vehicles, VehicleDefaults defaults, TimeProvider clock)
 {
+    public TimeProvider Clock => clock;
+
     public DateTime UtcNow => clock.GetUtcNow().UtcDateTime;
 
     /// <summary>The car a VIN names; without one, the only car there is.</summary>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
@@ -22,12 +22,16 @@ const api = vi.mocked(reminderApi)
 const VIN = 'FAKEVN00000000001'
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
+enableAutoUnmount(afterEach)
+
 async function mountWith(reminders: Reminder[]) {
   api.list.mockResolvedValue(reminders)
   const vehicles = useVehicleStore()
   vehicles.vehicles = [{ id: 1, vin: VIN } as Vehicle]
   vi.spyOn(vehicles, 'fetchVehicles').mockResolvedValue()
   const wrapper = mount(RemindersSection, {
+    // The save button submits the form it stands outside of, which takes a page around them.
+    attachTo: document.body,
     global: {
       plugins: [i18n],
       stubs: {

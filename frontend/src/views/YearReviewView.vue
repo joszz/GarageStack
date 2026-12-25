@@ -322,7 +322,14 @@ async function share() {
           <font-awesome-icon icon="calendar-days" />
           {{ t('yearReview.calendar') }}
         </h2>
-        <div ref="heatmapScroll" class="year-review__heatmap-scroll">
+        <!-- It scrolls sideways where the year does not fit, so the keyboard can reach it. -->
+        <div
+          ref="heatmapScroll"
+          class="year-review__heatmap-scroll"
+          tabindex="0"
+          role="group"
+          :aria-label="t('yearReview.calendar')"
+        >
           <div class="year-review__heatmap" role="img" :aria-label="t('yearReview.calendarLabel')">
             <span
               v-for="n in heatmap.lead"

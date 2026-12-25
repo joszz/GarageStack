@@ -71,6 +71,8 @@ The notification then says the command was sent or the service logged. When it c
 
 ## Every notification
 
+A notification goes out when it happens, day or night. The ones that can wait come from 08:00 in the server's time zone (`TZ`): a slow puncture, winter and summer tyres, maintenance and registration, and the summaries.
+
 The levels in `CODE` are [settings](../CONFIGURATION.md#the-car). Most can also be set per car under **Settings > Vehicle**.
 
 ### Locks, doors and the car itself
@@ -116,7 +118,7 @@ GarageStack cannot tell you that the keys are still in the car: the car does not
 | --- | --- |
 | Rain on an open window | Rain is forecast within the hour (at least 0.3 mm, with a 50 % chance) where the car is parked with a window open. Once per parking |
 | Frost before you leave | You usually leave in 10 to 14 hours, it gets down to 2 °C or below before that, and no climate schedule runs in the two hours before it. Once per departure |
-| Time for winter or summer tyres | Every day of the coming week averages below 7 °C on summer tyres, or above it on winter tyres. At most once per season |
+| Time for winter or summer tyres | Every day of the coming week averages below 7 °C on summer tyres, or above it on winter tyres. For summer tyres only in spring and summer. At most once per season |
 
 Say which tyres are on the car under **Settings > Vehicle > Tyres on the car**. All-season tyres get no reminders. "Usually leave" is worked out as for [climate schedules](PLANNER.md#when-it-starts).
 

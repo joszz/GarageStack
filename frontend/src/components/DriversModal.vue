@@ -134,10 +134,13 @@ function close() {
         <font-awesome-icon icon="check" />{{ changeText }}
       </p>
 
-      <p v-if="store.drivers.length === 0" class="text-sm text-muted">
+      <p v-if="store.loadError" class="text-danger text-sm" role="alert">
+        {{ errorMessage(store.loadError) }}
+      </p>
+      <p v-else-if="!store.loading && store.drivers.length === 0" class="text-sm text-muted">
         {{ t('drivers.empty') }}
       </p>
-      <div v-else class="detail-list">
+      <div v-if="store.drivers.length > 0" class="detail-list">
         <button
           v-for="driver in store.drivers"
           :key="driver.id"
@@ -195,7 +198,7 @@ function close() {
         v-if="!draft"
         type="button"
         class="btn btn-outline-secondary"
-        :disabled="store.drivers.length >= MAX_DRIVERS"
+        :disabled="store.loadError !== null || store.drivers.length >= MAX_DRIVERS"
         @click="add"
       >
         <font-awesome-icon icon="user" />{{ t('drivers.add') }}
