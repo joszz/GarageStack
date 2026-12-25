@@ -141,6 +141,31 @@ describe('DashboardCardContent', () => {
       expect(card.text).toBe(`${en.vehicle.efficiency.sinceCharge}|≈ 46.0|km`)
     })
 
+    // An MG4 EV Urban counts nothing itself: every figure of the day and the charge is worked out.
+    it.each([
+      ['efficiencyDistance', `${en.vehicle.efficiency.todayDistance}|≈ 40.0|km`],
+      ['efficiencyEnergy', `${en.vehicle.efficiency.todayEnergy}|≈ 6.0|kWh`],
+      ['efficiencyRatio', `${en.vehicle.efficiency.efficiency}|≈ 15.0|kWh/100 km`],
+      ['efficiencySinceCharge', `${en.vehicle.efficiency.efficiencySinceCharge}|≈ 16.0|kWh/100 km`],
+    ] as const)('shows %s as approximate where the API worked it out', (id, text) => {
+      const card = render(
+        id,
+        status({
+          mileageOfTheDay: 40,
+          mileageOfTheDayCalculated: true,
+          powerUsageOfDay: 6,
+          powerUsageOfDayCalculated: true,
+          mileageSinceLastCharge: 10,
+          mileageSinceLastChargeCalculated: true,
+          powerUsageSinceLastCharge: 1.6,
+          powerUsageSinceLastChargeCalculated: true,
+        }),
+        'bev',
+      )
+
+      expect(card.text).toBe(text)
+    })
+
     // #570: an HS that reports its rated range has it worked out from the state of charge.
     it('shows an electric range the API estimated as approximate', () => {
       const card = render(
@@ -197,6 +222,16 @@ describe('DashboardCardContent', () => {
       )
 
       expect(card.text).toBe(`${en.vehicle.efficiency.consumption}|6.0|L/100 km`)
+    })
+
+    it('is approximate on a hybrid whose distance the API worked out', () => {
+      const card = render(
+        'efficiencyRatio',
+        status({ powerUsageOfDay: 120, mileageOfTheDay: 20, mileageOfTheDayCalculated: true }),
+        'hev',
+      )
+
+      expect(card.text).toBe(`${en.vehicle.efficiency.consumption}|≈ 6.0|L/100 km`)
     })
 
     it('falls back to the range computer on a hybrid that has not driven today', () => {

@@ -164,7 +164,7 @@ Each of these is switched on per [place](TRIP_LOG.md#places) or [favourite route
 | Weekly summary | Monday from 08:00, about the week before |
 | Monthly summary | The 1st from 08:00, about the month before |
 
-They have the trips and the distance, with the fuel used on a plain hybrid and the energy used on a full electric car. A plug-in hybrid's has no energy, as MG counts that on a battery of another size. A period without driving sends nothing. Days follow the server's time zone (`TZ`).
+They have the trips and the distance, with the fuel used on a plain hybrid and the energy used on a full electric car. A plug-in hybrid's has no energy, as MG counts that on a battery of another size. Where [a day's use is not known](DASHBOARD.md#what-the-car-does-not-count), the total is left out and the consumption is over the other days. A period without driving sends nothing. Days follow the server's time zone (`TZ`).
 
 ### Messages from the MG app
 

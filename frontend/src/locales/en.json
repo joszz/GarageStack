@@ -212,10 +212,10 @@
       "hvBattery": "High-voltage battery details: state of charge, voltage, current and live power flow. On a PHEV or BEV it also shows the charge target and the charge current limit, which you can change. On an HEV it lets you see regeneration and motor-assist activity in real time. kWh figures appear only when the pack's real capacity is configured, because the gateway assumes an EV-sized pack for every car.",
       "findMyCar": "Activate the horn and lights to help locate your car in a parking area.",
       "lights": "On or off status of high beam, low beam and sidelights.",
-      "efficiencyDistance": "Total distance driven so far today.",
-      "efficiencyEnergy": "What the car has used since midnight. On a BEV or PHEV that is electrical energy through the high-voltage battery, in kilowatt-hours. On an HEV the same counter carries the trip computer's fuel total instead, so it is shown in litres.",
+      "efficiencyDistance": "Total distance driven so far today. Shown with ≈ where the car does not count it and GarageStack reads it off the odometer.",
+      "efficiencyEnergy": "What the car has used since midnight. On a BEV or PHEV that is electrical energy through the high-voltage battery, in kilowatt-hours. On an HEV the same counter carries the trip computer's fuel total instead, so it is shown in litres. A BEV that does not count it gets it from how far the battery level fell, charges left out, shown with ≈.",
       "efficiencyCharge": "Distance driven since the last charge ended. Where the car reports this itself, that figure is shown. Where it does not, or reports more than the odometer moved since the charge (some cars send the distance since delivery), GarageStack works it out: the odometer now, less the odometer where the last charge ended. That charge is one a reading caught, one the car says when it ended, or, for a charge between two readings, a climb of 2 points or more in the battery level while the car stood still. It appears once such a charge is known, and a figure worked out this way is shown with ≈ in front of it. Only relevant for PHEV and BEV.",
-      "efficiencySinceCharge": "Energy used per distance since the last charge, in {energyPerDistance}, where {energyBetter}. It comes from the battery's own since-last-charge counters, which start again at every charge. Only relevant for PHEV and BEV.",
+      "efficiencySinceCharge": "Energy used per distance since the last charge, in {energyPerDistance}, where {energyBetter}. It comes from the battery's own since-last-charge counters, which start again at every charge. Only relevant for PHEV and BEV. Where a BEV sends no such counters, GarageStack works both out and shows the figure with ≈.",
       "efficiencyRatio": "How much the car used for the distance driven today. On a BEV or PHEV that is {energyPerDistance}, where {energyBetter}, and it translates directly to electricity cost per {distance}. On an HEV it is fuel consumption in {fuelConsumption}, where {fuelBetter}: motorway driving gives a better figure than short stop-start trips from cold. When no driving data is available yet, HEV and PHEV fall back to estimated fuel economy ({distancePerPercent}) derived from the car's own range computer, where higher is more efficient.",
       "speed": "Current vehicle speed as reported by the gateway.",
       "topSpeed": "Highest speed recorded across all GPS points in the most recent completed trip.",
@@ -251,9 +251,9 @@
       "chargeHabit": "Typical charge"
     },
     "cardDesc": {
-      "distanceInRange": "Distance the car counted over the selected period, from its own day counter, so it matches the energy used. A car that reports no such counter gets the total of its trips instead.",
+      "distanceInRange": "Distance the car counted over the selected period, from its own day counter, so it matches the energy used. A car that reports no such counter gets what its odometer gained instead.",
       "avgTripLength": "Average distance per trip in the selected period.",
-      "periodEnergy": "Energy the car took from its high-voltage battery over the selected period, as its own counter reports it. What the battery loses while the car is parked counts too.",
+      "periodEnergy": "Energy the car took from its high-voltage battery over the selected period, as its own counter reports it. What the battery loses while the car is parked counts too. A BEV without that counter gets it from its battery level. Shown with ≈ when a charge hid what some of the driving used.",
       "periodFuel": "Fuel burned over the selected period, from the trip computer's own counter.",
       "periodEfficiency": "What the car used per distance over the selected period: the energy (or fuel) it counted, divided by the distance it counted on the same days. Lower is better. Standby losses while parked count too, so a car that mostly stands still reads higher. Shown once the period holds at least {min} of driving.",
       "climateUsage": "Percentage of recorded snapshots during which remote climate preconditioning was active. Does not reflect in-car A/C usage while driving.",
@@ -270,7 +270,7 @@
       "evChart": "Daily average EV battery state-of-charge over the selected period.",
       "tyreChart": "Daily average tyre pressure per wheel over the selected period. Typical passenger-car range is {low} – {high} {unit}.",
       "hybridSocChart": "Daily average EV battery and fuel level over the selected period. Lets you compare how both energy sources change together.",
-      "dailyKwhChart": "The bars are the kWh taken from the battery per day, week or month, as the car's own counter reports it, standby losses while parked included. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the efficiency over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
+      "dailyKwhChart": "The bars are the kWh taken from the battery per day, week or month, as the car's own counter reports it (or a BEV's battery level where it has none), standby losses while parked included. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the efficiency over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
       "dailyFuelChart": "The bars are the fuel burned per day, week or month, from the trip computer's own counter. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the consumption over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
       "temperatureChart": "What the car used per distance, in {unit}, on the days of the selected period grouped by their average outside temperature, coldest on the left. Lower is better. It shows how much more the car takes in the cold. A band whose days hold less than {min} of driving is left out.",
       "battery12vChart": "The 12V battery's lowest reading each day with the car parked, which is where it rests: about 12.6 V full, 12.4 V three quarters, 12.2 V half and below 12.0 V low. While driving the car holds it near 14 V, so those readings are left out. A week or a month shows its lowest day. A line that keeps sinking, or dips below the warning level, points to a weak battery or something draining it."
@@ -295,7 +295,7 @@
     "periodDesc": "The days the statistics cover. Longer periods are charted per week, and per month beyond a year.",
     "months": {
       "title": "Per month",
-      "description": "Each calendar month the selected period touches, so the first and last month may be partial. Distance comes from the car's own day counter, or the total of its trips when it reports none. Energy (or fuel) is what the car's counter reported, and efficiency divides it by the distance counted on the same days, so a month with little driving shows a dash. The bottom row adds up the whole period.",
+      "description": "Each calendar month the selected period touches, so the first and last month may be partial. Distance comes from the car's own day counter, or its odometer when it reports none. Energy (or fuel) is what the car's counter reported, or a BEV's battery level where it has none, with ≈ when a charge hid what some of the driving used, and efficiency divides it by the distance counted on the same days, so a month with little driving shows a dash. The bottom row adds up the whole period.",
       "month": "Month",
       "trips": "Trips",
       "distance": "Distance ({unit})",
@@ -1888,7 +1888,7 @@
       "title": "Battery history",
       "chartDesc": "The battery's average charge level per day over the last {days} days.",
       "noData": "No battery level reported in the last {days} days.",
-      "usageDesc": "Energy drawn from the battery per day, from the trip computer's own counter."
+      "usageDesc": "Energy drawn from the battery per day, from the trip computer's own counter, or from the battery level on a car without one."
     }
   },
   "logs": {

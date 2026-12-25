@@ -11098,9 +11098,13 @@
             "default": false
           },
           "distanceKm": {},
-          "exteriorTemperature": {}
+          "exteriorTemperature": {},
+          "energyUnknown": {
+            "type": "boolean",
+            "default": false
+          }
         },
-        "description": "One local day for the statistics page: the averages of what the car reported that day, and the\nday's total off its energy counter. A value is null when the car reported none of it that day.\n`CounterTotal` is in the counter's own unit: kWh out of the traction battery on a plug-in\ncar, hundredths of a litre of fuel on a plain hybrid (see the frontend's utils/energy).\n`SinceChargeTotal` is the same day read off the since-last-charge counter instead, and\n`CounterUnbacked` says the day counter rose more than that counter allows, which is how\na car whose day counter cannot be trusted shows itself (issue #551). The frontend decides\nwhich of the two to show, because only it knows whether the car plugs in.\n`DistanceKm` is the day's total off the car's distance-of-the-day counter, read the same\nway as `CounterTotal`, so the two pair up into an efficiency for the same stretch of driving.\n`ExteriorTemperature` is the mean of the day's outside temperature readings, in degrees\nCelsius, for weighing that efficiency against the weather.\n`BatteryVoltageLow` is the 12 V battery's lowest reading of the day with the engine off,\nin volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near\n14 V whatever state it is in, so those readings are left out (charging only lifts it, so a\nlowest reading leaves those out by itself). Null for a day the car reported none parked."
+        "description": "One local day for the statistics page: the averages of what the car reported that day, and the\nday's total off its energy counter. A value is null when the car reported none of it that day.\n`CounterTotal` is in the counter's own unit: kWh out of the traction battery on a plug-in\ncar, hundredths of a litre of fuel on a plain hybrid (see the frontend's utils/energy).\n`SinceChargeTotal` is the same day read off the since-last-charge counter instead, and\n`CounterUnbacked` says the day counter rose more than that counter allows, which is how\na car whose day counter cannot be trusted shows itself (issue #551). The frontend decides\nwhich of the two to show, because only it knows whether the car plugs in.\n`DistanceKm` is the day's total off the car's distance-of-the-day counter, read the same\nway as `CounterTotal`, so the two pair up into an efficiency for the same stretch of driving.\nWhere the car sends neither counter, the distance is what the odometer gained and a BEV's energy\nwhat its battery lost (`BatteryUse`), so the two still describe the same driving.\n`EnergyUnknown` says such a car drove that day and what it used is not known (a charge hid part\nof it), so a total over a period with that day in it falls short of the distance beside it. Never\nset for a car that counts.\n`ExteriorTemperature` is the mean of the day's outside temperature readings, in degrees\nCelsius, for weighing that efficiency against the weather.\n`BatteryVoltageLow` is the 12 V battery's lowest reading of the day with the engine off,\nin volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near\n14 V whatever state it is in, so those readings are left out (charging only lifts it, so a\nlowest reading leaves those out by itself). Null for a day the car reported none parked."
       },
       "DawarichStatusResponse": {
         "required": [
@@ -13332,6 +13336,18 @@
             "type": "boolean",
             "description": "True when the distance since the last charge was worked out from the odometer rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported."
           },
+          "mileageOfTheDayCalculated": {
+            "type": "boolean",
+            "description": "True when today's distance was worked out from the odometer rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported."
+          },
+          "powerUsageOfDayCalculated": {
+            "type": "boolean",
+            "description": "True when today's energy was worked out from the state of charge rather than reported by the car (see BatteryUse). Only the current-state view sets it; it is not stored, merged or exported."
+          },
+          "powerUsageSinceLastChargeCalculated": {
+            "type": "boolean",
+            "description": "True when the energy since the last charge was worked out from the state of charge rather than reported by the car. Only the current-state view sets it; it is not stored, merged or exported."
+          },
           "electricRangeEstimated": {
             "type": "boolean",
             "description": "True when the electric range was worked out from the state of charge, as the car reports\nits rated range rather than a live one (see RatedElectricRange). Only\nthe current-state view sets it; it is not stored, merged or exported."
@@ -15217,7 +15233,9 @@
           "hvPower",
           "odometerKm",
           "mileageOfTheDayKm",
+          "mileageOfTheDayCalculated",
           "powerUsageOfDayKwh",
+          "powerUsageOfDayCalculated",
           "electricSharePercent",
           "isLocked",
           "engineRunning",
@@ -15385,12 +15403,18 @@
             ],
             "format": "double"
           },
+          "mileageOfTheDayCalculated": {
+            "type": "boolean"
+          },
           "powerUsageOfDayKwh": {
             "type": [
               "null",
               "number"
             ],
             "format": "double"
+          },
+          "powerUsageOfDayCalculated": {
+            "type": "boolean"
           },
           "electricSharePercent": {
             "type": [

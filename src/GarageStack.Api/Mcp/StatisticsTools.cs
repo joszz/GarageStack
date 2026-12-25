@@ -46,6 +46,7 @@ internal sealed class StatisticsTools(McpContext context, ITelemetryRepository t
             McpTime.Round(figures.FuelLitres, 1),
             McpTime.Round(figures.PerHundredKm, 1),
             figures.PerHundredKm is null ? null : DrivingSummary.CountsFuel(vehicleType) ? "L/100km" : "kWh/100km",
+            figures.Partial ? true : null,
             charges?.Count,
             charges is null ? null : McpTime.Round(charges.Sum(c => c.BatteryEnergyGainedKwh ?? 0) * energyScale, 1),
             climate.ClimateUsagePct);
@@ -96,7 +97,8 @@ internal sealed class StatisticsTools(McpContext context, ITelemetryRepository t
 
 /// <summary>
 /// A period added up the way the statistics page and the summary notifications do it
-/// (<see cref="DrivingSummary"/>). Charges are absent for a plain hybrid, climate when the car
+/// (<see cref="DrivingSummary"/>). <c>EnergyMissesDriving</c> is true when a day with driving had no
+/// figure of what it used, so the energy or fuel is less than the distance took. Charges are absent for a plain hybrid, climate when the car
 /// reported nothing in the period.
 /// </summary>
 internal sealed record McpPeriodSummary(
@@ -110,6 +112,7 @@ internal sealed record McpPeriodSummary(
     double? FuelLitres,
     double? Consumption,
     string? ConsumptionUnit,
+    bool? EnergyMissesDriving,
     int? Charges,
     double? EnergyChargedKwh,
     int? ClimateOnPercent);

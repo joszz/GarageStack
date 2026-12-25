@@ -24,7 +24,7 @@ public static class DayDistance
 
     /// <summary>
     /// The odometer's gain since the start of the day, standing in for a counter that failed the
-    /// check. Null without a reading to start from, so the card hides rather than guesses.
+    /// check or that the car does not send. Null without a reading to start from, so the card hides rather than guesses.
     /// </summary>
     public static double? FromOdometer(double odometerKm, double? odometerDayStartKm) =>
         odometerDayStartKm is { } start ? Math.Round(Math.Max(0, odometerKm - start), 1) : null;

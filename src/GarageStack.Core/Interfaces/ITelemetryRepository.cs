@@ -32,10 +32,11 @@ public interface ITelemetryRepository
 
     /// <summary>
     /// The merged state as the dashboard, the widget endpoint and the SignalR live updates show
-    /// it: <see cref="GetMergedLatestAsync"/>, with the distance since the last charge worked out
-    /// from the odometer for a plug-in car that does not report it
-    /// (<see cref="TelemetrySnapshot.MileageSinceLastChargeCalculated"/>). Nothing else needs that
-    /// figure, so the Worker reads the merged state and never pays for the lookup.
+    /// it: <see cref="GetMergedLatestAsync"/>, with what the car does not count itself worked out:
+    /// today's distance and the distance since a plug-in car's last charge from the odometer, and
+    /// the energy a BEV used over the same two from its state of charge (the <c>...Calculated</c>
+    /// flags of <see cref="TelemetrySnapshot"/> say which). Nothing else needs those figures, so the
+    /// Worker reads the merged state and never pays for the lookups.
     /// </summary>
     Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);
 

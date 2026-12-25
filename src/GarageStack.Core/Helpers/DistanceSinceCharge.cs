@@ -96,6 +96,14 @@ public static class DistanceSinceCharge
     public sealed record SocRiseCharge(DateTime At, double OdometerKm);
 
     /// <summary>
+    /// Whether a parked car whose state of charge climbed from <paramref name="lowest"/> to
+    /// <paramref name="soc"/> was charged: <paramref name="minimumRise"/> or more, or a point when it
+    /// ends at a full battery.
+    /// </summary>
+    public static bool IsCharge(double lowest, double soc, double minimumRise = MinimumSocRisePercent) =>
+        soc - lowest >= minimumRise || (soc >= FullChargePercent && soc - lowest >= MinimumRiseToFullPercent);
+
+    /// <summary>
     /// The latest charge that shows only as the state of charge going up. The gateway reads a parked
     /// car rarely, so a charge can start and end between two reads, with nothing in them saying
     /// "charging". The car cannot have been driven while its odometer stood still, so a stretch of
@@ -127,8 +135,7 @@ public static class DistanceSinceCharge
                 continue;
 
             lowest = lowest is { } low && low < soc ? low : soc;
-            var rise = soc - lowest.Value;
-            if (rise >= minimumRise || (soc >= FullChargePercent && rise >= MinimumRiseToFullPercent))
+            if (IsCharge(lowest.Value, soc, minimumRise))
             {
                 found = new SocRiseCharge(reading.RecordedAt, at);
                 // A charge goes on rising: the next two points count as the next sign of it, so the
