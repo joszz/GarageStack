@@ -27,7 +27,7 @@ Each links to a guide with the details.
 
 **Your car**
 
-- **[Dashboard](documentation/features/DASHBOARD.md)**: battery, fuel, tyres, doors, windows and climate at a glance, directions to where it is parked, and a link that lets someone follow your drive live.
+- **[Dashboard](documentation/features/DASHBOARD.md)**: battery, fuel, tyres, doors, windows and climate at a glance on a drawing of your MG that shows what stands open, directions to where it is parked, and a link that lets someone follow your drive live.
 - **[Remote control](documentation/features/REMOTE_CONTROL.md)**: climate, locks, boot and charging, with an answer on whether the car did it. It can also lock the car when you walk away and forget.
 - **[Notifications](documentation/features/NOTIFICATIONS.md)**: a soft tyre, a car left unlocked, rain on its way to an open window, too little charge for tomorrow, and more.
 
@@ -50,7 +50,7 @@ Each links to a guide with the details.
 
 Every trip on one map, listed by where it went, over a heatmap of the roads you drive most:
 
-![The map: a month of trips listed by where they went, drawn along the roads between Amsterdam, Haarlem, Almere, Utrecht and Amersfoort over a heatmap of the most driven roads](documentation/screenshots/desktop-map.webp)
+![The map: a month of trips listed by where they went, drawn along the roads between Amsterdam, Haarlem, Almere, Utrecht, Amersfoort, The Hague and Delft over a heatmap of the most driven roads](documentation/screenshots/desktop-map.webp)
 
 And on a phone:
 
@@ -58,7 +58,7 @@ And on a phone:
 
 | Dashboard | Map | A single trip |
 | --------- | --- | ------------- |
-| <img src="documentation/screenshots/mobile-dashboard.webp" alt="The dashboard on a phone" width="240"> | <img src="documentation/screenshots/mobile-map.webp" alt="The map on a phone" width="240"> | <img src="documentation/screenshots/mobile-map-trip.webp" alt="One trip from Amsterdam to Utrecht on a phone, green where it kept to the speed limit and red where it went over" width="240"> |
+| <img src="documentation/screenshots/mobile-dashboard.webp" alt="The dashboard on a phone" width="240"> | <img src="documentation/screenshots/mobile-map.webp" alt="The map on a phone" width="240"> | <img src="documentation/screenshots/mobile-map-trip.webp" alt="One trip from Amsterdam to The Hague on a phone, green where it kept to the speed limit and red where it went over" width="240"> |
 
 <!-- markdownlint-enable MD033 -->
 
