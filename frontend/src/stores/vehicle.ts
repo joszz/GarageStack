@@ -133,9 +133,22 @@ export const useVehicleStore = defineStore('vehicle', () => {
 
   // The vehicle list rarely changes during a session, so every view (Dashboard, Map, Statistics)
   // calling fetchVehicles() on mount would otherwise re-fetch it on every navigation. Skip the
-  // request once it's already populated unless the caller explicitly asks for a fresh copy.
-  async function fetchVehicles(force = false) {
-    if (!force && !vehiclesFromSave && vehicles.value.length > 0) return
+  // request once it's already populated unless the caller explicitly asks for a fresh copy. The
+  // sections of a page that ask as they open share the request under way.
+  let listing: Promise<void> | null = null
+  function fetchVehicles(force = false): Promise<void> {
+    if (!force) {
+      if (!vehiclesFromSave && vehicles.value.length > 0) return Promise.resolve()
+      if (listing) return listing
+    }
+    const request = listVehicles().finally(() => {
+      if (listing === request) listing = null
+    })
+    listing = request
+    return request
+  }
+
+  async function listVehicles() {
     await withLoading(vehiclesError, async () => {
       vehicles.value = await vehicleApi.list()
       vehiclesFromSave = false

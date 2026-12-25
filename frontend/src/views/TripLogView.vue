@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@/assets/listDetail.css'
 import '@/assets/tripLog.css'
-import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -43,6 +43,7 @@ import {
   type TripLogPeriod,
 } from '@/utils/tripLog'
 import { useUnits } from '@/composables/useUnits'
+import { useCarLoad } from '@/composables/useCarLoad'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useListDetail } from '@/composables/useListDetail'
 import { useTripRoute } from '@/composables/useTripRoute'
@@ -257,20 +258,12 @@ function lookUpPlaces() {
     void store.resolvePlaces(vin.value, localeLanguage(uiSettings.locale))
 }
 
-async function load() {
-  await vehicleStore.fetchVehicles()
-  if (!vin.value) return
-  void commutePlaces.fetchPlaces(vin.value)
-  void drivers.fetchDrivers(vin.value)
-  void favouriteRoutes.fetchRoutes(vin.value)
-  await store.fetchLog(vin.value, period.value)
+async function loadCar(carVin: string) {
+  void commutePlaces.fetchPlaces(carVin)
+  void drivers.fetchDrivers(carVin)
+  void favouriteRoutes.fetchRoutes(carVin)
+  await store.fetchLog(carVin, period.value)
   lookUpPlaces()
-}
-
-// Another period or car shows other trips: the newest of those, not one picked before.
-function reload() {
-  closeDetail()
-  void load()
 }
 
 // ── Home and work ─────────────────────────────────────────
@@ -354,10 +347,16 @@ async function reloadLog() {
   lookUpPlaces()
 }
 
-onMounted(load)
-watch(period, reload)
-watch(vin, reload)
-watch(vin, () => (driverFilter.value = null))
+const { reload } = useCarLoad(loadCar)
+// Another period or car shows other trips: the newest of those, not one picked before.
+watch(period, () => {
+  closeDetail()
+  void reload()
+})
+watch(vin, () => {
+  closeDetail()
+  driverFilter.value = null
+})
 watch(() => commutePlaces.revision, reloadLog)
 watch(() => drivers.revision, reloadLog)
 // Back from offline: the server's log replaces the saved one.

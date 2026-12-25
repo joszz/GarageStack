@@ -176,7 +176,6 @@
     "notReported": "Não informado",
     "empty": "Ainda não há sessões de carregamento disponíveis.",
     "cardDesc": {
-      "withPurpose": "Quanto da distância deste período tem uma finalidade: trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação a âmbar. Toque no cartão para ver a distância por finalidade.",
       "sessions": "O número de sessões de carregamento no período escolhido, reconstruídas a partir do estado de carga que o carro enviou. Uma sessão em andamento também conta.",
       "batteryEnergyGained": "O aumento de energia na bateria, somado nas sessões: a energia que chegou à bateria, menor do que a entregue pelo carregador. Mostrado apenas quando a capacidade da bateria é conhecida: num BEV pelo próprio carro, num híbrido plug-in quando a capacidade real do pacote estiver configurada.",
       "timeCharging": "O tempo do início ao fim do carregamento, somado nas sessões concluídas. Uma sessão em andamento conta quando termina."
@@ -1272,6 +1271,7 @@
     },
     "cardDesc": {
       "allTrips": "A distância percorrida em todas as viagens deste período, com o número de viagens entre parênteses. As viagens ocultas ficam de fora. A distância de uma viagem vem do conta-quilómetros, ou dos pontos de GPS quando o carro não enviou leituras do conta-quilómetros.",
+      "withPurpose": "Quanto da distância deste período tem uma finalidade: trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação a âmbar. Toque no cartão para ver a distância por finalidade.",
       "business": "A distância das viagens marcadas como trabalho, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo.",
       "commute": "A distância das viagens marcadas como casa-trabalho, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo. Depois de definir casa e trabalho em Definições > Veículo > Locais, as viagens entre eles são marcadas automaticamente como casa-trabalho.",
       "private": "A distância das viagens marcadas como particulares, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo.",
@@ -1942,7 +1942,6 @@
     "noOpenRecalls": "O RDW não lista nenhum recall aberto para este carro.",
     "repairedTitle": "Recalls reparados",
     "repaired": "Reparado",
-    "recallDefect": "Defeito",
     "recallRisk": "Risco",
     "recallRepair": "Reparação",
     "severity": {

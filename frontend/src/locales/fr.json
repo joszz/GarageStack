@@ -176,7 +176,6 @@
     "notReported": "Non communiqué",
     "empty": "Aucune session de recharge disponible pour le moment.",
     "cardDesc": {
-      "withPurpose": "La part de la distance de cette période qui a un motif\u00A0: professionnel, domicile-travail ou privé. La barre montre la part de chaque motif dans sa propre couleur, et ce qui n'est pas encore classé en ambre. Touchez la carte pour voir la distance par motif.",
       "sessions": "Le nombre de sessions de recharge sur la période choisie, reconstituées à partir de l'état de recharge communiqué par la voiture. Une session en cours compte aussi.",
       "batteryEnergyGained": "La hausse d'énergie de la batterie, additionnée sur les sessions\u00A0: l'énergie qui a atteint la batterie, inférieure à ce que la borne a fourni. Affichée uniquement quand la capacité de la batterie est connue\u00A0: sur une BEV par la voiture, sur un hybride rechargeable une fois la capacité réelle de la batterie configurée.",
       "timeCharging": "Le temps entre le début et la fin de la recharge, additionné sur les sessions terminées. Une session en cours est comptée une fois terminée."
@@ -1272,6 +1271,7 @@
     },
     "cardDesc": {
       "allTrips": "La distance parcourue sur tous les trajets de cette période, avec le nombre de trajets entre parenthèses. Les trajets masqués sont exclus. La distance d'un trajet provient du compteur kilométrique, ou de ses points GPS si la voiture n'a envoyé aucun relevé du compteur.",
+      "withPurpose": "La part de la distance de cette période qui a un motif\u00A0: professionnel, domicile-travail ou privé. La barre montre la part de chaque motif dans sa propre couleur, et ce qui n'est pas encore classé en ambre. Touchez la carte pour voir la distance par motif.",
       "business": "La distance des trajets marqués comme professionnels, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous.",
       "commute": "La distance des trajets marqués comme trajets domicile-travail, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous. Une fois le domicile et le travail définis dans Réglages > Véhicule > Lieux, les trajets entre les deux sont marqués automatiquement comme trajets domicile-travail.",
       "private": "La distance des trajets marqués comme privés, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous.",
@@ -1942,7 +1942,6 @@
     "noOpenRecalls": "Le RDW ne recense aucun rappel ouvert pour cette voiture.",
     "repairedTitle": "Rappels réparés",
     "repaired": "Réparé",
-    "recallDefect": "Défaut",
     "recallRisk": "Risque",
     "recallRepair": "Réparation",
     "severity": {

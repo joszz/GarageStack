@@ -37,7 +37,7 @@ async function load() {
     tyres.value = set
     items.value = list
   } catch (e) {
-    error.value = errorMessage(e)
+    if (vin === vehicleStore.activeVin) error.value = errorMessage(e)
   }
 }
 
@@ -53,9 +53,10 @@ async function save(fitted: TyreSet | null, logItemId: number | null) {
   saving.value = true
   error.value = null
   try {
-    tyres.value = await tyreSetApi.save(vin, fitted, logItemId)
+    const saved = await tyreSetApi.save(vin, fitted, logItemId)
+    if (vin === vehicleStore.activeVin) tyres.value = saved
   } catch (e) {
-    error.value = errorMessage(e)
+    if (vin === vehicleStore.activeVin) error.value = errorMessage(e)
   } finally {
     saving.value = false
   }

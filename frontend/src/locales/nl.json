@@ -176,7 +176,6 @@
     "notReported": "Niet gemeld",
     "empty": "Er zijn nog geen laadsessies beschikbaar.",
     "cardDesc": {
-      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "sessions": "Het aantal laadsessies in de gekozen periode, samengesteld uit de laadstatus die de auto doorgaf. Een sessie die nog bezig is telt ook mee.",
       "batteryEnergyGained": "De toename van de energie in de batterij, opgeteld over de sessies: de energie die de batterij bereikte, minder dan wat de lader leverde. Alleen zichtbaar als de capaciteit van de batterij bekend is: bij een BEV van de auto zelf, bij een plug-in hybride zodra de echte capaciteit van het accupakket is ingesteld.",
       "timeCharging": "De tijd van begin tot eind van het laden, opgeteld over de afgeronde sessies. Een sessie die nog bezig is telt mee zodra hij klaar is."
@@ -1272,6 +1271,7 @@
     },
     "cardDesc": {
       "allTrips": "De afstand van alle ritten in deze periode, met het aantal ritten tussen haakjes. Verborgen ritten tellen niet mee. De afstand van een rit komt van de kilometerstand, of van de GPS-punten als de auto geen kilometerstand doorgaf.",
+      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "business": "De afstand van de ritten die als zakelijk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
       "commute": "De afstand van de ritten die als woon-werk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder. Zodra thuis en werk zijn ingesteld onder Instellingen > Voertuig > Plaatsen, worden ritten daartussen vanzelf als woon-werk ingedeeld.",
       "private": "De afstand van de ritten die als privé zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
@@ -1942,7 +1942,6 @@
     "noOpenRecalls": "De RDW meldt geen openstaande terugroepacties voor deze auto.",
     "repairedTitle": "Herstelde terugroepacties",
     "repaired": "Hersteld",
-    "recallDefect": "Defect",
     "recallRisk": "Gevolgen",
     "recallRepair": "Herstel",
     "severity": {

@@ -71,6 +71,26 @@ describe('CommutePlacesModal', () => {
     setActivePinia(createPinia())
   })
 
+  it('says so when the places could not be loaded, and asks for them again', async () => {
+    const store = useCommutePlacesStore()
+    store.loadError = new Error('API error 500')
+    const fetchPlaces = vi.spyOn(store, 'fetchPlaces').mockResolvedValue()
+    const wrapper = mountModal()
+    await open(wrapper)
+
+    expect(fetchPlaces).toHaveBeenCalledExactlyOnceWith('VIN1')
+    expect(wrapper.find('[role="alert"]').text()).not.toBe('')
+    expect(wrapper.text()).not.toContain(en.tripLog.places.empty)
+    // There may be a home the list could not show, so nothing is added until it can.
+    const add = wrapper.findAll('button').filter((b) => b.text().startsWith('Add '))
+    expect(add.map((b) => b.attributes('disabled'))).toEqual(['', '', ''])
+
+    store.loadError = null
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain(en.tripLog.places.empty)
+    expect(add[0]!.attributes('disabled')).toBeUndefined()
+  })
+
   it('opened from a trip end, starts a home at that end', async () => {
     const wrapper = mountModal({ pick: { latitude: 52.3, longitude: 4.9 } })
     await open(wrapper)

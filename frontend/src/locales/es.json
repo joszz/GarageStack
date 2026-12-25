@@ -176,7 +176,6 @@
     "notReported": "No comunicado",
     "empty": "Todavía no hay sesiones de carga disponibles.",
     "cardDesc": {
-      "withPurpose": "Qué parte de la distancia de este periodo tiene un motivo: negocios, conmutación o privado. La barra muestra la parte de cada motivo en su color, y lo que queda sin clasificar en ámbar. Toca la tarjeta para ver la distancia por propósito.",
       "sessions": "El número de sesiones de carga en el periodo elegido, reconstruidas a partir del estado de carga que envió el coche. Una sesión en curso también cuenta.",
       "batteryEnergyGained": "El aumento de energía en la batería, sumado en todas las sesiones: la energía que llegó a la batería, menor que la que entregó el cargador. Solo se muestra cuando se conoce la capacidad de la batería: en un BEV por el propio coche, en un híbrido enchufable cuando se configura la capacidad real del paquete.",
       "timeCharging": "El tiempo desde el inicio hasta el final de la carga, sumado en las sesiones terminadas. Una sesión en curso cuenta cuando termina."
@@ -1272,6 +1271,7 @@
     },
     "cardDesc": {
       "allTrips": "La distancia recorrida en todos los viajes de este periodo, con el número de viajes entre paréntesis. Los viajes ocultos no se cuentan. La distancia de un viaje viene del cuentakilómetros, o de sus puntos GPS cuando el coche no envió lecturas del cuentakilómetros.",
+      "withPurpose": "Qué parte de la distancia de este periodo tiene un motivo: negocios, conmutación o privado. La barra muestra la parte de cada motivo en su color, y lo que queda sin clasificar en ámbar. Toca la tarjeta para ver la distancia por propósito.",
       "business": "La distancia de los viajes marcados como negocios, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
       "commute": "La distancia de los viajes marcados como conmutación, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo. Una vez que defines casa y trabajo en Ajustes > Vehículo > Lugares, los viajes entre ambos se marcan solos como conmutación.",
       "private": "La distancia de los viajes marcados como privados, con el número de viajes entre paréntesis y su parte de la distancia del periodo debajo.",
@@ -1942,7 +1942,6 @@
     "noOpenRecalls": "La RDW no registra llamadas a revisión pendientes para este coche.",
     "repairedTitle": "Llamadas a revisión reparadas",
     "repaired": "Reparado",
-    "recallDefect": "Defecto",
     "recallRisk": "Riesgo",
     "recallRepair": "Reparación",
     "severity": {

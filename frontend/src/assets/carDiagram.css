@@ -97,6 +97,12 @@
   overflow: visible;
 }
 
+/* The gauge lies on the road, dark in both themes, so it has a plate of the card's own colour under
+   it, as the tyre labels have, for the theme's text and accent colours to read on. */
+.speed-gauge__plate {
+  fill: var(--color-surface);
+}
+
 .speed-gauge__track {
   fill: none;
   stroke: var(--color-border);

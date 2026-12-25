@@ -92,7 +92,7 @@ async function submit() {
 
 <template>
   <DetailModal :open="open" :title="title" @close="close">
-    <form class="form-stack" @submit.prevent="submit">
+    <form id="maintenance-form" class="form-stack" novalidate @submit.prevent="submit">
       <div class="form-group">
         <label for="maintenance-name">{{ t('maintenance.form.name') }}</label>
         <input
@@ -178,10 +178,10 @@ async function submit() {
     </form>
 
     <template #footer>
-      <button class="btn btn-outline-secondary" :disabled="saving" @click="close">
+      <button type="button" class="btn btn-outline-secondary" :disabled="saving" @click="close">
         {{ t('common.cancel') }}
       </button>
-      <button class="btn btn-primary" :disabled="saving" @click="submit">
+      <button type="submit" form="maintenance-form" class="btn btn-primary" :disabled="saving">
         {{ t('maintenance.form.save') }}
       </button>
     </template>

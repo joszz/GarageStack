@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/climateSchedules.css'
-import { onMounted, computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useClimateSchedulesStore } from '@/stores/climateSchedules'
@@ -9,6 +9,7 @@ import PlannerSection from '@/components/PlannerSection.vue'
 import ClimateScheduleRow from '@/components/ClimateScheduleRow.vue'
 import ClimateScheduleFormModal from '@/components/ClimateScheduleFormModal.vue'
 import type { ClimateSchedule } from '@/services/climateScheduleApi'
+import { useCarLoad } from '@/composables/useCarLoad'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
@@ -36,18 +37,9 @@ async function loadSchedules(v: string) {
   if (store.schedules.some((s) => s.placeId !== null)) void placesStore.fetchPlaces(v)
 }
 
-async function load() {
-  await vehicleStore.fetchVehicles()
-  if (vin.value) await loadSchedules(vin.value)
-}
-
-onMounted(load)
+const { reload } = useCarLoad(loadSchedules)
 // Back from offline: the server's schedules replace the saved ones.
-useReconnect(load)
-
-watch(vin, (v) => {
-  if (v) void loadSchedules(v)
-})
+useReconnect(reload)
 
 function openAdd() {
   editing.value = null

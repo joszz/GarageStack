@@ -321,6 +321,20 @@ describe('useVehicleStore - fetchVehicles', () => {
     vi.clearAllMocks()
   })
 
+  it('asks once for the sections of a page that open together, and again after a failure', async () => {
+    vi.mocked(vehicleApi.list).mockRejectedValueOnce(new Error('API error 500'))
+    const store = useVehicleStore()
+
+    await Promise.all([store.fetchVehicles(), store.fetchVehicles(), store.fetchVehicles()])
+    expect(vehicleApi.list).toHaveBeenCalledTimes(1)
+    expect(store.vehiclesError).not.toBeNull()
+
+    vi.mocked(vehicleApi.list).mockResolvedValueOnce([])
+    await store.fetchVehicles()
+    expect(vehicleApi.list).toHaveBeenCalledTimes(2)
+    expect(store.vehiclesError).toBeNull()
+  })
+
   it('populates vehicles on success', async () => {
     const { vehicleApi } = await import('@/services/vehicleApi')
     vi.mocked(vehicleApi.list).mockResolvedValue([
