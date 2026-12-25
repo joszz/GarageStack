@@ -1,6 +1,6 @@
 # Map
 
-![One trip from Amsterdam to Utrecht, snapped to the roads and coloured green where it kept to the speed limit and red where it went over](../screenshots/desktop-map-trip.webp)
+![One trip from Amsterdam to The Hague, snapped to the roads and coloured green where it kept to the speed limit and red where it went over](../screenshots/desktop-map-trip.webp)
 
 Every trip on one map, drawn along the roads you took, over a heatmap of the roads you drive most. Two panels hold the switches:
 
