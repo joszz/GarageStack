@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useCarRequests } from '@/composables/useCarRequests'
+import { ApiError } from '@/services/apiCore'
 import {
   climateScheduleApi,
   type ClimateSchedule,
@@ -64,19 +65,30 @@ export const useClimateSchedulesStore = defineStore('climateSchedules', () => {
     )
   }
 
+  function showSaved(saved: ClimateSchedule) {
+    schedules.value = schedules.value.map((s) => (s.id === saved.id ? saved : s)).sort(byStartTime)
+  }
+
   async function updateSchedule(vin: string, id: number, req: ClimateScheduleRequest) {
-    await forCar(
-      vin,
-      actionError,
-      () => climateScheduleApi.update(vin, id, req),
-      (updated) => {
-        schedules.value = schedules.value.map((s) => (s.id === id ? updated : s)).sort(byStartTime)
-      },
-    )
+    await forCar(vin, actionError, () => climateScheduleApi.update(vin, id, req), showSaved)
   }
 
   async function setEnabled(vin: string, schedule: ClimateSchedule, enabled: boolean) {
     await updateSchedule(vin, schedule.id, { ...toRequest(schedule), enabled })
+  }
+
+  /** Leaves out the schedule's next run and keeps the ones after it. */
+  async function skipNextRun(vin: string, schedule: ClimateSchedule) {
+    const run = schedule.nextRunUtc
+    if (run === null) return
+    await forCar(vin, actionError, () => climateScheduleApi.skip(vin, schedule.id, run), showSaved)
+    // Refused because that run is not the next one any more: the list here is behind.
+    if (actionError.value instanceof ApiError && actionError.value.status === 409)
+      await fetchSchedules(vin)
+  }
+
+  async function undoSkip(vin: string, id: number) {
+    await forCar(vin, actionError, () => climateScheduleApi.undoSkip(vin, id), showSaved)
   }
 
   async function deleteSchedule(vin: string, id: number) {
@@ -113,6 +125,8 @@ export const useClimateSchedulesStore = defineStore('climateSchedules', () => {
     createSchedule,
     updateSchedule,
     setEnabled,
+    skipNextRun,
+    undoSkip,
     deleteSchedule,
   }
 })

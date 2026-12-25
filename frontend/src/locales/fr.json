@@ -755,6 +755,7 @@
       "chargeForDeparture": "Charge insuffisante pour vos trajets habituels",
       "movedParked": "Déplacée à l'arrêt",
       "vehicleMessage": "Messages de l'app MG",
+      "climateScheduleSoon": "Climatisation programmée sur le point de démarrer",
       "climateSchedule": "Climatisation programmée",
       "climateRun": "Climatisation prolongée (fin proche, arrêt anticipé)",
       "maintenance": "Rappels d'entretien",
@@ -1652,7 +1653,7 @@
   },
   "climateSchedules": {
     "title": "Programmations de la climatisation",
-    "subtitle": "Chauffez ou rafraîchissez la voiture avant de partir. Les programmations s'exécutent sur le serveur GarageStack, votre téléphone peut donc rester éteint. Une programmation peut ne s'exécuter que par temps froid ou chaud, d'après la température extérieure de la voiture. Chaque exécution envoie une notification indiquant si la voiture a lancé la climatisation, et une exécution que le serveur constate en retard de plus de 10 minutes est ignorée.",
+    "subtitle": "Chauffez ou rafraîchissez la voiture avant de partir. Les programmations s'exécutent sur le serveur GarageStack, votre téléphone peut donc rester éteint. Une programmation peut ne s'exécuter que par temps froid ou chaud, d'après la température extérieure de la voiture. Une notification 15 minutes avant permet d'ignorer cette exécution, une autre indique si la voiture a lancé la climatisation, et une exécution que le serveur constate en retard de plus de 10 minutes est ignorée.",
     "addSchedule": "Ajouter une programmation",
     "editSchedule": "Modifier la programmation",
     "delete": "Supprimer",
@@ -1661,6 +1662,11 @@
     "off": "Désactivée",
     "notPlanned": "Rien de prévu",
     "nextRun": "Prochaine\u00A0: {when}",
+    "skip": "Ignorer",
+    "skipLabel": "Ignorer {when} : {name}",
+    "skipped": "Ignorée : {when}",
+    "undoSkip": "Annuler",
+    "undoSkipLabel": "Ne plus ignorer {when} : {name}",
     "seatHeating": "Sièges chauffants",
     "beforeLeaving": "{minutes} min avant de quitter {place}",
     "beforeLeavingSomewhere": "{minutes} min avant le départ",
@@ -1781,6 +1787,7 @@
         "departureIncomplete": "Choisissez le lieu de départ de la voiture.",
         "leadInvalid": "Démarrez 5 à 60 minutes avant le départ, par pas de 5.",
         "placeUnknown": "Ce lieu n'est plus enregistré pour cette voiture.",
+        "runGone": "Cette exécution a déjà commencé ou a été modifiée. La liste affiche désormais la suivante.",
         "noDeparture": "La voiture n'est pas garée dans un lieu enregistré d'où elle part habituellement à heure fixe."
       },
       "trip": {

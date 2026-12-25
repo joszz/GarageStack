@@ -28,6 +28,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
     public FakeDepartureSource Departures { get; } = new();
     public IServiceScopeFactory Scopes { get; }
     public ClimateScheduleRunner Runner { get; }
+    public ClimateScheduleAnnouncer Announcer { get; }
 
     public ClimateScheduleTestWorker()
     {
@@ -45,8 +46,11 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
             .AddScoped<DepartureLookup>()
             .BuildServiceProvider();
         Scopes = _services.GetRequiredService<IServiceScopeFactory>();
+        var conditions = new ClimateScheduleConditionReader(Scopes, Weather, Clock);
+        Announcer = new ClimateScheduleAnnouncer(
+            conditions, Push, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleAnnouncer>.Instance);
         Runner = new ClimateScheduleRunner(
-            Scopes, Car, Push, Weather, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleRunner>.Instance)
+            Scopes, conditions, Car, Push, WorkerLocalizer.Notifications(), Clock, NullLogger<ClimateScheduleRunner>.Instance)
         {
             BusyRetryDelay = TimeSpan.Zero,
             InstructionFailedRetryDelay = TimeSpan.Zero,
@@ -54,7 +58,7 @@ internal sealed class ClimateScheduleTestWorker : IDisposable
     }
 
     public ClimateScheduleService Service() =>
-        new(NullLogger<ClimateScheduleService>.Instance, Scopes, Runner, Clock);
+        new(NullLogger<ClimateScheduleService>.Instance, Scopes, Runner, Announcer, Clock);
 
     // The one car every schedule and reading belongs to, added on first use.
     private static async Task<Vehicle> VehicleAsync(AppDbContext db, string? saicUser = "user")
@@ -198,7 +202,7 @@ public class ClimateScheduleRunnerTests : IDisposable
         Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
         Assert.Null(after.LastRunFailedCommand);
         var push = Assert.Single(_worker.Push.Sent);
-        Assert.Equal(NotificationCategories.ClimateSchedule, push.Category);
+        Assert.Equal(NotificationCategories.ClimateScheduleStarted, push.Category);
         Assert.Equal("Climate is on", push.Title);
         Assert.Equal("Started by your schedule \"Work\" (07:30).", push.Body);
     }
@@ -249,6 +253,8 @@ public class ClimateScheduleRunnerTests : IDisposable
         Assert.Equal("climate", after.LastRunFailedCommand);
         Assert.Equal("vehicle offline", after.LastRunDetail);
         var push = Assert.Single(_worker.Push.Sent);
+        // Nothing to switch off, so not the category with that button.
+        Assert.Equal(NotificationCategories.ClimateSchedule, push.Category);
         Assert.Equal("Climate did not start", push.Title);
         Assert.Equal("The car refused your 07:30 schedule: vehicle offline", push.Body);
     }

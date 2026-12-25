@@ -75,6 +75,15 @@ public class ClimateSchedule
     /// <summary>When it runs next, or null while it is switched off.</summary>
     public DateTime? NextRunUtc { get; set; }
 
+    /// <summary>
+    /// The run the user chose to skip (<see cref="Helpers.ClimateScheduleSkip"/>): the schedule does
+    /// not run on that day and goes on with the next. Means nothing once that day has passed.
+    /// </summary>
+    public DateTime? SkippedRunUtc { get; set; }
+
+    /// <summary>The run the user was last told is about to start, so each is announced once.</summary>
+    public DateTime? AnnouncedRunUtc { get; set; }
+
     public DateTime? LastRunAt { get; set; }
     public ClimateScheduleOutcome? LastRunOutcome { get; set; }
 
@@ -212,6 +221,9 @@ public static class ClimateScheduleLimits
     public const int LeadMaxMinutes = 60;
     public const int LeadStepMinutes = 5;
     public const int DefaultLeadMinutes = 15;
+
+    /// <summary>How long before a run the user is told it is about to start, in time to skip it.</summary>
+    public static readonly TimeSpan AnnounceAhead = TimeSpan.FromMinutes(15);
 
     public static bool IsValidLead(int minutes) =>
         minutes is >= LeadMinMinutes and <= LeadMaxMinutes && minutes % LeadStepMinutes == 0;

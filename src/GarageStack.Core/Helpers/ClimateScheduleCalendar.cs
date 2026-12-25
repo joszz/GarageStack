@@ -56,10 +56,35 @@ public static class ClimateScheduleCalendar
     /// <summary>
     /// The next run of <paramref name="schedule"/> after <paramref name="afterUtc"/>: at its time, or
     /// before the usual departure from its place when it has one (<paramref name="usual"/>, none
-    /// when the place has no routine or is gone).
+    /// when the place has no routine or is gone). Never on the day of the run the user skipped.
     /// </summary>
-    public static DateTime? NextRunUtc(ClimateSchedule schedule, TimeZoneInfo zone, DateTime afterUtc, UsualDepartures? usual) =>
-        schedule.DepartureLeadMinutes is { } lead
-            ? NextRunBeforeDepartureUtc(usual ?? UsualDepartures.None, lead, schedule.Days, zone, afterUtc)
-            : NextRunUtc(schedule.StartTime, schedule.Days, zone, afterUtc);
+    public static DateTime? NextRunUtc(ClimateSchedule schedule, TimeZoneInfo zone, DateTime afterUtc, UsualDepartures? usual)
+    {
+        var after = AfterSkippedDay(schedule, zone, afterUtc);
+        return schedule.DepartureLeadMinutes is { } lead
+            ? NextRunBeforeDepartureUtc(usual ?? UsualDepartures.None, lead, schedule.Days, zone, after)
+            : NextRunUtc(schedule.StartTime, schedule.Days, zone, after);
+    }
+
+    /// <summary>
+    /// Sets the next run of <paramref name="schedule"/> as the user leaves it, none while it is
+    /// switched off. A run that is about to start counts as announced: whoever just set it knows.
+    /// </summary>
+    public static void PlanNextRun(ClimateSchedule schedule, TimeZoneInfo zone, DateTime nowUtc, UsualDepartures? usual)
+    {
+        schedule.NextRunUtc = schedule.Enabled ? NextRunUtc(schedule, zone, nowUtc, usual) : null;
+        if (schedule.NextRunUtc <= nowUtc + ClimateScheduleLimits.AnnounceAhead)
+            schedule.AnnouncedRunUtc = schedule.NextRunUtc;
+    }
+
+    // The whole day rather than the one instant: a schedule before the usual departure moves with
+    // the routine, and a few minutes later that morning would be the same run again.
+    private static DateTime AfterSkippedDay(ClimateSchedule schedule, TimeZoneInfo zone, DateTime afterUtc)
+    {
+        if (schedule.SkippedRunUtc is not { } skipped) return afterUtc;
+
+        // A tick before midnight, since a run comes strictly after it: one at 00:00 is the next day's.
+        var dayEnd = ZoneTime.StartOfDay(ZoneTime.DateOf(skipped, zone).AddDays(1), zone).AddTicks(-1);
+        return dayEnd > afterUtc ? dayEnd : afterUtc;
+    }
 }

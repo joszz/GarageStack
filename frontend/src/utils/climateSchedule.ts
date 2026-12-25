@@ -55,6 +55,15 @@ export function runLabel(iso: string, now: Date, t: Translate): string {
   return `${formatDate(at, DAY_MONTH)} ${time}`
 }
 
+/** The run the user skipped, while it is still ahead and can be undone; null otherwise. */
+export function skippedRun(
+  schedule: Pick<ClimateSchedule, 'skippedRunUtc'>,
+  now: Date,
+): string | null {
+  const skipped = schedule.skippedRunUtc
+  return skipped !== null && new Date(skipped) > now ? skipped : null
+}
+
 /**
  * A run split for a narrow dashboard card: the time, and the day when it is not today (the
  * weekday within the week, else the date).

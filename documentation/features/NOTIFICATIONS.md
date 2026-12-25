@@ -62,6 +62,8 @@ On Android, and in Chrome and Edge on a computer. Safari on iOS shows no buttons
 | Notification | Button | What it does |
 | --- | --- | --- |
 | Car left unlocked | **Lock** | Locks the car |
+| Climate starts soon | **Skip this time** | Leaves out that run of the climate schedule |
+| Climate is on, from a schedule | **Switch off** | Switches climate off again |
 | Climate stops soon | **+10 min** | Keeps climate on ten minutes more |
 | Frost before you leave | **Defrost first** | Books a front defrost 15 minutes before you usually leave |
 | Time for winter or summer tyres | **Fitted** | Sets the tyres on the car and logs the swap |
@@ -136,6 +138,7 @@ Each of these is switched on per [place](TRIP_LOG.md#places) or [favourite route
 
 | Notification | When |
 | --- | --- |
+| Scheduled climate about to start | A schedule runs in 15 minutes, so you can still [skip it](PLANNER.md#skipping-one-run). Nothing for a run that would not go ahead |
 | Scheduled climate | A schedule ran: climate started, the car refused, or it did not answer. Nothing for a run skipped because the car was in use or the day was mild |
 | Climate kept on longer | Climate stops in about 2 minutes, or the car did not let itself be started again |
 

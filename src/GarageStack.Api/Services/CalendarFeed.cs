@@ -96,7 +96,7 @@ internal static class CalendarFeed
     /// <summary>
     /// The runs after <paramref name="nowUtc"/> up to <paramref name="untilUtc"/>. A schedule without
     /// weekdays runs once, at the time it holds, and one before the usual departure shows its next
-    /// run only; a weekly one at every run up to the horizon.
+    /// run only; a weekly one at every run up to the horizon, without the one the user skipped.
     /// </summary>
     internal static IEnumerable<DateTime> Runs(ClimateSchedule schedule, TimeZoneInfo zone, DateTime nowUtc, DateTime untilUtc)
     {
@@ -108,11 +108,11 @@ internal static class CalendarFeed
             yield break;
         }
 
-        for (var run = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, nowUtc);
-             run <= untilUtc;
-             run = ClimateScheduleCalendar.NextRunUtc(schedule.StartTime, schedule.Days, zone, run))
+        for (var run = ClimateScheduleCalendar.NextRunUtc(schedule, zone, nowUtc, usual: null);
+             run is { } at && at <= untilUtc;
+             run = ClimateScheduleCalendar.NextRunUtc(schedule, zone, at, usual: null))
         {
-            yield return run;
+            yield return at;
         }
     }
 

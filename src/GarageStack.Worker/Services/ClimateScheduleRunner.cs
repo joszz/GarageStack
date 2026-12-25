@@ -16,20 +16,13 @@ namespace GarageStack.Worker.Services;
 /// </summary>
 public sealed class ClimateScheduleRunner(
     IServiceScopeFactory scopeFactory,
+    ClimateScheduleConditionReader conditions,
     IVehicleCommandClient commands,
     IPushSender pushSender,
-    IWeatherClient weather,
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time,
     ILogger<ClimateScheduleRunner> logger)
 {
-    /// <summary>
-    /// How old an outside temperature may be and still decide a run. A parked car is polled
-    /// rarely, and yesterday afternoon's reading says nothing about this morning. Without one, the
-    /// forecast for the parked spot decides, when WEATHER_ENABLED.
-    /// </summary>
-    internal static readonly TimeSpan ExteriorReadingMaxAge = TimeSpan.FromHours(3);
-
     /// <summary>How often a command the car refused as busy goes again (see <see cref="BusyCarRetry"/>).</summary>
     internal const int BusyRetries = BusyCarRetry.Retries;
 
@@ -59,15 +52,11 @@ public sealed class ClimateScheduleRunner(
     /// <summary>Runs <paramref name="schedule"/>, as read when it was due, with its vehicle.</summary>
     public async Task RunAsync(ClimateSchedule schedule, CancellationToken ct)
     {
-        if (ClimateScheduleConditions.IsAway(schedule, schedule.Vehicle.ParkedLatitude, schedule.Vehicle.ParkedLongitude))
-        {
-            logger.LogInformation("Climate schedule {ScheduleId} skipped: the car is not parked at its place", schedule.Id);
-            await RecordAsync(schedule, new RunResult(ClimateScheduleOutcome.SkippedAway, null, null), ct);
-            return;
-        }
-
-        var (engineRunning, exteriorC) = await ReadConditionsAsync(schedule.VehicleId, ct);
-        if (ClimateScheduleConditions.SkipReason(schedule, engineRunning, exteriorC) is { } skipped)
+        var check = await conditions.CheckAsync(schedule, time.GetUtcNow().UtcDateTime, ct);
+        if (check.ForecastC is { } forecast)
+            logger.LogInformation("Climate schedule conditions for vehicle {VehicleId}: no recent reading, forecast says {Temperature} C",
+                schedule.VehicleId, forecast);
+        if (check.SkipReason is { } skipped)
         {
             logger.LogInformation("Climate schedule {ScheduleId} skipped: {Outcome}", schedule.Id, skipped);
             await RecordAsync(schedule, new RunResult(skipped, null, null), ct);
@@ -104,49 +93,6 @@ public sealed class ClimateScheduleRunner(
         {
             logger.LogWarning(ex, "Climate schedule {ScheduleId} started climate but its run could not be saved", schedule.Id);
         }
-    }
-
-    private async Task<(bool? EngineRunning, double? ExteriorC)> ReadConditionsAsync(int vehicleId, CancellationToken ct)
-    {
-        using var scope = scopeFactory.CreateScope();
-        var telemetry = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
-        var latest = await telemetry.GetMergedLatestAsync(vehicleId, ct);
-
-        // Not the merged snapshot's value, which can be any age: only a recent reading counts.
-        var since = time.GetUtcNow().UtcDateTime - ExteriorReadingMaxAge;
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var exteriorC = await db.TelemetrySnapshots.AsNoTracking()
-            .Where(s => s.VehicleId == vehicleId && s.RecordedAt >= since && s.ExteriorTemperature != null)
-            .OrderByDescending(s => s.RecordedAt)
-            .Select(s => s.ExteriorTemperature)
-            .FirstOrDefaultAsync(ct);
-
-        exteriorC ??= await ForecastTemperatureAsync(scope, vehicleId, latest, ct);
-        return (latest?.EngineRunning, exteriorC);
-    }
-
-    // The forecast's temperature for this hour where the car stands: where it was parked, or its
-    // last known position. Null without a forecast, which leaves the run to go ahead.
-    private async Task<double?> ForecastTemperatureAsync(
-        IServiceScope scope, int vehicleId, TelemetrySnapshot? latest, CancellationToken ct)
-    {
-        if (!weather.Enabled) return null;
-
-        var vehicle = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Vehicles.AsNoTracking()
-            .Where(v => v.Id == vehicleId)
-            .Select(v => new { v.ParkedLatitude, v.ParkedLongitude })
-            .FirstOrDefaultAsync(ct);
-        var (lat, lon) = vehicle is { ParkedLatitude: { } plat, ParkedLongitude: { } plon }
-            ? (plat, plon)
-            : (latest?.Latitude, latest?.Longitude);
-        if (lat is not { } latitude || lon is not { } longitude) return null;
-
-        var forecast = await weather.GetForecastAsync(latitude, longitude, ct);
-        var temperature = forecast?.HourAt(time.GetUtcNow().UtcDateTime)?.TemperatureC;
-        if (temperature is not null)
-            logger.LogInformation("Climate schedule conditions for vehicle {VehicleId}: no recent reading, forecast says {Temperature} C",
-                vehicleId, temperature);
-        return temperature;
     }
 
     // Stops at the first command the car refuses or does not answer: a car that is asleep or out
@@ -211,17 +157,18 @@ public sealed class ClimateScheduleRunner(
     private async Task NotifyAsync(ClimateSchedule schedule, RunResult result, CancellationToken ct)
     {
         if (BuildNotification(schedule, result, strings) is not { } notification) return;
-        await pushSender.SendToAllAsync(notification.Title, notification.Body, ct, NotificationCategories.ClimateSchedule, schedule.VehicleId);
+        // Only a run that started climate offers to switch it off again.
+        var category = result.Outcome == ClimateScheduleOutcome.Started
+            ? NotificationCategories.ClimateScheduleStarted
+            : NotificationCategories.ClimateSchedule;
+        await pushSender.SendToAllAsync(notification.Title, notification.Body, ct, category, schedule.VehicleId);
     }
 
     /// <summary>The push for a run, or null for one that ran nothing (skipped).</summary>
     internal static (string Title, string Body)? BuildNotification(
         ClimateSchedule schedule, RunResult result, IStringLocalizer<NotificationStrings> strings)
     {
-        var time = TimeOfDayText.ToText(schedule.StartTime);
-        var reference = schedule.Name is { } name
-            ? strings["ClimateScheduleRefNamed", name, time].Value
-            : strings["ClimateScheduleRef", time].Value;
+        var reference = Reference(schedule, schedule.StartTime, strings);
 
         (string Title, string Body)? Text(string title, LocalizedString body) => (strings[title].Value, body.Value);
 
@@ -243,6 +190,15 @@ public sealed class ClimateScheduleRunner(
                 strings["ClimateScheduleNoAnswerBody", reference]),
             _ => null,
         };
+    }
+
+    /// <summary>The schedule as a push names it: by its name, if it has one, and its time.</summary>
+    internal static string Reference(ClimateSchedule schedule, TimeOnly at, IStringLocalizer<NotificationStrings> strings)
+    {
+        var time = TimeOfDayText.ToText(at);
+        return schedule.Name is { } name
+            ? strings["ClimateScheduleRefNamed", name, time].Value
+            : strings["ClimateScheduleRef", time].Value;
     }
 
     // Only the extras can fail after climate started, so only they need a name.

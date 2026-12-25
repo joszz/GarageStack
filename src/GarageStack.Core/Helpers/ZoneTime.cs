@@ -36,6 +36,13 @@ public static class ZoneTime
         WallClockToUtc(date.ToDateTime(TimeOnly.MinValue), zone);
 
     /// <summary>
+    /// The time zone named <paramref name="id"/>, or UTC when this host does not know it. The API only
+    /// saves zones it knows, so that happens only on a host that lost its zone data.
+    /// </summary>
+    public static TimeZoneInfo FindOrUtc(string id) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : TimeZoneInfo.Utc;
+
+    /// <summary>
     /// The IANA name of <paramref name="zone"/>, as the browser gives time zones: Windows knows its
     /// own zones by other names. UTC when it has none.
     /// </summary>

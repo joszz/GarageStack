@@ -58,6 +58,7 @@ const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> =
   'charge-for-departure': 'chargeForDeparture',
   'moved-parked': 'movedParked',
   'vehicle-message': 'vehicleMessage',
+  'climate-schedule-soon': 'climateScheduleSoon',
   'climate-schedule': 'climateSchedule',
   'climate-run': 'climateRun',
   'low-12v': 'low12v',

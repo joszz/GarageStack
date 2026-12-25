@@ -37,8 +37,12 @@ public static class NotificationCategories
     public const string MovedParked = "moved-parked";
     // A message from the official MG app, passed on as SAIC wrote it.
     public const string VehicleMessage = "vehicle-message";
-    // A climate schedule started climate, or could not.
+    // A climate schedule could not start climate, or did not hear whether it had.
     public const string ClimateSchedule = "climate-schedule";
+    // A climate schedule started climate; the notification offers to switch it off again.
+    public const string ClimateScheduleStarted = ClimateSchedule + "-started";
+    // What the heads-up before a climate schedule's run is switched off as.
+    public const string ClimateScheduleSoon = ClimateSchedule + "-soon";
     // What the user switches climate run notifications off as: the categories below.
     public const string ClimateRun = "climate-run";
     // Climate was to be kept on longer, but the car would not start it again.
@@ -59,6 +63,13 @@ public static class NotificationCategories
     // What the car did last week or last month: trips, distance and what it used.
     public const string WeeklySummary = "weekly-summary";
     public const string MonthlySummary = "monthly-summary";
+
+    /// <summary>
+    /// The notice that a climate schedule is about to run. The run is part of it, for its button to
+    /// skip that run and no other.
+    /// </summary>
+    public static string ClimateScheduleSoonFor(int scheduleId, DateTime runUtc) =>
+        string.Create(CultureInfo.InvariantCulture, $"{ClimateScheduleSoon}-{scheduleId}-{runUtc:yyyyMMdd'T'HHmm}");
 
     // What the maintenance categories below are grouped as wherever the user picks types.
     public const string Maintenance = "maintenance";
@@ -134,7 +145,7 @@ public static class NotificationCategories
     public static readonly IReadOnlySet<string> Groups = new HashSet<string>(StringComparer.Ordinal)
     {
         LowTyre, HighTyre, SlowPuncture, LowEv, ChargingComplete, ChargingInterrupted, NotPluggedIn, ChargeForDeparture, EngineStart, UnlockedParked, AutoLocked, DoorsOpenParked,
-        WindowsOpenParked, RainWindowsOpen, FrostWarning, UnknownDriver, MovedParked, VehicleMessage, ClimateSchedule, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
+        WindowsOpenParked, RainWindowsOpen, FrostWarning, UnknownDriver, MovedParked, VehicleMessage, ClimateSchedule, ClimateScheduleSoon, ClimateRun, Low12V, LowFuel, GatewayLogin, DataStale,
         PlaceArrival, PlaceDeparture, FavouriteRoute, Maintenance, Reminder, TyreSeason, Rdw, WeeklySummary, MonthlySummary,
     };
 
@@ -151,7 +162,7 @@ public static class NotificationCategories
     /// <summary>
     /// The type <paramref name="category"/> is switched off as: itself, "maintenance" for the
     /// per-item maintenance categories, "reminder" for the driver's own, "rdw" for the RDW ones, "climate-run" for the climate run
-    /// ones, or "tyre-season" for the two tyre reminders. Mirrors notificationCategoryId in the frontend.
+    /// ones, "climate-schedule-soon" for the notices ahead of a climate schedule and "climate-schedule" for its others, or "tyre-season" for the two tyre reminders. Mirrors notificationCategoryId in the frontend.
     /// </summary>
     public static string? GroupOf(string? category) =>
         category switch
@@ -161,6 +172,8 @@ public static class NotificationCategories
             _ when category.StartsWith(Reminder + "-", StringComparison.Ordinal) => Reminder,
             _ when category.StartsWith(Rdw + "-", StringComparison.Ordinal) => Rdw,
             _ when category.StartsWith(ClimateRun + "-", StringComparison.Ordinal) => ClimateRun,
+            _ when category.StartsWith(ClimateScheduleSoon + "-", StringComparison.Ordinal) => ClimateScheduleSoon,
+            ClimateScheduleStarted => ClimateSchedule,
             _ when category.StartsWith(TyreSeason + "-", StringComparison.Ordinal) => TyreSeason,
             _ when Groups.Contains(category) => category,
             _ => null,

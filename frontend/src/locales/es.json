@@ -755,6 +755,7 @@
       "chargeForDeparture": "Carga insuficiente para tus trayectos habituales",
       "movedParked": "El coche se ha movido estando aparcado",
       "vehicleMessage": "Mensajes de la aplicación MG",
+      "climateScheduleSoon": "Clima programado a punto de comenzar",
       "climateSchedule": "Clima programado",
       "climateRun": "Climatizador durante más tiempo (se para pronto, parado antes)",
       "maintenance": "Recordatorios de mantenimiento",
@@ -1652,7 +1653,7 @@
   },
   "climateSchedules": {
     "title": "Programación del climatizador",
-    "subtitle": "Programa el climatizador para calentar o enfriar el coche antes de salir. Las programaciones se ejecutan en el servidor de GarageStack; no hace falta mantener el teléfono encendido. Una programación puede ejecutarse solo los días fríos o cálidos, según la temperatura exterior del coche. Cada ejecución envía un aviso indicando si el coche encendió el climatizador, y una ejecución que el servidor detecta con más de 10 minutos de retraso se omite.",
+    "subtitle": "Programa el climatizador para calentar o enfriar el coche antes de salir. Las programaciones se ejecutan en el servidor de GarageStack; no hace falta mantener el teléfono encendido. Una programación puede ejecutarse solo los días fríos o cálidos, según la temperatura exterior del coche. Un aviso 15 minutos antes permite saltar esa ejecución, otro indica si el coche encendió el climatizador, y una ejecución que el servidor detecta con más de 10 minutos de retraso se omite.",
     "addSchedule": "Añadir programación",
     "editSchedule": "Editar programación",
     "delete": "Eliminar",
@@ -1661,6 +1662,11 @@
     "off": "Apagado",
     "notPlanned": "Nada planeado",
     "nextRun": "Siguiente: {when}",
+    "skip": "Saltar",
+    "skipLabel": "Saltar {when}: {name}",
+    "skipped": "Saltado: {when}",
+    "undoSkip": "Deshacer",
+    "undoSkipLabel": "Deshacer el salto de {when}: {name}",
     "seatHeating": "Calefacción de asiento",
     "beforeLeaving": "{minutes} min antes de salir de {place}",
     "beforeLeavingSomewhere": "{minutes} min antes de salir",
@@ -1781,6 +1787,7 @@
         "departureIncomplete": "Elige el lugar desde el que sale el coche.",
         "leadInvalid": "Actívalo entre 5 y 60 minutos antes de salir, en pasos de 5.",
         "placeUnknown": "Ese lugar ya no está guardado para este coche.",
+        "runGone": "Esa ejecución ya ha comenzado o se ha modificado. La lista ahora muestra lo que sigue.",
         "noDeparture": "El coche no está aparcado en un lugar guardado del que normalmente salga a una hora fija."
       },
       "trip": {

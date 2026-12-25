@@ -47,6 +47,17 @@ A set time stays the same across daylight saving time.
 
 A schedule can run only below or above an outside temperature. The car's own reading from the last three hours decides. Without one, the [weather forecast](../CONFIGURATION.md#weather-forecast) does, if you switched that on. Without either, the schedule runs.
 
+### Skipping one run
+
+For a day the car stays home, without switching the schedule off:
+
+- **From the notification.** 15 minutes before a run, a notification says climate is about to start. **Skip this time** leaves that run out. It is not sent when the run would not go ahead anyway, on a mild day for example.
+- **In the planner.** **Skip** beside a schedule leaves out its next run, today's or a later one. **Undo** brings it back, as long as its time has not passed.
+
+The schedule goes on with its next day. One that runs once switches off. Changing when a schedule starts, or switching it off and on, ends the skip.
+
+Too late to skip? The notification that climate is on has a **Switch off** button.
+
 ### When it does not run
 
 - While the car is being driven.
@@ -55,7 +66,7 @@ A schedule can run only below or above an outside temperature. The car's own rea
 
 A car that answers it is busy, or asks to try again later, is asked up to three times, so climate can start a few minutes late.
 
-Each run sends a notification: started, refused, or no answer. The planner shows when each schedule runs next, and marks one whose last run went wrong. Open the schedule to see how that run went.
+Each run also sends a notification of how it went: started, refused, or no answer. The planner shows when each schedule runs next, and marks one whose last run went wrong. Open the schedule to see how that run went.
 
 The switch beside a schedule turns it on or off without opening it.
 

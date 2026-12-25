@@ -216,6 +216,24 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>De auto reageerde niet op {0}.</value>
   </data>
+  <data name="ClimateScheduleSoonTitle" xml:space="preserve">
+    <value>Klimaatregeling start zo</value>
+  </data>
+  <data name="ClimateScheduleSoonBody" xml:space="preserve">
+    <value>De klimaatregeling gaat over ongeveer {0} min aan, door {1}.</value>
+  </data>
+  <data name="ActionClimateSkipTitle" xml:space="preserve">
+    <value>Nu overslaan</value>
+  </data>
+  <data name="ActionClimateSkipSent" xml:space="preserve">
+    <value>Overgeslagen: de klimaatregeling blijft deze keer uit.</value>
+  </data>
+  <data name="ActionClimateOffTitle" xml:space="preserve">
+    <value>Uitzetten</value>
+  </data>
+  <data name="ActionClimateOffSent" xml:space="preserve">
+    <value>Opdracht om uit te zetten naar de auto gestuurd.</value>
+  </data>
   <data name="ClimateRunFailedTitle" xml:space="preserve">
     <value>Klimaatregeling eerder gestopt</value>
   </data>

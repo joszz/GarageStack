@@ -216,6 +216,24 @@
   <data name="ClimateScheduleNoAnswerBody" xml:space="preserve">
     <value>The car did not answer {0}.</value>
   </data>
+  <data name="ClimateScheduleSoonTitle" xml:space="preserve">
+    <value>Climate starts soon</value>
+  </data>
+  <data name="ClimateScheduleSoonBody" xml:space="preserve">
+    <value>Climate switches on in about {0} min, by {1}.</value>
+  </data>
+  <data name="ActionClimateSkipTitle" xml:space="preserve">
+    <value>Skip this time</value>
+  </data>
+  <data name="ActionClimateSkipSent" xml:space="preserve">
+    <value>Skipped: climate stays off this time.</value>
+  </data>
+  <data name="ActionClimateOffTitle" xml:space="preserve">
+    <value>Switch off</value>
+  </data>
+  <data name="ActionClimateOffSent" xml:space="preserve">
+    <value>Switch-off sent to the car.</value>
+  </data>
   <data name="ClimateRunFailedTitle" xml:space="preserve">
     <value>Climate stopped early</value>
   </data>
