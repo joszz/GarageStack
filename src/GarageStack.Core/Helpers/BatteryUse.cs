@@ -23,6 +23,13 @@ public sealed class BatteryUse
     public const double UnseenChargePercent = 5;
 
     /// <summary>
+    /// The most regeneration puts back over a stretch, in points per kilometre: a steady 7 to 8 % down on
+    /// the smallest pack (43 kWh). A climb beyond it is a charge as well, when it is large enough to be
+    /// one at all (<see cref="DistanceSinceCharge.MinimumSocRisePercent"/>).
+    /// </summary>
+    public const double MostRegenerationPercentPerKm = 0.5;
+
+    /// <summary>
     /// A stretch between two readings longer than this was driven with nobody listening, and may have
     /// had a charge in it.
     /// </summary>
@@ -106,7 +113,7 @@ public sealed class BatteryUse
         if (movedKm != 0)
         {
             _lowest = soc;
-            if (soc - before >= UnseenChargePercent) return new(0, movedKm > UnseenKm);
+            if (IsUnseenCharge(soc - before, movedKm)) return new(0, movedKm > UnseenKm);
             return new(before - soc, movedKm > LongGapKm && before - soc < movedKm * LeastPercentPerKm);
         }
 
@@ -122,6 +129,10 @@ public sealed class BatteryUse
         _lowest = Math.Min(_lowest, soc);
         return new(before - soc, false);
     }
+
+    private static bool IsUnseenCharge(double climb, double movedKm) =>
+        climb >= UnseenChargePercent
+        || (climb >= DistanceSinceCharge.MinimumSocRisePercent && climb > movedKm * MostRegenerationPercentPerKm);
 
     /// <summary>
     /// Points of the battery as kWh, on the capacity the car counts its own energy on, so the figure

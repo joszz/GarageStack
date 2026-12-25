@@ -9,8 +9,8 @@ namespace GarageStack.Core.Helpers;
 /// <param name="EnergyKwh">What a BEV took from its battery; null for any other drivetrain.</param>
 /// <param name="PerHundredKm">Fuel or energy per 100 km over the days that counted both; null under 5 km.</param>
 /// <param name="Partial">
-/// Whether a day with driving had no figure of what it used (a charge hid it, see
-/// <see cref="BatteryUse"/>), so the total falls short of the distance beside it.
+/// Whether a car that does not count its days drove on one whose use is not known
+/// (<see cref="DailyStat.EnergyUnknown"/>), so the total falls short of the distance beside it.
 /// </param>
 public sealed record DrivingSummaryFigures(
     int Trips, double DistanceKm, double? FuelLitres, double? EnergyKwh, double? PerHundredKm, bool Partial = false)
@@ -81,7 +81,7 @@ public static class DrivingSummary
         var total = days.Sum(d => Used(d) ?? 0);
         var paired = days.Where(d => Used(d) is not null && d.DistanceKm is not null).ToList();
         var pairedKm = paired.Sum(d => d.DistanceKm!.Value);
-        var partial = days.Any(d => d.DistanceKm > 0 && Used(d) is null);
+        var partial = days.Any(d => d.EnergyUnknown);
         double? perHundred = pairedKm >= MinEfficiencyKm ? paired.Sum(d => Used(d)!.Value) / pairedKm * 100 : null;
 
         return CountsFuel(vehicleType)

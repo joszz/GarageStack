@@ -81,11 +81,14 @@ public class DrivingSummaryTests
     [Fact]
     public void ADayWithDrivingAndNoEnergy_MakesTheTotalPartial_AndAParkedOneDoesNot()
     {
-        DailyStat Day(int day, double? km, double? kwh) =>
-            new(new DateOnly(2026, 11, day), null, null, null, null, null, null, null, kwh, DistanceKm: km);
+        DailyStat Day(int day, double? km, double? kwh, bool unknown = false) =>
+            new(new DateOnly(2026, 11, day), null, null, null, null, null, null, null, kwh, DistanceKm: km, EnergyUnknown: unknown);
 
-        Assert.True(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 300, null)], "bev").Partial);
+        Assert.True(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 300, null, unknown: true)], "bev").Partial);
         Assert.False(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 0, null), Day(18, null, null)], "bev").Partial);
+        // A car that counts, on a day its energy counter did not come through: its total stays in the summary.
+        Assert.False(DrivingSummary.Build([], [Day(16, 100, 15), Day(17, 300, null)], "bev").Partial);
+        Assert.False(DrivingSummary.Build([], [Day(16, 100, 650), Day(17, 300, null)], "hev").Partial);
     }
 
     [Fact]

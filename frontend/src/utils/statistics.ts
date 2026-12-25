@@ -38,11 +38,12 @@ export function countedDistanceKm(stats: readonly DailyStat[]): number | null {
 }
 
 /**
- * Whether a day with driving has no figure of what it used, as when a charge hid part of it, so
- * that a total over these days falls short of the distance beside it.
+ * Whether what a day of driving used is not known, as when a charge hid part of it, so that a total
+ * over these days falls short of the distance beside it. Only for a car whose use GarageStack works
+ * out: the total of a car that counts is its own.
  */
-export function missesDriving(stats: readonly DailyStat[], scale: CounterScale): boolean {
-  return stats.some((day) => (day.distanceKm ?? 0) > 0 && dailyCounterTotal(day, scale) === null)
+export function missesDriving(stats: readonly DailyStat[]): boolean {
+  return stats.some((day) => day.energyUnknown === true)
 }
 
 /** The distance over a period: the car's own count where it keeps one, its trips' otherwise. */
@@ -321,7 +322,7 @@ export function monthlyTotals(
     daysOf.set(month.key, [...(daysOf.get(month.key) ?? []), stat])
     const total = dailyCounterTotal(stat, scale)
     if (total !== null) month.counterTotal = (month.counterTotal ?? 0) + total
-    month.counterPartial ||= missesDriving([stat], scale)
+    month.counterPartial ||= missesDriving([stat])
     month.used = addCounterOverDistance(month.used, counterOverDistance([stat], scale))
   }
 

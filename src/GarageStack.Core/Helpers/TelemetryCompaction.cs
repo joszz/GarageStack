@@ -31,7 +31,9 @@ public static class TelemetryCompaction
     ];
 
     // Folding the drive to the charger into the first reading of the charge would lose what the drive
-    // used, for a car whose use is read off its state of charge (BatteryUse): cut there as well.
+    // used, for a car whose use is read off its state of charge (BatteryUse): cut there as well. So
+    // would folding the first reading off the charger into the drive that follows it: the next reading
+    // left would be kilometres down the road, as if nobody had seen the car leave.
     private static bool ChargeBeginsOrEnds(bool? latest, TelemetrySnapshot row) =>
         latest is { } before && row.IsCharging is { } now && before != now;
 
@@ -66,12 +68,14 @@ public static class TelemetryCompaction
         List<TelemetrySnapshot>? group = null;
         var windowStart = DateTime.MinValue;
         var counters = new double?[ResettingCounters.Length];
-        bool? charging = null;
+        bool? charging = null, onCharger = null;
+        var firstOffCharger = false;
 
         foreach (var row in ordered)
         {
             var start = WindowStart(row.RecordedAt);
-            if (group is null || start != windowStart || Resets(counters, row) || ChargeBeginsOrEnds(charging, row))
+            if (group is null || start != windowStart || Resets(counters, row)
+                || ChargeBeginsOrEnds(charging, row) || firstOffCharger)
             {
                 if (group is not null) yield return group;
                 group = [];
@@ -82,6 +86,8 @@ public static class TelemetryCompaction
 
             group.Add(row);
             charging = row.IsCharging ?? charging;
+            firstOffCharger = onCharger == true && row.IsCharging == false;
+            onCharger = row.IsCharging ?? onCharger;
             for (var i = 0; i < ResettingCounters.Length; i++)
                 counters[i] = ResettingCounters[i](row) ?? counters[i];
         }

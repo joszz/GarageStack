@@ -182,6 +182,8 @@ export interface DailyStat {
   distanceKm: number | null
   /** The mean of the day's outside temperature readings, in degrees Celsius. */
   exteriorTemperature?: number | null
+  /** A car that does not count its days drove, and what it used is not known. Never set for one that counts. */
+  energyUnknown?: boolean
 }
 
 export interface VehicleAggregateStats {

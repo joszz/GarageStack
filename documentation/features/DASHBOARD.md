@@ -72,11 +72,13 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 
 ### What the car does not count
 
-Not every car counts what it drove and used today and since the last charge: an MG4 EV Urban counts none of it. GarageStack then works the figures out, and shows them with ≈:
+Not every car counts what it drove and used today and since the last charge: an MG4 EV Urban counts none of it. GarageStack then works the figures out, and shows them with ≈. A car that does count them keeps its own figures, also on a day it reports late or leaves one out:
 
 - **the distance** from the odometer, on any car;
 - **the energy** from how far the battery level fell, charges left out, on a fully electric car. A hybrid's engine charges its battery too, so its level says little about what was used;
 - **the efficiency** from the two together.
+
+The energy is as good as the battery size it is counted on. MG does not say which pack every MG4 EV Urban has (43 or 54 kWh), so if the figures look a quarter too high or too low, set your car's battery capacity in the vehicle settings.
 
 There is no energy or efficiency for a day on which the car drove more than 2 km to or from a charger without a reading in between, or a long way with a charge in it that no reading caught: the charge hides what that drive took. The statistics fill in such cars' days the same way. A period with such a day in it shows its energy with ≈, the weekly and monthly summaries leave the total out, and the efficiency is over the other days.
 

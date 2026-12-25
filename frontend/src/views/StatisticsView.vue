@@ -194,9 +194,7 @@ const averageTripKm = computed(() => averageTripDistanceKm(store.tripSummaries))
 // car, fuel on a hybrid. The efficiency pairs it with the distance the car counted on the same
 // days, so the two describe the same driving.
 const periodCounter = computed(() => periodCounterTotal(store.dailyStats, energyCounterScale.value))
-const periodCounterPartial = computed(() =>
-  missesDriving(store.dailyStats, energyCounterScale.value),
-)
+const periodCounterPartial = computed(() => missesDriving(store.dailyStats))
 const periodEfficiency = computed(() =>
   monthEnergyUnit.value
     ? efficiency(

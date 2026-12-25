@@ -256,6 +256,12 @@ public class TelemetryRepository(
         // readings say.
         TelemetrySnapshot? current = null;
 
+        // Only for a car that never sends a counter. One that does and has not yet today, or left it
+        // out of a poll, keeps showing nothing until it reports, as its own figure is on its way.
+        var missing = merged is { MileageOfTheDay: not null, PowerUsageOfDay: not null, PowerUsageSinceLastCharge: not null }
+            ? MissingCounters.None
+            : await GetMissingCountersAsync(vehicleId, ct);
+
         // Not every car reports the distance since its last charge, and some report the distance since
         // delivery in its place. Then it is the odometer now less the odometer where the last charge
         // ended, which the readings hold.
@@ -272,7 +278,7 @@ public class TelemetryRepository(
 
             // The energy since that charge in the same way: what the battery held after it, less what
             // it holds now.
-            if (merged is { PowerUsageSinceLastCharge: null, EvSocPercent: { } socNow } &&
+            if (missing.SinceChargeEnergy && merged is { PowerUsageSinceLastCharge: null, EvSocPercent: { } socNow } &&
                 charge.SocPercentAfter is { } socAfter &&
                 BatteryUse.Kwh(socAfter - socNow, merged.HvTotalCapacityKwh) is { } usedSince)
             {
@@ -282,7 +288,7 @@ public class TelemetryRepository(
             }
 
             // Nor does every car count its day. The odometer's gain since midnight is that distance.
-            if (merged.MileageOfTheDay is null &&
+            if (missing.DayDistance && merged.MileageOfTheDay is null &&
                 await GetDistanceSinceAsync(vehicleId, odometerNow, TodayStart, ct) is { } today)
             {
                 current ??= merged.Clone();
@@ -292,7 +298,7 @@ public class TelemetryRepository(
         }
 
         // And what the battery lost since midnight is the day's energy.
-        if (merged is { PowerUsageOfDay: null, HvTotalCapacityKwh: > 0 } &&
+        if (missing.DayEnergy && merged is { PowerUsageOfDay: null, HvTotalCapacityKwh: > 0 } &&
             await GetBatteryUseTodayAsync(vehicleId, ct) is { } usedPercent &&
             BatteryUse.Kwh(usedPercent, merged.HvTotalCapacityKwh) is { } usedToday)
         {
@@ -345,13 +351,70 @@ public class TelemetryRepository(
             ? vehicle.Settings?.VehicleType ?? VehicleTypeHelper.GetVehicleType(vehicle)
             : null;
 
+    /// <summary>
+    /// The counters a car never sends and GarageStack works out instead. None of them for a car that
+    /// counts, whatever a single day or poll of it lacks.
+    /// </summary>
+    private sealed record MissingCounters(bool DayDistance, bool DayEnergy, bool SinceChargeEnergy)
+    {
+        public static readonly MissingCounters None = new(false, false, false);
+    }
+
+    private async Task<MissingCounters> GetMissingCountersAsync(int vehicleId, CancellationToken ct)
+    {
+        var unsent = await GetUnsentCountersAsync(vehicleId, ct);
+        if (unsent == MissingCounters.None) return unsent;
+
+        // Energy is read off the battery on a BEV only (see DailyStatsBuilder). There the day's two
+        // figures are worked out together or not at all: an MG4 starts its day counters again at every
+        // charge, so one of them counted and the other worked out would not be the same driving.
+        if (await GetDrivetrainAsync(vehicleId, ct) != "bev") return new(unsent.DayDistance, false, false);
+        var neither = unsent is { DayDistance: true, DayEnergy: true };
+        return new(neither, neither, unsent.SinceChargeEnergy);
+    }
+
+    // The counters come in the charge poll, with the battery's capacity, so these are the polls that
+    // could have held one. Enough of them to cover weeks of a parked car and hours of driving.
+    private const int ChargePollsCompared = 500;
+
+    // A car that counts goes on counting. One that seems not to may only be new here: its first polls
+    // are still coming in.
+    private static readonly TimeSpan CountsCacheTtl = TimeSpan.FromHours(1);
+    private static readonly TimeSpan UnsentCountersCacheTtl = TimeSpan.FromMinutes(1);
+
+    // The counters none of the car's latest charge polls held.
+    private async Task<MissingCounters> GetUnsentCountersAsync(int vehicleId, CancellationToken ct)
+    {
+        var key = $"unsent-counters/{vehicleId}";
+        if (cache?.TryGetValue(key, out MissingCounters? known) == true && known is not null) return known;
+
+        var polls = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.HvTotalCapacityKwh != null)
+            .OrderByDescending(s => s.RecordedAt)
+            .Take(ChargePollsCompared)
+            .Select(s => new
+            {
+                DayDistance = s.MileageOfTheDay != null,
+                DayEnergy = s.PowerUsageOfDay != null,
+                SinceChargeEnergy = s.PowerUsageSinceLastCharge != null,
+            })
+            .ToListAsync(ct);
+        // Without a charge poll nothing says what the car counts, so it is taken to count.
+        var unsent = polls.Count == 0
+            ? MissingCounters.None
+            : new(!polls.Exists(p => p.DayDistance), !polls.Exists(p => p.DayEnergy), !polls.Exists(p => p.SinceChargeEnergy));
+        cache?.Set(key, unsent, unsent == MissingCounters.None ? CountsCacheTtl : UnsentCountersCacheTtl);
+        return unsent;
+    }
+
     private static string BatteryUseTodayCacheKey(int vehicleId) => $"battery-use-today/{vehicleId}";
 
     private sealed record BatteryUseToday(double? Percent);
 
     /// <summary>
-    /// Points of the battery a BEV used since midnight, or null for any other car (see
-    /// <see cref="DailyStatsBuilder"/>), and on a day a charge hid part of the driving.
+    /// Points of the battery a BEV used since midnight, or null on a day a charge hid part of the
+    /// driving.
     /// </summary>
     private async Task<double?> GetBatteryUseTodayAsync(int vehicleId, CancellationToken ct)
     {
@@ -365,8 +428,6 @@ public class TelemetryRepository(
 
     private async Task<double?> ReadBatteryUseTodayAsync(int vehicleId, CancellationToken ct)
     {
-        if (await GetDrivetrainAsync(vehicleId, ct) != "bev") return null;
-
         var todayStart = TodayStart;
         var use = new BatteryUse();
         double? used = null;
@@ -517,16 +578,16 @@ public class TelemetryRepository(
     private static readonly TimeSpan DayFinishedMargin = TimeSpan.FromHours(1);
     private static readonly TimeSpan DailyStatCacheTtl = TimeSpan.FromDays(7);
 
-    // With the kind of car: what a day used is read off the battery on a BEV only, and the owner can
-    // correct the drivetrain at any time.
-    private static string DailyStatCacheKey(int vehicleId, bool isBev, TimeZoneInfo zone, DateOnly date) =>
-        $"daily-stat/{vehicleId}/{(isBev ? "bev" : "other")}/{zone.Id}/{date:yyyy-MM-dd}";
+    // With what is worked out for the car: that changes when the owner corrects its drivetrain, or
+    // when it starts to send its counters.
+    private static string DailyStatCacheKey(int vehicleId, MissingCounters missing, TimeZoneInfo zone, DateOnly date) =>
+        $"daily-stat/{vehicleId}/{(missing.DayDistance ? "odometer" : "counter")}-{(missing.DayEnergy ? "battery" : "counter")}/{zone.Id}/{date:yyyy-MM-dd}";
 
     public async Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {
-        var isBev = await GetDrivetrainAsync(vehicleId, ct) == "bev";
-        if (cache is null) return await ReadDailyStatsAsync(vehicleId, isBev, from, to, zone, today, ct);
+        var missing = await GetMissingCountersAsync(vehicleId, ct);
+        if (cache is null) return await ReadDailyStatsAsync(vehicleId, missing, from, to, zone, today, ct);
 
         // Finished days come from the cache, and only the span from the first day it lacks to the
         // last is read: a statistics page opened again reads today (and, for an hour after
@@ -539,7 +600,7 @@ public class TelemetryRepository(
         DateOnly? firstMissing = null, lastMissing = null;
         for (var date = from; date <= last; date = date.AddDays(1))
         {
-            if (IsFinished(date) && cache.TryGetValue(DailyStatCacheKey(vehicleId, isBev, zone, date), out DailyStat? hit) && hit is not null)
+            if (IsFinished(date) && cache.TryGetValue(DailyStatCacheKey(vehicleId, missing, zone, date), out DailyStat? hit) && hit is not null)
             {
                 byDate[date] = hit;
                 continue;
@@ -551,10 +612,10 @@ public class TelemetryRepository(
         if (firstMissing is { } readFrom && lastMissing is { } readTo)
         {
             // A day the cache held inside the span is read again too; the fresh answer wins.
-            foreach (var day in await ReadDailyStatsAsync(vehicleId, isBev, readFrom, readTo, zone, today, ct))
+            foreach (var day in await ReadDailyStatsAsync(vehicleId, missing, readFrom, readTo, zone, today, ct))
             {
                 if (IsFinished(day.Date))
-                    cache.Set(DailyStatCacheKey(vehicleId, isBev, zone, day.Date), day, DailyStatCacheTtl);
+                    cache.Set(DailyStatCacheKey(vehicleId, missing, zone, day.Date), day, DailyStatCacheTtl);
                 byDate[day.Date] = day;
             }
         }
@@ -563,14 +624,14 @@ public class TelemetryRepository(
     }
 
     private async Task<IReadOnlyList<DailyStat>> ReadDailyStatsAsync(
-        int vehicleId, bool isBev, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct)
+        int vehicleId, MissingCounters missing, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct)
     {
-        var builder = new DailyStatsBuilder(zone, from, to, today, energyFromBattery: isBev);
+        var builder = new DailyStatsBuilder(zone, from, to, today, missing.DayDistance, missing.DayEnergy);
         var (start, end) = DailyStatsBuilder.UtcRange(from, to < today ? to : today, zone);
 
         // The since-last-charge reading the first day's share of that counter starts from, the
-        // odometer reading its distance is checked from, what the day counters held before it, and on
-        // a BEV the state of charge its use is read from.
+        // odometer reading its distance is checked from, what the day counters held before it, and
+        // where its use is read off the battery the state of charge that starts from.
         // Always the last ones before that day,
         // whichever span is read, so a cached day and a day read inside a longer span come out the
         // same. Oldest first, as the builder reads them in arrival order.
@@ -578,7 +639,7 @@ public class TelemetryRepository(
         var odometerBefore = await LastBeforeAsync(vehicleId, start, s => s.OdometerKm != null, ct);
         var counterBefore = await LastBeforeAsync(vehicleId, start, s => s.PowerUsageOfDay != null, ct);
         var distanceBefore = await LastBeforeAsync(vehicleId, start, s => s.MileageOfTheDay != null, ct);
-        var socBefore = isBev ? await LastSocBeforeAsync(vehicleId, start, ct) : null;
+        var socBefore = missing.DayEnergy ? await LastSocBeforeAsync(vehicleId, start, ct) : null;
         foreach (var reading in new[] { before, odometerBefore, counterBefore, distanceBefore, socBefore }
             .OfType<TelemetryHistoryPoint>().OrderBy(r => r.RecordedAt))
             builder.Add(reading);

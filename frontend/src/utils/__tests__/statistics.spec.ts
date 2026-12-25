@@ -260,8 +260,10 @@ describe('monthlyTotals', () => {
 
   it('marks a month with a day of driving whose energy nobody knows', () => {
     const days = [
+      // A car that counts, on a day its counter did not come through: its total is its own.
       day('2026-08-20', { counterTotal: 4, distanceKm: 30 }),
-      day('2026-09-02', { counterTotal: null, distanceKm: 48 }),
+      day('2026-08-21', { counterTotal: null, distanceKm: 12 }),
+      day('2026-09-02', { counterTotal: null, distanceKm: 48, energyUnknown: true }),
       day('2026-09-03', { counterTotal: 2, distanceKm: 15 }),
     ]
 

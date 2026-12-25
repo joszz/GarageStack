@@ -13,6 +13,9 @@ namespace GarageStack.Core.Models;
 /// way as <c>CounterTotal</c>, so the two pair up into an efficiency for the same stretch of driving.
 /// Where the car sends neither counter, the distance is what the odometer gained and a BEV's energy
 /// what its battery lost (<c>BatteryUse</c>), so the two still describe the same driving.
+/// <c>EnergyUnknown</c> says such a car drove that day and what it used is not known (a charge hid part
+/// of it), so a total over a period with that day in it falls short of the distance beside it. Never
+/// set for a car that counts.
 /// <c>ExteriorTemperature</c> is the mean of the day's outside temperature readings, in degrees
 /// Celsius, for weighing that efficiency against the weather.
 /// <c>BatteryVoltageLow</c> is the 12 V battery's lowest reading of the day with the engine off,
@@ -33,4 +36,5 @@ public sealed record DailyStat(
     double? SinceChargeTotal = null,
     bool CounterUnbacked = false,
     double? DistanceKm = null,
-    double? ExteriorTemperature = null);
+    double? ExteriorTemperature = null,
+    bool EnergyUnknown = false);

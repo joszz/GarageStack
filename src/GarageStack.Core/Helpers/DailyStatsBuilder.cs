@@ -7,20 +7,24 @@ namespace GarageStack.Core.Helpers;
 /// rather than a sample of them, so a day's counter total is exact however long the period. Fed in
 /// arrival order: a day's counter readings are read as they came.
 /// <para>
-/// A day the car sent no distance counter for gets what the odometer gained, and one without an
-/// energy counter what the battery lost, the latter only with <paramref name="energyFromBattery"/>.
+/// For a car that does not count its days, a day gets what the odometer gained
+/// (<paramref name="distanceFromOdometer"/>) and what the battery lost
+/// (<paramref name="energyFromBattery"/>). A car that does count gets its counters and nothing else: a
+/// day they are missing from stays without a figure.
 /// </para>
 /// </summary>
 /// <param name="zone">The time zone whose days are counted.</param>
 /// <param name="from">The first day.</param>
 /// <param name="to">The last day.</param>
 /// <param name="today">The day that is still running.</param>
+/// <param name="distanceFromOdometer">Whether the car sends no distance counter for the day.</param>
 /// <param name="energyFromBattery">
 /// Whether the battery says what the car used: on a BEV only. A plain hybrid's counter holds fuel, and
 /// a plug-in hybrid's engine charges the battery on the way.
 /// </param>
 public sealed class DailyStatsBuilder(
-    TimeZoneInfo zone, DateOnly from, DateOnly to, DateOnly today, bool energyFromBattery = false)
+    TimeZoneInfo zone, DateOnly from, DateOnly to, DateOnly today,
+    bool distanceFromOdometer = false, bool energyFromBattery = false)
 {
     // A reading below this is taken for a counter reset rather than noise.
     private const double ResetNoiseFloor = 0.05;
@@ -106,16 +110,17 @@ public sealed class DailyStatsBuilder(
         /// The window is the day itself rather than two: a total the counter still held from the day
         /// before is that day's distance, counted there already. A day without an odometer reading
         /// of its own (polled for its charge status only) is checked against the last one before
-        /// it, since a car that drove got its status polled. A day without a counter at all gets the
-        /// odometer's gain.
+        /// it, since a car that drove got its status polled.
         /// </summary>
         public double? CheckedDistance(double? counterKm)
         {
-            if (counterKm is null && OdometerEnd is { } now) return DayDistance.FromOdometer(now, OdometerStart);
             if (counterKm is not { } counter || OdometerStart is not { } start) return counterKm;
             var end = OdometerEnd ?? start;
             return DayDistance.IsBeyondOdometer(counter, end, start) ? DayDistance.FromOdometer(end, start) : counter;
         }
+
+        /// <summary>What the odometer gained over the day, for a car without a distance counter.</summary>
+        public double? OdometerGain => OdometerEnd is { } end ? DayDistance.FromOdometer(end, OdometerStart) : null;
     }
 
     /// <summary>The UTC instants the local days from <paramref name="first"/> to <paramref name="last"/> span, end exclusive.</summary>
@@ -137,7 +142,9 @@ public sealed class DailyStatsBuilder(
         var counter = reading.PowerUsageOfDay is { } c && double.IsFinite(c) ? c : (double?)null;
         var distance = reading.MileageOfTheDay is { } m && double.IsFinite(m) ? m : (double?)null;
         _capacity = reading.HvTotalCapacityKwh ?? _capacity;
-        var use = _battery.Add(odometer, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt);
+        var use = energyFromBattery
+            ? _battery.Add(odometer, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt)
+            : null;
         if (date < from)
         {
             _lastSinceCharge = since ?? _lastSinceCharge;
@@ -209,16 +216,15 @@ public sealed class DailyStatsBuilder(
             var counter = CounterTotal(day.Counter, date == today, day.CounterBefore, day.CounterRestarts);
             if (day.Counter.Count == 0 && energyFromBattery && day is { BatteryPercent: { } percent, BatteryUnseen: false })
                 counter = BatteryUse.Kwh(percent, _capacity);
-            // Driving that has not moved the counter yet used nothing so far, rather than something unknown:
-            // a hybrid on its battery.
-            if (counter is null && day.Counter.Count > 0 && DistanceTotal(day.Distance, date == today, day.DistanceBefore) > 0)
-                counter = 0;
             // The distance counter resets with the energy counter, so it is read the same way. A
             // parked day reads 0 rather than null: its energy is standby use, part of the total.
             var distance = day.CheckedDistance(DistanceTotal(day.Distance, date == today, day.DistanceBefore));
+            if (distanceFromOdometer) distance ??= day.OdometerGain;
+            var energyUnknown = distanceFromOdometer && counter is null && distance > 0;
             stats.Add(new DailyStat(date, day.EvSoc.Value, day.Fuel.Value, day.FrontLeft.Value, day.FrontRight.Value,
                 day.RearLeft.Value, day.RearRight.Value, day.VoltageParked.Value, counter,
-                day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value));
+                day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value,
+                energyUnknown));
         }
         return stats;
     }

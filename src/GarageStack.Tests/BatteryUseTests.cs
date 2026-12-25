@@ -53,6 +53,15 @@ public class BatteryUseTests
         Assert.Equal((2, false), Total((1040, 54, false), (1040, 52, false), (1040.5, 90, false)));
 
     [Theory]
+    [InlineData(1.5, 4, 0, false)]      // moved to the charger next door
+    [InlineData(5, 4, 0, true)]         // a few kilometres and a short charge
+    [InlineData(10, 4, -4, false)]      // a mountain road down gives that back too
+    [InlineData(3, 1, -1, false)]
+    public void ASmallClimbOnTheRoad_IsAChargeWhereNoDescentGivesThatMuch(
+        double km, double climb, double percent, bool unseen) =>
+        Assert.Equal((percent, unseen), Total((1000, 50, false), (1000 + km, 50 + climb, false)));
+
+    [Theory]
     [InlineData(300, 5, true)]      // a fast charge on the way that put most of it back
     [InlineData(300, 60, false)]    // the whole way on what it had
     [InlineData(15, 0.5, false)]    // a few minutes downhill
@@ -110,9 +119,13 @@ public class BatteryUseTests
         DateTime at, double? soc, double? odometer, bool? charging = false, double? counter = null, double? distance = null) =>
         new(at, null, soc, counter, null, null, charging, null, null, null, null, distance, null, null, 54, null, null, odometer);
 
-    private static IReadOnlyList<DailyStat> Days(bool bev, params TelemetryHistoryPoint[] readings)
+    private static IReadOnlyList<DailyStat> Days(bool bev, params TelemetryHistoryPoint[] readings) =>
+        Days(bev, distanceFromOdometer: true, readings);
+
+    private static IReadOnlyList<DailyStat> Days(bool bev, bool distanceFromOdometer, params TelemetryHistoryPoint[] readings)
     {
-        var builder = new DailyStatsBuilder(TimeZoneInfo.Utc, Today.AddDays(-1), Today, Today, energyFromBattery: bev);
+        var builder = new DailyStatsBuilder(
+            TimeZoneInfo.Utc, Today.AddDays(-1), Today, Today, distanceFromOdometer, energyFromBattery: bev);
         foreach (var reading in readings) builder.Add(reading);
         return builder.Build();
     }
@@ -140,6 +153,7 @@ public class BatteryUseTests
 
         Assert.Equal(48, day.DistanceKm);
         Assert.Null(day.CounterTotal);
+        Assert.True(day.EnergyUnknown);
     }
 
     [Fact]
@@ -263,13 +277,81 @@ public class BatteryUseTests
         Assert.Equal(16.2, state.PowerUsageOfDay);
     }
 
-    [Fact]
-    public void AHybridDrivingOnItsBattery_HasUsedNoFuelYet_RatherThanAnUnknownAmount()
-    {
-        var day = Days(false,
-            Reading(At(8), 60, 1000, counter: 0, distance: 0), Reading(At(9), 55, 1001, counter: 0, distance: 1.2))[1];
+    // ── A car that counts is left alone ──────────────────────────────────────
 
-        Assert.Equal((0.0, 1.2), (day.CounterTotal, day.DistanceKm));
+    // It drove on a day its counters did not come through, and on one its energy counter has not moved
+    // yet (a hybrid on its battery): both stay as they are, without a figure and without a mark.
+    [Fact]
+    public void ACarThatCounts_IsNeverFilledIn_OrMarked()
+    {
+        var days = Days(false, distanceFromOdometer: false,
+            Reading(At(8, day: 7), 60, 1000), Reading(At(9, day: 7), 50, 1040),
+            Reading(At(8), 50, 1040, counter: 0, distance: 0), Reading(At(9), 49, 1041, counter: 0, distance: 1.2));
+
+        Assert.Equal((null, null, false), (days[0].DistanceKm, days[0].CounterTotal, days[0].EnergyUnknown));
+        Assert.Equal((1.2, null, false), (days[1].DistanceKm, days[1].CounterTotal, days[1].EnergyUnknown));
+    }
+
+    private static TelemetrySnapshot Counting(TelemetrySnapshot poll, double? km = 40, double? kwh = 6)
+    {
+        (poll.MileageOfTheDay, poll.PowerUsageOfDay, poll.PowerUsageSinceLastCharge) = (km, kwh, kwh);
+        return poll;
+    }
+
+    // Between midnight and its first poll the day's figures are on their way, not worked out: zero would
+    // be a guess about a car that is about to say so itself.
+    [Theory]
+    [InlineData("bev")]
+    [InlineData("phev")]
+    [InlineData("hev")]
+    public async Task GetCurrentState_ACarThatCounts_ShowsNothingUntilItsFirstPollOfTheDay(string type)
+    {
+        var state = await CurrentAsync(type,
+            Counting(Poll(At(9, day: 7), 1000, 80)), Counting(Poll(At(18, day: 7), 1040, 70)));
+
+        Assert.Equal((null, null), (state.MileageOfTheDay, state.PowerUsageOfDay));
+        Assert.False(state.MileageOfTheDayCalculated || state.PowerUsageOfDayCalculated);
+    }
+
+    // An MG4 starts its day counters again at every charge, so its 10 km since the charge and the whole
+    // day off the battery would make 178 kWh/100 km.
+    [Theory]
+    [InlineData(10.0, null)]
+    [InlineData(null, 1.6)]
+    public async Task GetCurrentState_ABevThatCountsOneOfTheTwo_IsNotGivenTheOther(double? km, double? kwh)
+    {
+        var state = await CurrentAsync("bev",
+            Poll(At(1), 1000, 80), Poll(At(3), 1100, 50), Poll(At(4), 1100, 90, charging: true), Poll(At(5), 1100, 90),
+            Counting(Poll(At(6), 1110, 87), km, kwh));
+
+        Assert.Equal((km, kwh), (state.MileageOfTheDay, state.PowerUsageOfDay));
+    }
+
+    [Fact]
+    public async Task GetDailyStats_ACarThatCounts_HasNoDayWorkedOut()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001", Settings = new VehicleSettings { VehicleType = "bev" } };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        foreach (var row in new[]
+        {
+            Counting(Poll(At(8, day: 6), 1000, 80), 0, 0), Counting(Poll(At(9, day: 6), 1040, 69)),
+            Poll(At(8, day: 7), 1040, 69), Poll(At(9, day: 7), 1080, 58),
+        })
+        {
+            row.VehicleId = vehicle.Id;
+            db.TelemetrySnapshots.Add(row);
+        }
+        await db.SaveChangesAsync(ct);
+
+        var days = await new TelemetryRepository(db, time: new FixedTimeProvider(Now)).GetDailyStatsAsync(
+            vehicle.Id, new(2026, 11, 6), new(2026, 11, 7), TimeZoneInfo.Utc, Today, ct);
+
+        Assert.Equal((40.0, 6.0), (days[0].DistanceKm, days[0].CounterTotal));
+        Assert.Equal((null, null, false), (days[1].DistanceKm, days[1].CounterTotal, days[1].EnergyUnknown));
     }
 
     [Fact]
@@ -377,5 +459,33 @@ public class BatteryUseTests
         charging.Id = 2;
 
         Assert.Empty(TelemetryCompaction.Fold([arrived, charging]));
+    }
+
+    // A fast charge and off again within the quarter of an hour. Without the reading at the charger the
+    // next one left is kilometres away, and the day would lose what it used for good.
+    [Fact]
+    public void Compaction_KeepsWhatADayUsed_WhenTheCarLeavesRightAfterACharge()
+    {
+        var (rows, id) = (new List<TelemetrySnapshot>(), 0L);
+        void Add(int minute, double km, double soc, bool charging = false)
+        {
+            var row = Poll(At(8).AddMinutes(minute), km, soc, charging);
+            row.Id = ++id;
+            rows.Add(row);
+        }
+        Add(-60, 1000, 80);
+        for (var i = 0; i <= 40; i++) Add(i, 1000 + i, 80 - i * 0.3);
+        for (var i = 41; i <= 60; i++) Add(i, 1040, 68 + (i - 40), charging: true);
+        for (var i = 61; i <= 100; i++) Add(i, 1040 + (i - 61), 88 - (i - 61) * 0.3);
+        DailyStat Day() => Days(true, [.. rows.Select(TelemetryHistoryPoint.FromSnapshot)])[1];
+        var before = Day();
+
+        var folded = TelemetryCompaction.Fold(rows);
+        rows.RemoveAll(folded.Contains);
+
+        Assert.True(rows.Count < 15);
+        Assert.Equal(12.8, before.CounterTotal!.Value, 0.1);
+        Assert.Equal((before.DistanceKm, before.CounterTotal), (Day().DistanceKm, Day().CounterTotal));
+        Assert.Empty(TelemetryCompaction.Fold(rows));
     }
 }
