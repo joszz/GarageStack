@@ -5,7 +5,7 @@ import en from '@/locales/en.json'
 // see it: t() takes any string. The locale files are held to the same keys by their type, so
 // English stands for all of them.
 
-const sources = import.meta.glob<string>(['../**/*.{ts,vue}', '!../**/__tests__/**'], {
+const sources = import.meta.glob<string>(['/src/**/*.{ts,vue}', '!/src/**/__tests__/**'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -26,7 +26,7 @@ function asked(pattern: RegExp): { key: string; where: string }[] {
   return Object.entries(sources).flatMap(([file, source]) =>
     [...source.matchAll(pattern)].map((match) => ({
       key: match[1]!,
-      where: `${match[1]} (${file.replace('../', '')})`,
+      where: `${match[1]} (${file})`,
     })),
   )
 }
