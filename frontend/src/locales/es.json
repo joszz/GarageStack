@@ -953,6 +953,11 @@
       "phev": "PHEV (híbrido enchufable)",
       "bev": "BEV (completamente eléctrico)"
     },
+    "drafts": {
+      "save": "Guardar",
+      "undo": "Deshacer cambios",
+      "saved": "Guardado."
+    },
     "autoLock": {
       "label": "Bloquear cuando se queda desbloqueado",
       "desc": "El coche no se bloquea solo cuando te alejas. GarageStack lo bloquea cuando el coche ha informado de que está desbloqueado durante 5 minutos después de aparcar, con todas las puertas, el maletero y el capó cerrados. Una vez por estacionamiento, y una notificación indica que lo hizo o que no pudo.",
@@ -965,9 +970,6 @@
       "usePhone": "Bloquear también cuando se aleje mi teléfono",
       "usePhoneDesc": "Bloquea en cuanto un teléfono que estaba en el coche se aleja más que la distancia de abajo, sin esperar 5 minutos. Mientras un teléfono esté en el coche (a menos de 30 m), no bloquea, para que no quedes encerrado mientras estás dentro; un teléfono deja de contar cuando no envía posición durante 15 minutos a través de Dawarich, o durante 3 minutos desde la aplicación. Necesita el GPS del teléfono desde la aplicación (abierta en pantalla) o un rastreador de Dawarich vinculado a este coche.",
       "phoneDistance": "Distancia desde el coche",
-      "save": "Guardar",
-      "undo": "Deshacer cambios",
-      "saved": "Guardado.",
       "trigger": {
         "polls": "el coche siguió informando de que estaba desbloqueado",
         "phone": "tu teléfono se alejó de él"
@@ -982,9 +984,6 @@
       "title": "Ajustes de {car}",
       "desc": "El nombre de este coche en la aplicación, y la capacidad de batería, las presiones de neumáticos, los niveles de aviso y la duración del climatizador propios de este coche. Deje un campo vacío para usar el valor predeterminado, mostrado en gris. Los colores del panel y las notificaciones los siguen.",
       "noDefault": "Sin definir",
-      "save": "Guardar",
-      "undo": "Deshacer cambios",
-      "saved": "Guardado.",
       "fields": {
         "name": "Nombre",
         "hvBatteryCapacityKwh": "Capacidad de batería (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "La matrícula neerlandesa del coche, necesaria para consultar la fecha de vencimiento de la APK, las llamadas a revisión y el seguro registrados por la RDW. Solo se envía la matrícula a la RDW.",
       "label": "Matrícula",
       "placeholder": "AB-123-C",
-      "save": "Guardar",
-      "clear": "Quitar",
-      "saved": "Guardado y buscado en el RDW.",
-      "cleared": "Eliminado."
+      "clear": "Quitar"
     },
     "powerTailgate": {
       "label": "Portón trasero eléctrico",

@@ -953,6 +953,11 @@
       "phev": "PHEV (Plug-in hybride)",
       "bev": "BEV (Volledig elektrisch)"
     },
+    "drafts": {
+      "save": "Opslaan",
+      "undo": "Wijzigingen ongedaan maken",
+      "saved": "Opgeslagen."
+    },
     "autoLock": {
       "label": "Vergrendelen terwijl opengelaten",
       "desc": "De auto gaat niet vanzelf op slot als je wegloopt. GarageStack vergrendelt hem zodra de auto 5 minuten na het parkeren heeft gemeld dat hij niet op slot is, met elk portier, de kofferbak en de motorkap dicht. Eén keer per parkeerbeurt, en een melding zegt of dat lukte of niet.",
@@ -965,9 +970,6 @@
       "usePhone": "Ook vergrendelen als mijn telefoon weggaat",
       "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Zolang een telefoon bij de auto is (binnen 30 m) vergrendelt hij niet, zodat je er niet op slot zit terwijl je erin zit. Een telefoon telt niet meer mee zodra hij 15 minuten lang geen positie doorgeeft via Dawarich, of 3 minuten lang via de app. Hiervoor is Telefoon-GPS uit de app nodig (open op het scherm) of een Dawarich-tracker die aan deze auto is gekoppeld.",
       "phoneDistance": "Afstand van de auto",
-      "save": "Opslaan",
-      "undo": "Wijzigingen ongedaan maken",
-      "saved": "Opgeslagen.",
       "trigger": {
         "polls": "de auto bleef melden dat hij niet op slot is",
         "phone": "je telefoon bewoog zich van de auto weg"
@@ -982,9 +984,6 @@
       "title": "Instellingen voor {car}",
       "desc": "De naam van deze auto in de app, en de eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaardwaarde, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
       "noDefault": "Niet ingesteld",
-      "save": "Opslaan",
-      "undo": "Wijzigingen ongedaan maken",
-      "saved": "Opgeslagen.",
       "fields": {
         "name": "Naam",
         "hvBatteryCapacityKwh": "Accucapaciteit (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "Het Nederlandse kenteken van de auto, voor de APK-datum, terugroepacties en verzekering die de RDW heeft geregistreerd. Alleen het kenteken gaat naar de RDW.",
       "label": "Kenteken",
       "placeholder": "AB-123-C",
-      "save": "Opslaan",
-      "clear": "Verwijderen",
-      "saved": "Opgeslagen en bij de RDW opgezocht.",
-      "cleared": "Verwijderd."
+      "clear": "Verwijderen"
     },
     "powerTailgate": {
       "label": "Elektrische achterklep",

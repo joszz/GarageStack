@@ -953,6 +953,11 @@
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
     },
+    "drafts": {
+      "save": "Guardar",
+      "undo": "Anular alterações",
+      "saved": "Guardado."
+    },
     "autoLock": {
       "label": "Trancar quando fica destrancado",
       "desc": "O carro não se tranca sozinho quando se afasta. O GarageStack tranca-o assim que o carro informe que está destrancado há 5 minutos após o estacionamento, com todas as portas, a bagageira e o capô fechados. Uma vez por estacionamento, e uma notificação diz se o fez ou se não conseguiu.",
@@ -965,9 +970,6 @@
       "usePhone": "Trancar também quando o meu telemóvel se afasta",
       "usePhoneDesc": "Tranca logo que um telemóvel que estava no carro fique mais longe do que a distância abaixo, sem esperar 5 minutos. Enquanto um telemóvel estiver no carro (num raio de 30 m), não tranca, para não ficar fechado dentro enquanto está sentado nele; um telemóvel deixa de contar quando não envia posição durante 15 minutos através do Dawarich, ou durante 3 minutos a partir da aplicação. Precisa do GPS do telemóvel da aplicação (aberta no ecrã) ou de um rastreador Dawarich ligado a este carro.",
       "phoneDistance": "Distância do carro",
-      "save": "Guardar",
-      "undo": "Desfazer alterações",
-      "saved": "Guardado.",
       "trigger": {
         "polls": "o carro continuou a informar que estava destrancado",
         "phone": "o seu telemóvel afastou-se dele"
@@ -982,9 +984,6 @@
       "title": "Definições de {car}",
       "desc": "O nome deste carro na aplicação, e a capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor predefinido, mostrado a cinzento. As cores do painel e as notificações seguem estes valores.",
       "noDefault": "Não definido",
-      "save": "Guardar",
-      "undo": "Anular alterações",
-      "saved": "Guardado.",
       "fields": {
         "name": "Nome",
         "hvBatteryCapacityKwh": "Capacidade da bateria (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "A matrícula neerlandesa do carro, usada para consultar no RDW (a autoridade de veículos dos Países Baixos) a data da APK (inspeção periódica obrigatória), os recalls e o seguro registados. Só a matrícula é enviada ao RDW.",
       "label": "Matrícula",
       "placeholder": "AB-123-C",
-      "save": "Guardar",
-      "clear": "Remover",
-      "saved": "Guardada e consultada no RDW.",
-      "cleared": "Removida."
+      "clear": "Remover"
     },
     "powerTailgate": {
       "label": "Tampa traseira elétrica",

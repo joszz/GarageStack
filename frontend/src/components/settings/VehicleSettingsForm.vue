@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
+import { useSettingsDraft } from '@/composables/useSettingsDrafts'
 import { reloadTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { formatNumber } from '@/utils/format'
 import { vehicleName } from '@/utils/vehicleLabels'
@@ -13,15 +14,13 @@ import SettingsToggle from '../SettingsToggle.vue'
 
 // The car's own name, battery size, tyre bands and alert levels, kept on the server so the Worker's
 // notifications follow them too. An empty field takes MG's name for the car or the deployment's
-// default, shown as its placeholder.
+// default, shown as its placeholder. Saved with the dialog's own Save.
 const { t } = useI18n()
 const errorMessage = useErrorMessage()
 const units = useUnits()
 const vehicleStore = useVehicleStore()
 
-const busy = ref(false)
 const error = ref<string | null>(null)
-const done = ref(false)
 
 // What each field holds as typed: a number, or '' while empty. v-model gives a number input's
 // value as a number once it reads as one.
@@ -114,20 +113,12 @@ const changed = computed(() => Object.keys(changes.value).length > 0)
 
 async function save() {
   const vin = vehicleStore.activeVin
-  if (!vin || busy.value || !changed.value) return
-  error.value = null
-  done.value = false
-  busy.value = true
-  try {
-    await vehicleStore.saveSettings(vin, changes.value)
-    await reloadTyrePressureThresholds(vin)
-    done.value = true
-  } catch (e) {
-    error.value = errorMessage(e)
-  } finally {
-    busy.value = false
-  }
+  if (!vin) return
+  await vehicleStore.saveSettings(vin, changes.value)
+  await reloadTyrePressureThresholds(vin)
 }
+
+useSettingsDraft({ changed, save, reset })
 </script>
 
 <template>
@@ -137,7 +128,7 @@ async function save() {
     :desc="t('settings.vehicleSettings.desc')"
   >
     <template #control>
-      <form class="vehicle-settings-form" novalidate @submit.prevent="save">
+      <div class="vehicle-settings-form">
         <div class="form-group vehicle-settings-form__name">
           <label for="vehicle-setting-name">{{ t('settings.vehicleSettings.fields.name') }}</label>
           <input
@@ -165,26 +156,10 @@ async function save() {
             :data-field="field.key"
           />
         </div>
-        <div class="vehicle-settings-form__actions">
-          <button type="submit" class="btn btn-primary" :disabled="busy || !changed">
-            {{ t('settings.vehicleSettings.save') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            :disabled="busy || !changed"
-            @click="reset"
-          >
-            {{ t('settings.vehicleSettings.undo') }}
-          </button>
-        </div>
-      </form>
+      </div>
     </template>
     <template #note>
       <p v-if="error" class="text-danger text-sm" role="alert">{{ error }}</p>
-      <p v-else-if="done && !changed" class="text-muted text-sm" role="status">
-        {{ t('settings.vehicleSettings.saved') }}
-      </p>
     </template>
   </SettingsToggle>
 </template>
