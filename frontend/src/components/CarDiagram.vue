@@ -10,7 +10,7 @@ import LevelBadge from './carDiagram/LevelBadge.vue'
 import SpeedGauge from './carDiagram/SpeedGauge.vue'
 import TyreIndicators from './carDiagram/TyreIndicators.vue'
 import TyreLabels from './carDiagram/TyreLabels.vue'
-import { CAR_DRAWINGS } from '@/assets/cars'
+import { CAR_DRAWINGS, type CarOpening } from '@/assets/cars'
 import type { ChargingNow } from '@/composables/useChargingNow'
 import type { LevelKind } from '@/composables/useStatisticsCharts'
 import { useTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
@@ -60,6 +60,11 @@ const props = defineProps<{
   rearRightDoorOpen?: boolean | null
   trunkOpen?: boolean | null
   bonnetOpen?: boolean | null
+  sunroofOpen?: boolean | null
+  driverWindowOpen?: boolean | null
+  passengerWindowOpen?: boolean | null
+  rearLeftWindowOpen?: boolean | null
+  rearRightWindowOpen?: boolean | null
   lightsMainBeam?: boolean | null
   lightsDippedBeam?: boolean | null
   lightsSide?: boolean | null
@@ -92,39 +97,31 @@ const tyreLegendParams = computed(() => {
   }
 })
 
-const doorBadges = computed(() => [
-  {
-    key: 'bonnet',
-    open: props.bonnetOpen,
-    suffix: 'bonnet',
-    titleKey: 'vehicle.doors_detail.bonnet',
-  },
-  {
-    key: 'driver',
-    open: props.driverDoorOpen,
-    suffix: 'door-fl',
-    titleKey: 'vehicle.doors_detail.driver',
-  },
-  {
-    key: 'passenger',
-    open: props.passengerDoorOpen,
-    suffix: 'door-fr',
-    titleKey: 'vehicle.doors_detail.passenger',
-  },
-  {
-    key: 'rearLeft',
-    open: props.rearLeftDoorOpen,
-    suffix: 'door-rl',
-    titleKey: 'vehicle.doors_detail.rearLeft',
-  },
-  {
-    key: 'rearRight',
-    open: props.rearRightDoorOpen,
-    suffix: 'door-rr',
-    titleKey: 'vehicle.doors_detail.rearRight',
-  },
-  { key: 'trunk', open: props.trunkOpen, suffix: 'trunk', titleKey: 'vehicle.doors_detail.boot' },
-])
+// What stands open on the car, each by what to call it.
+const openParts = computed(() => {
+  const parts: [CarOpening, boolean | null | undefined, string][] = [
+    ['bonnet', props.bonnetOpen, 'vehicle.doors_detail.bonnet'],
+    ['doorFl', props.driverDoorOpen, 'vehicle.doors_detail.driver'],
+    ['doorFr', props.passengerDoorOpen, 'vehicle.doors_detail.passenger'],
+    ['doorRl', props.rearLeftDoorOpen, 'vehicle.doors_detail.rearLeft'],
+    ['doorRr', props.rearRightDoorOpen, 'vehicle.doors_detail.rearRight'],
+    ['boot', props.trunkOpen, 'vehicle.doors_detail.boot'],
+    ['sunroof', props.sunroofOpen, 'settings.cards.sunRoof'],
+    ['windowFl', props.driverWindowOpen, 'vehicle.windows_detail.driver'],
+    ['windowFr', props.passengerWindowOpen, 'vehicle.windows_detail.passenger'],
+    ['windowRl', props.rearLeftWindowOpen, 'vehicle.windows_detail.rearLeft'],
+    ['windowRr', props.rearRightWindowOpen, 'vehicle.windows_detail.rearRight'],
+  ]
+  const open = parts.filter(([, isOpen]) => isOpen).map(([id, , title]) => [id, t(title)] as const)
+  return Object.fromEntries(open) as Partial<Record<CarOpening, string>>
+})
+
+// The chosen drawing need not be of the user's own car: one that has no such part, as the two-door
+// Cyberster has no rear doors, gets a badge there instead, so nothing open goes unseen.
+const openBadges = computed(() => {
+  const { openings } = CAR_DRAWINGS[settings.carModel]
+  return Object.entries(openParts.value).filter(([id]) => !(id in openings))
+})
 
 const hasLights = computed(() => props.lightsMainBeam || props.lightsDippedBeam || props.lightsSide)
 
@@ -186,7 +183,7 @@ const motionBlurAmount = computed(() => {
         </div>
         <div class="card-info-section">
           <p class="card-info-section__title">
-            <font-awesome-icon icon="lock-open" />
+            <font-awesome-icon icon="door-open" />
             {{ t('vehicle.diagram.infoDoorsTitle') }}
           </p>
           <p class="card-info-desc">{{ t('vehicle.diagram.infoDoorsDesc') }}</p>
@@ -231,7 +228,7 @@ const motionBlurAmount = computed(() => {
           Labels at (~20° from horizontal):  FL→(72,131) FR→(268,131) RL→(72,341) RR→(268,341)
           CSS % = (svg_x + 40) / 420: FL/RL=26.7%  FR/RR=73.3%
           Side light cones: left x=72–118 y=137–147 / right x=222–268 y=137–147
-          Door icon badges: see .car-badge-* CSS classes
+          Badges for open parts the drawing does not have: see .car-badge--* CSS classes
         -->
           <svg
             viewBox="-40 0 420 480"
@@ -308,7 +305,14 @@ const motionBlurAmount = computed(() => {
             <!-- The car (top-view) -->
             <g filter="url(#car-shadow)" class="tyre-diagram__car">
               <g :filter="motionBlurAmount > 0 ? 'url(#motion-blur)' : undefined">
-                <CarDrawing :model="settings.carModel" x="105" y="115" width="130" height="250" />
+                <CarDrawing
+                  :model="settings.carModel"
+                  :open="openParts"
+                  x="105"
+                  y="115"
+                  width="130"
+                  height="250"
+                />
               </g>
             </g>
 
@@ -336,17 +340,16 @@ const motionBlurAmount = computed(() => {
 
           <TyreLabels :pressures="tyrePressures" @select="openTyreHistory" />
 
-          <!-- Open panel icon badges – positioned over SVG at each panel location -->
-          <template v-for="badge in doorBadges" :key="badge.key">
-            <div
-              v-if="badge.open"
-              class="car-badge"
-              :class="`car-badge--${badge.suffix}`"
-              :title="t(badge.titleKey)"
-            >
-              <font-awesome-icon icon="lock-open" />
-            </div>
-          </template>
+          <!-- Open parts the drawing does not have, each where it would be -->
+          <div
+            v-for="[id, title] in openBadges"
+            :key="id"
+            class="car-badge"
+            :class="`car-badge--${id}`"
+            :title="title"
+          >
+            <font-awesome-icon icon="lock-open" />
+          </div>
 
           <!-- Fuel level (front) -->
           <LevelBadge

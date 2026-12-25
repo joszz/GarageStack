@@ -11319,7 +11319,13 @@
               "boolean"
             ]
           },
-          "drivenOnKm": {}
+          "drivenOnKm": {},
+          "sunRoofOpen": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
         },
         "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far\non along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where\nthe trip had got to; it changes nothing on a parked car or one without such a road."
       },

@@ -81,7 +81,7 @@ Open them with **Demo Controls** in the sidebar (in the menu on a phone). They o
 
 | Tab | Controls |
 | --- | --- |
-| Car | Each door, the bonnet and the boot; each window; locked; lights (off, side, dipped, main beam) |
+| Car | Each door, the bonnet and the boot; each window; the sunroof (on a car that has one); locked; lights (off, side, dipped, main beam) |
 | Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway |
 | Energy | Cable connected, charging, AC or DC, charging power; battery level, fuel level (on a car with a tank), 12 V battery |
 | Climate | Climate on, interior and exterior temperature |

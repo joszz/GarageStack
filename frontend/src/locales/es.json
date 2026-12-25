@@ -377,8 +377,8 @@
     "diagram": {
       "infoTyreTitle": "Presión de los neumáticos",
       "infoTyreDesc": "Los puntos codificados por colores en cada esquina de la rueda muestran la presión actual. Verde significa saludable ({good} – {high} {unit}), naranja significa bajo ({low} – {good} {unit}) y rojo significa críticamente bajo (< {low} {unit}) or over-inflated (> {high} {unit}).",
-      "infoDoorsTitle": "Puertas y paneles",
-      "infoDoorsDesc": "Aparece un icono de candado abierto sobre cualquier puerta, el capó o el maletero que esté actualmente abierto.",
+      "infoDoorsTitle": "Puertas, ventanas y paneles",
+      "infoDoorsDesc": "Una puerta, capó, maletero o techo corredizo abierto se dibuja abierto, y una ventana abierta brilla en ámbar. Si el modelo de coche elegido no tiene esa parte, en su lugar aparece un icono de bloqueo abierto.",
       "infoLightsTitle": "Luces",
       "infoLightsDesc": "Las formas del haz de luz se dibujan cuando las luces altas, las luces bajas o las luces de posición están activas.",
       "infoLevelTitle": "Combustible y batería",
@@ -409,6 +409,12 @@
       "rearRight": "Trasero derecho",
       "bonnet": "Capó",
       "boot": "Maletero"
+    },
+    "windows_detail": {
+      "driver": "Ventana del conductor",
+      "passenger": "Ventana del pasajero",
+      "rearLeft": "Ventana trasera izquierda",
+      "rearRight": "Ventana trasera derecha"
     },
     "efficiency": {
       "todayDistance": "Dist. hoy",

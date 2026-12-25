@@ -377,8 +377,8 @@
     "diagram": {
       "infoTyreTitle": "Pression des pneus",
       "infoTyreDesc": "Des points colorés à chaque roue indiquent la pression actuelle. Le vert correspond à une pression correcte ({good} – {high} {unit}), l'orange à une pression basse ({low} – {good} {unit}) et le rouge à une pression critique (< {low} {unit}) ou à un surgonflage (> {high} {unit}).",
-      "infoDoorsTitle": "Portes et ouvrants",
-      "infoDoorsDesc": "Une icône de cadenas ouvert apparaît sur chaque porte, sur le capot ou sur le coffre actuellement ouvert.",
+      "infoDoorsTitle": "Portes, vitres et panneaux",
+      "infoDoorsDesc": "Une porte, un capot, un coffre ou un toit ouvrant ouvert est représenté ouvert, et une vitre ouverte brille en ambre. Si le modèle de voiture choisi ne comporte pas cette pièce, une icône de verrou ouvert y apparaît à la place.",
       "infoLightsTitle": "Feux",
       "infoLightsDesc": "Les faisceaux lumineux sont dessinés lorsque les feux de route, les feux de croisement ou les feux de position sont allumés.",
       "infoLevelTitle": "Carburant et batterie",
@@ -409,6 +409,12 @@
       "rearRight": "Arrière droit",
       "bonnet": "Capot",
       "boot": "Coffre"
+    },
+    "windows_detail": {
+      "driver": "Vitre conducteur",
+      "passenger": "Vitre passager",
+      "rearLeft": "Vitre arrière gauche",
+      "rearRight": "Vitre arrière droite"
     },
     "efficiency": {
       "todayDistance": "Dist. aujourd'hui",

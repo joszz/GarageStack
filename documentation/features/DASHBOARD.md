@@ -15,6 +15,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 
 - **Cards.** The dashboard's edit mode reorders the cards and switches each one on or off.
 - **The car itself.** The app's own car, or an MG4, MG5, HS, ZS EV or Cyberster, under **Settings > Vehicle > Car model**. The map draws the same one. It has a sunroof if the car reports one, or if **Sunroof** is switched on there. The Cyberster is drawn with its roof down, so it shows none. With more than one car on the account, each keeps its own model and colour.
+- **Open parts.** An open door, bonnet, boot or sunroof is drawn open on the dashboard's car, and an open window glows amber. If the chosen model has no such part (the Cyberster has no rear doors), a badge shows it instead.
 - **The car's colour.** A preset, or two colours of your own, under **Settings > Vehicle > Car colour**. The map draws the car in it too.
 - **The car's type.** Set it by hand under **Settings > Vehicle > Vehicle type** when detection gets it wrong.
 

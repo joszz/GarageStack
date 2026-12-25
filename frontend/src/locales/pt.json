@@ -377,8 +377,8 @@
     "diagram": {
       "infoTyreTitle": "Pressão dos pneus",
       "infoTyreDesc": "Pontos coloridos em cada roda mostram a pressão atual. Verde significa normal ({good} – {high} {unit}), laranja significa baixa ({low} – {good} {unit}) e vermelho significa criticamente baixa (< {low} {unit}) ou com pressão excessiva (> {high} {unit}).",
-      "infoDoorsTitle": "Portas e tampas",
-      "infoDoorsDesc": "Um ícone de cadeado aberto aparece sobre qualquer porta, o capô ou o porta-malas que esteja aberto no momento.",
+      "infoDoorsTitle": "Portas, janelas e painéis",
+      "infoDoorsDesc": "Uma porta, o capô, o porta-malas ou o teto solar abertos são desenhados abertos, e uma janela aberta brilha em âmbar. Se o modelo de carro escolhido não tiver essa peça, um ícone de destravado aparece no lugar.",
       "infoLightsTitle": "Faróis",
       "infoLightsDesc": "Os feixes de luz são desenhados quando o farol alto, o farol baixo ou as lanternas estão ligados.",
       "infoLevelTitle": "Combustível e bateria",
@@ -409,6 +409,12 @@
       "rearRight": "Traseira direita",
       "bonnet": "Capô",
       "boot": "Porta-malas"
+    },
+    "windows_detail": {
+      "driver": "Janela do motorista",
+      "passenger": "Janela do passageiro",
+      "rearLeft": "Janela traseira esquerda",
+      "rearRight": "Janela traseira direita"
     },
     "efficiency": {
       "todayDistance": "Dist. hoje",
