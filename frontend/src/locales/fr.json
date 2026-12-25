@@ -887,6 +887,16 @@
       "climateSchedule": "Prochaine mise en route de la clim",
       "favouriteRoutes": "Itinéraire favori"
     },
+    "carModel": {
+      "title": "Modèle de voiture",
+      "desc": "Quelle voiture le tableau de bord et la carte dessinent.",
+      "classic": "Classique",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Couleur de la voiture",
       "desc": "Comment la voiture est dessinée sur le tableau de bord et la carte.",
@@ -999,6 +1009,10 @@
     "steeringWheelHeating": {
       "label": "Volant chauffant",
       "desc": "Désactivez cette option si la voiture n'a pas de volant chauffant, ou si MG ne permet pas de l'activer à distance. Les commandes de climatisation n'affichent alors plus son interrupteur. Elle est activée par défaut, sauf si la voiture signale qu'elle n'en a pas. Une voiture qui n'en a pas refuse la commande."
+    },
+    "sunroof": {
+      "label": "Toit ouvrant",
+      "desc": "Activez cette option si la voiture a un toit ouvrant ou un toit vitré. La voiture est alors dessinée avec, et la carte Toit ouvrant peut indiquer s'il est ouvert. Activé par défaut, sauf si la voiture indique n'en pas avoir."
     },
     "commutePlaces": {
       "title": "Lieux",

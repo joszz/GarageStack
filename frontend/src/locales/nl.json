@@ -887,6 +887,16 @@
       "climateSchedule": "Volgende klimaatstart",
       "favouriteRoutes": "Favoriete route"
     },
+    "carModel": {
+      "title": "Automodel",
+      "desc": "Welke auto het dashboard en de kaart tekent.",
+      "classic": "Klassiek",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Autokleur",
       "desc": "Hoe de auto op het dashboard en de kaart wordt getekend.",
@@ -999,6 +1009,10 @@
     "steeringWheelHeating": {
       "label": "Stuurverwarming",
       "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
+    },
+    "sunroof": {
+      "label": "Dakraam",
+      "desc": "Zet dit aan als de auto een schuifdak of glazen dak heeft. De auto wordt dan met een schuifdak getekend, en de kaart Dakraam kan tonen of het open is. Dit staat standaard aan, tenzij de auto meldt dat hij er geen heeft."
     },
     "commutePlaces": {
       "title": "Plaatsen",

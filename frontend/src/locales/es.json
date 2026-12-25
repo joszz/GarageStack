@@ -887,6 +887,16 @@
       "climateSchedule": "Próxima programación del climatizador",
       "favouriteRoutes": "Ruta favorita"
     },
+    "carModel": {
+      "title": "Modelo de coche",
+      "desc": "Qué coche dibujan el panel y el mapa.",
+      "classic": "Clásico",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Color del coche",
       "desc": "Cómo se dibuja el coche en el panel y en el mapa.",
@@ -999,6 +1009,10 @@
     "steeringWheelHeating": {
       "label": "Volante calefactado",
       "desc": "Desactívelo si el coche no tiene volante calefactado o MG no puede activarlo a distancia. Los controles de climatización dejan entonces de mostrar su interruptor. Está activado salvo que el coche indique que no lo tiene. Un coche sin volante calefactado rechaza la orden."
+    },
+    "sunroof": {
+      "label": "Techo corredizo",
+      "desc": "Actívalo si el coche tiene techo corredizo o techo de cristal. Entonces el coche se dibuja con uno y la tarjeta de Techo corredizo puede mostrar si está abierto. Viene activado salvo que el coche indique que no tiene ninguno."
     },
     "commutePlaces": {
       "title": "Lugares",

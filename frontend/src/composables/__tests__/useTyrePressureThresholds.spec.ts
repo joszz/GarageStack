@@ -78,6 +78,7 @@ describe('useTyrePressureThresholds', () => {
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
         hasSteeringWheelHeating: true,
+        hasSunroof: false,
         canHeatBatteryNow: true,
       },
     ]
@@ -117,6 +118,7 @@ describe('useTyrePressureThresholds', () => {
         hasPowerTailgate: false,
         seatHeatingMaxLevel: 3,
         hasSteeringWheelHeating: true,
+        hasSunroof: false,
         canHeatBatteryNow: true,
       },
     ]

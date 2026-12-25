@@ -314,6 +314,51 @@
   }
 }
 
+/* ── Car drawing picker ───────────────────────────────────── */
+
+/* Each car in the paints it has now, with its name under it: three to a row in the settings' 20rem
+   control column and on a phone. */
+.car-models {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.car-model {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+  cursor: pointer;
+}
+
+.car-model:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+/* The frame is drawn inside, for the dialog's edge cuts off what lies around the first one. */
+.car-model--active,
+.car-model--active:hover {
+  font-weight: 600;
+  color: var(--color-text);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.car-model:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
 /* ── Car colour picker ────────────────────────────────────── */
 
 /* The swatches, and under them the custom colours while those are chosen. The whole column
@@ -403,15 +448,16 @@
   min-width: 0;
 }
 
-/* As tall as the two wells, in the silhouette's own proportions (108 by 208). */
-.car-color-preview {
+/* A car in the settings, in the drawings' own proportions (108 by 208) and as tall as the two
+   wells beside it in the custom pair. */
+.car-preview {
   flex: none;
   height: calc(var(--control-height) * 2 + 0.5rem);
   aspect-ratio: 108 / 208;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
 }
 
-.car-color-preview .car-svg-body {
+.car-preview .car-svg-body {
   stroke: var(--car-outline);
   stroke-width: 1.5;
   paint-order: stroke;

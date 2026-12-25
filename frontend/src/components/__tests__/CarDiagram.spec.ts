@@ -4,7 +4,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import { CAR_DRAWINGS } from '@/assets/cars'
 import type { ChargingNow } from '@/composables/useChargingNow'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import CarDiagram from '../CarDiagram.vue'
 
 // The dialogs chart with Chart.js; stand-ins that say whether they are open, and what they show,
@@ -55,6 +57,25 @@ beforeEach(() => {
 })
 
 describe('CarDiagram', () => {
+  it('draws the chosen car, with the tyre dots at its axles and the labels where they were', async () => {
+    const wrapper = mountDiagram()
+    const at = (selector: string, attribute: string) =>
+      wrapper.findAll(selector).map((el) => Number(el.attributes(attribute)))
+    const car = () => wrapper.get('.tyre-diagram__car svg').attributes('viewBox')
+
+    expect(car()).toBe(CAR_DRAWINGS.classic.viewBox)
+    expect(at('.tyre-indicator-dot', 'cy')).toStrictEqual([145, 145, 327, 327])
+
+    useUiSettingsStore().carModel = 'hs'
+    await flushPromises()
+
+    const { front, rear } = CAR_DRAWINGS.hs.axles
+    expect(car()).toBe(CAR_DRAWINGS.hs.viewBox)
+    expect(at('.tyre-indicator-dot', 'cy')).toStrictEqual([front, front, rear, rear])
+    expect(at('.tyre-indicator-line', 'y1')).toStrictEqual([front, front, rear, rear])
+    expect(at('.tyre-indicator-line', 'y2')).toStrictEqual([131, 131, 341, 341])
+  })
+
   it('leaves the history dialogs out until one is asked for', () => {
     const wrapper = mountDiagram()
 

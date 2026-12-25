@@ -137,6 +137,29 @@ public sealed class VehicleCommandEndpointTests : ApiHostTests
         }
     }
 
+    // The demo ZS EV reports S35 0, and a value for the sunroof all the same, as real cars do. An
+    // owner who says it has one gets both: the car drawn with it, and whether it is open.
+    [Fact]
+    public async Task Sunroof_SwitchedOn_IsOnTheCarAndInItsStatus()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+
+        var before = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+        var statusBefore = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+        var switched = await client.PutAsJsonAsync($"/api/vehicles/{DemoVin}/sunroof", new { enabled = true }, ct);
+        var after = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
+        var statusAfter = await client.GetFromJsonAsync<JsonElement>($"/api/vehicles/{DemoVin}/status", ct);
+
+        Assert.False(before[0].GetProperty("hasSunroof").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, statusBefore.GetProperty("sunRoofOpen").ValueKind);
+        Assert.Equal(HttpStatusCode.OK, switched.StatusCode);
+        Assert.True(after[0].GetProperty("hasSunroof").GetBoolean());
+        Assert.Equal(JsonValueKind.False, statusAfter.GetProperty("sunRoofOpen").ValueKind);
+    }
+
     // The demo ZS EV, with no settings of its own and no deployment defaults configured: every
     // A run's whole life: started at the car's default, extended, stopped by switching climate off,
     // and then nothing left to extend.

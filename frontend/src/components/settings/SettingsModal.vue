@@ -13,6 +13,7 @@ import SettingsSection from './SettingsSection.vue'
 import SettingsTabs from '../SettingsTabs.vue'
 import ChipGroup from '../ChipGroup.vue'
 import CarColorPicker from './CarColorPicker.vue'
+import CarModelPicker from './CarModelPicker.vue'
 import VehicleTypeSetting from './VehicleTypeSetting.vue'
 import VehicleSettingsForm from './VehicleSettingsForm.vue'
 import LicensePlateSetting from './LicensePlateSetting.vue'
@@ -228,12 +229,14 @@ const languageOptions = [
         tabindex="0"
       >
         <div class="settings-toggles">
+          <CarModelPicker />
           <CarColorPicker />
           <VehicleTypeSetting />
           <!-- Saved on the server as soon as they change, so not offered without it. -->
           <template v-if="connection.reachable">
             <EquipmentSetting equipment="powerTailgate" />
             <EquipmentSetting equipment="steeringWheelHeating" />
+            <EquipmentSetting equipment="sunroof" />
             <VehicleSettingsForm v-if="vehicleStore.activeVin" />
             <AutoLockSetting v-if="vehicleStore.activeVin" :vin="vehicleStore.activeVin" />
             <CommutePlacesSetting />

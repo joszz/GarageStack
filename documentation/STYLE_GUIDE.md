@@ -216,6 +216,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A panel of tools on a page | `ToolbarPanel` |
 | Cards the user arranges | `EditableCardGrid` |
 | The logo | `BrandLogo` |
+| A car from above, in the user's paints | `CarDrawing`, from the drawings in `assets/cars/` (its `index.ts` says how to add one) |
 
 ## Icons
 

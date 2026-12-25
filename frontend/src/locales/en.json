@@ -887,6 +887,16 @@
       "climateSchedule": "Next climate start",
       "favouriteRoutes": "Favourite route"
     },
+    "carModel": {
+      "title": "Car model",
+      "desc": "Which car the dashboard and the map draw.",
+      "classic": "Classic",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Car colour",
       "desc": "How the car is drawn on the dashboard and the map.",
@@ -999,6 +1009,10 @@
     "steeringWheelHeating": {
       "label": "Steering wheel heating",
       "desc": "Switch this off if the car has no heated steering wheel, or MG can't switch it remotely. The climate controls then leave out its switch. It starts on unless the car reports it has none. A car without it refuses the command."
+    },
+    "sunroof": {
+      "label": "Sunroof",
+      "desc": "Switch this on if the car has a sunroof or a glass roof. The car is then drawn with one, and the Sunroof card can show whether it's open. It starts on unless the car reports it has none."
     },
     "commutePlaces": {
       "title": "Places",
