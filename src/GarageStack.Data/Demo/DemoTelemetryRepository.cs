@@ -8,7 +8,7 @@ namespace GarageStack.Data.Demo;
 /// Each demo car's telemetry: its generated history, and a live reading the demo controls and the
 /// car's commands change. Every car keeps its own, so a change to one leaves the other as it was.
 /// </summary>
-public sealed class DemoTelemetryRepository : ITelemetryRepository
+public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITelemetryRepository
 {
     private static long _nextId = 9000;
     private readonly Lock _lock = new();
@@ -26,7 +26,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     {
         var car = DemoCars.For(vehicleId);
         if (!_current.TryGetValue(car.Vehicle.Id, out var current))
-            _current[car.Vehicle.Id] = current = BuildDefaultSnapshot(car);
+            _current[car.Vehicle.Id] = current = BuildDefaultSnapshot(car, CountsNothing(car));
         return current;
     }
 
@@ -49,11 +49,38 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     public Task<IReadOnlyList<DailyStat>> GetDailyStatsAsync(
         int vehicleId, DateOnly from, DateOnly to, TimeZoneInfo zone, DateOnly today, CancellationToken ct = default)
     {
-        var builder = new DailyStatsBuilder(zone, from, to, today);
-        foreach (var snapshot in DemoCars.For(vehicleId).History.Snapshots.OrderBy(s => s.RecordedAt))
-            builder.Add(TelemetryHistoryPoint.FromSnapshot(snapshot));
+        var car = DemoCars.For(vehicleId);
+        var countsNothing = CountsNothing(car);
+        var builder = new DailyStatsBuilder(
+            zone, from, to, today, distanceFromOdometer: countsNothing, energyFromBattery: countsNothing);
+        var charging = false;
+        foreach (var snapshot in car.History.Snapshots.OrderBy(s => s.RecordedAt))
+        {
+            var reading = TelemetryHistoryPoint.FromSnapshot(snapshot);
+            if (countsNothing)
+            {
+                reading = WithoutCounters(reading);
+                // The history has a few readings a day, and the first of an evening can be of the charge
+                // already. A real car is read on the way home as well, which tells what that drive took.
+                if (reading.IsCharging == true && !charging) builder.Add(reading with { IsCharging = false });
+                charging = reading.IsCharging ?? charging;
+            }
+            builder.Add(reading);
+        }
         return Task.FromResult(builder.Build());
     }
+
+    // Only the BEV: what a hybrid used cannot be read off its battery.
+    private bool CountsNothing(DemoCar car) =>
+        options?.WithoutCounters == true && VehicleTypeHelper.GetVehicleType(car.Vehicle) == "bev";
+
+    private static TelemetryHistoryPoint WithoutCounters(TelemetryHistoryPoint reading) => reading with
+    {
+        MileageOfTheDay = null,
+        PowerUsageOfDay = null,
+        MileageSinceLastCharge = null,
+        PowerUsageSinceLastCharge = null,
+    };
 
     // DemoTripRepository serves the demo's trips from each car's DemoTrips directly, so nothing asks the demo
     // telemetry for the fixes to cut them from.
@@ -443,7 +470,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     // The car's live reading as the demo starts. A car on the road carries on from its history with
     // the trip it is driving; a parked one stands where its last trip ended, plugged in at home and
     // waiting for its charging schedule.
-    private static TelemetrySnapshot BuildDefaultSnapshot(DemoCar car)
+    private static TelemetrySnapshot BuildDefaultSnapshot(DemoCar car, bool countsNothing)
     {
         var trips = car.Trips;
         var position = trips.Position;
@@ -525,12 +552,14 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             LastVehicleStateAt = DateTime.UtcNow,
             LastChargeStateAt = DateTime.UtcNow.AddHours(-8),
             MileageSinceLastCharge = Math.Round(history.SinceChargeKm + drivingKm, 1),
-            MileageSinceLastChargeCalculated = !car.ReportsDistanceSinceCharge,
+            MileageSinceLastChargeCalculated = countsNothing || !car.ReportsDistanceSinceCharge,
             ElectricRangeEstimated = !car.ReportsLiveElectricRange,
             MileageOfTheDay = Math.Round(history.DayKm + drivingKm, 1),
-            MileageOfTheDayCalculated = !car.ReportsDayDistance,
+            MileageOfTheDayCalculated = countsNothing || !car.ReportsDayDistance,
             PowerUsageOfDay = Math.Round(history.DayKwh + drivingKwh, 2),
+            PowerUsageOfDayCalculated = countsNothing,
             PowerUsageSinceLastCharge = Math.Round(history.SinceChargeKwh + drivingKwh, 2),
+            PowerUsageSinceLastChargeCalculated = countsNothing,
             ChargingScheduleMode = "UNTIL_CONFIGURED_TIME",
             ChargingScheduleStartTime = car.ChargingSchedule.Start,
             ChargingScheduleEndTime = car.ChargingSchedule.End,
