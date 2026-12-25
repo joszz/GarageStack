@@ -370,9 +370,8 @@
     color 0.15s;
 }
 
-.sidebar-nav a:hover,
-.sidebar-nav a.active {
-  background: var(--color-surface-2);
+.sidebar-nav a:hover {
+  background: var(--menu-hover-bg);
   color: var(--color-text);
 }
 
@@ -561,8 +560,25 @@
     border-color 0.15s;
 }
 
-.sidebar-demo-btn:hover,
-.sidebar-demo-btn.is-active {
+/* One hover for every one of them. The connection, and the info button once the data is old, keep
+   the colour that says how the car is doing. */
+.sidebar-action:hover:not(:disabled) {
+  background: var(--menu-hover-bg);
+  border-color: var(--color-primary);
+}
+
+.sidebar-action:hover:not(
+    :disabled,
+    .sidebar-connection-btn,
+    .sidebar-data-btn--aging,
+    .sidebar-data-btn--stale
+  ) {
+  color: var(--color-text);
+}
+
+/* Amber for as long as its dialog is open. */
+.sidebar-demo-btn.is-active,
+.sidebar-demo-btn.is-active:hover {
   background: color-mix(in srgb, var(--color-warning) 12%, var(--field-bg));
   border-color: var(--color-warning);
   color: var(--color-text);
@@ -620,11 +636,6 @@
   color: var(--color-warning-text);
 }
 
-.sidebar-connection-btn:hover {
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
-  border-color: var(--color-primary);
-}
-
 /* Refresh and the info button belong together, both about the data: one box, as tall as the
    buttons beside it, with a thin grey line between the two, as a segmented field has. */
 .sidebar-action-group {
@@ -652,10 +663,11 @@
   outline-offset: -2px;
 }
 
-.sidebar-refresh-btn:hover:not(:disabled),
-.sidebar-data-btn--fresh:hover {
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
-  color: var(--color-text);
+/* The box's edge stands in for the border its buttons do not have. */
+.sidebar-action-group:has(
+  > .sidebar-action:hover:not(:disabled, .sidebar-data-btn--aging, .sidebar-data-btn--stale)
+) {
+  border-color: var(--color-primary);
 }
 
 /* While a refresh runs the icon turns; the button waits rather than greying out. */
@@ -685,13 +697,6 @@
 .sidebar-action-group > .sidebar-data-btn--aging:hover,
 .sidebar-action-group > .sidebar-data-btn--stale:hover {
   background: color-mix(in srgb, var(--data-age-color) 22%, var(--field-bg));
-}
-
-.sidebar-settings-btn:hover,
-.sidebar-account-btn:hover {
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
-  border-color: var(--color-primary);
-  color: var(--color-text);
 }
 
 /* The account (AccountModal): its avatar takes the icon's place, a little larger than an icon, and
