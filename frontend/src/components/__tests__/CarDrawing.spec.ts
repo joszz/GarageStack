@@ -52,4 +52,20 @@ describe('CarDrawing', () => {
 
     expect(wrapper.findAll('path')).toHaveLength(paths(markup))
   })
+
+  it('draws what stands open, named, and shuts it again', async () => {
+    const wrapper = mount(CarDrawing, {
+      props: { model: 'hs', open: { doorFl: 'Driver', boot: 'Boot' } },
+    })
+
+    expect(wrapper.findAll('.car-opening title').map((title) => title.text())).toStrictEqual([
+      'Driver',
+      'Boot',
+    ])
+    expect(wrapper.get('.car-opening--doorFl').findAll('path').length).toBeGreaterThan(0)
+
+    await wrapper.setProps({ open: {} })
+
+    expect(wrapper.find('.car-opening').exists()).toBe(false)
+  })
 })

@@ -378,7 +378,7 @@
       "infoTyreTitle": "Tyre Pressure",
       "infoTyreDesc": "Colour-coded dots at each wheel corner show the current pressure. Green means healthy ({good} – {high} {unit}), orange means low ({low} – {good} {unit}) and red means critically low (< {low} {unit}) or over-inflated (> {high} {unit}).",
       "infoDoorsTitle": "Doors & Panels",
-      "infoDoorsDesc": "A lock-open icon appears over any door, the bonnet or the boot that is currently open.",
+      "infoDoorsDesc": "An open door, bonnet, boot or sunroof is drawn open. If the chosen car model has no such part, a lock-open icon appears there instead.",
       "infoLightsTitle": "Lights",
       "infoLightsDesc": "Light beam shapes are drawn when high beam, low beam or sidelights are active.",
       "infoLevelTitle": "Fuel & Battery",

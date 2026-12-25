@@ -378,7 +378,7 @@
       "infoTyreTitle": "Pressão dos pneus",
       "infoTyreDesc": "Pontos coloridos em cada roda mostram a pressão atual. Verde significa normal ({good} – {high} {unit}), laranja significa baixa ({low} – {good} {unit}) e vermelho significa criticamente baixa (< {low} {unit}) ou com pressão excessiva (> {high} {unit}).",
       "infoDoorsTitle": "Portas e tampas",
-      "infoDoorsDesc": "Aparece um ícone de cadeado aberto sobre qualquer porta, o capô ou a bagageira que esteja aberta no momento.",
+      "infoDoorsDesc": "Uma porta, o capô, a bagageira ou o teto de abrir aberto é desenhado aberto. Se o modelo de carro escolhido não tiver essa peça, aparece aí um ícone de fechadura aberta.",
       "infoLightsTitle": "Luzes",
       "infoLightsDesc": "Os feixes de luz são desenhados quando os máximos, os médios ou os mínimos estão ligados.",
       "infoLevelTitle": "Combustível e bateria",

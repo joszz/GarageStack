@@ -61,6 +61,7 @@ const windowRows = switchRows([
   ['rearLeftWindowOpen', 'car-side', 'demo.rearLeft'],
   ['rearRightWindowOpen', 'car-side', 'demo.rearRight'],
 ])
+const sunroof = demo.switchFor('sunRoofOpen')
 const locked = demo.switchFor('isLocked')
 const engine = demo.switchFor('engineRunning')
 const online = demo.switchFor('isAvailable')
@@ -155,6 +156,12 @@ const kilowatts = (value: number) => `${formatNumber(value, 1)} kW`
               v-model="row.model.value"
               :icon="row.icon"
               :label="t(row.label)"
+            />
+            <DetailListSwitch
+              v-if="demo.hasSunroof.value"
+              v-model="sunroof"
+              icon="car-side"
+              :label="t('settings.cards.sunRoof')"
             />
           </div>
         </SettingsSection>

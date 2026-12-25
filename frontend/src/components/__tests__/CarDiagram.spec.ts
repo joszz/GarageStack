@@ -76,6 +76,35 @@ describe('CarDiagram', () => {
     expect(at('.tyre-indicator-line', 'y2')).toStrictEqual([131, 131, 341, 341])
   })
 
+  it('draws the car with what is open standing open, and no badge over it', () => {
+    const wrapper = mountDiagram({
+      driverDoorOpen: true,
+      passengerDoorOpen: false,
+      rearRightDoorOpen: null,
+      trunkOpen: true,
+      bonnetOpen: true,
+      sunroofOpen: true,
+    })
+
+    expect(
+      wrapper.findAll('.car-opening').map((part) => part.attributes('class')?.split('--')[1]),
+    ).toStrictEqual(expect.arrayContaining(['doorFl', 'boot', 'bonnet', 'sunroof']))
+    expect(wrapper.findAll('.car-opening')).toHaveLength(4)
+    expect(wrapper.get('.car-opening--doorFl title').text()).toBe(en.vehicle.doors_detail.driver)
+    expect(wrapper.find('.car-badge').exists()).toBe(false)
+  })
+
+  it('gives an open part the drawing does not have a badge instead', () => {
+    useUiSettingsStore().carModel = 'cyberster'
+    const wrapper = mountDiagram({ driverDoorOpen: true, rearLeftDoorOpen: true })
+
+    expect(wrapper.findAll('.car-opening')).toHaveLength(1)
+    expect(wrapper.findAll('.car-badge')).toHaveLength(1)
+    expect(wrapper.get('.car-badge--doorRl').attributes('title')).toBe(
+      en.vehicle.doors_detail.rearLeft,
+    )
+  })
+
   it('leaves the history dialogs out until one is asked for', () => {
     const wrapper = mountDiagram()
 

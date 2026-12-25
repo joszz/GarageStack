@@ -658,38 +658,74 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
 }
 
-.car-badge--bonnet {
-  top: 25%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.car-badge--trunk {
-  top: 75%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.car-badge--door-fl {
-  top: 45%;
-  left: 37.4%;
-  transform: translate(-50%, -50%);
-}
-
-.car-badge--door-fr {
-  top: 45%;
-  left: 62.6%;
-  transform: translate(-50%, -50%);
-}
-
-.car-badge--door-rl {
+/* The parts a drawing may lack: the Cyberster has two doors, and its roof is down. */
+.car-badge--doorRl {
   top: 56%;
   left: 37.4%;
   transform: translate(-50%, -50%);
 }
 
-.car-badge--door-rr {
+.car-badge--doorRr {
   top: 56%;
   left: 62.6%;
   transform: translate(-50%, -50%);
+}
+
+.car-badge--sunroof {
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Open parts ───────────────────────────────────────────
+   A door, the bonnet, the boot or the sunroof standing open (assets/cars/openings.ts). Each is drawn
+   as it looks open; it starts and ends lying closed, so it swings instead of popping up. */
+
+/* An open door or tailgate reaches past the car's own box. */
+.tyre-diagram__car svg {
+  overflow: visible;
+}
+
+.car-panel {
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--door {
+  transform: rotate(62deg);
+}
+
+:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--scissor {
+  transform: scaleY(2.17) rotate(20deg);
+}
+
+:is(.car-opening-enter-from, .car-opening-leave-to) :is(.car-panel--bonnet, .car-panel--lid) {
+  transform: scaleY(2.5);
+}
+
+:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--hatch {
+  transform: scaleY(0.62);
+}
+
+:is(.car-opening-enter-from, .car-opening-leave-to) .car-panel--sunroof {
+  transform: translateY(-70%);
+  transform-box: fill-box;
+}
+
+/* A stronger contour than the car's own, so a black door or tailgate stands off a dark card. */
+.car-panel :is(.car-svg-body, .car-svg-accent) {
+  stroke: var(--car-outline);
+  stroke-width: 1.3;
+  paint-order: stroke;
+}
+
+/* The mirror goes along with its door. */
+.tyre-diagram__car svg:has(> .car-opening--doorFl) .car-mirror--left,
+.tyre-diagram__car svg:has(> .car-opening--doorFr) .car-mirror--right {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-panel {
+    transition: none;
+  }
 }

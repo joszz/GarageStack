@@ -95,6 +95,7 @@ const carDiagramProps = computed(() => {
     rearRightDoorOpen: s?.rearRightDoorOpen ?? null,
     trunkOpen: s?.trunkOpen ?? null,
     bonnetOpen: s?.bonnetOpen ?? null,
+    sunroofOpen: s?.sunRoofOpen ?? null,
     lightsMainBeam: s?.lightsMainBeam ?? null,
     lightsDippedBeam: s?.lightsDippedBeam ?? null,
     lightsSide: s?.lightsSide ?? null,

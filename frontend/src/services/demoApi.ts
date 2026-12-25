@@ -18,6 +18,8 @@ export interface DemoStatusOverride {
   passengerWindowOpen?: boolean | null
   rearLeftWindowOpen?: boolean | null
   rearRightWindowOpen?: boolean | null
+  /** Only shows on a car that has a sunroof. */
+  sunRoofOpen?: boolean | null
   /** Pulling the cable ends a charge. */
   chargerConnected?: boolean | null
   /** Starting a charge plugs the cable in. */

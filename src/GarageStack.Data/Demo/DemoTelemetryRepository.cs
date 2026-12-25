@@ -221,6 +221,7 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
             if (dto.PassengerWindowOpen.HasValue) current.PassengerWindowOpen = dto.PassengerWindowOpen;
             if (dto.RearLeftWindowOpen.HasValue) current.RearLeftWindowOpen = dto.RearLeftWindowOpen;
             if (dto.RearRightWindowOpen.HasValue) current.RearRightWindowOpen = dto.RearRightWindowOpen;
+            if (dto.SunRoofOpen.HasValue) current.SunRoofOpen = dto.SunRoofOpen;
             if (dto.ChargerConnected.HasValue || dto.IsCharging.HasValue || dto.ChargingType is not null || dto.ChargingPowerKw.HasValue)
                 ApplyCharging(car, current, dto);
             if (dto.LightsMainBeam.HasValue) current.LightsMainBeam = dto.LightsMainBeam;

@@ -42,5 +42,6 @@ public record DemoStatusOverrideDto(
     string? ChargingType = null,
     double? ChargingPowerKw = null,
     bool? Driving = null,
-    double? DrivenOnKm = null
+    double? DrivenOnKm = null,
+    bool? SunRoofOpen = null
 );
