@@ -5,25 +5,30 @@ using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Worker.Services;
 
+/// <summary>
+/// Says when a maintenance item is due soon or overdue, by date or by the car's odometer, and again
+/// every week until the service is logged. Not at night (<see cref="QuietHours"/>).
+/// </summary>
 public class MaintenanceCheckService(
     ILogger<MaintenanceCheckService> logger,
     IServiceScopeFactory scopeFactory,
     IPushSender pushSender,
     IStringLocalizer<NotificationStrings> strings,
-    TimeProvider? clock = null) : PeriodicBackgroundService(logger)
+    TimeProvider time) : PeriodicBackgroundService(logger)
 {
-    private DateTime UtcNow => (clock ?? TimeProvider.System).GetUtcNow().UtcDateTime;
-
     private readonly NotificationCooldownGate _cooldownGate = new(TimeSpan.FromDays(7));
 
     protected override string Name => "Maintenance check";
 
     // No initial delay: a fresh restart checks immediately rather than waiting a full interval
-    // before the first reminder can go out.
+    // before the first reminder can go out. Every six hours, so at least two rounds a day fall
+    // outside the quiet hours, whenever the Worker started.
     protected override TimeSpan Interval => TimeSpan.FromHours(6);
 
     protected override async Task RunOnceAsync(CancellationToken ct)
     {
+        if (QuietHours.AreNow(time)) return;
+
         using var scope = scopeFactory.CreateScope();
         var maintenance = scope.ServiceProvider.GetRequiredService<IMaintenanceRepository>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
@@ -31,6 +36,8 @@ public class MaintenanceCheckService(
         var vehicleRepo = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
 
         var vehicles = await vehicleRepo.GetAllAsync(ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var today = ZoneTime.Today(time);
 
         // One query for every vehicle's items instead of one query per vehicle (mirrors the
         // grouped-lookup pattern PoiPreCachingService already uses for latest-location data).
@@ -42,14 +49,14 @@ public class MaintenanceCheckService(
         {
             if (!itemsByVehicle.TryGetValue(vehicle.Id, out var items) || items.Count == 0) continue;
 
-            var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, UtcNow, ct);
+            var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, now, ct);
 
             foreach (var item in items)
             {
                 var result = MaintenanceDueCalculator.Calculate(
                     item.IntervalKm, item.IntervalMonths,
                     item.LastServiceDate, item.LastServiceOdometerKm,
-                    odometerKm, UtcNow);
+                    odometerKm, today);
 
                 var alert = BuildAlert(item, result, strings);
                 if (alert is null) continue;

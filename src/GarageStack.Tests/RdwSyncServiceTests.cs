@@ -33,7 +33,7 @@ public class RdwSyncServiceTests
     public async Task NewOpenRecall_IsPushedOnce()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient
         {
             Statuses = [new("MGP230061", "O")],
@@ -55,12 +55,33 @@ public class RdwSyncServiceTests
         Assert.Contains("De aardingskabel zit los.", sent.Body);
     }
 
+    // The plate is looked up around the clock; what came of it is told once the night is over.
+    [Fact]
+    public async Task ARecallFoundAtNight_IsPushedInTheMorning()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var time = new FixedTimeProvider(Start.AddHours(-6)) { Zone = TimeZoneInfo.Utc };
+        var client = new FakeRdwClient { Statuses = [new("MGP230061", "O")] };
+        await using var services = RdwTestServices.Build(client, Enabled, time);
+        await RdwTestServices.AddVehicleAsync(services, "HPK98B", ct);
+        var push = new FakePushSender();
+        var service = Service(services, push, Enabled, time);
+
+        await service.RunAsync(ct);
+        Assert.Equal(1, client.StatusRequests);
+        Assert.Empty(push.Sent);
+
+        time.Advance(TimeSpan.FromHours(6));
+        await service.RunAsync(ct);
+        Assert.Equal("rdw-recall-MGP230061", Assert.Single(push.Sent).Category);
+    }
+
     // Repaired is no news, and a recall the API's lookup found is pushed by the Worker's next round.
     [Fact]
     public async Task RecallRepaired_IsNotPushedAgain_ButASecondRecallIs()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient { Statuses = [new("MGP240278", "O")] };
         await using var services = RdwTestServices.Build(client, new RdwOptions { Enabled = true, RefreshHours = 24 }, time);
         var vehicle = await RdwTestServices.AddVehicleAsync(services, "00BLS4", ct);
@@ -88,7 +109,7 @@ public class RdwSyncServiceTests
     public async Task RecallFirstSeenRepaired_IsNotPushed()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient { Statuses = [new("MGP200235", "P")] };
         await using var services = RdwTestServices.Build(client, Enabled, time);
         await RdwTestServices.AddVehicleAsync(services, "00BPJ3", ct);
@@ -103,7 +124,7 @@ public class RdwSyncServiceTests
     public async Task Apk_IsPushedAMonthAndAWeekAhead_AndOnceItRanOut()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         // 40 days from 19 October.
         var client = new FakeRdwClient { Registration = new("MG", "MG4", new DateOnly(2026, 11, 28), true, false) };
         await using var services = RdwTestServices.Build(client, Enabled, time);
@@ -165,7 +186,7 @@ public class RdwSyncServiceTests
     public async Task NotInsured_IsPushed_AndHeldBackOnTheNextRound()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient { Registration = new("MAN", "TGS", null, false, false) };
         await using var services = RdwTestServices.Build(client, Enabled, time);
         await RdwTestServices.AddVehicleAsync(services, "00BLS4", ct);
@@ -185,7 +206,7 @@ public class RdwSyncServiceTests
     public async Task OldLookup_IsNotPushedFrom()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient { Registration = new("MG", "MG4", new DateOnly(2026, 11, 28), true, false) };
         await using var services = RdwTestServices.Build(client, Enabled, time);
         var vehicle = await RdwTestServices.AddVehicleAsync(services, "AB123C", ct);
@@ -203,7 +224,7 @@ public class RdwSyncServiceTests
     public async Task UnknownPlate_IsNotPushedAbout()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         await using var services = RdwTestServices.Build(new FakeRdwClient { Registration = null }, Enabled, time);
         await RdwTestServices.AddVehicleAsync(services, "ZZ999Z", ct);
         var push = new FakePushSender();
@@ -217,7 +238,7 @@ public class RdwSyncServiceTests
     public async Task VehicleWithoutAPlate_IsNotLookedUp()
     {
         var ct = TestContext.Current.CancellationToken;
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         var client = new FakeRdwClient();
         await using var services = RdwTestServices.Build(client, Enabled, time);
         await RdwTestServices.AddVehicleAsync(services, null, ct);
@@ -235,7 +256,7 @@ public class RdwSyncServiceTests
         var handler = new FakeHttpHandler("[]");
         var disabled = new RdwOptions();
         var client = new RdwApiClient(new FakeHttpClientFactory(handler), disabled, NullLogger<RdwApiClient>.Instance);
-        var time = new FixedTimeProvider(Start);
+        var time = new FixedTimeProvider(Start) { Zone = TimeZoneInfo.Utc };
         await using var services = RdwTestServices.Build(client, disabled, time);
         await RdwTestServices.AddVehicleAsync(services, "HPK98B", ct);
         var push = new FakePushSender();

@@ -59,7 +59,7 @@ public static class ReminderEndpoints
         group.MapPost("/{id:int}/done", async (
             HttpContext httpContext, int id, IReminderRepository reminders, CancellationToken ct) =>
         {
-            var today = ZoneTime.DateOf(clock.GetUtcNow().UtcDateTime, clock.LocalTimeZone);
+            var today = ZoneTime.Today(clock);
             var done = await reminders.CompleteAsync(httpContext.ResolvedVehicle().Id, id, today, ct);
             return done is null
                 ? Results.NotFound()

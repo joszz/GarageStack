@@ -34,6 +34,24 @@ public class HousekeepingRepositoryTests
     }
 
     [Fact]
+    public async Task LiveTripLinks_AreRemovedOnceLongExpired_StoppedOnesAmongThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        db.LiveTripLinks.AddRange(
+            new LiveTripLink { VehicleId = 1, TokenHash = "expired", ExpiresAt = Now.AddDays(-2) },
+            new LiveTripLink { VehicleId = 1, TokenHash = "stopped", ExpiresAt = Now.AddDays(-2), StoppedAt = Now.AddDays(-3) },
+            // Its page still says the drive ended.
+            new LiveTripLink { VehicleId = 1, TokenHash = "expired lately", ExpiresAt = Now.AddHours(-3) },
+            new LiveTripLink { VehicleId = 1, TokenHash = "open", ExpiresAt = Now.AddHours(3) });
+        await db.SaveChangesAsync(ct);
+
+        Assert.Equal(2, await new HousekeepingRepository(db).RemoveExpiredLiveTripLinksAsync(Now - LiveTripLink.KeptFor, ct));
+
+        Assert.Equal(["expired lately", "open"], await db.LiveTripLinks.OrderBy(l => l.TokenHash).Select(l => l.TokenHash).ToListAsync(ct));
+    }
+
+    [Fact]
     public async Task DeletedNotifications_AreRemovedOnceOldEnough_AndArchivedOnesKept()
     {
         var ct = TestContext.Current.CancellationToken;

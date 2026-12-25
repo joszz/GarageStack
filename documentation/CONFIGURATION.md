@@ -175,8 +175,8 @@ What uses it:
   zone (`TZ`).
 - **Winter and summer tyres.** When every day of the coming week averages below 7 °C, a
   notification says it is time for winter tyres; once winter tyres are on and every day averages
-  above 7 °C, it is time for summer tyres again. Set which tyres are on under **Settings >
-  Vehicle > Tyres on the car**, or press **Fitted** on the notification; all-season tyres get no
+  above 7 °C in spring or summer, it is time for summer tyres again. Set which tyres are on under
+  **Settings > Vehicle > Tyres on the car**, or press **Fitted** on the notification; all-season tyres get no
   reminders. A season's reminder is not repeated within 60 days.
 
 | Variable | Default | What it does |

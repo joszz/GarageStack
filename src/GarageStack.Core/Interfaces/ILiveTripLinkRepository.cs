@@ -11,8 +11,8 @@ public interface ILiveTripLinkRepository
     /// <summary>The link with this token hash, whatever its state; null when there is none.</summary>
     Task<LiveTripLink?> FindByHashAsync(string tokenHash, CancellationToken ct = default);
 
-    /// <summary>Saves a new link, and drops the car's links that expired before <paramref name="forgetBefore"/>.</summary>
-    Task<LiveTripLink> AddAsync(LiveTripLink link, DateTime forgetBefore, CancellationToken ct = default);
+    /// <summary>Saves a new link. The Worker's housekeeping removes it again once it has long expired.</summary>
+    Task<LiveTripLink> AddAsync(LiveTripLink link, CancellationToken ct = default);
 
     /// <summary>Stops one of the car's links at <paramref name="now"/>. False when the car has no such link.</summary>
     Task<bool> StopAsync(int vehicleId, int id, DateTime now, CancellationToken ct = default);

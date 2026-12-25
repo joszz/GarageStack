@@ -11,7 +11,8 @@ namespace GarageStack.Worker.Services;
 /// <summary>
 /// Keeps each car's RDW lookup current and says when something in it needs attention: a new open
 /// recall (once per recall), the APK a month and a week ahead and once it has run out, and no
-/// insurance on record. With RDW_ENABLED unset it stops at once and asks nothing.
+/// insurance on record. It looks plates up around the clock, and says so once the
+/// <see cref="QuietHours"/> are over. With RDW_ENABLED unset it stops at once and asks nothing.
 /// </summary>
 public class RdwSyncService(
     ILogger<RdwSyncService> logger,
@@ -64,6 +65,8 @@ public class RdwSyncService(
                 info = await refresher.RefreshAsync(vehicle, ct);
 
             if (info is not { Found: true, FetchedAt: { } fetchedAt } || info.LicensePlate != vehicle.LicensePlate) continue;
+
+            if (QuietHours.AreNow(time)) continue;
 
             // Only what the RDW said lately: an APK renewed while the RDW could not be reached
             // must not be reported as running out.

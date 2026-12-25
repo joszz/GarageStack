@@ -6,6 +6,7 @@ namespace GarageStack.Tests;
 public class MaintenanceDueCalculatorTests
 {
     private static readonly DateTime Now = new(2026, 7, 10, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateOnly Today = new(2026, 7, 10);
 
     // ── km-only interval ─────────────────────────────────────────────────────
     [Fact]
@@ -14,7 +15,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: null,
             lastServiceDate: null, lastServiceOdometerKm: 10_000,
-            currentOdometerKm: 15_000, nowUtc: Now);
+            currentOdometerKm: 15_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Ok, result.Status);
     }
@@ -25,7 +26,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: null,
             lastServiceDate: null, lastServiceOdometerKm: 0,
-            currentOdometerKm: 9_000, nowUtc: Now);
+            currentOdometerKm: 9_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.DueSoon, result.Status);
     }
@@ -36,7 +37,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: null,
             lastServiceDate: null, lastServiceOdometerKm: 0,
-            currentOdometerKm: 8_999, nowUtc: Now);
+            currentOdometerKm: 8_999, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Ok, result.Status);
     }
@@ -49,7 +50,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: null,
             lastServiceDate: null, lastServiceOdometerKm: 0,
-            currentOdometerKm: 10_500, nowUtc: Now);
+            currentOdometerKm: 10_500, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
         Assert.Equal(10_000, result.NextDueOdometerKm);
@@ -63,7 +64,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: null, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-1), lastServiceOdometerKm: null,
-            currentOdometerKm: null, nowUtc: Now);
+            currentOdometerKm: null, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Ok, result.Status);
     }
@@ -74,7 +75,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: null, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-11), lastServiceOdometerKm: null,
-            currentOdometerKm: null, nowUtc: Now);
+            currentOdometerKm: null, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.DueSoon, result.Status);
     }
@@ -86,7 +87,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: null, intervalMonths: 12,
             lastServiceDate: lastServiceDate, lastServiceOdometerKm: null,
-            currentOdometerKm: null, nowUtc: Now);
+            currentOdometerKm: null, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
         Assert.Equal(lastServiceDate.AddMonths(12), result.NextDueDate);
@@ -100,12 +101,12 @@ public class MaintenanceDueCalculatorTests
     [InlineData("2026-09-01", "2027-03-01", MaintenanceDueStatus.Overdue, 0)]
     public void MonthsOnly_TurnsOverdueOnTheDueDateItself(string lastService, string today, MaintenanceDueStatus expected, int daysLeft)
     {
-        static DateTime Day(string day) => DateTime.SpecifyKind(DateTime.Parse(day, CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        static DateOnly Day(string day) => DateOnly.Parse(day, CultureInfo.InvariantCulture);
 
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: null, intervalMonths: 6,
-            lastServiceDate: Day(lastService), lastServiceOdometerKm: null,
-            currentOdometerKm: null, nowUtc: Day(today));
+            lastServiceDate: Day(lastService).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), lastServiceOdometerKm: null,
+            currentOdometerKm: null, today: Day(today));
 
         Assert.Equal(expected, result.Status);
         Assert.Equal(daysLeft, result.DaysRemaining);
@@ -118,7 +119,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-1), lastServiceOdometerKm: 0,
-            currentOdometerKm: 10_500, nowUtc: Now);
+            currentOdometerKm: 10_500, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
     }
@@ -129,7 +130,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-13), lastServiceOdometerKm: 0,
-            currentOdometerKm: 1_000, nowUtc: Now);
+            currentOdometerKm: 1_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
     }
@@ -140,7 +141,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-11), lastServiceOdometerKm: 0,
-            currentOdometerKm: 9_000, nowUtc: Now);
+            currentOdometerKm: 9_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.DueSoon, result.Status);
     }
@@ -151,7 +152,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-1), lastServiceOdometerKm: 0,
-            currentOdometerKm: 1_000, nowUtc: Now);
+            currentOdometerKm: 1_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Ok, result.Status);
     }
@@ -163,7 +164,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: null, lastServiceOdometerKm: null,
-            currentOdometerKm: 15_000, nowUtc: Now);
+            currentOdometerKm: 15_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Unknown, result.Status);
     }
@@ -177,7 +178,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-13), lastServiceOdometerKm: null,
-            currentOdometerKm: 5_000, nowUtc: Now);
+            currentOdometerKm: 5_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
         Assert.Null(result.NextDueOdometerKm);
@@ -191,7 +192,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 10_000, intervalMonths: 12,
             lastServiceDate: Now.AddMonths(-1), lastServiceOdometerKm: 0,
-            currentOdometerKm: null, nowUtc: Now);
+            currentOdometerKm: null, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Ok, result.Status);
     }
@@ -203,7 +204,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: null, intervalMonths: 12,
             lastServiceDate: null, lastServiceOdometerKm: 5_000,
-            currentOdometerKm: 10_000, nowUtc: Now);
+            currentOdometerKm: 10_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Unknown, result.Status);
     }
@@ -214,7 +215,7 @@ public class MaintenanceDueCalculatorTests
         var result = MaintenanceDueCalculator.Calculate(
             intervalKm: 5_000, intervalMonths: 6,
             lastServiceDate: Now.AddYears(-5), lastServiceOdometerKm: 0,
-            currentOdometerKm: 200_000, nowUtc: Now);
+            currentOdometerKm: 200_000, today: Today);
 
         Assert.Equal(MaintenanceDueStatus.Overdue, result.Status);
     }

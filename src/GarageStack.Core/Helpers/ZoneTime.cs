@@ -28,6 +28,9 @@ public static class ZoneTime
     public static DateOnly DateOf(DateTime utc, TimeZoneInfo zone) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, zone));
 
+    /// <summary>The date it is now on the server's own clock (TZ).</summary>
+    public static DateOnly Today(TimeProvider time) => DateOf(time.GetUtcNow().UtcDateTime, time.LocalTimeZone);
+
     /// <summary>The UTC instant a local day starts.</summary>
     public static DateTime StartOfDay(DateOnly date, TimeZoneInfo zone) =>
         WallClockToUtc(date.ToDateTime(TimeOnly.MinValue), zone);
