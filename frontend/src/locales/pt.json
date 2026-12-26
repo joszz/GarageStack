@@ -953,6 +953,11 @@
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
     },
+    "drafts": {
+      "save": "Salvar",
+      "undo": "Desfazer alterações",
+      "saved": "Salvo."
+    },
     "autoLock": {
       "label": "Trancar quando ficar destrancado",
       "desc": "O carro não se tranca sozinho quando você se afasta. O GarageStack o tranca depois que o carro informar destrancado por 5 minutos após estacionar, com todas as portas, o porta-malas e o capô fechados. Uma vez por estacionamento, e uma notificação avisa se conseguiu ou não.",
@@ -965,9 +970,6 @@
       "usePhone": "Trancar também quando meu celular se afastar",
       "usePhoneDesc": "Tranca assim que um celular que estava no carro ficar mais longe do que a distância abaixo, sem esperar 5 minutos. Enquanto um celular está no carro (dentro de 30 m), ele não tranca, para você não ficar trancado dentro dele; um celular deixa de contar quando não envia posição por 15 minutos pelo Dawarich, ou por 3 minutos pelo app. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
       "phoneDistance": "Distância do carro",
-      "save": "Salvar",
-      "undo": "Desfazer alterações",
-      "saved": "Salvo.",
       "trigger": {
         "polls": "o carro continuou informando que estava destrancado",
         "phone": "seu celular se afastou dele"
@@ -982,9 +984,6 @@
       "title": "Configurações de {car}",
       "desc": "O nome deste carro no aplicativo, e a capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor padrão, mostrado em cinza. As cores do painel e as notificações seguem esses valores.",
       "noDefault": "Não definido",
-      "save": "Salvar",
-      "undo": "Desfazer alterações",
-      "saved": "Salvo.",
       "fields": {
         "name": "Nome",
         "hvBatteryCapacityKwh": "Capacidade da bateria (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "A placa holandesa do carro, usada para consultar no RDW (órgão de trânsito da Holanda) a data da APK (inspeção veicular), os recalls e o seguro registrados. Somente a placa é enviada ao RDW.",
       "label": "Placa",
       "placeholder": "AB-123-C",
-      "save": "Salvar",
-      "clear": "Remover",
-      "saved": "Salva e consultada no RDW.",
-      "cleared": "Removida."
+      "clear": "Remover"
     },
     "powerTailgate": {
       "label": "Tampa traseira elétrica",

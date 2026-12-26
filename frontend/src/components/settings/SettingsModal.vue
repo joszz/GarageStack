@@ -30,6 +30,7 @@ import PhoneGpsSettings from './PhoneGpsSettings.vue'
 import DeviceSettings from './DeviceSettings.vue'
 import { apiUrl } from '@/services/apiCore'
 import { useConnection } from '@/composables/useConnection'
+import { provideSettingsDrafts } from '@/composables/useSettingsDrafts'
 import type { SettingsTab } from '@/composables/useSettingsDialog'
 import type { ChipOption } from '@/utils/chips'
 import type { ThemeChoice } from '@/stores/settingsShared'
@@ -115,6 +116,22 @@ watch(
   },
   { immediate: true },
 )
+
+// The Vehicle tab's Save. It stays once it has saved, to say so, until another tab is opened.
+const drafts = provideSettingsDrafts()
+const vehiclePanel = useTemplateRef<HTMLElement>('vehiclePanel')
+const showSaveBar = computed(
+  () =>
+    activeTab.value === 'vehicle' &&
+    (drafts.changed.value || drafts.busy.value || drafts.saved.value),
+)
+watch([activeTab, () => props.open], drafts.clearResult)
+
+// The buttons go with the changes, so the keyboard goes on from the tab they were in.
+function undo() {
+  drafts.reset()
+  vehiclePanel.value?.focus({ preventScroll: true })
+}
 
 // Says what each choice does, rather than a switch whose label names the current theme.
 const themeOptions = computed((): ChipOption<ThemeChoice>[] => [
@@ -223,12 +240,19 @@ const languageOptions = [
 
       <div
         :id="`${id}-panel-vehicle`"
+        ref="vehiclePanel"
         role="tabpanel"
         :aria-labelledby="`${id}-tab-vehicle`"
         :hidden="activeTab !== 'vehicle'"
         tabindex="0"
       >
-        <div class="settings-toggles">
+        <!-- One form for the whole tab: Enter in any field saves what the Save below saves. -->
+        <form
+          :id="`${id}-vehicle-form`"
+          class="settings-toggles"
+          novalidate
+          @submit.prevent="drafts.save"
+        >
           <CarModelPicker />
           <CarColorPicker />
           <VehicleTypeSetting />
@@ -244,7 +268,7 @@ const languageOptions = [
             <TyreSetSetting />
             <LicensePlateSetting v-if="rdw.available" />
           </template>
-        </div>
+        </form>
       </div>
 
       <div
@@ -334,5 +358,38 @@ const languageOptions = [
         </div>
       </div>
     </div>
+    <!-- The car's settings that are typed or slid, saved together: only here once one is changed. -->
+    <template v-if="showSaveBar" #footer>
+      <div
+        v-if="drafts.errors.value.length > 0"
+        class="detail-modal__footer-status text-danger text-sm"
+        role="alert"
+      >
+        <p v-for="message in drafts.errors.value" :key="message">{{ message }}</p>
+      </div>
+      <p
+        v-else-if="drafts.saved.value && !drafts.changed.value"
+        class="detail-modal__footer-status text-muted text-sm"
+        role="status"
+      >
+        {{ t('settings.drafts.saved') }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        :disabled="drafts.busy.value || !drafts.changed.value"
+        @click="undo"
+      >
+        {{ t('settings.drafts.undo') }}
+      </button>
+      <button
+        type="submit"
+        :form="`${id}-vehicle-form`"
+        class="btn btn-primary"
+        :disabled="drafts.busy.value || !drafts.changed.value"
+      >
+        {{ t('settings.drafts.save') }}
+      </button>
+    </template>
   </DetailModal>
 </template>

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
@@ -10,6 +10,7 @@ import fr from '@/locales/fr.json'
 import pt from '@/locales/pt.json'
 import ptPT from '@/locales/pt-PT.json'
 import { apiTokensApi } from '@/services/apiTokensApi'
+import { autoLockApi } from '@/services/autoLockApi'
 import { dawarichApi, type DawarichStatus } from '@/services/dawarichApi'
 import type { Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -101,7 +102,7 @@ beforeEach(() => {
   })
 })
 
-async function render(open = true, initialTab: SettingsTab | null = null) {
+async function render(open = true, initialTab: SettingsTab | null = null, stubTeleport = true) {
   const i18n = createI18n({
     legacy: false,
     locale: 'en',
@@ -110,7 +111,7 @@ async function render(open = true, initialTab: SettingsTab | null = null) {
   const wrapper = mount(SettingsModal, {
     props: { open, initialTab },
     attachTo: document.body,
-    global: { plugins: [pinia, i18n], stubs: { Teleport: true, FontAwesomeIcon: true } },
+    global: { plugins: [pinia, i18n], stubs: { Teleport: stubTeleport, FontAwesomeIcon: true } },
   })
   await flushPromises()
   return { wrapper, i18n }
@@ -372,6 +373,95 @@ describe('SettingsModal tabs', () => {
       expect(locale.rdw.notFound).toContain(`${title} > ${tabs.vehicle} > ${licensePlate.title}`)
     },
   )
+})
+
+describe('SettingsModal saving the car', () => {
+  // In the page itself, not in the Teleport stub: that builds the dialog anew, drafts and all, when
+  // its footer comes or goes.
+  const page = new DOMWrapper(document.body)
+  const panelOf = (name: string) => page.get(`[id$="-panel-${name}"]`)
+  const footer = () => page.find('.detail-modal__footer')
+  const button = (text: string) =>
+    footer()
+      .findAll('button')
+      .find((item) => item.text() === text)!
+
+  async function renderCar() {
+    const rdw = useRdwStore(pinia)
+    rdw.available = true
+    const vehicles = useVehicleStore(pinia)
+    vi.spyOn(vehicles, 'fetchSettings').mockResolvedValue()
+    vi.spyOn(autoLockApi, 'get').mockResolvedValue({
+      enabled: false,
+      delayMinutes: 0,
+      usePhone: false,
+      phoneDistanceMeters: 150,
+      lastRunAt: null,
+      lastOutcome: null,
+      lastTrigger: null,
+      lastDetail: null,
+    })
+    await render(true, 'vehicle', false)
+    return {
+      saveSettings: vi.spyOn(vehicles, 'saveSettings').mockResolvedValue(),
+      setLicensePlate: vi.spyOn(rdw, 'setLicensePlate').mockResolvedValue(),
+      name: panelOf('vehicle').get('#vehicle-setting-name'),
+      plate: panelOf('vehicle').get('.nl-plate__input'),
+    }
+  }
+
+  it('has one Save for the whole tab, there only once something is changed', async () => {
+    const { saveSettings, setLicensePlate, name, plate } = await renderCar()
+    expect(footer().exists()).toBe(false)
+    expect(page.findAll('form [type=submit]').length).toBe(
+      panelOf('data').findAll('[type=submit]').length,
+    )
+
+    await name.setValue('Family car')
+    await plate.setValue('AB-123-C')
+    expect(footer().findAll('[type=submit]')).toHaveLength(1)
+    const save = button(en.settings.drafts.save)
+    expect(save.attributes('form')).toBe(panelOf('vehicle').get('form').attributes('id'))
+
+    await panelOf('vehicle').get('form').trigger('submit')
+    await flushPromises()
+    expect(saveSettings).toHaveBeenCalledExactlyOnceWith(car.vin, { name: 'Family car' })
+    expect(setLicensePlate).toHaveBeenCalledOnce()
+  })
+
+  it('stays with the reason when a change is refused', async () => {
+    const { saveSettings, name } = await renderCar()
+    saveSettings.mockRejectedValue(new Error('offline'))
+
+    await name.setValue('Family car')
+    await panelOf('vehicle').get('form').trigger('submit')
+    await flushPromises()
+
+    expect(footer().find('[role=alert]').exists()).toBe(true)
+    expect((name.element as HTMLInputElement).value).toBe('Family car')
+  })
+
+  it('undoes the changes, and leaves the keyboard in the tab', async () => {
+    const { name } = await renderCar()
+
+    await name.setValue('Family car')
+    await button(en.settings.drafts.undo).trigger('click')
+
+    expect((name.element as HTMLInputElement).value).toBe('')
+    expect(footer().exists()).toBe(false)
+    expect(document.activeElement).toBe(panelOf('vehicle').element)
+  })
+
+  it('shows only in the Vehicle tab, which keeps the changes', async () => {
+    const { name } = await renderCar()
+
+    await name.setValue('Family car')
+    await page.get('[data-tab="general"]').trigger('click')
+    expect(footer().exists()).toBe(false)
+
+    await page.get('[data-tab="vehicle"]').trigger('click')
+    expect(footer().exists()).toBe(true)
+  })
 })
 
 describe('SettingsModal without the server', () => {

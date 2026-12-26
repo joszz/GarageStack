@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
+import { useSettingsDraft } from '@/composables/useSettingsDrafts'
 import {
   AUTO_LOCK_LIMITS,
   autoLockApi,
@@ -14,7 +15,8 @@ import SettingsToggle from '../SettingsToggle.vue'
 import RangeControl from '../RangeControl.vue'
 
 // Walk-away locking: the Worker locks the car when it was left unlocked. Kept on the server, which
-// the Worker reads, so the switch saves at once; the finer settings save with their button.
+// the Worker reads, so the switch saves at once; the finer settings save with the dialog's
+// own Save.
 const props = defineProps<{ vin: string }>()
 
 const { t } = useI18n()
@@ -23,9 +25,7 @@ const units = useUnits()
 
 const saved = ref<AutoLock | null>(null)
 const draft = ref<AutoLockSettings | null>(null)
-const busy = ref(false)
 const error = ref<string | null>(null)
-const done = ref(false)
 
 function settingsOf(rule: AutoLock): AutoLockSettings {
   const { enabled, delayMinutes, usePhone, phoneDistanceMeters } = rule
@@ -54,21 +54,9 @@ watch(
   { immediate: true },
 )
 
-async function save(settings: AutoLockSettings) {
-  if (busy.value) return
-  error.value = null
-  done.value = false
-  busy.value = true
-  try {
-    saved.value = await autoLockApi.save(props.vin, settings)
-    reset()
-    done.value = true
-  } catch (e) {
-    error.value = errorMessage(e)
-    reset()
-  } finally {
-    busy.value = false
-  }
+async function store(settings: AutoLockSettings) {
+  saved.value = await autoLockApi.save(props.vin, settings)
+  reset()
 }
 
 // The value being saved, shown until the save ends: then the switch shows what the server holds,
@@ -79,13 +67,6 @@ const enabled = computed({
   get: () => savingEnabled.value ?? draft.value?.enabled ?? false,
   set: (value: boolean) => void toggle(value),
 })
-
-async function toggle(value: boolean) {
-  if (!saved.value || busy.value) return
-  savingEnabled.value = value
-  await save({ ...settingsOf(saved.value), enabled: value })
-  savingEnabled.value = null
-}
 
 const changed = computed(() => {
   const now = draft.value
@@ -98,8 +79,27 @@ const changed = computed(() => {
   )
 })
 
-function submit() {
-  if (draft.value && changed.value) void save(draft.value)
+const { busy: savingDraft } = useSettingsDraft({
+  changed,
+  save: async () => {
+    if (draft.value) await store({ ...draft.value, enabled: enabled.value })
+  },
+  reset,
+})
+
+const busy = computed(() => savingDraft.value || savingEnabled.value !== null)
+
+async function toggle(value: boolean) {
+  if (!saved.value || busy.value) return
+  error.value = null
+  savingEnabled.value = value
+  try {
+    await store({ ...settingsOf(saved.value), enabled: value })
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    savingEnabled.value = null
+  }
 }
 
 const delayText = computed(() =>
@@ -148,7 +148,7 @@ const lastRun = computed(() => {
     :desc="t('settings.autoLock.whenDesc')"
   >
     <template #control>
-      <form class="auto-lock-form" novalidate @submit.prevent="submit">
+      <div class="auto-lock-form">
         <RangeControl
           v-model="draft.delayMinutes"
           icon="clock"
@@ -178,25 +178,7 @@ const lastRun = computed(() => {
           :step="AUTO_LOCK_LIMITS.phoneDistanceMeters.step"
           :disabled="busy"
         />
-        <div class="auto-lock-form__actions">
-          <button type="submit" class="btn btn-primary" :disabled="busy || !changed">
-            {{ t('settings.autoLock.save') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            :disabled="busy || !changed"
-            @click="reset"
-          >
-            {{ t('settings.autoLock.undo') }}
-          </button>
-        </div>
-      </form>
-    </template>
-    <template #note>
-      <p v-if="done && !changed" class="text-muted text-sm" role="status">
-        {{ t('settings.autoLock.saved') }}
-      </p>
+      </div>
     </template>
   </SettingsToggle>
 </template>

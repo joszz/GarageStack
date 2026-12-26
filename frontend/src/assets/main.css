@@ -84,6 +84,7 @@
   --switch-knob: var(--color-text);
   --switch-knob-shadow: none;
   --nav-active-bg: var(--color-surface-2);
+  --menu-hover-bg: color-mix(in srgb, var(--color-primary) 10%, var(--field-bg));
   --btn-hover-filter: brightness(1.15);
   --shadow-pop: rgb(0 0 0 / 50%);
 

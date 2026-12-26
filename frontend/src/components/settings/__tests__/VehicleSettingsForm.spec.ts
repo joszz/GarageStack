@@ -7,6 +7,7 @@ import { ApiError } from '@/services/apiCore'
 import type { Vehicle, VehicleSettings, VehicleType } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { withSettingsDrafts } from '@/composables/__tests__/settingsDraftsHost'
 import VehicleSettingsForm from '../VehicleSettingsForm.vue'
 
 vi.mock('@/composables/useTyrePressureThresholds', () => ({
@@ -82,11 +83,12 @@ beforeEach(() => {
 
 async function render() {
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(VehicleSettingsForm, {
+  const { host, drafts } = withSettingsDrafts(VehicleSettingsForm)
+  const wrapper = mount(host, {
     global: { plugins: [pinia, i18n], stubs: { FontAwesomeIcon: true } },
   })
   await flushPromises()
-  return wrapper
+  return Object.assign(wrapper, { drafts: drafts() })
 }
 
 const field = (wrapper: Awaited<ReturnType<typeof render>>, key: string) =>
@@ -115,13 +117,13 @@ describe('VehicleSettingsForm', () => {
     expect(name.element.value).toBe('')
     expect(name.attributes('placeholder')).toBe('MG HS')
     await name.setValue('  Family car ')
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     expect(save).toHaveBeenLastCalledWith('FAKEVN00000000001', { name: 'Family car' })
 
     store.vehicleSettings = { ...settings, values: { ...settings.values, name: 'Family car' } }
     await flushPromises()
     await name.setValue(' ')
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     expect(save).toHaveBeenLastCalledWith('FAKEVN00000000001', { name: null })
   })
 
@@ -153,7 +155,7 @@ describe('VehicleSettingsForm', () => {
 
     await field(wrapper, 'tyreLowBar').setValue('')
     await field(wrapper, 'hvBatteryCapacityKwh').setValue('21.4')
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     await flushPromises()
 
     expect(save).toHaveBeenCalledExactlyOnceWith('FAKEVN00000000001', {
@@ -170,13 +172,13 @@ describe('VehicleSettingsForm', () => {
 
     expect(field(wrapper, 'tyreLowBar').element.value).toBe('34.8')
     await field(wrapper, 'tyreHighBar').setValue('45')
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     await flushPromises()
 
     expect(save).toHaveBeenCalledExactlyOnceWith('FAKEVN00000000001', { tyreHighBar: 3.103 })
   })
 
-  it('says why saving failed', async () => {
+  it('says why saving failed, and keeps what was typed', async () => {
     const store = setUp('bev')
     vi.spyOn(store, 'saveSettings').mockRejectedValue(
       new ApiError(400, '/api/vehicles/FAKEVN00000000001/settings', {
@@ -186,9 +188,10 @@ describe('VehicleSettingsForm', () => {
     const wrapper = await render()
 
     await field(wrapper, 'tyreLowBar').setValue('3')
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     await flushPromises()
 
-    expect(wrapper.find('[role=alert]').text()).toBe(en.errors.codes.vehicleSettings.tyreOrder)
+    expect(wrapper.drafts.errors.value).toEqual([en.errors.codes.vehicleSettings.tyreOrder])
+    expect(field(wrapper, 'tyreLowBar').element.value).toBe('3')
   })
 })

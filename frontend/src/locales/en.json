@@ -953,6 +953,11 @@
       "phev": "PHEV (Plug-in Hybrid)",
       "bev": "BEV (Full Electric)"
     },
+    "drafts": {
+      "save": "Save",
+      "undo": "Undo changes",
+      "saved": "Saved."
+    },
     "autoLock": {
       "label": "Lock when left unlocked",
       "desc": "The car does not lock itself when you walk away. GarageStack locks it once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. Once per parking, and a notification says it did, or that it could not.",
@@ -965,9 +970,6 @@
       "usePhone": "Also lock when my phone walks away",
       "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. While a phone is at the car (within 30 m), it does not lock, so you are not locked in while you sit in it; a phone no longer counts once it sends no position for 15 minutes through Dawarich, or for 3 minutes from the app. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
       "phoneDistance": "Distance from the car",
-      "save": "Save",
-      "undo": "Undo changes",
-      "saved": "Saved.",
       "trigger": {
         "polls": "the car kept reporting itself unlocked",
         "phone": "your phone moved away from it"
@@ -982,9 +984,6 @@
       "title": "Settings for {car}",
       "desc": "This car's name in the app, and its own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the default, shown greyed out. The dashboard colours and the notifications follow them.",
       "noDefault": "Not set",
-      "save": "Save",
-      "undo": "Undo changes",
-      "saved": "Saved.",
       "fields": {
         "name": "Name",
         "hvBatteryCapacityKwh": "Battery capacity (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "The car's Dutch licence plate, for the APK date, recalls and insurance the RDW has on record. Only the plate is sent to the RDW.",
       "label": "Licence plate",
       "placeholder": "AB-123-C",
-      "save": "Save",
-      "clear": "Remove",
-      "saved": "Saved and looked up at the RDW.",
-      "cleared": "Removed."
+      "clear": "Remove"
     },
     "powerTailgate": {
       "label": "Power tailgate",

@@ -571,14 +571,6 @@
   grid-column: 1 / -1;
 }
 
-.vehicle-settings-form__actions,
-.auto-lock-form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  grid-column: 1 / -1;
-}
-
 /* ── Walk-away locking ───────────────────────────────────── */
 
 /* Its sliders and the phone switch, one under the other at any width. */

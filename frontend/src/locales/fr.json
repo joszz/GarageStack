@@ -953,6 +953,11 @@
       "phev": "PHEV (hybride rechargeable)",
       "bev": "BEV (100\u00A0% électrique)"
     },
+    "drafts": {
+      "save": "Enregistrer",
+      "undo": "Annuler les modifications",
+      "saved": "Enregistré."
+    },
     "autoLock": {
       "label": "Verrouiller en cas d'oubli",
       "desc": "La voiture ne se verrouille pas toute seule quand vous vous éloignez. GarageStack la verrouille dès qu'elle s'est signalée déverrouillée pendant 5 minutes après le stationnement, avec toutes les portes, le coffre et le capot fermés. Une fois par stationnement, et une notification indique que c'est fait, ou que cela a échoué.",
@@ -965,9 +970,6 @@
       "usePhone": "Verrouiller aussi quand mon téléphone s'éloigne",
       "usePhoneDesc": "Verrouille dès qu'un téléphone qui était près de la voiture est plus loin que la distance ci-dessous, sans attendre 5 minutes. Tant qu'un téléphone est près de la voiture (à moins de 30 m), elle ne se verrouille pas, pour que vous ne soyez pas enfermé à bord\u00A0; un téléphone n'est plus pris en compte s'il n'envoie aucune position pendant 15 minutes via Dawarich, ou 3 minutes depuis l'app. Nécessite le GPS du téléphone depuis l'app (ouverte à l'écran) ou un traceur Dawarich lié à cette voiture.",
       "phoneDistance": "Distance de la voiture",
-      "save": "Enregistrer",
-      "undo": "Annuler les modifications",
-      "saved": "Enregistré.",
       "trigger": {
         "polls": "la voiture a continué de se signaler déverrouillée",
         "phone": "votre téléphone s'en est éloigné"
@@ -982,9 +984,6 @@
       "title": "Réglages de {car}",
       "desc": "Le nom de cette voiture dans l'application, et la capacité de batterie, les pressions de pneus, les seuils d'alerte et la durée de climatisation propres à cette voiture. Laissez un champ vide pour la valeur par défaut, affichée en grisé. Les couleurs du tableau de bord et les notifications s'y conforment.",
       "noDefault": "Non défini",
-      "save": "Enregistrer",
-      "undo": "Annuler les modifications",
-      "saved": "Enregistré.",
       "fields": {
         "name": "Nom",
         "hvBatteryCapacityKwh": "Capacité de la batterie (kWh)",
@@ -1003,10 +1002,7 @@
       "desc": "La plaque néerlandaise de la voiture, pour la date d'APK, les rappels et l'assurance connus du RDW. Seule la plaque est envoyée au RDW.",
       "label": "Plaque d'immatriculation",
       "placeholder": "AB-123-C",
-      "save": "Enregistrer",
-      "clear": "Retirer",
-      "saved": "Enregistrée et consultée auprès du RDW.",
-      "cleared": "Retirée."
+      "clear": "Retirer"
     },
     "powerTailgate": {
       "label": "Hayon électrique",
