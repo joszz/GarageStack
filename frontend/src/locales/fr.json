@@ -382,6 +382,8 @@
       "infoLightsDesc": "Les faisceaux lumineux sont dessinés lorsque les feux de route, les feux de croisement ou les feux de position sont allumés.",
       "infoLevelTitle": "Carburant et batterie",
       "infoLevelDesc": "Lorsque les données sont disponibles, le niveau de carburant s'affiche à l'avant et le niveau de la batterie EV à l'arrière du schéma. Touchez l'un d'eux, ou la pression d'un pneu, pour voir les 30 derniers jours.",
+      "infoTemperatureTitle": "Températures",
+      "infoTemperatureDesc": "La température à l'intérieur de la voiture est à gauche et celle à l'extérieur à droite, telles que la voiture les a communiquées en dernier. Un flocon de neige signale {freezing} ou moins à l'extérieur, quand il peut y avoir du verglas. Une température que la voiture ne communique pas est omise.",
       "infoChargingTitle": "Recharge",
       "infoChargingDesc": "Un câble s'affiche sous l'indicateur de batterie quand la borne est branchée\u00A0: il défile en vert pendant la recharge, reste bleu une fois la recharge terminée et devient orange quand la voiture est branchée sans recharger. Tant qu'elle est branchée, un anneau autour de la voiture se remplit à mesure que la batterie approche du niveau où la recharge s'arrête. Au-dessus de la voiture figurent le temps restant, la puissance de recharge et l'heure de fin. Touchez-les pour voir la courbe de puissance, l'énergie ajoutée et un bouton pour l'arrêter.",
       "tyrePosition": {
@@ -399,7 +401,9 @@
     },
     "temperature": {
       "interior": "Temp. intérieure",
-      "exterior": "Temp. extérieure"
+      "exterior": "Temp. extérieure",
+      "inside": "Intérieur",
+      "outside": "Extérieur"
     },
     "doors_detail": {
       "driver": "Conducteur",
@@ -936,7 +940,9 @@
       "cardInfoIcons": "Afficher les icônes d'info",
       "cardInfoIconsDesc": "Ajoute un bouton à côté du titre de chaque page, et sur chaque carte du tableau de bord et des statistiques, qui explique ce qu'elle affiche.",
       "mapBackdrop": "Carte derrière le tableau de bord",
-      "mapBackdropDesc": "Affiche la carte de la voiture sur tout le tableau de bord, avec les cartes par-dessus et la voiture garée à la place de la carte de localisation. Les téléphones gardent la carte de localisation."
+      "mapBackdropDesc": "Affiche la carte de la voiture sur tout le tableau de bord, avec les cartes par-dessus et la voiture garée à la place de la carte de localisation. Les téléphones gardent la carte de localisation.",
+      "temperatures": "Températures sur le tableau de bord",
+      "temperaturesDesc": "Affiche la température intérieure et extérieure à côté de la voiture dessinée, lorsque la voiture les signale."
     },
     "map": {
       "placeNames": "Afficher les noms de lieux",

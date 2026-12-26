@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useUnits } from '@/composables/useUnits'
+import { FREEZING_C } from '@/utils/temperature'
+
+// The temperature in the car and the one outside, beside the car between its tyre labels. Text
+// rather than a bordered label like those, as tapping it does nothing. A car that reports only one
+// of the two shows that one. In whole degrees, which is enough at a glance: the climate card has
+// the exact readings.
+const props = defineProps<{ interior: number | null; exterior: number | null }>()
+
+const { t } = useI18n()
+const units = useUnits()
+
+const degrees = (celsius: number | null) =>
+  units.value.measure('temperature', celsius, { decimals: 0 })
+
+const readouts = computed(() => {
+  const freezing = props.exterior !== null && Math.round(props.exterior) <= FREEZING_C
+  return [
+    {
+      id: 'interior',
+      icon: 'thermometer-half',
+      label: t('vehicle.temperature.inside'),
+      reading: degrees(props.interior),
+      freezing: false,
+    },
+    {
+      id: 'exterior',
+      icon: freezing ? 'snowflake' : 'temperature-low',
+      label: t('vehicle.temperature.outside'),
+      reading: degrees(props.exterior),
+      freezing,
+    },
+  ].filter(({ reading }) => reading !== null)
+})
+</script>
+
+<template>
+  <div
+    v-for="{ id, icon, label, reading, freezing } in readouts"
+    :key="id"
+    class="diagram-temperature"
+    :class="[`diagram-temperature--${id}`, { 'diagram-temperature--freezing': freezing }]"
+  >
+    <span class="diagram-temperature__label">
+      <font-awesome-icon :icon="icon" aria-hidden="true" />
+      {{ label }}
+    </span>
+    <span class="diagram-temperature__value">
+      {{ reading!.value }}
+      <span class="diagram-temperature__unit">{{ reading!.unit }}</span>
+    </span>
+  </div>
+</template>

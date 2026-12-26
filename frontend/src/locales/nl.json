@@ -382,6 +382,8 @@
       "infoLightsDesc": "Lichtbundelvormen worden getekend wanneer groot licht, dimlicht of stadslichten actief zijn.",
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
+      "infoTemperatureTitle": "Temperaturen",
+      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst heeft doorgegeven. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan zijn. Een temperatuur die de auto niet doorgeeft, wordt weggelaten.",
       "infoChargingTitle": "Laden",
       "infoChargingDesc": "Onder de accu-indicator wordt een kabel getoond zodra de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt amber wanneer hij aangesloten is maar niet laadt. Zolang de kabel is aangesloten, wordt een ring rond de auto voller naarmate de accu het niveau nadert waarop het laden stopt. Boven de auto staan de resterende tijd, het laadvermogen en wanneer het laden klaar is. Tik erop voor de vermogenscurve, hoeveel lading er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
@@ -399,7 +401,9 @@
     },
     "temperature": {
       "interior": "Interieurtemperatuur",
-      "exterior": "Buitentemperatuur"
+      "exterior": "Buitentemperatuur",
+      "inside": "Binnen",
+      "outside": "Buiten"
     },
     "doors_detail": {
       "driver": "Bestuurder",
@@ -936,7 +940,9 @@
       "cardInfoIcons": "Info-iconen tonen",
       "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
       "mapBackdrop": "Kaart achter het dashboard",
-      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart."
+      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
+      "temperatures": "Temperaturen op het overzicht",
+      "temperaturesDesc": "Toont de binnen- en buitentemperatuur naast de getekende auto, wanneer de auto die meldt."
     },
     "map": {
       "placeNames": "Plaatsnamen tonen",

@@ -888,6 +888,18 @@ describe('useDashboardSettingsStore', () => {
     expect(useDashboardSettingsStore().mapBackdrop).toBe(true)
   })
 
+  it('shows the temperatures on the overview until they are switched off, and remembers that', async () => {
+    const store = useDashboardSettingsStore()
+    expect(store.showTemperatures).toBe(true)
+
+    store.showTemperatures = false
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+    setActivePinia(createPinia())
+
+    expect(useDashboardSettingsStore().showTemperatures).toBe(false)
+  })
+
   it('leaves the map behind the dashboard as it is on a layout reset, as it is no part of the layout', () => {
     const store = useDashboardSettingsStore()
     store.mapBackdrop = true

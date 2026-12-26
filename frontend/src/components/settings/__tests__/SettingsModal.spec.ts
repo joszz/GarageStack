@@ -497,6 +497,19 @@ describe('SettingsModal appearance', () => {
     expect(settings.mapBackdrop).toBe(false)
   })
 
+  it('switches the temperatures on the overview off and back on', async () => {
+    const { wrapper } = await render()
+    const settings = useDashboardSettingsStore(pinia)
+    const toggle = panel(wrapper, 'general').get('#footer-toggle-temperatures')
+    expect((toggle.element as HTMLInputElement).checked).toBe(true)
+
+    await toggle.setValue(false)
+    expect(settings.showTemperatures).toBe(false)
+
+    await toggle.setValue(true)
+    expect(settings.showTemperatures).toBe(true)
+  })
+
   it('chooses how a phone gets around, the menu button first, as an install starts', async () => {
     const { wrapper } = await render()
     const settings = useUiSettingsStore(pinia)

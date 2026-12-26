@@ -382,6 +382,8 @@
       "infoLightsDesc": "Light beam shapes are drawn when high beam, low beam or sidelights are active.",
       "infoLevelTitle": "Fuel & Battery",
       "infoLevelDesc": "When data is available, the fuel level percentage appears at the front and the EV battery percentage appears at the rear of the diagram. Tap either one, or a tyre's pressure, to see its last 30 days.",
+      "infoTemperatureTitle": "Temperatures",
+      "infoTemperatureDesc": "The temperature in the car is on the left and the one outside on the right, as the car last reported them. A snowflake marks {freezing} or colder outside, when there can be ice. A temperature the car does not report is left out.",
       "infoChargingTitle": "Charging",
       "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected: it flows green while charging, stays blue once the charge is complete and turns amber when plugged in but not charging. While plugged in, a ring around the car fills up as the battery nears the level the charge stops at. Above the car are the time left, the charging power and when the charge will be done. Tap them for the power curve, what the charge added and a button to stop it.",
       "tyrePosition": {
@@ -399,7 +401,9 @@
     },
     "temperature": {
       "interior": "Interior temp",
-      "exterior": "Exterior temp"
+      "exterior": "Exterior temp",
+      "inside": "Inside",
+      "outside": "Outside"
     },
     "doors_detail": {
       "driver": "Driver",
@@ -936,7 +940,9 @@
       "cardInfoIcons": "Show info icons",
       "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
       "mapBackdrop": "Map behind the dashboard",
-      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card."
+      "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card.",
+      "temperatures": "Temperatures on the overview",
+      "temperaturesDesc": "Shows the temperature inside and outside beside the drawn car, when the car reports them."
     },
     "map": {
       "placeNames": "Show place names",

@@ -108,6 +108,8 @@ const carDiagramProps = computed(() => {
     chargerConnected: s?.chargerConnected ?? null,
     isCharging: s?.isCharging ?? null,
     speed: s?.speed ?? null,
+    interiorTemperature: s?.interiorTemperature ?? null,
+    exteriorTemperature: s?.exteriorTemperature ?? null,
   }
 })
 
