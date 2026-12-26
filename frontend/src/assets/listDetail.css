@@ -53,9 +53,18 @@
   list-style: none;
 }
 
+/* The empty item more rows load at (useInfiniteScroll): it takes no room, nor the gap before it. */
+.list-detail__end {
+  margin-top: -0.6rem;
+}
+
 /* ── A row ────────────────────────────────────────────────── */
 
+/* Rows out of view skip layout and paint, so a year of them scrolls like a few: until one has
+   shown, it holds a row's usual height. */
 .list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);

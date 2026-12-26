@@ -317,6 +317,8 @@ describe('useTripLogStore', () => {
       await vi.runAllTimersAsync()
       await run
 
+      // The newest first, as it tops the list.
+      expect(api.resolvePlaces).toHaveBeenNthCalledWith(1, 'VIN1', [2, 1], 'nl')
       expect(api.resolvePlaces).toHaveBeenLastCalledWith('VIN1', [2], 'nl')
       expect(store.entries.every((e) => e.startPlace && e.endPlace)).toBe(true)
     })

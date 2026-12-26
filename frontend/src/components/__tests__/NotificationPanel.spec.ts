@@ -10,29 +10,9 @@ import type { AppNotification } from '@/services/notificationsApi'
 import { ApiError } from '@/services/apiCore'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
+import { scrollToTheEnd } from '@/__tests__/fakeIntersectionObserver'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-
-// jsdom has no IntersectionObserver: this one reports the sentinel in view when a test says so.
-const observers: IntersectionObserverCallback[] = []
-class FakeIntersectionObserver {
-  constructor(callback: IntersectionObserverCallback) {
-    observers.push(callback)
-  }
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
-
-async function scrollToTheEnd() {
-  for (const callback of observers)
-    callback(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as unknown as IntersectionObserver,
-    )
-  await flushPromises()
-}
 
 const notification: AppNotification = {
   id: 1,
@@ -187,6 +167,17 @@ describe('NotificationPanel tabs and bulk actions', () => {
     expect(wrapper.findAll('.notif-item')).toHaveLength(10)
     await scrollToTheEnd()
     expect(wrapper.findAll('.notif-item')).toHaveLength(12)
+    wrapper.unmount()
+  })
+
+  it('stays where the list was scrolled to when one is archived or deleted', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ ...notification, id: i + 10 }))
+    const wrapper = mountPanel({ notifications: many })
+    await flushPromises()
+    await scrollToTheEnd()
+
+    await wrapper.setProps({ notifications: many.slice(1) })
+    expect(wrapper.findAll('.notif-item')).toHaveLength(20)
     wrapper.unmount()
   })
 

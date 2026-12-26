@@ -10,7 +10,6 @@ import { LOG_LEVEL_CHOICES, LOG_SOURCE_CHOICES } from '@/services/logsApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useLogFeed } from '@/composables/useLogFeed'
 import { useScrollSentinel } from '@/composables/useScrollSentinel'
-import { scrollParent } from '@/utils/viewport'
 
 // The API's and the Worker's log files, newest first and a page at a time, to see what happened
 // without a shell on the server.
@@ -32,10 +31,7 @@ const feed = useLogFeed(
 const { entries, sources, loaded, loading, error, hasOlder, loadingOlder, olderError } = feed
 
 // The next older page starts loading a screen before the end of the list shows.
-const { sentinelRef, observe, recheck } = useScrollSentinel(
-  () => void feed.readOlder(),
-  '0px 0px 100% 0px',
-)
+const { sentinelRef, recheck } = useScrollSentinel(() => void feed.readOlder())
 
 const sourceOptions = computed(() =>
   LOG_SOURCE_CHOICES.map((value) => ({
@@ -75,7 +71,6 @@ function onVisibilityChange() {
 
 onMounted(() => {
   void feed.reload()
-  observe(scrollParent(sentinelRef.value))
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 onUnmounted(() => {

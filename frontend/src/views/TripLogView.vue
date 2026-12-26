@@ -45,6 +45,7 @@ import {
 import { useUnits } from '@/composables/useUnits'
 import { useCarLoad } from '@/composables/useCarLoad'
 import { useErrorMessage } from '@/composables/useErrorMessage'
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useListDetail } from '@/composables/useListDetail'
 import { useTripRoute } from '@/composables/useTripRoute'
 import { useTripElevation } from '@/composables/useTripElevation'
@@ -134,6 +135,15 @@ const emptyText = computed(() => {
 
 // Newest first on screen, where the trips still to classify are; the store keeps date order.
 const newestFirst = computed(() => [...listed.value].reverse())
+
+// A year holds over a thousand trips, so the rows are added as the list scrolls. The totals, the
+// search and the detail work on every trip, on screen or not.
+const PAGE_SIZE = 30
+const {
+  displayItems: displayTrips,
+  sentinelRef,
+  reset: resetList,
+} = useInfiniteScroll(newestFirst, PAGE_SIZE)
 
 // Every trip but the newest has a saved trip after it to join with. The newest of a past month
 // may too, in the month after; the server says so when there is none.
@@ -357,6 +367,8 @@ watch(vin, () => {
   closeDetail()
   driverFilter.value = null
 })
+// What lists other trips starts at the top again; a change to a trip leaves the list as it is.
+watch([period, vin, search, driverFilter, onlyFavourites, showHidden, routeId], resetList)
 watch(() => commutePlaces.revision, reloadLog)
 watch(() => drivers.revision, reloadLog)
 // Back from offline: the server's log replaces the saved one.
@@ -534,7 +546,7 @@ async function classifyAll(purpose: TripPurpose) {
       </ul>
       <ul v-else class="list-detail__list">
         <TripLogItem
-          v-for="entry in newestFirst"
+          v-for="entry in displayTrips"
           :key="entry.id"
           :entry="entry"
           :places-shown="placesShown"
@@ -544,6 +556,7 @@ async function classifyAll(purpose: TripPurpose) {
           :selected="selected?.id === entry.id"
           @select="pickTrip(entry.id)"
         />
+        <li ref="sentinelRef" class="list-detail__end" aria-hidden="true" />
       </ul>
 
       <aside

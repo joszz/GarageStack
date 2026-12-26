@@ -20,7 +20,9 @@ public sealed class TripPlaceService(ITripRepository trips, GeocodeService geoco
     public async Task<TripPlacesResult> ResolveAsync(
         int vehicleId, IReadOnlyCollection<long> ids, string language, CancellationToken ct = default)
     {
-        var entries = await trips.GetLogEntriesAsync(vehicleId, ids, ct);
+        // In the order asked for: the geocoder answers only so many a request, first come first served.
+        var byId = (await trips.GetLogEntriesAsync(vehicleId, ids, ct)).ToDictionary(e => e.Id);
+        var entries = ids.Distinct().Where(byId.ContainsKey).Select(id => byId[id]).ToList();
 
         // One point per end still missing, remembering which trip and end it answers for.
         var ends = new List<(int Entry, bool IsStart)>();

@@ -36,8 +36,8 @@ const { t } = useI18n()
 const root = useTemplateRef<HTMLElement>('root')
 const sentinel = useTemplateRef<HTMLElement>('sentinel')
 
-// The list scrolls inside itself and grows as its end comes into view.
-defineExpose({ root, sentinel })
+// The list grows as its end comes near, which the page watches for.
+defineExpose({ sentinel })
 
 // A trip selected from here or from its line on the map is brought into view below the sticky
 // header, without jumping when it is already visible. One selected while the list is still
