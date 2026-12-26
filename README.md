@@ -9,7 +9,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="documentation/screenshots/desktop-dashboard.webp">
-  <img src="documentation/screenshots/desktop-dashboard-driving.webp" alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving" width="1280">
+  <img src="documentation/screenshots/desktop-dashboard-driving.webp" alt="The GarageStack dashboard while the car drives: its speed and the road under it moving, its tyre pressures, temperatures and charge, the car following the road on the map, and cards for the battery, range, doors, windows, climate and today's driving" width="1280">
 </picture>
 
 **[Quick start](#quick-start)** · **[Features](#features)** · **[Screenshots](documentation/screenshots/README.md)** · **[Documentation](documentation/README.md)** · **[Website](https://joszz.github.io/GarageStack/)**
