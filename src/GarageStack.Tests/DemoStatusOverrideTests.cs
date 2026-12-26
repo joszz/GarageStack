@@ -37,6 +37,19 @@ public class DemoStatusOverrideTests
     }
 
     [Fact]
+    public async Task AnUnmeasuredOutsideTemperature_LastsUntilTheNextReading()
+    {
+        var telemetry = new DemoTelemetryRepository();
+
+        var without = await AfterAsync(telemetry, Zs, Nothing with { ExteriorTemperatureUnmeasured = true });
+        Assert.Equal((null, true), (without.ExteriorTemperature, without.ExteriorTemperatureUnmeasured));
+        Assert.True((await AfterAsync(telemetry, Zs, Nothing)).ExteriorTemperatureUnmeasured);
+
+        var again = await AfterAsync(telemetry, Zs, Nothing with { ExteriorTemperature = 0 });
+        Assert.Equal((0.0, false), (again.ExteriorTemperature, again.ExteriorTemperatureUnmeasured));
+    }
+
+    [Fact]
     public async Task StartingACharge_PlugsTheCableIn_AndShowsWhatTheWallBoxGives()
     {
         var telemetry = new DemoTelemetryRepository();

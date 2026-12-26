@@ -234,7 +234,11 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
                 current.ElectricRangeKm = ElectricRangeAt(car, dto.EvSocPercent.Value);
             }
             if (dto.InteriorTemperature.HasValue) current.InteriorTemperature = dto.InteriorTemperature;
-            if (dto.ExteriorTemperature.HasValue) current.ExteriorTemperature = dto.ExteriorTemperature;
+            if (dto.ExteriorTemperature.HasValue || dto.ExteriorTemperatureUnmeasured == true)
+            {
+                current.ExteriorTemperatureUnmeasured = dto.ExteriorTemperature is null;
+                current.ExteriorTemperature = dto.ExteriorTemperature;
+            }
             if (dto.Speed.HasValue) current.Speed = dto.Speed;
             if (dto.IsAvailable.HasValue) current.IsAvailable = dto.IsAvailable;
             if (dto.FuelLevelPercent is { } fuel)

@@ -34,8 +34,9 @@ public interface ITelemetryRepository
     /// The merged state as the dashboard, the widget endpoint and the SignalR live updates show
     /// it: <see cref="GetMergedLatestAsync"/>, with the distance since the last charge worked out
     /// from the odometer for a plug-in car that does not report it
-    /// (<see cref="TelemetrySnapshot.MileageSinceLastChargeCalculated"/>). Nothing else needs that
-    /// figure, so the Worker reads the merged state and never pays for the lookup.
+    /// (<see cref="TelemetrySnapshot.MileageSinceLastChargeCalculated"/>), and without an outside
+    /// temperature the car did not measure (<see cref="TelemetrySnapshot.ExteriorTemperatureUnmeasured"/>).
+    /// Nothing else needs those, so the Worker reads the merged state and never pays for the lookups.
     /// </summary>
     Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);
 

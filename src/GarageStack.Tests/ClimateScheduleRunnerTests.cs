@@ -406,6 +406,48 @@ public class ClimateScheduleRunnerTests : IDisposable
         Assert.Equal(ClimateScheduleOutcome.SkippedTemperature, after.LastRunOutcome);
     }
 
+    // The car sends 0 while parked without having measured it: the reading before it still says mild.
+    [Fact]
+    public async Task AParkedZeroAfterAMildReading_DoesNotRunAColdOnlySchedule()
+    {
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(2), engineRunning: true, exteriorC: 22);
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(1), engineRunning: false, exteriorC: 0);
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Empty(_worker.Car.Sent);
+        Assert.Equal(ClimateScheduleOutcome.SkippedTemperature, after.LastRunOutcome);
+    }
+
+    // With the last measured reading too old to go by, the forecast decides, not the 0.
+    [Fact]
+    public async Task AParkedZeroAfterAnOldMildReading_LeavesItToTheForecast()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Weather.TemperatureC = 12;
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(5), engineRunning: true, exteriorC: 22);
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(1), engineRunning: false, exteriorC: 0);
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Equal(ClimateScheduleOutcome.SkippedTemperature, after.LastRunOutcome);
+        Assert.Single(_worker.Weather.Asked);
+    }
+
+    [Fact]
+    public async Task AParkedZeroInTheCold_RunsAColdOnlySchedule()
+    {
+        await _worker.ParkAsync(52.37, 4.89);
+        _worker.Weather.TemperatureC = 12;
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(9), engineRunning: false, exteriorC: 2);
+        await _worker.AddTelemetryAsync(TimeSpan.FromHours(1), engineRunning: false, exteriorC: 0);
+
+        var after = await RunAsync(s => s.OnlyBelowC = 5);
+
+        Assert.Equal(ClimateScheduleOutcome.Started, after.LastRunOutcome);
+        Assert.Empty(_worker.Weather.Asked);
+    }
+
     [Fact]
     public async Task AnOldMildReading_DoesNotDecideTheRun()
     {

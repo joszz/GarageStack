@@ -383,7 +383,7 @@
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
       "infoTemperatureTitle": "Temperaturen",
-      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst heeft doorgegeven. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan zijn. Een temperatuur die de auto niet doorgeeft, wordt weggelaten.",
+      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst heeft doorgegeven. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan zijn. Een temperatuur die de auto niet doorgeeft, wordt weggelaten. Een streepje betekent dat de auto geen echte meting stuurde.",
       "infoChargingTitle": "Laden",
       "infoChargingDesc": "Onder de accu-indicator wordt een kabel getoond zodra de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt amber wanneer hij aangesloten is maar niet laadt. Zolang de kabel is aangesloten, wordt een ring rond de auto voller naarmate de accu het niveau nadert waarop het laden stopt. Boven de auto staan de resterende tijd, het laadvermogen en wanneer het laden klaar is. Tik erop voor de vermogenscurve, hoeveel lading er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
@@ -403,7 +403,8 @@
       "interior": "Interieurtemperatuur",
       "exterior": "Buitentemperatuur",
       "inside": "Binnen",
-      "outside": "Buiten"
+      "outside": "Buiten",
+      "noReading": "Geen meting"
     },
     "doors_detail": {
       "driver": "Bestuurder",

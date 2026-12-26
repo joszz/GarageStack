@@ -85,7 +85,7 @@ The endpoint returns a flat JSON object. Numeric fields are `null` when the vehi
 | `anyWindowOpen` | string | `"Open"` if any window or sunroof is open, otherwise `"Closed"` (never null) |
 | `batteryVoltage` | number | 12V auxiliary battery voltage (V) |
 | `interiorTemperature` | number | Interior temperature (°C) |
-| `exteriorTemperature` | number | Exterior temperature (°C) |
+| `exteriorTemperature` | number | Exterior temperature (°C), null when the parked car sent a 0 it had not measured |
 | `tyrePressureFrontLeft` | number | Front-left tyre pressure (bar) |
 | `tyrePressureFrontRight` | number | Front-right tyre pressure (bar) |
 | `tyrePressureRearLeft` | number | Rear-left tyre pressure (bar) |

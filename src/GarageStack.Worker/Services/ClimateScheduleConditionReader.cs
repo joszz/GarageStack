@@ -2,6 +2,7 @@ using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
+using GarageStack.Data.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarageStack.Worker.Services;
@@ -39,11 +40,7 @@ public sealed class ClimateScheduleConditionReader(IServiceScopeFactory scopeFac
         // Not the merged snapshot's value, which can be any age: only a recent reading counts.
         var since = time.GetUtcNow().UtcDateTime - ExteriorReadingMaxAge;
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var readingC = await db.TelemetrySnapshots.AsNoTracking()
-            .Where(s => s.VehicleId == schedule.VehicleId && s.RecordedAt >= since && s.ExteriorTemperature != null)
-            .OrderByDescending(s => s.RecordedAt)
-            .Select(s => s.ExteriorTemperature)
-            .FirstOrDefaultAsync(ct);
+        var readingC = await db.TelemetrySnapshots.GetOutsideTemperatureAsync(schedule.VehicleId, since, ct);
 
         var forecastC = readingC is null ? await ForecastTemperatureAsync(db, schedule.VehicleId, latest, runUtc, ct) : null;
         return new(ClimateScheduleConditions.SkipReason(schedule, latest?.EngineRunning, readingC ?? forecastC), forecastC);

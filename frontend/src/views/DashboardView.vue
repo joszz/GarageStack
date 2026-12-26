@@ -110,6 +110,7 @@ const carDiagramProps = computed(() => {
     speed: s?.speed ?? null,
     interiorTemperature: s?.interiorTemperature ?? null,
     exteriorTemperature: s?.exteriorTemperature ?? null,
+    exteriorUnmeasured: s?.exteriorTemperatureUnmeasured === true,
   }
 })
 
