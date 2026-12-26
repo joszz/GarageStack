@@ -41,7 +41,7 @@ export interface TripPlaceLookup {
 /**
  * Looks up the addresses the trips are still missing, a batch per round with a pause between
  * rounds, until every one is known or given up on. The server keeps what it finds, so a trip is
- * looked up only once. Resolves to false when the deployment has geocoding switched off; a
+ * looked up only once. The newest trips go first, as they top the list. Resolves to false when the deployment has geocoding switched off; a
  * request that fails outright rejects.
  */
 export async function lookUpTripPlaces(
@@ -57,7 +57,8 @@ export async function lookUpTripPlaces(
   await resolveInRounds<TripLogEntry>(
     {
       active: lookup.active,
-      nextBatch: () => lookup.entries().filter(wanted).slice(0, MAX_TRIPS_PER_PLACES_REQUEST),
+      nextBatch: () =>
+        lookup.entries().filter(wanted).slice(-MAX_TRIPS_PER_PLACES_REQUEST).reverse(),
       ask: async (batch) => {
         const result = await tripLogApi.resolvePlaces(
           vin,

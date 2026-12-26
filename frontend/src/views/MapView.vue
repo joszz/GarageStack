@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed, ref, watch, nextTick, useTemplateRef } from 'vue'
+import { onMounted, computed, ref, watch, useTemplateRef } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -170,8 +170,11 @@ const {
   displayItems: displayTrips,
   reset: resetTripScroll,
   showAtLeast: showTripsAtLeast,
-  observe: observeTrips,
-} = useInfiniteScroll(newestFirstTrips, LOAD_MORE_SIZE)
+} = useInfiniteScroll(
+  newestFirstTrips,
+  LOAD_MORE_SIZE,
+  computed(() => sidebar.value?.sentinel ?? null),
+)
 
 function realIndex(newestFirstIdx: number): number {
   return shownTrips.value.length - 1 - newestFirstIdx
@@ -459,9 +462,6 @@ onMounted(async () => {
       fetchShownTrips(vin.value),
     ])
   }
-  nextTick(() => {
-    observeTrips(sidebar.value?.root ?? null, sidebar.value?.sentinel ?? null)
-  })
 })
 </script>
 

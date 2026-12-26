@@ -13,6 +13,7 @@ import {
   type Vehicle,
   type VehicleType,
 } from '@/services/vehicleApi'
+import { scrollToTheEnd } from '@/__tests__/fakeIntersectionObserver'
 import { InlineTeleport } from '@/__tests__/inlineTeleport'
 
 const replace = vi.fn<(to: unknown) => Promise<void>>()
@@ -174,6 +175,24 @@ describe('ChargeHistoryView', () => {
       `${en.chargeHistory.batteryEnergyGained} 56.0`,
       `${en.chargeHistory.timeCharging} 1h 0m`,
     ])
+  })
+
+  it('adds the rows as the list scrolls, with the totals over every session', async () => {
+    vi.mocked(vehicleApi.chargeSessions).mockResolvedValue(
+      Array.from({ length: 40 }, (_, i) =>
+        session(
+          new Date(2026, 9, 19, -i).toISOString(),
+          new Date(2026, 9, 19, -i, 30).toISOString(),
+        ),
+      ),
+    )
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.findAll('.item-stub')).toHaveLength(30)
+    expect(wrapper.find('.summary').text()).toBe('Sessions 40')
+    await scrollToTheEnd()
+    expect(wrapper.findAll('.item-stub')).toHaveLength(40)
   })
 
   it('explains each total behind its info button', async () => {

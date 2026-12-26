@@ -1,6 +1,7 @@
 // Applied before every test file via vitest.config.ts setupFiles.
 // Defines browser APIs that jsdom does not implement.
 import { vi } from 'vitest'
+import { FakeIntersectionObserver } from './__tests__/fakeIntersectionObserver'
 
 // The region comes from the machine's time zone, which differs between a laptop and CI, so every
 // test runs in the Netherlands. region.spec imports the real detection to test it.
@@ -28,4 +29,11 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
   writable: true,
   configurable: true,
   value: () => {},
+})
+
+// jsdom has no IntersectionObserver either: scrollToTheEnd in this fake's file moves a list on.
+Object.defineProperty(window, 'IntersectionObserver', {
+  writable: true,
+  configurable: true,
+  value: FakeIntersectionObserver,
 })

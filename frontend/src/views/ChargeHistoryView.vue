@@ -20,6 +20,7 @@ import { formatNumber } from '@/utils/format'
 import { formatDurationMs } from '@/utils/tripRows'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useListDetail } from '@/composables/useListDetail'
 import { useChargePower } from '@/composables/useChargePower'
 import { useRoomBelow } from '@/composables/useRoomBelow'
@@ -67,6 +68,14 @@ const totalTime = computed(() => {
   )
   return ms > 0 ? formatDurationMs(ms, t) : null
 })
+
+// The rows are added as the list scrolls; the totals and the detail work on every session.
+const PAGE_SIZE = 30
+const {
+  displayItems: displaySessions,
+  sentinelRef,
+  reset: resetList,
+} = useInfiniteScroll(sessions, PAGE_SIZE)
 
 // ── The session shown in detail ───────────────────────────
 
@@ -134,6 +143,7 @@ async function load(): Promise<void> {
 // Another period or car lists other sessions: the newest of those, not one picked before.
 function reload() {
   closeDetail()
+  resetList()
   void load()
 }
 
@@ -218,13 +228,14 @@ watch(charges, (now) => {
     <div v-else class="list-detail">
       <ol class="list-detail__list charge-history-list">
         <ChargeSessionItem
-          v-for="session in sessions"
+          v-for="session in displaySessions"
           :key="session.startedAt"
           :session="session"
           :energy-context="energyContext"
           :selected="selected === session"
           @select="pick(session.startedAt)"
         />
+        <li ref="sentinelRef" class="list-detail__end" aria-hidden="true" />
       </ol>
 
       <aside
