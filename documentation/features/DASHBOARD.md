@@ -1,6 +1,6 @@
 # Dashboard
 
-![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](../screenshots/desktop-dashboard.webp)
+![The dashboard: the car on the road with its speed, tyre pressures, temperatures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](../screenshots/desktop-dashboard.webp)
 
 The car's latest state, live. It shows the cards that fit your car: hybrid (HEV), plug-in hybrid (PHEV) or full electric (BEV).
 

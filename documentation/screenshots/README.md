@@ -10,7 +10,7 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ### Dashboard
 
-![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
+![The dashboard: the car on the road with its speed, tyre pressures, temperatures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
 ### Driving
 
