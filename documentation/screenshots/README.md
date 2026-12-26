@@ -72,7 +72,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Planner
 
-![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules and the maintenance items](desktop-planner.webp)
+![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules, with a Skip button for the next run, and the maintenance items](desktop-planner.webp)
 
 A climate schedule can start a while before the car usually leaves a saved place, learned from its trips.
 
