@@ -8,6 +8,7 @@ import CarLightBeams from './carDiagram/CarLightBeams.vue'
 import ChargeOverlay from './carDiagram/ChargeOverlay.vue'
 import LevelBadge from './carDiagram/LevelBadge.vue'
 import SpeedGauge from './carDiagram/SpeedGauge.vue'
+import TemperatureReadouts from './carDiagram/TemperatureReadouts.vue'
 import TyreIndicators from './carDiagram/TyreIndicators.vue'
 import TyreLabels from './carDiagram/TyreLabels.vue'
 import { CAR_DRAWINGS, type CarOpening } from '@/assets/cars'
@@ -15,13 +16,16 @@ import type { ChargingNow } from '@/composables/useChargingNow'
 import type { LevelKind } from '@/composables/useStatisticsCharts'
 import { useTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
 import { useUnits } from '@/composables/useUnits'
+import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { evLevelVariant, fuelLevelVariant, type LevelVariant } from '@/utils/levels'
+import { FREEZING_C } from '@/utils/temperature'
 
 const { t } = useI18n()
 const tyreThresholds = useTyrePressureThresholds()
 const units = useUnits()
 const settings = useUiSettingsStore()
+const dashboardSettings = useDashboardSettingsStore()
 
 // Tapping a tyre's pressure opens its history, and tapping the fuel or battery level its own.
 // The level stays set after closing, so the dialog keeps its title while it fades out.
@@ -73,6 +77,8 @@ const props = defineProps<{
   chargerConnected?: boolean | null
   isCharging?: boolean | null
   speed?: number | null
+  interiorTemperature?: number | null
+  exteriorTemperature?: number | null
   /** The charge at the cable, for the charge ring and its words above the car. Null hides them. */
   charge?: ChargingNow | null
 }>()
@@ -96,6 +102,8 @@ const tyreLegendParams = computed(() => {
     unit: u.symbol('pressure'),
   }
 })
+
+const freezingPoint = computed(() => units.value.format('temperature', FREEZING_C, { decimals: 0 }))
 
 // What stands open on the car, each by what to call it.
 const openParts = computed(() => {
@@ -202,6 +210,15 @@ const motionBlurAmount = computed(() => {
           </p>
           <p class="card-info-desc">{{ t('vehicle.diagram.infoLevelDesc') }}</p>
         </div>
+        <div v-if="dashboardSettings.showTemperatures" class="card-info-section">
+          <p class="card-info-section__title">
+            <font-awesome-icon icon="thermometer-half" />
+            {{ t('vehicle.diagram.infoTemperatureTitle') }}
+          </p>
+          <p class="card-info-desc">
+            {{ t('vehicle.diagram.infoTemperatureDesc', { freezing: freezingPoint }) }}
+          </p>
+        </div>
         <div class="card-info-section">
           <p class="card-info-section__title">
             <font-awesome-icon icon="plug" />
@@ -218,7 +235,10 @@ const motionBlurAmount = computed(() => {
       </p>
 
       <div class="tyre-diagram__wrap">
-        <div class="tyre-car-wrap" :class="`tyre-car-wrap--charge-${chargeTone}`">
+        <div
+          class="tyre-car-wrap"
+          :class="[`tyre-car-wrap--charge-${chargeTone}`, { 'tyre-car-wrap--moving': isMoving }]"
+        >
           <!--
           ViewBox: -40 0 420 480  (widened by 40 px each side; car stays at x=170 = 50%)
           Car: nested SVG of the chosen drawing (assets/cars), whose box of 108 by 208 is
@@ -339,6 +359,12 @@ const motionBlurAmount = computed(() => {
           </svg>
 
           <TyreLabels :pressures="tyrePressures" @select="openTyreHistory" />
+
+          <TemperatureReadouts
+            v-if="dashboardSettings.showTemperatures"
+            :interior="interiorTemperature ?? null"
+            :exterior="exteriorTemperature ?? null"
+          />
 
           <!-- Open parts the drawing does not have, each where it would be -->
           <div

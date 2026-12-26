@@ -6,6 +6,7 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { CAR_DRAWINGS } from '@/assets/cars'
 import type { ChargingNow } from '@/composables/useChargingNow'
+import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import CarDiagram from '../CarDiagram.vue'
 
@@ -233,6 +234,24 @@ describe('CarDiagram while plugged in', () => {
 
     const plugged = mountDiagram({ evSocPercent: 62, chargerConnected: true, isCharging: false })
     expect(plugged.find('.tyre-car-wrap').classes()).toContain('tyre-car-wrap--charge-complete')
+  })
+
+  it('shows the temperatures the car reports, on a plate while it drives', async () => {
+    const wrapper = mountDiagram()
+    expect(wrapper.find('.diagram-temperature').exists()).toBe(false)
+
+    await wrapper.setProps({ interiorTemperature: 21, exteriorTemperature: 14 })
+    expect(wrapper.findAll('.diagram-temperature')).toHaveLength(2)
+    expect(wrapper.find('.tyre-car-wrap--moving').exists()).toBe(false)
+
+    await wrapper.setProps({ speed: 30 })
+    expect(wrapper.find('.tyre-car-wrap--moving .diagram-temperature').exists()).toBe(true)
+  })
+
+  it('leaves the temperatures out once they are switched off', () => {
+    useDashboardSettingsStore().showTemperatures = false
+    const wrapper = mountDiagram({ interiorTemperature: 21, exteriorTemperature: 14 })
+    expect(wrapper.find('.diagram-temperature').exists()).toBe(false)
   })
 
   it('gives the diagram to the speedometer and the road while the car moves', () => {

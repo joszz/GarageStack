@@ -359,6 +359,84 @@
   top: 88%;
 }
 
+/* ── Temperatures ────────────────────────────────────────── */
+
+/* In the car on the left and outside on the right, level with the cabin and centred in the room
+   between the car's side and the card's edge, or the charge ring's. An open door ends just short of
+   them. */
+.diagram-temperature {
+  position: absolute;
+  top: 49.15%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.2rem 0.35rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  border-radius: var(--field-radius);
+  transform: translate(-50%, -50%);
+}
+
+/* On the road, dark in both themes, they get a plate of frosted glass, as the cards over a map
+   have, with the road going by under it. Its labels take the full text colour, as the muted one is
+   too faint on it. No plate while parked, where it would cover the tip of an open door. */
+.tyre-car-wrap--moving .diagram-temperature {
+  --color-text-muted: var(--color-text);
+
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+}
+
+.diagram-temperature--interior {
+  left: 15%;
+}
+
+.diagram-temperature--exterior {
+  left: 85%;
+}
+
+.diagram-temperature__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.diagram-temperature__value {
+  font-size: clamp(1rem, 6cqi, 1.25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagram-temperature__unit {
+  font-size: 0.65em;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* On the narrowest phones a long label ("Extérieur") would touch an open door. Not on the road,
+   where the plates would run over its edge. */
+@container (width < 18rem) {
+  .diagram-temperature__label {
+    font-size: 0.65rem;
+  }
+
+  .tyre-car-wrap:not(.tyre-car-wrap--moving) .diagram-temperature--interior {
+    left: 12.5%;
+  }
+
+  .tyre-car-wrap:not(.tyre-car-wrap--moving) .diagram-temperature--exterior {
+    left: 87.5%;
+  }
+}
+
+.diagram-temperature--freezing .diagram-temperature__label svg {
+  color: var(--color-info-text);
+}
+
 /* ── Charging cable animation ─────────────────────────────── */
 
 .charge-entry-glow {

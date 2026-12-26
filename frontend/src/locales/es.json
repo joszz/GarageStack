@@ -382,6 +382,8 @@
       "infoLightsDesc": "Las formas del haz de luz se dibujan cuando las luces altas, las luces bajas o las luces de posición están activas.",
       "infoLevelTitle": "Combustible y batería",
       "infoLevelDesc": "Cuando hay datos disponibles, el porcentaje del nivel de combustible aparece en la parte delantera y el porcentaje de la batería del EV aparece en la parte posterior del diagrama. Toque uno de ellos o la presión de un neumático para ver sus últimos 30 días.",
+      "infoTemperatureTitle": "Temperaturas",
+      "infoTemperatureDesc": "La temperatura dentro del coche está a la izquierda y la de fuera a la derecha, según lo informó el coche por última vez. Un copo de nieve marca {freezing} o menos en el exterior, cuando puede haber hielo. Si el coche no informa de una temperatura, no se muestra.",
       "infoChargingTitle": "Cargando",
       "infoChargingDesc": "Se muestra un cable debajo del indicador de batería cuando el cargador está conectado: fluye en verde mientras carga, se mantiene en azul cuando la carga está completa y se vuelve ámbar si hay cable conectado pero no está cargando. Mientras haya cable conectado, un anillo alrededor del coche se va llenando a medida que la batería se acerca al nivel en el que se detiene la carga. Encima del coche están el tiempo restante, la potencia de carga y cuándo terminará la carga. Toca para ver la curva de potencia, lo que se ha añadido en la carga y un botón para detenerla.",
       "tyrePosition": {
@@ -399,7 +401,9 @@
     },
     "temperature": {
       "interior": "Temperatura interior",
-      "exterior": "Temperatura exterior"
+      "exterior": "Temperatura exterior",
+      "inside": "Interior",
+      "outside": "Exterior"
     },
     "doors_detail": {
       "driver": "Conductor",
@@ -936,7 +940,9 @@
       "cardInfoIcons": "Mostrar iconos de información",
       "cardInfoIconsDesc": "Añade junto al título de cada página, y a cada tarjeta del panel y de las estadísticas, un botón que explica lo que muestra.",
       "mapBackdrop": "Mapa detrás del panel",
-      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación."
+      "mapBackdropDesc": "Muestra el mapa del coche en todo el panel, con las tarjetas encima y el coche aparcado donde estaba la tarjeta de ubicación. En los teléfonos se mantiene la tarjeta de ubicación.",
+      "temperatures": "Temperaturas en el resumen",
+      "temperaturesDesc": "Muestra la temperatura interior y exterior junto al coche dibujado, cuando el coche las informa."
     },
     "map": {
       "placeNames": "Mostrar nombres de lugares",

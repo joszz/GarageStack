@@ -219,6 +219,12 @@ const languageOptions = [
               :desc="t('settings.dashboard.mapBackdropDesc')"
               input-id="footer-toggle-map-backdrop"
             />
+            <SettingsToggle
+              v-model="dashboardSettings.showTemperatures"
+              :label="t('settings.dashboard.temperatures')"
+              :desc="t('settings.dashboard.temperaturesDesc')"
+              input-id="footer-toggle-temperatures"
+            />
           </div>
         </SettingsSection>
 

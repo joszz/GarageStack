@@ -382,6 +382,8 @@
       "infoLightsDesc": "Os feixes de luz são desenhados quando os máximos, os médios ou os mínimos estão ligados.",
       "infoLevelTitle": "Combustível e bateria",
       "infoLevelDesc": "Quando há dados disponíveis, a percentagem de combustível aparece à frente e a percentagem da bateria do EV aparece na traseira do diagrama. Toque em qualquer uma delas, ou na pressão de um pneu, para ver os últimos 30 dias.",
+      "infoTemperatureTitle": "Temperaturas",
+      "infoTemperatureDesc": "A temperatura no carro fica à esquerda e a de fora à direita, conforme o carro as indicou por último. Um floco de neve assinala {freezing} ou menos lá fora, quando pode haver gelo. Uma temperatura que o carro não indica fica de fora.",
       "infoChargingTitle": "Carregamento",
       "infoChargingDesc": "É mostrado um cabo por baixo do indicador da bateria quando o carregador está ligado: corre a verde enquanto carrega, mantém-se azul quando a carga está completa e passa a âmbar quando o cabo está ligado mas não está a carregar. Com o cabo ligado, um anel à volta do carro enche-se à medida que a bateria se aproxima do nível em que a carga é interrompida. Acima do carro estão o tempo restante, a potência de carregamento e a hora em que a carga termina. Toque neles para ver a curva de potência, o que a carga adicionou e um botão para a parar.",
       "tyrePosition": {
@@ -399,7 +401,9 @@
     },
     "temperature": {
       "interior": "Temp. interior",
-      "exterior": "Temp. exterior"
+      "exterior": "Temp. exterior",
+      "inside": "Interior",
+      "outside": "Exterior"
     },
     "doors_detail": {
       "driver": "Condutor",
@@ -936,7 +940,9 @@
       "cardInfoIcons": "Mostrar ícones de informação",
       "cardInfoIconsDesc": "Adiciona ao lado do título de cada página, e a cada cartão do painel e das estatísticas, um botão que explica o que mostra.",
       "mapBackdrop": "Mapa atrás do painel",
-      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No telemóvel, o cartão de localização mantém-se."
+      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No telemóvel, o cartão de localização mantém-se.",
+      "temperatures": "Temperaturas no resumo",
+      "temperaturesDesc": "Mostra a temperatura interior e exterior ao lado do carro desenhado, quando o carro as informa."
     },
     "map": {
       "placeNames": "Mostrar nomes de lugares",
