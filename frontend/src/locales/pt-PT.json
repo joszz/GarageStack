@@ -383,7 +383,7 @@
       "infoLevelTitle": "Combustível e bateria",
       "infoLevelDesc": "Quando há dados disponíveis, a percentagem de combustível aparece à frente e a percentagem da bateria do EV aparece na traseira do diagrama. Toque em qualquer uma delas, ou na pressão de um pneu, para ver os últimos 30 dias.",
       "infoTemperatureTitle": "Temperaturas",
-      "infoTemperatureDesc": "A temperatura no carro fica à esquerda e a de fora à direita, conforme o carro as indicou por último. Um floco de neve assinala {freezing} ou menos lá fora, quando pode haver gelo. Uma temperatura que o carro não indica fica de fora.",
+      "infoTemperatureDesc": "A temperatura no carro fica à esquerda e a de fora à direita, conforme o carro as indicou por último. Um floco de neve assinala {freezing} ou menos lá fora, quando pode haver gelo. Uma temperatura que o carro não indica fica de fora. Um traço indica que o carro não enviou uma leitura real.",
       "infoChargingTitle": "Carregamento",
       "infoChargingDesc": "É mostrado um cabo por baixo do indicador da bateria quando o carregador está ligado: corre a verde enquanto carrega, mantém-se azul quando a carga está completa e passa a âmbar quando o cabo está ligado mas não está a carregar. Com o cabo ligado, um anel à volta do carro enche-se à medida que a bateria se aproxima do nível em que a carga é interrompida. Acima do carro estão o tempo restante, a potência de carregamento e a hora em que a carga termina. Toque neles para ver a curva de potência, o que a carga adicionou e um botão para a parar.",
       "tyrePosition": {
@@ -403,7 +403,8 @@
       "interior": "Temp. interior",
       "exterior": "Temp. exterior",
       "inside": "Interior",
-      "outside": "Exterior"
+      "outside": "Exterior",
+      "noReading": "Sem leitura"
     },
     "doors_detail": {
       "driver": "Condutor",

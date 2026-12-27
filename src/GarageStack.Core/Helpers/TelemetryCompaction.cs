@@ -8,7 +8,8 @@ namespace GarageStack.Core.Helpers;
 /// nothing reads the finer detail. Each window keeps its last row, filled in with the newest earlier
 /// value of every field that row lacks. "The latest reading at or before a moment" (the odometer,
 /// the last position, the current state) therefore gives the same answer at the end of every window
-/// as before, and never a reading from later on.
+/// as before, and never a reading from later on. The one exception is a parked car's unmeasured 0
+/// outside (<see cref="OutsideTemperature"/>), which leaves the window's last measured temperature in place.
 /// </summary>
 public static class TelemetryCompaction
 {
@@ -52,11 +53,15 @@ public static class TelemetryCompaction
         foreach (var group in Groups(rows.OrderBy(r => r.RecordedAt).ThenBy(r => r.Id)))
         {
             var kept = group[^1];
+            // Read before the fold, which mixes one row's temperature with another's engine state.
+            var outside = OutsideTemperature.Newest(group);
             for (var i = group.Count - 2; i >= 0; i--)
             {
                 TelemetryFields.ApplyFirstNonNullFields(kept, group[i]);
                 folded.Add(group[i]);
             }
+
+            kept.ExteriorTemperature = outside;
         }
 
         return folded;

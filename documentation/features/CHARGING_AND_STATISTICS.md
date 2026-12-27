@@ -46,7 +46,7 @@ The cards can be dragged into another order, and switched off one by one.
 
 ### Two charts worth knowing
 
-- **Consumption by outside temperature** shows how much more the car uses in winter: L/100 km on a plain hybrid, kWh/100 km on a plug-in car, in steps of five degrees. A bar needs at least 5 km of driving, so a longer period fills more of them.
+- **Consumption by outside temperature** shows how much more the car uses in winter: L/100 km on a plain hybrid, kWh/100 km on a plug-in car, in steps of five degrees. A bar needs at least 5 km of driving, so a longer period fills more of them. An MG4 EV Urban often sends 0 °C while parked without having measured it; that is left out here and for the climate schedules, unless the reading before it was below 10 °C.
 - **12V battery** shows the lowest voltage of each day with the engine off, against the warning level. While driving, the car holds it near 14 V, which says nothing about the battery.
 
 ## Year in review

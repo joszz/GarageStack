@@ -112,6 +112,8 @@ export interface TelemetrySnapshot {
   powerUsageSinceLastChargeCalculated?: boolean
   /** True when the car reports its rated electric range and the API worked the range out from the state of charge. */
   electricRangeEstimated?: boolean
+  /** True when the parked car sent a 0 outside without measuring it; exteriorTemperature is null then. */
+  exteriorTemperatureUnmeasured?: boolean
   hvVoltage: number | null
   hvCurrent: number | null
   hvPower: number | null

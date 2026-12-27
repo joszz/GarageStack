@@ -54,6 +54,8 @@ const props = defineProps<{
   remoteTemperature: number | null
   interiorTemperature: number | null
   exteriorTemperature: number | null
+  /** The car sent an outside temperature it did not measure: the row stays, without a figure. */
+  exteriorUnmeasured?: boolean
   heatedSeatFrontLeft: number | null
   heatedSeatFrontRight: number | null
   rearWindowDefroster: boolean | null
@@ -420,9 +422,11 @@ const controlsDisabled = computed(() => isApplying.value || !props.vin)
 
       <!-- Exterior temperature (read-only) -->
       <DetailListItem
-        v-if="exteriorTemperature !== null"
+        v-if="exteriorTemperature !== null || exteriorUnmeasured"
         icon="temperature-low"
-        :value="units.format('temperature', exteriorTemperature)"
+        :value="
+          units.format('temperature', exteriorTemperature) ?? t('vehicle.temperature.noReading')
+        "
         :label="t('vehicle.temperature.exterior')"
       />
 

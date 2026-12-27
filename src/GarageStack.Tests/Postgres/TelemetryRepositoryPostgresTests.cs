@@ -249,6 +249,27 @@ public class TelemetryRepositoryPostgresTests
         Assert.True(merged.MileageSinceLastChargeCalculated);
     }
 
+    // The date from which readings count is the oldest there can be, which Postgres has to take too.
+    [Theory]
+    [InlineData(31.0, true)]
+    [InlineData(4.0, false)]
+    public async Task AParkedZeroOutside_IsToldFromAMeasuredOne_AsPostgresRunsIt(double before, bool unmeasured)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct, "bev");
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-3), ExteriorTemperature = before, EngineRunning = true },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-2), ExteriorTemperature = 0, EngineRunning = false },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = Now.AddHours(-1), ExteriorTemperature = 0, EngineRunning = false });
+        await db.SaveChangesAsync(ct);
+
+        var current = await new TelemetryRepository(db).GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal((unmeasured ? null : 0.0, unmeasured), (current!.ExteriorTemperature, current.ExteriorTemperatureUnmeasured));
+    }
+
     // #570: the week of range and state of charge is read as one aggregate.
     [Fact]
     public async Task ARatedElectricRange_IsToldFromAWeekOfReadings_AsPostgresRunsIt()

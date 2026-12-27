@@ -41,6 +41,9 @@ public sealed class DailyStatsBuilder(
     // that counter includes what it rose by while the car slept since the day before.
     private double? _lastSinceCharge;
 
+    // The last outside temperature that stands by itself, which a parked car's 0 is checked against.
+    private double? _lastOutside;
+
     // The last odometer reading so far, across days, so a day's distance can be checked against
     // what the odometer gained from the reading before it.
     private double? _lastOdometer;
@@ -145,6 +148,7 @@ public sealed class DailyStatsBuilder(
         var use = energyFromBattery
             ? _battery.Add(odometer, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt)
             : null;
+        var outside = MeasuredOutside(reading);
         if (date < from)
         {
             _lastSinceCharge = since ?? _lastSinceCharge;
@@ -182,7 +186,7 @@ public sealed class DailyStatsBuilder(
         day.RearLeft.Add(reading.TyrePressureRearLeft);
         day.RearRight.Add(reading.TyrePressureRearRight);
         if (reading.EngineRunning == false) day.VoltageParked.Add(reading.BatteryVoltage);
-        day.Outside.Add(reading.ExteriorTemperature);
+        day.Outside.Add(outside);
         if (distance is { } driven)
         {
             if (_lastDistance is { } lastDriven && IsCounterReset(lastDriven, lastDriven, driven, mayFall: false)) _distanceRestarted = true;
@@ -199,6 +203,15 @@ public sealed class DailyStatsBuilder(
         }
         _lastCounter = counter ?? _lastCounter;
         _lastDistance = distance ?? _lastDistance;
+    }
+
+    // The reading's outside temperature, or null for a 0 the car sent without measuring.
+    private double? MeasuredOutside(TelemetryHistoryPoint reading)
+    {
+        if (OutsideTemperature.IsParkedZero(reading.ExteriorTemperature, reading.EngineRunning))
+            return OutsideTemperature.IsMeasuredZero(_lastOutside) ? reading.ExteriorTemperature : null;
+        _lastOutside = reading.ExteriorTemperature ?? _lastOutside;
+        return reading.ExteriorTemperature;
     }
 
     /// <summary>Every day of the period up to today, a day without readings included, oldest first.</summary>

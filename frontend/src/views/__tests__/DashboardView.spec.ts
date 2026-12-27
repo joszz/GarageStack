@@ -180,6 +180,19 @@ describe('DashboardView', () => {
     expect((await mountView()).findComponent(CarDiagram).props()).toMatchObject({
       interiorTemperature: null,
       exteriorTemperature: 14,
+      exteriorUnmeasured: false,
+    })
+  })
+
+  it('tells the car diagram when the car did not measure the outside temperature', async () => {
+    vi.mocked(vehicleApi.status).mockResolvedValue({
+      ...parked,
+      exteriorTemperatureUnmeasured: true,
+    })
+
+    expect((await mountView()).findComponent(CarDiagram).props()).toMatchObject({
+      exteriorTemperature: null,
+      exteriorUnmeasured: true,
     })
   })
 

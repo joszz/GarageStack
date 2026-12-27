@@ -8,6 +8,8 @@ namespace GarageStack.Core.Models;
 /// the cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far
 /// on along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where
 /// the trip had got to; it changes nothing on a parked car or one without such a road.
+/// ExteriorTemperatureUnmeasured true leaves the car without an outside temperature, as one that sends
+/// a 0 it did not measure; the next ExteriorTemperature ends that.
 /// </summary>
 public record DemoStatusOverrideDto(
     bool? IsLocked,
@@ -43,5 +45,6 @@ public record DemoStatusOverrideDto(
     double? ChargingPowerKw = null,
     bool? Driving = null,
     double? DrivenOnKm = null,
-    bool? SunRoofOpen = null
+    bool? SunRoofOpen = null,
+    bool? ExteriorTemperatureUnmeasured = null
 );

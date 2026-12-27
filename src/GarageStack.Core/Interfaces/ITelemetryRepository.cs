@@ -35,8 +35,9 @@ public interface ITelemetryRepository
     /// it: <see cref="GetMergedLatestAsync"/>, with what the car does not count itself worked out:
     /// today's distance and the distance since a plug-in car's last charge from the odometer, and
     /// the energy a BEV used over the same two from its state of charge (the <c>...Calculated</c>
-    /// flags of <see cref="TelemetrySnapshot"/> say which). Nothing else needs those figures, so the
-    /// Worker reads the merged state and never pays for the lookups.
+    /// flags of <see cref="TelemetrySnapshot"/> say which), and without an outside temperature the car
+    /// did not measure (<see cref="TelemetrySnapshot.ExteriorTemperatureUnmeasured"/>). Nothing else
+    /// needs those, so the Worker reads the merged state and never pays for the lookups.
     /// </summary>
     Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);
 

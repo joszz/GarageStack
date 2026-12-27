@@ -1,4 +1,6 @@
 using System.Globalization;
+using GarageStack.Api.Services;
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
@@ -329,6 +331,68 @@ public class TelemetryRepositoryTests
 
         // A period that ends before the first session holds none of them.
         Assert.Empty(await new TelemetryRepository(db).GetChargeSessionsAsync(vehicle.Id, start.AddDays(-10), start.AddDays(-5), ct));
+    }
+
+    // An MG4 EV Urban sends 0 outside while parked without having measured it.
+    [Theory]
+    [InlineData(31.0, false, null)]
+    [InlineData(2.0, false, 0.0)]
+    [InlineData(31.0, true, 0.0)]
+    [InlineData(null, false, null)]
+    public async Task GetCurrentState_AZeroOutsideCountsWhenItWasMeasured(double? before, bool running, double? expected)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = DateTime.UtcNow.AddHours(-3), ExteriorTemperature = before, EngineRunning = true },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = DateTime.UtcNow.AddHours(-1), ExteriorTemperature = 0, EngineRunning = running });
+        await db.SaveChangesAsync(ct);
+
+        var repo = new TelemetryRepository(db);
+        var current = await repo.GetCurrentStateAsync(vehicle.Id, ct);
+        var merged = await repo.GetMergedLatestAsync(vehicle.Id, ct);
+
+        Assert.Equal((expected, expected is null), (current!.ExteriorTemperature, current.ExteriorTemperatureUnmeasured));
+        // The merged state stays what the car sent.
+        Assert.Equal((0.0, false), (merged!.ExteriorTemperature, merged.ExteriorTemperatureUnmeasured));
+    }
+
+    // A reading of the car's own, or none at all, is not a 0 it failed to measure.
+    [Theory]
+    [InlineData(12.0)]
+    [InlineData(null)]
+    public async Task GetCurrentState_WithoutAZeroOutside_MarksNothing(double? outside)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        db.TelemetrySnapshots.Add(new TelemetrySnapshot
+        {
+            VehicleId = vehicle.Id,
+            RecordedAt = DateTime.UtcNow.AddHours(-1),
+            ExteriorTemperature = outside,
+            InteriorTemperature = 20,
+            EngineRunning = false,
+        });
+        await db.SaveChangesAsync(ct);
+
+        var current = await new TelemetryRepository(db).GetCurrentStateAsync(vehicle.Id, ct);
+
+        Assert.Equal((outside, false), (current!.ExteriorTemperature, current.ExteriorTemperatureUnmeasured));
+    }
+
+    [Fact]
+    public void TheUnmeasuredFlag_IsNotAReadingToStoreMergeOrExport()
+    {
+        const string flag = nameof(TelemetrySnapshot.ExteriorTemperatureUnmeasured);
+
+        Assert.DoesNotContain(TelemetryFields.Mergeable, p => p.Name == flag);
+        Assert.DoesNotContain(ZipExport.TelemetryColumns, p => p.Name == flag);
     }
 
     // ── RemoteTemperature regression tests ──────────────────────────────────

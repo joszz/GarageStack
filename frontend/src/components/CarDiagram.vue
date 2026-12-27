@@ -79,6 +79,8 @@ const props = defineProps<{
   speed?: number | null
   interiorTemperature?: number | null
   exteriorTemperature?: number | null
+  /** The car sent an outside temperature it did not measure. */
+  exteriorUnmeasured?: boolean
   /** The charge at the cable, for the charge ring and its words above the car. Null hides them. */
   charge?: ChargingNow | null
 }>()
@@ -364,6 +366,7 @@ const motionBlurAmount = computed(() => {
             v-if="dashboardSettings.showTemperatures"
             :interior="interiorTemperature ?? null"
             :exterior="exteriorTemperature ?? null"
+            :exterior-unmeasured="exteriorUnmeasured"
           />
 
           <!-- Open parts the drawing does not have, each where it would be -->

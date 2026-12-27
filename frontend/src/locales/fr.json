@@ -383,7 +383,7 @@
       "infoLevelTitle": "Carburant et batterie",
       "infoLevelDesc": "Lorsque les données sont disponibles, le niveau de carburant s'affiche à l'avant et le niveau de la batterie EV à l'arrière du schéma. Touchez l'un d'eux, ou la pression d'un pneu, pour voir les 30 derniers jours.",
       "infoTemperatureTitle": "Températures",
-      "infoTemperatureDesc": "La température à l'intérieur de la voiture est à gauche et celle à l'extérieur à droite, telles que la voiture les a communiquées en dernier. Un flocon de neige signale {freezing} ou moins à l'extérieur, quand il peut y avoir du verglas. Une température que la voiture ne communique pas est omise.",
+      "infoTemperatureDesc": "La température à l'intérieur de la voiture est à gauche et celle à l'extérieur à droite, telles que la voiture les a communiquées en dernier. Un flocon de neige signale {freezing} ou moins à l'extérieur, quand il peut y avoir du verglas. Une température que la voiture ne communique pas est omise. Un tiret signifie que la voiture n'a pas envoyé de vraie mesure.",
       "infoChargingTitle": "Recharge",
       "infoChargingDesc": "Un câble s'affiche sous l'indicateur de batterie quand la borne est branchée\u00A0: il défile en vert pendant la recharge, reste bleu une fois la recharge terminée et devient orange quand la voiture est branchée sans recharger. Tant qu'elle est branchée, un anneau autour de la voiture se remplit à mesure que la batterie approche du niveau où la recharge s'arrête. Au-dessus de la voiture figurent le temps restant, la puissance de recharge et l'heure de fin. Touchez-les pour voir la courbe de puissance, l'énergie ajoutée et un bouton pour l'arrêter.",
       "tyrePosition": {
@@ -403,7 +403,8 @@
       "interior": "Temp. intérieure",
       "exterior": "Temp. extérieure",
       "inside": "Intérieur",
-      "outside": "Extérieur"
+      "outside": "Extérieur",
+      "noReading": "Aucune mesure"
     },
     "doors_detail": {
       "driver": "Conducteur",

@@ -317,6 +317,15 @@ public class TelemetryRepository(
             current.ElectricRangeEstimated = true;
         }
 
+        // Some cars send 0 outside while parked without having measured it. The reading before it can
+        // be hours old, so none is shown rather than that one.
+        if (merged.ExteriorTemperature == 0 && !await db.TelemetrySnapshots.IsOutsideZeroMeasuredAsync(vehicleId, ct))
+        {
+            current ??= merged.Clone();
+            current.ExteriorTemperature = null;
+            current.ExteriorTemperatureUnmeasured = true;
+        }
+
         return current ?? merged;
     }
 
@@ -630,17 +639,18 @@ public class TelemetryRepository(
         var (start, end) = DailyStatsBuilder.UtcRange(from, to < today ? to : today, zone);
 
         // The since-last-charge reading the first day's share of that counter starts from, the
-        // odometer reading its distance is checked from, what the day counters held before it, and
-        // where its use is read off the battery the state of charge that starts from.
-        // Always the last ones before that day,
+        // odometer reading its distance is checked from, what the day counters held before it, the
+        // outside temperature a parked car's 0 is checked against, and where its use is read off the
+        // battery the state of charge that starts from. Always the last ones before that day,
         // whichever span is read, so a cached day and a day read inside a longer span come out the
         // same. Oldest first, as the builder reads them in arrival order.
         var before = await LastBeforeAsync(vehicleId, start, s => s.PowerUsageSinceLastCharge != null, ct);
         var odometerBefore = await LastBeforeAsync(vehicleId, start, s => s.OdometerKm != null, ct);
         var counterBefore = await LastBeforeAsync(vehicleId, start, s => s.PowerUsageOfDay != null, ct);
         var distanceBefore = await LastBeforeAsync(vehicleId, start, s => s.MileageOfTheDay != null, ct);
+        var outsideBefore = await LastBeforeAsync(vehicleId, start, OutsideTemperature.StandsByItself, ct);
         var socBefore = missing.DayEnergy ? await LastSocBeforeAsync(vehicleId, start, ct) : null;
-        foreach (var reading in new[] { before, odometerBefore, counterBefore, distanceBefore, socBefore }
+        foreach (var reading in new[] { before, odometerBefore, counterBefore, distanceBefore, outsideBefore, socBefore }
             .OfType<TelemetryHistoryPoint>().OrderBy(r => r.RecordedAt))
             builder.Add(reading);
 

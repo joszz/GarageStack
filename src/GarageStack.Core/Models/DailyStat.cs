@@ -17,7 +17,8 @@ namespace GarageStack.Core.Models;
 /// of it), so a total over a period with that day in it falls short of the distance beside it. Never
 /// set for a car that counts.
 /// <c>ExteriorTemperature</c> is the mean of the day's outside temperature readings, in degrees
-/// Celsius, for weighing that efficiency against the weather.
+/// Celsius and without a 0 the car sent unmeasured (<c>OutsideTemperature</c>), for weighing that
+/// efficiency against the weather.
 /// <c>BatteryVoltageLow</c> is the 12 V battery's lowest reading of the day with the engine off,
 /// in volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near
 /// 14 V whatever state it is in, so those readings are left out (charging only lifts it, so a

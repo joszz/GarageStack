@@ -327,6 +327,7 @@ const activeSimpleCard = computed(() => {
       :remote-temperature="status.remoteTemperature"
       :interior-temperature="status.interiorTemperature"
       :exterior-temperature="status.exteriorTemperature"
+      :exterior-unmeasured="status.exteriorTemperatureUnmeasured"
       :heated-seat-front-left="status.heatedSeatFrontLeft"
       :heated-seat-front-right="status.heatedSeatFrontRight"
       :rear-window-defroster="status.rearWindowDefroster"

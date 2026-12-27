@@ -8,9 +8,13 @@ import TemperatureReadouts from '../carDiagram/TemperatureReadouts.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
-function mountReadouts(interior: number | null, exterior: number | null) {
+function mountReadouts(
+  interior: number | null,
+  exterior: number | null,
+  exteriorUnmeasured?: boolean,
+) {
   return mount(TemperatureReadouts, {
-    props: { interior, exterior },
+    props: { interior, exterior, exteriorUnmeasured },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true } },
   })
 }
@@ -34,6 +38,20 @@ describe('TemperatureReadouts', () => {
     expect(readings(mountReadouts(null, 0))).toStrictEqual(['Outside 0 °C'])
     expect(readings(mountReadouts(0, null))).toStrictEqual(['Inside 0 °C'])
     expect(readings(mountReadouts(null, null))).toStrictEqual([])
+  })
+
+  it('shows a dash outside when the car sent one it did not measure', () => {
+    const wrapper = mountReadouts(21, null, true)
+
+    expect(readings(wrapper)).toStrictEqual(['Inside 21 °C', 'Outside -No reading'])
+    // The dash is for the eye, the words for a screen reader.
+    expect(
+      wrapper
+        .get('.diagram-temperature--exterior .diagram-temperature__value [aria-hidden]')
+        .text(),
+    ).toBe('-')
+    expect(wrapper.get('.diagram-temperature--exterior .visually-hidden').text()).toBe('No reading')
+    expect(freezing(wrapper)).toBe(false)
   })
 
   it('follows the temperature unit', () => {

@@ -354,6 +354,40 @@ public class BatteryUseTests
         Assert.Equal((null, null, false), (days[1].DistanceKm, days[1].CounterTotal, days[1].EnergyUnknown));
     }
 
+    // An MG4 EV Urban counts nothing, and sends 0 outside while parked without having measured it. The
+    // reading that 0 is checked against is hours older than the state of charge the day starts from.
+    [Fact]
+    public async Task GetDailyStats_AWarmDayAfterAChargeWithoutATemperature_ReadsTheSameAloneAndInASpan()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001", Settings = new VehicleSettings { VehicleType = "bev" } };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        TelemetrySnapshot Outside(TelemetrySnapshot row, double celsius)
+        {
+            (row.VehicleId, row.ExteriorTemperature, row.EngineRunning) = (vehicle.Id, celsius, celsius != 0);
+            return row;
+        }
+        db.TelemetrySnapshots.AddRange(
+            Outside(Poll(At(12, day: 6), 1000, 50), 22),
+            Outside(Poll(At(14, day: 6), 1000, 60, charging: true), 0),
+            Outside(Poll(At(20, day: 6), 1000, 80), 0),
+            Outside(Poll(At(6, day: 7), 1000, 80), 0),
+            Outside(Poll(At(9, day: 7), 1040, 70), 24),
+            Outside(Poll(At(12, day: 7), 1040, 70), 0));
+        await db.SaveChangesAsync(ct);
+        var repo = new TelemetryRepository(db, time: new FixedTimeProvider(Now));
+        var day = new DateOnly(2026, 11, 7);
+
+        var alone = Assert.Single(await repo.GetDailyStatsAsync(vehicle.Id, day, day, TimeZoneInfo.Utc, Today, ct));
+        var inSpan = (await repo.GetDailyStatsAsync(vehicle.Id, day.AddDays(-1), day, TimeZoneInfo.Utc, Today, ct))[1];
+
+        Assert.Equal((40.0, 5.4, 24.0), (alone.DistanceKm, alone.CounterTotal, alone.ExteriorTemperature));
+        Assert.Equal(alone, inSpan);
+    }
+
     [Fact]
     public async Task GetCurrentState_AnOldPollInANewRow_ChangesNothing()
     {

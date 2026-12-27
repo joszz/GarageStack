@@ -128,6 +128,21 @@ function button(wrapper: ReturnType<typeof mountCard>, label: string) {
 }
 
 describe('ClimateDetailCard', () => {
+  it('says there is no reading when the car did not measure the outside temperature', async () => {
+    const outside = async (props: Record<string, unknown>) => {
+      const wrapper = mountCard({ exteriorTemperature: null, ...props })
+      await open(wrapper)
+      return wrapper
+        .findAll('.detail-list__item')
+        .map((row) => row.text())
+        .find((text) => text.includes('Exterior temp'))
+    }
+
+    expect(await outside({ exteriorUnmeasured: true })).toContain('No reading')
+    expect(await outside({})).toBeUndefined()
+    expect(await outside({ exteriorTemperature: 0 })).toContain('0 °C')
+  })
+
   beforeEach(() => {
     setActivePinia(createPinia())
     send.mockClear()

@@ -47,6 +47,8 @@ export interface DemoStatusOverride {
    * road's speed; 0 puts it back where the trip had got to.
    */
   drivenOnKm?: number | null
+  /** Leaves the car without an outside temperature it measured, until the next exteriorTemperature. */
+  exteriorTemperatureUnmeasured?: boolean | null
 }
 
 export const demoApi = {
