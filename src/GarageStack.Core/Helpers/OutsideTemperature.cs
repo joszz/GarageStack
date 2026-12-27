@@ -29,4 +29,22 @@ public static class OutsideTemperature
     /// itself. Without one there is nothing to believe it on.
     /// </summary>
     public static bool IsMeasuredZero(double? lastBefore) => lastBefore < WarmestBeforeZero;
+
+    /// <summary>
+    /// The newest outside temperature in <paramref name="rows"/>, which are oldest first. A parked car's
+    /// 0 gives way to the last one before it that stands by itself, unless that was cold enough to
+    /// believe the 0. With none before it, the 0 stays as the car sent it.
+    /// </summary>
+    public static double? Newest(IReadOnlyList<TelemetrySnapshot> rows)
+    {
+        var newest = rows.LastOrDefault(r => r.ExteriorTemperature != null);
+        if (newest is null || !IsParkedZero(newest.ExteriorTemperature, newest.EngineRunning))
+            return newest?.ExteriorTemperature;
+
+        var before = rows.LastOrDefault(r =>
+            r.ExteriorTemperature != null && !IsParkedZero(r.ExteriorTemperature, r.EngineRunning));
+        return before is null || IsMeasuredZero(before.ExteriorTemperature)
+            ? newest.ExteriorTemperature
+            : before.ExteriorTemperature;
+    }
 }
