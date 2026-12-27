@@ -104,6 +104,8 @@ With your own PostgreSQL server, set `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES
 docker compose up -d
 ```
 
+If that server runs on the same machine, GarageStack can also use its [Unix socket](CONFIGURATION.md#connecting-through-a-unix-socket) instead of the network.
+
 The app is on port `8080`, or on `FRONTEND_PORT` if you set that. Open it and [sign in](#signing-in-for-the-first-time).
 
 To build GarageStack from the clone instead, for your own basemap or your own changes, see [Building from source](CONFIGURATION.md#building-from-source).
