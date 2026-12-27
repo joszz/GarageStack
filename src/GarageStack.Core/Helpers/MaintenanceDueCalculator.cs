@@ -33,6 +33,7 @@ public readonly record struct MaintenanceDueResult(
 /// independently-evaluated dimensions wins. A dimension that can't be evaluated (missing
 /// interval or baseline) is excluded rather than treated as "worst", so a km-only item is
 /// judged purely on distance instead of collapsing to Unknown because no date interval exists.
+/// A service is due on a day, so it is judged against the driver's day rather than the UTC one.
 /// </summary>
 public static class MaintenanceDueCalculator
 {
@@ -44,7 +45,7 @@ public static class MaintenanceDueCalculator
         DateTime? lastServiceDate,
         double? lastServiceOdometerKm,
         double? currentOdometerKm,
-        DateTime nowUtc)
+        DateOnly today)
     {
         double? nextDueOdometerKm = null;
         if (intervalKm is > 0 && lastServiceOdometerKm is not null)
@@ -65,11 +66,12 @@ public static class MaintenanceDueCalculator
         if (intervalMonths is > 0 && lastServiceDate is not null)
         {
             nextDueDate = lastServiceDate.Value.AddMonths(intervalMonths.Value);
-            daysRemaining = (int)(nextDueDate.Value.Date - nowUtc.Date).TotalDays;
+            var servicedOn = DateOnly.FromDateTime(lastServiceDate.Value);
+            var dueOn = DateOnly.FromDateTime(nextDueDate.Value);
+            daysRemaining = dueOn.DayNumber - today.DayNumber;
             // The interval's own days rather than an average month's, so it turns overdue on the due date.
-            var intervalDays = (nextDueDate.Value.Date - lastServiceDate.Value.Date).TotalDays;
-            var daysElapsed = (nowUtc.Date - lastServiceDate.Value.Date).TotalDays;
-            dateStatus = ClassifyFraction(daysElapsed / intervalDays);
+            double intervalDays = dueOn.DayNumber - servicedOn.DayNumber;
+            dateStatus = ClassifyFraction((today.DayNumber - servicedOn.DayNumber) / intervalDays);
         }
 
         var status = CombineStatus(kmStatus, dateStatus);

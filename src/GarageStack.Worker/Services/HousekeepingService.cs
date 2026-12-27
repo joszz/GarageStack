@@ -8,7 +8,8 @@ namespace GarageStack.Worker.Services;
 /// <summary>
 /// Keeps the database from growing without end. Compacts each vehicle's old telemetry with
 /// <see cref="TelemetryCompactor"/>, and removes cached place names and snapped trips that have
-/// expired, notifications the user deleted a while ago, and phone positions from the app once
+/// expired, notifications the user deleted a while ago, live trip links that ended
+/// (<see cref="LiveTripLink.KeptFor"/>), and phone positions from the app once
 /// <see cref="PhonePosition.KeptFor"/> has passed. Also works out the speed figures and the
 /// counter use of trips saved before those were stored with the trip. Cached map POIs stay: the map shows an
 /// expired tile's stations while it fetches the tile again.
@@ -80,11 +81,12 @@ public class HousekeepingService(
 
         var expired = await housekeeping.RemoveExpiredCacheEntriesAsync(now - ExpiredCacheGrace, ct);
         var deleted = await housekeeping.RemoveDeletedNotificationsAsync(now - DeletedNotificationsKept, ct);
+        var links = await housekeeping.RemoveExpiredLiveTripLinksAsync(now - LiveTripLink.KeptFor, ct);
         var positions = await scope.ServiceProvider.GetRequiredService<IPhonePositionRepository>()
             .RemoveOlderThanAsync(now - PhonePosition.KeptFor, ct);
-        if (expired > 0 || deleted > 0 || positions > 0)
+        if (expired > 0 || deleted > 0 || links > 0 || positions > 0)
             logger.LogInformation(
-                "Housekeeping removed {Expired} expired cache entries, {Deleted} deleted notifications and {Positions} old phone positions",
-                expired, deleted, positions);
+                "Housekeeping removed {Expired} expired cache entries, {Deleted} deleted notifications, {Links} ended live trip links and {Positions} old phone positions",
+                expired, deleted, links, positions);
     }
 }

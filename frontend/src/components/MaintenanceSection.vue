@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/maintenance.css'
-import { onMounted, computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useMaintenanceStore } from '@/stores/maintenance'
@@ -11,6 +11,7 @@ import MaintenanceItemRow from '@/components/MaintenanceItemRow.vue'
 import MaintenanceCosts from '@/components/MaintenanceCosts.vue'
 import MaintenanceSuggestions from '@/components/MaintenanceSuggestions.vue'
 import type { MaintenanceItem, MaintenanceDueStatus } from '@/services/maintenanceApi'
+import { useCarLoad } from '@/composables/useCarLoad'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
@@ -37,14 +38,9 @@ const suggestedName = ref<string>()
 const editingItem = ref<MaintenanceItem | null>(null)
 const selectedItem = ref<MaintenanceItem | null>(null)
 
-async function load() {
-  await vehicleStore.fetchVehicles()
-  if (vin.value) await Promise.all([store.fetchItems(vin.value), store.fetchCosts(vin.value)])
-}
-
-onMounted(load)
+const { reload } = useCarLoad((v) => Promise.all([store.fetchItems(v), store.fetchCosts(v)]))
 // Back from offline: the server's items replace the saved ones.
-useReconnect(load)
+useReconnect(reload)
 
 const STATUS_ORDER: Record<MaintenanceDueStatus, number> = {
   overdue: 0,
@@ -85,12 +81,6 @@ function openEditFromDetail(item: MaintenanceItem) {
   editingItem.value = item
   formOpen.value = true
 }
-
-watch(vin, (v) => {
-  if (!v) return
-  store.fetchItems(v)
-  store.fetchCosts(v)
-})
 
 defineExpose({ openAdd, openDetail })
 </script>

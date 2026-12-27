@@ -75,6 +75,7 @@ internal sealed class DataExport(
                 car.LicensePlate,
                 HasPowerTailgate = VehicleEquipment.HasPowerTailgate(car),
                 HasSteeringWheelHeating = VehicleEquipment.HasSteeringWheelHeating(car),
+                HasSunroof = VehicleEquipment.HasSunroof(car),
                 vehicleType = VehicleTypeHelper.GetVehicleType(car),
                 car.Settings,
                 car.AutoLock,

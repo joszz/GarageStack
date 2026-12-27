@@ -23,6 +23,7 @@ public class PushNotificationCheckServiceTests
                 thresholds ?? TyrePressureThresholds.Default,
                 alertThresholds ?? AlertThresholds.Default,
                 HvBatteryCapacity.Unknown),
+            new ParkedDepartures(),
             WorkerLocalizer.Notifications());
 
     private static TelemetrySnapshot Parked(Action<TelemetrySnapshot>? configure = null)

@@ -69,6 +69,13 @@ public class Vehicle
     public bool? HasSteeringWheelHeating { get; set; }
 
     /// <summary>
+    /// Whether the car has a sunroof, as the user set it. Null while the user never did: then the
+    /// car's codes decide (see <see cref="Helpers.VehicleEquipment.HasSunroof"/>). Decides whether
+    /// the car is drawn with one and whether the status says if it is open.
+    /// </summary>
+    public bool? HasSunroof { get; set; }
+
+    /// <summary>
     /// The user's settings for this car, or null while none was ever saved: then every value is
     /// the deployment's default. See <see cref="VehicleSettings"/>.
     /// </summary>

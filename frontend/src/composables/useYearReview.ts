@@ -28,7 +28,12 @@ export function useYearReview(year: Ref<number>) {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
+  // Counts the loads, so one overtaken by another year or car leaves the page to the newer one: its
+  // answer, its failure and, as it finishes, the word that the page has loaded.
+  let request = 0
+
   async function load() {
+    const current = ++request
     const vin = vehicleStore.activeVin
     const asked = year.value
     entries.value = []
@@ -39,7 +44,7 @@ export function useYearReview(year: Ref<number>) {
       // Opened by its address, so no other page has asked for the cars yet. The one that comes in
       // loads its year (the watch below).
       await vehicleStore.fetchVehicles()
-      if (!vehicleStore.activeVin) {
+      if (current === request && !vehicleStore.activeVin) {
         // The store keeps its failure rather than throwing it. Without it, a year that could not be
         // asked for would read as a year without trips.
         error.value = errorMessage(vehicleStore.vehiclesError)
@@ -57,13 +62,13 @@ export function useYearReview(year: Ref<number>) {
         vehicleApi.dailyStats(vin, localDateKey(from), localDateKey(lastDay), browserTimeZone()),
         placesStore.fetchPlaces(vin),
       ])
-      if (vin !== vehicleStore.activeVin || asked !== year.value) return
+      if (current !== request) return
       entries.value = log
       days.value = stats
     } catch (e) {
-      error.value = errorMessage(e)
+      if (current === request) error.value = errorMessage(e)
     } finally {
-      loading.value = false
+      if (current === request) loading.value = false
     }
   }
 

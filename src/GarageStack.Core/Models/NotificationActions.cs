@@ -21,6 +21,15 @@ public static class NotificationActions
     public const string ClimateExtend = "climate-extend";
 
     /// <summary>
+    /// Leaves out the run the notification names, on "climate starts soon"
+    /// (POST /api/vehicles/{vin}/climate-schedules/{id}/skip).
+    /// </summary>
+    public const string ClimateSkip = "climate-skip";
+
+    /// <summary>Switches climate off again, on "climate is on" from a schedule.</summary>
+    public const string ClimateOff = "climate-off";
+
+    /// <summary>
     /// Books a one-off front defrost a while before the car usually leaves, on "frost before you
     /// leave" (POST /api/vehicles/{vin}/climate-schedules/defrost-before-departure).
     /// </summary>
@@ -36,6 +45,8 @@ public static class NotificationActions
     public static IReadOnlyList<string> For(string? category) =>
         category == NotificationCategories.UnlockedParked ? [Lock]
         : category == NotificationCategories.ClimateRunEnding ? [ClimateExtend]
+        : category == NotificationCategories.ClimateScheduleStarted ? [ClimateOff]
+        : NotificationCategories.GroupOf(category) == NotificationCategories.ClimateScheduleSoon ? [ClimateSkip]
         : category == NotificationCategories.FrostWarning ? [FrostDefrost]
         : NotificationCategories.GroupOf(category) == NotificationCategories.TyreSeason ? [TyresFitted]
         : NotificationCategories.MaintenanceItemId(category) is not null ? [MaintenanceDone]

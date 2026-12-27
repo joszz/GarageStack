@@ -36,7 +36,7 @@ public sealed class OpenMeteoApiClient(
     /// </summary>
     internal const int ForecastDays = 7;
 
-    // A week of four hourly series: about 17 KB.
+    // A week of three hourly series and their times: about 17 KB.
     private const long MaxResponseBytes = 256 * 1024;
 
     public bool Enabled => options.Enabled;

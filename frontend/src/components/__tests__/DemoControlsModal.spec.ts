@@ -77,6 +77,17 @@ describe('DemoControlsModal', () => {
     expect(setStatus).toHaveBeenCalledWith(HS.vin, { isLocked: true })
   })
 
+  it('opens the sunroof of a car that has one, and offers no switch for one that has not', async () => {
+    const label = en.settings.cards.sunRoof
+    const wrapper = render({ sunRoofOpen: false }, [{ ...HS, hasSunroof: true }])
+
+    await switchFor(wrapper, label).trigger('change')
+    await flushPromises()
+
+    expect(setStatus).toHaveBeenCalledWith(HS.vin, { sunRoofOpen: true })
+    expect(render().find(`[aria-label="${label}"]`).exists()).toBe(false)
+  })
+
   // The title names the car, too long to share its row with five tabs on a phone, and the rows
   // sit side by side where the dialog is wide enough.
   it('puts its tabs under the title on a phone and its rows in columns', () => {

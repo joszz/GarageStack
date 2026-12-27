@@ -53,6 +53,7 @@ function car(id: number, vin: string): Vehicle {
     hasPowerTailgate: false,
     seatHeatingMaxLevel: 3,
     hasSteeringWheelHeating: true,
+    hasSunroof: false,
     canHeatBatteryNow: true,
   }
 }

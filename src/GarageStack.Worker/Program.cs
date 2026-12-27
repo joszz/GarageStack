@@ -36,6 +36,7 @@ try
     builder.Services.AddSingleton<GatewaySignInState>();
     builder.Services.AddHostedService<MqttConsumerService>();
     builder.Services.AddHostedService<WorkerHeartbeatService>();
+    builder.Services.AddSingleton<ParkedDepartures>();
     builder.Services.AddHostedService<PushNotificationCheckService>();
     builder.Services.AddHostedService<MaintenanceCheckService>();
     builder.Services.AddHostedService<ReminderService>();
@@ -54,7 +55,9 @@ try
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSingleton<CommandAnswerWaiter>();
     builder.Services.AddSingleton<IVehicleCommandClient, VehicleCommandClient>();
+    builder.Services.AddSingleton<ClimateScheduleConditionReader>();
     builder.Services.AddSingleton<ClimateScheduleRunner>();
+    builder.Services.AddSingleton<ClimateScheduleAnnouncer>();
     builder.Services.AddHostedService<ClimateScheduleService>();
     // Climate kept on past the car's own 10 minutes, started again by the Worker as each runs out.
     builder.Services.AddHostedService<ClimateRunService>();

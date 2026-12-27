@@ -174,6 +174,15 @@ describe('DashboardView', () => {
     expect(shown).not.toContain('rdw')
   })
 
+  it('hands the car diagram the temperatures the car reports, and null for one it does not', async () => {
+    vi.mocked(vehicleApi.status).mockResolvedValue({ ...parked, exteriorTemperature: 14 })
+
+    expect((await mountView()).findComponent(CarDiagram).props()).toMatchObject({
+      interiorTemperature: null,
+      exteriorTemperature: 14,
+    })
+  })
+
   // A command card has nothing to show offline: its slot goes too, info button and all, so the grid
   // closes up instead of keeping an empty cell.
   describe('the charge on the overview', () => {

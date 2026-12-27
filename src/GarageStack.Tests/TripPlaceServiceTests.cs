@@ -96,6 +96,30 @@ public class TripPlaceServiceTests
     }
 
     [Fact]
+    public async Task Trips_AreLookedUpInTheOrderAskedFor_WhenOneRequestCannotAnswerThemAll()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var s = new Setup();
+        // Four ends in four places, one more than a request looks up.
+        await s.Trips.SaveRecordedAsync(s.Vehicle.Id, [Recorded(T0, 51.0), Recorded(T0.AddHours(2), 52.0)], T0.AddHours(4), ct);
+        var ids = await s.Db.Trips.OrderByDescending(t => t.StartedAt).Select(t => t.Id).ToListAsync(ct);
+
+        var result = await s.Service.ResolveAsync(s.Vehicle.Id, ids, Nl, ct);
+
+        Assert.True(result.HasMore);
+        Assert.Equal(ids, result.Trips.Select(t => t.Id));
+        Assert.NotNull(result.Trips[0].StartPlace);
+        Assert.NotNull(result.Trips[0].EndPlace);
+        Assert.Null(result.Trips[1].EndPlace);
+
+        static RecordedTrip Recorded(DateTime start, double lat)
+        {
+            TripPoint[] points = [new(start, lat, 6.0, 50), new(start.AddMinutes(30), lat + 0.3, 6.3, 50)];
+            return new RecordedTrip(new TripDto(0, start, start.AddMinutes(30), 30.0, points.Length, points), null, null);
+        }
+    }
+
+    [Fact]
     public async Task KnownEnds_AreNotLookedUpAgain_EvenOnceTheGeocodeCacheHasForgottenThem()
     {
         var ct = TestContext.Current.CancellationToken;

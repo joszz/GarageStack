@@ -176,7 +176,6 @@
     "notReported": "Não informado",
     "empty": "Ainda não há sessões de carregamento disponíveis.",
     "cardDesc": {
-      "withPurpose": "Quanto da distância deste período tem uma finalidade: a trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação em âmbar. Toque no cartão para ver a distância por finalidade.",
       "sessions": "O número de sessões de carregamento no período escolhido, reconstruídas a partir do estado de carga que o carro enviou. Uma sessão em andamento também conta.",
       "batteryEnergyGained": "O aumento de energia na bateria, somado nas sessões: a energia que chegou à bateria, menor do que a entregue pelo carregador. Exibido apenas quando a capacidade da bateria é conhecida: num BEV pelo próprio carro, num híbrido plug-in quando a capacidade real do pacote estiver configurada.",
       "timeCharging": "O tempo do início ao fim do carregamento, somado nas sessões concluídas. Uma sessão em andamento conta quando termina."
@@ -377,12 +376,14 @@
     "diagram": {
       "infoTyreTitle": "Pressão dos pneus",
       "infoTyreDesc": "Pontos coloridos em cada roda mostram a pressão atual. Verde significa normal ({good} – {high} {unit}), laranja significa baixa ({low} – {good} {unit}) e vermelho significa criticamente baixa (< {low} {unit}) ou com pressão excessiva (> {high} {unit}).",
-      "infoDoorsTitle": "Portas e tampas",
-      "infoDoorsDesc": "Um ícone de cadeado aberto aparece sobre qualquer porta, o capô ou o porta-malas que esteja aberto no momento.",
+      "infoDoorsTitle": "Portas, janelas e painéis",
+      "infoDoorsDesc": "Uma porta, o capô, o porta-malas ou o teto solar abertos são desenhados abertos, e uma janela aberta brilha em âmbar. Se o modelo de carro escolhido não tiver essa peça, um ícone de destravado aparece no lugar.",
       "infoLightsTitle": "Faróis",
       "infoLightsDesc": "Os feixes de luz são desenhados quando o farol alto, o farol baixo ou as lanternas estão ligados.",
       "infoLevelTitle": "Combustível e bateria",
       "infoLevelDesc": "Quando há dados disponíveis, a porcentagem de combustível aparece na frente e a porcentagem da bateria do EV aparece na traseira do diagrama. Toque em qualquer uma delas, ou na pressão de um pneu, para ver os últimos 30 dias.",
+      "infoTemperatureTitle": "Temperaturas",
+      "infoTemperatureDesc": "A temperatura dentro do carro fica à esquerda e a de fora à direita, conforme o carro as informou por último. Um floco de neve marca {freezing} ou menos lá fora, quando pode haver gelo. Uma temperatura que o carro não informa fica de fora.",
       "infoChargingTitle": "Carregamento",
       "infoChargingDesc": "Um cabo aparece abaixo do indicador de bateria quando o carregador está conectado: ele corre em verde durante o carregamento, fica azul quando a carga é concluída e fica âmbar quando o cabo está conectado, mas sem carregar. Com o cabo conectado, um anel ao redor do carro se preenche conforme a bateria se aproxima do nível em que a carga é interrompida. Acima do carro ficam o tempo restante, a potência de carregamento e quando a carga será concluída. Toque neles para ver a curva de potência, quanto a carga adicionou e um botão para pará-la.",
       "tyrePosition": {
@@ -400,7 +401,9 @@
     },
     "temperature": {
       "interior": "Temp. interna",
-      "exterior": "Temp. externa"
+      "exterior": "Temp. externa",
+      "inside": "Interna",
+      "outside": "Externa"
     },
     "doors_detail": {
       "driver": "Motorista",
@@ -409,6 +412,12 @@
       "rearRight": "Traseira direita",
       "bonnet": "Capô",
       "boot": "Porta-malas"
+    },
+    "windows_detail": {
+      "driver": "Janela do motorista",
+      "passenger": "Janela do passageiro",
+      "rearLeft": "Janela traseira esquerda",
+      "rearRight": "Janela traseira direita"
     },
     "efficiency": {
       "todayDistance": "Dist. hoje",
@@ -750,6 +759,7 @@
       "chargeForDeparture": "Carga insuficiente para seus trajetos habituais",
       "movedParked": "Movido enquanto estacionado",
       "vehicleMessage": "Mensagens do app MG",
+      "climateScheduleSoon": "Climatização agendada prestes a começar",
       "climateSchedule": "Climatização agendada",
       "climateRun": "Climatização por mais tempo (vai parar, parou mais cedo)",
       "maintenance": "Lembretes de manutenção",
@@ -887,6 +897,16 @@
       "climateSchedule": "Próxima climatização",
       "favouriteRoutes": "Rota favorita"
     },
+    "carModel": {
+      "title": "Modelo do carro",
+      "desc": "Qual carro o painel e o mapa desenham.",
+      "classic": "Clássico",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Cor do carro",
       "desc": "Como o carro é desenhado no painel e no mapa.",
@@ -920,7 +940,9 @@
       "cardInfoIcons": "Mostrar ícones de informação",
       "cardInfoIconsDesc": "Adiciona ao lado do título de cada página, e a cada cartão do painel e das estatísticas, um botão que explica o que ele mostra.",
       "mapBackdrop": "Mapa atrás do painel",
-      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No celular, o cartão de localização continua."
+      "mapBackdropDesc": "Mostra o mapa do carro em todo o painel, com os cartões por cima e o carro estacionado onde estava o cartão de localização. No celular, o cartão de localização continua.",
+      "temperatures": "Temperaturas na visão geral",
+      "temperaturesDesc": "Mostra a temperatura interna e a externa ao lado do carro desenhado, quando o carro as informa."
     },
     "map": {
       "placeNames": "Mostrar nomes de lugares",
@@ -937,6 +959,11 @@
       "phev": "PHEV (híbrido plug-in)",
       "bev": "BEV (totalmente elétrico)"
     },
+    "drafts": {
+      "save": "Salvar",
+      "undo": "Desfazer alterações",
+      "saved": "Salvo."
+    },
     "autoLock": {
       "label": "Trancar quando ficar destrancado",
       "desc": "O carro não se tranca sozinho quando você se afasta. O GarageStack o tranca depois que o carro informar destrancado por 5 minutos após estacionar, com todas as portas, o porta-malas e o capô fechados. Uma vez por estacionamento, e uma notificação avisa se conseguiu ou não.",
@@ -949,9 +976,6 @@
       "usePhone": "Trancar também quando meu celular se afastar",
       "usePhoneDesc": "Tranca assim que um celular que estava no carro ficar mais longe do que a distância abaixo, sem esperar 5 minutos. Enquanto um celular está no carro (dentro de 30 m), ele não tranca, para você não ficar trancado dentro dele; um celular deixa de contar quando não envia posição por 15 minutos pelo Dawarich, ou por 3 minutos pelo app. Precisa do GPS do celular pelo app (aberto na tela) ou de um rastreador Dawarich vinculado a este carro.",
       "phoneDistance": "Distância do carro",
-      "save": "Salvar",
-      "undo": "Desfazer alterações",
-      "saved": "Salvo.",
       "trigger": {
         "polls": "o carro continuou informando que estava destrancado",
         "phone": "seu celular se afastou dele"
@@ -966,9 +990,6 @@
       "title": "Configurações de {car}",
       "desc": "O nome deste carro no aplicativo, e a capacidade da bateria, as pressões dos pneus, os níveis de alerta e a duração da climatização próprios deste carro. Deixe um campo vazio para usar o valor padrão, mostrado em cinza. As cores do painel e as notificações seguem esses valores.",
       "noDefault": "Não definido",
-      "save": "Salvar",
-      "undo": "Desfazer alterações",
-      "saved": "Salvo.",
       "fields": {
         "name": "Nome",
         "hvBatteryCapacityKwh": "Capacidade da bateria (kWh)",
@@ -987,10 +1008,7 @@
       "desc": "A placa holandesa do carro, usada para consultar no RDW (órgão de trânsito da Holanda) a data da APK (inspeção veicular), os recalls e o seguro registrados. Somente a placa é enviada ao RDW.",
       "label": "Placa",
       "placeholder": "AB-123-C",
-      "save": "Salvar",
-      "clear": "Remover",
-      "saved": "Salva e consultada no RDW.",
-      "cleared": "Removida."
+      "clear": "Remover"
     },
     "powerTailgate": {
       "label": "Tampa traseira elétrica",
@@ -999,6 +1017,10 @@
     "steeringWheelHeating": {
       "label": "Aquecimento do volante",
       "desc": "Desative se o carro não tem volante aquecido ou se a MG não consegue ligá-lo remotamente. Os controles de climatização deixam então de mostrar o botão. Vem ativado, a menos que o carro informe que não tem. Um carro sem volante aquecido recusa o comando."
+    },
+    "sunroof": {
+      "label": "Teto solar",
+      "desc": "Ative isto se o carro tem teto solar ou teto de vidro. Assim, o carro é desenhado com ele, e o cartão Teto solar pode mostrar se está aberto. Vem ativado, a menos que o carro informe que não tem nenhum."
     },
     "commutePlaces": {
       "title": "Locais",
@@ -1252,6 +1274,7 @@
     },
     "cardDesc": {
       "allTrips": "A distância percorrida em todas as viagens deste período, com o número de viagens entre parênteses. Viagens ocultas ficam de fora. A distância de uma viagem vem do hodômetro, ou dos pontos de GPS quando o carro não enviou leituras do hodômetro.",
+      "withPurpose": "Quanto da distância deste período tem uma finalidade: a trabalho, casa-trabalho ou particular. A barra mostra a parte de cada finalidade na sua cor, e o que ainda está sem classificação em âmbar. Toque no cartão para ver a distância por finalidade.",
       "business": "A distância das viagens marcadas como trabalho, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo.",
       "commute": "A distância das viagens marcadas como casa-trabalho, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo. Depois de definir casa e trabalho em Configurações > Veículo > Locais, as viagens entre eles são marcadas automaticamente como casa-trabalho.",
       "private": "A distância das viagens marcadas como particulares, com o número de viagens entre parênteses e a parcela delas na distância do período abaixo.",
@@ -1632,7 +1655,7 @@
   },
   "climateSchedules": {
     "title": "Agendamentos de climatização",
-    "subtitle": "Aqueça ou resfrie o carro antes de sair. Os agendamentos rodam no servidor do GarageStack, então seu celular pode ficar desligado. Um agendamento pode rodar só em dias frios ou quentes, conforme a temperatura externa do carro. Cada execução envia um aviso dizendo se o carro ligou a climatização, e uma execução que o servidor encontra com mais de 10 minutos de atraso é pulada.",
+    "subtitle": "Aqueça ou resfrie o carro antes de sair. Os agendamentos rodam no servidor do GarageStack, então seu celular pode ficar desligado. Um agendamento pode rodar só em dias frios ou quentes, conforme a temperatura externa do carro. Um aviso 15 minutos antes permite pular essa execução, outro diz se o carro ligou a climatização, e uma execução que o servidor encontra com mais de 10 minutos de atraso é pulada.",
     "addSchedule": "Adicionar agendamento",
     "editSchedule": "Editar agendamento",
     "delete": "Excluir",
@@ -1641,6 +1664,11 @@
     "off": "Desligado",
     "notPlanned": "Nada previsto",
     "nextRun": "Próximo: {when}",
+    "skip": "Pular",
+    "skipLabel": "Pular {when}: {name}",
+    "skipped": "Pulado: {when}",
+    "undoSkip": "Desfazer",
+    "undoSkipLabel": "Desfazer o pulo de {when}: {name}",
     "seatHeating": "Aquecimento dos bancos",
     "beforeLeaving": "{minutes} min antes de sair de {place}",
     "beforeLeavingSomewhere": "{minutes} min antes de sair",
@@ -1761,6 +1789,7 @@
         "departureIncomplete": "Escolha o local de onde o carro sai.",
         "leadInvalid": "Inicie de 5 a 60 minutos antes de sair, em passos de 5.",
         "placeUnknown": "Esse local não está mais salvo para este carro.",
+        "runGone": "Essa execução já começou ou foi alterada. A lista agora mostra o que vem a seguir.",
         "noDeparture": "O carro não está estacionado em um local salvo de onde costuma sair em um horário definido."
       },
       "trip": {
@@ -1922,7 +1951,6 @@
     "noOpenRecalls": "O RDW não lista nenhum recall aberto para este carro.",
     "repairedTitle": "Recalls reparados",
     "repaired": "Reparado",
-    "recallDefect": "Defeito",
     "recallRisk": "Risco",
     "recallRepair": "Reparo",
     "severity": {

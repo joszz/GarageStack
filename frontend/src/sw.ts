@@ -154,7 +154,7 @@ interface NotificationData {
   url: string
   vin?: string
   maintenanceItemId?: number
-  /** The notification's type, for a button that depends on it: which tyres "Fitted" means. */
+  /** The notification's type, for a button that depends on it: which tyres "Fitted" means, which run to skip. */
   category?: string
   actions?: PushAction[]
 }
@@ -179,7 +179,11 @@ self.addEventListener('push', (event) => {
   }
 
   const title = payload.title ?? 'GarageStack'
-  const tag = payload.category ?? 'garagestack-notification'
+  // A climate schedule's messages take each other's place: once climate is on, "starts soon" with
+  // its button to skip the run has nothing left to offer.
+  const tag = payload.category?.startsWith('climate-schedule-')
+    ? 'climate-schedule'
+    : (payload.category ?? 'garagestack-notification')
   const actions = Array.isArray(payload.actions) ? payload.actions : []
   const data: NotificationData = { url: payload.url ?? '/' }
   if (actions.length > 0) {
@@ -261,6 +265,16 @@ function localDate(now: Date): string {
 }
 
 /**
+ * The schedule and the run a "climate starts soon" notification is about, from its type:
+ * climate-schedule-soon-4-20261009T0530 is schedule 4's run at 05:30 UTC on 9 October.
+ */
+function scheduledRun(category: string | undefined): { id: string; runUtc: string } | null {
+  const [, id, year, month, day, hour, minute] =
+    /^climate-schedule-soon-(\d+)-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})$/.exec(category ?? '') ?? []
+  return id ? { id, runUtc: `${year}-${month}-${day}T${hour}:${minute}:00Z` } : null
+}
+
+/**
  * Carries out a notification's button through the API, as the app's own buttons do. False when it
  * could not be done (no connection, signed out, the car busy with another command): the app then
  * opens, where it can be done by hand and the reason shows.
@@ -275,6 +289,14 @@ async function carryOut(action: PushAction, data: NotificationData): Promise<boo
       // Refused once the run is over: the app then opens, where climate can be switched on again.
       case 'climate-extend':
         return await postJson(`${car}/climate-run/extend`, {})
+      // Refused once that run has started: the app then opens, where climate can be switched off.
+      case 'climate-skip': {
+        const run = scheduledRun(data.category)
+        if (!run) return false
+        return await postJson(`${car}/climate-schedules/${run.id}/skip`, { runUtc: run.runUtc })
+      }
+      case 'climate-off':
+        return await postJson(`${car}/commands/climate`, { value: 'off' })
       // The server looks the departure up again, so a button pressed late books the next one.
       case 'frost-defrost':
         return await postJson(`${car}/climate-schedules/defrost-before-departure`, {})

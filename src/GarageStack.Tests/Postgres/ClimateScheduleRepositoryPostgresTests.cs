@@ -45,6 +45,31 @@ public class ClimateScheduleRepositoryPostgresTests
         Assert.NotNull(saved.NextRunUtc);
     }
 
+    // Never announced, announced for an earlier run, and announced for this one: a null column
+    // compares differently in SQL than in memory.
+    [Fact]
+    public async Task ARunIsUnannounced_UntilThatVeryRunWas()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var schedule = await AddScheduleAsync(db, ct);
+        var now = new DateTime(2026, 10, 9, 5, 20, 0, DateTimeKind.Utc);
+        var schedules = new ClimateScheduleRepository(db);
+        async Task<int> CountAsync(DateTime? announced, DateTime next)
+        {
+            await schedules.UpdateAsync(schedule.VehicleId, schedule.Id,
+                s => { s.NextRunUtc = next; s.AnnouncedRunUtc = announced; }, ct);
+            return (await schedules.GetUnannouncedAsync(now, now.AddMinutes(15), ct)).Count;
+        }
+
+        Assert.Equal(1, await CountAsync(null, now.AddMinutes(10)));
+        Assert.Equal(1, await CountAsync(now.AddDays(-1), now.AddMinutes(10)));
+        Assert.Equal(0, await CountAsync(now.AddMinutes(10), now.AddMinutes(10)));
+        Assert.Equal(0, await CountAsync(null, now.AddMinutes(16)));
+        Assert.Equal(0, await CountAsync(null, now));
+    }
+
     [Fact]
     public async Task AnEdit_RacingAClaim_IsAppliedOnTopOfIt()
     {

@@ -86,7 +86,7 @@ async function remove(reminder: Reminder) {
     :title="reminder ? t('reminders.edit') : t('reminders.add')"
     @close="close"
   >
-    <form class="form-stack" @submit.prevent="submit">
+    <form id="reminder-form" class="form-stack" novalidate @submit.prevent="submit">
       <div class="form-group">
         <label for="reminder-name">{{ t('reminders.form.name') }}</label>
         <input
@@ -157,7 +157,7 @@ async function remove(reminder: Reminder) {
       >
         {{ t('common.cancel') }}
       </button>
-      <button type="button" class="btn btn-primary" :disabled="busy" @click="submit">
+      <button type="submit" form="reminder-form" class="btn btn-primary" :disabled="busy">
         {{ t('reminders.form.save') }}
       </button>
     </template>

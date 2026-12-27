@@ -6,8 +6,9 @@ namespace GarageStack.Core.Helpers;
 /// When to swap between summer and winter tyres, by the rule of thumb tyre makers give: summer
 /// tyres harden below about 7 °C, winter tyres wear fast above it. The reminder goes by the coming
 /// week's forecast rather than a calendar: every day of it averaging below 7 °C asks for winter
-/// tyres, every day above it for summer tyres again. Which set is on the car decides which
-/// reminder is news: a car with winter tyres is not told to fit them.
+/// tyres, every day above it for summer tyres again. The calendar has one say: summer tyres wait
+/// for spring, since a mild week before Christmas is not the end of winter. Which set is on the car
+/// decides which reminder is news: a car with winter tyres is not told to fit them.
 /// </summary>
 public static class TyreSeason
 {
@@ -45,16 +46,20 @@ public static class TyreSeason
     }
 
     /// <summary>
-    /// The set worth fitting now, from the coming days' means, or null when the set on the car
-    /// (<paramref name="fitted"/>, null when unknown) suits them, the days do not agree, or the car
-    /// keeps all-season tyres. With the set unknown only winter tyres are suggested: the cold is
-    /// what makes the wrong tyres unsafe.
+    /// The set worth fitting on <paramref name="today"/>, from the coming days' means, or null when the
+    /// set on the car (<paramref name="fitted"/>, null when unknown) suits them, the days do not agree,
+    /// or the car keeps all-season tyres. With the set unknown only winter tyres are suggested: the cold
+    /// is what makes the wrong tyres unsafe. For the same reason only summer tyres wait for their half
+    /// of the year where the car is, at <paramref name="latitude"/>.
     /// </summary>
-    public static TyreSet? Suggest(IReadOnlyList<double> dailyMeansC, TyreSet? fitted)
+    public static TyreSet? Suggest(IReadOnlyList<double> dailyMeansC, TyreSet? fitted, DateOnly today, double latitude)
     {
         if (dailyMeansC.Count < MinDays || fitted == TyreSet.AllSeason) return null;
         if (dailyMeansC.All(c => c < SwitchC) && fitted != TyreSet.Winter) return TyreSet.Winter;
-        if (dailyMeansC.All(c => c >= SwitchC) && fitted == TyreSet.Winter) return TyreSet.Summer;
+        if (dailyMeansC.All(c => c >= SwitchC) && fitted == TyreSet.Winter && InSpringOrSummer(today, latitude)) return TyreSet.Summer;
         return null;
     }
+
+    // March to August, and the other half of the year south of the equator.
+    private static bool InSpringOrSummer(DateOnly day, double latitude) => (day.Month is >= 3 and <= 8) == (latitude >= 0);
 }

@@ -41,6 +41,7 @@ const label = computed(
 <template>
   <div class="speed-gauge" role="img" :aria-label="label" :title="label">
     <svg :viewBox="DIAL_VIEWBOX" class="speed-gauge__svg">
+      <circle :cx="GAUGE_DIAL.cx" :cy="GAUGE_DIAL.cy" r="43" class="speed-gauge__plate" />
       <path :d="arcPath" class="speed-gauge__track" />
       <path
         :d="arcPath"

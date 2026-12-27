@@ -1,20 +1,25 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import { maintenanceItem } from '@/services/__tests__/maintenanceFixtures'
+import { useMaintenanceStore } from '@/stores/maintenance'
 import MaintenanceItemFormModal from '../MaintenanceItemFormModal.vue'
+import { DetailModalStub } from './stubs'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
+enableAutoUnmount(afterEach)
+
 async function openForm(props: { item?: MaintenanceItem; suggestedName?: string } = {}) {
   const wrapper = mount(MaintenanceItemFormModal, {
+    attachTo: document.body,
     props: { open: false, vin: 'FAKEVN00000000001', item: null, ...props },
     global: {
       plugins: [i18n],
-      stubs: { FontAwesomeIcon: true, DetailModal: { template: '<div><slot /></div>' } },
+      stubs: { FontAwesomeIcon: true, DetailModal: DetailModalStub },
     },
   })
   await wrapper.setProps({ open: true })
@@ -43,6 +48,24 @@ describe('MaintenanceItemFormModal', () => {
 
   it('opens with the name chosen in the planner', async () => {
     expect(name(await openForm({ suggestedName: 'Wiper blades' }))).toBe('Wiper blades')
+  })
+
+  // A form with several fields saves on Enter only through a submit button of its own, and this one
+  // stands outside it, in the dialog's footer.
+  it('saves through the submit button of its form', async () => {
+    const create = vi.spyOn(useMaintenanceStore(), 'createItem').mockResolvedValue()
+    const wrapper = await openForm()
+    await wrapper.get('#maintenance-name').setValue('Oil change')
+    await wrapper.get('#maintenance-interval-months').setValue(12)
+
+    const save = wrapper.get<HTMLButtonElement>('button[type="submit"]')
+    expect(save.element.form).toBe(wrapper.get('form').element)
+    await save.trigger('click')
+    await flushPromises()
+
+    expect(create).toHaveBeenCalledOnce()
+    expect(create.mock.calls[0]![1]).toMatchObject({ name: 'Oil change', intervalMonths: 12 })
+    expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
   it('suggests nothing while an item is edited', async () => {

@@ -1,6 +1,6 @@
 # Dashboard
 
-![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](../screenshots/desktop-dashboard.webp)
+![The dashboard: the car on the road with its speed, tyre pressures, temperatures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](../screenshots/desktop-dashboard.webp)
 
 The car's latest state, live. It shows the cards that fit your car: hybrid (HEV), plug-in hybrid (PHEV) or full electric (BEV).
 
@@ -14,6 +14,9 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 ## Making it yours
 
 - **Cards.** The dashboard's edit mode reorders the cards and switches each one on or off.
+- **The car itself.** The app's own car, or an MG4, MG5, HS, ZS EV or Cyberster, under **Settings > Vehicle > Car model**. The map draws the same one. It has a sunroof if the car reports one, or if **Sunroof** is switched on there. The Cyberster is drawn with its roof down, so it shows none. With more than one car on the account, each keeps its own model and colour.
+- **Open parts.** An open door, bonnet, boot or sunroof is drawn open on the dashboard's car, and an open window glows amber. If the chosen model has no such part (the Cyberster has no rear doors), a badge shows it instead.
+- **Temperatures.** Beside the drawn car: inside on the left, outside on the right, in whole degrees. A snowflake marks 2 °C or colder outside. A temperature the car does not report is left out. **Settings > General > Temperatures on the overview** switches them off.
 - **The car's colour.** A preset, or two colours of your own, under **Settings > Vehicle > Car colour**. The map draws the car in it too.
 - **The car's type.** Set it by hand under **Settings > Vehicle > Vehicle type** when detection gets it wrong.
 
@@ -57,7 +60,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | --- | --- | --- |
 | Doors | Lock and door states. Lock, unlock and open the boot, or open and close a power tailgate (switched on under **Settings > Vehicle**) | All |
 | Windows | Window and sunroof states | All |
-| Sunroof | Open or closed | All, off by default |
+| Sunroof | Open or closed, for a car that has one (**Sunroof** under **Settings > Vehicle**) | All, off by default |
 | Climate | Temperature, seat heating, steering wheel heating, defroster | All |
 | Next climate start | When a schedule starts climate next | All, off by default |
 | Lights | Main beam, low beam, sidelights | All |

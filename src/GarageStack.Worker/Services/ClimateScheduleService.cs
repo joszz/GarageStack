@@ -7,7 +7,8 @@ using GarageStack.Data.Services;
 namespace GarageStack.Worker.Services;
 
 /// <summary>
-/// Runs climate schedules when they are due. Each due schedule is claimed first (its next run
+/// Runs climate schedules when they are due, and has <see cref="ClimateScheduleAnnouncer"/> say so
+/// shortly before. Each due schedule is claimed first (its next run
 /// moved on, or a one-off switched off), so a Worker that restarts mid-run never runs it twice. A
 /// run takes up to a few minutes (each command up to ~30 s), so it goes on in the background and
 /// the next look for due schedules is not held up; one car runs one schedule at a time.
@@ -16,6 +17,7 @@ public sealed class ClimateScheduleService(
     ILogger<ClimateScheduleService> logger,
     IServiceScopeFactory scopeFactory,
     ClimateScheduleRunner runner,
+    ClimateScheduleAnnouncer announcer,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
     /// <summary>
@@ -95,6 +97,9 @@ public sealed class ClimateScheduleService(
         }
 
         StartedRuns = started;
+
+        // Last, so telling about a run to come never holds up one that is due.
+        await announcer.AnnounceUpcomingAsync(schedules, ct);
     }
 
     /// <summary>

@@ -104,6 +104,8 @@ export const SHOTS = [
     prepare: showMapBackdrop,
     after: hideMapBackdrop,
   },
+  // Parked with the driver's door, a rear door, the boot and a window open, as the overview draws them.
+  { file: 'dashboard-open', path: '/', detail: true, prepare: openUp, after: shutAll },
   { file: 'dashboard-edit', path: '/', prepare: editLayout },
   { file: 'dashboard-offline', path: '/', prepare: goOffline, after: goOnline },
   { file: 'hv-battery', path: '/', prepare: openHvBattery },
@@ -405,6 +407,32 @@ async function stopCharging(page) {
   const status = `/api/demo/status/${await firstVin(page)}`
   await post(page, status, { isCharging: false })
   await post(page, status, { driving: true })
+  await driveBack(page)
+}
+
+// Which parts of the car stand open in the shot of an open car.
+const OPEN_PARTS = ['driverDoorOpen', 'rearRightDoorOpen', 'trunkOpen', 'passengerWindowOpen']
+
+async function openUp(page) {
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, { driving: false, isLocked: false })
+  await post(page, status, Object.fromEntries(OPEN_PARTS.map((part) => [part, true])))
+  await page.locator('.car-opening--boot').waitFor()
+  await page.waitForTimeout(800)
+  // An open window's glow, which breathes, at its brightest.
+  await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => animation.animationName === 'car-window-breathe')
+      .forEach((animation) => animation.cancel()),
+  )
+}
+
+// Shut and locked again, and back on the road, as the other shots show the car.
+async function shutAll(page) {
+  const status = `/api/demo/status/${await firstVin(page)}`
+  await post(page, status, Object.fromEntries(OPEN_PARTS.map((part) => [part, false])))
+  await post(page, status, { isLocked: true, driving: true })
   await driveBack(page)
 }
 

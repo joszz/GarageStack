@@ -51,6 +51,18 @@ describe('DriversModal', () => {
     expect(wrapper.find('.detail-list__item--link').text()).toContain('1 phone')
   })
 
+  it('says so when the drivers could not be loaded, not that there are none', async () => {
+    const store = useDriversStore()
+    store.drivers = []
+    store.loadError = new Error('API error 500')
+    const wrapper = mountModal()
+    await open(wrapper)
+
+    expect(wrapper.find('[role="alert"]').text()).not.toBe('')
+    expect(wrapper.text()).not.toContain(en.drivers.empty)
+    expect(button(wrapper, 'Add driver').attributes('disabled')).toBeDefined()
+  })
+
   it('adds a driver with a trimmed name and the phones chosen, leaving out another driver phones', async () => {
     const store = useDriversStore()
     const save = vi

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import type { LogEntry, LogPage, LogQuery } from '@/services/logsApi'
 import LogsView from '../LogsView.vue'
+import { scrollToTheEnd } from '@/__tests__/fakeIntersectionObserver'
 
 const { page } = vi.hoisted(() => ({ page: vi.fn<(query: LogQuery) => Promise<LogPage>>() }))
 vi.mock('@/services/logsApi', async (importOriginal) => ({
@@ -14,25 +15,8 @@ vi.mock('@/services/logsApi', async (importOriginal) => ({
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
-// jsdom has no IntersectionObserver: this one reports the sentinel in view when a test says so.
-const observers: IntersectionObserverCallback[] = []
-class FakeIntersectionObserver {
-  constructor(callback: IntersectionObserverCallback) {
-    observers.push(callback)
-  }
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-
-async function scrollToTheEnd() {
-  for (const callback of observers)
-    callback(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as unknown as IntersectionObserver,
-    )
-  await flushPromises()
-}
+// A page left open would load on its own in the tests after it.
+enableAutoUnmount(afterEach)
 
 function entry(id: string, overrides: Partial<LogEntry> = {}): LogEntry {
   return {
@@ -85,8 +69,6 @@ describe('LogsView', () => {
     localStorage.clear()
     setActivePinia(createPinia())
     page.mockReset()
-    observers.length = 0
-    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
   })
 
   afterEach(() => {

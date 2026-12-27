@@ -11,6 +11,9 @@ public class LiveTripLink
     /// <summary>The longest a link can stay open, in hours, whether or not the drive ends.</summary>
     public const int MaxHours = 12;
 
+    /// <summary>How long a link is kept once it expired, so its page can still say the drive ended.</summary>
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(1);
+
     /// <summary>How many open links a car can have at once.</summary>
     public const int MaxOpenPerVehicle = 5;
 

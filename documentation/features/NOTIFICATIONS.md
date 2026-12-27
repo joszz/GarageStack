@@ -62,6 +62,8 @@ On Android, and in Chrome and Edge on a computer. Safari on iOS shows no buttons
 | Notification | Button | What it does |
 | --- | --- | --- |
 | Car left unlocked | **Lock** | Locks the car |
+| Climate starts soon | **Skip this time** | Leaves out that run of the climate schedule |
+| Climate is on, from a schedule | **Switch off** | Switches climate off again |
 | Climate stops soon | **+10 min** | Keeps climate on ten minutes more |
 | Frost before you leave | **Defrost first** | Books a front defrost 15 minutes before you usually leave |
 | Time for winter or summer tyres | **Fitted** | Sets the tyres on the car and logs the swap |
@@ -70,6 +72,8 @@ On Android, and in Chrome and Edge on a computer. Safari on iOS shows no buttons
 The notification then says the command was sent or the service logged. When it could not be done, the app opens instead. `CORS_ORIGIN` must match the address you use, as for every command.
 
 ## Every notification
+
+A notification goes out when it happens, day or night. The ones that can wait come from 08:00 in the server's time zone (`TZ`): a slow puncture, winter and summer tyres, maintenance and registration, and the summaries.
 
 The levels in `CODE` are [settings](../CONFIGURATION.md#the-car). Most can also be set per car under **Settings > Vehicle**.
 
@@ -116,7 +120,7 @@ GarageStack cannot tell you that the keys are still in the car: the car does not
 | --- | --- |
 | Rain on an open window | Rain is forecast within the hour (at least 0.3 mm, with a 50 % chance) where the car is parked with a window open. Once per parking |
 | Frost before you leave | You usually leave in 10 to 14 hours, it gets down to 2 °C or below before that, and no climate schedule runs in the two hours before it. Once per departure |
-| Time for winter or summer tyres | Every day of the coming week averages below 7 °C on summer tyres, or above it on winter tyres. At most once per season |
+| Time for winter or summer tyres | Every day of the coming week averages below 7 °C on summer tyres, or above it on winter tyres. For summer tyres only in spring and summer. At most once per season |
 
 Say which tyres are on the car under **Settings > Vehicle > Tyres on the car**. All-season tyres get no reminders. "Usually leave" is worked out as for [climate schedules](PLANNER.md#when-it-starts).
 
@@ -134,6 +138,7 @@ Each of these is switched on per [place](TRIP_LOG.md#places) or [favourite route
 
 | Notification | When |
 | --- | --- |
+| Scheduled climate about to start | A schedule runs in 15 minutes, so you can still [skip it](PLANNER.md#skipping-one-run). Nothing for a run that would not go ahead |
 | Scheduled climate | A schedule ran: climate started, the car refused, or it did not answer. Nothing for a run skipped because the car was in use or the day was mild |
 | Climate kept on longer | Climate stops in about 2 minutes, or the car did not let itself be started again |
 

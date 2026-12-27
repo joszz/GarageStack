@@ -14,6 +14,7 @@ import {
   outcomeVariant,
   runLabel,
   settingsSummary,
+  skippedRun,
 } from '@/utils/climateSchedule'
 import { commutePlaceName } from '@/utils/commutePlaces'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
@@ -23,7 +24,7 @@ import { useStoreAction } from '@/composables/useStoreAction'
 import { useUnits } from '@/composables/useUnits'
 
 // A climate schedule in the planner: when it starts, on which days, what it sets and when it runs
-// next, with a switch to turn it on or off without opening it.
+// next, with a switch to turn it on or off and a button to skip its next run, without opening it.
 
 const props = defineProps<{ vin: string; schedule: ClimateSchedule }>()
 const emit = defineEmits<{ open: [] }>()
@@ -51,6 +52,12 @@ const next = computed(() =>
     : t('climateSchedules.off'),
 )
 
+// The run left out, until its time has passed.
+const skipped = computed(() => {
+  const run = skippedRun(props.schedule, new Date())
+  return run && runLabel(run, new Date(), t)
+})
+
 // How the last run went, only when it wants a look; a schedule that is off does not ask for one.
 const troubled = computed(() =>
   props.schedule.enabled && needsAttention(props.schedule) ? props.schedule.lastRunOutcome : null,
@@ -59,6 +66,21 @@ const troubled = computed(() =>
 const switchLabel = computed(
   () => `${t('climateSchedules.form.enabled')}: ${props.schedule.name || start.value}`,
 )
+
+const skipLabel = computed(() => {
+  const name = props.schedule.name || start.value
+  if (skipped.value) return t('climateSchedules.undoSkipLabel', { when: skipped.value, name })
+  const run = props.schedule.nextRunUtc
+  return run && t('climateSchedules.skipLabel', { when: runLabel(run, new Date(), t), name })
+})
+
+async function toggleSkip() {
+  await run(() =>
+    skipped.value
+      ? store.undoSkip(props.vin, props.schedule.id)
+      : store.skipNextRun(props.vin, props.schedule),
+  )
+}
 
 async function setEnabled() {
   await run(() => store.setEnabled(props.vin, props.schedule, !props.schedule.enabled))
@@ -82,6 +104,9 @@ async function setEnabled() {
     <WeekdayDots v-if="schedule.days.length > 0" :days="schedule.days" />
     <span v-else class="planner-row__detail">{{ daysSummary(schedule.days, t) }}</span>
     <span class="planner-row__detail">{{ settingsSummary(schedule, t, units) }}</span>
+    <span v-if="skipped" class="planner-row__detail">{{
+      t('climateSchedules.skipped', { when: skipped })
+    }}</span>
     <span class="planner-row__detail">{{ next }}</span>
     <span v-if="error" class="planner-row__detail text-danger" role="alert">{{ error }}</span>
     <template #trailing>
@@ -97,6 +122,17 @@ async function setEnabled() {
           @change="setEnabled"
         />
       </div>
+      <button
+        v-if="skipLabel"
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        :disabled="busy || !connection.reachable"
+        :aria-label="skipLabel"
+        :title="skipLabel"
+        @click="toggleSkip"
+      >
+        {{ skipped ? t('climateSchedules.undoSkip') : t('climateSchedules.skip') }}
+      </button>
     </template>
   </PlannerRow>
 </template>

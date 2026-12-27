@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, toRefs, watch } from 'vue'
-import type { CarColors, Theme, ThemeChoice, Locale, VehicleTypeOverride } from './settingsShared'
+import type {
+  CarColors,
+  CarModelId,
+  Theme,
+  ThemeChoice,
+  Locale,
+  VehicleTypeOverride,
+} from './settingsShared'
 import {
   osPreferredTheme,
   browserLocale,
@@ -8,6 +15,8 @@ import {
   CUSTOM_CAR_COLOR_SCHEME,
   DEFAULT_CAR_COLOR_SCHEME,
   loadStoredSettings,
+  CAR_MODEL_IDS,
+  DEFAULT_CAR_MODEL,
   parseCarColorChoice,
   parseHexColor,
   persistSettings,
@@ -82,13 +91,15 @@ export const PHONE_NAVIGATIONS: readonly PhoneNavigation[] = ['menu', 'bar']
 const STORAGE_KEY = 'garagestack-settings-ui'
 
 /**
- * The browser settings that belong to one car rather than to the whole account. Only the colour:
- * the type override describes the car, so it is kept with the car on the server.
+ * The browser settings that belong to one car rather than to the whole account. Only how it is
+ * drawn: the type override describes the car, so it is kept with the car on the server.
  */
 export interface VehicleUiSettings {
   carColorScheme: string
   /** The car's own custom paints; without them it shares the account-wide pair. */
   carCustomColors?: CarColors | null
+  /** The car's own drawing; without one it shares the account-wide one. */
+  carModel?: CarModelId
 }
 
 interface UiSettings {
@@ -105,6 +116,8 @@ interface UiSettings {
   carColorScheme: string
   /** The paints of the custom scheme, null until it is first chosen. */
   carCustomColors: CarColors | null
+  /** Which car is drawn (assets/cars). */
+  carModel: CarModelId
   vehicleTypeOverride: VehicleTypeOverride
   /** Each page's own period, of the presets it offers (utils/period). */
   mapPeriod: Period
@@ -134,8 +147,8 @@ interface UiSettings {
    */
   notificationTypeExclusionsByVehicle: Record<string, string[]>
   /**
-   * The colour of each car, by VIN, used only while the account has more than one car. A car
-   * without an entry, and every one-car install, uses carColorScheme above. vehicleTypeOverride
+   * The colour and the drawing of each car, by VIN, used only while the account has more than one
+   * car. A car without an entry, and every one-car install, uses the ones above. vehicleTypeOverride
    * above is from before the type moved to the car's own settings, and only counts with one car.
    */
   vehicleSettings: Record<string, VehicleUiSettings>
@@ -161,6 +174,7 @@ function defaultsFor(): UiSettings {
     recordPhoneGps: false,
     carColorScheme: DEFAULT_CAR_COLOR_SCHEME,
     carCustomColors: null,
+    carModel: DEFAULT_CAR_MODEL,
     vehicleTypeOverride: 'auto',
     mapPeriod: { ...MAP_PERIOD.fallback },
     statsPeriod: { ...STATS_PERIOD.fallback },
@@ -269,6 +283,8 @@ function parseVehicleSettings(
       entry.carCustomColors,
       fallback.carColorScheme,
     )
+    const carModel = CAR_MODEL_IDS.find((id) => id === entry.carModel)
+    if (carModel) result[vin].carModel = carModel
   }
   return result
 }
@@ -310,6 +326,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     keepScreenOn: parsed.keepScreenOn === true,
     recordPhoneGps: parsed.recordPhoneGps === true,
     ...carColor,
+    carModel: oneOf(parsed.carModel, CAR_MODEL_IDS, fallback.carModel),
     vehicleTypeOverride: oneOf(
       parsed.vehicleTypeOverride,
       VEHICLE_TYPE_OVERRIDES,
@@ -407,9 +424,9 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
   // The theme and the car's colours live on the document, so they follow the setting at once.
   watch(effectiveTheme, (theme) => applyTheme(theme), { immediate: true })
 
-  // The car whose own colour applies, set by the vehicle store: the active car once the account
-  // has more than one. Null with a single car, or before the vehicle list is in, and then the
-  // account-wide colour stands, as it did before there was a choice of car.
+  // The car whose own colour and drawing apply, set by the vehicle store: the active car once the
+  // account has more than one. Null with a single car, or before the vehicle list is in, and then
+  // the account-wide ones stand, as they did before there was a choice of car.
   const colorVin = ref<string | null>(null)
   function setColorVin(vin: string | null) {
     colorVin.value = vin
@@ -446,6 +463,7 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
   }
   const carColorScheme = perVehicle('carColorScheme')
   const carCustomColors = perVehicle('carCustomColors')
+  const carModel = perVehicle('carModel')
 
   /** The paints the car is drawn in now, whichever scheme they come from. */
   const carColors = computed(() => resolveCarColors(carColorScheme.value, carCustomColors.value))
@@ -486,6 +504,7 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     // After the spread, so they stand in for the account-wide values of the same name.
     carColorScheme,
     carCustomColors,
+    carModel,
     carColors,
     chooseCarColorScheme,
     setColorVin,

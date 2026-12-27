@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import type { AutoLock, AutoLockSettings } from '@/services/autoLockApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { withSettingsDrafts } from '@/composables/__tests__/settingsDraftsHost'
 import AutoLockSetting from '../AutoLockSetting.vue'
 
 enableAutoUnmount(afterEach)
@@ -53,12 +54,12 @@ beforeEach(() => {
 async function render(rule: AutoLock) {
   api.get.mockResolvedValue(rule)
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-  const wrapper = mount(AutoLockSetting, {
-    props: { vin: VIN },
+  const { host, drafts } = withSettingsDrafts(AutoLockSetting, { vin: VIN })
+  const wrapper = mount(host, {
     global: { plugins: [pinia, i18n], stubs: { FontAwesomeIcon: true } },
   })
   await flushPromises()
-  return wrapper
+  return Object.assign(wrapper, { drafts: drafts() })
 }
 
 const sliders = (wrapper: Awaited<ReturnType<typeof render>>) =>
@@ -70,7 +71,7 @@ describe('AutoLockSetting', () => {
 
     expect(api.get).toHaveBeenCalledWith(VIN)
     expect(wrapper.find<HTMLInputElement>('#settings-auto-lock').element.checked).toBe(false)
-    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.find('.auto-lock-form').exists()).toBe(false)
   })
 
   it('saves the switch at once', async () => {
@@ -85,7 +86,7 @@ describe('AutoLockSetting', () => {
       usePhone: false,
       phoneDistanceMeters: 150,
     })
-    expect(wrapper.find('form').exists()).toBe(true)
+    expect(wrapper.find('.auto-lock-form').exists()).toBe(true)
   })
 
   it('shows the phone distance only with the phone switched on, and saves the changes', async () => {
@@ -98,7 +99,7 @@ describe('AutoLockSetting', () => {
     expect(wrapper.text()).toContain('15 minutes')
     expect(wrapper.text()).toContain('0.15 km')
 
-    await wrapper.find('form').trigger('submit')
+    await wrapper.drafts.save()
     await flushPromises()
 
     expect(api.save).toHaveBeenCalledWith(VIN, {
@@ -107,18 +108,31 @@ describe('AutoLockSetting', () => {
       usePhone: true,
       phoneDistanceMeters: 150,
     })
-    expect(wrapper.text()).toContain(en.settings.autoLock.saved)
+    expect(wrapper.drafts.saved.value).toBe(true)
   })
 
   it('puts the changes back on undo', async () => {
     const wrapper = await render(lockedLastNight)
 
     await sliders(wrapper)[0]!.setValue(30)
-    const undo = wrapper.findAll('button').find((b) => b.text() === en.settings.autoLock.undo)!
-    await undo.trigger('click')
+    expect(wrapper.drafts.changed.value).toBe(true)
+    wrapper.drafts.reset()
+    await flushPromises()
 
     expect(sliders(wrapper)[0]!.element.value).toBe('0')
     expect(api.save).not.toHaveBeenCalled()
+  })
+
+  it('keeps the changes when saving them fails', async () => {
+    api.save.mockRejectedValue(new Error('offline'))
+    const wrapper = await render(lockedLastNight)
+
+    await sliders(wrapper)[0]!.setValue(30)
+    await wrapper.drafts.save()
+    await flushPromises()
+
+    expect(sliders(wrapper)[0]!.element.value).toBe('30')
+    expect(wrapper.drafts.errors.value).toHaveLength(1)
   })
 
   it('says when it last locked the car, and why', async () => {

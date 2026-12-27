@@ -119,6 +119,8 @@ internal sealed class DiagnosticsExport(
                 seatHeatingMaxLevel = VehicleEquipment.SeatHeatingMaxLevel(car),
                 hasSteeringWheelHeatingSetting = car.HasSteeringWheelHeating,
                 hasSteeringWheelHeating = VehicleEquipment.HasSteeringWheelHeating(car),
+                hasSunroofSetting = car.HasSunroof,
+                hasSunroof = VehicleEquipment.HasSunroof(car),
                 canHeatBatteryNow = VehicleEquipment.CanHeatBatteryNow(car),
                 // Codes the gateway reports, scrubbed anyway: nothing promises what a new one holds.
                 configuration = SafeJson.TryDeserialize<Dictionary<string, string>>(car.ConfigJson)?

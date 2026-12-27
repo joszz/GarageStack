@@ -1998,12 +1998,103 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/sunroof": {
+      "put": {
+        "tags": [
+          "Vehicles"
+        ],
+        "summary": "Say whether the vehicle has a sunroof. Without one the status leaves sunRoofOpen null, and the car is drawn without it",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentSetting"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/status": {
       "get": {
         "tags": [
           "Vehicles"
         ],
-        "summary": "Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set",
+        "summary": "Get latest telemetry for a vehicle (204 before the car has reported anything). Doors and their windows the car's configuration codes say it lacks are null, and so is a sunroof the user or those codes say it lacks. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set",
         "responses": {
           "200": {
             "description": "OK",
@@ -6322,6 +6413,208 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/climate-schedules/{id}/skip": {
+      "post": {
+        "tags": [
+          "Climate schedules"
+        ],
+        "summary": "Skip a schedule's next run, named by its nextRunUtc. A repeating schedule goes on with the day after it, a one-off switches off; 409 when that run is not the next one any more",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipClimateRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateScheduleDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Climate schedules"
+        ],
+        "summary": "Run a skipped run after all. Changes nothing when none was skipped, or its time has passed",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimateScheduleDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/climate-schedules/defrost-before-departure": {
       "post": {
         "tags": [
@@ -10475,8 +10768,16 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "skippedRunUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
-        }
+        },
+        "description": "A climate schedule. NextRunUtc is when it runs next, null while it is switched off. SkippedRunUtc\nis the run last skipped, which can be undone while it is still ahead."
       },
       "ClimateScheduleMode": {
         "enum": [
@@ -11232,7 +11533,13 @@
               "boolean"
             ]
           },
-          "drivenOnKm": {}
+          "drivenOnKm": {},
+          "sunRoofOpen": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
         },
         "description": "What the Demo Controls change on one demo car. Every field is optional: a field left out keeps\nits value. Metric, like the telemetry it stands in for: temperatures in °C, tyres in bar, the\n12 V battery in volts, the charger's power in kW. ChargingType takes \"AC\" or \"DC\". Driving true\nputs the car on the road (engine on, unplugged, moving), false parks it. Starting a charge plugs\nthe cable in, and pulling the cable ends the charge. DrivenOnKm moves a car on the road that far\non along the road ahead of its trip in progress, at that road's speed, and 0 puts it back where\nthe trip had got to; it changes nothing on a parked car or one without such a road."
       },
@@ -12984,6 +13291,19 @@
         },
         "description": "The full set of trackers linked to one vehicle."
       },
+      "SkipClimateRunRequest": {
+        "required": [
+          "runUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "runUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "The run to skip, by when it starts: the schedule's nextRunUtc, to the minute."
+      },
       "Stream": {
         "type": "string",
         "format": "binary"
@@ -14546,6 +14866,13 @@
             ],
             "description": "Whether the steering wheel heating can be switched remotely, as the user set it. Null while\nthe user never did: then the car's codes decide (see\nbool VehicleEquipment.HasSteeringWheelHeating(Vehicle v)), and a car without the code\nkeeps the control. The gateway sends the command to any car; one without it refuses."
           },
+          "hasSunroof": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the car has a sunroof, as the user set it. Null while the user never did: then the\ncar's codes decide (see bool VehicleEquipment.HasSunroof(Vehicle v)). Decides whether\nthe car is drawn with one and whether the status says if it is open."
+          },
           "settings": {
             "oneOf": [
               {
@@ -14714,6 +15041,7 @@
           "hasPowerTailgate",
           "seatHeatingMaxLevel",
           "hasSteeringWheelHeating",
+          "hasSunroof",
           "canHeatBatteryNow"
         ],
         "type": "object",
@@ -14776,11 +15104,14 @@
           "hasSteeringWheelHeating": {
             "type": "boolean"
           },
+          "hasSunroof": {
+            "type": "boolean"
+          },
           "canHeatBatteryNow": {
             "type": "boolean"
           }
         },
-        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`Name` is what the user calls the car, null while it goes by its model.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.\n`HasSteeringWheelHeating` says whether the steering wheel heating can be switched remotely:\nwhat the user set, else what the car's codes report.\n`CanHeatBatteryNow` says whether the battery heating can be switched on now: false for a car\nwhose codes say it heats its battery only on a schedule."
+        "description": "A vehicle as the list endpoint returns it. `VehicleType` is the drivetrain detected from\nthe vehicle's reported hardware version (hev, phev, bev, or unknown while nothing has reported\none), served here so every client reads the same answer instead of parsing it themselves.\n`VehicleTypeOverride` is the type set in the vehicle's settings, null when the detected\none stands. `HvBatteryCapacityKwh` rides along for the same reason: it decides how a\nclient turns a state of charge into kWh. It is the car's own setting, else the deployment's,\nand null when neither says.\n`SupportsTargetSoc` says whether the car takes a charge target, by the gateway's own test.\n`HasPowerTailgate` says whether the boot can be opened and closed: what the user set, else\nwhat the car's codes report.\n`Name` is what the user calls the car, null while it goes by its model.\n`SeatHeatingMaxLevel` is the highest level the front seats' heating can be switched to\nremotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.\n`HasSteeringWheelHeating` says whether the steering wheel heating can be switched remotely:\nwhat the user set, else what the car's codes report.\n`HasSunroof` says whether the car has a sunroof: what the user set, else what the car's\ncodes report.\n`CanHeatBatteryNow` says whether the battery heating can be switched on now: false for a car\nwhose codes say it heats its battery only on a schedule."
       },
       "VehicleSettings": {
         "type": "object",

@@ -131,6 +131,8 @@ watch(
   (open) => {
     if (!open) return
     lastChange.value = null
+    // The page around it loads the places. Where that failed, opening the dialog tries again.
+    if (store.loadError && props.vin) void store.fetchPlaces(props.vin)
     if (props.pick) startDraft(newDraft(props.pick.latitude, props.pick.longitude))
     else draft.value = null
   },
@@ -275,10 +277,13 @@ function close() {
         <font-awesome-icon icon="check" />{{ changeText }}
       </p>
 
-      <p v-if="store.places.length === 0" class="text-sm text-muted">
+      <p v-if="store.loadError" class="text-danger text-sm" role="alert">
+        {{ errorMessage(store.loadError) }}
+      </p>
+      <p v-else-if="!store.loading && store.places.length === 0" class="text-sm text-muted">
         {{ t('tripLog.places.empty') }}
       </p>
-      <div v-else class="detail-list">
+      <div v-if="store.places.length > 0" class="detail-list">
         <button
           v-for="place in store.places"
           :key="place.id"
@@ -410,19 +415,31 @@ function close() {
     </p>
 
     <template #footer>
+      <!-- Not while the places are unknown: there may be a home already. -->
       <template v-if="!draft">
         <button
           v-if="!hasHome"
           type="button"
           class="btn btn-outline-secondary"
+          :disabled="store.loadError !== null"
           @click="add('home')"
         >
           <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.home" />{{ t('tripLog.places.addHome') }}
         </button>
-        <button type="button" class="btn btn-outline-secondary" @click="add('work')">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          :disabled="store.loadError !== null"
+          @click="add('work')"
+        >
           <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.work" />{{ t('tripLog.places.addWork') }}
         </button>
-        <button type="button" class="btn btn-outline-secondary" @click="add('other')">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          :disabled="store.loadError !== null"
+          @click="add('other')"
+        >
           <font-awesome-icon :icon="COMMUTE_PLACE_ICONS.other" />{{ t('tripLog.places.addOther') }}
         </button>
       </template>

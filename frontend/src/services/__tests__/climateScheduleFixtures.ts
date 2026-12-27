@@ -27,6 +27,7 @@ export function schedule(overrides: Partial<ClimateSchedule> = {}): ClimateSched
     lastRunOutcome: null,
     lastRunFailedCommand: null,
     lastRunDetail: null,
+    skippedRunUtc: null,
     ...overrides,
   }
 }

@@ -54,10 +54,16 @@ public static class VehicleEquipment
     public static bool ReportsWindow(Vehicle v, Door door) => ReportsWindow(Config(v), door);
 
     /// <summary>
-    /// Whether the car has a sunroof. S35 is 0 without one and 3 on cars with one; a 2 on its own
-    /// does not mean a sunroof either.
+    /// Whether the car's codes say it has a sunroof. S35 is 0 without one and 3 on cars with one; a
+    /// 2 on its own does not mean a sunroof either.
     /// </summary>
-    public static bool HasSunroof(Vehicle v) => HasSunroof(Config(v));
+    public static bool ReportsSunroof(Vehicle v) => ReportsSunroof(Config(v));
+
+    /// <summary>
+    /// Whether the car has a sunroof: what the user set, else what the car reports. See
+    /// <see cref="Vehicle.HasSunroof"/>.
+    /// </summary>
+    public static bool HasSunroof(Vehicle v) => HasSunroofBy(v, Config(v));
 
     /// <summary>
     /// Whether the car's codes say it has a power tailgate, as the iSmart app reads them: CTRLBOOT 2
@@ -110,6 +116,7 @@ public static class VehicleEquipment
     {
         Equipment.PowerTailgate => v.HasPowerTailgate,
         Equipment.SteeringWheelHeating => v.HasSteeringWheelHeating,
+        Equipment.Sunroof => v.HasSunroof,
         _ => throw new ArgumentOutOfRangeException(nameof(equipment), equipment, null),
     };
 
@@ -123,6 +130,9 @@ public static class VehicleEquipment
                 break;
             case Equipment.SteeringWheelHeating:
                 v.HasSteeringWheelHeating = fitted;
+                break;
+            case Equipment.Sunroof:
+                v.HasSunroof = fitted;
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(equipment), equipment, null);
@@ -148,7 +158,7 @@ public static class VehicleEquipment
     public static TelemetrySnapshot WithoutMissingEquipment(TelemetrySnapshot snapshot, Vehicle v)
     {
         var config = Config(v);
-        var hasSunroof = HasSunroof(config);
+        var hasSunroof = HasSunroofBy(v, config);
         var hasSteeringWheelHeating = HasSteeringWheelHeatingBy(v, config);
         var missingDoors = Enum.GetValues<Door>().Where(d => !HasDoor(config, d)).ToList();
         var unreportedWindows = Enum.GetValues<Door>().Where(d => !HasDoor(config, d) || !ReportsWindow(config, d)).ToList();
@@ -216,6 +226,9 @@ public static class VehicleEquipment
     private static bool CanHeatBatteryNow(Dictionary<string, string>? config) =>
         config?.GetValueOrDefault(BatteryHeatingNowCode)?.Trim() != "0";
 
-    private static bool HasSunroof(Dictionary<string, string>? config) =>
+    private static bool HasSunroofBy(Vehicle v, Dictionary<string, string>? config) =>
+        v.HasSunroof ?? ReportsSunroof(config);
+
+    private static bool ReportsSunroof(Dictionary<string, string>? config) =>
         !int.TryParse(config?.GetValueOrDefault(SunroofCode)?.Trim(), out var value) || (value & ~2) != 0;
 }

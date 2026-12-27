@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/notifications.css'
-import { ref, computed, watch, nextTick, useId } from 'vue'
+import { ref, computed, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import SettingsTabs from './SettingsTabs.vue'
@@ -11,9 +11,8 @@ import { useRelativeTime } from '@/composables/useRelativeTime'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useConnection } from '@/composables/useConnection'
 import { useVehicleStore } from '@/stores/vehicle'
-import { scrollParent } from '@/utils/viewport'
 import { vehicleLabels } from '@/utils/vehicleLabels'
-import { shownForCar } from '@/utils/notificationCategories'
+import { notificationCategoryId, shownForCar } from '@/utils/notificationCategories'
 
 const PAGE_SIZE = 10
 
@@ -39,6 +38,7 @@ const CATEGORY_ICONS: Record<string, string[]> = {
   'unknown-driver': ['fas', 'user-slash'],
   'moved-parked': ['fas', 'truck-pickup'],
   'vehicle-message': ['fas', 'message'],
+  'climate-schedule-soon': ['fas', 'calendar-days'],
   'climate-schedule': ['fas', 'calendar-days'],
   'climate-run': ['fas', 'clock'],
   'low-12v': ['fas', 'car-battery'],
@@ -57,7 +57,8 @@ function categoryIcon(category: string | null): string[] {
   if (category?.startsWith('reminder-')) return ['fas', 'note-sticky']
   if (category?.startsWith('rdw-')) return ['fas', 'clipboard-check']
   if (category?.startsWith('tyre-season-')) return ['fas', 'temperature-half']
-  return (category && CATEGORY_ICONS[category]) || ['fas', 'bell']
+  // By type, since some name what they are about too: climate-run-ending, climate-schedule-soon-4-...
+  return CATEGORY_ICONS[notificationCategoryId(category) ?? ''] ?? ['fas', 'bell']
 }
 
 const props = defineProps<{
@@ -137,25 +138,7 @@ const {
   displayItems: pagedNotifications,
   sentinelRef,
   reset,
-  observe,
-  disconnect,
 } = useInfiniteScroll(filteredNotifications, PAGE_SIZE)
-
-// The list scrolls in the dialog's body, so the sentinel is watched from there.
-function observeList() {
-  const sentinel = sentinelRef.value
-  if (sentinel) observe(scrollParent(sentinel))
-  else disconnect()
-}
-
-// The sentinel comes and goes with the list (while loading, on an empty tab), so each new one is
-// watched as it appears.
-watch(sentinelRef, observeList)
-
-watch(
-  () => props.notifications.length,
-  () => reset(),
-)
 
 watch(
   () => props.open,
@@ -167,12 +150,8 @@ watch(
   },
 )
 
-// A tab or car starts on its first page.
-watch([activeTab, carFilter], async () => {
-  reset()
-  await nextTick()
-  observeList()
-})
+// A tab or car starts on its first page. Archiving or deleting one leaves the list where it is.
+watch([activeTab, carFilter], reset)
 </script>
 
 <template>

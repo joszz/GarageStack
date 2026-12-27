@@ -81,7 +81,7 @@ GarageStack is dark first, with a full light theme. Every colour is a custom pro
 | --- | --- | --- | --- |
 | `--color-bg` | `#0f1117` | `#f0f4f8` | The page behind everything |
 | `--color-surface` | `#1a1d27` | `#fff` | Cards, the sidebar, dialogs |
-| `--color-surface-2` | `#252836` | `#e8edf3` | A step above a surface: fields (dark), hover, the active nav item |
+| `--color-surface-2` | `#252836` | `#e8edf3` | A step above a surface: fields (dark), hover, the active nav item (dark) |
 | `--color-border` | `#2e3347` | `#cdd5df` | Card and field borders, dividers |
 | `--color-text` | `#e2e8f0` | `#1a202c` | Body text |
 | `--color-text-muted` | `#8892a4` | `#5a6a7e` | Labels, captions, card titles |
@@ -200,6 +200,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A part of a whole as a thin bar | `<progress class="share-bar">`, with `.share-bar--success`, `-warning`, `-danger` or `-info` |
 | The days something repeats on | `WeekdayDots` |
 | Something loading | `SkeletonCard`, `SkeletonChart`, `SkeletonListRow`, `SkeletonTripDetail`, `SkeletonLocationMap`, `SkeletonCarDiagram`, `.skeleton` |
+| A list that can grow long | `useInfiniteScroll`: rows added a page at a time as the list scrolls; `content-visibility: auto` on the row (as `.list-row`) keeps the ones out of view cheap |
 | Nothing to show, or an error | `.empty-state` (`.empty-state--guide` to explain and link), `.error-state` |
 | A note about the page's data | `OfflineNotice`, `StaleDataNotice` (`.page-notice`) |
 | Buttons | `.btn` with `.btn-primary`, `.btn-success`, `.btn-warning`, `.btn-danger`, `.btn-outline-secondary`, `.btn-outline-warning`; `.btn-sm` inside cards and rows |
@@ -210,12 +211,14 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | Fields | `.form-control`, `.form-select` (native selects), `.form-group`, `.form-row`, `.form-stack`; the multiselect only for several-of-N filters |
 | A choice between a few options | `ChipGroup` (`.toggle-chip`, `.toggle-chip-group--segmented`) |
 | A setting | `SettingsToggle`, `SettingsSelect` in settings rows |
+| A setting that is typed or slid, then saved | `useSettingsDraft`, for the one Save in the dialog's footer rather than a button of its own |
 | A slider | `RangeControl` |
 | A period of time | `PeriodFilter` |
 | A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it |
 | A panel of tools on a page | `ToolbarPanel` |
 | Cards the user arranges | `EditableCardGrid` |
 | The logo | `BrandLogo` |
+| A car from above, in the user's paints | `CarDrawing`, from the drawings in `assets/cars/` (its `index.ts` says how to add one) |
 
 ## Icons
 

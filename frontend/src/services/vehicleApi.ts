@@ -45,6 +45,11 @@ export interface Vehicle {
    */
   hasSteeringWheelHeating: boolean
   /**
+   * Whether the car has a sunroof: what the user said, else the car's S35 code, and on when the car
+   * sends none. The car is drawn with one, and the status says whether it is open.
+   */
+  hasSunroof: boolean
+  /**
    * Whether the battery heating can be switched on now: false for a car whose BHI code says it
    * heats its battery only on a schedule (MG refuses the command there), true otherwise.
    */

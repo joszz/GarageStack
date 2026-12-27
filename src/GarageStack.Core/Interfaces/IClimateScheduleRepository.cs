@@ -29,14 +29,21 @@ public interface IClimateScheduleRepository
     Task<IReadOnlyList<ClimateSchedule>> GetDueAsync(DateTime nowUtc, CancellationToken ct = default);
 
     /// <summary>
+    /// The switched-on schedules whose next run is after <paramref name="nowUtc"/>, at
+    /// <paramref name="untilUtc"/> at the latest, and has not been announced yet
+    /// (<see cref="ClimateSchedule.AnnouncedRunUtc"/>), with their vehicle and place.
+    /// </summary>
+    Task<IReadOnlyList<ClimateSchedule>> GetUnannouncedAsync(DateTime nowUtc, DateTime untilUtc, CancellationToken ct = default);
+
+    /// <summary>
     /// Every switched-on schedule, of any vehicle, that starts before the usual departure: the
     /// Worker works their next runs out again as the car's routine shows or changes.
     /// </summary>
     Task<IReadOnlyList<ClimateSchedule>> ListBeforeDepartureAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Applies <paramref name="claim"/> to <paramref name="due"/> (as <see cref="GetDueAsync"/> read
-    /// it) and saves, unless the schedule was saved since. False then, and the run is left alone: the
+    /// Applies <paramref name="claim"/> to <paramref name="due"/> (as <see cref="GetDueAsync"/> or
+    /// <see cref="GetUnannouncedAsync"/> read it) and saves, unless the schedule was saved since. False then, and the run is left alone: the
     /// next look at what is due reads the schedule as it is now.
     /// </summary>
     Task<bool> TryClaimAsync(ClimateSchedule due, Action<ClimateSchedule> claim, CancellationToken ct = default);

@@ -176,7 +176,6 @@
     "notReported": "Non communiqué",
     "empty": "Aucune session de recharge disponible pour le moment.",
     "cardDesc": {
-      "withPurpose": "La part de la distance de cette période qui a un motif\u00A0: professionnel, domicile-travail ou privé. La barre montre la part de chaque motif dans sa propre couleur, et ce qui n'est pas encore classé en ambre. Touchez la carte pour voir la distance par motif.",
       "sessions": "Le nombre de sessions de recharge sur la période choisie, reconstituées à partir de l'état de recharge communiqué par la voiture. Une session en cours compte aussi.",
       "batteryEnergyGained": "La hausse d'énergie de la batterie, additionnée sur les sessions\u00A0: l'énergie qui a atteint la batterie, inférieure à ce que la borne a fourni. Affichée uniquement quand la capacité de la batterie est connue\u00A0: sur une BEV par la voiture, sur un hybride rechargeable une fois la capacité réelle de la batterie configurée.",
       "timeCharging": "Le temps entre le début et la fin de la recharge, additionné sur les sessions terminées. Une session en cours est comptée une fois terminée."
@@ -377,12 +376,14 @@
     "diagram": {
       "infoTyreTitle": "Pression des pneus",
       "infoTyreDesc": "Des points colorés à chaque roue indiquent la pression actuelle. Le vert correspond à une pression correcte ({good} – {high} {unit}), l'orange à une pression basse ({low} – {good} {unit}) et le rouge à une pression critique (< {low} {unit}) ou à un surgonflage (> {high} {unit}).",
-      "infoDoorsTitle": "Portes et ouvrants",
-      "infoDoorsDesc": "Une icône de cadenas ouvert apparaît sur chaque porte, sur le capot ou sur le coffre actuellement ouvert.",
+      "infoDoorsTitle": "Portes, vitres et panneaux",
+      "infoDoorsDesc": "Une porte, un capot, un coffre ou un toit ouvrant ouvert est représenté ouvert, et une vitre ouverte brille en ambre. Si le modèle de voiture choisi ne comporte pas cette pièce, une icône de verrou ouvert y apparaît à la place.",
       "infoLightsTitle": "Feux",
       "infoLightsDesc": "Les faisceaux lumineux sont dessinés lorsque les feux de route, les feux de croisement ou les feux de position sont allumés.",
       "infoLevelTitle": "Carburant et batterie",
       "infoLevelDesc": "Lorsque les données sont disponibles, le niveau de carburant s'affiche à l'avant et le niveau de la batterie EV à l'arrière du schéma. Touchez l'un d'eux, ou la pression d'un pneu, pour voir les 30 derniers jours.",
+      "infoTemperatureTitle": "Températures",
+      "infoTemperatureDesc": "La température à l'intérieur de la voiture est à gauche et celle à l'extérieur à droite, telles que la voiture les a communiquées en dernier. Un flocon de neige signale {freezing} ou moins à l'extérieur, quand il peut y avoir du verglas. Une température que la voiture ne communique pas est omise.",
       "infoChargingTitle": "Recharge",
       "infoChargingDesc": "Un câble s'affiche sous l'indicateur de batterie quand la borne est branchée\u00A0: il défile en vert pendant la recharge, reste bleu une fois la recharge terminée et devient orange quand la voiture est branchée sans recharger. Tant qu'elle est branchée, un anneau autour de la voiture se remplit à mesure que la batterie approche du niveau où la recharge s'arrête. Au-dessus de la voiture figurent le temps restant, la puissance de recharge et l'heure de fin. Touchez-les pour voir la courbe de puissance, l'énergie ajoutée et un bouton pour l'arrêter.",
       "tyrePosition": {
@@ -400,7 +401,9 @@
     },
     "temperature": {
       "interior": "Temp. intérieure",
-      "exterior": "Temp. extérieure"
+      "exterior": "Temp. extérieure",
+      "inside": "Intérieur",
+      "outside": "Extérieur"
     },
     "doors_detail": {
       "driver": "Conducteur",
@@ -409,6 +412,12 @@
       "rearRight": "Arrière droit",
       "bonnet": "Capot",
       "boot": "Coffre"
+    },
+    "windows_detail": {
+      "driver": "Vitre conducteur",
+      "passenger": "Vitre passager",
+      "rearLeft": "Vitre arrière gauche",
+      "rearRight": "Vitre arrière droite"
     },
     "efficiency": {
       "todayDistance": "Dist. aujourd'hui",
@@ -750,6 +759,7 @@
       "chargeForDeparture": "Charge insuffisante pour vos trajets habituels",
       "movedParked": "Déplacée à l'arrêt",
       "vehicleMessage": "Messages de l'app MG",
+      "climateScheduleSoon": "Climatisation programmée sur le point de démarrer",
       "climateSchedule": "Climatisation programmée",
       "climateRun": "Climatisation prolongée (fin proche, arrêt anticipé)",
       "maintenance": "Rappels d'entretien",
@@ -887,6 +897,16 @@
       "climateSchedule": "Prochaine mise en route de la clim",
       "favouriteRoutes": "Itinéraire favori"
     },
+    "carModel": {
+      "title": "Modèle de voiture",
+      "desc": "Quelle voiture le tableau de bord et la carte dessinent.",
+      "classic": "Classique",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Couleur de la voiture",
       "desc": "Comment la voiture est dessinée sur le tableau de bord et la carte.",
@@ -920,7 +940,9 @@
       "cardInfoIcons": "Afficher les icônes d'info",
       "cardInfoIconsDesc": "Ajoute un bouton à côté du titre de chaque page, et sur chaque carte du tableau de bord et des statistiques, qui explique ce qu'elle affiche.",
       "mapBackdrop": "Carte derrière le tableau de bord",
-      "mapBackdropDesc": "Affiche la carte de la voiture sur tout le tableau de bord, avec les cartes par-dessus et la voiture garée à la place de la carte de localisation. Les téléphones gardent la carte de localisation."
+      "mapBackdropDesc": "Affiche la carte de la voiture sur tout le tableau de bord, avec les cartes par-dessus et la voiture garée à la place de la carte de localisation. Les téléphones gardent la carte de localisation.",
+      "temperatures": "Températures sur le tableau de bord",
+      "temperaturesDesc": "Affiche la température intérieure et extérieure à côté de la voiture dessinée, lorsque la voiture les signale."
     },
     "map": {
       "placeNames": "Afficher les noms de lieux",
@@ -937,6 +959,11 @@
       "phev": "PHEV (hybride rechargeable)",
       "bev": "BEV (100\u00A0% électrique)"
     },
+    "drafts": {
+      "save": "Enregistrer",
+      "undo": "Annuler les modifications",
+      "saved": "Enregistré."
+    },
     "autoLock": {
       "label": "Verrouiller en cas d'oubli",
       "desc": "La voiture ne se verrouille pas toute seule quand vous vous éloignez. GarageStack la verrouille dès qu'elle s'est signalée déverrouillée pendant 5 minutes après le stationnement, avec toutes les portes, le coffre et le capot fermés. Une fois par stationnement, et une notification indique que c'est fait, ou que cela a échoué.",
@@ -949,9 +976,6 @@
       "usePhone": "Verrouiller aussi quand mon téléphone s'éloigne",
       "usePhoneDesc": "Verrouille dès qu'un téléphone qui était près de la voiture est plus loin que la distance ci-dessous, sans attendre 5 minutes. Tant qu'un téléphone est près de la voiture (à moins de 30 m), elle ne se verrouille pas, pour que vous ne soyez pas enfermé à bord\u00A0; un téléphone n'est plus pris en compte s'il n'envoie aucune position pendant 15 minutes via Dawarich, ou 3 minutes depuis l'app. Nécessite le GPS du téléphone depuis l'app (ouverte à l'écran) ou un traceur Dawarich lié à cette voiture.",
       "phoneDistance": "Distance de la voiture",
-      "save": "Enregistrer",
-      "undo": "Annuler les modifications",
-      "saved": "Enregistré.",
       "trigger": {
         "polls": "la voiture a continué de se signaler déverrouillée",
         "phone": "votre téléphone s'en est éloigné"
@@ -966,9 +990,6 @@
       "title": "Réglages de {car}",
       "desc": "Le nom de cette voiture dans l'application, et la capacité de batterie, les pressions de pneus, les seuils d'alerte et la durée de climatisation propres à cette voiture. Laissez un champ vide pour la valeur par défaut, affichée en grisé. Les couleurs du tableau de bord et les notifications s'y conforment.",
       "noDefault": "Non défini",
-      "save": "Enregistrer",
-      "undo": "Annuler les modifications",
-      "saved": "Enregistré.",
       "fields": {
         "name": "Nom",
         "hvBatteryCapacityKwh": "Capacité de la batterie (kWh)",
@@ -987,10 +1008,7 @@
       "desc": "La plaque néerlandaise de la voiture, pour la date d'APK, les rappels et l'assurance connus du RDW. Seule la plaque est envoyée au RDW.",
       "label": "Plaque d'immatriculation",
       "placeholder": "AB-123-C",
-      "save": "Enregistrer",
-      "clear": "Retirer",
-      "saved": "Enregistrée et consultée auprès du RDW.",
-      "cleared": "Retirée."
+      "clear": "Retirer"
     },
     "powerTailgate": {
       "label": "Hayon électrique",
@@ -999,6 +1017,10 @@
     "steeringWheelHeating": {
       "label": "Volant chauffant",
       "desc": "Désactivez cette option si la voiture n'a pas de volant chauffant, ou si MG ne permet pas de l'activer à distance. Les commandes de climatisation n'affichent alors plus son interrupteur. Elle est activée par défaut, sauf si la voiture signale qu'elle n'en a pas. Une voiture qui n'en a pas refuse la commande."
+    },
+    "sunroof": {
+      "label": "Toit ouvrant",
+      "desc": "Activez cette option si la voiture a un toit ouvrant ou un toit vitré. La voiture est alors dessinée avec, et la carte Toit ouvrant peut indiquer s'il est ouvert. Activé par défaut, sauf si la voiture indique n'en pas avoir."
     },
     "commutePlaces": {
       "title": "Lieux",
@@ -1252,6 +1274,7 @@
     },
     "cardDesc": {
       "allTrips": "La distance parcourue sur tous les trajets de cette période, avec le nombre de trajets entre parenthèses. Les trajets masqués sont exclus. La distance d'un trajet provient du compteur kilométrique, ou de ses points GPS si la voiture n'a envoyé aucun relevé du compteur.",
+      "withPurpose": "La part de la distance de cette période qui a un motif\u00A0: professionnel, domicile-travail ou privé. La barre montre la part de chaque motif dans sa propre couleur, et ce qui n'est pas encore classé en ambre. Touchez la carte pour voir la distance par motif.",
       "business": "La distance des trajets marqués comme professionnels, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous.",
       "commute": "La distance des trajets marqués comme trajets domicile-travail, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous. Une fois le domicile et le travail définis dans Réglages > Véhicule > Lieux, les trajets entre les deux sont marqués automatiquement comme trajets domicile-travail.",
       "private": "La distance des trajets marqués comme privés, avec le nombre de trajets entre parenthèses et leur part de la distance de la période en dessous.",
@@ -1632,7 +1655,7 @@
   },
   "climateSchedules": {
     "title": "Programmations de la climatisation",
-    "subtitle": "Chauffez ou rafraîchissez la voiture avant de partir. Les programmations s'exécutent sur le serveur GarageStack, votre téléphone peut donc rester éteint. Une programmation peut ne s'exécuter que par temps froid ou chaud, d'après la température extérieure de la voiture. Chaque exécution envoie une notification indiquant si la voiture a lancé la climatisation, et une exécution que le serveur constate en retard de plus de 10 minutes est ignorée.",
+    "subtitle": "Chauffez ou rafraîchissez la voiture avant de partir. Les programmations s'exécutent sur le serveur GarageStack, votre téléphone peut donc rester éteint. Une programmation peut ne s'exécuter que par temps froid ou chaud, d'après la température extérieure de la voiture. Une notification 15 minutes avant permet d'ignorer cette exécution, une autre indique si la voiture a lancé la climatisation, et une exécution que le serveur constate en retard de plus de 10 minutes est ignorée.",
     "addSchedule": "Ajouter une programmation",
     "editSchedule": "Modifier la programmation",
     "delete": "Supprimer",
@@ -1641,6 +1664,11 @@
     "off": "Désactivée",
     "notPlanned": "Rien de prévu",
     "nextRun": "Prochaine\u00A0: {when}",
+    "skip": "Ignorer",
+    "skipLabel": "Ignorer {when} : {name}",
+    "skipped": "Ignorée : {when}",
+    "undoSkip": "Annuler",
+    "undoSkipLabel": "Ne plus ignorer {when} : {name}",
     "seatHeating": "Sièges chauffants",
     "beforeLeaving": "{minutes} min avant de quitter {place}",
     "beforeLeavingSomewhere": "{minutes} min avant le départ",
@@ -1761,6 +1789,7 @@
         "departureIncomplete": "Choisissez le lieu de départ de la voiture.",
         "leadInvalid": "Démarrez 5 à 60 minutes avant le départ, par pas de 5.",
         "placeUnknown": "Ce lieu n'est plus enregistré pour cette voiture.",
+        "runGone": "Cette exécution a déjà commencé ou a été modifiée. La liste affiche désormais la suivante.",
         "noDeparture": "La voiture n'est pas garée dans un lieu enregistré d'où elle part habituellement à heure fixe."
       },
       "trip": {
@@ -1922,7 +1951,6 @@
     "noOpenRecalls": "Le RDW ne recense aucun rappel ouvert pour cette voiture.",
     "repairedTitle": "Rappels réparés",
     "repaired": "Réparé",
-    "recallDefect": "Défaut",
     "recallRisk": "Risque",
     "recallRepair": "Réparation",
     "severity": {

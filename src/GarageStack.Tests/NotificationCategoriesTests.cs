@@ -19,6 +19,8 @@ public class NotificationCategoriesTests
     [InlineData("climate-run-failed", "climate-run")]
     [InlineData("climate-run-ending", "climate-run")]
     [InlineData("climate-schedule", "climate-schedule")]
+    [InlineData("climate-schedule-started", "climate-schedule")]
+    [InlineData("climate-schedule-soon-4-20261009T0530", "climate-schedule-soon")]
     public void GroupOf_KnownCategory_IsTheTypeTheChecklistOffers(string category, string group)
     {
         Assert.Equal(group, NotificationCategories.GroupOf(category));

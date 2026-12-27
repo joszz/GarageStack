@@ -139,6 +139,17 @@ export function resolveCarColors(schemeId: string, custom: CarColors | null): Ca
   return { primary: scheme.primary, secondary: scheme.secondary }
 }
 
+/**
+ * The cars the app can draw, by the id stored in the settings, so one is never renamed. The
+ * drawings are apart (assets/cars), so only a page that shows a car loads them.
+ */
+export const CAR_MODEL_IDS = ['classic', 'mg4', 'mg5', 'hs', 'zsEv', 'cyberster'] as const
+
+export type CarModelId = (typeof CAR_MODEL_IDS)[number]
+
+/** The drawing a car starts on, and falls back to: the app's own car. */
+export const DEFAULT_CAR_MODEL: CarModelId = 'classic'
+
 export type StatsInsightId =
   | 'periodDistance'
   | 'avgTripLength'

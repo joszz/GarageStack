@@ -248,6 +248,7 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
             if (dto.PassengerWindowOpen.HasValue) current.PassengerWindowOpen = dto.PassengerWindowOpen;
             if (dto.RearLeftWindowOpen.HasValue) current.RearLeftWindowOpen = dto.RearLeftWindowOpen;
             if (dto.RearRightWindowOpen.HasValue) current.RearRightWindowOpen = dto.RearRightWindowOpen;
+            if (dto.SunRoofOpen.HasValue) current.SunRoofOpen = dto.SunRoofOpen;
             if (dto.ChargerConnected.HasValue || dto.IsCharging.HasValue || dto.ChargingType is not null || dto.ChargingPowerKw.HasValue)
                 ApplyCharging(car, current, dto);
             if (dto.LightsMainBeam.HasValue) current.LightsMainBeam = dto.LightsMainBeam;
@@ -530,7 +531,8 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
             PassengerWindowOpen = false,
             RearLeftWindowOpen = false,
             RearRightWindowOpen = false,
-            SunRoofOpen = null,
+            // Sent by a car without a sunroof too, as real ones do: S35 says which has one.
+            SunRoofOpen = false,
             TyrePressureFrontLeft = car.FrontTyreBar,
             TyrePressureFrontRight = car.FrontTyreBar,
             TyrePressureRearLeft = car.RearTyreBar,

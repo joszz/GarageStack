@@ -61,22 +61,36 @@ public class VehicleEquipmentTests
     [InlineData("3", true)]
     [InlineData("1", true)]
     [InlineData("x", true)]
-    public void HasSunroof_FollowsS35(string value, bool expected)
+    public void ReportsSunroof_FollowsS35(string value, bool expected)
     {
-        Assert.Equal(expected, VehicleEquipment.HasSunroof(Car(("S35", value))));
+        Assert.Equal(expected, VehicleEquipment.ReportsSunroof(Car(("S35", value))));
     }
 
     [Fact]
-    public void HasSunroof_WithoutTheCode()
+    public void ReportsSunroof_WithoutTheCode()
     {
-        Assert.True(VehicleEquipment.HasSunroof(Car()));
+        Assert.True(VehicleEquipment.ReportsSunroof(Car()));
     }
 
     // Only the code counts, not an item name that matches it apart from case.
     [Fact]
-    public void HasSunroof_IgnoresAnItemNameInAnotherCase()
+    public void ReportsSunroof_IgnoresAnItemNameInAnotherCase()
     {
-        Assert.True(VehicleEquipment.HasSunroof(Car(("s35", "0"))));
+        Assert.True(VehicleEquipment.ReportsSunroof(Car(("s35", "0"))));
+    }
+
+    [Theory]
+    [InlineData(null, "0", false)]
+    [InlineData(null, "3", true)]
+    [InlineData(true, "0", true)]
+    [InlineData(false, "3", false)]
+    public void HasSunroof_UserFirstThenCodes(bool? setting, string code, bool expected)
+    {
+        var car = Car(("S35", code));
+        car.HasSunroof = setting;
+
+        Assert.Equal(expected, VehicleEquipment.HasSunroof(car));
+        Assert.Equal(expected, VehicleEquipment.WithoutMissingEquipment(AllOpen(), car).SunRoofOpen is not null);
     }
 
     // The gateway's TestPowerTailgate cases.
@@ -189,6 +203,7 @@ public class VehicleEquipmentTests
     [Theory]
     [InlineData(Equipment.PowerTailgate)]
     [InlineData(Equipment.SteeringWheelHeating)]
+    [InlineData(Equipment.Sunroof)]
     public void Set_IsWhatSettingReadsBack(Equipment equipment)
     {
         var car = Car();

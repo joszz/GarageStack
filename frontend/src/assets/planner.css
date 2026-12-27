@@ -238,9 +238,14 @@
   overflow: hidden;
 }
 
+/* One control under the other: beside each other they would take the text's room on a phone. */
 .planner-row__trailing {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  align-items: flex-end;
+  gap: 0.5rem;
 }
 
 /* Under a finger the switch takes a target of its own size, so a near miss does not open the row. */

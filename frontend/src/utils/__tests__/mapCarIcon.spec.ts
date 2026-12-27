@@ -1,5 +1,33 @@
-import { describe, it, expect } from 'vitest'
+import { beforeEach, describe, it, expect } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { CAR_DRAWINGS } from '@/assets/cars'
+import type { Vehicle } from '@/services/vehicleApi'
+import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useVehicleStore } from '@/stores/vehicle'
 import { buildCarMarkerIcon } from '@/utils/mapCarIcon'
+
+const car: Vehicle = {
+  id: 1,
+  vin: 'FAKEVN00000000001',
+  name: null,
+  model: 'Test car',
+  series: null,
+  createdAt: '2026-01-01T00:00:00Z',
+  vehicleType: 'bev',
+  vehicleTypeOverride: null,
+  hvBatteryCapacityKwh: null,
+  supportsTargetSoc: false,
+  hasPowerTailgate: false,
+  seatHeatingMaxLevel: 3,
+  hasSteeringWheelHeating: true,
+  hasSunroof: false,
+  canHeatBatteryNow: true,
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+})
 
 describe('buildCarMarkerIcon', () => {
   // Regression guard: the rotation used to sit in a style attribute inside an HTML string,
@@ -21,11 +49,25 @@ describe('buildCarMarkerIcon', () => {
     expect((icon.options.html as HTMLElement).style.transform).toBe('rotate(0deg)')
   })
 
-  it('renders the car silhouette inside the marker', () => {
-    const icon = buildCarMarkerIcon(0)
+  it('draws the car chosen in the settings', () => {
+    const viewBox = () =>
+      (buildCarMarkerIcon(0).options.html as HTMLElement)
+        .querySelector('svg.trip-marker-car-svg')
+        ?.getAttribute('viewBox')
 
-    expect(
-      (icon.options.html as HTMLElement).querySelector('svg.trip-marker-car-svg'),
-    ).not.toBeNull()
+    expect(viewBox()).toBe(CAR_DRAWINGS.classic.viewBox)
+
+    useUiSettingsStore().carModel = 'hs'
+    expect(viewBox()).toBe(CAR_DRAWINGS.hs.viewBox)
+  })
+
+  it('draws a sunroof on a car that has one', () => {
+    const shapes = () =>
+      (buildCarMarkerIcon(0).options.html as HTMLElement).querySelectorAll('path')
+    const plain = shapes().length
+
+    useVehicleStore().vehicles = [{ ...car, hasSunroof: true }]
+
+    expect(shapes().length).toBeGreaterThan(plain)
   })
 })

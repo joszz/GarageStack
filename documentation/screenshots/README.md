@@ -10,7 +10,7 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ### Dashboard
 
-![The dashboard: the car on the road with its speed, tyre pressures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
+![The dashboard: the car on the road with its speed, tyre pressures, temperatures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
 ### Driving
 
@@ -21,6 +21,10 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 ### The map behind the dashboard
 
 ![The dashboard with the car's map across the whole page and on under the frosted menu: the overview and the cards float over it, and the car is drawn where it is parked, in the spot the location card would take](desktop-dashboard-map-backdrop.webp)
+
+### Doors, boot and a window open
+
+![The dashboard of a parked car with its driver's door, a rear door, the tailgate and the passenger's window open: the overview draws the car with the doors and tailgate standing open and the window lit up amber, and the Doors and Windows cards say they are open](desktop-dashboard-open.webp)
 
 ### Changing the layout
 
@@ -68,7 +72,7 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### Planner
 
-![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules and the maintenance items](desktop-planner.webp)
+![The planner: across the top the next seven days with the forecast, the climate runs and a reminder on their days, under it Coming up listing the overdue service first, and below those the climate schedules, with a Skip button for the next run, and the maintenance items](desktop-planner.webp)
 
 A climate schedule can start a while before the car usually leaves a saved place, learned from its trips.
 
@@ -88,7 +92,7 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ### Settings for each car
 
-![The Vehicle tab of the settings: the car's colour, its type as the gateway reports it, the power tailgate and steering wheel heating switches, and the car's own name, battery capacity, tyre pressure bands, warning levels and climate run length, each empty field showing the server's default](desktop-settings-vehicle.webp)
+![The Vehicle tab of the settings: which car is drawn, its colour, its type as the gateway reports it, and the switches for what it is fitted with, such as a power tailgate](desktop-settings-vehicle.webp)
 
 ### Following a live drive
 
@@ -183,8 +187,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charge ring around the car with the time left above it, and the target under the car" width="180"> |
 | **Charge complete** | **Before you leave** | **Year in review** | **Following a live drive** |
 | <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | <img src="mobile-live-trip.webp" alt="A live drive link opened on a phone: the car on the map, its speed and when it last reported" width="180"> |
-| **Live drive link** | | | |
-| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | | | |
+| **Live drive link** | **Doors, boot and a window open** | | |
+| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | | |
 
 <!-- markdownlint-enable MD033 -->
 

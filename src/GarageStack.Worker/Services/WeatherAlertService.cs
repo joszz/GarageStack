@@ -19,6 +19,7 @@ public sealed class WeatherAlertService(
     IServiceScopeFactory scopeFactory,
     IPushSender pushSender,
     IWeatherClient weather,
+    ParkedDepartures parkedDepartures,
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
@@ -61,6 +62,8 @@ public sealed class WeatherAlertService(
     internal async Task CheckTyreSeasonAsync(
         Vehicle vehicle, IVehicleTyresRepository tyres, INotificationRepository notifications, CancellationToken ct)
     {
+        // The forecast gains its new day at midnight UTC, so without this the reminder came at night.
+        if (QuietHours.AreNow(time)) return;
         if (vehicle is not { ParkedLatitude: { } lat, ParkedLongitude: { } lon }) return;
         var fitted = (await tyres.GetAsync(vehicle.Id, ct)).Fitted;
         if (fitted == TyreSet.AllSeason) return;
@@ -68,7 +71,7 @@ public sealed class WeatherAlertService(
 
         var now = time.GetUtcNow().UtcDateTime;
         var means = TyreSeason.DailyMeansC(forecast, time.LocalTimeZone, now);
-        if (TyreSeason.Suggest(means, fitted) is not { } set) return;
+        if (TyreSeason.Suggest(means, fitted, ZoneTime.DateOf(now, time.LocalTimeZone), lat) is not { } set) return;
         var category = NotificationCategories.TyreSeasonFor(set);
         if (await notifications.WasSentSinceAsync(category, vehicle.Id, now - TyreSeason.NotAgainWithin, ct)) return;
 
@@ -118,7 +121,7 @@ public sealed class WeatherAlertService(
         // per local day, and the time in the warning is on that clock.
         var zone = time.LocalTimeZone;
         var now = time.GetUtcNow().UtcDateTime;
-        if (await departures.NextFromParkedPlaceAsync(vehicle, zone, now, ct) is not { } next) return;
+        if (await parkedDepartures.NextAsync(vehicle, departures, zone, now, ct) is not { } next) return;
         if (!DepartureEve.InWindow(next.DepartureUtc, now)) return;
         // Once per departure: the warning can go out from 14 hours before it, so one sent since then was about this one.
         if (await notifications.WasSentSinceAsync(

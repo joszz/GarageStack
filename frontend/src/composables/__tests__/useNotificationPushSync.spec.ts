@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { ref, nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
 
@@ -35,6 +35,10 @@ async function setUp() {
 
 describe('useNotificationPushSync', () => {
   beforeEach(() => {
+    // The settings store saves 300 ms after a change. On a real clock that save could land in a
+    // later test: it writes the old settings to localStorage, and it runs a store action, which
+    // makes the old test's Pinia the active one while setUp waits for its imports.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     vi.resetModules()
     setActivePinia(createPinia())
     localStorage.clear()
@@ -44,6 +48,10 @@ describe('useNotificationPushSync', () => {
     mockPushError.value = false
     mockPushSupported = true
     passedOptions = undefined
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('switching push on subscribes, the one way a permission prompt can come up', async () => {

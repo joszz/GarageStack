@@ -53,6 +53,8 @@ internal static class PushPayload
         NotificationActions.Lock => new(name, strings["ActionLockTitle"], strings["ActionLockSent"]),
         NotificationActions.MaintenanceDone => new(name, strings["ActionMaintenanceDoneTitle"], strings["ActionMaintenanceDoneSent"]),
         NotificationActions.ClimateExtend => new(name, strings["ActionClimateExtendTitle"], strings["ActionClimateExtendSent"]),
+        NotificationActions.ClimateSkip => new(name, strings["ActionClimateSkipTitle"], strings["ActionClimateSkipSent"]),
+        NotificationActions.ClimateOff => new(name, strings["ActionClimateOffTitle"], strings["ActionClimateOffSent"]),
         NotificationActions.FrostDefrost => new(name, strings["ActionFrostDefrostTitle"], strings["ActionFrostDefrostSent"]),
         NotificationActions.TyresFitted => new(name, strings["ActionTyresFittedTitle"], strings["ActionTyresFittedSent"]),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No label for this notification action"),

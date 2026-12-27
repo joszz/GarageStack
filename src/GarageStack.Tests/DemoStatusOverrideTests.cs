@@ -26,6 +26,17 @@ public class DemoStatusOverrideTests
     }
 
     [Fact]
+    public async Task TheSunroof_OpensAndShuts_AndStaysAsItIsWhenLeftOut()
+    {
+        var telemetry = new DemoTelemetryRepository();
+
+        Assert.False((await AfterAsync(telemetry, Hs, Nothing)).SunRoofOpen);
+        Assert.True((await AfterAsync(telemetry, Hs, Nothing with { SunRoofOpen = true })).SunRoofOpen);
+        Assert.True((await AfterAsync(telemetry, Hs, Nothing)).SunRoofOpen);
+        Assert.False((await AfterAsync(telemetry, Hs, Nothing with { SunRoofOpen = false })).SunRoofOpen);
+    }
+
+    [Fact]
     public async Task StartingACharge_PlugsTheCableIn_AndShowsWhatTheWallBoxGives()
     {
         var telemetry = new DemoTelemetryRepository();

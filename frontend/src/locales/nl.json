@@ -176,7 +176,6 @@
     "notReported": "Niet gemeld",
     "empty": "Er zijn nog geen laadsessies beschikbaar.",
     "cardDesc": {
-      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "sessions": "Het aantal laadsessies in de gekozen periode, samengesteld uit de laadstatus die de auto doorgaf. Een sessie die nog bezig is telt ook mee.",
       "batteryEnergyGained": "De toename van de energie in de batterij, opgeteld over de sessies: de energie die de batterij bereikte, minder dan wat de lader leverde. Alleen zichtbaar als de capaciteit van de batterij bekend is: bij een BEV van de auto zelf, bij een plug-in hybride zodra de echte capaciteit van het accupakket is ingesteld.",
       "timeCharging": "De tijd van begin tot eind van het laden, opgeteld over de afgeronde sessies. Een sessie die nog bezig is telt mee zodra hij klaar is."
@@ -377,12 +376,14 @@
     "diagram": {
       "infoTyreTitle": "Bandenspanning",
       "infoTyreDesc": "Kleurgecodeerde stippen bij elke wielhoek tonen de actuele spanning. Groen is goed ({good} – {high} {unit}), oranje is laag ({low} – {good} {unit}) en rood is kritiek laag (< {low} {unit}) of te hoog (> {high} {unit}).",
-      "infoDoorsTitle": "Portieren & Panelen",
-      "infoDoorsDesc": "Een open-slot-icoon verschijnt op elk portier, de motorkap of de kofferbak dat momenteel open staat.",
+      "infoDoorsTitle": "Deuren, ramen & panelen",
+      "infoDoorsDesc": "Een open deur, motorkap, kofferruimte of schuifdak wordt open getekend, en een open raam licht amber op. Als het gekozen auto-model geen dergelijk onderdeel heeft, verschijnt er daar een pictogram van een open slot.",
       "infoLightsTitle": "Verlichting",
       "infoLightsDesc": "Lichtbundelvormen worden getekend wanneer groot licht, dimlicht of stadslichten actief zijn.",
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
+      "infoTemperatureTitle": "Temperaturen",
+      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst heeft doorgegeven. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan zijn. Een temperatuur die de auto niet doorgeeft, wordt weggelaten.",
       "infoChargingTitle": "Laden",
       "infoChargingDesc": "Onder de accu-indicator wordt een kabel getoond zodra de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt amber wanneer hij aangesloten is maar niet laadt. Zolang de kabel is aangesloten, wordt een ring rond de auto voller naarmate de accu het niveau nadert waarop het laden stopt. Boven de auto staan de resterende tijd, het laadvermogen en wanneer het laden klaar is. Tik erop voor de vermogenscurve, hoeveel lading er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
@@ -400,7 +401,9 @@
     },
     "temperature": {
       "interior": "Interieurtemperatuur",
-      "exterior": "Buitentemperatuur"
+      "exterior": "Buitentemperatuur",
+      "inside": "Binnen",
+      "outside": "Buiten"
     },
     "doors_detail": {
       "driver": "Bestuurder",
@@ -409,6 +412,12 @@
       "rearRight": "Achter rechts",
       "bonnet": "Motorkap",
       "boot": "Kofferruimte"
+    },
+    "windows_detail": {
+      "driver": "Raam bestuurder",
+      "passenger": "Raam passagier",
+      "rearLeft": "Raam linksachter",
+      "rearRight": "Raam rechtsachter"
     },
     "efficiency": {
       "todayDistance": "Afst. vandaag",
@@ -750,6 +759,7 @@
       "chargeForDeparture": "Te weinig accu voor je gebruikelijke ritten",
       "movedParked": "Verplaatst terwijl geparkeerd",
       "vehicleMessage": "Berichten uit de MG-app",
+      "climateScheduleSoon": "Geplande klimaatregeling staat te beginnen",
       "climateSchedule": "Geplande klimaatregeling",
       "climateRun": "Klimaatregeling langer aan (stopt zo, eerder gestopt)",
       "maintenance": "Onderhoudsherinneringen",
@@ -887,6 +897,16 @@
       "climateSchedule": "Volgende klimaatstart",
       "favouriteRoutes": "Favoriete route"
     },
+    "carModel": {
+      "title": "Automodel",
+      "desc": "Welke auto het dashboard en de kaart tekent.",
+      "classic": "Klassiek",
+      "mg4": "MG4",
+      "mg5": "MG5",
+      "hs": "MG HS",
+      "zsEv": "MG ZS EV",
+      "cyberster": "MG Cyberster"
+    },
     "carColor": {
       "title": "Autokleur",
       "desc": "Hoe de auto op het dashboard en de kaart wordt getekend.",
@@ -920,7 +940,9 @@
       "cardInfoIcons": "Info-iconen tonen",
       "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
       "mapBackdrop": "Kaart achter het dashboard",
-      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart."
+      "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
+      "temperatures": "Temperaturen op het overzicht",
+      "temperaturesDesc": "Toont de binnen- en buitentemperatuur naast de getekende auto, wanneer de auto die meldt."
     },
     "map": {
       "placeNames": "Plaatsnamen tonen",
@@ -937,6 +959,11 @@
       "phev": "PHEV (Plug-in hybride)",
       "bev": "BEV (Volledig elektrisch)"
     },
+    "drafts": {
+      "save": "Opslaan",
+      "undo": "Wijzigingen ongedaan maken",
+      "saved": "Opgeslagen."
+    },
     "autoLock": {
       "label": "Vergrendelen terwijl opengelaten",
       "desc": "De auto gaat niet vanzelf op slot als je wegloopt. GarageStack vergrendelt hem zodra de auto 5 minuten na het parkeren heeft gemeld dat hij niet op slot is, met elk portier, de kofferbak en de motorkap dicht. Eén keer per parkeerbeurt, en een melding zegt of dat lukte of niet.",
@@ -949,9 +976,6 @@
       "usePhone": "Ook vergrendelen als mijn telefoon weggaat",
       "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Zolang een telefoon bij de auto is (binnen 30 m) vergrendelt hij niet, zodat je er niet op slot zit terwijl je erin zit. Een telefoon telt niet meer mee zodra hij 15 minuten lang geen positie doorgeeft via Dawarich, of 3 minuten lang via de app. Hiervoor is Telefoon-GPS uit de app nodig (open op het scherm) of een Dawarich-tracker die aan deze auto is gekoppeld.",
       "phoneDistance": "Afstand van de auto",
-      "save": "Opslaan",
-      "undo": "Wijzigingen ongedaan maken",
-      "saved": "Opgeslagen.",
       "trigger": {
         "polls": "de auto bleef melden dat hij niet op slot is",
         "phone": "je telefoon bewoog zich van de auto weg"
@@ -966,9 +990,6 @@
       "title": "Instellingen voor {car}",
       "desc": "De naam van deze auto in de app, en de eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaardwaarde, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
       "noDefault": "Niet ingesteld",
-      "save": "Opslaan",
-      "undo": "Wijzigingen ongedaan maken",
-      "saved": "Opgeslagen.",
       "fields": {
         "name": "Naam",
         "hvBatteryCapacityKwh": "Accucapaciteit (kWh)",
@@ -987,10 +1008,7 @@
       "desc": "Het Nederlandse kenteken van de auto, voor de APK-datum, terugroepacties en verzekering die de RDW heeft geregistreerd. Alleen het kenteken gaat naar de RDW.",
       "label": "Kenteken",
       "placeholder": "AB-123-C",
-      "save": "Opslaan",
-      "clear": "Verwijderen",
-      "saved": "Opgeslagen en bij de RDW opgezocht.",
-      "cleared": "Verwijderd."
+      "clear": "Verwijderen"
     },
     "powerTailgate": {
       "label": "Elektrische achterklep",
@@ -999,6 +1017,10 @@
     "steeringWheelHeating": {
       "label": "Stuurverwarming",
       "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
+    },
+    "sunroof": {
+      "label": "Dakraam",
+      "desc": "Zet dit aan als de auto een schuifdak of glazen dak heeft. De auto wordt dan met een schuifdak getekend, en de kaart Dakraam kan tonen of het open is. Dit staat standaard aan, tenzij de auto meldt dat hij er geen heeft."
     },
     "commutePlaces": {
       "title": "Plaatsen",
@@ -1252,6 +1274,7 @@
     },
     "cardDesc": {
       "allTrips": "De afstand van alle ritten in deze periode, met het aantal ritten tussen haakjes. Verborgen ritten tellen niet mee. De afstand van een rit komt van de kilometerstand, of van de GPS-punten als de auto geen kilometerstand doorgaf.",
+      "withPurpose": "Hoeveel van de afstand in deze periode een doel heeft: zakelijk, woon-werk of privé. De balk toont het aandeel van elk doel in zijn eigen kleur, en wat nog niet is ingedeeld in oranje. Tik op de kaart voor de afstand per doel.",
       "business": "De afstand van de ritten die als zakelijk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
       "commute": "De afstand van de ritten die als woon-werk zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder. Zodra thuis en werk zijn ingesteld onder Instellingen > Voertuig > Plaatsen, worden ritten daartussen vanzelf als woon-werk ingedeeld.",
       "private": "De afstand van de ritten die als privé zijn ingedeeld, met het aantal ritten tussen haakjes en hun aandeel in de afstand van de periode eronder.",
@@ -1632,7 +1655,7 @@
   },
   "climateSchedules": {
     "title": "Klimaatschema's",
-    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. Elke keer dat een schema draait, krijg je een melding of de auto de klimaatregeling startte, en een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
+    "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. 15 minuten vooraf krijg je een melding waarmee je die keer kunt overslaan, daarna een of de auto de klimaatregeling startte. Een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
     "addSchedule": "Schema toevoegen",
     "editSchedule": "Schema bewerken",
     "delete": "Verwijderen",
@@ -1641,6 +1664,11 @@
     "off": "Uitgeschakeld",
     "notPlanned": "Niets gepland",
     "nextRun": "Volgende: {when}",
+    "skip": "Overslaan",
+    "skipLabel": "Overslaan: {when}, {name}",
+    "skipped": "Overgeslagen: {when}",
+    "undoSkip": "Herstel",
+    "undoSkipLabel": "Herstel: {when}, {name}",
     "seatHeating": "Stoelverwarming",
     "beforeLeaving": "{minutes} min voor vertrek vanaf {place}",
     "beforeLeavingSomewhere": "{minutes} min voor vertrek",
@@ -1761,6 +1789,7 @@
         "departureIncomplete": "Kies de plaats waar de auto vandaan vertrekt.",
         "leadInvalid": "Start 5 tot 60 minuten voor vertrek, in stappen van 5.",
         "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto.",
+        "runGone": "Die uitvoering is al gestart of is gewijzigd. De lijst toont nu wat er volgt.",
         "noDeparture": "De auto staat niet op een opgeslagen plaats waar hij meestal op een vaste tijd vandaan vertrekt."
       },
       "trip": {
@@ -1922,7 +1951,6 @@
     "noOpenRecalls": "De RDW meldt geen openstaande terugroepacties voor deze auto.",
     "repairedTitle": "Herstelde terugroepacties",
     "repaired": "Hersteld",
-    "recallDefect": "Defect",
     "recallRisk": "Gevolgen",
     "recallRepair": "Herstel",
     "severity": {

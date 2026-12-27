@@ -22,9 +22,6 @@ public class DrivingSummaryService(
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
-    /// <summary>The hour of the morning the summaries go out from, local time.</summary>
-    internal const int SendHour = 8;
-
     protected override string Name => "Driving summary";
 
     protected override TimeSpan InitialDelay => TimeSpan.FromMinutes(5);
@@ -36,13 +33,13 @@ public class DrivingSummaryService(
 
     /// <summary>
     /// The summaries due at <paramref name="local"/> among the ones some device wants: the past week
-    /// on a Monday from <see cref="SendHour"/>, the past month on the first. On that day only, so a
+    /// on a Monday once <see cref="QuietHours"/> are over, the past month on the first. On that day only, so a
     /// Worker that was down over the weekend does not send last week's on a Thursday.
     /// </summary>
     internal static IReadOnlyList<DueSummary> Due(DateTime local, IReadOnlySet<string> wanted)
     {
         var today = DateOnly.FromDateTime(local);
-        if (local.Hour < SendHour) return [];
+        if (QuietHours.Include(local)) return [];
         var due = new List<DueSummary>(2);
         if (wanted.Contains(NotificationCategories.WeeklySummary) && today.DayOfWeek == DayOfWeek.Monday)
             due.Add(new(NotificationCategories.WeeklySummary, today.AddDays(-7), today.AddDays(-1)));

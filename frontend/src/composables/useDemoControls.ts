@@ -23,6 +23,7 @@ export type DemoSwitchField = keyof DemoStatusOverride &
     | 'passengerWindowOpen'
     | 'rearLeftWindowOpen'
     | 'rearRightWindowOpen'
+    | 'sunRoofOpen'
     | 'chargerConnected'
     | 'isCharging'
     | 'isAvailable'
@@ -161,12 +162,15 @@ export function useDemoControls() {
   // A fuel tank only on a car that may have one: a hybrid, or one whose drivetrain is not known.
   const hasFuel = computed(() => mayBurnFuel(vehicleStore.effectiveVehicleType))
 
+  const hasSunroof = computed(() => vehicleStore.activeVehicle?.hasSunroof ?? false)
+
   const carLabel = computed(() => vehicleStore.carLabelFor(vehicleStore.activeVehicle?.id))
 
   return {
     status,
     failed,
     hasFuel,
+    hasSunroof,
     carLabel,
     switchFor,
     sliderFor,

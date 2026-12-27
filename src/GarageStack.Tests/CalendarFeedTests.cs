@@ -100,6 +100,19 @@ public class CalendarFeedTests
     }
 
     [Fact]
+    public void ASkippedClimateRun_IsNotListed_ButTheOnesAfterItAre()
+    {
+        var schedule = Weekdays();
+        schedule.SkippedRunUtc = new DateTime(2026, 11, 19, 6, 30, 0, DateTimeKind.Utc);
+
+        var ics = Build(schedules: [schedule]);
+
+        Assert.DoesNotContain("DTSTART:20261119T063000Z", ics);
+        Assert.Contains("DTSTART:20261120T063000Z", ics);
+        Assert.Equal(9, ics.Split("SUMMARY:Climate on: Work").Length - 1);
+    }
+
+    [Fact]
     public void ClimateRuns_LastAsLongAsTheSchedule_ButNoShorterThanAQuarterOfAnHour()
     {
         var longer = Weekdays(3);

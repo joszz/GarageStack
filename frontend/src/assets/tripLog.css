@@ -234,6 +234,11 @@
    the arrow and where to. As tall while the trips load or the addresses are looked up, so the row
    does not grow. */
 @container (width < 26rem) {
+  /* The height a row out of view holds, see .list-row. */
+  .trip-log-item {
+    contain-intrinsic-size: auto 5.5rem;
+  }
+
   .trip-log-item .list-row__line,
   .list-row-skel .list-row__line {
     display: grid;

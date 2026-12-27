@@ -28,9 +28,19 @@ public static class ZoneTime
     public static DateOnly DateOf(DateTime utc, TimeZoneInfo zone) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, zone));
 
+    /// <summary>The date it is now on the server's own clock (TZ).</summary>
+    public static DateOnly Today(TimeProvider time) => DateOf(time.GetUtcNow().UtcDateTime, time.LocalTimeZone);
+
     /// <summary>The UTC instant a local day starts.</summary>
     public static DateTime StartOfDay(DateOnly date, TimeZoneInfo zone) =>
         WallClockToUtc(date.ToDateTime(TimeOnly.MinValue), zone);
+
+    /// <summary>
+    /// The time zone named <paramref name="id"/>, or UTC when this host does not know it. The API only
+    /// saves zones it knows, so that happens only on a host that lost its zone data.
+    /// </summary>
+    public static TimeZoneInfo FindOrUtc(string id) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? zone : TimeZoneInfo.Utc;
 
     /// <summary>
     /// The IANA name of <paramref name="zone"/>, as the browser gives time zones: Windows knows its

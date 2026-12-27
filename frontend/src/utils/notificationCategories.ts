@@ -20,6 +20,7 @@ export const NOTIFICATION_CATEGORY_IDS = [
   'unknown-driver',
   'moved-parked',
   'vehicle-message',
+  'climate-schedule-soon',
   'climate-schedule',
   'climate-run',
   'low-12v',
@@ -149,7 +150,9 @@ export function isCategoryShown(
 // single fixed string, so they're grouped under one "maintenance" id here. The driver's own reminders carry their id and
 // day (reminder-due-<id>-<date>) and group as "reminder". The RDW's carry the
 // recall code or the APK date (rdw-recall-<code>, rdw-apk-due-30-<date>) and group as "rdw", and
-// the climate run's say what happened (climate-run-failed) and group as "climate-run". The tyre
+// the climate run's say what happened (climate-run-failed) and group as "climate-run". The
+// notice ahead of a climate schedule names the run (climate-schedule-soon-<id>-<time>) and groups as
+// "climate-schedule-soon", and "climate is on" (climate-schedule-started) as "climate-schedule". The tyre
 // season reminders name the set to fit (tyre-season-winter) and group as "tyre-season".
 export function notificationCategoryId(category: string | null): NotificationCategoryId | null {
   if (!category) return null
@@ -157,6 +160,8 @@ export function notificationCategoryId(category: string | null): NotificationCat
   if (category.startsWith('reminder-')) return 'reminder'
   if (category.startsWith('rdw-')) return 'rdw'
   if (category.startsWith('climate-run-')) return 'climate-run'
+  if (category.startsWith('climate-schedule-soon-')) return 'climate-schedule-soon'
+  if (category === 'climate-schedule-started') return 'climate-schedule'
   if (category.startsWith('tyre-season-')) return 'tyre-season'
   return (NOTIFICATION_CATEGORY_IDS as readonly string[]).includes(category)
     ? (category as NotificationCategoryId)

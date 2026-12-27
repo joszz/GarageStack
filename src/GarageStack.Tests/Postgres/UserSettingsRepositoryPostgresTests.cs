@@ -16,7 +16,9 @@ public class UserSettingsRepositoryPostgresTests
     {
         var ct = TestContext.Current.CancellationToken;
         await using var database = await PostgresDatabase.CreateAsync(ct);
-        const int devices = 8;
+        // Every round of a collision has one winner, so the repository's five attempts are sure to
+        // get five devices through. With more, a busy computer can make one of them give up.
+        const int devices = 5;
 
         var saves = Enumerable.Range(0, devices).Select(async i =>
         {

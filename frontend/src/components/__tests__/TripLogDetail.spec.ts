@@ -52,6 +52,7 @@ const car: Vehicle = {
   hasPowerTailgate: false,
   seatHeatingMaxLevel: 3,
   hasSteeringWheelHeating: true,
+  hasSunroof: false,
   canHeatBatteryNow: true,
 }
 

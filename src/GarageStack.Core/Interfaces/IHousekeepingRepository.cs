@@ -26,4 +26,8 @@ public interface IHousekeepingRepository
     /// <summary>Removes the notifications the user deleted that were created before <paramref name="createdBefore"/>.</summary>
     /// <returns>How many notifications were removed.</returns>
     Task<int> RemoveDeletedNotificationsAsync(DateTime createdBefore, CancellationToken ct = default);
+
+    /// <summary>Removes the live trip links that expired before <paramref name="before"/>, stopped ones among them.</summary>
+    /// <returns>How many links were removed.</returns>
+    Task<int> RemoveExpiredLiveTripLinksAsync(DateTime before, CancellationToken ct = default);
 }

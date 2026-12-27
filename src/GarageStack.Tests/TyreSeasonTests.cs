@@ -1,3 +1,4 @@
+using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
 using GarageStack.Data;
@@ -16,6 +17,9 @@ namespace GarageStack.Tests;
 public sealed class TyreSeasonTests : IDisposable
 {
     private static readonly DateTime Now = new(2026, 10, 20, 9, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Spring = new(2026, 3, 20, 9, 0, 0, DateTimeKind.Utc);
+    private const double North = 52.37;
+    private const double South = -33.87;
     private static readonly TimeZoneInfo Amsterdam = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
 
     private readonly FakePushSender _push = new();
@@ -52,26 +56,45 @@ public sealed class TyreSeasonTests : IDisposable
     [InlineData(TyreSet.Winter, null)]
     [InlineData(TyreSet.AllSeason, null)]
     public void AColdWeek_AsksForWinterTyres(TyreSet? fitted, TyreSet? suggested) =>
-        Assert.Equal(suggested, TyreSeason.Suggest([6.9, 3, 2, 5, 4, 6], fitted));
+        Assert.Equal(suggested, TyreSeason.Suggest([6.9, 3, 2, 5, 4, 6], fitted, new(2026, 10, 20), North));
 
     [Theory]
     [InlineData(TyreSet.Winter, TyreSet.Summer)]
     [InlineData(TyreSet.Summer, null)]
     [InlineData(null, null)]
     public void AWarmWeek_AsksForSummerTyres_OnlyFromWinterTyres(TyreSet? fitted, TyreSet? suggested) =>
-        Assert.Equal(suggested, TyreSeason.Suggest([7, 9, 11, 12, 10, 8], fitted));
+        Assert.Equal(suggested, TyreSeason.Suggest([7, 9, 11, 12, 10, 8], fitted, new(2026, 3, 20), North));
+
+    // A mild week before Christmas came by in 7 of 12 winters in De Bilt, on days like these.
+    [Theory]
+    [InlineData("2025-12-05", North, null)]
+    [InlineData("2027-02-28", North, null)]
+    [InlineData("2027-03-01", North, TyreSet.Summer)]
+    [InlineData("2027-06-15", North, TyreSet.Summer)]
+    [InlineData("2027-06-15", South, null)]
+    [InlineData("2027-08-31", South, null)]
+    [InlineData("2027-09-01", South, TyreSet.Summer)]
+    [InlineData("2027-12-20", South, TyreSet.Summer)]
+    public void AWarmWeek_AsksForSummerTyres_OnlyInSpringAndSummer(string today, double latitude, TyreSet? suggested) =>
+        Assert.Equal(suggested, TyreSeason.Suggest(
+            [9, 9, 10, 9, 8, 9], TyreSet.Winter, DateOnly.Parse(today, CultureInfo.InvariantCulture), latitude));
+
+    // The cold is what makes the wrong tyres unsafe, whatever the calendar says.
+    [Fact]
+    public void AColdWeekInSpring_StillAsksForWinterTyres() =>
+        Assert.Equal(TyreSet.Winter, TyreSeason.Suggest([2, 3, 4, 3, 5, 6], TyreSet.Summer, new(2027, 3, 29), North));
 
     [Fact]
     public void AWeekThatDoesNotAgree_OrIsTooShort_AsksForNothing()
     {
-        Assert.Null(TyreSeason.Suggest([3, 4, 8, 3, 2, 4], TyreSet.Summer));
-        Assert.Null(TyreSeason.Suggest([3, 4, 3, 2], TyreSet.Summer));
+        Assert.Null(TyreSeason.Suggest([3, 4, 8, 3, 2, 4], TyreSet.Summer, new(2026, 10, 20), North));
+        Assert.Null(TyreSeason.Suggest([3, 4, 3, 2], TyreSet.Summer, new(2026, 10, 20), North));
     }
 
     private WeatherAlertService Service() => new(
         NullLogger<WeatherAlertService>.Instance,
         new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
-        _push, _weather, WorkerLocalizer.Notifications(), _clock);
+        _push, _weather, new ParkedDepartures(), WorkerLocalizer.Notifications(), _clock);
 
     private async Task<Vehicle> ParkedAsync(TyreSet? fitted)
     {
@@ -105,8 +128,10 @@ public sealed class TyreSeasonTests : IDisposable
     }
 
     [Fact]
-    public async Task AWarmWeek_WithWinterTyresOn_Reminds()
+    public async Task AWarmWeekInSpring_WithWinterTyresOn_Reminds()
     {
+        _clock.Advance(Spring - Now);
+        _weather.From = Spring.Date;
         _weather.TemperatureC = 12;
         var vehicle = await ParkedAsync(TyreSet.Winter);
 
@@ -115,6 +140,32 @@ public sealed class TyreSeasonTests : IDisposable
         var sent = Assert.Single(_push.Sent);
         Assert.Equal("tyre-season-summer", sent.Category);
         Assert.Contains("12 °C at the coldest", sent.Body);
+    }
+
+    [Fact]
+    public async Task AWarmWeekInAutumn_WithWinterTyresOn_SaysNothing()
+    {
+        _weather.TemperatureC = 12;
+        var vehicle = await ParkedAsync(TyreSet.Winter);
+
+        await CheckAsync(vehicle);
+
+        Assert.Empty(_push.Sent);
+    }
+
+    // 07:59 and then 08:00 in Amsterdam, which is two hours ahead of UTC in October.
+    [Fact]
+    public async Task AtNight_TheReminderWaitsForTheMorning()
+    {
+        _clock.Advance(new TimeSpan(-3, -1, 0));
+        var vehicle = await ParkedAsync(TyreSet.Summer);
+
+        await CheckAsync(vehicle);
+        Assert.Empty(_push.Sent);
+
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await CheckAsync(vehicle);
+        Assert.Single(_push.Sent);
     }
 
     [Fact]

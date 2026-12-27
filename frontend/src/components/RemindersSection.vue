@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PlannerDateTile from '@/components/PlannerDateTile.vue'
 import PlannerRow from '@/components/PlannerRow.vue'
 import PlannerSection from '@/components/PlannerSection.vue'
 import ReminderFormModal from '@/components/ReminderFormModal.vue'
+import { useCarLoad } from '@/composables/useCarLoad'
 import { useConnection } from '@/composables/useConnection'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
@@ -28,17 +29,9 @@ const vin = computed(() => vehicleStore.activeVin)
 const formOpen = ref(false)
 const editing = ref<Reminder | null>(null)
 
-async function load() {
-  await vehicleStore.fetchVehicles()
-  if (vin.value) await store.fetchReminders(vin.value)
-}
-
-onMounted(load)
+const { reload } = useCarLoad(store.fetchReminders)
 // Back from offline: the server's reminders replace the saved ones.
-useReconnect(load)
-watch(vin, (v) => {
-  if (v) void store.fetchReminders(v)
-})
+useReconnect(reload)
 
 const rows = computed(() => {
   const now = new Date()

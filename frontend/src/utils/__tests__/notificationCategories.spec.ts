@@ -45,6 +45,13 @@ describe('notificationCategoryId', () => {
     expect(notificationCategoryId('climate-schedule')).toBe('climate-schedule')
   })
 
+  it('tells the notice ahead of a climate schedule from the ones about its run', () => {
+    expect(notificationCategoryId('climate-schedule-soon-4-20261009T0530')).toBe(
+      'climate-schedule-soon',
+    )
+    expect(notificationCategoryId('climate-schedule-started')).toBe('climate-schedule')
+  })
+
   it.each(NOTIFICATION_CATEGORY_IDS.filter((id) => id !== 'maintenance'))(
     'maps the fixed backend category "%s" to itself',
     (id) => {

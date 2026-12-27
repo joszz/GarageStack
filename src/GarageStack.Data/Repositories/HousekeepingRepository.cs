@@ -42,6 +42,9 @@ public class HousekeepingRepository(AppDbContext db) : IHousekeepingRepository
     public Task<int> RemoveDeletedNotificationsAsync(DateTime createdBefore, CancellationToken ct = default) =>
         DeleteAsync(db.AppNotifications.Where(n => n.IsDeleted && n.CreatedAt < createdBefore), ct);
 
+    public Task<int> RemoveExpiredLiveTripLinksAsync(DateTime before, CancellationToken ct = default) =>
+        DeleteAsync(db.LiveTripLinks.Where(l => l.ExpiresAt < before), ct);
+
     // A single DELETE on PostgreSQL; the in-memory provider the tests use cannot run bulk
     // operations, so it falls back to loading the rows into the change tracker.
     private async Task<int> DeleteAsync<T>(IQueryable<T> rows, CancellationToken ct) where T : class

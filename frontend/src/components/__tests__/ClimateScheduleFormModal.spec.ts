@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
@@ -77,8 +77,12 @@ vi.mock('@/services/vehicleApi', async (importOriginal) => {
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
+enableAutoUnmount(afterEach)
+
 async function openForm(existing: ClimateSchedule | null = null) {
   const wrapper = mount(ClimateScheduleFormModal, {
+    // The save button submits the form it stands outside of, which takes a page around them.
+    attachTo: document.body,
     props: { open: false, vin: 'FAKEVN00000000001', schedule: existing },
     global: { plugins: [i18n], stubs: { DetailModal: DetailModalStub, FontAwesomeIcon: true } },
   })

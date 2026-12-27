@@ -82,6 +82,8 @@ public static class VehicleEndpoints
             "Say whether the vehicle has a power tailgate, which the tailgate open and close commands need");
         MapEquipmentSetting(vehicleGroup, "/steering-wheel-heating", Equipment.SteeringWheelHeating,
             "Say whether the vehicle's steering wheel heating can be switched remotely, which the steering-wheel-heating command needs. Without it the status leaves steeringWheelHeating null");
+        MapEquipmentSetting(vehicleGroup, "/sunroof", Equipment.Sunroof,
+            "Say whether the vehicle has a sunroof. Without one the status leaves sunRoofOpen null, and the car is drawn without it");
 
         vehicleGroup.MapGet("/status", async (HttpContext httpContext, ITelemetryRepository telemetry, CancellationToken ct) =>
         {
@@ -93,7 +95,7 @@ public static class VehicleEndpoints
         })
         .Produces<TelemetrySnapshot>()
         .Produces(StatusCodes.Status204NoContent)
-        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors, their windows and a sunroof the car's configuration codes say it lacks are null. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set");
+        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors and their windows the car's configuration codes say it lacks are null, and so is a sunroof the user or those codes say it lacks. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set");
 
         // A plain hybrid gets none: see ChargeSessionHistory.Applies.
         vehicleGroup.MapGet("/charge-sessions", async (
@@ -327,6 +329,8 @@ public static class VehicleEndpoints
 /// remotely: 3, 1 for a car that only switches it on and off, and 0 when it cannot be switched.
 /// <c>HasSteeringWheelHeating</c> says whether the steering wheel heating can be switched remotely:
 /// what the user set, else what the car's codes report.
+/// <c>HasSunroof</c> says whether the car has a sunroof: what the user set, else what the car's
+/// codes report.
 /// <c>CanHeatBatteryNow</c> says whether the battery heating can be switched on now: false for a car
 /// whose codes say it heats its battery only on a schedule.
 /// </summary>
@@ -344,6 +348,7 @@ public record VehicleListItemDto(
     bool HasPowerTailgate,
     int SeatHeatingMaxLevel,
     bool HasSteeringWheelHeating,
+    bool HasSunroof,
     bool CanHeatBatteryNow)
 {
     public static VehicleListItemDto From(Vehicle vehicle, VehicleDefaults defaults)
@@ -355,6 +360,7 @@ public record VehicleListItemDto(
             vehicle.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
             VehicleTypeHelper.SupportsTargetSoc(vehicle), VehicleEquipment.HasPowerTailgate(vehicle),
             VehicleEquipment.SeatHeatingMaxLevel(vehicle), VehicleEquipment.HasSteeringWheelHeating(vehicle),
+            VehicleEquipment.HasSunroof(vehicle),
             VehicleEquipment.CanHeatBatteryNow(vehicle));
     }
 }

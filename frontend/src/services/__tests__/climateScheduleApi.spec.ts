@@ -34,6 +34,25 @@ describe('climateScheduleApi', () => {
     expect(result).toEqual(schedule())
   })
 
+  it('skip() names the run to leave out and undoSkip() takes it back', async () => {
+    const fetchSpy = vi.fn<FetchSpy>().mockImplementation(async () => makeResponse(200, schedule()))
+    vi.stubGlobal('fetch', fetchSpy)
+
+    expect(await climateScheduleApi.skip('VIN1', 7, '2026-10-12T05:30:00Z')).toEqual(schedule())
+    expect(await climateScheduleApi.undoSkip('VIN1', 7)).toEqual(schedule())
+
+    const [skip, undo] = fetchSpy.mock.calls
+    expect([skip![0], skip![1]!.method]).toEqual([
+      '/api/vehicles/VIN1/climate-schedules/7/skip',
+      'POST',
+    ])
+    expect(JSON.parse(skip![1]!.body as string)).toEqual({ runUtc: '2026-10-12T05:30:00Z' })
+    expect([undo![0], undo![1]!.method]).toEqual([
+      '/api/vehicles/VIN1/climate-schedules/7/skip',
+      'DELETE',
+    ])
+  })
+
   it('update() puts to the schedule and delete() deletes it', async () => {
     const fetchSpy = vi.fn<FetchSpy>().mockResolvedValue(makeResponse(200, schedule()))
     vi.stubGlobal('fetch', fetchSpy)

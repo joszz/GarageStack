@@ -22,9 +22,6 @@ public static class LiveTripEndpoints
     /// <summary>The rate limit policy the public read is held to.</summary>
     internal const string RateLimitPolicy = "live";
 
-    // How long an ended or expired link is kept, so its page can still say the drive ended.
-    private static readonly TimeSpan KeepEnded = TimeSpan.FromDays(1);
-
     public static IEndpointRouteBuilder MapLiveTripEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet(PublicPath, async (
@@ -100,7 +97,7 @@ public static class LiveTripEndpoints
                 TokenHash = ApiTokenAuthentication.Hash(token),
                 CreatedAt = now,
                 ExpiresAt = now.AddHours(req.Hours),
-            }, now - KeepEnded, ct);
+            }, ct);
             var engineRunning = (await telemetry.GetMergedLatestAsync(vehicle.Id, ct))?.EngineRunning;
             return Results.Ok(new CreatedLiveTripLinkDto(ToDto(saved, vehicle, now, engineRunning), token));
         })

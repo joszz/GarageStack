@@ -30,10 +30,10 @@ public static class DrivingPace
     /// The day the remaining distance is driven at this pace. Null when it is driven already, when the
     /// pace is not known, or when it lies more than five years ahead.
     /// </summary>
-    public static DateOnly? DayReached(double? kmRemaining, double? kmPerDay, DateTime nowUtc)
+    public static DateOnly? DayReached(double? kmRemaining, double? kmPerDay, DateOnly today)
     {
         if (kmRemaining is not > 0 || kmPerDay is not > 0) return null;
         var days = kmRemaining.Value / kmPerDay.Value;
-        return days <= FurthestAheadDays ? DateOnly.FromDateTime(nowUtc.AddDays(Math.Ceiling(days))) : null;
+        return days <= FurthestAheadDays ? today.AddDays((int)Math.Ceiling(days)) : null;
     }
 }

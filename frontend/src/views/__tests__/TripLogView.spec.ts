@@ -13,6 +13,7 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
+import { scrollToTheEnd } from '@/__tests__/fakeIntersectionObserver'
 import { InlineTeleport } from '@/__tests__/inlineTeleport'
 
 vi.mock('@/services/tripLogApi', async (importOriginal) => {
@@ -181,6 +182,25 @@ describe('TripLogView', () => {
     expect(new Date(from).getMonth()).toBe(9)
     expect(new Date(to).getTime()).toBeGreaterThan(new Date(from).getTime())
     expect(listedIds(wrapper)).toEqual(['Sat, 3 Oct', 'Thu, 1 Oct'])
+  })
+
+  it('adds the rows of a long period as the list scrolls, with the totals over all of them', async () => {
+    const many = Array.from({ length: 70 }, (_, i) =>
+      logEntry({ id: i + 1, startedAt: new Date(Date.UTC(2026, 9, 1, i)).toISOString() }),
+    )
+    vi.mocked(tripLogApi.log).mockResolvedValue(many)
+    const wrapper = await mountView()
+
+    expect(listedIds(wrapper)).toHaveLength(30)
+    expect(wrapper.get('.trip-log-totals__all').text()).toContain('70')
+    await scrollToTheEnd()
+    expect(listedIds(wrapper)).toHaveLength(60)
+
+    // A search starts at the top again; it looks through every trip, also those not listed yet.
+    await wrapper.get('.trip-log-search__input').setValue('nowhere at all')
+    expect(listedIds(wrapper)).toHaveLength(0)
+    await wrapper.get('.trip-log-search__input').setValue('')
+    expect(listedIds(wrapper)).toHaveLength(30)
   })
 
   it('stands skeletons in for the trips and totals until they are in, not an empty period', async () => {

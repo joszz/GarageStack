@@ -19,13 +19,12 @@ internal sealed class MaintenanceTools(
         CancellationToken ct = default)
     {
         var vehicle = await context.VehicleAsync(vin, ct);
-        var now = context.UtcNow;
-        var use = await CarUse.ReadAsync(telemetry, vehicle.Id, now, ct);
+        var use = await CarUse.ReadAsync(telemetry, vehicle.Id, context.Clock, ct);
         var items = await maintenance.ListAsync(vehicle.Id, ct);
         var costs = await maintenance.ListCostsAsync(vehicle.Id, ct);
         return new McpMaintenance(
             use.OdometerKm is { } km ? Math.Round(km) : null,
-            [.. items.Select(item => MaintenanceEndpoints.ToDto(item, use, now))],
+            [.. items.Select(item => MaintenanceEndpoints.ToDto(item, use))],
             [.. costs.Select(c => new MaintenanceCostDto(c.MaintenanceItemId, c.ItemName, c.PerformedAt, c.Cost))],
             [.. (await reminders.ListAsync(vehicle.Id, ct)).Select(ReminderEndpoints.ToDto)]);
     }

@@ -54,6 +54,7 @@ public sealed class PlugInReminderTests : IDisposable
         new FakeServiceScopeFactory(),
         _push,
         new VehicleDefaults(TyrePressureThresholds.Default, AlertThresholds.Default, HvBatteryCapacity.Unknown),
+        new ParkedDepartures(),
         WorkerLocalizer.Notifications());
 
     private async Task<Vehicle> LeftAtHomeAsync(string hardware = "EV", int parkedMinutesAgo = 15, string? label = null)

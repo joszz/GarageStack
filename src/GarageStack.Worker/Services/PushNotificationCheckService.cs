@@ -14,6 +14,7 @@ public class PushNotificationCheckService(
     IServiceScopeFactory scopeFactory,
     IPushSender pushSender,
     VehicleDefaults defaults,
+    ParkedDepartures parkedDepartures,
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider? clock = null) : PeriodicBackgroundService(logger)
 {
@@ -105,7 +106,7 @@ public class PushNotificationCheckService(
         // The server's own time zone, as the Worker's other daily rules go by: departures and the
         // days they fall on are learned per local day, and the time in the warning is on that clock.
         var zone = (clock ?? TimeProvider.System).LocalTimeZone;
-        if (await departures.NextFromParkedPlaceAsync(vehicle, zone, now, ct) is not { } next) return;
+        if (await parkedDepartures.NextAsync(vehicle, departures, zone, now, ct) is not { } next) return;
         if (!DepartureEve.InWindow(next.DepartureUtc, now)) return;
         var since = DepartureEve.WarnedSince(next.DepartureUtc);
         if (await notifications.WasSentSinceAsync(NotificationCategories.ChargeForDeparture, vehicle.Id, since, ct)) return;

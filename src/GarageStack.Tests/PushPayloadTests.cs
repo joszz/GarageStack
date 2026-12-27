@@ -42,6 +42,19 @@ public class PushPayloadTests
     }
 
     [Theory]
+    [InlineData("climate-schedule-soon-4-20261009T0530", "climate-skip", "Skip this time")]
+    [InlineData("climate-schedule-started", "climate-off", "Switch off")]
+    public void AClimateSchedule_OffersToSkipOrStopItsRun(string category, string name, string title)
+    {
+        var message = PushPayload.For("Climate", "Body", category, 1, Vin, WorkerLocalizer.Notifications());
+
+        // The service worker reads the run to skip from the category.
+        Assert.Equal((Vin, category), (message.Vin, message.Category));
+        var action = Assert.Single(message.Actions!);
+        Assert.Equal((name, title), (action.Name, action.Title));
+    }
+
+    [Theory]
     [InlineData("maintenance-overdue-12")]
     [InlineData("maintenance-due-soon-12")]
     public void MaintenanceReminder_OffersMarkAsDoneForItsItem(string category)

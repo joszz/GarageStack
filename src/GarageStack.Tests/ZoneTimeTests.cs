@@ -46,4 +46,14 @@ public class ZoneTimeTests
         Assert.Equal(new DateOnly(2026, 10, 16), ZoneTime.DateOf(new DateTime(2026, 10, 15, 22, 30, 0, DateTimeKind.Utc), Amsterdam));
         Assert.Equal(new DateOnly(2026, 10, 15), ZoneTime.DateOf(new DateTime(2026, 10, 15, 21, 59, 0, DateTimeKind.Utc), Amsterdam));
     }
+
+    [Fact]
+    public void Today_IsTheDateOnTheServersClock()
+    {
+        var clock = new FixedTimeProvider(new DateTimeOffset(2026, 10, 15, 21, 59, 0, TimeSpan.Zero)) { Zone = Amsterdam };
+        Assert.Equal(new DateOnly(2026, 10, 15), ZoneTime.Today(clock));
+
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(new DateOnly(2026, 10, 16), ZoneTime.Today(clock));
+    }
 }

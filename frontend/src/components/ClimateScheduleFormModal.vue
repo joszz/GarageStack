@@ -321,7 +321,7 @@ async function deleteSchedule() {
 
 <template>
   <DetailModal :open="open" :title="title" wide @close="close">
-    <form @submit.prevent="submit">
+    <form id="climate-schedule-form" novalidate @submit.prevent="submit">
       <SettingsSection v-if="isEdit" :title="t('climateSchedules.form.status')">
         <div class="settings-toggles">
           <SettingsToggle
@@ -508,10 +508,10 @@ async function deleteSchedule() {
         :confirm-label="t('climateSchedules.confirmDelete')"
         @confirm="deleteSchedule"
       />
-      <button class="btn btn-outline-secondary" :disabled="saving" @click="close">
+      <button type="button" class="btn btn-outline-secondary" :disabled="saving" @click="close">
         {{ t('common.cancel') }}
       </button>
-      <button class="btn btn-primary" :disabled="saving" @click="submit">
+      <button type="submit" form="climate-schedule-form" class="btn btn-primary" :disabled="saving">
         {{ t('climateSchedules.form.save') }}
       </button>
     </template>

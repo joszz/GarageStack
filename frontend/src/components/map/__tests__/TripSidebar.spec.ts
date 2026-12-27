@@ -62,11 +62,10 @@ describe('TripSidebar', () => {
     expect(wrapper.find('.trip-list__place').exists()).toBe(false)
   })
 
-  it('exposes its scrolling list and the end marker that grows it', () => {
+  it('exposes the end marker that grows its list', () => {
     const wrapper = mountSidebar()
-    const exposed = wrapper.vm as unknown as { root: unknown; sentinel: unknown }
+    const exposed = wrapper.vm as unknown as { sentinel: unknown }
 
-    expect(exposed.root).toBeInstanceOf(HTMLElement)
     expect(exposed.sentinel).toBeInstanceOf(HTMLElement)
   })
 

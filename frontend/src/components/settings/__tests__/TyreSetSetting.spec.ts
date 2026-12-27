@@ -2,12 +2,14 @@ import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import TyreSetSetting from '../TyreSetSetting.vue'
+import { useVehicleStore } from '@/stores/vehicle'
 import type { VehicleTyreSet } from '@/services/tyreSetApi'
 
 // By name: a generic component's prop types do not survive findComponent.
 const settingsSelect = { name: 'SettingsSelect' }
 
-const { weather, tyreSetApi, maintenanceApi } = vi.hoisted(() => ({
+const { vehicle, weather, tyreSetApi, maintenanceApi } = vi.hoisted(() => ({
+  vehicle: { activeVin: 'FAKEVN00000000001' },
   weather: { available: true as boolean | null, load: vi.fn<() => Promise<void>>() },
   tyreSetApi: {
     get: vi.fn<(vin: string) => Promise<VehicleTyreSet>>(),
@@ -18,9 +20,11 @@ const { weather, tyreSetApi, maintenanceApi } = vi.hoisted(() => ({
   maintenanceApi: { list: vi.fn<(vin: string) => Promise<{ id: number; name: string }[]>>() },
 }))
 
-vi.mock('@/stores/vehicle', () => ({
-  useVehicleStore: () => ({ activeVin: 'FAKEVN00000000001' }),
-}))
+vi.mock('@/stores/vehicle', async () => {
+  const { reactive } = await import('vue')
+  const store = reactive(vehicle)
+  return { useVehicleStore: () => store }
+})
 vi.mock('@/stores/weather', () => ({ useWeatherStore: () => weather }))
 vi.mock('@/composables/useConnection', () => ({ useConnection: () => ({ reachable: true }) }))
 vi.mock('@/services/tyreSetApi', () => ({ tyreSetApi }))
@@ -39,6 +43,7 @@ function mountSetting() {
 describe('TyreSetSetting', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    ;(useVehicleStore() as { activeVin: string | null }).activeVin = 'FAKEVN00000000001'
     weather.available = true
     weather.load.mockResolvedValue()
     tyreSetApi.get.mockResolvedValue({ fitted: 'summer', fittedAt: null, logItemId: null })
@@ -82,6 +87,21 @@ describe('TyreSetSetting', () => {
       ['FAKEVN00000000001', 'summer', 7],
       ['FAKEVN00000000001', null, 7],
     ])
+  })
+
+  it('keeps what was saved for a car switched away from off the next one', async () => {
+    const saves: ((set: VehicleTyreSet) => void)[] = []
+    tyreSetApi.save.mockImplementation(() => new Promise((resolve) => saves.push(resolve)))
+    const wrapper = mountSetting()
+    await flushPromises()
+    wrapper.findAllComponents(settingsSelect)[0]?.vm.$emit('update:modelValue', 'winter')
+
+    ;(useVehicleStore() as { activeVin: string | null }).activeVin = 'FAKEVN00000000002'
+    await flushPromises()
+    saves[0]!({ fitted: 'winter', fittedAt: null, logItemId: null })
+    await flushPromises()
+
+    expect(wrapper.findAllComponents(settingsSelect)[0]?.props('modelValue')).toBe('summer')
   })
 
   it('has nothing to log for all-season tyres', async () => {
