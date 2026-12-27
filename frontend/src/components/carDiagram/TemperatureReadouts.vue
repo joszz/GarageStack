@@ -6,9 +6,13 @@ import { FREEZING_C } from '@/utils/temperature'
 
 // The temperature in the car and the one outside, beside the car between its tyre labels. Text
 // rather than a bordered label like those, as tapping it does nothing. A car that reports only one
-// of the two shows that one. In whole degrees, which is enough at a glance: the climate card has
-// the exact readings.
-const props = defineProps<{ interior: number | null; exterior: number | null }>()
+// of the two shows that one, and one that sent the outside temperature without measuring it a dash.
+// In whole degrees, which is enough at a glance: the climate card has the exact readings.
+const props = defineProps<{
+  interior: number | null
+  exterior: number | null
+  exteriorUnmeasured?: boolean
+}>()
 
 const { t } = useI18n()
 const units = useUnits()
@@ -25,6 +29,7 @@ const readouts = computed(() => {
       label: t('vehicle.temperature.inside'),
       reading: degrees(props.interior),
       freezing: false,
+      unmeasured: false,
     },
     {
       id: 'exterior',
@@ -32,8 +37,9 @@ const readouts = computed(() => {
       label: t('vehicle.temperature.outside'),
       reading: degrees(props.exterior),
       freezing,
+      unmeasured: props.exteriorUnmeasured && props.exterior === null,
     },
-  ].filter(({ reading }) => reading !== null)
+  ].filter(({ reading, unmeasured }) => reading !== null || unmeasured)
 })
 </script>
 
@@ -49,8 +55,14 @@ const readouts = computed(() => {
       {{ label }}
     </span>
     <span class="diagram-temperature__value">
-      {{ reading!.value }}
-      <span class="diagram-temperature__unit">{{ reading!.unit }}</span>
+      <template v-if="reading">
+        {{ reading.value }}
+        <span class="diagram-temperature__unit">{{ reading.unit }}</span>
+      </template>
+      <template v-else>
+        <span aria-hidden="true">-</span>
+        <span class="visually-hidden">{{ t('vehicle.temperature.noReading') }}</span>
+      </template>
     </span>
   </div>
 </template>

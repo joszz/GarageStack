@@ -116,6 +116,66 @@ public class DailyStatsBuilderTests
         Assert.Equal(7.5, Assert.Single(builder.Build()).ExteriorTemperature);
     }
 
+    // An MG4 EV Urban sends 0 in many of its parked polls without having measured anything.
+    [Fact]
+    public void AParkedZeroOnAWarmDay_IsNotAReading()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var morning = new DateTime(2026, 10, 11, 6, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(morning, outside: 0));
+        builder.Add(Reading(morning.AddHours(1), outside: 20, engine: true));
+        builder.Add(Reading(morning.AddHours(2), outside: 0));
+        builder.Add(Reading(morning.AddHours(3), outside: 0, engine: null));
+        builder.Add(Reading(morning.AddHours(4), outside: 24));
+
+        Assert.Equal(22, Assert.Single(builder.Build()).ExteriorTemperature);
+    }
+
+    [Theory]
+    [InlineData(3, false, 1.0)] // Parked in the cold: 3, 0 and 0.
+    [InlineData(18, true, 6.0)] // Driven out of a warm garage into the frost, then parked: 18, 0 and 0.
+    public void ARealZeroCounts(double before, bool engine, double mean)
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-1), Today.AddDays(-1), Today);
+        var morning = new DateTime(2026, 10, 11, 6, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(morning, outside: before));
+        builder.Add(Reading(morning.AddHours(1), outside: 0, engine: engine));
+        builder.Add(Reading(morning.AddHours(2), outside: 0));
+
+        Assert.Equal(mean, Assert.Single(builder.Build()).ExteriorTemperature);
+    }
+
+    // The day read alone has to know the reading before it, or its zeros would come out otherwise than
+    // in a longer span.
+    [Theory]
+    [InlineData(4, 0.0)]
+    [InlineData(20, null)]
+    public async Task AParkedZeroIsCheckedAgainstTheDayBefore(double dayBefore, double? expected)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options);
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = new DateTime(2026, 10, 10, 12, 0, 0, DateTimeKind.Utc), ExteriorTemperature = dayBefore, EngineRunning = false, BatteryVoltage = 12.4 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = new DateTime(2026, 10, 10, 18, 0, 0, DateTimeKind.Utc), ExteriorTemperature = 0, EngineRunning = false, BatteryVoltage = 12.4 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = new DateTime(2026, 10, 11, 12, 0, 0, DateTimeKind.Utc), ExteriorTemperature = 0, EngineRunning = false, BatteryVoltage = 12.4 });
+        await db.SaveChangesAsync(ct);
+        var repo = new TelemetryRepository(db);
+        var day = Today.AddDays(-1);
+
+        var alone = await repo.GetDailyStatsAsync(vehicle.Id, day, day, Amsterdam, Today, ct);
+        var inSpan = await repo.GetDailyStatsAsync(vehicle.Id, day.AddDays(-1), day, Amsterdam, Today, ct);
+
+        Assert.Equal(expected, Assert.Single(alone).ExteriorTemperature);
+        Assert.Equal(expected, inSpan[^1].ExteriorTemperature);
+    }
+
     // Every day of the period comes back, so a chart's axis spans it evenly; the future does not.
     [Fact]
     public void EveryDayUpToTodayComesBack_EvenWithoutReadings()

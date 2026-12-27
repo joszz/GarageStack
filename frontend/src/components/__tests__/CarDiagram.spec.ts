@@ -248,6 +248,11 @@ describe('CarDiagram while plugged in', () => {
     expect(wrapper.find('.tyre-car-wrap--moving .diagram-temperature').exists()).toBe(true)
   })
 
+  it('keeps the outside temperature, as a dash, when the car did not measure it', () => {
+    const wrapper = mountDiagram({ exteriorTemperature: null, exteriorUnmeasured: true })
+    expect(wrapper.get('.diagram-temperature--exterior').text()).toContain('-')
+  })
+
   it('leaves the temperatures out once they are switched off', () => {
     useDashboardSettingsStore().showTemperatures = false
     const wrapper = mountDiagram({ interiorTemperature: 21, exteriorTemperature: 14 })

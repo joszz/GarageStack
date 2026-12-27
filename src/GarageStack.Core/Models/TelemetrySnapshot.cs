@@ -74,6 +74,14 @@ public class TelemetrySnapshot
     [NotMapped]
     public bool ElectricRangeEstimated { get; set; }
 
+    /// <summary>
+    /// True when the newest outside temperature is a 0 the parked car sent without measuring (see
+    /// <see cref="Helpers.OutsideTemperature"/>), and <c>ExteriorTemperature</c> is null. Only
+    /// the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public bool ExteriorTemperatureUnmeasured { get; set; }
+
     // HV drivetrain (hybrid/EV high-voltage system)
     public double? HvVoltage { get; set; }
     public double? HvCurrent { get; set; }
