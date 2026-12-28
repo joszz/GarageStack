@@ -36,8 +36,9 @@ public sealed class VehicleMessageHandler(
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider timeProvider) : IMqttMessageHandler
 {
-    // Generous because SAIC's timestamps carry no zone and the gateway takes them for UTC, so a
-    // message can look up to half a day older or newer than it is.
+    // Generous because SAIC's timestamps can come without a zone. The gateway then takes them for
+    // the EU servers' time (SAIC_MESSAGE_TIMEZONE), so on another region's server a message can look
+    // hours older or newer than it is.
     internal static readonly TimeSpan MaxAge = TimeSpan.FromHours(24);
 
     internal const string VehicleStartType = "323";

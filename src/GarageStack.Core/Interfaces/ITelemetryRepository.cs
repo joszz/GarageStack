@@ -121,11 +121,11 @@ public interface ITelemetryRepository
     Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default);
 
     /// <summary>
-    /// Why the car stopped charging, as its newest charge poll says, or null when that poll gave no
-    /// reason. Read from that one poll: the gateway sends a reason only while the car reports one,
-    /// so the newest reason on record can belong to a charge that ended long ago.
+    /// The newest reading that says whether the car is charging, or null when there is none. The
+    /// stop reason is read from that one reading: the gateway sends a reason only while the car
+    /// reports one, so the newest reason on record can belong to a charge that ended long ago.
     /// </summary>
-    Task<string?> GetChargingStopReasonAsync(int vehicleId, CancellationToken ct = default);
+    Task<ChargingReport?> GetNewestChargingReportAsync(int vehicleId, CancellationToken ct = default);
 
     /// <summary>
     /// Charge sessions rebuilt from the vehicle's charging-state transitions that overlap

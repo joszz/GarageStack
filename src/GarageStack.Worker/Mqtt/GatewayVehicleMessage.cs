@@ -55,8 +55,8 @@ public readonly record struct GatewayVehicleMessage(string Title, string Content
 
     /// <returns>
     /// When SAIC says the message was sent, or null when unreadable. The gateway writes ISO 8601 in
-    /// UTC, but SAIC's own timestamps carry no zone and the gateway assumes UTC for them, so the
-    /// answer can be off by the account's UTC offset.
+    /// UTC. Where SAIC's own timestamp carries no zone, the gateway reads it in SAIC_MESSAGE_TIMEZONE
+    /// (Europe/Rome unless set), so outside the EU the answer can be hours off.
     /// </returns>
     public static DateTimeOffset? ParseSentAt(string payload) =>
         DateTimeOffset.TryParse(payload, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var sentAt)

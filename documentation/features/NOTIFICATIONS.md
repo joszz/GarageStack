@@ -107,7 +107,7 @@ GarageStack cannot tell you that the keys are still in the car: the car does not
 
 | Notification | When |
 | --- | --- |
-| Charging complete | Charging stops while the cable is still connected |
+| Charging complete | Charging stops while the cable is still connected. When the MG cloud stops sending charge data halfway, it waits until the car confirms the charge has ended |
 | Charging interrupted | Charging stops because of a fault the car names, such as the charger, an overheating port or a plug not fully in. Unplugging during a charge sends nothing |
 | Not plugged in at a place | The car is left at a place with **Remind me to plug in** on, below the level set there and not connected. Once per parking, about 10 minutes after parking |
 | Charge before you leave | You usually leave in 10 to 14 hours, the charger is not connected, and the charge is below what you usually use that weekday plus 10 points. Not sent when **Not plugged in at a place** already was |
