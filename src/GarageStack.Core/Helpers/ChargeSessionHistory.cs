@@ -9,6 +9,12 @@ namespace GarageStack.Core.Helpers;
 /// the battery gained nothing in is left out (<see cref="GainedNothing"/>). A charge no reading
 /// caught, as on a car that charges on a timer while it sleeps, is rebuilt from those times
 /// alone (<see cref="AddMissedSessions"/>).
+/// <para>
+/// A stop the gateway only assumes, because charge data stopped arriving
+/// (<see cref="ChargingReport.IsAssumedStop"/>), does not end a session by itself: the next charge
+/// data tells whether the charge went on or when it ended. It is the end after all when no charge
+/// data follows, or when the car has since been driven or started another charge.
+/// </para>
 /// </summary>
 public static class ChargeSessionHistory
 {
@@ -21,6 +27,10 @@ public static class ChargeSessionHistory
 
     /// <summary>The longest stretch the power curve is read for: a session plus its margins.</summary>
     public static readonly TimeSpan LongestPowerSpan = TimeSpan.FromDays(3);
+
+    // The Worker folds the messages of one poll into a row over 15 seconds, so a poll that straddles
+    // two rows can leave its charge stamp in the second.
+    private static readonly TimeSpan SamePoll = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// Whether a drivetrain has charge sessions. A plain hybrid never charges from a plug; a car
@@ -63,10 +73,26 @@ public static class ChargeSessionHistory
         double? sessionLongitude = null;
         string? sessionType = null;
         double? maxPowerKw = null;
+        DateTime? newestChargeStateAt = null;
+        DateTime? assumedStopAt = null;
+        double? assumedStopOdometerKm = null;
+
+        // Ends the running session, with the levels last seen while it ran.
+        void EndSession(DateTime sessionStart, DateTime endedAt)
+        {
+            var session = CreateSession(
+                sessionStart, endedAt, startSoc, endSoc, sessionType,
+                startBatteryKwh, endBatteryKwh, sessionOdometerKm,
+                sessionLatitude, sessionLongitude, maxPowerKw);
+            if (!GainedNothing(session))
+                sessions.Add(session);
+            startedAt = null;
+        }
 
         var ordered = WithoutReplays(readings);
-        foreach (var reading in ordered)
+        for (var i = 0; i < ordered.Count; i++)
         {
+            var reading = ordered[i];
             // What the car held at the reading before this one, for a charge that started between them.
             var socBefore = soc;
             var batteryKwhBefore = batteryKwh;
@@ -81,8 +107,14 @@ public static class ChargeSessionHistory
             chargingType = reading.ChargingType ?? chargingType;
             lastReportedStartAt = reading.ChargingLastStartAt ?? lastReportedStartAt;
             lastReportedEndAt = reading.ChargingLastEndAt ?? lastReportedEndAt;
+            newestChargeStateAt = reading.LastChargeStateAt ?? newestChargeStateAt;
 
-            if (charging == true && startedAt is not null)
+            // Since an assumed stop the car was driven, or started another charge: what it reports
+            // from here on is no longer about this session.
+            var startedAnother = assumedStopAt is { } stop && lastReportedStartAt > stop;
+            var sessionIsPast = startedAnother || (assumedStopAt is not null && odometerKm > assumedStopOdometerKm);
+
+            if (charging == true && startedAt is not null && !sessionIsPast)
             {
                 endSoc = soc;
                 endBatteryKwh = batteryKwh;
@@ -98,6 +130,28 @@ public static class ChargeSessionHistory
 
             if (reading.IsCharging is not { } isCharging)
                 continue;
+
+            if (!isCharging && IsAssumedStop(reading, i + 1 < ordered.Count ? ordered[i + 1] : null, newestChargeStateAt))
+            {
+                if (charging == true && assumedStopAt is null)
+                {
+                    assumedStopAt = reading.RecordedAt;
+                    assumedStopOdometerKm = odometerKm;
+                }
+                continue;
+            }
+
+            if (sessionIsPast && assumedStopAt is { } assumedStop && startedAt is { } pastStart)
+            {
+                var endedAt = !startedAnother && lastReportedEndAt is { } end && end >= pastStart && end <= reading.RecordedAt
+                    ? end
+                    : assumedStop;
+                EndSession(pastStart, endedAt);
+                charging = false;
+                lastTransitionAt = endedAt;
+            }
+            assumedStopAt = null;
+            assumedStopOdometerKm = null;
 
             if (isCharging && charging != true)
             {
@@ -134,20 +188,16 @@ public static class ChargeSessionHistory
                 endSoc = soc;
                 endBatteryKwh = batteryKwh;
                 sessionOdometerKm = odometerKm;
-                var session = CreateSession(
-                    sessionStart, endedAt, startSoc, endSoc, sessionType,
-                    startBatteryKwh, endBatteryKwh, sessionOdometerKm,
-                    sessionLatitude, sessionLongitude, maxPowerKw);
-                if (!GainedNothing(session))
-                    sessions.Add(session);
-                startedAt = null;
+                EndSession(sessionStart, endedAt);
             }
             if (charging != isCharging)
                 lastTransitionAt = reading.RecordedAt;
             charging = isCharging;
         }
 
-        if (startedAt is { } ongoingStart)
+        if (startedAt is { } unconfirmedStart && assumedStopAt is { } lastWord)
+            EndSession(unconfirmedStart, lastWord);
+        else if (startedAt is { } ongoingStart)
             sessions.Add(CreateSession(
                 ongoingStart, null, startSoc, endSoc, sessionType,
                 startBatteryKwh, endBatteryKwh, sessionOdometerKm,
@@ -155,6 +205,14 @@ public static class ChargeSessionHistory
 
         AddMissedSessions(ordered, sessions);
         return sessions.OrderByDescending(s => s.StartedAt).ToArray();
+    }
+
+    private static bool IsAssumedStop(ChargeSessionReading reading, ChargeSessionReading? next, DateTime? newestChargeStateAt)
+    {
+        var stamp = next?.LastChargeStateAt is { } nextStamp && next.RecordedAt - reading.RecordedAt <= SamePoll
+            ? nextStamp
+            : newestChargeStateAt;
+        return new ChargingReport(reading.RecordedAt, reading.LastVehicleStateAt, null).IsAssumedStop(stamp);
     }
 
     // The gateway publishes its retained topics again when it starts, and the broker when the

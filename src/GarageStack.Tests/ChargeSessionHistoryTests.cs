@@ -151,6 +151,134 @@ public class ChargeSessionHistoryTests
         Assert.Null(Assert.Single(sessions).EndedAt);
     }
 
+    // ── A stop the gateway only assumes, after polls without charge data ──
+
+    // One poll: the stamp on the vehicle status always, the one on the charge data only when it came.
+    private static ChargeSessionReading Poll(
+        int minute, bool? charging, double? soc = null, bool chargeData = true,
+        int? startMinute = null, int? endMinute = null, double odometer = 1000)
+    {
+        var at = T0.AddMinutes(minute);
+        return new(minute, at, chargeData ? at.AddSeconds(3) : null, charging, soc, null,
+            startMinute is { } s ? T0.AddMinutes(s) : null, endMinute is { } e ? T0.AddMinutes(e) : null,
+            odometer, null, null, null, null, null, null, at);
+    }
+
+    private static ChargeSessionReading AssumedStop(int minute) => Poll(minute, charging: false, chargeData: false);
+
+    [Fact]
+    public void Build_AssumedStop_OfAChargeThatWentOn_DoesNotSplitIt()
+    {
+        var session = Assert.Single(ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            AssumedStop(30),
+            Poll(60, charging: true, soc: 55),
+            Poll(120, charging: false, soc: 80, endMinute: 118),
+        ]));
+
+        Assert.Equal((T0, T0.AddMinutes(118)), (session.StartedAt, session.EndedAt));
+        Assert.Equal((40, 80), (session.StartSocPercent, session.EndSocPercent));
+    }
+
+    [Fact]
+    public void Build_AssumedStop_EndsWhenTheCarSaysTheChargeDid()
+    {
+        var session = Assert.Single(ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            AssumedStop(30),
+            Poll(600, charging: false, soc: 80, endMinute: 150),
+        ]));
+
+        Assert.Equal(T0.AddMinutes(150), session.EndedAt);
+        Assert.Equal(80, session.EndSocPercent);
+    }
+
+    [Fact]
+    public void Build_AssumedStop_WithNoChargeDataAfterIt_IsTheEnd()
+    {
+        var session = Assert.Single(ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            Poll(15, charging: true, soc: 48),
+            AssumedStop(60),
+            Poll(200, charging: null, chargeData: false),
+        ]));
+
+        Assert.Equal(T0.AddMinutes(60), session.EndedAt);
+        Assert.Equal(48, session.EndSocPercent);
+    }
+
+    // The level it left with counts, not what was left of it when the charge data came back.
+    [Fact]
+    public void Build_AssumedStop_ThenDriven_KeepsTheLevelItLeftWith()
+    {
+        var session = Assert.Single(ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            AssumedStop(30),
+            Poll(600, charging: null, soc: 80, chargeData: false),
+            Poll(660, charging: false, soc: 62, endMinute: 150, odometer: 1070),
+        ]));
+
+        Assert.Equal(T0.AddMinutes(150), session.EndedAt);
+        Assert.Equal(80, session.EndSocPercent);
+        Assert.Equal(1000, session.OdometerKm);
+    }
+
+    // Upstream issue 519: the next charge, somewhere else, is the first the charge data tells of.
+    [Fact]
+    public void Build_AssumedStop_ThenChargingElsewhere_AreTwoCharges()
+    {
+        var sessions = ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            Poll(15, charging: true, soc: 48),
+            AssumedStop(60),
+            Poll(660, charging: true, soc: 35, startMinute: 650, odometer: 1070),
+            Poll(720, charging: false, soc: 70, startMinute: 650, endMinute: 715, odometer: 1070),
+        ]);
+
+        Assert.Equal(2, sessions.Count);
+        Assert.Equal((T0.AddMinutes(650), T0.AddMinutes(715), 70), (sessions[0].StartedAt, sessions[0].EndedAt, sessions[0].EndSocPercent));
+        Assert.Equal((T0, T0.AddMinutes(60), 48), (sessions[1].StartedAt, sessions[1].EndedAt, sessions[1].EndSocPercent));
+    }
+
+    [Fact]
+    public void Build_AssumedStop_ThenAnotherChargeWithoutDriving_AreTwoCharges()
+    {
+        var sessions = ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            Poll(15, charging: true, soc: 48),
+            AssumedStop(60),
+            Poll(300, charging: true, soc: 50, startMinute: 290),
+            Poll(400, charging: false, soc: 80, startMinute: 290, endMinute: 395),
+        ]);
+
+        Assert.Equal([T0.AddMinutes(290), T0], sessions.Select(s => s.StartedAt));
+        Assert.Equal(T0.AddMinutes(60), sessions[1].EndedAt);
+    }
+
+    // The Worker can cut one poll in two rows: the stop in the first, its charge stamp in the second.
+    [Fact]
+    public void Build_StopWhoseChargeStampIsInTheNextRow_IsTheCarsWord()
+    {
+        var stamp = Poll(30, charging: null, soc: 60) with { Id = 31, RecordedAt = T0.AddMinutes(30).AddSeconds(2) };
+        var sessions = ChargeSessionHistory.Build(
+        [
+            Poll(0, charging: true, soc: 40),
+            Poll(30, charging: false, soc: 60, chargeData: false),
+            stamp,
+            Poll(50, charging: true, soc: 60),
+            Poll(90, charging: false, soc: 80),
+        ]);
+
+        Assert.Equal(2, sessions.Count);
+        Assert.Equal(T0.AddMinutes(30), sessions[1].EndedAt);
+    }
+
     // ── Charges no reading caught (#685, #570) ──
 
     // A reading as the HS in #570 sent them: the battery level and the car's own last charge times.

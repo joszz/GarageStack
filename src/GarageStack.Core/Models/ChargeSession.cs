@@ -44,7 +44,8 @@ public sealed record ChargeSessionReading(
     double? HvSocKwh,
     double? HvPower,
     double? ObcPowerSinglePhase,
-    double? ObcPowerThreePhase)
+    double? ObcPowerThreePhase,
+    DateTime? LastVehicleStateAt = null)
 {
     public static readonly Expression<Func<TelemetrySnapshot, ChargeSessionReading>> Projection =
         s => new ChargeSessionReading(
@@ -62,7 +63,8 @@ public sealed record ChargeSessionReading(
             s.HvSocKwh,
             s.HvPower,
             s.ObcPowerSinglePhase,
-            s.ObcPowerThreePhase);
+            s.ObcPowerThreePhase,
+            s.LastVehicleStateAt);
 
     private static readonly Func<TelemetrySnapshot, ChargeSessionReading> Compiled = Projection.Compile();
 
