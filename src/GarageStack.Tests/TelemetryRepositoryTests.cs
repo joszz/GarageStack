@@ -849,27 +849,30 @@ public class TelemetryRepositoryTests
     }
 
     [Fact]
-    public async Task GetChargingStopReason_ReadsTheNewestChargePoll()
+    public async Task GetNewestChargingReport_ReadsTheNewestChargePoll()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = CreateDb();
         var t0 = new DateTime(2026, 10, 11, 20, 0, 0, DateTimeKind.Utc);
         var vehicleId = await ChargePollsAsync(db, ct, (t0, null), (t0.AddMinutes(5), "CHARGER_PORT_OVER_TEMPERATURE"));
 
-        Assert.Equal("CHARGER_PORT_OVER_TEMPERATURE", await new TelemetryRepository(db).GetChargingStopReasonAsync(vehicleId, ct));
+        var report = await new TelemetryRepository(db).GetNewestChargingReportAsync(vehicleId, ct);
+        Assert.Equal(new ChargingReport(t0.AddMinutes(5), null, "CHARGER_PORT_OVER_TEMPERATURE"), report);
     }
 
     // The gateway never sends "no reason", so an old fault stays on record: a newer poll without
     // one means the car gives none now.
     [Fact]
-    public async Task GetChargingStopReason_OldFaultBehindANewerPoll_IsNotReturned()
+    public async Task GetNewestChargingReport_OldFaultBehindANewerPoll_IsNotReturned()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = CreateDb();
         var t0 = new DateTime(2026, 10, 1, 20, 0, 0, DateTimeKind.Utc);
         var vehicleId = await ChargePollsAsync(db, ct, (t0, "CHARGER_STATUS_ABNORMAL"), (t0.AddDays(10), null));
 
-        Assert.Null(await new TelemetryRepository(db).GetChargingStopReasonAsync(vehicleId, ct));
+        var report = await new TelemetryRepository(db).GetNewestChargingReportAsync(vehicleId, ct);
+        Assert.NotNull(report);
+        Assert.Null(report.StopReason);
     }
 
     // ── Elevation ────────────────────────────────────────────────────────────

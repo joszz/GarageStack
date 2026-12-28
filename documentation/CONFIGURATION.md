@@ -63,7 +63,7 @@ The gateway does not read these from its environment: it takes them as MQTT mess
 
 Emptying a variable again stops GarageStack sending it, but the value it sent last is still retained, so the gateway keeps using it. To give the gateway its default back, set the variable to the default from the table, or clear the retained message by hand (`-r -n` in place of `-m 60`) and restart the gateway.
 
-The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING` and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
+The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING`, `SAIC_MESSAGE_TIMEZONE` (the time zone of the MG server's message times, `Europe/Rome` unless set, for a car outside the EU) and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
 
 ```yaml
 services:

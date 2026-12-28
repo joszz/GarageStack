@@ -42,7 +42,7 @@ public class VehicleMessageJudgeTests
             VehicleMessageHandler.Judge("301", "M2", Now - VehicleMessageHandler.MaxAge - TimeSpan.FromMinutes(1), null, Now));
     }
 
-    // SAIC's zone-less timestamps, read as UTC, can put a message ahead of the clock.
+    // SAIC's zone-less timestamps, read in the wrong zone, can put a message ahead of the clock.
     [Fact]
     public void MessageTimedInTheFuture_IsPushed()
     {

@@ -826,6 +826,77 @@ public class PushNotificationCheckServiceTests
     }
 
     // ---------------------------------------------------------------------------
+    // CheckLevelsAsync: a charge the gateway only assumes has stopped
+    // ---------------------------------------------------------------------------
+
+    // One poll of a plugged-in car: it is stored as the Worker stores it, then the levels are checked.
+    private static async Task PollChargingAsync(
+        AppDbContext db, PushNotificationCheckService svc, Vehicle vehicle, DateTime at, bool charging, DateTime chargeDataAt, double soc, CancellationToken ct)
+    {
+        db.TelemetrySnapshots.Add(new TelemetrySnapshot
+        {
+            VehicleId = vehicle.Id,
+            RecordedAt = at,
+            LastVehicleStateAt = at,
+            LastChargeStateAt = chargeDataAt == at ? at : null,
+            IsCharging = charging,
+        });
+        await db.SaveChangesAsync(ct);
+        var latest = new TelemetrySnapshot
+        {
+            VehicleId = vehicle.Id,
+            RecordedAt = at,
+            LastVehicleStateAt = at,
+            LastChargeStateAt = chargeDataAt,
+            IsCharging = charging,
+            ChargerConnected = true,
+            EvSocPercent = soc,
+        };
+        await svc.CheckLevelsAsync(vehicle, latest, new TelemetryRepository(db), new NotificationRepository(db), at, ct);
+    }
+
+    [Fact]
+    public async Task CheckLevelsAsync_AssumedStop_IsReportedOnceTheCarConfirmsIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var t0 = DateTime.UtcNow.AddHours(-5);
+        await using var db = CreateDb();
+        var vehicle = await AddVehicleAsync(db, ct);
+        vehicle.Settings = new VehicleSettings { VehicleType = "bev" };
+        var push = new FakePushSender();
+        var svc = CreateService(push: push);
+
+        await PollChargingAsync(db, svc, vehicle, t0, charging: true, chargeDataAt: t0, soc: 54, ct);
+        await PollChargingAsync(db, svc, vehicle, t0.AddMinutes(15), charging: false, chargeDataAt: t0, soc: 54, ct);
+        Assert.Empty(push.Sent);
+
+        var back = t0.AddHours(2);
+        await PollChargingAsync(db, svc, vehicle, back, charging: false, chargeDataAt: back, soc: 80, ct);
+        var sent = Assert.Single(push.Sent);
+        Assert.Equal(NotificationCategories.ChargingComplete, sent.Category);
+        Assert.Contains("80%", sent.Body);
+    }
+
+    [Fact]
+    public async Task CheckLevelsAsync_AssumedStopOfAChargeStillRunning_SendsNothing()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var t0 = DateTime.UtcNow.AddHours(-5);
+        await using var db = CreateDb();
+        var vehicle = await AddVehicleAsync(db, ct);
+        vehicle.Settings = new VehicleSettings { VehicleType = "bev" };
+        var push = new FakePushSender();
+        var svc = CreateService(push: push);
+
+        await PollChargingAsync(db, svc, vehicle, t0, charging: true, chargeDataAt: t0, soc: 54, ct);
+        await PollChargingAsync(db, svc, vehicle, t0.AddMinutes(15), charging: false, chargeDataAt: t0, soc: 54, ct);
+        var back = t0.AddMinutes(40);
+        await PollChargingAsync(db, svc, vehicle, back, charging: true, chargeDataAt: back, soc: 61, ct);
+
+        Assert.Empty(push.Sent);
+    }
+
+    // ---------------------------------------------------------------------------
     // Per-car settings: each car's own levels, the deployment's where it has none
     // ---------------------------------------------------------------------------
 

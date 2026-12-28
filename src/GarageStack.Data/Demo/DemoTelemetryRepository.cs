@@ -128,8 +128,8 @@ public sealed class DemoTelemetryRepository : ITelemetryRepository
     public Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<StatusReading>>([]);
 
-    public Task<string?> GetChargingStopReasonAsync(int vehicleId, CancellationToken ct = default) =>
-        Task.FromResult<string?>(null);
+    public Task<ChargingReport?> GetNewestChargingReportAsync(int vehicleId, CancellationToken ct = default) =>
+        Task.FromResult<ChargingReport?>(null);
 
     public async Task<IReadOnlyList<ChargeSession>> GetChargeSessionsAsync(
         int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)

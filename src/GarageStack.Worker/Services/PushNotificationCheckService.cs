@@ -156,14 +156,17 @@ public class PushNotificationCheckService(
         // Each car's own levels, falling back to the deployment's.
         var settings = VehicleSettingsResolver.Resolve(vehicle, defaults);
         var vehicleType = settings.VehicleType;
-        var stopReason = VehicleTypeHelper.CanCharge(vehicleType)
-            ? await telemetry.GetChargingStopReasonAsync(vehicle.Id, ct)
+        var charging = VehicleTypeHelper.CanCharge(vehicleType)
+            ? await telemetry.GetNewestChargingReportAsync(vehicle.Id, ct)
             : null;
         var alerts = new List<(string key, string title, string body)>();
         CheckTyrePressure(snapshot, settings.Tyres, alerts);
         CheckEvSoc(snapshot, vehicleType, settings.Alerts, alerts);
         CheckFuelLevel(snapshot, vehicleType, settings.Alerts, alerts);
-        CheckChargingStopped(snapshot, vehicle.Vin, vehicleType, stopReason, alerts);
+        // A stop the gateway only assumes is left for the car's next charge data to confirm: then the
+        // alert goes out with the level the car really stopped at, or not at all if it still charges.
+        if (snapshot.IsCharging != false || charging?.IsAssumedStop(snapshot.LastChargeStateAt) != true)
+            CheckChargingStopped(snapshot, vehicle.Vin, vehicleType, charging?.StopReason, alerts);
         CheckDataStale(snapshot, now, alerts);
         if (alerts.Count == 0) return;
 
