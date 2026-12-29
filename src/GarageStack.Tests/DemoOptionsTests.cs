@@ -31,6 +31,48 @@ public class DemoOptionsTests
             demo.Vehicles.Select(v => v.Vin));
     }
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("true", true)]
+    public void From_WithoutCounters_IsOffUnlessSwitchedOn(string? value, bool expected) =>
+        Assert.Equal(expected, DemoOptions.From(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [DemoOptions.WithoutCountersKey] = value })
+            .Build()).WithoutCounters);
+
+    // The same car and history either way, so what is worked out can be held against what is counted.
+    [Fact]
+    public async Task WithoutCounters_TheBevShowsWorkedOutFigures_CloseToTheCountedOnes()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var counting = new DemoTelemetryRepository();
+        var without = new DemoTelemetryRepository(new DemoOptions(SecondVehicle: true, WithoutCounters: true));
+        var bev = DemoVehicleRepository.DemoVehicle.Id;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        Task<IReadOnlyList<DailyStat>> Days(DemoTelemetryRepository repo, int car) =>
+            repo.GetDailyStatsAsync(car, today.AddDays(-60), today.AddDays(-1), TimeZoneInfo.Utc, today, ct);
+
+        var state = (await without.GetCurrentStateAsync(bev, ct))!;
+        Assert.True(state is
+        {
+            MileageOfTheDayCalculated: true, PowerUsageOfDayCalculated: true,
+            MileageSinceLastChargeCalculated: true, PowerUsageSinceLastChargeCalculated: true,
+        });
+        Assert.False((await counting.GetCurrentStateAsync(bev, ct))!.PowerUsageOfDayCalculated);
+
+        var (counted, workedOut) = (await Days(counting, bev), await Days(without, bev));
+        Assert.All(counted.Zip(workedOut), pair =>
+        {
+            Assert.Equal(pair.First.DistanceKm!.Value, pair.Second.DistanceKm!.Value, 0.2);
+            // The level is shown in tenths of a point, 0.07 kWh each on this pack.
+            Assert.Equal(pair.First.CounterTotal!.Value, pair.Second.CounterTotal!.Value, 0.3);
+            Assert.False(pair.Second.EnergyUnknown);
+        });
+
+        // The hybrid is left as it is: what it used cannot be read off its battery.
+        var hybrid = DemoVehicleRepository.SecondDemoVehicle.Id;
+        Assert.Equal(await Days(counting, hybrid), await Days(without, hybrid));
+    }
+
     [Fact]
     public async Task Repository_ListsAndFindsTheConfiguredCars()
     {

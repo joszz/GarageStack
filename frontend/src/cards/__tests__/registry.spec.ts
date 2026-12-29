@@ -108,6 +108,17 @@ describe('card registry', () => {
     expect(cardHasData('efficiencyCharge', context(status, 'bev'))).toBe(true)
   })
 
+  it('has it where both were worked out, from the same charge', () => {
+    const status = {
+      powerUsageSinceLastCharge: 8.2,
+      powerUsageSinceLastChargeCalculated: true,
+      mileageSinceLastCharge: 46,
+      mileageSinceLastChargeCalculated: true,
+    }
+
+    expect(cardHasData('efficiencySinceCharge', context(status, 'bev'))).toBe(true)
+  })
+
   it('shows efficiency since the last charge for a car that plugs in and has driven', () => {
     const status = { powerUsageSinceLastCharge: 11.12, mileageSinceLastCharge: 46 }
     expect(cardHasData('efficiencySinceCharge', context(status, 'bev'))).toBe(true)

@@ -20,6 +20,7 @@ function months(usedCounter: number): MonthTotal[] {
       trips: 12,
       distanceKm: 1234.4,
       counterTotal: 4250,
+      counterPartial: false,
       used: { counter: usedCounter, distanceKm: 1200 },
     },
     {
@@ -28,6 +29,7 @@ function months(usedCounter: number): MonthTotal[] {
       trips: 3,
       distanceKm: 80.6,
       counterTotal: null,
+      counterPartial: false,
       used: { counter: 0, distanceKm: 3 },
     },
   ]
@@ -66,6 +68,18 @@ describe('StatsMonthTable', () => {
     expect(cells(wrapper, 'tbody tr:first-child')[3]).toBe('42.5')
     expect(cells(wrapper, 'tbody tr:last-child')[3]).toBe('-')
     expect(cells(wrapper, 'tfoot tr')[3]).toBe('42.5')
+  })
+
+  it('marks a total that misses some of the driving, in its month and in the sum', () => {
+    const [first, second] = months(180)
+    const wrapper = mount(StatsMonthTable, {
+      props: { months: [{ ...first!, counterPartial: true }, second!], energyUnit: 'kwh' },
+      global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, teleport: InlineTeleport } },
+    })
+
+    expect(cells(wrapper, 'tbody tr:first-child')[3]).toBe('≈ 4,250.0')
+    expect(cells(wrapper, 'tbody tr:last-child')[3]).toBe('-')
+    expect(cells(wrapper, 'tfoot tr')[3]).toBe('≈ 4,250.0')
   })
 
   it('shows a plug-in counter in kWh as it is', () => {

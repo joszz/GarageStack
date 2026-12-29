@@ -157,6 +157,38 @@ public class TelemetryRepositoryPostgresTests
     }
 
     [Fact]
+    public async Task TheCurrentState_WorksOutWhatTheCarDoesNotCount()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct);
+        (await db.Vehicles.SingleAsync(ct)).Settings = new VehicleSettings { VehicleType = "bev" };
+        var noon = new DateTime(2026, 3, 2, 12, 0, 0, DateTimeKind.Utc);
+        TelemetrySnapshot Poll(int hours, double km, double soc, bool charging = false) => new()
+        {
+            VehicleId = vehicleId,
+            RecordedAt = noon.AddHours(hours),
+            OdometerKm = km,
+            EvSocPercent = soc,
+            IsCharging = charging,
+            HvTotalCapacityKwh = 54,
+        };
+        db.TelemetrySnapshots.AddRange(
+            Poll(-16, 1000, 60), Poll(-4, 1020, 55), Poll(-2, 1020, 90, charging: true), Poll(0, 1020, 90), Poll(5, 1050, 80));
+        await db.SaveChangesAsync(ct);
+
+        var repo = new TelemetryRepository(db, time: new FixedTimeProvider(noon.AddHours(6)));
+        var state = await repo.GetCurrentStateAsync(vehicleId, ct);
+        var day = Assert.Single(await repo.GetDailyStatsAsync(
+            vehicleId, new(2026, 3, 2), new(2026, 3, 2), TimeZoneInfo.Utc, new(2026, 3, 2), ct));
+
+        Assert.Equal((50.0, 8.1, 30.0, 5.4), (state!.MileageOfTheDay, state.PowerUsageOfDay,
+            state.MileageSinceLastCharge, state.PowerUsageSinceLastCharge));
+        Assert.Equal((50.0, 8.1), (day.DistanceKm, day.CounterTotal));
+    }
+
+    [Fact]
     public async Task EveryWrite_TellsTheApi_OverNotify()
     {
         var ct = TestContext.Current.CancellationToken;

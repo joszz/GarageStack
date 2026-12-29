@@ -113,7 +113,12 @@ export type TodayStat = Pick<DailyStat, 'date' | 'sinceChargeTotal' | 'counterUn
 export function todaysEnergyKwh(
   status: Pick<
     TelemetrySnapshot,
-    'powerUsageOfDay' | 'powerUsageSinceLastCharge' | 'isCharging' | 'chargingLastEndAt'
+    | 'powerUsageOfDay'
+    | 'powerUsageOfDayCalculated'
+    | 'powerUsageSinceLastCharge'
+    | 'powerUsageSinceLastChargeCalculated'
+    | 'isCharging'
+    | 'chargingLastEndAt'
   >,
   todayStat: TodayStat | null,
   scale: CounterScale,
@@ -126,15 +131,25 @@ export function todaysEnergyKwh(
 function checkedDayCounter(
   status: Pick<
     TelemetrySnapshot,
-    'powerUsageOfDay' | 'powerUsageSinceLastCharge' | 'isCharging' | 'chargingLastEndAt'
+    | 'powerUsageOfDay'
+    | 'powerUsageOfDayCalculated'
+    | 'powerUsageSinceLastCharge'
+    | 'powerUsageSinceLastChargeCalculated'
+    | 'isCharging'
+    | 'chargingLastEndAt'
   >,
   todayStat: TodayStat | null,
   now: number,
 ): number | null {
+  // Read off the battery itself, charges left out: there is no counter to doubt.
+  if (status.powerUsageOfDayCalculated === true) return status.powerUsageOfDay
   if (todayStat?.counterUnbacked && todayStat.date === localDateKey(new Date(now)))
     return todayStat.sinceChargeTotal
   const today = status.powerUsageOfDay
-  const sinceCharge = status.powerUsageSinceLastCharge
+  // Only the car's own counter can doubt the car's own counter: one worked out starts at a charge
+  // the car may not date, which could have been today.
+  const sinceCharge =
+    status.powerUsageSinceLastChargeCalculated === true ? null : status.powerUsageSinceLastCharge
   if (today === null || sinceCharge === null || status.isCharging) return today
   const lastEnd = status.chargingLastEndAt ? Date.parse(status.chargingLastEndAt) : NaN
   if (now - lastEnd < RECENT_CHARGE_MS) return today

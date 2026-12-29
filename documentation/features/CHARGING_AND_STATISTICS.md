@@ -30,8 +30,8 @@ The cards can be dragged into another order, and switched off one by one.
 
 | Insight | What it says |
 | --- | --- |
-| Distance in period | The distance by the car's own day counter, or of all trips where it has none |
-| Energy used, or Fuel used | What the car's own counter says it used. Energy lost while parked counts too |
+| Distance in period | The distance by the car's own day counter, or by the odometer where it has none |
+| Energy used, or Fuel used | What the car's own counter says it used. Energy lost while parked counts too. A fully electric car without that counter gets it from [the battery level](DASHBOARD.md#what-the-car-does-not-count), shown with ≈ when some of the driving is missing from it |
 | Efficiency, or Consumption | What it used per distance, over the same days |
 | Avg trip length | The average distance per trip |
 | Avg speed | The average speed while moving, stops left out |

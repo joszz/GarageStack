@@ -9,7 +9,7 @@ import RangeControl from './RangeControl.vue'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useConnection } from '@/composables/useConnection'
 import { useCommandDraft } from '@/composables/useCommandDraft'
-import { formatNumber } from '@/utils/format'
+import { approximately, formatNumber } from '@/utils/format'
 import StatusBadge from '@/components/StatusBadge.vue'
 
 const { t } = useI18n()
@@ -29,6 +29,8 @@ const props = defineProps<{
   hvBatteryActive: boolean | null
   chargerConnected: boolean | null
   powerUsageSinceLastCharge: number | null
+  /** That energy was worked out from the state of charge rather than counted by the car. */
+  powerUsageCalculated?: boolean
   /** The charge level the car stops at; null on a car that does not plug in, or before it reports one. */
   socTargetPercent: number | null
   /** The current the car draws as the gateway spells it (6A, 8A, 16A, Max); null while unknown. */
@@ -160,7 +162,7 @@ function setChargeTarget() {
         <DetailListItem
           v-if="powerUsageSinceLastCharge !== null"
           icon="chart-line"
-          :value="`${formatNumber(powerUsageSinceLastCharge)} ${t('common.kwh')}`"
+          :value="`${approximately(formatNumber(powerUsageSinceLastCharge), powerUsageCalculated)} ${t('common.kwh')}`"
           :label="t('vehicle.hvBattery.usedSinceCharge')"
         />
         <DetailListItem

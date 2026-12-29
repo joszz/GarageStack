@@ -16,8 +16,9 @@ internal static partial class DemoCars
     {
         Vehicle = DemoVehicleRepository.SecondDemoVehicle,
         Seed = 7,
-        // The plug-in hybrid sends no distance since the last charge, so the dashboard shows it worked out.
+        // The plug-in hybrid sends no distance since the last charge or for the day, so the dashboard shows them worked out.
         ReportsDistanceSinceCharge = false,
+        ReportsDayDistance = false,
         // Nor a live electric range, like the HS in #570, so the dashboard shows it estimated.
         ReportsLiveElectricRange = false,
         Home = HsHome,

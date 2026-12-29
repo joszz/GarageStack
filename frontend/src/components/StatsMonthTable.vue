@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { CounterOverDistance, EnergyUnit } from '@/utils/energy'
 import { addCounterOverDistance, efficiency, litres } from '@/utils/energy'
 import type { MonthTotal } from '@/utils/statistics'
-import { formatDate, formatNumber } from '@/utils/format'
+import { approximately, formatDate, formatNumber } from '@/utils/format'
 import { useUnits } from '@/composables/useUnits'
 // The info button sits on a wrap around the card: the card scrolls sideways, which would clip it.
 import CardInfoWrap from './CardInfoWrap.vue'
@@ -45,11 +45,12 @@ function efficiencyText(used: CounterOverDistance | null): string {
 }
 
 // The counter in what this page shows it in: kWh as it is, a hybrid's hundredths of a litre as
-// litres (or gallons).
-function energyText(counter: number | null): string {
+// litres (or gallons). Approximate where it misses some of the driving in the distance beside it.
+function energyText(counter: number | null, partial: boolean): string {
   if (counter === null) return '-'
   const fuel = props.energyUnit === 'litres' ? litres(counter) : null
-  return formatNumber(fuel !== null ? units.value.convert('volume', fuel) : counter, 1, true)
+  const shown = fuel !== null ? units.value.convert('volume', fuel) : counter
+  return `${approximately(formatNumber(shown, 1, true), partial)}`
 }
 
 // The header carries the unit, so a cell is the number alone.
@@ -63,7 +64,7 @@ const rows = computed(() =>
     month: formatDate(m.start, { month: 'short', year: 'numeric' }),
     trips: m.trips,
     distance: distanceText(m.distanceKm),
-    energy: energyText(m.counterTotal),
+    energy: energyText(m.counterTotal, m.counterPartial),
     efficiency: efficiencyText(m.used),
   })),
 )
@@ -73,7 +74,10 @@ const total = computed(() => {
   return {
     trips: props.months.reduce((sum, m) => sum + m.trips, 0),
     distance: distanceText(props.months.reduce((sum, m) => sum + m.distanceKm, 0)),
-    energy: energyText(counters.length ? counters.reduce((sum, c) => sum + c, 0) : null),
+    energy: energyText(
+      counters.length ? counters.reduce((sum, c) => sum + c, 0) : null,
+      props.months.some((m) => m.counterPartial),
+    ),
     efficiency: efficiencyText(
       props.months.reduce<CounterOverDistance | null>(
         (sum, m) => addCounterOverDistance(sum, m.used),

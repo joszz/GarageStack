@@ -72,7 +72,12 @@ describe('counterScale', () => {
 
 type TodayFields = Pick<
   TelemetrySnapshot,
-  'powerUsageOfDay' | 'powerUsageSinceLastCharge' | 'isCharging' | 'chargingLastEndAt'
+  | 'powerUsageOfDay'
+  | 'powerUsageOfDayCalculated'
+  | 'powerUsageSinceLastCharge'
+  | 'powerUsageSinceLastChargeCalculated'
+  | 'isCharging'
+  | 'chargingLastEndAt'
 >
 
 function today(fields: Partial<TodayFields>): TodayFields {
@@ -116,6 +121,25 @@ describe('todaysEnergyKwh', () => {
         NOW,
       ),
     ).toBe(7.5)
+  })
+
+  // Worked out by the API around the day's charges, which a car without counters does not date.
+  it('keeps a figure read off the battery, whatever was used since the last charge', () => {
+    const status = today({
+      powerUsageOfDay: 9,
+      powerUsageOfDayCalculated: true,
+      powerUsageSinceLastCharge: 1.6,
+    })
+    expect(todaysEnergyKwh(status, null, BEV, NOW)).toBe(9)
+  })
+
+  it("does not hold a worked-out figure since the last charge against the car's own counter", () => {
+    const status = today({
+      powerUsageOfDay: 12,
+      powerUsageSinceLastCharge: 1.6,
+      powerUsageSinceLastChargeCalculated: true,
+    })
+    expect(todaysEnergyKwh(status, null, BEV, NOW)).toBe(12)
   })
 
   it('keeps the counter when a charge today may have started the other one again', () => {

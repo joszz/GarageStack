@@ -92,7 +92,9 @@ public record WidgetStatusDto(
     // Odometer and efficiency
     double? OdometerKm,
     double? MileageOfTheDayKm,
+    bool MileageOfTheDayCalculated,
     double? PowerUsageOfDayKwh,
+    bool PowerUsageOfDayCalculated,
     double? ElectricSharePercent,
     // State
     string? IsLocked,
@@ -192,9 +194,10 @@ public record WidgetStatusDto(
         // charge can be several days ago while MileageOfTheDay only covers today, the ratio can
         // exceed 100% (e.g. charged 3 days ago, driven a little each day since) - capped rather
         // than treated as exact.
-        // Only off the car's own counter: a distance GarageStack worked out is itself an estimate,
+        // Only off the car's own counters: a distance GarageStack worked out is itself an estimate,
         // and a share built on it would be an estimate of an estimate.
-        double? electricShare = s.MileageSinceLastCharge.HasValue && !s.MileageSinceLastChargeCalculated && s.MileageOfTheDay is > 0
+        double? electricShare = s.MileageSinceLastCharge.HasValue && !s.MileageSinceLastChargeCalculated
+            && s.MileageOfTheDay is > 0 && !s.MileageOfTheDayCalculated
             ? Math.Min(100, Math.Round(s.MileageSinceLastCharge.Value / s.MileageOfTheDay!.Value * 100))
             : null;
 
@@ -221,9 +224,11 @@ public record WidgetStatusDto(
             HvPower: s.HvPower,
             OdometerKm: s.OdometerKm,
             MileageOfTheDayKm: s.MileageOfTheDay,
+            MileageOfTheDayCalculated: s.MileageOfTheDayCalculated,
             PowerUsageOfDayKwh: s.PowerUsageOfDay.HasValue
                 ? Math.Round(s.PowerUsageOfDay.Value, 2)
                 : null,
+            PowerUsageOfDayCalculated: s.PowerUsageOfDayCalculated,
             ElectricSharePercent: electricShare,
             IsLocked: Loc(s.IsLocked, "Locked", "Unlocked", l),
             EngineRunning: Loc(s.EngineRunning, "EngineOn", "EngineOff", l),
