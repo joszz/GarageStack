@@ -16,6 +16,106 @@
   padding-block: 1.5rem var(--section-space);
 }
 
+.docs-side {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ── Search ───────────────────────────────────────────────── */
+
+.docs-search {
+  position: relative;
+}
+
+.docs-search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.docs-search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* Over the guide, under the top bar. */
+.docs-search-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  max-height: min(32rem, 65vh);
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: 0 1.25rem 2.5rem var(--shadow-pop);
+  overflow-y: auto;
+}
+
+.docs-search-panel ul {
+  padding: 0;
+  list-style: none;
+}
+
+.docs-search-status {
+  padding: 0.25rem 0.6rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.docs-search-panel a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 6px;
+  color: var(--color-text);
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.docs-search-panel a:hover,
+.docs-search-panel a:focus-visible {
+  background: var(--color-surface-2);
+}
+
+.docs-search-panel a:focus-visible {
+  outline-offset: -2px;
+}
+
+.docs-search-title {
+  font-weight: 600;
+}
+
+.docs-search-guide {
+  color: var(--color-primary-light);
+  font-size: 0.85rem;
+}
+
+.docs-search-text {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.docs-search mark {
+  border-radius: 2px;
+  background: rgb(59 130 246 / 35%);
+  color: var(--color-text);
+}
+
+@media (scripting: none) {
+  .docs-search {
+    display: none;
+  }
+}
+
 /* ── The two lists ────────────────────────────────────────── */
 
 .docs-nav {
@@ -246,8 +346,14 @@
     margin-bottom: 2rem;
   }
 
-  .docs-menu {
+  .docs-side {
     grid-row: 1 / span 2;
+    align-content: start;
+  }
+
+  /* Wider than the menu, so a result reads on a line or two. */
+  .docs-search-panel {
+    width: 30rem;
   }
 }
 
@@ -255,11 +361,18 @@
    the line that folds it goes. A browser without ::details-content keeps the line. */
 @supports selector(::details-content) {
   @media (width >= 1024px) {
-    .docs-menu {
+    /* The search box stays while the menu under it scrolls. Above the guide, for its results. */
+    .docs-side {
       position: sticky;
       top: calc(var(--topbar-height) + 1.5rem);
+      z-index: 1;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 1.25rem;
       align-self: start;
       max-height: calc(100vh - var(--topbar-height) - 3rem);
+    }
+
+    .docs-menu {
       border: 0;
       background: none;
       overflow-y: auto;
@@ -320,7 +433,7 @@
       padding: 0;
     }
 
-    .docs-menu {
+    .docs-side {
       grid-row: 1;
     }
   }

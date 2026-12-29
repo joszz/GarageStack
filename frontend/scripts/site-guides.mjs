@@ -1,4 +1,4 @@
-// Writes the website's docs pages from the Markdown guides, into docs/ of the folder given. Part of
+// Writes the website's docs pages and their search index from the Markdown guides, into docs/ of the folder given. Part of
 // site/assemble.sh, which passes the page around a guide on stdin with its partials put in:
 //
 //   node frontend/scripts/site-guides.mjs _site <guide.html
@@ -31,7 +31,7 @@ function kind(file) {
 }
 
 try {
-  const pages = buildGuides({
+  const { pages, search } = buildGuides({
     template: await text(process.stdin),
     read: (file) => readFileSync(join(root, file), 'utf8').replaceAll('\r\n', '\n'),
     kind,
@@ -42,6 +42,7 @@ try {
   const docs = resolve(out, 'docs')
   mkdirSync(docs, { recursive: true })
   for (const { name, html } of pages) writeFileSync(join(docs, name), html)
+  writeFileSync(join(docs, 'search-index.js'), `export default ${JSON.stringify(search)}\n`)
   console.log(`site-guides: ${pages.length} pages`)
 } catch (error) {
   console.error(`site-guides: the docs pages cannot be built\n  ${error.message}`)
