@@ -1,6 +1,6 @@
 // Applied before every test file via vitest.config.ts setupFiles.
 // Defines browser APIs that jsdom does not implement.
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { FakeIntersectionObserver } from './__tests__/fakeIntersectionObserver'
 
 // The region comes from the machine's time zone, which differs between a laptop and CI, so every
@@ -36,4 +36,13 @@ Object.defineProperty(window, 'IntersectionObserver', {
   writable: true,
   configurable: true,
   value: FakeIntersectionObserver,
+})
+
+// A changed setting is saved 300 ms later, through a store action, and calling an action makes that
+// store's Pinia the active one again. Left waiting, the save could fire halfway through a slow next
+// test and hand it this test's stores. Leaving the page saves at once, so every test ends with that,
+// and with an empty storage: the next one starts without this one's settings.
+afterEach(() => {
+  window.dispatchEvent(new Event('pagehide'))
+  localStorage.clear()
 })
