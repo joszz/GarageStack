@@ -68,6 +68,27 @@ describe('MaintenanceItemFormModal', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
+  it('sends no months once they are cleared, and still asks for one of the two', async () => {
+    const update = vi.spyOn(useMaintenanceStore(), 'updateItem').mockResolvedValue()
+    const wrapper = await openForm({
+      item: maintenanceItem({ intervalKm: 15000, intervalMonths: 12 }),
+    })
+    await wrapper.get('#maintenance-interval-months').setValue('')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(update).toHaveBeenCalledOnce()
+    expect(update.mock.calls[0]![2]).toMatchObject({ intervalKm: 15000, intervalMonths: null })
+
+    update.mockClear()
+    await wrapper.get('#maintenance-interval-km').setValue('')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(update).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain(en.maintenance.form.validationIntervalRequired)
+  })
+
   it('suggests nothing while an item is edited', async () => {
     const wrapper = await openForm({ item: maintenanceItem({ name: 'Oil' }) })
 
