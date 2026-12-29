@@ -255,7 +255,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 
 - The [README](../README.md) is the front page: what GarageStack is, a line or two per feature, and the quickest way to run it. It does not explain how a feature works.
 - A feature is explained in one place, its guide in [`features/`](features/), and every setting's default is in [`CONFIGURATION.md`](CONFIGURATION.md). Everything else links there.
-- A new guide goes into the [index](README.md). A new feature goes into the guide it belongs to, and into the README only when someone would choose GarageStack for it.
+- A new guide goes into the [index](README.md), which also gives it a page and a place in the menu on the [website](https://joszz.github.io/GarageStack/docs/). A new feature goes into the guide it belongs to, and into the README only when someone would choose GarageStack for it.
 - In a guide, what to do comes first and how it works after. Put a fact under a heading someone would look for, and what only a few need in a `<details>` block.
 
 ### Translations

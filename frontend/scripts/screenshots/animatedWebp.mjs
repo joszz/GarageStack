@@ -2,6 +2,7 @@
 // image library: the browser encodes each frame (scripts/screenshots.mjs) and this only lays the
 // frames out in the container the format describes
 // (https://developers.google.com/speed/webp/docs/riff_container#animation).
+import { webpSize } from './webpSize.mjs'
 
 /**
  * One frame of the animation: a still WebP of part of the picture, and where that part goes. Each
@@ -26,7 +27,8 @@ export function animatedWebp(frames, { width, height, frameMs }) {
   const anmf = frames.map(({ webp, x, y }) => {
     if (x % 2 !== 0 || y % 2 !== 0)
       throw new Error(`animatedWebp: a frame at ${x},${y} is not on even pixels`)
-    const { chunks, frameWidth, frameHeight } = readStill(webp)
+    const { width: frameWidth, height: frameHeight } = webpSize(webp)
+    const chunks = pictureChunks(webp)
     alpha ||= chunks.some((chunk) => chunk.toString('ascii', 0, 4) === 'ALPH')
     const header = Buffer.alloc(16)
     header.writeUIntLE(x / 2, 0, 3)
@@ -67,44 +69,20 @@ function chunk(name, data) {
   return Buffer.concat([header, data, Buffer.alloc(data.length % 2)])
 }
 
-// The chunks of a still WebP that hold its picture (its alpha, then its image), with its size. A
-// VP8X chunk in front, which an encoder writes for a picture with alpha, gives the size; without
-// one the image chunk's own header does.
-function readStill(webp) {
-  if (webp.toString('ascii', 0, 4) !== 'RIFF' || webp.toString('ascii', 8, 12) !== 'WEBP') {
-    throw new Error('animatedWebp: a frame is not a WebP')
-  }
+// The chunks of a still WebP that hold its picture: its alpha, then its image.
+function pictureChunks(webp) {
   const chunks = []
-  let size = null
   for (let offset = 12; offset + 8 <= webp.length;) {
     const name = webp.toString('ascii', offset, offset + 4)
     const length = webp.readUInt32LE(offset + 4)
     const end = offset + 8 + length + (length % 2)
-    const data = webp.subarray(offset + 8, offset + 8 + length)
-    if (name === 'VP8X') {
-      size = { frameWidth: data.readUIntLE(4, 3) + 1, frameHeight: data.readUIntLE(7, 3) + 1 }
-    } else if (name === 'ALPH' || name === 'VP8 ' || name === 'VP8L') {
+    if (name === 'ALPH' || name === 'VP8 ' || name === 'VP8L') {
       chunks.push(webp.subarray(offset, end))
-      if (name !== 'ALPH') size ??= imageSize(name, data)
     }
     offset = end
   }
-  if (!size || !chunks.some((part) => part.toString('ascii', 0, 4) !== 'ALPH')) {
+  if (!chunks.some((part) => part.toString('ascii', 0, 4) !== 'ALPH')) {
     throw new Error('animatedWebp: a frame holds no picture')
   }
-  return { chunks, ...size }
-}
-
-// The size a lossy (VP8) or lossless (VP8L) image chunk gives in its own header.
-function imageSize(name, data) {
-  if (name === 'VP8 ') {
-    // A frame tag of 3 bytes and the start code 9d 01 2a, then 14 bits each of width and height.
-    return {
-      frameWidth: data.readUInt16LE(6) & 0x3fff,
-      frameHeight: data.readUInt16LE(8) & 0x3fff,
-    }
-  }
-  // The signature byte 0x2f, then 14 bits each of width - 1 and height - 1.
-  const bits = data.readUInt32LE(1)
-  return { frameWidth: (bits & 0x3fff) + 1, frameHeight: ((bits >> 14) & 0x3fff) + 1 }
+  return chunks
 }

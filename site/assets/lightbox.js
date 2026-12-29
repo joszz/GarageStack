@@ -10,25 +10,28 @@ import PhotoSwipeLightbox from './vendor/photoswipe/photoswipe-lightbox.esm.min.
 
 const HASH = '#shot-'
 const COPIED_FOR_MS = 2000
-const SLIDES = 'a[href^="screenshots/"]'
+// The docs pages are a folder deeper than the others: ../screenshots/.
+const SLIDES = 'a[href^="screenshots/"], a[href^="../screenshots/"]'
+const ICONS = new URL('icons.svg', import.meta.url).pathname
 
 function icon(name, extra = '') {
-  return `<svg class="pswp-icon ${extra}" aria-hidden="true"><use href="assets/icons.svg#${name}" /></svg>`
+  return `<svg class="pswp-icon ${extra}" aria-hidden="true"><use href="${ICONS}#${name}" /></svg>`
 }
 
 /** The screenshot's name, its file name without the extension: desktop-dashboard. */
 function shotName(link) {
   return link
     .getAttribute('href')
-    .replace(/^screenshots\//, '')
+    .replace(/^(\.\.\/)?screenshots\//, '')
     .replace(/\.webp$/, '')
 }
 
-/** The short title shown above the description: the gallery's caption or the feature's heading. */
+/** The short title above the description: the gallery's caption, or the feature's or guide's heading. */
 function shotTitle(link) {
   const caption = link.closest('figure')?.querySelector('figcaption')
   const heading = link.closest('.feature-row')?.querySelector('h2')
-  return (caption ?? heading)?.textContent.trim() ?? ''
+  const guide = link.closest('.prose')?.querySelector('h1')
+  return (caption ?? heading ?? guide)?.textContent.trim() ?? ''
 }
 
 function shotLink(name) {

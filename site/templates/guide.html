@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include head -->
+    <link rel="stylesheet" href="assets/docs.css" />
+    <link rel="stylesheet" href="assets/vendor/photoswipe/photoswipe.css" />
+    <link rel="stylesheet" href="assets/lightbox.css" />
+    <script type="module" src="assets/lightbox.js"></script>
+    <title>{{title}}: GarageStack</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="{{url}}" />
+    <meta property="og:title" content="{{title}}: GarageStack" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="{{url}}" />
+  </head>
+  <body class="docs-page">
+    <!-- include header docs -->
+
+    <div class="container docs">
+      <details class="docs-nav docs-menu">
+        <summary>All guides</summary>
+        <nav aria-label="Guides">{{menu}}</nav>
+      </details>
+
+      <details class="docs-nav docs-toc">
+        <summary>On this page</summary>
+        <nav aria-labelledby="toc-title">
+          <p id="toc-title" class="docs-nav-title">On this page</p>
+          {{contents}}
+        </nav>
+      </details>
+
+      <main id="main" class="docs-main">
+        <article class="prose" data-gallery>{{body}}</article>
+        <p class="docs-source"><a href="{{source}}">This guide on GitHub</a></p>
+      </main>
+    </div>
+
+    <!-- include footer -->
+  </body>
+</html>

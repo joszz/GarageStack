@@ -3,13 +3,15 @@
 // button that does nothing; the label still shows.
 const COPIED_FOR_MS = 2000
 const SVG = 'http://www.w3.org/2000/svg'
+// From this script's own address, since the docs pages are a folder deeper than the others.
+const ICONS = new URL('icons.svg', document.currentScript.src).pathname
 
 function icon(name) {
   const svg = document.createElementNS(SVG, 'svg')
   svg.setAttribute('class', 'icon')
   svg.setAttribute('aria-hidden', 'true')
   const use = document.createElementNS(SVG, 'use')
-  use.setAttribute('href', `assets/icons.svg#${name}`)
+  use.setAttribute('href', `${ICONS}#${name}`)
   svg.append(use)
   return svg
 }
