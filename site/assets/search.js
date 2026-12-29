@@ -63,6 +63,8 @@ async function search() {
   const query = input.value
   const words = searchWords(query)
   if (words.length === 0) {
+    // Enter goes to the first result, so none may be left of the search before.
+    list.replaceChildren()
     close()
     return
   }
