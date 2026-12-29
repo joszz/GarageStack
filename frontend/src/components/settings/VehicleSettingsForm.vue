@@ -6,6 +6,7 @@ import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useSettingsDraft } from '@/composables/useSettingsDrafts'
 import { reloadTyrePressureThresholds } from '@/composables/useTyrePressureThresholds'
+import { hvBatteryReading } from '@/utils/energy'
 import { formatNumber } from '@/utils/format'
 import { vehicleName } from '@/utils/vehicleLabels'
 import { VEHICLE_NAME_MAX_LENGTH, type VehicleSettingsValues } from '@/services/vehicleApi'
@@ -58,8 +59,19 @@ function toApi(key: NumberField, shown: number): number {
   return isPressure(key) ? Number(units.value.toMetric('pressure', shown).toFixed(3)) : shown
 }
 
-function placeholder(key: NumberField): string {
+// What an empty field comes down to. For a full electric car's battery that is the size the gateway
+// looked up by its model, when the deployment sets none: the size the HV Battery card shows. It can be
+// a guess, so its owner should see it here.
+function defaultOf(key: NumberField): number | null {
   const value = vehicleStore.vehicleSettings?.defaults[key] ?? null
+  const status = vehicleStore.currentStatus
+  return key === 'hvBatteryCapacityKwh' && status
+    ? hvBatteryReading(status, vehicleStore.effectiveVehicleType, value).capacityKwh
+    : value
+}
+
+function placeholder(key: NumberField): string {
+  const value = defaultOf(key)
   if (value === null) return t('settings.vehicleSettings.noDefault')
   if (isPressure(key)) return units.value.measure('pressure', value)?.value ?? ''
   return formatNumber(value, numberFields.find((f) => f.key === key)?.decimals ?? 1)
