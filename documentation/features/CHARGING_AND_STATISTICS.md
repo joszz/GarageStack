@@ -12,7 +12,7 @@
 
 Open a charge for its power curve, where it was, and the distance and energy since the charge before.
 
-- **The kWh are the car's own**: the change in its battery reading, not what the charger delivered.
+- **The kWh are the car's own**: the change in its battery reading, not what the charger delivered. They are as good as the [battery size](../INSTALLATION.md#check-your-battery-size) they are counted on.
 - **On a plug-in hybrid** they show once `HV_BATTERY_CAPACITY_KWH` is set, because MG counts them on a battery of another size. Consumption since the last charge shows on a full electric car only.
 - **A charge no reading caught**, such as one on a timer while the car slept, is marked with a crossed-out eye. It is rebuilt from the start and end times the car reported afterwards, so its power is not known. See [A charge is missing](../TROUBLESHOOTING.md#a-charge-is-missing).
 

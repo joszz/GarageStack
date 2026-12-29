@@ -32,7 +32,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | Fuel Range | The remaining range on fuel | HEV, PHEV |
 | EV Battery | State of charge | PHEV, BEV |
 | Electric Range | How far the car expects to drive on the battery alone | PHEV, BEV |
-| HV Battery | State of charge, voltage, current and power, and kWh once `HV_BATTERY_CAPACITY_KWH` is set. On a plug-in car also the charge current limit and the charge target, both settable | All |
+| HV Battery | State of charge, voltage, current and power, and the [battery size](../INSTALLATION.md#check-your-battery-size) the kWh are counted on: on a BEV always, on another car once it is set. On a plug-in car also the charge current limit and the charge target, both settable | All |
 | Charging | Whether the car is charging | PHEV, BEV |
 | Charge Time | Estimated minutes to the charge limit | PHEV, BEV |
 | Charging Session | Charging power, cable lock, charging type, last start and end. Start or stop charging, lock or unlock the cable, set the schedule | PHEV, BEV |

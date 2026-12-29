@@ -86,6 +86,7 @@ docker run -d \
 
 Open that address and sign in with your MG account. The first data can take a few minutes, or until a sleeping car wakes up.
 
+- **Once the car has appeared:** [check its battery size](documentation/INSTALLATION.md#check-your-battery-size). Every kWh figure is counted on it, and the car does not say what it is.
 - **Docker Compose, Unraid, or a login of its own:** see [Installing GarageStack](documentation/INSTALLATION.md).
 - **On your phone, with push notifications:** that needs [HTTPS](documentation/HTTPS.md).
 - **No data?** See [Troubleshooting](documentation/TROUBLESHOOTING.md).

@@ -118,6 +118,21 @@ Better is a login of its own: set `AUTH_USERNAME` and `AUTH_PASSWORD`, so that w
 
 The first data can take a few minutes, and a sleeping car reports only when it next wakes up. Still nothing? See [Nothing has arrived since installing](TROUBLESHOOTING.md#nothing-has-arrived-since-installing).
 
+## Check your battery size
+
+For a car with a plug, do this once, as soon as the car has appeared. **Every kWh figure is counted on the battery's size, and the car does not say what that is.** With 54 kWh instead of 43, the energy used, the consumption and the kWh charged all read a quarter too high.
+
+1. Open the **HV Battery** card on the dashboard. **Total capacity** is the size in use.
+2. Compare it with the size of your version of the car, from its papers or the brochure. If those give two, take the usable (net) one.
+3. If it differs, or there is no **Total capacity**, fill in yours under **Settings > Vehicle > Battery capacity**. That applies at once, to past days as well.
+
+Percentages and distances do not depend on it, and a hybrid without a plug can skip this.
+
+- **On a full electric car** the size is looked up by its model, and can be wrong. An MG4 EV Urban comes with 43 or 54 kWh, and nothing it sends says which. A model that is not known counts as 72.5 kWh.
+- **On a plug-in hybrid** there is no energy used in kWh until you fill in the size.
+- **Not sure which battery you have?** Divide the kWh a charger delivered by the part of the battery it filled. 42 kWh from 10 to 99 % is 42 / 0.89 = 47 kWh. About a tenth of that is lost while charging, so this is a 43 kWh battery, not one of 54.
+- **Home Assistant** reads the gateway's own figures, which this setting does not change. Correct those with [`BATTERY_CAPACITY_MAPPING`](CONFIGURATION.md#how-often-the-gateway-asks-the-car) on the gateway.
+
 ## Choosing a version
 
 | Tag | What you get |
@@ -135,7 +150,7 @@ Everything else is optional, and can wait until you have seen the car appear:
 - [HTTPS](HTTPS.md), which push notifications and installing GarageStack as an app both need
 - [Push notifications](features/NOTIFICATIONS.md#setting-up-push)
 - [Backups](UPDATING_AND_BACKUP.md#backup-and-restore)
-- [Your tyre pressures and battery size](CONFIGURATION.md#the-car), also per car under **Settings > Vehicle**
+- [Your tyre pressures](CONFIGURATION.md#the-car), also per car under **Settings > Vehicle**
 - [Charging stations on the map](features/MAP.md#charging-stations), [weather reminders](CONFIGURATION.md#weather-forecast) and [Dutch registration data](features/PLANNER.md#dutch-registration-rdw)
 - [Home Assistant](HOME_ASSISTANT.md)
 
