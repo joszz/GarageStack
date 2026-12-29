@@ -50,6 +50,10 @@ A route that is wrong can be fixed with **Edit route**; see the [trip log](featu
 - **A charge with no reading close to it on either side** cannot be placed, and is left out rather than guessed.
 - **Climate on the plug** looks like charging to the car, but leaves the battery no fuller, so it is left out.
 
+## The kWh figures are too high or too low
+
+The energy used, the consumption and the kWh charged are off by the same part, while the percentages and distances are right: GarageStack counts on another battery size than your car has. [Check your battery size](INSTALLATION.md#check-your-battery-size).
+
 ## Asking for help
 
 Open an issue with the **Bug report** form on GitHub, and attach the diagnostics file: **Settings > Data & API > Diagnostics**. It holds the version, which parts are on and healthy, per car its model and type, the last 7 days of readings, and the warnings and errors of the last 7 days from the logs. VINs, licence plates, positions, email and IP addresses and web addresses are taken out. Look it over before you share it.

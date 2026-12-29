@@ -773,7 +773,7 @@
     Target="HV_BATTERY_CAPACITY_KWH"
     Default=""
     Mode=""
-    Description="Usable capacity of the traction battery, in kWh. MG reports a nominal 72.5 kWh pack and the MQTT gateway only corrects that for the BEVs it knows, so the kWh figures are far too large on a hybrid (an MG HS Hybrid+ carries 1.83 kWh) and on a plug-in hybrid. Leave empty to keep the gateway's figure on a BEV and show charge as a percentage only on any other car."
+    Description="Usable capacity of the traction battery, in kWh. MG reports a nominal 72.5 kWh pack and the MQTT gateway only corrects that for the BEVs it knows, so the kWh figures are far too large on a hybrid (an MG HS Hybrid+ carries 1.83 kWh) and on a plug-in hybrid. Leave empty to keep the gateway's figure on a BEV and show charge as a percentage only on any other car. That figure can be a guess (an MG4 EV Urban has 43 or 54 kWh, and does not say which): compare Total capacity on the HV Battery card with your car's papers."
     Type="Variable"
     Display="advanced"
     Required="false"
