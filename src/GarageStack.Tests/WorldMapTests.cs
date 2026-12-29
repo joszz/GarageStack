@@ -230,6 +230,68 @@ public class WorldMapTests
         Assert.Contains(StampStyle.Classic, map.Styles());
     }
 
+    private static (long, StampReason)[] Album(WorldMap map, params TownMark[] marks) =>
+        [.. map.Memorable(map.Towns(marks)).OrderBy(m => m.Key).Select(m => (m.Key, m.Value.Reason))];
+
+    [Fact]
+    public void TheAlbum_HasTheTripsWorthRemembering()
+    {
+        var log = new Log()
+            // A first visit, and the way home.
+            .Drive(0, Home, Midway).Drive(3, Midway, Home)
+            // The first visit to the sea and home again over the border; the week after is nothing new.
+            .Drive(24, Home, Seaside).Drive(30, Seaside, Home)
+            .Drive(24 * 8, Home, Seaside).Drive(24 * 8 + 6, Seaside, Home)
+            // A summer later the sea is worth it again, and after a winter it is a reunion.
+            .Drive(24 * 60, Home, Seaside).Drive(24 * 60 + 5, Seaside, Home)
+            .Drive(24 * 300, Home, Seaside).Drive(24 * 300 + 5, Seaside, Home);
+        var map = log.Map();
+
+        Assert.Equal(
+            [(1, StampReason.FirstVisit), (3, StampReason.FirstVisit), (7, StampReason.Coast), (9, StampReason.Reunion)],
+            Album(map));
+        // Told it only passed through Midway, the first trip there is nothing special.
+        Assert.DoesNotContain((1, StampReason.FirstVisit), Album(map, new TownMark { TownKey = TownArea.KeyOf("Midway", "NH", "NH", "NL"), Kind = TownVisitKind.Passage }));
+    }
+
+    [Fact]
+    public void TheAlbum_IsNotFloodedByWhatTheCarDoesAllTheTime()
+    {
+        double[] hill = [10, 10, 10, 900, 900, 900];
+        var log = new Log();
+        // Three weeks of a long commute over a mountain, a little further on the last day.
+        for (var day = 0; day < 21; day++)
+        {
+            var km = 120 * day;
+            log.Drive(24 * day, Home, (52.06, 5.06), odometer: 20_000 + km, odometerEnd: 20_000 + km + (day == 20 ? 125 : 120), heights: hill);
+        }
+
+        var album = Album(log.Map());
+        Assert.Equal((1, StampReason.Mountain), album[0]);
+        Assert.Equal((21, StampReason.Longest), album[^1]);
+        Assert.Equal(2, album.Length);
+    }
+
+    [Fact]
+    public void ACarThatLivesByTheSea_DoesNotReachItByComingHome()
+    {
+        var map = new Log().Drive(0, Seaside, Home).Drive(6, Home, Seaside).Map();
+
+        Assert.DoesNotContain(map.Feats(null, map.Towns([])), f => f.Kind == WorldFeatKind.Coast);
+        Assert.Equal([(1, StampReason.FirstVisit)], Album(map));
+    }
+
+    [Fact]
+    public void ABadge_IsAReasonOnlyWithoutAnother()
+    {
+        var map = new Log().Drive(0, Home, Midway, odometer: 990, odometerEnd: 1_005).Drive(3, Midway, Home, odometer: 4_990, odometerEnd: 5_005).Map();
+        var album = map.Memorable(map.Towns([]));
+
+        Assert.Equal((StampReason.FirstVisit, 0), (album[1].Reason, album[1].Badges.Count));
+        Assert.Equal(StampReason.Badge, album[2].Reason);
+        Assert.Equal([(1_000, "mi"), (5_000, "km")], album[2].Badges.Select(b => (b.Value!.Value, b.Unit!)));
+    }
+
     [Fact]
     public void WhatIsNotKnownYet_IsAskedAboutWhereTheCarStoppedFirst()
     {

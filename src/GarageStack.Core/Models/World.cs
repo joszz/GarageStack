@@ -135,8 +135,8 @@ public class TownCollection
 }
 
 /// <summary>
-/// How a starred trip looks in the album, where the driver changed it. A trip without one shows its
-/// destination as the title, in the style it earned.
+/// What the driver made of a trip's stamp in the album. A trip without one shows its destination as
+/// the title, in the style it earned.
 /// </summary>
 public class TripKeepsake
 {
@@ -149,6 +149,12 @@ public class TripKeepsake
     public string? Title { get; set; }
     public StampStyle? Style { get; set; }
     public int? PhotoId { get; set; }
+
+    /// <summary>Whether the driver took it out of the album. A star on the trip puts it back.</summary>
+    public bool IsLeftOut { get; set; }
+
+    /// <summary>Whether the driver made something of the stamp: it then stays, whatever the trip is remembered for.</summary>
+    public bool IsPersonal => Title is not null || Style is not null || PhotoId is not null;
 }
 
 /// <summary>
@@ -260,6 +266,47 @@ public enum StampStyle
 /// <summary>Reads and writes a style by name only, as <see cref="TripPurposeJsonConverter"/> does.</summary>
 public sealed class StampStyleJsonConverter()
     : JsonStringEnumConverter<StampStyle>(namingPolicy: null, allowIntegerValues: false);
+
+/// <summary>Why a trip has a stamp in the album.</summary>
+[JsonConverter(typeof(StampReasonJsonConverter))]
+public enum StampReason
+{
+    /// <summary>It brought the car to a town for its first visit.</summary>
+    [JsonStringEnumMemberName("firstVisit")]
+    FirstVisit,
+
+    /// <summary>It came back to a town the car had not been in for half a year.</summary>
+    [JsonStringEnumMemberName("reunion")]
+    Reunion,
+
+    /// <summary>It went to the sea, for the first time in a month.</summary>
+    [JsonStringEnumMemberName("coast")]
+    Coast,
+
+    /// <summary>It crossed into another state, province or region, for the first time in a month.</summary>
+    [JsonStringEnumMemberName("border")]
+    Border,
+
+    /// <summary>It climbed or came down 500 m or more, for the first time in a month.</summary>
+    [JsonStringEnumMemberName("mountain")]
+    Mountain,
+
+    /// <summary>It was the longest until then, and 100 km or more.</summary>
+    [JsonStringEnumMemberName("longest")]
+    Longest,
+
+    /// <summary>The driver starred it, or gave its stamp a title, style or photo.</summary>
+    [JsonStringEnumMemberName("chosen")]
+    Chosen,
+
+    /// <summary>It earned a badge.</summary>
+    [JsonStringEnumMemberName("badge")]
+    Badge,
+}
+
+/// <summary>Reads and writes a reason by name only, as <see cref="TripPurposeJsonConverter"/> does.</summary>
+public sealed class StampReasonJsonConverter()
+    : JsonStringEnumConverter<StampReason>(namingPolicy: null, allowIntegerValues: false);
 
 /// <summary>What a badge is for.</summary>
 [JsonConverter(typeof(WorldFeatKindJsonConverter))]

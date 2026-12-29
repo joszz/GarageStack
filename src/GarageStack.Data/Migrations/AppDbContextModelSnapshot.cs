@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229161002_AddMyWorld";
+    public override string LastMigrationId => "20261229173406_AddAlbumChoice";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1572,6 +1572,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("TripId")
                     .HasColumnType("bigint");
+
+                b.Property<bool>("IsLeftOut")
+                    .HasColumnType("boolean");
 
                 b.Property<int?>("PhotoId")
                     .HasColumnType("integer");

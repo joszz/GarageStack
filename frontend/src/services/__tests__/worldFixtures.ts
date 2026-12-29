@@ -51,6 +51,8 @@ export const stamp = (over: Partial<WorldStamp> = {}): WorldStamp => ({
   photoId: null,
   notes: null,
   route: [52.3, 4.9, 52.2, 4.6, 52.08, 4.31],
+  reason: 'firstVisit',
+  badges: [],
   ...over,
 })
 

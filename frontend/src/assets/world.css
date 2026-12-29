@@ -198,14 +198,24 @@
   flex: none;
   width: 0.9rem;
   height: 0.9rem;
+  border: 2px solid var(--color-primary);
   border-radius: 3px;
-  background: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 25%, var(--color-surface));
+}
+
+.world-key__area--new {
+  border-color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 55%, var(--color-surface));
 }
 
 .world-key__area--own {
-  background: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  outline: 2px solid var(--color-text);
-  outline-offset: -1px;
+  border-color: var(--series-5);
+}
+
+/* The veil over the map, as WorldMapCard draws it over a light one. */
+.world-key__area--hidden {
+  border-color: var(--color-border);
+  background: #475569;
 }
 
 /* ── Badges ───────────────────────────────────────────────── */
@@ -709,26 +719,19 @@
   max-width: 14rem;
 }
 
-/* The next stamp's place, as an empty one. */
-.world-album__next {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 12rem;
-  margin: 0.4rem;
-  padding: 1rem;
-  border: 2px dashed var(--color-border);
-  border-radius: var(--field-radius);
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  text-align: center;
+.world-album__how {
+  margin-top: 1rem;
 }
 
-.world-album__next svg {
-  color: var(--color-warning);
-  font-size: 1.3rem;
+/* Paper with straight edges: no round ground under it, as a badge or a town's stamp has. */
+.world-pile--stamps .world-pile__item {
+  width: 3rem;
+  border-radius: 0;
+  background: none;
+}
+
+.world-pile--stamps .world-pile__item + .world-pile__item {
+  margin-left: -1.4rem;
 }
 
 .world-album__memory {
@@ -780,6 +783,17 @@
   flex-direction: column;
   gap: 0.85rem;
   width: 100%;
+}
+
+.stamp-detail__reason {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.stamp-detail__reason svg {
+  color: var(--color-primary-light);
 }
 
 .stamp-detail__styles {

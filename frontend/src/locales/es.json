@@ -66,7 +66,7 @@
   "world": {
     "title": "Mi mundo",
     "open": "Abrir Mi mundo",
-    "subtitle": "Todos los lugares donde ha estado este coche: el mapa que ha descubierto, un pasaporte con un sello para cada población y un álbum de los viajes que destacaste. Se rellena solo con los viajes ya guardados.",
+    "subtitle": "Todos los lugares donde ha estado este coche: el mapa que ha descubierto, un pasaporte con un sello para cada población y un álbum de los viajes que merece la pena recordar. Se rellena solo con los viajes ya guardados.",
     "tabs": {
       "map": "Mapa",
       "passport": "Pasaporte",
@@ -78,6 +78,7 @@
     "fewer": "Mostrar menos",
     "moreTowns": "Una población más | {n} poblaciones más",
     "moreBadges": "Una insignia más | {n} insignias más",
+    "moreStamps": "Un sello más | {n} sellos más",
     "map": {
       "all": "Todo",
       "month": "Nuevo este mes",
@@ -88,8 +89,10 @@
       "until": "Tu mundo el {date}",
       "play": "Ver crecer tu mundo",
       "stop": "Parar",
-      "keyArea": "Donde ha estado el coche: cada hexágono es de unos {n} km²",
-      "keyTerritory": "Tu territorio: donde ha estado {n} días o más"
+      "keyArea": "Descubierto, por zonas de cerca de 1 km²",
+      "keyTerritory": "Tu territorio: donde ha estado {n} días o más",
+      "keyHidden": "Por descubrir",
+      "keyBefore": "De antes de este mes"
     },
     "badgesTitle": "Insignias",
     "badgesEmpty": "Ninguna todavía. Aparecen cuando pasan cosas.",
@@ -215,9 +218,8 @@
     "album": {
       "title": "Sello",
       "stamp": "Sello: {title}",
-      "empty": "Destaca un viaje en el registro de viaje y aquí será un sello.",
+      "empty": "Todavía no hay sellos.",
       "openLog": "Abrir el registro de viaje",
-      "next": "Destaca un viaje para guardarlo aquí",
       "monthAgo": "Hace un mes",
       "yearsAgo": "Hace un año | Hace {n} años",
       "titleLabel": "Título",
@@ -226,8 +228,21 @@
       "styleHint": "Los estilos nuevos aparecen cuando un viaje los gana, y sirven para cualquier sello desde entonces.",
       "stylePhoto": "Tu foto ocupa el lugar del dibujo.",
       "openTrip": "Mostrar el viaje",
-      "takeOut": "Quitar destacado",
-      "takeOutHint": "Saca el sello del álbum. El viaje sigue en el registro."
+      "takeOut": "Sacar del álbum",
+      "takeOutHint": "El viaje sigue en el registro. Destácalo allí para que vuelva el sello.",
+      "how": "Los viajes para recordar entran solos: la primera visita a una población, un día en el mar, el viaje más largo hasta entonces. Destaca cualquier otro en el registro de viaje para añadirlo.",
+      "takeOutConfirm": "Toca otra vez para sacarlo"
+    },
+    "reasons": {
+      "firstVisit": "La primera visita a {town}",
+      "reunion": "De vuelta a {town} tras medio año",
+      "coast": "Un viaje al mar",
+      "border": "A otra región o estado",
+      "mountain": "Subida o bajada de montaña",
+      "longest": "El viaje más largo hasta entonces",
+      "chosen": "Guardado por ti",
+      "badge": "Insignia: {name}",
+      "there": "una población nueva"
     },
     "styles": {
       "classic": {

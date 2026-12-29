@@ -42,7 +42,7 @@ public class WorldRepositoryPostgresTests
             new WorldPhoto { VehicleId = vehicle.Id, ContentType = "image/jpeg", Content = [1, 2, 3], CreatedAt = now }, ct);
         await repository.ChangeMarkAsync(vehicle.Id, "NL|NH|Zaandam", m => m.Kind = TownVisitKind.Visit, ct);
         await repository.ChangeMarkAsync(vehicle.Id, "NL|NH|Zaandam", m => m.PhotoId = photo.Id, ct);
-        await repository.ChangeKeepsakeAsync(vehicle.Id, 7, k => k.Style = StampStyle.Coast, ct);
+        await repository.ChangeKeepsakeAsync(vehicle.Id, 7, k => (k.Style, k.IsLeftOut) = (StampStyle.Coast, true), ct);
         await repository.AddCollectionAsync(new TownCollection { VehicleId = vehicle.Id, Name = "North", TownKeys = ["NL|NH|Zaandam"] }, ct);
 
         await using var check = database.CreateContext();
@@ -53,7 +53,8 @@ public class WorldRepositoryPostgresTests
         Assert.Equal([52.1, 4.9], trace.Route);
         var mark = Assert.Single(await read.ListMarksAsync(vehicle.Id, ct));
         Assert.Equal((TownVisitKind.Visit, photo.Id), (mark.Kind, mark.PhotoId));
-        Assert.Equal(StampStyle.Coast, Assert.Single(await read.ListKeepsakesAsync(vehicle.Id, ct)).Style);
+        var keepsake = Assert.Single(await read.ListKeepsakesAsync(vehicle.Id, ct));
+        Assert.Equal((StampStyle.Coast, true), (keepsake.Style, keepsake.IsLeftOut));
         Assert.Equal(["NL|NH|Zaandam"], Assert.Single(await read.ListCollectionsAsync(vehicle.Id, ct)).TownKeys);
         Assert.Equal([1, 2, 3], (await read.GetPhotoAsync(vehicle.Id, photo.Id, ct))!.Content);
         // Another car sees none of it.

@@ -66,7 +66,7 @@
   "world": {
     "title": "Mon monde",
     "open": "Ouvrir Mon monde",
-    "subtitle": "Partout où cette voiture est allée\u00A0: la carte qu'elle a dévoilée, un passeport avec un tampon par commune et un album de vos trajets favoris. Il se remplit tout seul avec les trajets déjà enregistrés.",
+    "subtitle": "Partout où cette voiture est allée\u00A0: la carte qu'elle a dévoilée, un passeport avec un tampon par commune et un album des trajets à retenir. Il se remplit tout seul avec les trajets déjà enregistrés.",
     "tabs": {
       "map": "Carte",
       "passport": "Passeport",
@@ -78,6 +78,7 @@
     "fewer": "Afficher moins",
     "moreTowns": "Encore une commune | Encore {n} communes",
     "moreBadges": "Encore un insigne | Encore {n} insignes",
+    "moreStamps": "Encore un timbre | Encore {n} timbres",
     "map": {
       "all": "Partout",
       "month": "Nouveau ce mois-ci",
@@ -88,8 +89,10 @@
       "until": "Votre monde le {date}",
       "play": "Voir votre monde grandir",
       "stop": "Arrêter",
-      "keyArea": "Où la voiture est allée\u00A0: chaque hexagone fait environ {n} km²",
-      "keyTerritory": "Votre territoire\u00A0: visité {n} jours ou plus"
+      "keyArea": "Dévoilé, par zones d'environ 1 km²",
+      "keyTerritory": "Votre territoire\u00A0: visité {n} jours ou plus",
+      "keyHidden": "Encore à découvrir",
+      "keyBefore": "D'avant ce mois-ci"
     },
     "badgesTitle": "Insignes",
     "badgesEmpty": "Aucun pour le moment. Ils arrivent au fil des événements.",
@@ -215,9 +218,8 @@
     "album": {
       "title": "Timbre",
       "stamp": "Timbre\u00A0: {title}",
-      "empty": "Ajoutez un trajet aux favoris dans le journal des trajets et il devient un timbre ici.",
+      "empty": "Aucun timbre pour le moment.",
       "openLog": "Ouvrir le journal des trajets",
-      "next": "Ajoutez un trajet aux favoris pour le garder ici",
       "monthAgo": "Il y a un mois",
       "yearsAgo": "Il y a un an | Il y a {n} ans",
       "titleLabel": "Titre",
@@ -226,8 +228,21 @@
       "styleHint": "De nouveaux styles arrivent quand un trajet les mérite, et vont ensuite sur tous les timbres.",
       "stylePhoto": "Votre photo prend la place du dessin.",
       "openTrip": "Voir le trajet",
-      "takeOut": "Retirer des favoris",
-      "takeOutHint": "Sort le timbre de l'album. Le trajet reste dans le journal."
+      "takeOut": "Retirer de l'album",
+      "takeOutHint": "Le trajet reste dans le journal. Ajoutez-le aux favoris pour remettre le timbre.",
+      "how": "Les trajets à retenir y entrent tout seuls\u00A0: la première visite d'une commune, une journée à la mer, le trajet le plus long jusque-là. Ajoutez-en un autre aux favoris dans le journal des trajets pour le garder ici.",
+      "takeOutConfirm": "Appuyez à nouveau pour retirer"
+    },
+    "reasons": {
+      "firstVisit": "La première visite à {town}",
+      "reunion": "De retour à {town} après six mois",
+      "coast": "Un trajet à la mer",
+      "border": "Vers une autre région",
+      "mountain": "Montée ou descente de montagne",
+      "longest": "Le trajet le plus long jusque-là",
+      "chosen": "Gardé par vous",
+      "badge": "Insigne\u00A0: {name}",
+      "there": "une nouvelle commune"
     },
     "styles": {
       "classic": {

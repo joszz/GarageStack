@@ -98,11 +98,13 @@ public sealed class WorldService(
     {
         var loaded = await LoadAsync(vehicle, zone, ct);
         var keepsakes = (await world.ListKeepsakesAsync(vehicle.Id, ct)).ToDictionary(k => k.TripId);
+        var memorable = loaded.Map.Memorable(loaded.Map.Towns(await world.ListMarksAsync(vehicle.Id, ct)));
         var styles = loaded.Map.Styles();
         return new WorldAlbum(
-            [.. loaded.Trips.Where(t => t.IsFavourite).OrderByDescending(t => t.StartedAt).Select(trip =>
+            [.. loaded.Trips.Where(t => WhyKept(t) is not null).OrderByDescending(t => t.StartedAt).Select(trip =>
             {
                 var keepsake = keepsakes.GetValueOrDefault(trip.Id);
+                var (reason, badges) = WhyKept(trip)!.Value;
                 var earned = loaded.Map.StyleOf(trip.Id);
                 var (town, code) = loaded.Map.DestinationOf(trip.Id);
                 return new WorldStamp(
@@ -110,9 +112,21 @@ public sealed class WorldService(
                     // A style another trip earned goes with that trip when it is hidden.
                     keepsake?.Style is { } chosen && styles.Contains(chosen) ? chosen : earned,
                     earned, keepsake?.PhotoId, trip.Notes,
-                    loaded.Traces.GetValueOrDefault(trip.Id)?.Route ?? []);
+                    loaded.Traces.GetValueOrDefault(trip.Id)?.Route ?? [],
+                    reason, badges);
             })],
             styles);
+
+        // A star wins from having been taken out, and what the driver chose from a mere badge, which
+        // may move on to another trip.
+        (StampReason Reason, IReadOnlyList<WorldFeat> Badges)? WhyKept(TripLogEntry trip)
+        {
+            var keepsake = keepsakes.GetValueOrDefault(trip.Id);
+            var isLeftOut = keepsake?.IsLeftOut == true;
+            var isChosen = trip.IsFavourite || !isLeftOut && keepsake?.IsPersonal == true;
+            if (!isLeftOut && memorable.TryGetValue(trip.Id, out var why) && !(isChosen && why.Reason == StampReason.Badge)) return why;
+            return isChosen ? (StampReason.Chosen, []) : null;
+        }
     }
 
     /// <summary>

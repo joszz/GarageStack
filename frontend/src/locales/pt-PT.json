@@ -66,7 +66,7 @@
   "world": {
     "title": "O meu mundo",
     "open": "Abrir O meu mundo",
-    "subtitle": "Todos os lugares por onde este carro já passou: o mapa que descobriu, um passaporte com um carimbo para cada localidade e um álbum das suas viagens favoritas. Preenche-se sozinho com as viagens já guardadas.",
+    "subtitle": "Todos os lugares por onde este carro já passou: o mapa que descobriu, um passaporte com um carimbo para cada localidade e um álbum das viagens que vale a pena recordar. Preenche-se sozinho com as viagens já guardadas.",
     "tabs": {
       "map": "Mapa",
       "passport": "Passaporte",
@@ -78,6 +78,7 @@
     "fewer": "Mostrar menos",
     "moreTowns": "Mais uma localidade | Mais {n} localidades",
     "moreBadges": "Mais uma insígnia | Mais {n} insígnias",
+    "moreStamps": "Mais um selo | Mais {n} selos",
     "map": {
       "all": "Tudo",
       "month": "Novo neste mês",
@@ -88,8 +89,10 @@
       "until": "O seu mundo em {date}",
       "play": "Ver o seu mundo crescer",
       "stop": "Parar",
-      "keyArea": "Por onde o carro passou: cada hexágono tem cerca de {n} km²",
-      "keyTerritory": "O seu território: onde esteve {n} dias ou mais"
+      "keyArea": "Descoberto, em áreas de cerca de 1 km²",
+      "keyTerritory": "O seu território: onde esteve {n} dias ou mais",
+      "keyHidden": "Ainda por descobrir",
+      "keyBefore": "De antes deste mês"
     },
     "badgesTitle": "Insígnias",
     "badgesEmpty": "Ainda nenhuma. Aparecem quando as coisas acontecem.",
@@ -215,9 +218,8 @@
     "album": {
       "title": "Selo",
       "stamp": "Selo: {title}",
-      "empty": "Marque uma viagem como favorita no registo de viagens e ela torna-se um selo aqui.",
+      "empty": "Ainda não há selos.",
       "openLog": "Abrir o registo de viagens",
-      "next": "Marque uma viagem como favorita para a guardar aqui",
       "monthAgo": "Há um mês",
       "yearsAgo": "Há um ano | Há {n} anos",
       "titleLabel": "Título",
@@ -226,8 +228,21 @@
       "styleHint": "Surgem novos estilos quando uma viagem os ganha, e servem em qualquer selo a partir daí.",
       "stylePhoto": "A sua foto ocupa o lugar do desenho.",
       "openTrip": "Mostrar a viagem",
-      "takeOut": "Remover dos favoritos",
-      "takeOutHint": "Tira o selo do álbum. A viagem continua no registo."
+      "takeOut": "Tirar do álbum",
+      "takeOutHint": "A viagem continua no registo. Para repor o selo, marque lá a viagem como favorita.",
+      "how": "As viagens marcantes entram sozinhas: a primeira visita a uma localidade, uma ida à praia, a viagem mais longa até então. Para guardar qualquer outra, marque-a como favorita no registo de viagens.",
+      "takeOutConfirm": "Toque de novo para tirar"
+    },
+    "reasons": {
+      "firstVisit": "Primeira visita: {town}",
+      "reunion": "De volta depois de meio ano: {town}",
+      "coast": "Uma ida ao litoral",
+      "border": "Passou para outro distrito ou região",
+      "mountain": "Subida ou descida de serra",
+      "longest": "A viagem mais longa até então",
+      "chosen": "Guardada por si",
+      "badge": "Insígnia: {name}",
+      "there": "uma localidade nova"
     },
     "styles": {
       "classic": {

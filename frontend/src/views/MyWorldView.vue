@@ -16,7 +16,7 @@ import WorldMapCard from '@/components/world/WorldMapCard.vue'
 import WorldPassport from '@/components/world/WorldPassport.vue'
 
 // My world: where this car has ever been, as a map that fills in, a passport with a stamp for each
-// town and an album of the starred trips. An extra to come across, not a page the app is about: it
+// town and an album of the trips worth remembering. An extra to come across, not a page the app is about: it
 // is reached from Statistics and from a trip that has something new, never notifies, and shows only
 // what happened, with nothing left to complete.
 

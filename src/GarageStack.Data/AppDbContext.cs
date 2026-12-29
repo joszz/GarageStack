@@ -429,6 +429,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasKey(k => new { k.VehicleId, k.TripId });
             e.Property(k => k.Title).HasMaxLength(WorldLimits.TitleMaxLength);
+            e.Ignore(k => k.IsPersonal);
             // Stored by name so the column reads the same in a query or a backup as in the API.
             e.Property(k => k.Style).HasConversion<string>().HasMaxLength(16);
             e.HasOne(k => k.Vehicle)

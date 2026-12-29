@@ -185,7 +185,7 @@ internal sealed class DataExport(
                 // A town by its country, region and name, and what OpenStreetMap calls its boundary.
                 towns = (await world.ListMarksAsync(car.Id, ct)).Select(m => new { Town = m.TownKey, m.Kind, m.Note, m.PhotoId }),
                 collections = (await world.ListCollectionsAsync(car.Id, ct)).Select(c => new { c.Name, Towns = c.TownKeys }),
-                album = (await world.ListKeepsakesAsync(car.Id, ct)).Select(k => new { k.TripId, k.Title, k.Style, k.PhotoId }),
+                album = (await world.ListKeepsakesAsync(car.Id, ct)).Select(k => new { k.TripId, k.Title, k.Style, k.PhotoId, k.IsLeftOut }),
             }, ct);
             // One at a time, so a full album is never in memory at once.
             foreach (var id in await world.ListPhotoIdsAsync(car.Id, ct))

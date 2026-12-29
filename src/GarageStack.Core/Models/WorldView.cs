@@ -90,10 +90,10 @@ public sealed record WorldTripNews(
     IReadOnlyList<WorldFeat> Feats,
     bool PlacesPending);
 
-/// <summary>The album: a stamp for every starred trip, the newest first, and the styles they may have.</summary>
+/// <summary>The album: a stamp for every trip worth remembering, the newest first, and the styles they may have.</summary>
 public sealed record WorldAlbum(IReadOnlyList<WorldStamp> Stamps, IReadOnlyList<StampStyle> Styles);
 
-/// <summary>A starred trip as a stamp.</summary>
+/// <summary>A trip as a stamp.</summary>
 /// <param name="TripId">The trip.</param>
 /// <param name="StartedAt">When it was driven.</param>
 /// <param name="DistanceKm">How far, as the trip log counts it.</param>
@@ -105,6 +105,8 @@ public sealed record WorldAlbum(IReadOnlyList<WorldStamp> Stamps, IReadOnlyList<
 /// <param name="PhotoId">The driver's photo, shown in place of the scene.</param>
 /// <param name="Notes">The trip's notes from the trip log.</param>
 /// <param name="Route">The route in a few points: latitude, longitude, latitude, ...</param>
+/// <param name="Reason">Why it is in the album.</param>
+/// <param name="Badges">The badges it earned, when they are the only reason. One for a distance is in km or in mi: a reader leaves out a stamp whose badges are all in the other unit.</param>
 public sealed record WorldStamp(
     long TripId,
     DateTime StartedAt,
@@ -116,4 +118,6 @@ public sealed record WorldStamp(
     StampStyle EarnedStyle,
     int? PhotoId,
     string? Notes,
-    IReadOnlyList<double> Route);
+    IReadOnlyList<double> Route,
+    StampReason Reason,
+    IReadOnlyList<WorldFeat> Badges);

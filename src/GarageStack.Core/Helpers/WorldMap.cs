@@ -25,6 +25,12 @@ public sealed class WorldMap
     // simplified boundaries are not exact enough to say it was.
     private const int PassageAreas = 2;
 
+    // For the album: how far a trip has to go to be the longest yet, and how long it has to be since
+    // the last one to the sea, the hills or another region. Who drives there every week, or lives
+    // there, would have an album of nothing else.
+    private const double LongTripKm = 100;
+    private static readonly TimeSpan RareAfter = TimeSpan.FromDays(30);
+
     private const int TripsPerTown = 5;
     private const double StopKnownWithinKm = 1;
 
@@ -174,6 +180,57 @@ public sealed class WorldMap
             Unknown(tripId).Any());
     }
 
+    /// <summary>
+    /// The trips worth a stamp in the album without anyone starring them, and why: the first reason
+    /// of <see cref="StampReason"/> that goes for them. The badges come with the ones that have no other.
+    /// </summary>
+    /// <param name="towns">The towns as <see cref="Towns"/> gives them, so a passage the driver corrected is no visit.</param>
+    public IReadOnlyDictionary<long, (StampReason Reason, IReadOnlyList<WorldFeat> Badges)> Memorable(IReadOnlyList<WorldTown> towns)
+    {
+        var visited = towns.Where(t => t.Kind == TownVisitKind.Visit).Select(t => t.Id).ToHashSet();
+        var firstVisits = _towns.Values
+            .Where(t => !t.IsHome && visited.Contains(t.AreaId))
+            .Select(t => t.Stays.FirstOrDefault(s => s.IsVisit)?.TripId)
+            .OfType<long>().ToHashSet();
+        var badges = Feats(null, towns).Where(f => f.TripId is not null)
+            .ToLookup(f => f.TripId!.Value);
+
+        var memorable = new Dictionary<long, (StampReason, IReadOnlyList<WorldFeat>)>();
+        var last = new Dictionary<StampReason, DateTime>();
+        var farthest = 0.0;
+        foreach (var drive in _drives)
+        {
+            var (id, at, km) = (drive.Trip.Id, drive.Trip.StartedAt, DistanceKm(drive.Trip));
+            // Each is asked of every trip, whatever it is in the album for: the next one counts from it.
+            var (coast, border, mountain) = (
+                IsRare(StampReason.Coast, ReachedCoast(drive)),
+                IsRare(StampReason.Border, drive.Regions.Count > 1),
+                IsRare(StampReason.Mountain, IsMountainous(drive)));
+            var longest = km >= LongTripKm && km > farthest;
+            farthest = Math.Max(farthest, km);
+
+            StampReason? reason =
+                firstVisits.Contains(id) ? StampReason.FirstVisit
+                : drive.IsReunion ? StampReason.Reunion
+                : coast ? StampReason.Coast
+                : border ? StampReason.Border
+                : mountain ? StampReason.Mountain
+                : longest ? StampReason.Longest
+                : null;
+            if (reason is { } why) memorable[id] = (why, []);
+            else if (badges.Contains(id)) memorable[id] = (StampReason.Badge, [.. badges[id]]);
+
+            bool IsRare(StampReason what, bool did)
+            {
+                if (!did) return false;
+                var isRare = !last.TryGetValue(what, out var before) || at - before >= RareAfter;
+                last[what] = at;
+                return isRare;
+            }
+        }
+        return memorable;
+    }
+
     /// <summary>The scene a trip earned: the rarest of what it did.</summary>
     public StampStyle StyleOf(long tripId) =>
         _drives.FirstOrDefault(d => d.Trip.Id == tripId) is { } drive ? StylesOf(drive).FirstOrDefault(StampStyle.Classic) : StampStyle.Classic;
@@ -302,15 +359,19 @@ public sealed class WorldMap
         if (drive.IsReunion) yield return StampStyle.Reunion;
         if (drive.IsDebut) yield return StampStyle.Debut;
         if (ReachedCoast(drive)) yield return StampStyle.Coast;
-        if (drive.Trace is { LowestM: { } low, HighestM: { } high } && high - low >= MountainM) yield return StampStyle.Mountain;
+        if (IsMountainous(drive)) yield return StampStyle.Mountain;
         if (drive.Trace?.DarkShare > NightShare) yield return StampStyle.Night;
         if (drive.Regions.Count > 1) yield return StampStyle.Border;
     }
 
+    private static bool IsMountainous(Drive drive) =>
+        drive.Trace is { LowestM: { } low, HighestM: { } high } && high - low >= MountainM;
+
     // To a town by the sea from somewhere else: a car that lives by the sea has not reached it by
-    // driving round the block.
+    // driving round the block, or by coming home.
     private bool ReachedCoast(Drive drive) =>
-        drive.EndArea is { IsTown: true } end && end.TownKey != drive.StartArea?.TownKey && _atlas.IsCoastal(end.TownKey);
+        drive.EndArea is { IsTown: true } end && end.TownKey != drive.StartArea?.TownKey
+        && !_towns[end.TownKey].IsHome && _atlas.IsCoastal(end.TownKey);
 
     private WorldTown ToTown(TownState town, TownMark? mark)
     {

@@ -45,6 +45,7 @@ describe('WorldMapCard', () => {
     const wrapper = mountCard()
     await wrapper.findAll('.world-map__bar .toggle-chip')[1]!.trigger('click')
     expect(wrapper.find('.world-map__count').text()).toBe('1 new area this month')
+    expect(wrapper.find('.world-key').text()).toContain('From before this month')
   })
 
   it('plays from the first day to today, and then follows today', async () => {
@@ -60,7 +61,7 @@ describe('WorldMapCard', () => {
 
   it('names the home ground only for a car that has one', async () => {
     const wrapper = mountCard()
-    expect(wrapper.find('.world-key').text()).toContain('each hexagon is about 1 km²')
+    expect(wrapper.find('.world-key').text()).toContain('areas of about 1 km²')
     expect(wrapper.find('.world-key').text()).toContain('Your home ground')
     await wrapper.setProps({ world: world({ areas: [world().areas[1]!] }) })
     expect(wrapper.find('.world-key').text()).not.toContain('Your home ground')

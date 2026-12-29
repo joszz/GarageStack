@@ -118,7 +118,11 @@ export const STAMP_STYLES = [
 ] as const
 export type StampStyle = (typeof STAMP_STYLES)[number]
 
-/** A starred trip as a stamp in the album. */
+/** Why a trip is in the album. */
+export type StampReason =
+  'firstVisit' | 'reunion' | 'coast' | 'border' | 'mountain' | 'longest' | 'chosen' | 'badge'
+
+/** A trip as a stamp in the album. */
 export interface WorldStamp {
   tripId: number
   startedAt: string
@@ -135,6 +139,9 @@ export interface WorldStamp {
   notes: string | null
   /** The route in a few points: latitude, longitude, latitude, ... */
   route: number[]
+  reason: StampReason
+  /** With 'badge' only: a distance comes in km or in mi, and only the reader's own counts. */
+  badges: WorldFeat[]
 }
 
 export interface WorldAlbum {
@@ -168,6 +175,8 @@ export const worldApi = {
   album: (vin: string) => request<WorldAlbum>(`${base(vin)}/album${zone()}`),
   setStamp: (vin: string, tripId: number, title: string | null, style: StampStyle | null) =>
     send(`${base(vin)}/album/${tripId}`, 'PUT', { title, style }),
+  /** Out of the album, and the star off its trip: a new star puts it back. */
+  takeOutStamp: (vin: string, tripId: number) => send(`${base(vin)}/album/${tripId}`, 'DELETE'),
   setStampPhoto: (vin: string, tripId: number, photo: Blob) =>
     putPhoto(`${base(vin)}/album/${tripId}/photo`, photo),
   removeStampPhoto: (vin: string, tripId: number) =>

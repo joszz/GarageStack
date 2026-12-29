@@ -66,7 +66,7 @@
   "world": {
     "title": "My world",
     "open": "Open My world",
-    "subtitle": "Everywhere this car has been: the map it has uncovered, a passport with a stamp for each town, and an album of the trips you starred. It fills in by itself from the trips already saved.",
+    "subtitle": "Everywhere this car has been: the map it has uncovered, a passport with a stamp for each town, and an album of the trips worth remembering. It fills in by itself from the trips already saved.",
     "tabs": {
       "map": "Map",
       "passport": "Passport",
@@ -78,6 +78,7 @@
     "fewer": "Show less",
     "moreTowns": "One more town | {n} more towns",
     "moreBadges": "One more badge | {n} more badges",
+    "moreStamps": "One more stamp | {n} more stamps",
     "map": {
       "all": "Everywhere",
       "month": "New this month",
@@ -88,8 +89,10 @@
       "until": "Your world on {date}",
       "play": "Watch your world grow",
       "stop": "Stop",
-      "keyArea": "Where the car has been: each hexagon is about {n} km²",
-      "keyTerritory": "Your home ground: there on {n} days or more"
+      "keyArea": "Uncovered, by areas of about 1 km²",
+      "keyTerritory": "Your home ground: there on {n} days or more",
+      "keyHidden": "Still to discover",
+      "keyBefore": "From before this month"
     },
     "badgesTitle": "Badges",
     "badgesEmpty": "None yet. They turn up as things happen.",
@@ -215,9 +218,8 @@
     "album": {
       "title": "Stamp",
       "stamp": "Stamp: {title}",
-      "empty": "Star a trip in the trip log and it becomes a stamp here.",
+      "empty": "No stamps yet.",
       "openLog": "Open the trip log",
-      "next": "Star a trip to add it here",
       "monthAgo": "A month ago",
       "yearsAgo": "A year ago | {n} years ago",
       "titleLabel": "Title",
@@ -226,8 +228,21 @@
       "styleHint": "New styles turn up when a trip earns them, and fit any stamp from then on.",
       "stylePhoto": "Your photo takes the place of the picture.",
       "openTrip": "Show the trip",
-      "takeOut": "Remove star",
-      "takeOutHint": "Takes the stamp out of the album. The trip stays in the log."
+      "takeOut": "Take out",
+      "takeOutHint": "It stays in the trip log. Star it there to put the stamp back.",
+      "how": "Trips worth remembering come in by themselves: the first visit to a town, a day at the sea, the longest trip yet. Star any other in the trip log to add it.",
+      "takeOutConfirm": "Tap again to take out"
+    },
+    "reasons": {
+      "firstVisit": "The first visit to {town}",
+      "reunion": "Back in {town} after half a year",
+      "coast": "A trip to the sea",
+      "border": "Into another state or region",
+      "mountain": "Up or down the mountains",
+      "longest": "The longest trip until then",
+      "chosen": "Kept by you",
+      "badge": "Badge: {name}",
+      "there": "a new town"
     },
     "styles": {
       "classic": {

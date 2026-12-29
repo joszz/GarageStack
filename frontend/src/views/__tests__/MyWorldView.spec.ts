@@ -6,7 +6,6 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/locales/en.json'
 import { ApiError } from '@/services/apiCore'
 import { worldApi, type WorldAlbum } from '@/services/worldApi'
-import { tripLogApi } from '@/services/tripLogApi'
 import type { Vehicle } from '@/services/vehicleApi'
 import { feat, stamp, town, world } from '@/services/__tests__/worldFixtures'
 import { useUiSettingsStore } from '@/stores/settingsUi'
@@ -420,18 +419,42 @@ describe('the album', () => {
     expect(setPhoto).toHaveBeenCalledWith(VIN, 7, small)
   })
 
-  it('takes a stamp out by taking the star off its trip', async () => {
-    const setFavourite = vi.spyOn(tripLogApi, 'setFavourite').mockResolvedValue({} as never)
+  it('takes a stamp out at the second tap', async () => {
+    const takeOut = vi.spyOn(worldApi, 'takeOutStamp').mockResolvedValue()
     const { wrapper } = await openStamp()
     await wrapper.find('.stamp-detail__actions button').trigger('click')
+    expect(takeOut).not.toHaveBeenCalled()
+    await wrapper.find('.stamp-detail__actions button').trigger('click')
     await flushPromises()
-    expect(setFavourite).toHaveBeenCalledWith(VIN, 7, false)
+    expect(takeOut).toHaveBeenCalledWith(VIN, 7)
     expect(wrapper.find('.stamp-detail').exists()).toBe(false)
+  })
+
+  it('tells why a trip is there, and leaves out one that is only for a badge in the other unit', async () => {
+    useUiSettingsStore().units = { ...useUiSettingsStore().units, distance: 'km' }
+    const badge = (value: number, unit: 'km' | 'mi') => feat({ kind: 'distance', value, unit })
+    vi.mocked(worldApi.album).mockResolvedValue(
+      album({
+        stamps: [
+          stamp({ tripId: 1 }),
+          stamp({ tripId: 2, reason: 'badge', badges: [badge(1000, 'mi')] }),
+          stamp({ tripId: 3, reason: 'badge', badges: [badge(1000, 'mi'), badge(5000, 'km')] }),
+        ],
+      }),
+    )
+    const { wrapper } = await mountView('/my-world#album')
+    const stamps = wrapper.findAll('.world-album__stamps button')
+    expect(stamps).toHaveLength(2)
+
+    await stamps[0]!.trigger('click')
+    expect(wrapper.find('.stamp-detail__reason').text()).toBe('The first visit to Den Haag')
+    await stamps[1]!.trigger('click')
+    expect(wrapper.find('.stamp-detail__reason').text()).toBe('Badge: Over the hills')
   })
 
   it('explains itself while empty', async () => {
     vi.mocked(worldApi.album).mockResolvedValue(album({ stamps: [] }))
     const { wrapper } = await mountView('/my-world#album')
-    expect(wrapper.find('.empty-state').text()).toContain('Star a trip in the trip log')
+    expect(wrapper.find('.empty-state').text()).toContain('come in by themselves')
   })
 })

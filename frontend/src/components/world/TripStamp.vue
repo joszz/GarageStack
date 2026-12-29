@@ -5,7 +5,7 @@ import { useUnits } from '@/composables/useUnits'
 import { useWorldText } from '@/composables/useWorldText'
 import { fitLetters, shapePath, STAMP_SCENES } from '@/utils/worldArt'
 
-// A starred trip as a postage stamp: the paper with its perforated edge, a scene (or the driver's
+// A trip as a postage stamp: the paper with its perforated edge, a scene (or the driver's
 // photo) with the trip's own route over it, what the driver called it, how far it went, and a
 // postmark with the day. Paper is light in both themes, as a real stamp's is.
 const props = defineProps<{

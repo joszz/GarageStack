@@ -139,7 +139,7 @@ public sealed class WorldEndpointTests : ApiHostTests
     public void APicture_IsKnownByItsFirstBytes(byte[] content, string? type) => Assert.Equal(type, WorldEndpoints.ImageTypeOf(content));
 
     [Fact]
-    public async Task TheAlbum_HasTheStarredTrips_NamedAndStyledByTheDriver()
+    public async Task TheAlbum_FillsItself_AndHasTheStarredTrips_NamedAndStyledByTheDriver()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var factory = CreatePasswordOnlyFactory();
@@ -149,6 +149,7 @@ public sealed class WorldEndpointTests : ApiHostTests
         var album = (await client.GetFromJsonAsync<WorldAlbum>($"{World}/album", ct))!;
         var starred = (await client.GetFromJsonAsync<List<TripLogEntry>>(TripLog, ct))!.Where(t => t.IsFavourite).Select(t => t.Id);
         Assert.Subset(album.Stamps.Select(s => s.TripId).ToHashSet(), starred.ToHashSet());
+        Assert.Contains(album.Stamps, s => s.Reason == StampReason.FirstVisit && !starred.Contains(s.TripId));
         var coast = album.Stamps.Single(s => s.TripId == 19);
         Assert.Equal(("First beach of the year", "Den Haag", "ZH", StampStyle.Coast), (coast.Title, coast.Town, coast.RegionCode, coast.Style));
         Assert.True(coast.Route.Count is > 4 and <= 2 * WorldLimits.RoutePoints);
@@ -162,6 +163,28 @@ public sealed class WorldEndpointTests : ApiHostTests
         Assert.Equal("world.styleNotEarned", await ProblemCodeAsync(await client.PutAsJsonAsync($"{World}/album/19", new { style = "mountain" }, ct), ct));
         Assert.Equal("world.titleTooLong", await ProblemCodeAsync(await client.PutAsJsonAsync($"{World}/album/19", new { title = new string('x', 41) }, ct), ct));
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync($"{World}/album/424242", new { title = "x" }, ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AStampTakenOut_StaysOut_UntilItsTripIsStarred()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+        async Task<WorldStamp?> StampAsync(long id) =>
+            (await client.GetFromJsonAsync<WorldAlbum>($"{World}/album", ct))!.Stamps.SingleOrDefault(s => s.TripId == id);
+
+        // Trip 19 has a star, a title and a reason of its own.
+        Assert.Equal(StampReason.FirstVisit, (await StampAsync(19))!.Reason);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"{World}/album/19", ct)).StatusCode);
+        Assert.Null(await StampAsync(19));
+        Assert.False((await client.GetFromJsonAsync<List<TripLogEntry>>(TripLog, ct))!.Single(t => t.Id == 19).IsFavourite);
+
+        (await client.PutAsJsonAsync($"/api/vehicles/{DemoVin}/trips/19/favourite", new { favourite = true }, ct)).EnsureSuccessStatusCode();
+        var back = (await StampAsync(19))!;
+        Assert.Equal(("First beach of the year", StampReason.Chosen), (back.Title, back.Reason));
+        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"{World}/album/424242", ct)).StatusCode);
     }
 
     [Fact]

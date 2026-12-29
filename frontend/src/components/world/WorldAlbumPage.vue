@@ -8,20 +8,24 @@ import {
   type WorldAlbum,
   type WorldStamp,
 } from '@/services/worldApi'
-import { tripLogApi } from '@/services/tripLogApi'
 import { useConnection } from '@/composables/useConnection'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
+import { usePile } from '@/composables/usePile'
 import { useSaveQueue } from '@/composables/useSaveQueue'
 import { useUnits } from '@/composables/useUnits'
+import { useWorldText } from '@/composables/useWorldText'
 import { formatDate, formatTime } from '@/utils/format'
 import { memoryOf, STAMP_SCENES } from '@/utils/worldArt'
+import ConfirmButton from '@/components/ConfirmButton.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import TripStamp from './TripStamp.vue'
+import WorldPile from './WorldPile.vue'
 import WorldPhotoField from './WorldPhotoField.vue'
 
-// The album: every starred trip as a stamp, ready made. Opening one is for whoever wants to give it
-// a title, another scene or a photo of their own.
+// The album: the trips worth remembering as stamps, ready made. The server picks them, a star adds
+// any other, and each can be taken out. Opening one tells why it is there, and is for whoever wants
+// to give it a title, another scene or a photo of their own.
 const props = defineProps<{
   vin: string
   album: WorldAlbum
@@ -34,9 +38,16 @@ const id = useId()
 const connection = useConnection()
 const errorMessage = useErrorMessage()
 const units = useUnits()
+const { badgeName, inMyUnits } = useWorldText()
 
-const stamps = computed(() => props.album.stamps)
-const { displayItems, sentinelRef } = useInfiniteScroll(stamps, 24)
+const badgeOf = (stamp: WorldStamp) => stamp.badges.find(inMyUnits)
+// A thousand miles on the odometer is no moment for someone who counts kilometres.
+const stamps = computed(() =>
+  props.album.stamps.filter((stamp) => stamp.reason !== 'badge' || badgeOf(stamp)),
+)
+const { open: allShown, canPile, shown, piled } = usePile(stamps)
+const { displayItems, sentinelRef, reset } = useInfiniteScroll(shown, 24)
+watch(allShown, reset)
 
 // Its title, else where it went, else when it was.
 const titleOf = (stamp: WorldStamp) =>
@@ -45,6 +56,13 @@ const titleOf = (stamp: WorldStamp) =>
   formatDate(stamp.startedAt, { day: 'numeric', month: 'long', year: 'numeric' })
 const photoOf = (stamp: WorldStamp) =>
   stamp.photoId === null ? null : worldApi.photoUrl(props.vin, stamp.photoId)
+
+function reasonOf(stamp: WorldStamp): string {
+  const badge = badgeOf(stamp)
+  // Where it went may have lost its name, with place names looked up again.
+  const town = stamp.town ?? t('world.reasons.there')
+  return t(`world.reasons.${stamp.reason}`, { town, name: badge ? badgeName(badge) : '' })
+}
 
 const memory = computed(() => memoryOf(stamps.value, new Date()))
 
@@ -90,8 +108,7 @@ const setPhoto = (tripId: number) => (photo: Blob) =>
   void change(tripId, () => worldApi.setStampPhoto(props.vin, tripId, photo))
 
 async function takeOut(tripId: number) {
-  if (await change(tripId, () => tripLogApi.setFavourite(props.vin, tripId, false)))
-    openId.value = null
+  if (await change(tripId, () => worldApi.takeOutStamp(props.vin, tripId))) openId.value = null
 }
 
 /** What a trip did to earn a style, with its height in the reader's unit. */
@@ -125,28 +142,37 @@ const styleHow = (style: StampStyle) =>
     </button>
 
     <div v-if="stamps.length === 0" class="empty-state empty-state--guide">
-      <p>{{ t('world.album.empty') }}</p>
+      <p>{{ t('world.album.empty') }} {{ t('world.album.how') }}</p>
       <RouterLink class="btn btn-outline-secondary" :to="{ name: 'tripLog' }">
         <font-awesome-icon icon="star" />{{ t('world.album.openLog') }}
       </RouterLink>
     </div>
-    <ul v-else class="world-album__stamps">
-      <li v-for="stamp in displayItems" :key="stamp.tripId">
-        <button
-          type="button"
-          class="world-stamp-button"
-          :aria-label="t('world.album.stamp', { title: titleOf(stamp) })"
-          @click="openId = stamp.tripId"
-        >
-          <TripStamp :stamp="stamp" :photo-url="photoOf(stamp)" :title="titleOf(stamp)" />
-        </button>
-      </li>
-      <li class="world-album__next">
-        <font-awesome-icon icon="star" aria-hidden="true" />
-        <span>{{ t('world.album.next') }}</span>
-      </li>
-    </ul>
-    <div ref="sentinelRef" aria-hidden="true" />
+    <template v-else>
+      <ul class="world-album__stamps">
+        <li v-for="stamp in displayItems" :key="stamp.tripId">
+          <button
+            type="button"
+            class="world-stamp-button"
+            :aria-label="t('world.album.stamp', { title: titleOf(stamp) })"
+            @click="openId = stamp.tripId"
+          >
+            <TripStamp :stamp="stamp" :photo-url="photoOf(stamp)" :title="titleOf(stamp)" />
+          </button>
+        </li>
+      </ul>
+      <div ref="sentinelRef" aria-hidden="true" />
+      <WorldPile
+        v-if="canPile"
+        v-slot="{ item }"
+        v-model:open="allShown"
+        class="world-pile--stamps"
+        :items="piled"
+        :label="t('world.moreStamps', piled.length)"
+      >
+        <TripStamp :stamp="item" :photo-url="photoOf(item)" :title="titleOf(item)" />
+      </WorldPile>
+      <p class="world-album__how text-sm text-muted">{{ t('world.album.how') }}</p>
+    </template>
 
     <DetailModal :open="open !== null" :title="t('world.album.title')" @close="openId = null">
       <article v-if="open" class="stamp-detail" :aria-busy="saving">
@@ -166,6 +192,9 @@ const styleHow = (style: StampStyle) =>
                 year: 'numeric',
               })
             }}, {{ formatTime(open.startedAt) }}
+          </p>
+          <p class="stamp-detail__reason">
+            <font-awesome-icon icon="wand-magic-sparkles" aria-hidden="true" />{{ reasonOf(open) }}
           </p>
           <p v-if="open.notes" class="stamp-detail__notes">{{ open.notes }}</p>
 
@@ -229,16 +258,16 @@ const styleHow = (style: StampStyle) =>
             >
               <font-awesome-icon icon="map" />{{ t('world.album.openTrip') }}
             </RouterLink>
-            <button
-              type="button"
-              class="btn btn-outline-secondary btn-sm"
-              :disabled="readOnly"
-              :title="t('world.album.takeOutHint')"
-              @click="takeOut(open.tripId)"
-            >
-              <font-awesome-icon icon="star" />{{ t('world.album.takeOut') }}
-            </button>
+            <ConfirmButton
+              class="btn-outline-secondary btn-sm"
+              icon="trash"
+              :disabled="readOnly || saving"
+              :label="t('world.album.takeOut')"
+              :confirm-label="t('world.album.takeOutConfirm')"
+              @confirm="takeOut(open.tripId)"
+            />
           </div>
+          <p class="text-xs text-muted">{{ t('world.album.takeOutHint') }}</p>
         </div>
       </article>
     </DetailModal>

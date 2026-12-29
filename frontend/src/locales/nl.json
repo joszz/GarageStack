@@ -66,7 +66,7 @@
   "world": {
     "title": "Mijn wereld",
     "open": "Mijn wereld openen",
-    "subtitle": "Overal waar deze auto is geweest: de kaart die hij ontdekte, een paspoort met een stempel voor elke plaats, en een album van de ritten die je een ster gaf. Het vult zichzelf met de ritten die al bewaard zijn.",
+    "subtitle": "Overal waar deze auto is geweest: de kaart die hij ontdekte, een paspoort met een stempel voor elke plaats, en een album van de ritten om te onthouden. Het vult zichzelf met de ritten die al bewaard zijn.",
     "tabs": {
       "map": "Kaart",
       "passport": "Paspoort",
@@ -78,6 +78,7 @@
     "fewer": "Minder tonen",
     "moreTowns": "Nog één plaats | Nog {n} plaatsen",
     "moreBadges": "Nog één speldje | Nog {n} speldjes",
+    "moreStamps": "Nog één postzegel | Nog {n} postzegels",
     "map": {
       "all": "Overal",
       "month": "Nieuw deze maand",
@@ -88,8 +89,10 @@
       "until": "Jouw wereld op {date}",
       "play": "Zie je wereld groeien",
       "stop": "Stoppen",
-      "keyArea": "Waar de auto is geweest: elke zeshoek is ongeveer {n} km²",
-      "keyTerritory": "Jouw terrein: er geweest op {n} dagen of meer"
+      "keyArea": "Ontdekt, in gebieden van ongeveer 1 km²",
+      "keyTerritory": "Jouw terrein: er geweest op {n} dagen of meer",
+      "keyHidden": "Nog te ontdekken",
+      "keyBefore": "Van vóór deze maand"
     },
     "badgesTitle": "Speldjes",
     "badgesEmpty": "Nog geen. Ze verschijnen als er iets gebeurt.",
@@ -215,9 +218,8 @@
     "album": {
       "title": "Postzegel",
       "stamp": "Postzegel: {title}",
-      "empty": "Geef een rit een ster in de rittenregistratie en die wordt hier een postzegel.",
+      "empty": "Nog geen postzegels.",
       "openLog": "Rittenregistratie openen",
-      "next": "Geef een rit een ster om die hier te bewaren",
       "monthAgo": "Een maand geleden",
       "yearsAgo": "Een jaar geleden | {n} jaar geleden",
       "titleLabel": "Titel",
@@ -226,8 +228,21 @@
       "styleHint": "Nieuwe stijlen verschijnen als een rit ze verdient, en passen daarna op elke postzegel.",
       "stylePhoto": "Jouw foto staat op de plek van de tekening.",
       "openTrip": "Toon de rit",
-      "takeOut": "Ster weghalen",
-      "takeOutHint": "Haalt de postzegel uit het album. De rit blijft in de rittenregistratie."
+      "takeOut": "Eruit halen",
+      "takeOutHint": "De rit blijft in de rittenregistratie. Geef hem daar een ster om de postzegel terug te zetten.",
+      "how": "Ritten om te onthouden komen er vanzelf in: het eerste bezoek aan een plaats, een dag aan zee, de langste rit tot dan toe. Geef een andere rit een ster in de rittenregistratie om die toe te voegen.",
+      "takeOutConfirm": "Tik nogmaals om eruit te halen"
+    },
+    "reasons": {
+      "firstVisit": "Het eerste bezoek aan {town}",
+      "reunion": "Na een half jaar terug in {town}",
+      "coast": "Een rit naar zee",
+      "border": "Naar een andere provincie of regio",
+      "mountain": "De bergen op of af",
+      "longest": "De langste rit tot dan toe",
+      "chosen": "Door jou bewaard",
+      "badge": "Speldje: {name}",
+      "there": "een nieuwe plaats"
     },
     "styles": {
       "classic": {

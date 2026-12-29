@@ -22,10 +22,10 @@ import {
 } from '@/utils/hexGrid'
 import ChipGroup from '@/components/ChipGroup.vue'
 
-// Where the car has been, as hexagons over a quiet map: every one it was ever in, since the first
-// trip. The Map page's heatmap answers another question, how often a road was driven in a period,
-// so nothing here glows or gets hotter: an area is discovered or it is not, and where the car comes
-// day after day gets a line round it instead.
+// Where the car has been, as a map it uncovers: dark until it was there, and lit for good after. The
+// ground goes by hexagons of about 1 km². The Map page's heatmap answers another question, how often
+// a road was driven in a period, so nothing here glows or gets hotter: ground is uncovered or it is
+// not, and where the car comes day after day gets a line round it instead.
 const props = defineProps<{ world: WorldView }>()
 
 const { t } = useI18n()
@@ -37,6 +37,16 @@ const TERRITORY_DAYS = 10
 /** Playing takes this many steps whatever the length of the history, a new one each PLAY_MS. */
 const PLAY_STEPS = 24
 const PLAY_MS = 260
+/** A cell and the six round it. */
+const NEIGHBOURS = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [-1, 1],
+  [-1, 0],
+  [0, -1],
+  [1, -1],
+] as const
 
 const wrapper = ref<HTMLElement | null>(null)
 const { mapInstance, bindMapReady } = useLeafletMap(wrapper)
@@ -119,109 +129,82 @@ const countLabel = computed(() =>
 // ── Drawing ───────────────────────────────────────────────────
 
 let layers: L.LayerGroup | null = null
-// One canvas for every drawing: Leaflet keeps each renderer on the map as a layer of its own.
-let canvas: L.Canvas | null = null
+// One renderer for every drawing: Leaflet keeps each on the map as a layer of its own. As SVG, and
+// well past the edges of the map: what a drag brings into view before it ends is dark already.
+let renderer: L.SVG | null = null
 
-// A canvas cannot read CSS variables, so the theme's colours are looked up when drawing.
+// Leaflet cannot read CSS variables, so the theme's colours are looked up when drawing.
 function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#3b82f6'
 }
 
-// How many times wider than an area of about 1 km² the hexagons are drawn, by how far out the map is.
-const drawnFactor = ref(1)
-const areaKey = computed(() =>
-  t('world.map.keyArea', { n: formatNumber(drawnFactor.value ** 2, 0, true) }),
+// The dark theme's own map is dark as it is: its veil is nearly black, and what the car uncovered
+// is lifted off it with a wash of blue. The two light maps take a slate one.
+const onDarkMap = computed(
+  () => basemapVariant(settings.effectiveTheme, settings.colorfulMaps) === 'dark',
 )
-
-// The full-colour map is a light one in either theme, so it takes a white veil and dark lines: a dark
-// veil turns it to grey mud, with the areas lost in it.
-const onColourMap = computed(
-  () => basemapVariant(settings.effectiveTheme, settings.colorfulMaps) === 'colorful',
-)
+const WORLD: [number, number][] = [
+  [-85, -540],
+  [-85, 540],
+  [85, 540],
+  [85, -540],
+]
 
 function draw() {
   const map = mapInstance.value
   if (!map) return
-  const paper = onColourMap.value ? '#fff' : token('--color-bg')
-  const ink = onColourMap.value ? '#0f172a' : token('--color-text')
   layers?.remove()
-  const renderer = (canvas ??= L.canvas({ padding: 0.3 }))
-  layers = L.layerGroup().addTo(map)
-
-  // The streets step back behind a veil of the page's own colour, so this never reads as the Map page.
-  L.rectangle(
-    [
-      [-85, -540],
-      [85, 540],
-    ],
-    {
-      renderer,
-      stroke: false,
-      fillColor: paper,
-      fillOpacity: 0.45,
-      interactive: false,
-    },
-  ).addTo(layers)
+  const svg = (renderer ??= L.svg({ padding: 1 }))
+  const group = (layers = L.layerGroup().addTo(map))
+  const still = { renderer: svg, interactive: false }
 
   const side = hexSide(props.world.gridLatitude)
   const factor = cellFactor(map.getZoom(), side)
-  drawnFactor.value = factor
-  const drawCells = (cells: readonly HexCell[], color: string, opacity: number) => {
-    // Zoomed out, the cells under one bigger cell are drawn as that one.
-    const shown = new Map<string, HexCell>()
+  // Zoomed out, the cells under one bigger cell are drawn as that one.
+  const drawn = (cells: readonly HexCell[]) => {
+    const parents = new Map<string, HexCell>()
     for (const cell of cells) {
       const parent = parentCell(cell, side, factor)
-      shown.set(`${parent.q},${parent.r}`, parent)
+      parents.set(`${parent.q},${parent.r}`, parent)
     }
-    if (shown.size === 0) return
+    return [...parents.values()]
+  }
+  const corners = (cells: readonly HexCell[]) =>
+    cells.map((cell) => cellCorners(cell, side * factor))
+  const wash = (cells: readonly HexCell[], fillColor: string, fillOpacity: number) =>
     L.polygon(
-      [...shown.values()].map((cell) => [cellCorners(cell, side * factor)]),
-      {
-        renderer,
-        color: paper,
-        weight: 1,
-        opacity: 0.55,
-        fillColor: color,
-        fillOpacity: opacity,
-        interactive: false,
-      },
-    ).addTo(layers!)
-  }
+      corners(cells).map((ring) => [ring]),
+      { ...still, stroke: false, fillColor, fillOpacity },
+    ).addTo(group)
+  const lineRound = (cells: readonly HexCell[], color: string, weight: number) =>
+    L.polyline(outlineOf(cells, side * factor), { ...still, color, weight }).addTo(group)
 
-  const isNew = new Set(newAreas.value)
+  const uncovered = drawn(shownAreas.value)
+  // The whole world with the uncovered ground cut out of it.
+  L.polygon([WORLD, ...corners(uncovered)], {
+    ...still,
+    stroke: false,
+    fillRule: 'evenodd',
+    fillColor: onDarkMap.value ? token('--color-bg') : '#1e293b',
+    fillOpacity: onDarkMap.value ? 0.8 : 0.72,
+  }).addTo(group)
+  if (uncovered.length === 0) return
+
+  const blue = token('--color-primary')
+  wash(uncovered, blue, onDarkMap.value ? 0.3 : 0.1)
+  lineRound(uncovered, blue, 2.5)
+
   if (show.value === 'month') {
-    drawCells(
-      props.world.areas.filter((a) => !isNew.has(a)),
-      token('--color-primary'),
-      0.2,
-    )
-    drawCells(newAreas.value, token('--color-warning'), 0.85)
-    return
-  }
-  drawCells(shownAreas.value, token('--color-primary'), 0.72)
-  if (showsTerritory.value) {
+    const fresh = drawn(newAreas.value)
+    const amber = token('--color-warning')
+    wash(fresh, amber, 0.55)
+    lineRound(fresh, amber, 2.5)
+  } else if (showsTerritory.value) {
     // Its neighbours come along, so the line runs round the ground and not through it.
-    const around = new Map<string, HexCell>()
-    for (const { q, r } of territory.value) {
-      for (const [dq, dr] of [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-        [-1, 1],
-        [-1, 0],
-        [0, -1],
-        [1, -1],
-      ] as const) {
-        const cell = parentCell({ q: q + dq, r: r + dr }, side, factor)
-        around.set(`${cell.q},${cell.r}`, cell)
-      }
-    }
-    L.polyline(outlineOf([...around.values()], side * factor), {
-      renderer,
-      color: ink,
-      weight: 2.5,
-      interactive: false,
-    }).addTo(layers)
+    const around = territory.value.flatMap(({ q, r }) =>
+      NEIGHBOURS.map(([dq, dr]) => ({ q: q + dq, r: r + dr })),
+    )
+    lineRound(drawn(around), token('--series-5'), 3)
   }
 }
 
@@ -264,7 +247,7 @@ watch(
   { flush: 'post' },
 )
 watch(
-  [() => props.world, show, step, showsTerritory, () => settings.effectiveTheme, onColourMap],
+  [() => props.world, show, step, showsTerritory, () => settings.effectiveTheme, onDarkMap],
   draw,
   { flush: 'post' },
 )
@@ -314,7 +297,21 @@ onUnmounted(stop)
       </label>
     </div>
     <ul class="world-key">
-      <li><span class="world-key__area" aria-hidden="true" />{{ areaKey }}</li>
+      <li>
+        <span class="world-key__area" aria-hidden="true" />{{
+          show === 'month' ? t('world.map.keyBefore') : t('world.map.keyArea')
+        }}
+      </li>
+      <li v-if="show === 'month'">
+        <span class="world-key__area world-key__area--new" aria-hidden="true" />{{
+          t('world.map.month')
+        }}
+      </li>
+      <li>
+        <span class="world-key__area world-key__area--hidden" aria-hidden="true" />{{
+          t('world.map.keyHidden')
+        }}
+      </li>
       <li v-if="showsTerritory">
         <span class="world-key__area world-key__area--own" aria-hidden="true" />{{
           t('world.map.keyTerritory', { n: TERRITORY_DAYS })

@@ -7,7 +7,7 @@ namespace GarageStack.Api.Endpoints;
 
 /// <summary>
 /// My world: the hexagons and towns a car has been in, the badges that earned it, and the album of
-/// its starred trips. Worked out from the saved trips when asked for.
+/// the trips worth remembering. Worked out from the saved trips when asked for.
 /// </summary>
 public static class WorldEndpoints
 {
@@ -100,7 +100,7 @@ public static class WorldEndpoints
             CheckZone(timeZone, out var zone) ?? Results.Ok(await world.GetAlbumAsync(httpContext.ResolvedVehicle(), zone, ct)))
         .Produces<WorldAlbum>()
         .ProducesProblem(StatusCodes.Status400BadRequest)
-        .WithSummary("Get the album: every starred trip as a stamp, the newest first, and the styles the car's trips have earned");
+        .WithSummary("Get the album: the trips worth remembering as stamps, the newest first, each with why it is there, and the styles the car's trips have earned. Starred trips are always in it");
 
         group.MapPut("/album/{tripId:long}", async (
             HttpContext httpContext, long tripId, WorldStampRequest req, ITripRepository trips, IWorldRepository repository,
@@ -124,6 +124,19 @@ public static class WorldEndpoints
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .Produces(StatusCodes.Status404NotFound)
         .WithSummary("Name a trip's stamp and choose its style. A null title shows the town it ended in, a null style the one the trip earned");
+
+        group.MapDelete("/album/{tripId:long}", async (
+            HttpContext httpContext, long tripId, ITripRepository trips, IWorldRepository repository, CancellationToken ct) =>
+        {
+            var vehicleId = httpContext.ResolvedVehicle().Id;
+            // The star goes first: with only that done, the stamp is still there to be taken out.
+            if (await trips.SetFavouriteAsync(vehicleId, tripId, false, ct) is null) return Results.NotFound();
+            await repository.ChangeKeepsakeAsync(vehicleId, tripId, k => k.IsLeftOut = true, ct);
+            return Results.NoContent();
+        })
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status404NotFound)
+        .WithSummary("Take a trip out of the album, and its star off. Starring the trip again puts it back, with the title, style and photo it had");
 
         group.MapPut("/album/{tripId:long}/photo", async (
             HttpContext httpContext, long tripId, ITripRepository trips, IWorldRepository repository, CancellationToken ct) =>
