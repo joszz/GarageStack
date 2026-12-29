@@ -186,7 +186,7 @@
       "save": "Guardar",
       "empty": "Ainda vazia. Abra uma localidade e adicione-a a partir daí.",
       "remove": "Remover coleção",
-      "removeConfirm": "Toque de novo para remover"
+      "removeConfirm": "Remover?"
     },
     "town": {
       "title": "Localidade",
@@ -204,9 +204,9 @@
       "kindManual": "Foi escolha sua. Automático volta a usar o tempo que o carro ficou.",
       "note": "Nota",
       "notePlaceholder": "O que fez por lá?",
-      "trips": "Viagens",
       "automatic": "Automático",
-      "allTrips": "Mostrar a viagem | Mostrar todas as {n} viagens"
+      "lastTrips": "Últimas viagens",
+      "moreTrips": "Mostrar mais"
     },
     "photo": {
       "add": "Adicionar foto",
@@ -231,7 +231,7 @@
       "takeOut": "Tirar do álbum",
       "takeOutHint": "A viagem continua no registo. Para repor o selo, marque lá a viagem como favorita.",
       "how": "As viagens marcantes entram sozinhas: a primeira visita a uma localidade, uma ida à praia, a viagem mais longa até então. Para guardar qualquer outra, marque-a como favorita no registo de viagens.",
-      "takeOutConfirm": "Toque de novo para tirar"
+      "takeOutConfirm": "Tirar?"
     },
     "reasons": {
       "firstVisit": "Primeira visita: {town}",

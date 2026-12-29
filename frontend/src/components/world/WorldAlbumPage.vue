@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   WORLD_TITLE_MAX_LENGTH,
@@ -107,8 +107,14 @@ function setStyle(tripId: number, style: StampStyle) {
 const setPhoto = (tripId: number) => (photo: Blob) =>
   void change(tripId, () => worldApi.setStampPhoto(props.vin, tripId, photo))
 
+const page = useTemplateRef<HTMLElement>('page')
 async function takeOut(tripId: number) {
-  if (await change(tripId, () => worldApi.takeOutStamp(props.vin, tripId))) openId.value = null
+  if (!(await change(tripId, () => worldApi.takeOutStamp(props.vin, tripId)))) return
+  // Another stamp may have been opened while this one was on its way out.
+  if (openId.value === tripId) openId.value = null
+  // The button that opened it went with the stamp, so the dialog has nowhere to hand the focus back to.
+  await nextTick()
+  if (!openId.value) page.value?.focus({ preventScroll: true })
 }
 
 /** What a trip did to earn a style, with its height in the reader's unit. */
@@ -119,7 +125,7 @@ const styleHow = (style: StampStyle) =>
 </script>
 
 <template>
-  <section class="world-album" :aria-label="t('world.tabs.album')">
+  <section ref="page" class="world-album" tabindex="-1" :aria-label="t('world.tabs.album')">
     <button
       v-if="memory"
       type="button"

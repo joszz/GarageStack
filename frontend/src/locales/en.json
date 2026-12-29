@@ -186,7 +186,7 @@
       "save": "Save",
       "empty": "Nothing in it yet. Open a town and add it from there.",
       "remove": "Remove collection",
-      "removeConfirm": "Tap again to remove"
+      "removeConfirm": "Remove?"
     },
     "town": {
       "title": "Town",
@@ -204,9 +204,9 @@
       "kindManual": "You chose this. Automatic goes back to how long the car stayed.",
       "note": "Note",
       "notePlaceholder": "What did you do there?",
-      "trips": "Trips",
       "automatic": "Automatic",
-      "allTrips": "Show the one trip | Show all {n} trips"
+      "lastTrips": "Last trips",
+      "moreTrips": "Show more"
     },
     "photo": {
       "add": "Add a photo",
@@ -231,7 +231,7 @@
       "takeOut": "Take out",
       "takeOutHint": "It stays in the trip log. Star it there to put the stamp back.",
       "how": "Trips worth remembering come in by themselves: the first visit to a town, a day at the sea, the longest trip yet. Star any other in the trip log to add it.",
-      "takeOutConfirm": "Tap again to take out"
+      "takeOutConfirm": "Take out?"
     },
     "reasons": {
       "firstVisit": "The first visit to {town}",

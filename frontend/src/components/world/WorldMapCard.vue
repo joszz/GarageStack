@@ -117,6 +117,12 @@ const territory = computed(() => props.world.areas.filter((a) => a.days >= TERRI
 const showsTerritory = computed(
   () => show.value === 'all' && pickedStep.value === null && territory.value.length > 0,
 )
+// This month is told of the world as it is today, not of a day the slider was left at.
+watch(show, (now) => {
+  if (now !== 'month') return
+  stop()
+  pickedStep.value = null
+})
 const count = computed(() =>
   show.value === 'month' ? newAreas.value.length : shownAreas.value.length,
 )
@@ -143,6 +149,13 @@ function token(name: string): string {
 const onDarkMap = computed(
   () => basemapVariant(settings.effectiveTheme, settings.colorfulMaps) === 'dark',
 )
+// Dragging the slider asks for many drawings between two frames: one is enough.
+let nextFrame = 0
+function drawSoon() {
+  cancelAnimationFrame(nextFrame)
+  nextFrame = requestAnimationFrame(draw)
+}
+
 const WORLD: [number, number][] = [
   [-85, -540],
   [-85, 540],
@@ -248,10 +261,13 @@ watch(
 )
 watch(
   [() => props.world, show, step, showsTerritory, () => settings.effectiveTheme, onDarkMap],
-  draw,
+  drawSoon,
   { flush: 'post' },
 )
-onUnmounted(stop)
+onUnmounted(() => {
+  stop()
+  cancelAnimationFrame(nextFrame)
+})
 </script>
 
 <template>

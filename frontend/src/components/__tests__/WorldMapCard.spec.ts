@@ -48,6 +48,19 @@ describe('WorldMapCard', () => {
     expect(wrapper.find('.world-key').text()).toContain('From before this month')
   })
 
+  it('tells of this month as of today, wherever the slider was left', async () => {
+    const wrapper = mountCard()
+    await wrapper.find<HTMLInputElement>('input[type="range"]').setValue('5')
+    await wrapper.findAll('.world-map__bar .toggle-chip')[1]!.trigger('click')
+    expect(wrapper.find('.world-timeline').text()).toContain('Your world on 20 Dec 2026')
+
+    // The same while it plays: the chip ends it.
+    await wrapper.find('.world-timeline__play').trigger('click')
+    await wrapper.findAll('.world-map__bar .toggle-chip')[1]!.trigger('click')
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(wrapper.find('.world-timeline').text()).toContain('Your world on 20 Dec 2026')
+  })
+
   it('plays from the first day to today, and then follows today', async () => {
     const wrapper = mountCard()
     await wrapper.find('.world-timeline__play').trigger('click')

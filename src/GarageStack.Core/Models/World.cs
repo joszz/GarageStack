@@ -150,7 +150,10 @@ public class TripKeepsake
     public StampStyle? Style { get; set; }
     public int? PhotoId { get; set; }
 
-    /// <summary>Whether the driver took it out of the album. A star on the trip puts it back.</summary>
+    /// <summary>
+    /// Whether the driver took it out of the album. A star on the trip puts it back for as long as it
+    /// has one, and making something of the stamp then puts it back for good.
+    /// </summary>
     public bool IsLeftOut { get; set; }
 
     /// <summary>Whether the driver made something of the stamp: it then stays, whatever the trip is remembered for.</summary>

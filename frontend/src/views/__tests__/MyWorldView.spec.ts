@@ -298,7 +298,7 @@ describe('the passport', () => {
     expect(wrapper.findAll('.town-detail__trip')).toHaveLength(3)
     await wrapper
       .findAll('.town-detail .btn')
-      .find((button) => button.text() === 'Show all 5 trips')!
+      .find((button) => button.text() === 'Show more')!
       .trigger('click')
     expect(wrapper.findAll('.town-detail__trip')).toHaveLength(5)
   })
@@ -428,6 +428,23 @@ describe('the album', () => {
     await flushPromises()
     expect(takeOut).toHaveBeenCalledWith(VIN, 7)
     expect(wrapper.find('.stamp-detail').exists()).toBe(false)
+  })
+
+  it('leaves the stamp opened meanwhile alone when another is on its way out', async () => {
+    let done: () => void = () => undefined
+    vi.spyOn(worldApi, 'takeOutStamp').mockReturnValue(new Promise((resolve) => (done = resolve)))
+    vi.mocked(worldApi.album).mockResolvedValue(
+      album({ stamps: [stamp(), stamp({ tripId: 8, town: 'Delft' })] }),
+    )
+    const { wrapper } = await openStamp()
+    const button = () => wrapper.find('.stamp-detail__actions button')
+    await button().trigger('click')
+    await button().trigger('click')
+
+    await wrapper.findAll('.world-album__stamps button')[1]!.trigger('click')
+    done()
+    await flushPromises()
+    expect(wrapper.find('.stamp-detail__reason').text()).toBe('The first visit to Delft')
   })
 
   it('tells why a trip is there, and leaves out one that is only for a badge in the other unit', async () => {

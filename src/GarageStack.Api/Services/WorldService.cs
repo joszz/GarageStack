@@ -122,7 +122,7 @@ public sealed class WorldService(
         (StampReason Reason, IReadOnlyList<WorldFeat> Badges)? WhyKept(TripLogEntry trip)
         {
             var keepsake = keepsakes.GetValueOrDefault(trip.Id);
-            var isLeftOut = keepsake?.IsLeftOut == true;
+            var isLeftOut = keepsake?.IsLeftOut == true && !trip.IsFavourite;
             var isChosen = trip.IsFavourite || !isLeftOut && keepsake?.IsPersonal == true;
             if (!isLeftOut && memorable.TryGetValue(trip.Id, out var why) && !(isChosen && why.Reason == StampReason.Badge)) return why;
             return isChosen ? (StampReason.Chosen, []) : null;

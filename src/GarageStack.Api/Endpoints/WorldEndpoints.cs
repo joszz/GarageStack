@@ -117,6 +117,7 @@ public static class WorldEndpoints
             {
                 keepsake.Title = Text(req.Title);
                 keepsake.Style = req.Style;
+                keepsake.IsLeftOut = false;
             }, ct);
             return Results.NoContent();
         })
@@ -145,7 +146,7 @@ public static class WorldEndpoints
             return await SetPhotoAsync(httpContext, repository, clock, async (vehicleId, photoId) =>
             {
                 int? before = null;
-                await repository.ChangeKeepsakeAsync(vehicleId, tripId, k => (before, k.PhotoId) = (k.PhotoId, photoId), ct);
+                await repository.ChangeKeepsakeAsync(vehicleId, tripId, k => (before, k.PhotoId, k.IsLeftOut) = (k.PhotoId, photoId, false), ct);
                 return before;
             }, ct);
         })

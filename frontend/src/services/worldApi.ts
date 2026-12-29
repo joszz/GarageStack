@@ -34,7 +34,7 @@ export interface WorldTown {
   regionCode: string | null
   /** ISO 3166-1, in capitals. */
   countryCode: string | null
-  /** Which of the car's regions it is in, in the order it first came there: what its ink goes by. */
+  /** Which of the towns visited, or of those passed through, it was: what its inks go by. */
   inkIndex: number
   kind: TownVisitKind
   /** The driver said whether it was a visit, rather than how long the car stayed. */

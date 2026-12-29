@@ -9299,7 +9299,7 @@
         "tags": [
           "My world"
         ],
-        "summary": "Get the album: every starred trip as a stamp, the newest first, and the styles the car's trips have earned",
+        "summary": "Get the album: the trips worth remembering as stamps, the newest first, each with why it is there, and the styles the car's trips have earned. Starred trips are always in it",
         "parameters": [
           {
             "name": "timeZone",
@@ -9395,6 +9395,89 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Take a trip out of the album, and its star off. Starring the trip again puts it back, with the title, style and photo it had",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found"
@@ -14905,6 +14988,19 @@
         },
         "description": "The run to skip, by when it starts: the schedule's nextRunUtc, to the minute."
       },
+      "StampReason": {
+        "enum": [
+          "firstVisit",
+          "reunion",
+          "coast",
+          "border",
+          "mountain",
+          "longest",
+          "chosen",
+          "badge"
+        ],
+        "description": "Why a trip has a stamp in the album."
+      },
       "StampStyle": {
         "enum": [
           "classic",
@@ -17745,7 +17841,7 @@
             }
           }
         },
-        "description": "The album: a stamp for every starred trip, the newest first, and the styles they may have."
+        "description": "The album: a stamp for every trip worth remembering, the newest first, and the styles they may have."
       },
       "WorldArea": {
         "required": [
@@ -17955,7 +18051,9 @@
           "earnedStyle",
           "photoId",
           "notes",
-          "route"
+          "route",
+          "reason",
+          "badges"
         ],
         "type": "object",
         "properties": {
@@ -18025,9 +18123,20 @@
               "format": "double"
             },
             "description": "The route in a few points: latitude, longitude, latitude, ..."
+          },
+          "reason": {
+            "description": "Why it is in the album.",
+            "$ref": "#/components/schemas/StampReason"
+          },
+          "badges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldFeat"
+            },
+            "description": "The badges it earned, when they are the only reason. One for a distance is in km or in mi: a reader leaves out a stamp whose badges are all in the other unit."
           }
         },
-        "description": "A starred trip as a stamp."
+        "description": "A trip as a stamp."
       },
       "WorldStampRequest": {
         "required": [

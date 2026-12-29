@@ -183,7 +183,12 @@ public sealed class WorldEndpointTests : ApiHostTests
 
         (await client.PutAsJsonAsync($"/api/vehicles/{DemoVin}/trips/19/favourite", new { favourite = true }, ct)).EnsureSuccessStatusCode();
         var back = (await StampAsync(19))!;
-        Assert.Equal(("First beach of the year", StampReason.Chosen), (back.Title, back.Reason));
+        Assert.Equal(("First beach of the year", StampReason.FirstVisit), (back.Title, back.Reason));
+
+        // Without the star it goes again, unless the driver made something of the stamp meanwhile.
+        (await client.PutAsJsonAsync($"{World}/album/19", new { title = "Herring" }, ct)).EnsureSuccessStatusCode();
+        (await client.PutAsJsonAsync($"/api/vehicles/{DemoVin}/trips/19/favourite", new { favourite = false }, ct)).EnsureSuccessStatusCode();
+        Assert.Equal("Herring", (await StampAsync(19))?.Title);
         Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"{World}/album/424242", ct)).StatusCode);
     }
 

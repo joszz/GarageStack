@@ -186,7 +186,7 @@
       "save": "Opslaan",
       "empty": "Nog leeg. Open een plaats en voeg die daar toe.",
       "remove": "Verzameling verwijderen",
-      "removeConfirm": "Tik nogmaals om te verwijderen"
+      "removeConfirm": "Verwijderen?"
     },
     "town": {
       "title": "Plaats",
@@ -200,13 +200,13 @@
       "kind": "Bezoek of doorreis",
       "visit": "Bezoek",
       "passage": "Doorreis",
-      "kindAutomatic": "Naar hoe lang de auto bleef: {kind}.",
+      "kindAutomatic": "Op basis van hoe lang de auto bleef: {kind}.",
       "kindManual": "Dit koos je zelf. Automatisch kijkt weer naar hoe lang de auto bleef.",
       "note": "Notitie",
       "notePlaceholder": "Wat deed je daar?",
-      "trips": "Ritten",
       "automatic": "Automatisch",
-      "allTrips": "Toon de ene rit | Toon alle {n} ritten"
+      "lastTrips": "Laatste ritten",
+      "moreTrips": "Meer tonen"
     },
     "photo": {
       "add": "Foto toevoegen",
@@ -231,7 +231,7 @@
       "takeOut": "Eruit halen",
       "takeOutHint": "De rit blijft in de rittenregistratie. Geef hem daar een ster om de postzegel terug te zetten.",
       "how": "Ritten om te onthouden komen er vanzelf in: het eerste bezoek aan een plaats, een dag aan zee, de langste rit tot dan toe. Geef een andere rit een ster in de rittenregistratie om die toe te voegen.",
-      "takeOutConfirm": "Tik nogmaals om eruit te halen"
+      "takeOutConfirm": "Eruit halen?"
     },
     "reasons": {
       "firstVisit": "Het eerste bezoek aan {town}",

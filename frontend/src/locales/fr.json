@@ -186,7 +186,7 @@
       "save": "Enregistrer",
       "empty": "Encore vide. Ouvrez une commune pour l'y ajouter.",
       "remove": "Supprimer la collection",
-      "removeConfirm": "Appuyez à nouveau pour supprimer"
+      "removeConfirm": "Supprimer\u00A0?"
     },
     "town": {
       "title": "Commune",
@@ -204,9 +204,9 @@
       "kindManual": "C'est votre choix. Automatique revient au temps passé sur place.",
       "note": "Note",
       "notePlaceholder": "Qu'y avez-vous fait\u00A0?",
-      "trips": "Trajets",
       "automatic": "Automatique",
-      "allTrips": "Afficher le trajet | Afficher les {n} trajets"
+      "lastTrips": "Derniers trajets",
+      "moreTrips": "Afficher plus"
     },
     "photo": {
       "add": "Ajouter une photo",
@@ -231,11 +231,11 @@
       "takeOut": "Retirer de l'album",
       "takeOutHint": "Le trajet reste dans le journal. Ajoutez-le aux favoris pour remettre le timbre.",
       "how": "Les trajets à retenir y entrent tout seuls\u00A0: la première visite d'une commune, une journée à la mer, le trajet le plus long jusque-là. Ajoutez-en un autre aux favoris dans le journal des trajets pour le garder ici.",
-      "takeOutConfirm": "Appuyez à nouveau pour retirer"
+      "takeOutConfirm": "Retirer\u00A0?"
     },
     "reasons": {
-      "firstVisit": "La première visite à {town}",
-      "reunion": "De retour à {town} après six mois",
+      "firstVisit": "Première visite\u00A0: {town}",
+      "reunion": "De retour après six mois\u00A0: {town}",
       "coast": "Un trajet à la mer",
       "border": "Vers une autre région",
       "mountain": "Montée ou descente de montagne",

@@ -25,6 +25,12 @@
   }
 }
 
+/* Focused from script only, when what had the focus is gone. */
+.world-album:focus,
+.world-passport:focus {
+  outline: none;
+}
+
 .world-card {
   min-width: 0;
   padding: var(--card-padding);

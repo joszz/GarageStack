@@ -1,24 +1,24 @@
 # My world
 
-![My world: a map with the areas the car has been in as blue hexagons, a slider to see it grow, and the badges it earned](../screenshots/desktop-my-world.webp)
+![My world: a map dark but for the ground the car has been on, a slider to see it grow, and the badges it earned](../screenshots/desktop-my-world.webp)
 
-Everywhere the car has ever been: a map that fills in as you drive, a passport with a stamp for each town, and an album of the trips you starred. It is an extra to come across, so it is not in the menu and never notifies. Open it from the link at the end of **Statistics**, or from the details of a trip that added something to it.
+Everywhere the car has ever been: a map that fills in as you drive, a passport with a stamp for each town, and an album of the trips worth remembering. It is an extra to come across, so it is not in the menu and never notifies. Open it from the link at the end of **Statistics**, or from the details of a trip that added something to it.
 
 - [Map](#map): the areas explored, and how they grew
 - [Badges](#badges)
 - [Passport](#passport): towns, visits and collections
-- [Album](#album): starred trips as stamps
+- [Album](#album): trips worth remembering, as stamps
 - [What is looked up](#what-is-looked-up)
 
 It fills itself from the trips already saved, the ones from before this page included, and is kept per car. Hidden trips count nowhere. Edit, join or hide a trip and My world follows.
 
 ## Map
 
-The map is divided into hexagons of about 1 km². One is discovered when a trip runs through it, and stays discovered.
+The map is dark until the car has been there. It is divided into hexagons of about 1 km²: one is uncovered when a trip runs through it, and stays uncovered. Zoomed out they are drawn together as bigger ones, but the count above the map stays that of the small ones.
 
 - **Play** and the slider show your world as it was on any day, from the first trip to today.
 - **New this month** picks out what this month added.
-- A line runs round your **home ground**: where the car has been on 10 days or more.
+- A violet line runs round your **home ground**: where the car has been on 10 days or more.
 
 This is not the [heatmap](MAP.md) on the Map page. The heatmap shows which roads you drive most in the period you picked; this shows where you have been at all.
 
@@ -38,7 +38,7 @@ None is for speed, or for driving more than you would.
 
 ## Passport
 
-![The passport: round stamps for the towns visited and rectangular ones for the towns passed through, each in its own pair of colours, beside the details of the picked town](../screenshots/desktop-my-world-passport.webp)
+![The passport: round stamps for the towns visited, each in its own pair of colours, with the others in a pile, beside the details of the picked town](../screenshots/desktop-my-world-passport.webp)
 
 | Stamp | Means |
 | --- | --- |
@@ -58,9 +58,23 @@ Open a stamp for the dates, the part of the town the car has seen, and its trips
 
 ## Album
 
-![The album: starred trips as postage stamps, each with a scene, the trip's own route, its title, distance and postmark](../screenshots/desktop-my-world-album.webp)
+![The album: trips as postage stamps, each with a scene, the trip's own route, its title, distance and postmark](../screenshots/desktop-my-world-album.webp)
 
-Star a trip in the [trip log](TRIP_LOG.md) and it is here as a stamp, ready made: its route, the distance, the day and where it went. Open it to give it a title, another style or a photo.
+Trips worth remembering come in by themselves, as stamps ready made: the route, the distance, the day and where it went. Open one to see why it is there, and to give it a title, another style or a photo.
+
+| Reason | The trip |
+| --- | --- |
+| First visit | brought the car to a town for its first [visit](#passport) |
+| Reunion | came back to a town after half a year |
+| The sea, another state or region, the mountains | did what the style of that name below asks, for the first time in 30 days |
+| Longest | was the longest until then, and 100 km or more |
+| Badge | earned a [badge](#badges) |
+
+So what your car does all the time, such as a commute along the coast, does not fill the album.
+
+- **Star** any other trip in the [trip log](TRIP_LOG.md) to add it.
+- **Take out** removes a stamp, and the star of its trip if it has one. The trip stays in the log. Star it there and the stamp is back, with the title, style and photo it had.
+- A stamp you gave a title, style or photo stays, even if the trip loses its reason.
 
 Each trip gets the style of what it did, and a style any trip has earned can go on every stamp.
 

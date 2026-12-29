@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   WORLD_COLLECTION_NAME_MAX_LENGTH,
@@ -95,6 +95,14 @@ function toggle({ id: collectionId }: WorldCollection) {
 
 // A collection starts with the town it was thought of at.
 const naming = ref(false)
+const nameField = useTemplateRef<HTMLInputElement>('nameField')
+const nameButton = useTemplateRef<HTMLButtonElement>('nameButton')
+// The form takes the place of the button and back, so the focus goes along.
+watch(naming, async (now) => {
+  await nextTick()
+  const next = now ? nameField.value : nameButton.value
+  next?.focus()
+})
 const collectionName = ref('')
 async function addCollection() {
   const name = collectionName.value.trim()
@@ -160,7 +168,7 @@ const trips = computed(() =>
 
     <section class="town-detail__part">
       <h3 class="card-title">
-        <font-awesome-icon icon="route" aria-hidden="true" />{{ t('world.town.trips') }}
+        <font-awesome-icon icon="route" aria-hidden="true" />{{ t('world.town.lastTrips') }}
       </h3>
       <ul class="list-detail__list">
         <li v-for="trip in trips" :key="trip.id" class="list-row">
@@ -184,7 +192,7 @@ const trips = computed(() =>
         :aria-expanded="allTrips"
         @click="allTrips = !allTrips"
       >
-        {{ allTrips ? t('world.fewer') : t('world.town.allTrips', town.trips.length) }}
+        {{ allTrips ? t('world.fewer') : t('world.town.moreTrips') }}
       </button>
     </section>
 
@@ -261,6 +269,7 @@ const trips = computed(() =>
       </div>
       <form v-if="naming" class="town-detail__form" @submit.prevent="addCollection">
         <input
+          ref="nameField"
           v-model="collectionName"
           type="text"
           class="form-control"
@@ -280,6 +289,7 @@ const trips = computed(() =>
         v-else
         type="button"
         class="btn btn-outline-secondary btn-sm"
+        ref="nameButton"
         :disabled="readOnly"
         @click="naming = true"
       >

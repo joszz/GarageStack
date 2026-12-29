@@ -139,7 +139,7 @@ public sealed class WorldMap
     public IReadOnlyList<WorldTown> Towns(IEnumerable<TownMark> marks)
     {
         var byKey = marks.ToDictionary(m => m.TownKey, StringComparer.Ordinal);
-        // Counted from the first town on, so a stamp keeps its inks as new ones come in.
+        // Counted from the first town on, so a stamp keeps its inks as the car comes to new ones.
         var stamped = new Dictionary<TownVisitKind, int>();
         return [.. _towns.Values
             .Select(t => ToTown(t, byKey.GetValueOrDefault(t.Key)))
@@ -190,7 +190,8 @@ public sealed class WorldMap
         var visited = towns.Where(t => t.Kind == TownVisitKind.Visit).Select(t => t.Id).ToHashSet();
         var firstVisits = _towns.Values
             .Where(t => !t.IsHome && visited.Contains(t.AreaId))
-            .Select(t => t.Stays.FirstOrDefault(s => s.IsVisit)?.TripId)
+            // Called a visit by the driver, the first stop there will do, however short.
+            .Select(t => (t.Stays.FirstOrDefault(s => s.IsVisit) ?? t.Stays.FirstOrDefault())?.TripId)
             .OfType<long>().ToHashSet();
         var badges = Feats(null, towns).Where(f => f.TripId is not null)
             .ToLookup(f => f.TripId!.Value);
@@ -284,7 +285,10 @@ public sealed class WorldMap
         if (!_towns.TryGetValue(area.TownKey, out var town))
         {
             var known = _atlas.Town(area.TownKey) ?? area;
-            _towns[area.TownKey] = town = new TownState(area.TownKey, known, drive.Trip.Id) { IsHome = _towns.Count == 0 };
+            _towns[area.TownKey] = town = new TownState(area.TownKey, known, drive.Trip.Id)
+            {
+                IsHome = drive == _drives[0] && area.TownKey == drive.StartArea?.TownKey,
+            };
             _regions.TryAdd(RegionKey(known), _regions.Count);
         }
         town.Days.Add(day);
@@ -508,7 +512,7 @@ public sealed class WorldMap
         public int AreaId => Area.Id;
         public long FirstTripId { get; } = firstTripId;
 
-        /// <summary>The town the car's first trip started in.</summary>
+        /// <summary>The town the car's first trip started in. No town is, for a trip that started outside any.</summary>
         public bool IsHome { get; init; }
         public SortedSet<DateOnly> Days { get; } = [];
         public HashSet<long> TripIds { get; } = [];

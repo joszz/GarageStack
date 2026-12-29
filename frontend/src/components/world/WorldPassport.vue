@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { worldApi, type WorldTown, type WorldView } from '@/services/worldApi'
 import { useConnection } from '@/composables/useConnection'
@@ -78,6 +78,14 @@ useRoomBelow(panel)
 
 const { save, failure, saving } = useSaveQueue(() => props.reload())
 
+const page = useTemplateRef<HTMLElement>('page')
+async function removeCollection(id: number) {
+  if (!(await save(() => worldApi.removeCollection(props.vin, id)))) return
+  // The button that had the focus went with the collection.
+  await nextTick()
+  page.value?.focus({ preventScroll: true })
+}
+
 const stampName = (town: WorldTown) =>
   town.kind === 'passage'
     ? t('world.passport.passedStamp', { town: town.name })
@@ -85,7 +93,7 @@ const stampName = (town: WorldTown) =>
 </script>
 
 <template>
-  <section class="world-passport" :aria-label="t('world.tabs.passport')">
+  <section ref="page" class="world-passport" tabindex="-1" :aria-label="t('world.tabs.passport')">
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ errorMessage(failure) }}</p>
 
     <p v-if="world.towns.length === 0" class="empty-state">{{ t('world.passport.empty') }}</p>
@@ -111,7 +119,7 @@ const stampName = (town: WorldTown) =>
             :disabled="saving"
             :label="t('world.collections.remove')"
             :confirm-label="t('world.collections.removeConfirm')"
-            @confirm="save(() => worldApi.removeCollection(vin, collection!.id))"
+            @confirm="removeCollection(collection.id)"
           />
         </div>
         <p v-if="towns.length === 0" class="empty-state">

@@ -282,6 +282,24 @@ public class WorldMapTests
     }
 
     [Fact]
+    public void ACarThatStartsOutsideAnyTown_HasNoHomeTown_AndTheFirstOneItGoesToIsNews()
+    {
+        var map = new Log().Drive(0, (52.05, 4.9), Seaside).Drive(6, Seaside, (52.05, 4.9)).Map();
+
+        Assert.Equal([(1, StampReason.FirstVisit)], Album(map));
+        Assert.Equal(1, Assert.Single(map.Feats(null, map.Towns([])), f => f.Kind == WorldFeatKind.Coast).TripId);
+    }
+
+    [Fact]
+    public void AShortStopTheDriverCallsAVisit_IsAFirstVisit()
+    {
+        var map = new Log().Drive(0, Home, Midway).Drive(0.85, Midway, Home).Map();
+
+        Assert.Empty(Album(map));
+        Assert.Equal([(1, StampReason.FirstVisit)], Album(map, new TownMark { TownKey = TownArea.KeyOf("Midway", "NH", "NH", "NL"), Kind = TownVisitKind.Visit }));
+    }
+
+    [Fact]
     public void ABadge_IsAReasonOnlyWithoutAnother()
     {
         var map = new Log().Drive(0, Home, Midway, odometer: 990, odometerEnd: 1_005).Drive(3, Midway, Home, odometer: 4_990, odometerEnd: 5_005).Map();

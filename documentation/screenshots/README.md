@@ -60,15 +60,15 @@ An animation of a few seconds, at the top of the project's README: the demo car 
 
 ### My world
 
-![My world: the areas the car has been in as blue hexagons on a map, with a slider to see them grow day by day](desktop-my-world.webp)
+![My world: a map dark but for the ground the car has been on, with a slider to see it grow day by day](desktop-my-world.webp)
 
 ### The passport of My world
 
-![The passport: a round stamp with the town's outline for every town visited and a rectangular one for those passed through, beside the picked town's dates, outline and trips](desktop-my-world-passport.webp)
+![The passport: a round stamp in colours of its own, with the town's outline, for each town visited, the others in a pile, beside the picked town's outline, dates and trips](desktop-my-world-passport.webp)
 
 ### The album of My world
 
-![The album: starred trips as postage stamps, each with a scene, the route over it, a title, the distance and a postmark](desktop-my-world-album.webp)
+![The album: trips worth remembering as postage stamps, each with a scene, the route over it, a title, the distance and a postmark](desktop-my-world-album.webp)
 
 ### Trip log
 
@@ -204,9 +204,9 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | **Charge complete** | **Before you leave** | **Year in review** | **Following a live drive** |
 | <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | <img src="mobile-live-trip.webp" alt="A live drive link opened on a phone: the car on the map, its speed and when it last reported" width="180"> |
 | **Live drive link** | **Doors, boot and a window open** | **What's new** | **My world** |
-| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | <img src="mobile-my-world.webp" alt="The areas the car has been in as blue hexagons on a map, on a phone" width="180"> |
+| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | <img src="mobile-my-world.webp" alt="A map dark but for the ground the car has been on, on a phone" width="180"> |
 | **Passport** | **Album** | | |
-| <img src="mobile-my-world-passport.webp" alt="The passport on a phone: stamps of the towns visited, two to a row" width="180"> | <img src="mobile-my-world-album.webp" alt="The album on a phone: starred trips as postage stamps" width="180"> | | |
+| <img src="mobile-my-world-passport.webp" alt="The passport on a phone: stamps of the towns visited, two to a row" width="180"> | <img src="mobile-my-world-album.webp" alt="The album on a phone: trips worth remembering as postage stamps" width="180"> | | |
 
 <!-- markdownlint-enable MD033 -->
 

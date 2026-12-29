@@ -66,7 +66,7 @@
   "world": {
     "title": "Meu mundo",
     "open": "Abrir Meu mundo",
-    "subtitle": "Todos os lugares por onde este carro já passou: o mapa que ele descobriu, um passaporte com um carimbo para cada cidade e um álbum das viagens que valem a pena lembrar. Tudo se preenche sozinho com as viagens já salvas.",
+    "subtitle": "Todos os lugares por onde este carro já passou: o mapa que ele descobriu, um passaporte com um carimbo para cada cidade e um álbum das viagens que vale a pena lembrar. Tudo se preenche sozinho com as viagens já salvas.",
     "tabs": {
       "map": "Mapa",
       "passport": "Passaporte",
@@ -186,7 +186,7 @@
       "save": "Salvar",
       "empty": "Ainda vazia. Abra uma cidade e adicione por lá.",
       "remove": "Remover coleção",
-      "removeConfirm": "Toque de novo para remover"
+      "removeConfirm": "Remover?"
     },
     "town": {
       "title": "Cidade",
@@ -204,9 +204,9 @@
       "kindManual": "Você escolheu. Automático volta a usar o tempo que o carro ficou.",
       "note": "Nota",
       "notePlaceholder": "O que você fez por lá?",
-      "trips": "Viagens",
       "automatic": "Automático",
-      "allTrips": "Mostrar a viagem | Mostrar todas as {n} viagens"
+      "lastTrips": "Últimas viagens",
+      "moreTrips": "Mostrar mais"
     },
     "photo": {
       "add": "Adicionar foto",
@@ -231,7 +231,7 @@
       "takeOut": "Tirar do álbum",
       "takeOutHint": "A viagem continua no registro. Para trazer o selo de volta, favorite a viagem por lá.",
       "how": "Viagens marcantes entram sozinhas: a primeira visita a uma cidade, uma ida à praia, a viagem mais longa até então. Para guardar qualquer outra, favorite no registro de viagens.",
-      "takeOutConfirm": "Toque de novo para tirar"
+      "takeOutConfirm": "Tirar?"
     },
     "reasons": {
       "firstVisit": "Primeira visita: {town}",

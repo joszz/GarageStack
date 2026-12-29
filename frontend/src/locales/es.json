@@ -186,7 +186,7 @@
       "save": "Guardar",
       "empty": "Todavía vacía. Abre una población y añádela desde allí.",
       "remove": "Quitar colección",
-      "removeConfirm": "Toca otra vez para quitarla"
+      "removeConfirm": "¿Quitar?"
     },
     "town": {
       "title": "Población",
@@ -204,9 +204,9 @@
       "kindManual": "Lo elegiste tú. Automático vuelve a lo que duró la parada.",
       "note": "Nota",
       "notePlaceholder": "¿Qué hiciste allí?",
-      "trips": "Viajes",
       "automatic": "Automático",
-      "allTrips": "Mostrar el viaje | Mostrar los {n} viajes"
+      "lastTrips": "Últimos viajes",
+      "moreTrips": "Mostrar más"
     },
     "photo": {
       "add": "Añadir foto",
@@ -231,7 +231,7 @@
       "takeOut": "Sacar del álbum",
       "takeOutHint": "El viaje sigue en el registro. Destácalo allí para que vuelva el sello.",
       "how": "Los viajes para recordar entran solos: la primera visita a una población, un día en el mar, el viaje más largo hasta entonces. Destaca cualquier otro en el registro de viaje para añadirlo.",
-      "takeOutConfirm": "Toca otra vez para sacarlo"
+      "takeOutConfirm": "¿Sacar?"
     },
     "reasons": {
       "firstVisit": "La primera visita a {town}",
