@@ -126,6 +126,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The Account dialog: the initials of the signed-in account in a coloured circle beside its name, how it signed in and when the session ends, the avatar colours with automatic first and the user's own colour last, a button to manage API tokens and calendar feeds, then Sign out other devices in red beside Log out in orange](desktop-account.webp)
 
+### What's new
+
+![The What's new dialog: the installed version beside the newer one, a yellow frame with what to know before updating, then each release in between with what is new and fixed in it](desktop-whats-new.webp)
+
 ### The trip log on one favourite route
 
 ![The trip log narrowed to the favourite route Home to Utrecht over the year: a card with the route's usual time of 29 minutes above the totals, and only the route's runs in the list](desktop-trip-log-route.webp)
@@ -187,8 +191,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charge ring around the car with the time left above it, and the target under the car" width="180"> |
 | **Charge complete** | **Before you leave** | **Year in review** | **Following a live drive** |
 | <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | <img src="mobile-live-trip.webp" alt="A live drive link opened on a phone: the car on the map, its speed and when it last reported" width="180"> |
-| **Live drive link** | **Doors, boot and a window open** | | |
-| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | | |
+| **Live drive link** | **Doors, boot and a window open** | **What's new** | |
+| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | |
 
 <!-- markdownlint-enable MD033 -->
 

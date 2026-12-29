@@ -1,101 +1,106 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
+import en from '@/locales/en.json'
+import type { UpdateInfo } from '@/services/updatesApi'
+import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import AppMeta from '../AppMeta.vue'
 
 const appVersion = vi.hoisted(() => ({ value: null as string | null }))
+const { get } = vi.hoisted(() => ({ get: vi.fn<() => Promise<UpdateInfo>>() }))
 
-const update = vi.hoisted(() => ({
-  fails: false,
-  answer: { updateAvailable: false, latestVersion: null, releaseUrl: null } as {
-    updateAvailable: boolean
-    latestVersion: string | null
-    releaseUrl: string | null
-  },
-}))
-
-vi.mock('@/services/updatesApi', () => ({
-  updatesApi: {
-    get: () =>
-      update.fails ? Promise.reject(new Error('offline')) : Promise.resolve(update.answer),
-  },
-}))
-
+vi.mock('@/services/updatesApi', () => ({ updatesApi: { get } }))
 vi.mock('@/utils/appVersion', () => ({
   get APP_VERSION() {
     return appVersion.value
   },
 }))
+vi.mock('../WhatsNewModal.vue', () => ({
+  default: {
+    props: ['open'],
+    emits: ['close'],
+    template: '<div class="modal" :data-open="open" />',
+  },
+}))
 
-const i18n = createI18n({ legacy: false, locale: 'en', missingWarn: false, fallbackWarn: false })
+const NOTHING: UpdateInfo = { updateAvailable: false, latestVersion: null, releaseUrl: null }
+const NEWER: UpdateInfo = {
+  updateAvailable: true,
+  latestVersion: '0.9.3',
+  releaseUrl: 'https://github.com/joszz/GarageStack/releases/tag/v0.9.3',
+}
+
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
 function mountMeta() {
   return mount(AppMeta, { global: { plugins: [i18n], stubs: { FontAwesomeIcon: true } } })
 }
 
 describe('AppMeta', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    localStorage.clear()
     appVersion.value = null
-    update.fails = false
-    update.answer = { updateAvailable: false, latestVersion: null, releaseUrl: null }
-  })
-
-  it('separates the project name and version with a space', () => {
-    appVersion.value = 'v0.5.0'
-    expect(mountMeta().get('.app-meta__copyright').text()).toBe('© 2026 GarageStack v0.5.0')
-  })
-
-  it('shows only the project name when no version was injected', () => {
-    expect(mountMeta().get('.app-meta__copyright').text()).toBe('© 2026 GarageStack')
+    // The notice is shared by the whole app: back to none.
+    get.mockReset().mockResolvedValue(NOTHING)
+    await useUpdateNotice().refresh()
   })
 
   it("links the copyright to the project's website, in a new tab", () => {
     const link = mountMeta().get('a.app-meta__copyright')
 
+    expect(link.text()).toBe('© 2026 GarageStack')
     expect(link.attributes('href')).toBe('https://joszz.github.io/GarageStack/')
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener')
   })
 
-  it('links to a newer release when the API found one', async () => {
-    update.answer = {
-      updateAvailable: true,
-      latestVersion: '0.9.3',
-      releaseUrl: 'https://github.com/joszz/GarageStack/releases/tag/v0.9.3',
-    }
+  it("opens what's new from the version", async () => {
+    appVersion.value = 'v0.5.0'
     const wrapper = mountMeta()
-    await flushPromises()
+    const button = wrapper.get('.app-meta__version')
+    expect(button.text()).toBe("v0.5.0: What's new")
 
-    const link = wrapper.get('a.app-meta__update')
-    expect(link.attributes('href')).toBe('https://github.com/joszz/GarageStack/releases/tag/v0.9.3')
-    expect(link.attributes('rel')).toContain('noopener')
+    await button.trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.modal').attributes('data-open')).toBe('true'))
   })
 
-  it('shows no update link while the running version is the latest', async () => {
-    const wrapper = mountMeta()
-    await flushPromises()
-
-    expect(wrapper.find('a.app-meta__update').exists()).toBe(false)
+  it("offers what's new by name when no version was injected", () => {
+    expect(mountMeta().get('.app-meta__version').text()).toBe("What's new")
   })
 
-  // The API builds the link itself; a link anywhere else is not followed regardless.
-  it('ignores a release link that does not point at GitHub', async () => {
-    update.answer = {
-      updateAvailable: true,
-      latestVersion: '0.9.3',
-      releaseUrl: 'https://example.com/v0.9.3',
-    }
+  it('offers a newer release when the API found one, and opens what is in it', async () => {
+    get.mockResolvedValue(NEWER)
     const wrapper = mountMeta()
     await flushPromises()
 
-    expect(wrapper.find('a.app-meta__update').exists()).toBe(false)
+    const button = wrapper.get('.app-meta__update')
+    expect(button.text()).toBe('v0.9.3 available')
+    await button.trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.modal').attributes('data-open')).toBe('true'))
   })
 
-  it('shows nothing when the API cannot be asked', async () => {
-    update.fails = true
-    const wrapper = mountMeta()
+  it('offers nothing while the running version is the latest, or when the API cannot be asked', async () => {
+    const latest = mountMeta()
     await flushPromises()
+    expect(latest.find('.app-meta__update').exists()).toBe(false)
 
-    expect(wrapper.find('a.app-meta__update').exists()).toBe(false)
+    get.mockRejectedValue(new Error('offline'))
+    const offline = mountMeta()
+    await flushPromises()
+    expect(offline.find('.app-meta__update').exists()).toBe(false)
+  })
+
+  it('marks the version after an update, until its news has been opened', async () => {
+    appVersion.value = 'v0.5.0'
+    expect(mountMeta().find('.app-meta__dot').exists()).toBe(false)
+
+    appVersion.value = 'v0.6.0'
+    const wrapper = mountMeta()
+    expect(wrapper.get('.app-meta__dot').text()).toBe(en.updates.justUpdated)
+
+    await wrapper.get('.app-meta__version').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.app-meta__dot').exists()).toBe(false)
+    expect(mountMeta().find('.app-meta__dot').exists()).toBe(false)
   })
 })

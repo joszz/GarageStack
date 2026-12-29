@@ -179,6 +179,8 @@ export const SHOTS = [
   { file: 'connection', path: '/', detail: true, prepare: openConnection },
   { file: 'data-details', path: '/', detail: true, hoursLater: 30, prepare: openDataDetails },
   { file: 'account', path: '/', detail: true, prepare: openAccount },
+  // What changed since the installed version, with two newer releases out.
+  { file: 'whats-new', path: '/', detail: true, prepare: openWhatsNew, after: takeReleasesBack },
   // Where the 12 V battery rested each day of the last month, from its dashboard card.
   { file: 'battery-12v', path: '/', detail: true, prepare: open12vBattery },
 
@@ -726,6 +728,21 @@ async function openAccount(page) {
   await page.locator('.sidebar-account-btn').click()
   await page.getByRole('dialog').waitFor()
   await page.waitForTimeout(500)
+}
+
+// What's new, from the newer release at the bottom of the menu, which the demo only has when told.
+async function openWhatsNew(page) {
+  await post(page, '/api/demo/releases', { newerOut: true })
+  await page.reload()
+  await settled(page)
+  await openMenu(page)
+  await page.locator('.app-meta__update').click()
+  await page.getByRole('dialog').locator('.release-item').first().waitFor()
+  await page.waitForTimeout(500)
+}
+
+async function takeReleasesBack(page) {
+  await post(page, '/api/demo/releases', { newerOut: false })
 }
 
 // Refresh caught turning: it turns for at least two seconds after the press.

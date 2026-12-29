@@ -40,6 +40,8 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_DEMO_MODE: "true"
+        # The version the demo's sample releases say is installed (DemoReleaseSource).
+        APP_VERSION: "0.43.0"
     container_name: garagestack-frontend-demo
     restart: unless-stopped
     security_opt:

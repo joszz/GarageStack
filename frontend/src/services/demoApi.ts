@@ -56,4 +56,6 @@ export const demoApi = {
     send(`/api/demo/status/${vin}`, 'POST', override),
   /** Plays the gateway signing in to the MG account, or failing to. */
   setGateway: (signedIn: boolean) => send('/api/demo/gateway', 'POST', { signedIn }),
+  /** Brings releases newer than the demo's own out, or takes them back. */
+  setReleases: (newerOut: boolean) => send('/api/demo/releases', 'POST', { newerOut }),
 }

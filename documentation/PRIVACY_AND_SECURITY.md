@@ -17,7 +17,7 @@ A few features ask public services for what they know. Each one except the MG se
 | [Open Charge Map](https://openchargemap.org) | Charging stations | The map tiles being looked at, those around the car, and your key | Off until you set `OPENCHARGEMAP_API_KEY` |
 | [RDW open data](https://opendata.rdw.nl) | APK, recalls, insurance | The licence plate, and the RDW's own codes for the recalls it lists | Off until `RDW_ENABLED=true` |
 | [Open-Meteo](https://open-meteo.com) | Weather forecast | Where the car is parked, rounded to about a kilometre, at most once an hour per spot | Off until `WEATHER_ENABLED=true` |
-| [GitHub](https://github.com/joszz/GarageStack/releases) | Update notice | One request a day for the latest release | `UPDATE_CHECK_ENABLED=false` |
+| [GitHub](https://github.com/joszz/GarageStack/releases) | Update notice | One request a day for the list of releases, and one when you press **Check now** | `UPDATE_CHECK_ENABLED=false` |
 | Your browser's push service (Google, Mozilla, Apple) | Push notifications | Each notification, encrypted so only your browser can read it, and `VAPID_SUBJECT` | Leave the VAPID keys empty, or switch push off per device |
 
 ### Asked by your browser

@@ -17,6 +17,7 @@ using GarageStack.Data.Extensions;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 
 Log.Logger = HostingExtensions.CreateBootstrapLogger();
@@ -59,6 +60,9 @@ try
         // Demo mode's gateway carries commands out on the demo car and answers them.
         builder.Services.AddSingleton<IMqttPublisher>(sp => ActivatorUtilities.CreateInstance<DemoCommandPublisher>(
             sp, (DemoTelemetryRepository)sp.GetRequiredService<ITelemetryRepository>()));
+        // Its releases are samples (DemoReleaseSource), so the version they are compared with is too.
+        builder.Services.AddSingleton(new UpdateCheckOptions(
+            builder.Configuration.SwitchOrDefault("UpdateCheck:Enabled", true), DemoReleaseSource.Installed));
         // Without a Worker, climate runs are kept going here.
         builder.Services.AddHostedService(sp => ActivatorUtilities.CreateInstance<DemoClimateRunClock>(
             sp, (DemoTelemetryRepository)sp.GetRequiredService<ITelemetryRepository>()));
@@ -112,16 +116,18 @@ try
     builder.Services.AddSignalR();
     builder.Services.AddGarageStackHealthChecks(isDemoMode);
 
-    // Asks GitHub once a day for the latest release, for the menu's update notice.
+    // Asks GitHub once a day for the releases, for the menu's update notice and its dialog.
     builder.Services.AddHttpClient(GitHubReleaseClient.HttpClientName, client =>
     {
         client.DefaultRequestHeaders.UserAgent.ParseAdd(UpstreamHttp.UserAgent);
         client.Timeout = TimeSpan.FromSeconds(15);
     });
-    builder.Services.AddSingleton(new UpdateCheckOptions(
+    // Demo mode has registered both of these already.
+    builder.Services.TryAddSingleton(new UpdateCheckOptions(
         builder.Configuration.SwitchOrDefault("UpdateCheck:Enabled", true),
-        releaseVersion));
-    builder.Services.AddSingleton<GitHubReleaseClient>();
+        releaseVersion,
+        ZipExport.AppVersion?.Split('+')[0]));
+    builder.Services.TryAddSingleton<IReleaseSource, GitHubReleaseClient>();
     builder.Services.AddSingleton<UpdateCheckService>();
     builder.Services.AddHostedService(sp => sp.GetRequiredService<UpdateCheckService>());
 

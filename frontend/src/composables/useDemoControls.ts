@@ -3,6 +3,7 @@ import { demoApi, type DemoStatusOverride } from '@/services/demoApi'
 import type { TelemetrySnapshot } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useGatewayStatus } from '@/composables/useGatewayStatus'
+import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import { chargingKind } from '@/utils/chargeSessions'
 import { mayBurnFuel } from '@/utils/vehicleType'
 
@@ -63,6 +64,7 @@ export interface DemoSlider {
 export function useDemoControls() {
   const vehicleStore = useVehicleStore()
   const gateway = useGatewayStatus()
+  const updateNotice = useUpdateNotice()
   const status = computed(() => vehicleStore.currentStatus)
   const failed = ref(false)
 
@@ -145,18 +147,27 @@ export function useDemoControls() {
     return { value, commit: () => void send({ chargingPowerKw: value.value }) }
   })()
 
+  // What belongs to the demo as a whole rather than to one car: sent, then read back.
+  async function apply(change: Promise<void>, refresh: () => Promise<void>) {
+    failed.value = false
+    try {
+      await change
+      await refresh()
+    } catch {
+      failed.value = true
+    }
+  }
+
   // The demo gateway is signed in until the controls say otherwise.
   const gatewaySignedIn = computed<boolean | null>({
     get: () => gateway.signedIn.value !== false,
-    set: (on) => {
-      failed.value = false
-      demoApi
-        .setGateway(on === true)
-        .then(() => gateway.refresh())
-        .catch(() => {
-          failed.value = true
-        })
-    },
+    set: (on) => void apply(demoApi.setGateway(on === true), gateway.refresh),
+  })
+
+  // The demo runs the newest release until the controls bring a newer one out.
+  const newerRelease = computed<boolean | null>({
+    get: () => updateNotice.version.value !== null,
+    set: (on) => void apply(demoApi.setReleases(on === true), updateNotice.refresh),
   })
 
   // A fuel tank only on a car that may have one: a hybrid, or one whose drivetrain is not known.
@@ -179,5 +190,6 @@ export function useDemoControls() {
     chargingType,
     chargingPower,
     gatewaySignedIn,
+    newerRelease,
   }
 }

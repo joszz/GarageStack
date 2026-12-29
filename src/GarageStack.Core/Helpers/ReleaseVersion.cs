@@ -37,7 +37,7 @@ public sealed partial record ReleaseVersion(int Major, int Minor, int Patch, boo
     /// Whether this build carries a version at all. A build from source without APP_VERSION is
     /// stamped 0.0.0-local, and every release is newer than that, so it says nothing.
     /// </summary>
-    public bool IsKnown => (Major, Minor, Patch) != (0, 0, 0);
+    public bool IsKnown => Order != (0, 0, 0);
 
     /// <summary>
     /// Whether <paramref name="release"/> is newer than this build. MinVer stamps a build made
@@ -46,9 +46,12 @@ public sealed partial record ReleaseVersion(int Major, int Minor, int Patch, boo
     /// </summary>
     public bool IsOlderThan(ReleaseVersion release)
     {
-        var order = (Major, Minor, Patch).CompareTo((release.Major, release.Minor, release.Patch));
+        var order = Order.CompareTo(release.Order);
         return order < 0 || (order == 0 && IsPreRelease && !release.IsPreRelease);
     }
+
+    /// <summary>What releases are put in order by: their number.</summary>
+    public (int Major, int Minor, int Patch) Order => (Major, Minor, Patch);
 
     /// <summary>The release tag for this version, as GitHub's release pages name it.</summary>
     public string Tag => $"v{Major}.{Minor}.{Patch}";

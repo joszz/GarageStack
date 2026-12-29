@@ -99,7 +99,7 @@ internal static class ApiReferenceText
         ["API tokens"] = "Read-only tokens for scripts. Made and revoked from a signed-in session only.",
         ["Export"] = "Everything GarageStack keeps, as one zip.",
         ["Logs"] = "The API's and the Worker's log entries, as the log viewer pages through them.",
-        ["Updates"] = "Whether a newer GarageStack release is out.",
+        ["Updates"] = "Whether a newer GarageStack release is out, and what changed in it. Asked of GitHub once a day, unless UPDATE_CHECK_ENABLED is false.",
         ["Weather"] = "The weather forecast for where the car is parked: whether it is fetched (WEATHER_ENABLED), and the coming week's.",
         ["Gateway"] = "Whether the SAIC gateway is signed in to the MG account: when it is not, no car sends data, whatever the car itself is doing.",
         ["Diagnostics"] = "Errors the web app ran into in the browser, for the API's log, and an anonymized zip to attach to a bug report.",

@@ -125,6 +125,14 @@ Notes are written by hand from the descriptions of the pull requests merged sinc
 8. **Dependencies**
 9. **Full Changelog** - the compare link between the two tags
 
+The app shows these notes in its **What's new** dialog, so the headings matter (`ReleaseNotesReader`):
+
+- **At the top**, from every newer release: the Upgrade Notes, with everything under smaller headings in them, and each `> [!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` box, wherever it stands.
+- **Shown**: Features, Bug Fixes, Security, Performance, and any heading that is not in this list, as it is written.
+- **Left out**: Documentation, Internal, Dependencies, Full Changelog, the tagline (a quote in italics under the title) and the PR numbers at the end of a line.
+
+A gateway or package update that users notice therefore goes under Features or Bug Fixes. Under Dependencies nobody reads it in the app.
+
 `gh release view <previous tag>` shows the last release's notes to copy the format from.
 
 ### Commit Convention

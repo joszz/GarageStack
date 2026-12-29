@@ -800,17 +800,51 @@
   color: var(--color-text);
 }
 
-/* A newer release: the one link here worth noticing, so it takes the accent colour. */
+.app-meta__version,
 .app-meta__update {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
   font-size: 0.75rem;
-  color: var(--color-primary-light);
-  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-meta__version {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 0.2em;
+}
+
+.app-meta__version:hover {
+  color: var(--color-text);
+}
+
+/* Updated since the news was last read here. */
+.app-meta__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+/* A newer release: the one line here worth noticing, so it takes the accent colour. */
+.app-meta__update {
+  color: var(--color-primary-light);
 }
 
 .app-meta__update:hover {
   text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .app-meta__version,
+  .app-meta__update {
+    min-height: var(--touch-target);
+  }
 }
