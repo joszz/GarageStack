@@ -26,7 +26,8 @@ const units = useUnits()
 const name = ref('')
 const notes = ref('')
 const interval = useMeasureField(units, 'distance')
-const intervalMonths = ref<number | null>(null)
+// v-model.number leaves an emptied field as '', which is no interval in months.
+const intervalMonths = ref<number | ''>('')
 const lastServiceDate = ref('')
 const lastServiceOdometer = useMeasureField(units, 'distance')
 const validationError = ref<string | null>(null)
@@ -47,7 +48,7 @@ watch(
     name.value = item?.name ?? props.suggestedName ?? ''
     notes.value = item?.notes ?? ''
     interval.load(item?.intervalKm ?? null)
-    intervalMonths.value = item?.intervalMonths ?? null
+    intervalMonths.value = item?.intervalMonths ?? ''
     lastServiceDate.value = ''
     lastServiceOdometer.load(null)
   },
@@ -65,7 +66,8 @@ async function submit() {
     return
   }
   const intervalKm = interval.metric()
-  if (intervalKm == null && intervalMonths.value == null) {
+  const months = intervalMonths.value === '' ? null : intervalMonths.value
+  if (intervalKm == null && months == null) {
     validationError.value = t('maintenance.form.validationIntervalRequired')
     return
   }
@@ -75,7 +77,7 @@ async function submit() {
     name: name.value.trim(),
     notes: notes.value.trim() || null,
     intervalKm,
-    intervalMonths: intervalMonths.value,
+    intervalMonths: months,
   }
   const saved = await run(() =>
     item
