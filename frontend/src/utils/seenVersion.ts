@@ -5,7 +5,7 @@ const SEEN_VERSION_KEY = 'garagestack-seen-version'
 // Null for a preview build as well (0.45.2-preview.0.4): it has no notes of its own yet, and taking
 // it for 0.45.2 would leave that release without its dot.
 function numberOf(version: string): number[] | null {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)(?!-)/.exec(version)
+  const match = /^v?(\d+)\.(\d+)\.(\d+)(?![\d-])/.exec(version)
   return match ? match.slice(1).map(Number) : null
 }
 

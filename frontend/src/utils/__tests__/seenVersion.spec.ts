@@ -28,6 +28,8 @@ describe('seenVersion', () => {
     expect(isUnseenVersion('v0.45.2-preview.0.4')).toBe(false)
     markVersionSeen('v0.45.2-preview.0.4')
     expect(isUnseenVersion('v0.45.10-preview.0.4')).toBe(false)
+    // Nor for the version its first digits spell: v0.45.2 here.
+    expect(isUnseenVersion('v0.45.21-preview.0.4')).toBe(false)
     expect(isUnseenVersion('v0.45.2+abc123')).toBe(true)
   })
 
