@@ -82,7 +82,7 @@ Open them with **Demo Controls** in the sidebar (in the menu on a phone). They o
 | Tab | Controls |
 | --- | --- |
 | Car | Each door, the bonnet and the boot; each window; the sunroof (on a car that has one); locked; lights (off, side, dipped, main beam) |
-| Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway |
+| Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway, a newer GarageStack release being out |
 | Energy | Cable connected, charging, AC or DC, charging power; battery level, fuel level (on a car with a tank), 12 V battery |
 | Climate | Climate on, interior and exterior temperature |
 | Tyres | Each tyre's pressure |
@@ -102,6 +102,7 @@ The car's state stays in one piece: starting a charge plugs the cable in, pullin
 | `IRdwClient` | Answers for the RDW with any plate: an APK due in three weeks, one open recall and one repaired, so the RDW card shows without a car and without a request leaving the machine. The demo seeds the two notifications the Worker would have sent about it. `RDW_ENABLED=false` leaves the card, the plate field and those notifications out |
 | `IWeatherClient` | Answers with a fixed winter day, without a request leaving the machine, so the weather notification types and the tyre settings show. `WEATHER_ENABLED=false` leaves them out |
 | `IDepartureSource` | A fixed weekday routine from home, so a climate schedule can start before the car usually leaves |
+| `IReleaseSource` | Sample releases for the update notice and the What's new dialog, without asking GitHub. The demo runs the newest one until the Demo Controls (or `POST /api/demo/releases` with `{"newerOut": true}`) bring two newer ones out |
 | `IMqttPublisher` | Carries commands out on the demo car: after two seconds the car's state changes and the answer arrives, as from the gateway. Starting to charge without the cable plugged in (Demo Controls) is refused, to show a refusal |
 | `LogFiles:WorkerDirectory` | When `WORKER_LOG_DIRECTORY` is not set, a folder under the temp directory holding a day of sample Worker log entries (`DemoWorkerLog`), so the log viewer shows both services instead of asking for the Worker's folder |
 

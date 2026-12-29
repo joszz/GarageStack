@@ -64,6 +64,8 @@ public static class ServiceCollectionExtensions
             Enabled = sp.GetRequiredService<IConfiguration>().SwitchOrDefault("Weather:Enabled", fallback: true),
         });
         services.AddSingleton<IWeatherClient, DemoWeatherClient>();
+        services.AddSingleton<DemoReleaseSource>();
+        services.AddSingleton<IReleaseSource>(sp => sp.GetRequiredService<DemoReleaseSource>());
         services.AddSingleton(new DawarichOptions { Url = "https://demo.invalid", ApiKey = "demo" });
         services.AddSingleton<IDawarichClient, DemoDawarichClient>();
         services.AddRdwLookups();

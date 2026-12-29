@@ -125,6 +125,8 @@ Notes are written by hand from the descriptions of the pull requests merged sinc
 8. **Dependencies**
 9. **Full Changelog** - the compare link between the two tags
 
+The app shows these notes in its **What's new** dialog, so the headings matter (`ReleaseNotesReader`). It gathers the Upgrade Notes of every newer release at the top, and shows Features, Bug Fixes, Security and Performance. It leaves out Documentation, Internal, Dependencies, the tagline (the quote under the title), the compare link and the PR numbers at the end of a line. A `> [!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` box counts as an Upgrade Note wherever it stands. A heading that is not in this list is shown as it is written.
+
 `gh release view <previous tag>` shows the last release's notes to copy the format from.
 
 ### Commit Convention

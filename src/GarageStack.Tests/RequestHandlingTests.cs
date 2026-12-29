@@ -47,6 +47,12 @@ public sealed class RequestHandlingTests : ApiHostTests
         // The test host never asks GitHub, so there is nothing to offer.
         var update = await client.GetFromJsonAsync<UpdateInfo>("/api/updates", ct);
         Assert.Equal(UpdateInfo.None, update);
+
+        // Asked for by hand it still does not, and says that the check is off.
+        var check = await client.PostAsync("/api/updates/check", null, ct);
+        var overview = await check.Content.ReadFromJsonAsync<UpdateOverview>(ct);
+        Assert.Equal(UpdateStatus.Off, overview!.Status);
+        Assert.Empty(overview.Releases);
     }
 
     [Fact]

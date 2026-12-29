@@ -212,6 +212,11 @@ const kilowatts = (value: number) => `${formatNumber(value, 1)} kW`
             icon="key"
             :label="t('demo.gatewaySignedIn')"
           />
+          <DetailListSwitch
+            v-model="demo.newerRelease.value"
+            icon="circle-up"
+            :label="t('demo.newerRelease')"
+          />
         </div>
       </div>
 

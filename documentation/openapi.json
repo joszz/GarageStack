@@ -409,45 +409,6 @@
         ]
       }
     },
-    "/api/updates": {
-      "get": {
-        "tags": [
-          "Updates"
-        ],
-        "summary": "Whether a newer GarageStack release is available",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateInfo"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in, or the API token is unknown or revoked."
-          },
-          "429": {
-            "description": "Too many requests from this address; wait a minute and try again."
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "apiToken": []
-          }
-        ],
-        "x-badges": [
-          {
-            "name": "Read-only token"
-          }
-        ]
-      }
-    },
     "/api/weather": {
       "get": {
         "tags": [
@@ -9378,6 +9339,164 @@
         ]
       }
     },
+    "/api/updates": {
+      "get": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Whether a newer GarageStack release is available",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/updates/releases": {
+      "get": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "What changed in every release newer than the installed one, in that one and in a few before it",
+        "description": "From the daily check, so it asks GitHub nothing. The notes leave out documentation, internal changes, dependencies and pull request numbers. Their text keeps Markdown's inline marks: bold, code and links.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/updates/check": {
+      "post": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Ask GitHub for the latest releases now, instead of waiting for the daily check",
+        "description": "Asks nothing when UPDATE_CHECK_ENABLED is false, when this build carries no version, or when GitHub was asked less than two minutes ago; it then answers with what is known. checkFailed says that GitHub did not answer.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/map/charging-stations": {
       "get": {
         "tags": [
@@ -9938,6 +10057,92 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DemoGatewayDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Demo only"
+          }
+        ]
+      }
+    },
+    "/api/demo/releases": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Bring newer sample releases out or take them back, as the Demo Controls panel does",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoReleasesDto"
               }
             }
           },
@@ -11344,6 +11549,18 @@
           }
         },
         "description": "What the demo gateway should say about its MG sign-in."
+      },
+      "DemoReleasesDto": {
+        "required": [
+          "newerOut"
+        ],
+        "type": "object",
+        "properties": {
+          "newerOut": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether releases newer than the demo's own are out."
       },
       "DemoStatusOverrideDto": {
         "required": [
@@ -13047,6 +13264,122 @@
         },
         "description": "The plate (null when none is set) and the lookup for it (null until there is one)."
       },
+      "ReleaseAge": {
+        "enum": [
+          "newer",
+          "installed",
+          "older"
+        ],
+        "description": "A release's place beside the version that is running."
+      },
+      "ReleaseNote": {
+        "required": [
+          "kind",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReleaseNoteKind"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "One line of a section. Its text keeps Markdown's inline marks (bold, code, links)."
+      },
+      "ReleaseNoteKind": {
+        "enum": [
+          "item",
+          "subItem",
+          "heading",
+          "paragraph",
+          "code"
+        ]
+      },
+      "ReleaseOverview": {
+        "required": [
+          "version",
+          "age",
+          "title",
+          "publishedAt",
+          "url",
+          "intro",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "age": {
+            "$ref": "#/components/schemas/ReleaseAge"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseSection"
+            }
+          }
+        },
+        "description": "A release as the What's new dialog lists it, without what its notes tell only developers."
+      },
+      "ReleaseSection": {
+        "required": [
+          "kind",
+          "heading",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReleaseSectionKind"
+          },
+          "heading": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseNote"
+            }
+          }
+        },
+        "description": "A part of the notes. Its heading is kept as written for a kind that is not known, and null for the others."
+      },
+      "ReleaseSectionKind": {
+        "enum": [
+          "upgrade",
+          "features",
+          "fixes",
+          "security",
+          "performance",
+          "other"
+        ],
+        "description": "What a section of the release notes is about (documentation/RELEASING.md#release-notes)."
+      },
       "ReminderDoneDto": {
         "required": [
           "next"
@@ -14716,6 +15049,71 @@
           }
         }
       },
+      "UpdateOverview": {
+        "required": [
+          "status",
+          "installedVersion",
+          "latestVersion",
+          "checkedAt",
+          "checkFailed",
+          "releases",
+          "incomplete"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Whether a newer release is out, or why that is not known.",
+            "$ref": "#/components/schemas/UpdateStatus"
+          },
+          "installedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version running, or null for a build that carries none."
+          },
+          "latestVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The newest release, or null while GitHub has not answered."
+          },
+          "checkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When GitHub last answered.",
+            "format": "date-time"
+          },
+          "checkFailed": {
+            "type": "boolean",
+            "description": "Whether the last try got no answer; the rest is then from CheckedAt."
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseOverview"
+            },
+            "description": "Newest first: every newer release, the installed one, and a few before it."
+          },
+          "incomplete": {
+            "type": "boolean",
+            "description": "Whether there are newer releases than fit in GitHub's answer."
+          }
+        },
+        "description": "What is known about the releases, for the What's new dialog."
+      },
+      "UpdateStatus": {
+        "enum": [
+          "off",
+          "unversioned",
+          "unknown",
+          "upToDate",
+          "available"
+        ]
+      },
       "UsualDepartureDto": {
         "required": [
           "day",
@@ -16177,7 +16575,7 @@
     },
     {
       "name": "Updates",
-      "description": "Whether a newer GarageStack release is out."
+      "description": "Whether a newer GarageStack release is out, and what changed in it. Asked of GitHub once a day, unless UPDATE_CHECK_ENABLED is false."
     },
     {
       "name": "Vehicles",

@@ -3,18 +3,26 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import type { UpdateInfo } from '@/services/updatesApi'
 import type { TelemetrySnapshot, Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { METRIC_UNITS } from '@/utils/units'
 import DemoControlsModal from '../DemoControlsModal.vue'
 
-const { setStatus } = vi.hoisted(() => ({
+const { setStatus, setReleases, getUpdates } = vi.hoisted(() => ({
+  setReleases: vi.fn<(newerOut: boolean) => Promise<void>>(),
+  getUpdates: vi.fn<() => Promise<UpdateInfo>>(),
   setStatus: vi.fn<(vin: string, override: Record<string, unknown>) => Promise<void>>(),
 }))
 vi.mock('@/services/demoApi', () => ({
-  demoApi: { setStatus, setGateway: vi.fn<(signedIn: boolean) => Promise<void>>() },
+  demoApi: {
+    setStatus,
+    setGateway: vi.fn<(signedIn: boolean) => Promise<void>>(),
+    setReleases,
+  },
 }))
+vi.mock('@/services/updatesApi', () => ({ updatesApi: { get: getUpdates } }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -28,6 +36,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   useUiSettingsStore().units = { ...METRIC_UNITS }
   setStatus.mockReset().mockResolvedValue()
+  setReleases.mockReset().mockResolvedValue()
 })
 
 function render(values: Partial<TelemetrySnapshot> = {}, cars: Vehicle[] = [ZS], shown = cars[0]!) {
@@ -65,6 +74,22 @@ describe('DemoControlsModal', () => {
     await flushPromises()
 
     expect(setStatus).toHaveBeenCalledWith(ZS.vin, { isLocked: false })
+  })
+
+  it('brings a newer release out, for the menu to offer', async () => {
+    getUpdates.mockResolvedValue({
+      updateAvailable: true,
+      latestVersion: '0.44.1',
+      releaseUrl: 'https://github.com/joszz/GarageStack/releases/tag/v0.44.1',
+    })
+    const wrapper = render()
+    expect(switchFor(wrapper, en.demo.newerRelease).element.checked).toBe(false)
+
+    await switchFor(wrapper, en.demo.newerRelease).trigger('change')
+    await flushPromises()
+
+    expect(setReleases).toHaveBeenCalledWith(true)
+    expect(switchFor(wrapper, en.demo.newerRelease).element.checked).toBe(true)
   })
 
   it('changes the second car when that one is shown, and says which car in the title', async () => {

@@ -62,6 +62,16 @@ public static class DemoEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .WithSummary("Make the demo gateway signed in to the MG account or not, as the Demo Controls panel does");
 
+        var releases = app.ServiceProvider.GetRequiredService<DemoReleaseSource>();
+        group.MapPost("/releases", async (DemoReleasesDto dto, UpdateCheckService updates, CancellationToken ct) =>
+            {
+                releases.NewerOut = dto.NewerOut;
+                await updates.CheckAsync(ct);
+                return Results.NoContent();
+            })
+            .Produces(StatusCodes.Status204NoContent)
+            .WithSummary("Bring newer sample releases out or take them back, as the Demo Controls panel does");
+
         return app;
     }
 }
@@ -69,3 +79,6 @@ public static class DemoEndpoints
 /// <summary>What the demo gateway should say about its MG sign-in.</summary>
 /// <param name="SignedIn">False plays a failed sign-in, true a good one.</param>
 public sealed record DemoGatewayDto(bool SignedIn);
+
+/// <summary>Whether releases newer than the demo's own are out.</summary>
+public sealed record DemoReleasesDto(bool NewerOut);

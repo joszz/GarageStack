@@ -4,6 +4,12 @@ export const REPOSITORY_URL = 'https://github.com/joszz/GarageStack'
 /** The project's website: what GarageStack does, screenshots, and how to install it. */
 export const SITE_URL = 'https://joszz.github.io/GarageStack/'
 
+/** Every release, with its full notes. */
+export const RELEASES_URL = `${REPOSITORY_URL}/releases`
+
+/** How to update, for each way to install. */
+export const UPDATING_URL = `${REPOSITORY_URL}/blob/main/documentation/UPDATING_AND_BACKUP.md#updating`
+
 /** What to check when no data arrives, the MG sign-in fails, or a trip or charge is missing. */
 export const TROUBLESHOOTING_URL = `${REPOSITORY_URL}/blob/main/documentation/TROUBLESHOOTING.md`
 

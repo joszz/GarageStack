@@ -7,7 +7,7 @@
 
 ## Updating
 
-When a newer release is out, the bottom of the menu says so and links to its release notes. Read those first: anything the upgrade needs from you is under **Upgrade Notes** at the top.
+When a newer release is out, the bottom of the menu says so. Click it to see what changed since your version. Read **Before you update** at the top first: it gathers what the upgrade needs from you, from every release in between.
 
 > [!NOTE]
 > The database is migrated by itself on startup, and only forwards. To go back to an older version, restore the backup you took before upgrading.
@@ -36,7 +36,13 @@ Your data is in the mounted folder and stays. On Unraid, update the container fr
 
 ### The update notice
 
-GarageStack asks GitHub once a day for the latest release. `UPDATE_CHECK_ENABLED=false` stops that. An image built from source knows its own version only when you pass `APP_VERSION`, see [Building from source](CONFIGURATION.md#building-from-source).
+GarageStack asks GitHub once a day for its releases. `UPDATE_CHECK_ENABLED=false` stops that. The version at the bottom of the menu opens **What's new** at any time:
+
+- **Your version beside the newest**, and when GitHub last answered. **Check now** asks again, at most once every two minutes.
+- **Every release you do not have yet**, then the one you run and the five before it. The notes are in English and leave out documentation, internal changes and dependencies; each release links to its full notes.
+- **A dot beside the version** after an update, until you open it. Each browser keeps its own.
+
+An image built from source knows its own version only when you pass `APP_VERSION`, see [Building from source](CONFIGURATION.md#building-from-source).
 
 ### A new PostgreSQL major version
 
