@@ -90,6 +90,8 @@ describe('renderMarkdown', () => {
     'Open http://<your-host>/ now',
     '<img src="x.webp">',
     '<details class="x">\n\n</details>',
+    '<!-- a comment -->',
+    '<!-- never closed\n\n## Hidden',
   ])('refuses other HTML: %s', (source) => {
     expect(() => render(source)).toThrow('is not allowed')
   })

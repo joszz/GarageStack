@@ -49,9 +49,9 @@ export function plainText(inline) {
 }
 
 function checkHtml(html) {
-  for (const [tag, name, rest] of html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .matchAll(/<\/?([a-z][\w-]*)([^>]*)>/gi)) {
+  // An unclosed comment would hide the rest of the page, and no guide needs one.
+  if (html.includes('<!--')) throw new Error('an HTML comment is not allowed')
+  for (const [tag, name, rest] of html.matchAll(/<\/?([a-z][\w-]*)([^>]*)>/gi)) {
     if (!ALLOWED_TAGS.has(name.toLowerCase()) || /[^\s/]/.test(rest)) {
       throw new Error(`the HTML ${tag} is not allowed: put a placeholder between backticks`)
     }
