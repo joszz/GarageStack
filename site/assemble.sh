@@ -37,6 +37,13 @@ render() {
   done <"$1"
 }
 
+# PhotoSwipe and markdown-it are frontend packages.
+photoswipe="$root/frontend/node_modules/photoswipe/dist"
+if [ ! -d "$photoswipe" ] || [ ! -d "$root/frontend/node_modules/markdown-it" ]; then
+  echo "Packages are missing: run pnpm install in frontend/ first" >&2
+  exit 1
+fi
+
 # Emptied rather than removed, so a preview server running inside it keeps working.
 mkdir -p "$out"
 find "$out" -mindepth 1 -delete
@@ -45,14 +52,11 @@ mkdir -p "$out/screenshots"
 for page in "$root"/site/*.html; do
   render "$page" >"$out/$(basename "$page")"
 done
+# The docs pages: the guides in documentation/ and the others its README lists, each in the page
+# of site/templates/guide.html. Fails on a link to a file or a heading that is not there.
+render "$root/site/templates/guide.html" | node "$root/frontend/scripts/site-guides.mjs" "$out"
 cp -R "$root/site/assets" "$out/"
-# The screenshot viewer, a frontend package so Dependabot keeps it current: `pnpm install` in
-# frontend/ first.
-photoswipe="$root/frontend/node_modules/photoswipe/dist"
-if [ ! -d "$photoswipe" ]; then
-  echo "PhotoSwipe is missing: run pnpm install in frontend/ first" >&2
-  exit 1
-fi
+# The screenshot viewer, a frontend package so Dependabot keeps it current.
 mkdir -p "$out/assets/vendor/photoswipe"
 cp "$photoswipe/photoswipe.css" \
   "$photoswipe/photoswipe.esm.min.js" \

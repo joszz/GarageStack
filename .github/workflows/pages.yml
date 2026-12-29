@@ -1,8 +1,9 @@
 name: Website
 
 # Publishes the website in site/ to GitHub Pages: https://joszz.github.io/GarageStack/
-# site/assemble.sh adds the screenshots and icons from where the app keeps them, so retaking the
-# screenshots updates the site too. The CI workflow lints the site on every pull request.
+# site/assemble.sh adds the guides, the screenshots and the icons from where the repository keeps
+# them, so changing a guide or retaking a screenshot updates the site too. The CI workflow lints and
+# assembles the site on every pull request.
 
 on:
   push:
@@ -10,11 +11,16 @@ on:
     paths:
       - site/**
       - documentation/screenshots/**
+      # The guides on the docs pages: those documentation/README.md lists.
+      - '**.md'
+      - frontend/scripts/site-guides.mjs
+      - frontend/scripts/site-guides/**
+      - frontend/scripts/screenshots/webpSize.mjs
       - frontend/public/logo.svg
       - frontend/public/favicon.ico
       - frontend/public/apple-touch-icon-180x180.png
       - frontend/public/pwa-512x512.png
-      # A PhotoSwipe update from Dependabot.
+      # A PhotoSwipe or markdown-it update from Dependabot.
       - frontend/pnpm-lock.yaml
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -36,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The screenshot viewer (PhotoSwipe) comes from the frontend's packages.
+      # The screenshot viewer (PhotoSwipe) and the Markdown parser come from the frontend's packages.
       - uses: ./.github/actions/setup-frontend
 
       - name: Assemble the website

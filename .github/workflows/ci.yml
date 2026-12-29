@@ -123,6 +123,11 @@ jobs:
           pnpm exec stylelint --config stylelint.config.js "../site/**/*.css"
           pnpm exec prettier --check --config .prettierrc.json ../site/
 
+      # Also what checks the guides' links: a link to a file, a heading or a screenshot that is not
+      # there fails it. Here for the same reason as the gallery: a documentation-only change needs it.
+      - name: Website build
+        run: bash site/assemble.sh "$RUNNER_TEMP/site"
+
   frontend-typecheck:
     name: Frontend type-check
     needs: changes
