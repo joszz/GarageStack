@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
 
@@ -201,6 +202,89 @@ public class ReleaseNotesReaderTests
         Assert.Equal([ReleaseSectionKind.Features, ReleaseSectionKind.Other], notes.Sections.Select(s => s.Kind));
         Assert.Equal([new(ReleaseNoteKind.Heading, "On the map"), Item("One")], notes.Sections[0].Notes);
         Assert.Equal([Item("Three")], notes.Sections[1].Notes);
+    }
+
+    // Whatever a smaller heading says, it takes nothing out of the upgrade notes.
+    [Theory]
+    [InlineData("Dependencies")]
+    [InlineData("Documentation")]
+    [InlineData("Security")]
+    [InlineData("Upgrade Notes for Unraid")]
+    public void Read_ASmallerHeadingInTheUpgradeNotes_KeepsWhatIsUnderIt(string heading)
+    {
+        var notes = ReleaseNotesReader.Read(
+            "v1.0.0: One", $"## One\n\n## Upgrade Notes\n- Two\n\n### {heading}\n- Three\n\n## Features\n- Four");
+
+        Assert.Equal([ReleaseSectionKind.Upgrade, ReleaseSectionKind.Features], notes.Sections.Select(s => s.Kind));
+        Assert.Equal([Item("Two"), new(ReleaseNoteKind.Heading, heading), Item("Three")], notes.Sections[0].Notes);
+    }
+
+    // v0.4.0 and older had their sections one level down, under a title that covers them all.
+    [Fact]
+    public void Read_SectionsOneLevelDown_AreStillSections()
+    {
+        var notes = ReleaseNotesReader.Read(
+            "v0.4.0", "## What's new\n\n> [!WARNING]\n> Zero\n\n### Upgrade Notes\n- One\n### Bug fixes\n- Two\n### Documentation\n- Three");
+
+        Assert.Equal([ReleaseSectionKind.Upgrade, ReleaseSectionKind.Fixes], notes.Sections.Select(s => s.Kind));
+        Assert.Equal(["Zero", "One"], notes.Sections[0].Notes.Select(n => n.Text));
+        Assert.Equal([Item("Two")], notes.Sections[1].Notes);
+    }
+
+    // Only the tagline goes: a quote in italics. Another quote up there may be a warning.
+    [Theory]
+    [InlineData("> *A tagline.*\n\n> Back up first.")]
+    [InlineData("> *A tagline.*\n>\n> Back up first.")]
+    [InlineData("> _A tagline._\n\nBack up first.")]
+    public void Read_AQuoteAboveTheSections_IsLeftOutOnlyWhenItIsTheTagline(string intro)
+    {
+        var notes = ReleaseNotesReader.Read("v1.0.0: One", $"## One\n\n{intro}\n\n## Features\n- Two");
+
+        Assert.Equal(["Back up first."], notes.Intro);
+    }
+
+    // A block that never ends would take every section after it along.
+    [Theory]
+    [InlineData("```make```")]
+    [InlineData("> ```bash\n> make\n> ```")]
+    [InlineData("~~~\n## make\n~~~")]
+    [InlineData("````\n```\nmake\n````")]
+    public void Read_ABlockEndsWhereItEndsOnGitHub(string block)
+    {
+        foreach (var heading in new[] { "Internal", "Features" })
+        {
+            var notes = ReleaseNotesReader.Read("v1.0.0: One", $"## {heading}\n\n{block}\n\n## Upgrade Notes\n- Two");
+
+            Assert.Equal([Item("Two")], notes.Sections.Single(s => s.Kind == ReleaseSectionKind.Upgrade).Notes);
+        }
+    }
+
+    [Fact]
+    public void Read_AHeadingInAQuote_StaysInTheQuote()
+    {
+        var section = Assert.Single(
+            ReleaseNotesReader.Read("v1.0.0: One", "## Upgrade Notes\n\n> ## Internal\n> One\n\n- Two").Sections);
+
+        Assert.Equal([new(ReleaseNoteKind.Heading, "Internal"), new(ReleaseNoteKind.Paragraph, "One"), Item("Two")], section.Notes);
+    }
+
+    // The guide and the reader name the same headings, so notes written by the one are read by the other.
+    [Fact]
+    public async Task Read_KnowsEveryHeadingInTheReleaseGuide()
+    {
+        var guide = await File.ReadAllTextAsync(
+            RepositoryFiles.PathOf("documentation/RELEASING.md"), TestContext.Current.CancellationToken);
+        var list = guide[guide.IndexOf("### Release notes", StringComparison.Ordinal)..];
+        var headings = Regex.Matches(list[..list.IndexOf("### Commit Convention", StringComparison.Ordinal)], @"^\d+\. \*\*(.+?)\*\*", RegexOptions.Multiline)
+            .Select(match => match.Groups[1].Value)
+            .ToList();
+        var read = headings.ToLookup(heading =>
+            ReleaseNotesReader.Read("v1.0.0: One", $"## One\n\n## {heading}\n\n- Two").Sections is [var section] ? section.Kind : (ReleaseSectionKind?)null);
+
+        Assert.Empty(read[ReleaseSectionKind.Other]);
+        Assert.Equal(["Documentation", "Internal", "Dependencies", "Full Changelog"], read[null]);
+        Assert.Equal(["Upgrade Notes"], read[ReleaseSectionKind.Upgrade]);
+        Assert.Equal(9, headings.Count);
     }
 
     [Fact]

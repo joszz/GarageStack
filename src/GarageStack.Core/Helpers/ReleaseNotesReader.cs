@@ -7,9 +7,10 @@ namespace GarageStack.Core.Helpers;
 /// Reads a release's notes, written in Markdown under the headings of
 /// documentation/RELEASING.md#release-notes, into what matters to someone running GarageStack. The
 /// sections for developers (documentation, internal changes, dependencies), the tagline, the compare
-/// link and the pull request numbers are left out; they stay on GitHub. A heading that is not known
-/// is kept as it is written, so a new one shows up instead of vanishing, and a warning box is an
-/// upgrade note wherever it stands.
+/// link and the pull request numbers are left out; they stay on GitHub. Only what is known to be for
+/// developers goes: a heading that is not known is kept as it is written, so a new one shows up instead
+/// of vanishing, a smaller heading never takes anything out of the section it stands in, and a warning
+/// box is an upgrade note wherever it stands.
 /// </summary>
 public static partial class ReleaseNotesReader
 {
@@ -44,6 +45,14 @@ public static partial class ReleaseNotesReader
     [GeneratedRegex(@"^\[!([A-Za-z]+)\]$")]
     private static partial Regex BoxLine();
 
+    // The tagline is a quote in italics from end to end.
+    [GeneratedRegex(@"^(?:\*[^*]+\*|_[^_]+_)$")]
+    private static partial Regex ItalicLine();
+
+    // The start of a block of commands. With more backticks after them it is a line of text.
+    [GeneratedRegex(@"^(`{3,}|~{3,})[^`]*$")]
+    private static partial Regex FenceLine();
+
     // "(#980)", "(#988, #989)", "(#861 to #864)", "(#681, closes #680)" or "(#774, by @someone)" at
     // the end: where a change came from, which only a developer looks up.
     [GeneratedRegex(@"\s*\(#\d+(?:(?:,\s*(?:(?:closes|fixes|by)\s+)?|\s*-\s*|\s+to\s+)[#@][\w-]+)*\)(?=\.?$)")]
@@ -64,19 +73,19 @@ public static partial class ReleaseNotesReader
 
     private sealed class Reading
     {
-        private enum Quote { None, LeftOut, Box }
-
-        private readonly Section _intro = new(ReleaseSectionKind.Other, null, 1);
+        private readonly Section _intro = new(ReleaseSectionKind.Other, null);
         private readonly List<Section> _sections = [];
         private string _title;
         // Null while in a section that is left out.
         private Section? _current;
         // The level of the heading that is left out, as long as the text is under it.
         private int? _leftOutLevel;
-        private Quote _quote;
+        private bool _inQuote;
+        private bool _inBox;
         // Where the text goes on once a box has ended.
         private Section? _afterBox;
         private List<string>? _code;
+        private string _fence = string.Empty;
         private int _codeIndent;
 
         public Reading(string title)
@@ -87,18 +96,19 @@ public static partial class ReleaseNotesReader
 
         public void Add(string line)
         {
-            var quoted = line.TrimStart().StartsWith('>') && (_code is null || _quote != Quote.None);
-            if (quoted) line = Unquote(line);
-            else if (_quote != Quote.None) EndQuote();
-
-            if (quoted && _quote == Quote.None)
+            // In a block of commands a ">" is part of them, unless the block itself stands in a quote.
+            if (!line.TrimStart().StartsWith('>') || (_code is not null && !_inQuote))
             {
-                StartQuote(line);
-                if (_quote == Quote.Box) return;
+                if (_inQuote) EndQuote();
+                AddText(line);
+                return;
             }
-            if (_quote == Quote.LeftOut) return;
 
-            AddText(line);
+            _inQuote = true;
+            line = Unquote(line);
+            if (_inBox) AddText(line);
+            else if (BoxLine().Match(line.Trim()) is { Success: true } box) StartBox(box.Groups[1].Value);
+            else if (!IsLeftOut(line.Trim())) AddText(line);
         }
 
         public ReleaseNotes Finish()
@@ -118,51 +128,51 @@ public static partial class ReleaseNotesReader
             return text.StartsWith(' ') ? text[1..] : text;
         }
 
-        private void StartQuote(string text)
-        {
-            if (BoxLine().Match(text.Trim()) is not { Success: true } box)
-            {
-                // Under the title it is the tagline; anywhere else it says something.
-                _quote = _current is null || _current == _intro ? Quote.LeftOut : Quote.None;
-                return;
-            }
+        // A quoted line goes with the section it stands in, and above the sections only when it is the
+        // tagline: any other quote there says something.
+        private bool IsLeftOut(string quotedText) =>
+            _current is null || (_current == _intro && ItalicLine().IsMatch(quotedText));
 
-            _quote = Quote.Box;
+        private void StartBox(string kind)
+        {
+            _inBox = true;
             _afterBox = _current;
             // What must be read before an upgrade is one of its notes, wherever the box stands. A
             // note or a tip belongs to the text around it.
-            if (box.Groups[1].Value.ToUpperInvariant() is "IMPORTANT" or "WARNING" or "CAUTION")
-                _current = Open(ReleaseSectionKind.Upgrade, null, 2);
+            if (kind.ToUpperInvariant() is "IMPORTANT" or "WARNING" or "CAUTION")
+                _current = Open(ReleaseSectionKind.Upgrade, null, null);
             _current?.Break();
         }
 
         private void EndQuote()
         {
             EndCode();
-            if (_quote == Quote.Box)
+            if (_inBox)
             {
                 _current?.Break();
                 _current = _afterBox;
             }
-            _quote = Quote.None;
+            _inBox = _inQuote = false;
         }
 
         private void AddText(string line)
         {
             var text = line.Trim();
 
-            if (text.StartsWith("```", StringComparison.Ordinal))
+            if (_code is null && FenceLine().Match(text) is { Success: true } fence)
             {
-                if (_code is null)
-                {
-                    _code = [];
-                    _codeIndent = line.Length - line.TrimStart().Length;
-                }
-                else EndCode();
+                _code = [];
+                _fence = fence.Groups[1].Value;
+                _codeIndent = line.Length - line.TrimStart().Length;
                 return;
             }
             if (_code is not null)
             {
+                if (text.StartsWith(_fence, StringComparison.Ordinal) && text.All(c => c == _fence[0]))
+                {
+                    EndCode();
+                    return;
+                }
                 // As far to the left as the block itself, which may stand under an item.
                 var indent = Math.Min(_codeIndent, line.Length - line.TrimStart().Length);
                 _code.Add(line[indent..].TrimEnd());
@@ -182,8 +192,12 @@ public static partial class ReleaseNotesReader
                 ? ReleaseSectionKind.Upgrade
                 : Shown.TryGetValue(heading, out var shown) ? shown : null;
             var leftOut = LeftOut.Contains(heading);
+            // Under a section that is shown a smaller heading only divides it, whatever it says: what
+            // stands under "Dependencies" in the Upgrade Notes is an upgrade note too.
+            var divides = _current is { Kind: not ReleaseSectionKind.Other } section && level > section.Level
+                && (kind != ReleaseSectionKind.Upgrade || section.Kind == ReleaseSectionKind.Upgrade);
 
-            if (_quote == Quote.Box)
+            if (_inQuote || divides)
                 _current?.Add(ReleaseNoteKind.Heading, heading);
             else if (kind is { } known)
             {
@@ -209,15 +223,17 @@ public static partial class ReleaseNotesReader
             }
         }
 
-        // One section of each kind: a box above the upgrade notes and the notes themselves are one.
-        private Section Open(ReleaseSectionKind kind, string? heading, int level)
+        // One section of each kind: a box above the upgrade notes and the notes themselves are one. A
+        // box has no level of its own.
+        private Section Open(ReleaseSectionKind kind, string? heading, int? level)
         {
             var section = kind == ReleaseSectionKind.Other ? null : _sections.Find(s => s.Kind == kind);
             if (section is null)
             {
-                section = new Section(kind, heading, level);
+                section = new Section(kind, heading);
                 _sections.Add(section);
             }
+            section.Level = level ?? section.Level;
             section.Break();
             return section;
         }
@@ -229,7 +245,7 @@ public static partial class ReleaseNotesReader
         }
     }
 
-    private sealed class Section(ReleaseSectionKind kind, string? heading, int level)
+    private sealed class Section(ReleaseSectionKind kind, string? heading)
     {
         private readonly List<ReleaseNote> _notes = [];
         // Whether the next line of text belongs to the last note, or an empty line ended it.
@@ -239,7 +255,8 @@ public static partial class ReleaseNotesReader
 
         public string? Heading => heading;
 
-        public int Level => level;
+        /// <summary>The level of the heading it was last opened by.</summary>
+        public int Level { get; set; }
 
         public void Break() => _open = false;
 
