@@ -128,7 +128,7 @@ For a car with a plug, do this once, as soon as the car has appeared. **Every kW
 
 Percentages and distances do not depend on it, and a hybrid without a plug can skip this.
 
-- **On a full electric car** the size is looked up by its model, and can be wrong. An MG4 EV Urban comes with 43 or 54 kWh, and nothing it sends says which. A model that is not known counts as 72.5 kWh. The setting says **Not set** while the looked-up size is in use.
+- **On a full electric car** the size is looked up by its model, and can be wrong. An MG4 EV Urban comes with 43 or 54 kWh, and nothing it sends says which. A model that is not known counts as 72.5 kWh.
 - **On a plug-in hybrid** there is no energy used in kWh until you fill in the size.
 - **Not sure which battery you have?** Divide the kWh a charger delivered by the part of the battery it filled. 42 kWh from 10 to 99 % is 42 / 0.89 = 47 kWh. About a tenth of that is lost while charging, so this is a 43 kWh battery, not one of 54.
 - **Home Assistant** reads the gateway's own figures, which this setting does not change. Correct those with [`BATTERY_CAPACITY_MAPPING`](CONFIGURATION.md#how-often-the-gateway-asks-the-car) on the gateway.
