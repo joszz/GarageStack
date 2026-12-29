@@ -61,8 +61,13 @@ internal static partial class DemoCars
             [17] = TripPurpose.Private,
         },
         Notes = new Dictionary<long, string> { [4] = "Client meeting" },
-        // The start of the day out to Tilburg and the drive to the coast, starred to find again.
-        Favourites = new HashSet<long> { 12, 19 },
+        // The start of the day out to Tilburg, the drive to the coast, an afternoon in Almere and an
+        // evening in Zaandam, starred to find again: My world's album shows them as stamps.
+        Favourites = new HashSet<long> { 12, 19, 5, 17 },
+        StampTitles = new Dictionary<long, string> { [19] = "First beach of the year", [5] = "Sunday on the water" },
+        StampPhotoTrip = 5,
+        TownNotes = new Dictionary<string, string> { ["ZH|Den Haag"] = "Herring on the pier, then the museum." },
+        TownCollections = new Dictionary<string, string[]> { ["Days out"] = ["ZH|Den Haag", "ZH|Delft", "NB|Breda"] },
         // Utrecht twice and back once (the way back no poll caught), Haarlem there and back.
         FavouriteRoutes =
         [

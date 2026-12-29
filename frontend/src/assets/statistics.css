@@ -123,3 +123,24 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ── The way to My world, after everything else ───────────── */
+
+.world-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--touch-target);
+  margin-top: 1.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.world-link:hover {
+  color: var(--color-primary-light);
+}
+
+.world-link svg:last-child {
+  font-size: 0.7rem;
+}

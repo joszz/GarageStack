@@ -141,6 +141,18 @@ internal sealed class DemoCar
     /// <summary>Trips a visitor finds starred, by id.</summary>
     public IReadOnlySet<long> Favourites { get; init; } = new HashSet<long>();
 
+    /// <summary>What a visitor finds the starred trips called in My world's album, by id; the rest go by their destination.</summary>
+    public IReadOnlyDictionary<long, string> StampTitles { get; init; } = new Dictionary<long, string>();
+
+    /// <summary>The starred trip a visitor finds a photo on.</summary>
+    public long? StampPhotoTrip { get; init; }
+
+    /// <summary>The notes on towns in My world's passport, by province and town ("ZH|Delft").</summary>
+    public IReadOnlyDictionary<string, string> TownNotes { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The collections of towns in My world's passport, by name.</summary>
+    public IReadOnlyDictionary<string, string[]> TownCollections { get; init; } = new Dictionary<string, string[]>();
+
     /// <summary>
     /// The favourite routes a visitor finds saved, from home to where a few of the car's trips go,
     /// so the routes page has runs to compare.

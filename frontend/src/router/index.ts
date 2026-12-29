@@ -59,6 +59,14 @@ const router = createRouter({
       component: () => import('@/views/YearReviewView.vue'),
     },
     {
+      // Where the car has ever been. Reached from Statistics and from a trip with something new; it
+      // has no place in the menu.
+      path: '/my-world',
+      name: 'myWorld',
+      meta: { titleKey: 'world.title' },
+      component: () => import('@/views/MyWorldView.vue'),
+    },
+    {
       path: '/map',
       name: 'map',
       meta: { titleKey: 'nav.map' },

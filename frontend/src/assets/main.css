@@ -70,6 +70,7 @@
   --color-success-text: var(--color-success);
   --color-warning-text: var(--color-warning);
   --color-info-text: var(--color-info);
+  --color-violet-text: #a78bfa;
 
   /* Text on a solid success fill: dark ink on the bright dark-theme green (white read at 2.3:1),
      white on the light theme's deep one. Badges tint instead, see .badge. */
@@ -226,6 +227,7 @@
   --color-warning-text: #b45309;
   --color-danger-text: #b91c1c;
   --color-info-text: #0e7490;
+  --color-violet-text: #6d28d9;
   --color-on-success: #fff;
   --badge-fill: 100%;
   --badge-on: #fff;

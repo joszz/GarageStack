@@ -63,6 +63,193 @@
     },
     "cardFooter": "Feito com GarageStack"
   },
+  "world": {
+    "title": "Meu mundo",
+    "open": "Abrir Meu mundo",
+    "subtitle": "Todos os lugares por onde este carro já passou: o mapa que ele descobriu, um passaporte com um carimbo para cada cidade e um álbum das suas viagens favoritas. Tudo se preenche sozinho com as viagens já salvas.",
+    "tabs": {
+      "map": "Mapa",
+      "passport": "Passaporte",
+      "album": "Álbum"
+    },
+    "empty": "Nenhuma viagem ainda. Seu mundo começa com a primeira.",
+    "reading": "Lendo suas viagens: falta uma. | Lendo suas viagens: faltam {n}.",
+    "lookingUp": "Procurando as cidades por onde você passou. Os carimbos aparecem conforme são encontrados.",
+    "map": {
+      "all": "Tudo",
+      "month": "Novo neste mês",
+      "show": "O que o mapa mostra",
+      "label": "Mapa das áreas exploradas",
+      "areas": "{n} área explorada | {n} áreas exploradas",
+      "newAreas": "{n} área nova neste mês | {n} áreas novas neste mês",
+      "until": "Seu mundo em {date}",
+      "play": "Ver seu mundo crescer",
+      "stop": "Parar",
+      "keyArea": "Explorado, cerca de 1 km² cada",
+      "keyTerritory": "Seu território: onde esteve em {n} dias ou mais"
+    },
+    "badgesTitle": "Insígnias",
+    "badgesEmpty": "Nenhuma ainda. Elas aparecem quando as coisas acontecem.",
+    "badge": {
+      "when": "Quando",
+      "where": "Onde",
+      "before": "Antes do GarageStack",
+      "trip": "Mostrar a viagem"
+    },
+    "ribbon": {
+      "region": "Divisa",
+      "chargeAway": "Fora",
+      "towns": "{n} cidades"
+    },
+    "badges": {
+      "areas1": {
+        "name": "Desbravador",
+        "how": "{n} áreas exploradas."
+      },
+      "areas2": {
+        "name": "Navegador",
+        "how": "{n} áreas exploradas."
+      },
+      "areas3": {
+        "name": "Volta ao mapa",
+        "how": "{n} áreas exploradas."
+      },
+      "distance1": {
+        "name": "Pé na estrada",
+        "how": "{distance} no hodômetro."
+      },
+      "distance2": {
+        "name": "Serra acima",
+        "how": "{distance} no hodômetro."
+      },
+      "distance3": {
+        "name": "Criou asas",
+        "how": "{distance} no hodômetro."
+      },
+      "longTrip": {
+        "name": "Mala no teto",
+        "how": "A primeira viagem com mais de {distance}."
+      },
+      "highest": {
+        "name": "Teto do mundo",
+        "how": "O ponto mais alto em que o carro esteve: {height}."
+      },
+      "coast": {
+        "name": "Nível do mar",
+        "how": "A primeira viagem a uma cidade do litoral."
+      },
+      "region": {
+        "name": "Outro estado",
+        "how": "A primeira viagem que cruzou a divisa."
+      },
+      "chargeAway": {
+        "name": "Tomada amiga",
+        "how": "A primeira recarga longe de casa."
+      },
+      "towns": {
+        "name": "Bem viajado",
+        "how": "{n} cidades visitadas."
+      }
+    },
+    "passport": {
+      "filter": "Quais cidades mostrar",
+      "all": "Todas {n}",
+      "visits": "Visitas {n}",
+      "passages": "Passagens {n}",
+      "empty": "Nenhum carimbo ainda. Eles aparecem quando as cidades das suas viagens são conhecidas, o que depende dos nomes de lugares: Configurações > Mapa.",
+      "none": "Nenhuma cidade aqui ainda.",
+      "visitedStamp": "{town}, visitada uma vez | {town}, visitada em {n} dias",
+      "passedStamp": "{town}, só de passagem"
+    },
+    "collections": {
+      "title": "Coleções",
+      "new": "Nova coleção",
+      "name": "Nome",
+      "namePlaceholder": "Fins de semana na praia",
+      "save": "Salvar",
+      "empty": "Ainda vazia. Abra uma cidade e adicione por lá.",
+      "remove": "Remover coleção",
+      "removeConfirm": "Toque de novo para remover"
+    },
+    "town": {
+      "title": "Cidade",
+      "firstVisit": "Primeira visita",
+      "firstPassed": "Primeira passagem",
+      "last": "Última vez",
+      "visits": "Visitas",
+      "days": "Dias na cidade",
+      "areas": "Áreas exploradas",
+      "mapLabel": "A parte de {town} por onde o carro passou",
+      "kind": "Visita ou passagem",
+      "visit": "Visita",
+      "passage": "Só passagem",
+      "kindAutomatic": "Automático: {kind}. Definido pelo tempo que o carro ficou; escolha uma opção para mudar.",
+      "kindManual": "Você escolheu. Toque de novo para voltar ao tempo que o carro ficou.",
+      "note": "Nota",
+      "notePlaceholder": "O que você fez por lá?",
+      "trips": "Viagens"
+    },
+    "photo": {
+      "add": "Adicionar foto",
+      "replace": "Trocar foto",
+      "remove": "Remover foto",
+      "failed": "Este navegador não consegue usar essa imagem. Tente JPEG ou PNG.",
+      "of": "Sua foto de {place}"
+    },
+    "album": {
+      "title": "Selo",
+      "stamp": "Selo: {title}",
+      "empty": "Favorite uma viagem no registro de viagens e ela vira um selo aqui.",
+      "openLog": "Abrir o registro de viagens",
+      "next": "Favorite uma viagem para guardar aqui",
+      "monthAgo": "Há um mês",
+      "yearsAgo": "Há um ano | Há {n} anos",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Primeira praia do ano",
+      "style": "Estilo",
+      "styleHint": "Novos estilos aparecem quando uma viagem os conquista, e servem em qualquer selo a partir daí.",
+      "stylePhoto": "Sua foto ocupa o lugar do desenho.",
+      "openTrip": "Mostrar a viagem",
+      "takeOut": "Remover dos favoritos",
+      "takeOutHint": "Tira o selo do álbum. A viagem continua no registro."
+    },
+    "styles": {
+      "classic": {
+        "name": "Clássico",
+        "how": "Sempre disponível"
+      },
+      "coast": {
+        "name": "Litoral",
+        "how": "Terminou em uma cidade do litoral"
+      },
+      "mountain": {
+        "name": "Serra",
+        "how": "Subiu ou desceu {height} ou mais"
+      },
+      "night": {
+        "name": "Noite",
+        "how": "A maior parte depois do pôr do sol"
+      },
+      "border": {
+        "name": "Divisa",
+        "how": "Cruzou para outro estado ou região"
+      },
+      "debut": {
+        "name": "Estreia",
+        "how": "A primeira cidade nova do ano"
+      },
+      "reunion": {
+        "name": "Reencontro",
+        "how": "De volta a uma cidade depois de meio ano"
+      }
+    },
+    "news": {
+      "title": "Novidades desta viagem",
+      "firstTime": "Primeira vez em {town}.",
+      "areas": "{n} área nova no seu mapa. | {n} áreas novas no seu mapa.",
+      "badge": "Insígnia: {name}."
+    }
+  },
   "tyreSet": {
     "title": "Pneus do carro",
     "desc": "Com a previsão ativada, uma notificação avisa quando a semana que vem pede pneus de inverno, e de novo pneus de verão na primavera. O botão Instalado nessa notificação define isso para você.",
@@ -1875,6 +2062,18 @@
         "invalidPosition": "A rota precisa de dois extremos no mapa.",
         "invalidRadius": "O raio deve estar entre 50 e 1000 metros.",
         "limitReached": "Um carro pode ter no máximo 20 rotas favoritas."
+      },
+      "world": {
+        "timeZoneUnknown": "O servidor não conhece o fuso horário do seu navegador.",
+        "noteTooLong": "A anotação pode ter no máximo 500 caracteres.",
+        "titleTooLong": "O título pode ter no máximo 40 caracteres.",
+        "styleNotEarned": "Nenhuma viagem conquistou esse estilo ainda.",
+        "photoInvalid": "A foto precisa ser uma imagem JPEG, PNG ou WebP.",
+        "photoTooLarge": "A foto é grande demais.",
+        "collectionNameRequired": "Dê um nome à coleção.",
+        "collectionNameTooLong": "O nome pode ter no máximo 40 caracteres.",
+        "collectionLimitReached": "Um carro pode ter no máximo 30 coleções.",
+        "townUnknown": "Uma destas cidades não é mais conhecida. Recarregue a página."
       },
       "token": {
         "nameRequired": "Dê um nome ao token para reconhecê-lo depois.",

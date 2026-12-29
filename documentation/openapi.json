@@ -8762,6 +8762,1268 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/world": {
+      "get": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Get where the car has been: hexagons of about 1 km², towns, badges and collections. A long history is read a part at a time: ask again while tripsPending is above 0",
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/trips/{tripId}": {
+      "get": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Get what one trip added: new hexagons, new towns and badges. 404 for a hidden trip, which counts nowhere",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "timeZone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldTripNews"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/lookup": {
+      "post": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Look up a few of the towns the car has been in that are not known yet, or only those of one trip. Each takes a second or more; ask again while pending is true and found above 0",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldLookup"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/towns/{townId}": {
+      "put": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Say whether a town was a visit or only passed through, and note something about it. A null kind leaves it to how long the car stayed",
+        "parameters": [
+          {
+            "name": "townId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldTownRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/towns/{townId}/photo": {
+      "put": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Put a photo with a town, in place of the one it has",
+        "parameters": [
+          {
+            "name": "townId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldPhotoSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Remove a town's photo",
+        "parameters": [
+          {
+            "name": "townId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/album": {
+      "get": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Get the album: every starred trip as a stamp, the newest first, and the styles the car's trips have earned",
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldAlbum"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/album/{tripId}": {
+      "put": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Name a trip's stamp and choose its style. A null title shows the town it ended in, a null style the one the trip earned",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldStampRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/album/{tripId}/photo": {
+      "put": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Put a photo on a trip's stamp, in place of the one it has",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldPhotoSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Take the photo off a trip's stamp, which shows its scene again",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/photos/{photoId}": {
+      "get": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Get a photo put with a town or a trip",
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/collections": {
+      "post": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Put towns together under a name",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/world/collections/{id}": {
+      "put": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Rename a collection, or change which towns are in it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "My world"
+        ],
+        "summary": "Remove a collection; its towns stay in the passport",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/rdw": {
       "get": {
         "tags": [
@@ -13643,6 +14905,18 @@
         },
         "description": "The run to skip, by when it starts: the schedule's nextRunUtc, to the minute."
       },
+      "StampStyle": {
+        "enum": [
+          "classic",
+          "coast",
+          "mountain",
+          "night",
+          "border",
+          "debut",
+          "reunion"
+        ],
+        "description": "The scenes a trip's stamp can show. All but the first are earned by a trip that did what the\nscene is of, and can be put on any stamp from then on. The names are the picture files' too."
+      },
       "Stream": {
         "type": "string",
         "format": "binary"
@@ -14201,6 +15475,13 @@
             "format": "double"
           }
         }
+      },
+      "TownVisitKind": {
+        "enum": [
+          "passage",
+          "visit"
+        ],
+        "description": "How the car came to a town."
       },
       "TripDriverRequest": {
         "required": [
@@ -16443,6 +17724,612 @@
             "format": "double"
           }
         }
+      },
+      "WorldAlbum": {
+        "required": [
+          "stamps",
+          "styles"
+        ],
+        "type": "object",
+        "properties": {
+          "stamps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldStamp"
+            }
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StampStyle"
+            }
+          }
+        },
+        "description": "The album: a stamp for every starred trip, the newest first, and the styles they may have."
+      },
+      "WorldArea": {
+        "required": [
+          "q",
+          "r",
+          "firstOn",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "r": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A hexagon the car has been in: its column and row, the day it was first there and on how many days since."
+      },
+      "WorldCollection": {
+        "required": [
+          "id",
+          "name",
+          "townIds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "townIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "description": "Towns the driver put together, by their ids."
+      },
+      "WorldCollectionRequest": {
+        "required": [
+          "name",
+          "townIds"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "At most 40 characters."
+          },
+          "townIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "The towns in it."
+          }
+        },
+        "description": "A collection of towns as saved or changed."
+      },
+      "WorldFeat": {
+        "required": [
+          "kind",
+          "value",
+          "unit",
+          "earnedOn",
+          "tripId",
+          "tripStartedAt",
+          "town"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "What it is for.",
+            "$ref": "#/components/schemas/WorldFeatKind"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The figure on it: how many, how far or how high (in metres). Null for one without a figure.",
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "km or mi for a distance; null for the rest."
+          },
+          "earnedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The day; null when it was before the first trip GarageStack recorded.",
+            "format": "date"
+          },
+          "tripId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The trip that earned it.",
+            "format": "int64"
+          },
+          "tripStartedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When that trip left, which the map finds it by.",
+            "format": "date-time"
+          },
+          "town": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The town or region it was earned in, by name."
+          }
+        },
+        "description": "A badge the car earned."
+      },
+      "WorldFeatKind": {
+        "enum": [
+          "areas",
+          "distance",
+          "longTrip",
+          "highest",
+          "coast",
+          "region",
+          "chargeAway",
+          "towns"
+        ],
+        "description": "What a badge is for."
+      },
+      "WorldLookup": {
+        "required": [
+          "available",
+          "found",
+          "pending"
+        ],
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False when looking up places is switched off for this deployment, so a client can stop asking."
+          },
+          "found": {
+            "type": "integer",
+            "description": "How many answers came in; 0 with Pending means the map service could not be asked just now.",
+            "format": "int32"
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Whether there is more to ask."
+          }
+        },
+        "description": "How a round of looking up towns went."
+      },
+      "WorldPhotoSaved": {
+        "required": [
+          "photoId"
+        ],
+        "type": "object",
+        "properties": {
+          "photoId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "The id of a photo just saved."
+      },
+      "WorldStamp": {
+        "required": [
+          "tripId",
+          "startedAt",
+          "distanceKm",
+          "title",
+          "town",
+          "regionCode",
+          "style",
+          "earnedStyle",
+          "photoId",
+          "notes",
+          "route"
+        ],
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "integer",
+            "description": "The trip.",
+            "format": "int64"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "When it was driven.",
+            "format": "date-time"
+          },
+          "distanceKm": {
+            "type": "number",
+            "description": "How far, as the trip log counts it.",
+            "format": "double"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the driver called it; null shows the town it ended in."
+          },
+          "town": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The town it ended in; null when not known."
+          },
+          "regionCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The code for the postmark: the region's, or the country's where that has no letters."
+          },
+          "style": {
+            "description": "The scene on it.",
+            "$ref": "#/components/schemas/StampStyle"
+          },
+          "earnedStyle": {
+            "description": "The scene the trip earned itself, which it has until the driver chooses another.",
+            "$ref": "#/components/schemas/StampStyle"
+          },
+          "photoId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The driver's photo, shown in place of the scene.",
+            "format": "int32"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The trip's notes from the trip log."
+          },
+          "route": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The route in a few points: latitude, longitude, latitude, ..."
+          }
+        },
+        "description": "A starred trip as a stamp."
+      },
+      "WorldStampRequest": {
+        "required": [
+          "title",
+          "style"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "At most 40 characters; null shows the town the trip ended in."
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "One of the album's styles; null shows the one the trip earned.",
+                "$ref": "#/components/schemas/StampStyle"
+              }
+            ]
+          }
+        },
+        "description": "How a trip's stamp looks."
+      },
+      "WorldTown": {
+        "required": [
+          "id",
+          "name",
+          "region",
+          "regionCode",
+          "countryCode",
+          "regionIndex",
+          "kind",
+          "kindIsManual",
+          "firstOn",
+          "lastOn",
+          "visits",
+          "days",
+          "areaCount",
+          "outline",
+          "note",
+          "photoId",
+          "trips"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The town, for the endpoints that change it.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name, in its own language."
+          },
+          "region": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The state, province or region; null where the country has none."
+          },
+          "regionCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its short code, such as RJ; null when it has none."
+          },
+          "countryCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "ISO 3166-1, in capitals."
+          },
+          "regionIndex": {
+            "type": "integer",
+            "description": "Which of the regions the car has been in this is, in the order it first came there, from 0: what the ink of its stamp goes by.",
+            "format": "int32"
+          },
+          "kind": {
+            "description": "Whether the car visited or only passed through.",
+            "$ref": "#/components/schemas/TownVisitKind"
+          },
+          "kindIsManual": {
+            "type": "boolean",
+            "description": "Whether the driver said so."
+          },
+          "firstOn": {
+            "type": "string",
+            "description": "The day of the first visit, or of passing through first.",
+            "format": "date"
+          },
+          "lastOn": {
+            "type": "string",
+            "description": "The last day the car was there.",
+            "format": "date"
+          },
+          "visits": {
+            "type": "integer",
+            "description": "On how many days it arrived for a visit; 0 for a passage.",
+            "format": "int32"
+          },
+          "days": {
+            "type": "integer",
+            "description": "On how many days it was there at all.",
+            "format": "int32"
+          },
+          "areaCount": {
+            "type": "integer",
+            "description": "How many of its hexagons the car has been in.",
+            "format": "int32"
+          },
+          "outline": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "format": "double"
+                }
+              }
+            },
+            "description": "Its boundary as rings of [latitude, longitude], the largest first; null when the map has none."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The driver's note."
+          },
+          "photoId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The driver's photo.",
+            "format": "int32"
+          },
+          "trips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldTownTrip"
+            },
+            "description": "The newest trips that brought the car there."
+          }
+        },
+        "description": "A town the car has been in."
+      },
+      "WorldTownRequest": {
+        "required": [
+          "kind",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "visit or passage; null leaves it to how long the car stayed.",
+                "$ref": "#/components/schemas/TownVisitKind"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Anything worth remembering, at most 500 characters."
+          }
+        },
+        "description": "What the driver makes of a town."
+      },
+      "WorldTownTrip": {
+        "required": [
+          "id",
+          "startedAt",
+          "distanceKm"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "distanceKm": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "WorldTripNews": {
+        "required": [
+          "newAreas",
+          "newTowns",
+          "feats",
+          "placesPending"
+        ],
+        "type": "object",
+        "properties": {
+          "newAreas": {
+            "type": "integer",
+            "description": "How many hexagons the car had never been in before it.",
+            "format": "int32"
+          },
+          "newTowns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldTown"
+            },
+            "description": "The towns it brought the car to, or through, for the first time."
+          },
+          "feats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldFeat"
+            },
+            "description": "The badges it earned."
+          },
+          "placesPending": {
+            "type": "boolean",
+            "description": "Whether it ran where no town is known yet, for the lookup to find."
+          }
+        },
+        "description": "What one trip added to My world."
+      },
+      "WorldView": {
+        "required": [
+          "gridLatitude",
+          "areas",
+          "towns",
+          "feats",
+          "collections",
+          "tripsPending",
+          "placesPending"
+        ],
+        "type": "object",
+        "properties": {
+          "gridLatitude": {
+            "type": "integer",
+            "description": "The latitude the hexagons are 1 km² at (HexGrid): what turns an area's q and r into a place on the map.",
+            "format": "int32"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldArea"
+            },
+            "description": "Every hexagon the car has been in."
+          },
+          "towns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldTown"
+            },
+            "description": "Every town it has been in, the newest first."
+          },
+          "feats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldFeat"
+            },
+            "description": "The badges it earned, oldest first. One for a distance comes once in kilometres and once in miles."
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldCollection"
+            },
+            "description": "The driver's own groups of towns."
+          },
+          "tripsPending": {
+            "type": "integer",
+            "description": "Trips not read yet: a long history is read a part at a time, so ask again while this is above 0.",
+            "format": "int32"
+          },
+          "placesPending": {
+            "type": "boolean",
+            "description": "Whether the car has been where no town is known yet, for the lookup to find."
+          }
+        },
+        "description": "Where a car has been, as My world shows it."
       }
     },
     "securitySchemes": {
@@ -16540,6 +18427,10 @@
     {
       "name": "Map",
       "description": "Charging stations (Open Charge Map), points of interest, addresses and map matching (OpenStreetMap services), all cached."
+    },
+    {
+      "name": "My world",
+      "description": "Where a car has been: hexagons of about 1 km², towns as passport stamps, badges, and an album of the starred trips. Worked out from the saved trips; only what the driver adds to it (notes, photos, titles, collections) is stored."
     },
     {
       "name": "Notifications",

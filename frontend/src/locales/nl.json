@@ -63,6 +63,193 @@
     },
     "cardFooter": "Gemaakt met GarageStack"
   },
+  "world": {
+    "title": "Mijn wereld",
+    "open": "Mijn wereld openen",
+    "subtitle": "Overal waar deze auto is geweest: de kaart die hij ontdekte, een paspoort met een stempel voor elke plaats, en een album van de ritten die je een ster gaf. Het vult zichzelf met de ritten die al bewaard zijn.",
+    "tabs": {
+      "map": "Kaart",
+      "passport": "Paspoort",
+      "album": "Album"
+    },
+    "empty": "Nog geen ritten. Je wereld begint met de eerste.",
+    "reading": "Je ritten worden gelezen: nog één. | Je ritten worden gelezen: nog {n}.",
+    "lookingUp": "De plaatsen waar je doorheen kwam worden opgezocht. Nieuwe stempels verschijnen vanzelf.",
+    "map": {
+      "all": "Overal",
+      "month": "Nieuw deze maand",
+      "show": "Wat de kaart toont",
+      "label": "Kaart van de verkende gebieden",
+      "areas": "{n} gebied verkend | {n} gebieden verkend",
+      "newAreas": "{n} nieuw gebied deze maand | {n} nieuwe gebieden deze maand",
+      "until": "Jouw wereld op {date}",
+      "play": "Zie je wereld groeien",
+      "stop": "Stoppen",
+      "keyArea": "Verkend, elk ongeveer 1 km²",
+      "keyTerritory": "Jouw terrein: er geweest op {n} dagen of meer"
+    },
+    "badgesTitle": "Speldjes",
+    "badgesEmpty": "Nog geen. Ze verschijnen als er iets gebeurt.",
+    "badge": {
+      "when": "Wanneer",
+      "where": "Waar",
+      "before": "Vóór GarageStack",
+      "trip": "Toon de rit"
+    },
+    "ribbon": {
+      "region": "Grens",
+      "chargeAway": "Op pad",
+      "towns": "{n} plaatsen"
+    },
+    "badges": {
+      "areas1": {
+        "name": "Padvinder",
+        "how": "{n} gebieden verkend."
+      },
+      "areas2": {
+        "name": "Navigator",
+        "how": "{n} gebieden verkend."
+      },
+      "areas3": {
+        "name": "De kaart rond",
+        "how": "{n} gebieden verkend."
+      },
+      "distance1": {
+        "name": "Op weg",
+        "how": "{distance} op de kilometerteller."
+      },
+      "distance2": {
+        "name": "Over de heuvels",
+        "how": "{distance} op de kilometerteller."
+      },
+      "distance3": {
+        "name": "Vleugels gekregen",
+        "how": "{distance} op de kilometerteller."
+      },
+      "longTrip": {
+        "name": "Koffers op het dak",
+        "how": "De eerste rit van meer dan {distance}."
+      },
+      "highest": {
+        "name": "Top van de wereld",
+        "how": "Het hoogste punt waar de auto was: {height}."
+      },
+      "coast": {
+        "name": "Zeeniveau",
+        "how": "De eerste rit naar een plaats aan zee."
+      },
+      "region": {
+        "name": "De grens over",
+        "how": "De eerste rit naar een andere provincie of regio."
+      },
+      "chargeAway": {
+        "name": "Gastvrij stopcontact",
+        "how": "De eerste keer laden buiten de deur."
+      },
+      "towns": {
+        "name": "Bereisd",
+        "how": "{n} plaatsen bezocht."
+      }
+    },
+    "passport": {
+      "filter": "Welke plaatsen tonen",
+      "all": "Alle {n}",
+      "visits": "Bezocht {n}",
+      "passages": "Doorgereden {n}",
+      "empty": "Nog geen stempels. Ze verschijnen zodra de plaatsen van je ritten bekend zijn. Daarvoor zijn plaatsnamen nodig: Instellingen > Kaart.",
+      "none": "Hier nog geen plaatsen.",
+      "visitedStamp": "{town}, één keer bezocht | {town}, bezocht op {n} dagen",
+      "passedStamp": "{town}, doorgereden"
+    },
+    "collections": {
+      "title": "Verzamelingen",
+      "new": "Nieuwe verzameling",
+      "name": "Naam",
+      "namePlaceholder": "Weekenden aan zee",
+      "save": "Opslaan",
+      "empty": "Nog leeg. Open een plaats en voeg die daar toe.",
+      "remove": "Verzameling verwijderen",
+      "removeConfirm": "Tik nogmaals om te verwijderen"
+    },
+    "town": {
+      "title": "Plaats",
+      "firstVisit": "Eerste bezoek",
+      "firstPassed": "Eerste doorreis",
+      "last": "Laatst geweest",
+      "visits": "Bezoeken",
+      "days": "Dagen daar",
+      "areas": "Gebieden verkend",
+      "mapLabel": "Het deel van {town} waar de auto is geweest",
+      "kind": "Bezoek of doorreis",
+      "visit": "Bezoek",
+      "passage": "Doorreis",
+      "kindAutomatic": "Automatisch: {kind}. Afgeleid van hoe lang de auto bleef; kies er een om het te wijzigen.",
+      "kindManual": "Dit koos je zelf. Kies het nogmaals om het weer te laten afhangen van hoe lang de auto bleef.",
+      "note": "Notitie",
+      "notePlaceholder": "Wat deed je daar?",
+      "trips": "Ritten"
+    },
+    "photo": {
+      "add": "Foto toevoegen",
+      "replace": "Foto vervangen",
+      "remove": "Foto verwijderen",
+      "failed": "Deze browser kan die afbeelding niet gebruiken. Probeer een JPEG of PNG.",
+      "of": "Jouw foto van {place}"
+    },
+    "album": {
+      "title": "Postzegel",
+      "stamp": "Postzegel: {title}",
+      "empty": "Geef een rit een ster in de rittenregistratie en die wordt hier een postzegel.",
+      "openLog": "Rittenregistratie openen",
+      "next": "Geef een rit een ster om die hier te bewaren",
+      "monthAgo": "Een maand geleden",
+      "yearsAgo": "Een jaar geleden | {n} jaar geleden",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "Eerste strand van het jaar",
+      "style": "Stijl",
+      "styleHint": "Nieuwe stijlen verschijnen als een rit ze verdient, en passen daarna op elke postzegel.",
+      "stylePhoto": "Jouw foto staat op de plek van de tekening.",
+      "openTrip": "Toon de rit",
+      "takeOut": "Ster weghalen",
+      "takeOutHint": "Haalt de postzegel uit het album. De rit blijft in de rittenregistratie."
+    },
+    "styles": {
+      "classic": {
+        "name": "Klassiek",
+        "how": "Altijd beschikbaar"
+      },
+      "coast": {
+        "name": "Kust",
+        "how": "Eindigde in een plaats aan zee"
+      },
+      "mountain": {
+        "name": "Bergen",
+        "how": "{height} of meer geklommen of gedaald"
+      },
+      "night": {
+        "name": "Nacht",
+        "how": "Vooral na zonsondergang gereden"
+      },
+      "border": {
+        "name": "Grens",
+        "how": "Naar een andere provincie of regio"
+      },
+      "debut": {
+        "name": "Debuut",
+        "how": "De eerste nieuwe plaats van het jaar"
+      },
+      "reunion": {
+        "name": "Weerzien",
+        "how": "Na een half jaar terug in een plaats"
+      }
+    },
+    "news": {
+      "title": "Nieuw op deze rit",
+      "firstTime": "Voor het eerst in {town}.",
+      "areas": "{n} nieuw gebied op je kaart. | {n} nieuwe gebieden op je kaart.",
+      "badge": "Speldje: {name}."
+    }
+  },
   "tyreSet": {
     "title": "Banden op de auto",
     "desc": "Met de voorspellingsstand aan krijg je een melding wanneer de komende week winterbanden vraagt, en in het voorjaar weer zomerbanden. De knop Gemonteerd stelt dat voor je in.",
@@ -1875,6 +2062,18 @@
         "invalidPosition": "De route heeft twee uiteinden op de kaart nodig.",
         "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
         "limitReached": "Een auto kan hoogstens 20 favoriete routes hebben."
+      },
+      "world": {
+        "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server.",
+        "noteTooLong": "De notitie mag hooguit 500 tekens lang zijn.",
+        "titleTooLong": "De titel mag hooguit 40 tekens lang zijn.",
+        "styleNotEarned": "Nog geen rit heeft die stijl verdiend.",
+        "photoInvalid": "De foto moet een JPEG-, PNG- of WebP-afbeelding zijn.",
+        "photoTooLarge": "De foto is te groot.",
+        "collectionNameRequired": "Geef de verzameling een naam.",
+        "collectionNameTooLong": "De naam mag hooguit 40 tekens lang zijn.",
+        "collectionLimitReached": "Een auto kan hooguit 30 verzamelingen hebben.",
+        "townUnknown": "Een van deze plaatsen is niet meer bekend. Laad de pagina opnieuw."
       },
       "token": {
         "nameRequired": "Geef het token een naam, om het later te herkennen.",

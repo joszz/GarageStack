@@ -36,6 +36,7 @@ import ConfirmButton from './ConfirmButton.vue'
 import StatsChartCard from './StatsChartCard.vue'
 import TripRouteMap from './TripRouteMap.vue'
 import DetailFigureList from './DetailFigureList.vue'
+import TripWorldNews from './world/TripWorldNews.vue'
 import { useConnection } from '@/composables/useConnection'
 import { tripGpx, tripGpxFileName } from '@/utils/gpx'
 import { downloadGpx } from '@/utils/download'
@@ -390,6 +391,8 @@ function downloadRoute() {
     </p>
 
     <DetailFigureList :figures="figures" />
+
+    <TripWorldNews v-if="!entry.isHidden" :trip-id="entry.id" />
 
     <StatsChartCard
       v-if="speedChart"

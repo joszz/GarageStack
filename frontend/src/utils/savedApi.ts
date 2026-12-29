@@ -25,6 +25,7 @@ const SAVED_PATHS: readonly RegExp[] = [
   /^\/api\/vehicles\/[^/]+\/(charge-sessions|charge-sessions\/power)$/,
   /^\/api\/vehicles\/[^/]+\/(trips|trips\/latest|trips\/log|trips\/\d+\/editor)$/,
   /^\/api\/vehicles\/[^/]+\/(maintenance|maintenance\/\d+\/log|climate-schedules|commute-places|reminders)$/,
+  /^\/api\/vehicles\/[^/]+\/world(\/album|\/photos\/\d+)?$/,
   /^\/api\/notifications$/,
 ]
 

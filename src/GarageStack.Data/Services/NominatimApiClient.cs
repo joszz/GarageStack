@@ -54,16 +54,44 @@ public sealed class NominatimApiClient(
     {
         if (!IsEnabled) return null;
 
+        var (_, result) = await AskAsync(BuildReverseUrl(lat, lng, precision, language), precision, ct);
+        return result is null ? null : MapResponse(result);
+    }
+
+    /// <summary>
+    /// The town at a coordinate with its boundary, for My world, named in its own language: a town
+    /// carries one name on its stamp whoever looks at it. Null when nothing could be asked just now,
+    /// as for <see cref="ReverseAsync"/>; empty when this one question failed, which the next need
+    /// not; otherwise what <see cref="TownAnswer.Read"/> makes of the answer.
+    /// </summary>
+    public async Task<IReadOnlyList<TownArea>?> TownAtAsync(double lat, double lng, DateTime now, CancellationToken ct = default)
+    {
+        if (!IsEnabled) return null;
+
+        var invariant = CultureInfo.InvariantCulture;
+        // The boundary simplified to a couple of hundred metres: a stamp shows it an inch wide, and
+        // a coastal town's in full runs to megabytes.
+        var url = $"{BaseUrl}/reverse?format=jsonv2&lat={lat.ToString("G9", invariant)}&lon={lng.ToString("G9", invariant)}" +
+                  $"&zoom={GeocodePrecisionPolicy.ZoomFor(GeocodePrecisionPolicy.City)}&addressdetails=1&polygon_geojson=1&polygon_threshold=0.002";
+        var (asked, result) = await AskAsync(url, "town", ct);
+        return !asked ? null
+            : result is null ? []
+            : TownAnswer.Read(result.Error is null ? result.Address : null, result.Name, result.ObjectId, result.GeoJson, lat, lng, now);
+    }
+
+    // What upstream answered, null when the request failed. Not asked at all when the gate was held
+    // or a backoff window was or became open: another question would meet the same.
+    private async Task<(bool Asked, NominatimReverseResponse? Answer)> AskAsync(string url, string what, CancellationToken ct)
+    {
         using var entry = await _gate.TryEnterAsync(GateTimeout, failWhenBackingOff: true, ct);
         if (!entry.Entered)
         {
-            logger.LogDebug("Nominatim refused ({Refusal}), leaving {Precision} lookup unresolved", entry.Refusal, precision);
-            return null;
+            logger.LogDebug("Nominatim refused ({Refusal}), leaving {Precision} lookup unresolved", entry.Refusal, what);
+            return (false, null);
         }
 
         try
         {
-            var url = BuildReverseUrl(lat, lng, precision, language);
             var client = httpClientFactory.CreateClient(HttpClientName);
             using var answer = await _gate.SendAsync(
                 token => client.GetAsync(url, token), MinInterval, honourBackoff: true, RetryAfter429, ct);
@@ -73,20 +101,20 @@ public sealed class NominatimApiClient(
             {
                 logger.LogDebug("Nominatim {Status}, backing off {Seconds}s",
                     (int)response.StatusCode, (int)backoff.TotalSeconds);
-                return null;
+                return (false, null);
             }
 
             response.EnsureSuccessStatusCode();
 
-            var result = await UpstreamJson.ReadAsync<NominatimReverseResponse>(response, MaxResponseBytes, ct);
-            return result is null ? PlaceAddress.Empty : MapResponse(result);
+            return (true, await UpstreamJson.ReadAsync<NominatimReverseResponse>(response, MaxResponseBytes, ct)
+                ?? new NominatimReverseResponse());
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Coordinates stay out of the log: a failing geocoder is worth knowing about, the
             // car's position is not worth writing to disk on every retry.
-            logger.LogWarning(ex, "Nominatim reverse lookup failed for a {Precision} coordinate", precision);
-            return null;
+            logger.LogWarning(ex, "Nominatim reverse lookup failed for a {Precision} coordinate", what);
+            return (true, null);
         }
     }
 
@@ -139,7 +167,14 @@ public sealed class NominatimApiClient(
     private sealed class NominatimReverseResponse
     {
         [JsonPropertyName("display_name")] public string? DisplayName { get; init; }
+        [JsonPropertyName("name")] public string? Name { get; init; }
+        [JsonPropertyName("osm_type")] public string? OsmType { get; init; }
+        [JsonPropertyName("osm_id")] public long? OsmId { get; init; }
+        [JsonPropertyName("geojson")] public JsonElement? GeoJson { get; init; }
         [JsonPropertyName("address")] public Dictionary<string, string>? Address { get; init; }
+
+        /// <summary>What OpenStreetMap calls the object that answered, such as R57963.</summary>
+        [JsonIgnore] public string? ObjectId => OsmId is { } id && OsmType is { Length: > 0 } type ? $"{char.ToUpperInvariant(type[0])}{id}" : null;
 
         // Typed as an element because the field is a plain string on some instances and an
         // object on others; we only ever check whether it is there at all.

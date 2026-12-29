@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225232436_AddClimateScheduleSkip";
+    public override string LastMigrationId => "20261229161002_AddMyWorld";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -184,6 +184,31 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("VehicleId");
 
                 b.ToTable("AutoLockRules");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.ChargeAwaySearch", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("FoundAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("HomeWasSaved")
+                    .HasColumnType("boolean");
+
+                b.Property<double?>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTime>("SearchedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("VehicleId");
+
+                b.ToTable("ChargeAwaySearches");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
@@ -1261,6 +1286,132 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("TelemetrySnapshots");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.TownArea", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("CountryCode")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateTime?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("FetchedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsBox")
+                    .HasColumnType("boolean");
+
+                b.Property<bool?>("IsCoastal")
+                    .HasColumnType("boolean");
+
+                b.Property<double>("MaxLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("MaxLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("MinLatitude")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("MinLongitude")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<string>("OutlineJson")
+                    .HasColumnType("text");
+
+                b.Property<string>("Region")
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<string>("RegionCode")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("TownKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TownKey");
+
+                b.ToTable("TownAreas");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TownCollection", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.PrimitiveCollection<List<string>>("TownKeys")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("TownCollections");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TownMark", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Kind")
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int?>("PhotoId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TownKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId", "TownKey")
+                    .IsUnique();
+
+                b.ToTable("TownMarks");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.Trip", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1412,6 +1563,65 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Trips");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TripKeepsake", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<long>("TripId")
+                    .HasColumnType("bigint");
+
+                b.Property<int?>("PhotoId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Style")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Title")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.HasKey("VehicleId", "TripId");
+
+                b.ToTable("TripKeepsakes");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TripTrace", b =>
+            {
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.Property<long>("TripId")
+                    .HasColumnType("bigint");
+
+                b.PrimitiveCollection<long[]>("Cells")
+                    .IsRequired()
+                    .HasColumnType("bigint[]");
+
+                b.Property<double>("DarkShare")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("HighestM")
+                    .HasColumnType("double precision");
+
+                b.Property<double?>("LowestM")
+                    .HasColumnType("double precision");
+
+                b.PrimitiveCollection<double[]>("Route")
+                    .IsRequired()
+                    .HasColumnType("double precision[]");
+
+                b.Property<string>("Stamp")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.HasKey("VehicleId", "TripId");
+
+                b.ToTable("TripTraces");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.UserSettings", b =>
@@ -1597,6 +1807,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("VehicleTyres");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.WorldPhoto", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<byte[]>("Content")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("VehicleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VehicleId");
+
+                b.ToTable("WorldPhotos");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>
             {
                 b.HasOne("GarageStack.Core.Models.Vehicle", null)
@@ -1604,6 +1844,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("GarageStack.Core.Models.AutoLockRule", "VehicleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.ChargeAwaySearch", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithOne()
+                    .HasForeignKey("GarageStack.Core.Models.ChargeAwaySearch", "VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.ClimateRun", b =>
@@ -1745,6 +1996,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Vehicle");
             });
 
+        modelBuilder.Entity("GarageStack.Core.Models.TownCollection", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TownMark", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
         modelBuilder.Entity("GarageStack.Core.Models.Trip", b =>
             {
                 b.HasOne("GarageStack.Core.Models.VehicleDriver", null)
@@ -1752,6 +2025,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("DriverId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TripKeepsake", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.TripTrace", b =>
+            {
                 b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
                     .WithMany()
                     .HasForeignKey("VehicleId")
@@ -1850,6 +2145,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("LogItem");
+
+                b.Navigation("Vehicle");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.WorldPhoto", b =>
+            {
+                b.HasOne("GarageStack.Core.Models.Vehicle", "Vehicle")
+                    .WithMany()
+                    .HasForeignKey("VehicleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
 
                 b.Navigation("Vehicle");
             });

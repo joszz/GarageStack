@@ -66,6 +66,7 @@ test('renders the statistics charts within the policy', async ({ page, cspViolat
 // The pages the tests above do not open, each up to its heading and something of its own. A page
 // that loads a chunk, a stylesheet or a map nobody else does could break the policy on its own.
 const PAGES = [
+  { path: '/my-world', heading: 'My world', shows: '.world-badge' },
   { path: '/trip-log', heading: 'Trip log', shows: '.status-card' },
   { path: '/charge-history', heading: 'Charge history', shows: '.status-card' },
   { path: '/planner', heading: 'Planner', shows: '.planner-agenda' },

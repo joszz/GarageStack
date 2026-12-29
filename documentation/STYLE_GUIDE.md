@@ -98,6 +98,7 @@ GarageStack is dark first, with a full light theme. Every colour is a custom pro
 | Warning, attention, aging data | `--color-warning` | `--color-warning-text` |
 | Danger, errors, unlocked | `--color-danger` | `--color-danger-text` |
 | Information | `--color-info` | `--color-info-text` |
+| None: a sixth ink for My world's stamps | | `--color-violet-text` |
 
 Text always uses the `-text` token: in the light theme the plain status colours read about 2.3:1 on white. White text on a success fill uses `--color-on-success`. Badges tint their fill (`--badge-fill`) rather than using it solid.
 
@@ -217,6 +218,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it |
 | A panel of tools on a page | `ToolbarPanel` |
 | Cards the user arranges | `EditableCardGrid` |
+| A badge, a town's stamp or a trip's stamp from [My world](features/MY_WORLD.md) | `WorldBadge`, `TownStamp`, `TripStamp`. Their pictures, in `assets/world`, keep their own colours in both themes, as a real pin or postage stamp would; nothing else does |
 | The logo | `BrandLogo` |
 | A car from above, in the user's paints | `CarDrawing`, from the drawings in `assets/cars/` (its `index.ts` says how to add one) |
 

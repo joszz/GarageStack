@@ -732,5 +732,12 @@ const skeletonChartCount = computed(
         </DetailModal>
       </template>
     </template>
+
+    <!-- An extra to come across at the end of the figures, rather than a button beside them. -->
+    <RouterLink v-if="!editMode" class="world-link" :to="{ name: 'myWorld' }">
+      <font-awesome-icon icon="map-location-dot" aria-hidden="true" />
+      <span>{{ t('world.title') }}</span>
+      <font-awesome-icon icon="chevron-right" aria-hidden="true" />
+    </RouterLink>
   </div>
 </template>

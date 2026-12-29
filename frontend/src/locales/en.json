@@ -63,6 +63,193 @@
     },
     "cardFooter": "Made with GarageStack"
   },
+  "world": {
+    "title": "My world",
+    "open": "Open My world",
+    "subtitle": "Everywhere this car has been: the map it has uncovered, a passport with a stamp for each town, and an album of the trips you starred. It fills in by itself from the trips already saved.",
+    "tabs": {
+      "map": "Map",
+      "passport": "Passport",
+      "album": "Album"
+    },
+    "empty": "No trips yet. Your world starts with the first one.",
+    "reading": "Reading your trips: one to go. | Reading your trips: {n} to go.",
+    "lookingUp": "Looking up the towns you have been through. New stamps appear as they are found.",
+    "map": {
+      "all": "Everywhere",
+      "month": "New this month",
+      "show": "What the map shows",
+      "label": "Map of the areas explored",
+      "areas": "{n} area explored | {n} areas explored",
+      "newAreas": "{n} new area this month | {n} new areas this month",
+      "until": "Your world on {date}",
+      "play": "Watch your world grow",
+      "stop": "Stop",
+      "keyArea": "Explored, about 1 km² each",
+      "keyTerritory": "Your home ground: there on {n} days or more"
+    },
+    "badgesTitle": "Badges",
+    "badgesEmpty": "None yet. They turn up as things happen.",
+    "badge": {
+      "when": "When",
+      "where": "Where",
+      "before": "Before GarageStack",
+      "trip": "Show the trip"
+    },
+    "ribbon": {
+      "region": "Border",
+      "chargeAway": "Away",
+      "towns": "{n} towns"
+    },
+    "badges": {
+      "areas1": {
+        "name": "Trailblazer",
+        "how": "{n} areas explored."
+      },
+      "areas2": {
+        "name": "Navigator",
+        "how": "{n} areas explored."
+      },
+      "areas3": {
+        "name": "Round the map",
+        "how": "{n} areas explored."
+      },
+      "distance1": {
+        "name": "On the road",
+        "how": "{distance} on the odometer."
+      },
+      "distance2": {
+        "name": "Over the hills",
+        "how": "{distance} on the odometer."
+      },
+      "distance3": {
+        "name": "Grown wings",
+        "how": "{distance} on the odometer."
+      },
+      "longTrip": {
+        "name": "Bags on the roof",
+        "how": "The first trip of more than {distance}."
+      },
+      "highest": {
+        "name": "Top of the world",
+        "how": "The highest the car has been: {height}."
+      },
+      "coast": {
+        "name": "Sea level",
+        "how": "The first trip to a town by the sea."
+      },
+      "region": {
+        "name": "Across the border",
+        "how": "The first trip into another state or region."
+      },
+      "chargeAway": {
+        "name": "A friendly socket",
+        "how": "The first charge away from home."
+      },
+      "towns": {
+        "name": "Well travelled",
+        "how": "{n} towns visited."
+      }
+    },
+    "passport": {
+      "filter": "Which towns to show",
+      "all": "All {n}",
+      "visits": "Visits {n}",
+      "passages": "Passed through {n}",
+      "empty": "No stamps yet. They appear once the towns on your trips are known, which takes place names: Settings > Map.",
+      "none": "No towns here yet.",
+      "visitedStamp": "{town}, visited once | {town}, visited on {n} days",
+      "passedStamp": "{town}, passed through"
+    },
+    "collections": {
+      "title": "Collections",
+      "new": "New collection",
+      "name": "Name",
+      "namePlaceholder": "Weekends at the coast",
+      "save": "Save",
+      "empty": "Nothing in it yet. Open a town and add it from there.",
+      "remove": "Remove collection",
+      "removeConfirm": "Tap again to remove"
+    },
+    "town": {
+      "title": "Town",
+      "firstVisit": "First visit",
+      "firstPassed": "First passed",
+      "last": "Last there",
+      "visits": "Visits",
+      "days": "Days there",
+      "areas": "Areas explored",
+      "mapLabel": "The part of {town} the car has been in",
+      "kind": "Visit or passing through",
+      "visit": "Visit",
+      "passage": "Passing through",
+      "kindAutomatic": "Automatic: {kind}. Worked out from how long the car stayed; choose one to change it.",
+      "kindManual": "You chose this. Choose it again to leave it to how long the car stayed.",
+      "note": "Note",
+      "notePlaceholder": "What did you do there?",
+      "trips": "Trips"
+    },
+    "photo": {
+      "add": "Add a photo",
+      "replace": "Replace photo",
+      "remove": "Remove photo",
+      "failed": "This browser cannot use that picture. Try a JPEG or PNG.",
+      "of": "Your photo of {place}"
+    },
+    "album": {
+      "title": "Stamp",
+      "stamp": "Stamp: {title}",
+      "empty": "Star a trip in the trip log and it becomes a stamp here.",
+      "openLog": "Open the trip log",
+      "next": "Star a trip to add it here",
+      "monthAgo": "A month ago",
+      "yearsAgo": "A year ago | {n} years ago",
+      "titleLabel": "Title",
+      "titlePlaceholder": "First beach of the year",
+      "style": "Style",
+      "styleHint": "New styles turn up when a trip earns them, and fit any stamp from then on.",
+      "stylePhoto": "Your photo takes the place of the picture.",
+      "openTrip": "Show the trip",
+      "takeOut": "Remove star",
+      "takeOutHint": "Takes the stamp out of the album. The trip stays in the log."
+    },
+    "styles": {
+      "classic": {
+        "name": "Classic",
+        "how": "Always there"
+      },
+      "coast": {
+        "name": "Coast",
+        "how": "Ended in a town by the sea"
+      },
+      "mountain": {
+        "name": "Mountain",
+        "how": "Climbed or came down {height} or more"
+      },
+      "night": {
+        "name": "Night",
+        "how": "Driven mostly after sunset"
+      },
+      "border": {
+        "name": "Border",
+        "how": "Crossed into another state or region"
+      },
+      "debut": {
+        "name": "Debut",
+        "how": "The first new town of the year"
+      },
+      "reunion": {
+        "name": "Reunion",
+        "how": "Back in a town after half a year"
+      }
+    },
+    "news": {
+      "title": "New on this trip",
+      "firstTime": "First time in {town}.",
+      "areas": "{n} new area on your map. | {n} new areas on your map.",
+      "badge": "Badge: {name}."
+    }
+  },
   "tyreSet": {
     "title": "Tyres on the car",
     "desc": "With the forecast on, a notification says when the coming week calls for winter tyres, and for summer tyres again in spring. Its Fitted button sets this for you.",
@@ -1875,6 +2062,18 @@
         "invalidPosition": "The route needs two ends on the map.",
         "invalidRadius": "The radius must be between 50 and 1000 metres.",
         "limitReached": "A car can have at most 20 favourite routes."
+      },
+      "world": {
+        "timeZoneUnknown": "Your browser's time zone is not known to the server.",
+        "noteTooLong": "The note can be at most 500 characters.",
+        "titleTooLong": "The title can be at most 40 characters.",
+        "styleNotEarned": "No trip has earned that style yet.",
+        "photoInvalid": "The photo must be a JPEG, PNG or WebP picture.",
+        "photoTooLarge": "The photo is too large.",
+        "collectionNameRequired": "Give the collection a name.",
+        "collectionNameTooLong": "The name can be at most 40 characters.",
+        "collectionLimitReached": "A car can have at most 30 collections.",
+        "townUnknown": "One of these towns is not known any more. Reload the page."
       },
       "token": {
         "nameRequired": "Give the token a name, to know it by later.",

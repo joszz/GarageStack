@@ -54,7 +54,7 @@ All under **Settings > Data & API**:
 
 | Download | What is in it |
 | --- | --- |
-| **Your data** | Everything GarageStack keeps, as one zip: per car its trips, drivers, maintenance, schedules, places, tyres and every reading (as CSV), and your notifications and settings |
+| **Your data** | Everything GarageStack keeps, as one zip: per car its trips, drivers, maintenance, schedules, places, tyres and every reading (as CSV), and your notifications and settings, and what you added to [My world](MY_WORLD.md) |
 | **Trip log** | A month or a year of trips as a spreadsheet, see [Export](TRIP_LOG.md#export) |
 | **Diagnostics** | A small zip to attach to a bug report, see [Asking for help](../TROUBLESHOOTING.md#asking-for-help) |
 

@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Demo\demo-towns.json" />
+    <EmbeddedResource Include="Demo\demo-photo.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="GarageStack.Tests" />
   </ItemGroup>
 

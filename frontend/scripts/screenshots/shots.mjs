@@ -119,6 +119,10 @@ export const SHOTS = [
   { file: 'statistics-energy', path: '/statistics', prepare: scrollToEnergy, scrolled: true },
   // The year so far: its totals and highlights, the distance per month, the days on the road.
   { file: 'year-review', path: '/year-in-review' },
+  // Everywhere the demo car has been: the map, the towns' stamps and the starred trips.
+  { file: 'my-world', path: '/my-world', prepare: waitForStreets },
+  { file: 'my-world-passport', path: '/my-world#passport' },
+  { file: 'my-world-album', path: '/my-world#album' },
   { file: 'trip-log', path: '/trip-log' },
   { file: 'trip-edit', path: '/trip-log', prepare: openTripEditor },
   {
@@ -524,6 +528,11 @@ async function openTripEditor(page) {
   await settled(page)
   // The map is new here, so its vector basemap starts from nothing: give its tiles time to draw.
   await page.waitForTimeout(5000)
+}
+
+// The streets under My world's areas, which a software GPU is slow to draw at a whole country's zoom.
+async function waitForStreets(page) {
+  await page.waitForTimeout(8000)
 }
 
 // The trip log narrowed to the demo's Home to Utrecht route: its usual time above the totals, and

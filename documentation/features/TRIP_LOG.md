@@ -91,6 +91,8 @@ A trip that should not count can be hidden. It leaves the map, the statistics, t
 On a computer they stand beside the list; on a phone or tablet they open in a dialog.
 
 - **Notes**, for anything worth recording. They save when you leave the field.
+- **New on this trip**: a town the car had never been in, areas new to its map, or a badge, when there are any. See [My world](MY_WORLD.md).
+- **Star** a trip to find it again under **Filters**, and as a stamp in [My world's album](MY_WORLD.md#album).
 - **Speed and height** along the way. GPS height is rough, a few metres either way, and a car that reports none has no height profile.
 - **Fuel and consumption**, on a plain hybrid, from the car's own trip computer. A trip under 1 km shows no consumption. Other cars count energy rather than fuel there, so they show neither.
 - **GPX** saves the route for a route planner, a sports app or geotagging photos.

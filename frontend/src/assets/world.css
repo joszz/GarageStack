@@ -1,0 +1,751 @@
+/* ── My world (MyWorldView) and what a trip added to it (TripWorldNews) ── */
+
+.my-world__tabs {
+  align-self: flex-start;
+  margin-bottom: 1rem;
+}
+
+.world-card {
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.world-card + .world-card {
+  margin-top: 1rem;
+}
+
+/* ── Map ──────────────────────────────────────────────────── */
+
+.world-map__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.world-map__count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.world-map {
+  height: clamp(18rem, 55vh, 38rem);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+}
+
+.world-map__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.world-timeline {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.world-timeline__play {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.world-timeline__label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding-right: 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* Alone in its column it would shrink to nothing: the slider is as wide as the label. */
+.world-timeline__label input[type='range'] {
+  flex: none;
+  width: 100%;
+}
+
+.world-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
+.world-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.world-key__area {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  background: var(--color-primary);
+}
+
+.world-key__area--own {
+  background: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline: 2px solid var(--color-text);
+  outline-offset: -1px;
+}
+
+/* ── Badges ───────────────────────────────────────────────── */
+
+.world-badge {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The pins and their ribbons keep their colours in both themes, as a real pin would: the ribbon's
+   are those of the pictures in assets/world/badges it is drawn over. */
+.world-badge__tails,
+.world-badge__band {
+  fill: #1e3a8a;
+  stroke: #0b1533;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.world-badge__band {
+  fill: #2563eb;
+}
+
+.world-badge__label {
+  fill: #fff;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.2px;
+}
+
+.world-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 42%), 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.world-badges__item,
+.world-stamp-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.world-badges__item:hover,
+.world-stamp-button:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+
+.world-badges__item:focus-visible,
+.world-stamp-button:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.world-badges__item .world-badge {
+  max-width: 8.5rem;
+}
+
+.world-badges__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.badge-detail__badge {
+  max-width: 17rem;
+}
+
+.badge-detail .town-detail__facts {
+  width: 100%;
+}
+
+/* ── Stamps in a passport ─────────────────────────────────── */
+
+/* Six inks, one for each of the car's regions in turn. Each is a text colour, so it reads on a
+   card in either theme. */
+.ink-1 {
+  color: var(--color-primary-light);
+}
+
+.ink-2 {
+  color: var(--color-success-text);
+}
+
+.ink-3 {
+  color: var(--color-danger-text);
+}
+
+.ink-4 {
+  color: var(--color-warning-text);
+}
+
+.ink-5 {
+  color: var(--color-info-text);
+}
+
+.ink-6 {
+  color: var(--color-violet-text);
+}
+
+.town-stamp {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.town-stamp__line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.town-stamp__fill,
+.town-stamp__name,
+.town-stamp__small {
+  fill: currentcolor;
+}
+
+.town-stamp__name,
+.town-stamp__count {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.town-stamp__small {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Arabic, Thai or Hindi letters join up or sit on one another: spacing would take words apart. */
+.town-stamp__text--joined {
+  letter-spacing: normal;
+}
+
+.town-stamp__count {
+  fill: var(--color-surface);
+  letter-spacing: 0;
+}
+
+.town-stamp__outline {
+  fill: currentcolor;
+  fill-opacity: 0.34;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The date runs across the rings, so it covers them with the paper's own colour. */
+.town-stamp__band {
+  fill: var(--color-surface);
+  stroke: currentcolor;
+  stroke-width: 3.5;
+}
+
+.world-passport__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.world-passport__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.world-passport__form .form-control {
+  flex: 1 1 12rem;
+  max-width: 22rem;
+}
+
+.world-passport__stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 45%), 1fr));
+  gap: 0.75rem;
+  align-items: center;
+  list-style: none;
+}
+
+/* Stamps out of view skip layout and paint, so a thousand towns scroll like a few. */
+.world-passport__stamps li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 10rem;
+}
+
+.world-stamp-button--picked {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+/* In type of its own as well: on a phone the letters round a stamp are too small to read. */
+.world-stamp-button__name {
+  max-width: 100%;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ── A town's detail ──────────────────────────────────────── */
+
+.town-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.town-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.town-detail__names {
+  min-width: 0;
+}
+
+.town-detail__name {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.town-detail__stamp {
+  flex: none;
+  width: 7rem;
+}
+
+.town-detail__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.town-detail__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.town-detail__facts dt {
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.town-detail__facts dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.town-detail__part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.town-detail__heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.town-detail__trips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  list-style: none;
+}
+
+.town-detail__trip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  border-radius: var(--field-radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.town-detail__trip:hover {
+  color: var(--color-primary-light);
+}
+
+.town-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--field-radius);
+  background: var(--color-surface-2);
+}
+
+.town-map__ground {
+  fill: var(--color-surface);
+}
+
+.town-map__cells {
+  fill: var(--color-primary);
+  stroke: var(--color-surface);
+  stroke-width: 0.8;
+}
+
+.town-map__outline {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.world-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.world-photo__picture {
+  width: 100%;
+  max-height: 16rem;
+  border-radius: var(--field-radius);
+  object-fit: cover;
+}
+
+.world-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The file field itself is out of sight, so its label shows the focus. */
+.world-photo__actions input:focus-visible + .btn {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.world-photo__button--off {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── The album ────────────────────────────────────────────── */
+
+.trip-stamp {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A postage stamp is printed on white paper whatever the theme, so its colours are its own. */
+.trip-stamp__paper {
+  fill: #fbfdff;
+}
+
+.trip-stamp__shadow {
+  fill: #000;
+  opacity: 0.22;
+}
+
+.trip-stamp__frame {
+  fill: none;
+  stroke: #0b1533;
+  stroke-width: 2.5;
+}
+
+.trip-stamp__title,
+.trip-stamp__distance,
+.trip-stamp__maker {
+  fill: #0b1533;
+  font-weight: 800;
+}
+
+.trip-stamp__distance {
+  fill: #2563eb;
+  font-style: italic;
+  letter-spacing: -0.5px;
+}
+
+.trip-stamp__maker {
+  fill: #475569;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.trip-stamp__route,
+.trip-stamp__route-edge {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trip-stamp__route-edge {
+  stroke: #0b1533;
+  stroke-width: 10;
+}
+
+.trip-stamp--classic .trip-stamp__route {
+  stroke: #2563eb;
+}
+
+.trip-stamp--classic .trip-stamp__route-edge {
+  stroke: #fff;
+}
+
+.trip-stamp--night .trip-stamp__route {
+  stroke: #fcd34d;
+}
+
+.trip-stamp__end {
+  stroke: #0b1533;
+  stroke-width: 3;
+}
+
+.trip-stamp__end--start {
+  fill: var(--route-start);
+}
+
+.trip-stamp__end--finish {
+  fill: var(--route-end);
+}
+
+.trip-stamp__postmark {
+  fill: none;
+  stroke: #0b1533;
+  stroke-width: 2.2;
+  opacity: 0.85;
+}
+
+.trip-stamp__postmark-disc {
+  fill: #fbfdff;
+  fill-opacity: 0.8;
+}
+
+.trip-stamp__postmark-text {
+  fill: #0b1533;
+  stroke: none;
+  font-weight: 800;
+}
+
+.world-album__stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 45%), 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.world-album__stamps .trip-stamp {
+  max-width: 14rem;
+}
+
+/* The next stamp's place, as an empty one. */
+.world-album__next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 12rem;
+  margin: 0.4rem;
+  padding: 1rem;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--field-radius);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.world-album__next svg {
+  color: var(--color-warning);
+  font-size: 1.3rem;
+}
+
+.world-album__memory {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.75rem var(--card-padding);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.world-album__memory:hover {
+  background: var(--color-surface-2);
+}
+
+.world-album__memory:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.world-album__memory-stamp {
+  flex: none;
+  width: 4rem;
+}
+
+.world-album__memory-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stamp-detail {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+}
+
+.stamp-detail__stamp {
+  width: min(16rem, 80%);
+}
+
+.stamp-detail__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.stamp-detail__styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  border: 0;
+}
+
+.stamp-detail__styles legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.stamp-detail__styles:disabled {
+  opacity: 0.5;
+}
+
+.stamp-style {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 2px solid transparent;
+  border-radius: var(--field-radius);
+  cursor: pointer;
+}
+
+.stamp-style img {
+  border-radius: 3px;
+}
+
+.stamp-style--chosen {
+  border-color: var(--color-primary);
+}
+
+.stamp-style:has(:focus-visible) {
+  outline: var(--focus-ring);
+}
+
+.stamp-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── What a trip added, in the trip's details ─────────────── */
+
+.trip-news {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+}
+
+.trip-news .card-title {
+  margin: 0;
+}
+
+.trip-news__pieces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.trip-news__piece {
+  flex: none;
+  width: 5.75rem;
+}
+
+/* The date's band and the count take the paper's colour: here that is this card's. */
+.trip-news .town-stamp__band,
+.trip-news .town-stamp__count {
+  fill: var(--color-surface-2);
+}
+
+.trip-news__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.4rem;
+  min-height: var(--touch-target);
+}

@@ -35,6 +35,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<VehicleDriver> VehicleDrivers => Set<VehicleDriver>();
     public DbSet<VehicleTyres> VehicleTyres => Set<VehicleTyres>();
     public DbSet<LiveTripLink> LiveTripLinks => Set<LiveTripLink>();
+    public DbSet<TripTrace> TripTraces => Set<TripTrace>();
+    public DbSet<TownArea> TownAreas => Set<TownArea>();
+    public DbSet<TownMark> TownMarks => Set<TownMark>();
+    public DbSet<TownCollection> TownCollections => Set<TownCollection>();
+    public DbSet<TripKeepsake> TripKeepsakes => Set<TripKeepsake>();
+    public DbSet<ChargeAwaySearch> ChargeAwaySearches => Set<ChargeAwaySearch>();
+    public DbSet<WorldPhoto> WorldPhotos => Set<WorldPhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -369,6 +376,85 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(r => r.Vehicle)
              .WithMany()
              .HasForeignKey(r => r.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TripTrace>(e =>
+        {
+            e.HasKey(t => new { t.VehicleId, t.TripId });
+            e.Property(t => t.Stamp).HasMaxLength(WorldLimits.StampLength).IsRequired();
+            e.HasOne(t => t.Vehicle)
+             .WithMany()
+             .HasForeignKey(t => t.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TownArea>(e =>
+        {
+            e.HasKey(a => a.Id);
+            e.HasIndex(a => a.TownKey);
+            e.Property(a => a.TownKey).HasMaxLength(WorldLimits.TownKeyMaxLength).IsRequired();
+            e.Property(a => a.Name).HasMaxLength(WorldLimits.NameMaxLength).IsRequired();
+            e.Property(a => a.Region).HasMaxLength(WorldLimits.NameMaxLength);
+            e.Property(a => a.RegionCode).HasMaxLength(WorldLimits.CodeMaxLength);
+            e.Property(a => a.CountryCode).HasMaxLength(WorldLimits.CodeMaxLength);
+        });
+
+        modelBuilder.Entity<TownMark>(e =>
+        {
+            e.HasKey(m => m.Id);
+            e.HasIndex(m => new { m.VehicleId, m.TownKey }).IsUnique();
+            e.Property(m => m.TownKey).HasMaxLength(WorldLimits.TownKeyMaxLength).IsRequired();
+            // Stored by name so the column reads the same in a query or a backup as in the API.
+            e.Property(m => m.Kind).HasConversion<string>().HasMaxLength(8);
+            e.Property(m => m.Note).HasMaxLength(WorldLimits.NoteMaxLength);
+            e.HasOne(m => m.Vehicle)
+             .WithMany()
+             .HasForeignKey(m => m.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TownCollection>(e =>
+        {
+            e.HasKey(c => c.Id);
+            e.HasIndex(c => c.VehicleId);
+            e.Property(c => c.Name).HasMaxLength(WorldLimits.CollectionNameMaxLength).IsRequired();
+            e.HasOne(c => c.Vehicle)
+             .WithMany()
+             .HasForeignKey(c => c.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TripKeepsake>(e =>
+        {
+            e.HasKey(k => new { k.VehicleId, k.TripId });
+            e.Property(k => k.Title).HasMaxLength(WorldLimits.TitleMaxLength);
+            // Stored by name so the column reads the same in a query or a backup as in the API.
+            e.Property(k => k.Style).HasConversion<string>().HasMaxLength(16);
+            e.HasOne(k => k.Vehicle)
+             .WithMany()
+             .HasForeignKey(k => k.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ChargeAwaySearch>(e =>
+        {
+            // One per car, found by it.
+            e.HasKey(s => s.VehicleId);
+            e.HasOne(s => s.Vehicle)
+             .WithOne()
+             .HasForeignKey<ChargeAwaySearch>(s => s.VehicleId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<WorldPhoto>(e =>
+        {
+            e.HasKey(p => p.Id);
+            e.HasIndex(p => p.VehicleId);
+            e.Property(p => p.ContentType).HasMaxLength(WorldLimits.ContentTypeMaxLength).IsRequired();
+            e.HasOne(p => p.Vehicle)
+             .WithMany()
+             .HasForeignKey(p => p.VehicleId)
              .OnDelete(DeleteBehavior.Cascade);
         });
 

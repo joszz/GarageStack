@@ -89,7 +89,7 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
         Task.FromResult<IReadOnlyList<TripPoint>>([]);
 
     public Task<DateTime?> GetFirstGpsFixAtAsync(int vehicleId, CancellationToken ct = default) =>
-        Task.FromResult<DateTime?>(null);
+        Task.FromResult<DateTime?>(DemoCars.For(vehicleId).History.Snapshots[0].RecordedAt);
 
     // Only the Worker's recorder anchors trips, and demo mode runs no Worker.
     public Task<TripPoint?> GetLastGpsFixBeforeAsync(int vehicleId, DateTime before, CancellationToken ct = default) =>

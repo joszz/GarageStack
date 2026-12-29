@@ -63,6 +63,193 @@
     },
     "cardFooter": "Créé avec GarageStack"
   },
+  "world": {
+    "title": "Mon monde",
+    "open": "Ouvrir Mon monde",
+    "subtitle": "Partout où cette voiture est allée\u00A0: la carte qu'elle a dévoilée, un passeport avec un tampon par commune et un album de vos trajets favoris. Il se remplit tout seul avec les trajets déjà enregistrés.",
+    "tabs": {
+      "map": "Carte",
+      "passport": "Passeport",
+      "album": "Album"
+    },
+    "empty": "Aucun trajet pour le moment. Votre monde commence avec le premier.",
+    "reading": "Lecture de vos trajets\u00A0: encore un. | Lecture de vos trajets\u00A0: encore {n}.",
+    "lookingUp": "Recherche des communes que vous avez traversées. Les tampons apparaissent au fur et à mesure.",
+    "map": {
+      "all": "Partout",
+      "month": "Nouveau ce mois-ci",
+      "show": "Ce que montre la carte",
+      "label": "Carte des zones explorées",
+      "areas": "{n} zone explorée | {n} zones explorées",
+      "newAreas": "{n} nouvelle zone ce mois-ci | {n} nouvelles zones ce mois-ci",
+      "until": "Votre monde le {date}",
+      "play": "Voir votre monde grandir",
+      "stop": "Arrêter",
+      "keyArea": "Zone explorée, environ 1 km² chacune",
+      "keyTerritory": "Votre territoire\u00A0: visité {n} jours ou plus"
+    },
+    "badgesTitle": "Insignes",
+    "badgesEmpty": "Aucun pour le moment. Ils arrivent au fil des événements.",
+    "badge": {
+      "when": "Quand",
+      "where": "Où",
+      "before": "Avant GarageStack",
+      "trip": "Voir le trajet"
+    },
+    "ribbon": {
+      "region": "Frontière",
+      "chargeAway": "Ailleurs",
+      "towns": "{n} communes"
+    },
+    "badges": {
+      "areas1": {
+        "name": "Éclaireur",
+        "how": "{n} zones explorées."
+      },
+      "areas2": {
+        "name": "Navigateur",
+        "how": "{n} zones explorées."
+      },
+      "areas3": {
+        "name": "Tour de la carte",
+        "how": "{n} zones explorées."
+      },
+      "distance1": {
+        "name": "En route",
+        "how": "{distance} au compteur."
+      },
+      "distance2": {
+        "name": "Par monts et vaux",
+        "how": "{distance} au compteur."
+      },
+      "distance3": {
+        "name": "Des ailes",
+        "how": "{distance} au compteur."
+      },
+      "longTrip": {
+        "name": "Valises sur le toit",
+        "how": "Le premier trajet de plus de {distance}."
+      },
+      "highest": {
+        "name": "Toit du monde",
+        "how": "Le plus haut où la voiture soit allée\u00A0: {height}."
+      },
+      "coast": {
+        "name": "Niveau de la mer",
+        "how": "Le premier trajet vers une commune en bord de mer."
+      },
+      "region": {
+        "name": "De l'autre côté",
+        "how": "Le premier trajet vers une autre région."
+      },
+      "chargeAway": {
+        "name": "Une prise amie",
+        "how": "La première recharge loin de la maison."
+      },
+      "towns": {
+        "name": "Grand voyageur",
+        "how": "{n} communes visitées."
+      }
+    },
+    "passport": {
+      "filter": "Communes à afficher",
+      "all": "Toutes {n}",
+      "visits": "Visites {n}",
+      "passages": "De passage {n}",
+      "empty": "Aucun tampon pour le moment. Ils apparaissent une fois les communes de vos trajets connues, ce qui demande les noms de lieux\u00A0: Réglages > Carte.",
+      "none": "Aucune commune ici pour le moment.",
+      "visitedStamp": "{town}, visitée une fois | {town}, visitée {n} jours",
+      "passedStamp": "{town}, de passage"
+    },
+    "collections": {
+      "title": "Collections",
+      "new": "Nouvelle collection",
+      "name": "Nom",
+      "namePlaceholder": "Week-ends à la mer",
+      "save": "Enregistrer",
+      "empty": "Encore vide. Ouvrez une commune pour l'y ajouter.",
+      "remove": "Supprimer la collection",
+      "removeConfirm": "Appuyez à nouveau pour supprimer"
+    },
+    "town": {
+      "title": "Commune",
+      "firstVisit": "Première visite",
+      "firstPassed": "Premier passage",
+      "last": "Dernière fois",
+      "visits": "Visites",
+      "days": "Jours sur place",
+      "areas": "Zones explorées",
+      "mapLabel": "La partie de {town} où la voiture est allée",
+      "kind": "Visite ou passage",
+      "visit": "Visite",
+      "passage": "De passage",
+      "kindAutomatic": "Automatique\u00A0: {kind}. Déduit du temps que la voiture y est restée\u00A0; choisissez une option pour changer.",
+      "kindManual": "C'est votre choix. Choisissez-le encore pour revenir au temps passé sur place.",
+      "note": "Note",
+      "notePlaceholder": "Qu'y avez-vous fait\u00A0?",
+      "trips": "Trajets"
+    },
+    "photo": {
+      "add": "Ajouter une photo",
+      "replace": "Changer la photo",
+      "remove": "Retirer la photo",
+      "failed": "Ce navigateur ne peut pas utiliser cette image. Essayez un JPEG ou un PNG.",
+      "of": "Votre photo de {place}"
+    },
+    "album": {
+      "title": "Timbre",
+      "stamp": "Timbre\u00A0: {title}",
+      "empty": "Ajoutez un trajet aux favoris dans le journal des trajets et il devient un timbre ici.",
+      "openLog": "Ouvrir le journal des trajets",
+      "next": "Ajoutez un trajet aux favoris pour le garder ici",
+      "monthAgo": "Il y a un mois",
+      "yearsAgo": "Il y a un an | Il y a {n} ans",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Première plage de l'année",
+      "style": "Style",
+      "styleHint": "De nouveaux styles arrivent quand un trajet les mérite, et vont ensuite sur tous les timbres.",
+      "stylePhoto": "Votre photo prend la place du dessin.",
+      "openTrip": "Voir le trajet",
+      "takeOut": "Retirer des favoris",
+      "takeOutHint": "Sort le timbre de l'album. Le trajet reste dans le journal."
+    },
+    "styles": {
+      "classic": {
+        "name": "Classique",
+        "how": "Toujours disponible"
+      },
+      "coast": {
+        "name": "Côte",
+        "how": "Terminé dans une commune en bord de mer"
+      },
+      "mountain": {
+        "name": "Montagne",
+        "how": "{height} ou plus de montée ou de descente"
+      },
+      "night": {
+        "name": "Nuit",
+        "how": "Surtout après le coucher du soleil"
+      },
+      "border": {
+        "name": "Frontière",
+        "how": "Passé dans une autre région"
+      },
+      "debut": {
+        "name": "Début",
+        "how": "La première nouvelle commune de l'année"
+      },
+      "reunion": {
+        "name": "Retrouvailles",
+        "how": "De retour dans une commune après six mois"
+      }
+    },
+    "news": {
+      "title": "Nouveau sur ce trajet",
+      "firstTime": "Première fois à {town}.",
+      "areas": "{n} nouvelle zone sur votre carte. | {n} nouvelles zones sur votre carte.",
+      "badge": "Insigne\u00A0: {name}."
+    }
+  },
   "tyreSet": {
     "title": "Pneus de la voiture",
     "desc": "Avec la prévision activée, une notification indique quand la semaine à venir demande des pneus hiver, puis des pneus été au printemps. Son bouton Montés règle cela pour vous.",
@@ -1875,6 +2062,18 @@
         "invalidPosition": "L'itinéraire a besoin de deux extrémités sur la carte.",
         "invalidRadius": "Le rayon doit être compris entre 50 et 1000 mètres.",
         "limitReached": "Une voiture peut avoir 20 itinéraires favoris au maximum."
+      },
+      "world": {
+        "timeZoneUnknown": "Le serveur ne connaît pas le fuseau horaire de votre navigateur.",
+        "noteTooLong": "La note peut compter au plus 500 caractères.",
+        "titleTooLong": "Le titre peut compter au plus 40 caractères.",
+        "styleNotEarned": "Aucun trajet n'a encore mérité ce style.",
+        "photoInvalid": "La photo doit être une image JPEG, PNG ou WebP.",
+        "photoTooLarge": "La photo est trop lourde.",
+        "collectionNameRequired": "Donnez un nom à la collection.",
+        "collectionNameTooLong": "Le nom peut compter au plus 40 caractères.",
+        "collectionLimitReached": "Une voiture peut avoir au plus 30 collections.",
+        "townUnknown": "Une de ces communes n'est plus connue. Rechargez la page."
       },
       "token": {
         "nameRequired": "Donnez un nom au jeton, pour le reconnaître plus tard.",

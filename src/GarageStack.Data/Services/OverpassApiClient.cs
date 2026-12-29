@@ -17,6 +17,8 @@ public sealed class OverpassApiClient(
     // The places of one tile: well under a MB in a city, and a self-hosted instance could send anything.
     private const long MaxResponseBytes = 16 * 1024 * 1024;
 
+    private const int MaxCoastPolygonPoints = 80;
+
     // Singleton-level gate: serializes all Overpass requests so we never fire two in parallel.
     private readonly UpstreamRateGate _gate = new();
 
@@ -147,6 +149,41 @@ public sealed class OverpassApiClient(
             .ToList() ?? [];
     }
 
+    /// <summary>
+    /// Whether the sea coast runs through a boundary, for My world: a ring of [latitude, longitude].
+    /// Null when we could not ask, as for <see cref="FetchAsync"/>, so the caller asks again later.
+    /// </summary>
+    public async Task<bool?> HasCoastlineAsync(IReadOnlyList<double[]> ring, CancellationToken ct = default)
+    {
+        // Overpass reads the boundary out of the query, so it goes in with fewer points than a stamp shows.
+        var step = Math.Max(1, (int)Math.Ceiling(ring.Count / (double)MaxCoastPolygonPoints));
+        var polygon = string.Join(' ', ring.Where((_, i) => i % step == 0)
+            .Select(p => FormattableString.Invariant($"{p[0]:F3} {p[1]:F3}")));
+        var query = $"[out:json][timeout:20];way[\"natural\"=\"coastline\"](poly:\"{polygon}\");out ids 1;";
+
+        using var entry = await _gate.TryEnterAsync(ForegroundGateTimeout, failWhenBackingOff: true, ct);
+        if (!entry.Entered) return null;
+        try
+        {
+            using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("data", query)]);
+            using var answer = await _gate.SendAsync(
+                token => httpClientFactory.CreateClient(HttpClientName).PostAsync(options.BaseUrl, content, token),
+                ForegroundMinInterval, honourBackoff: false, ForegroundRetryAfter429, ct);
+            if (answer.Backoff is not null) return null;
+            answer.Response.EnsureSuccessStatusCode();
+            return await UpstreamJson.ReadAsync<OverpassResponse>(answer.Response, MaxResponseBytes, ct) is { } result
+                // Out of time or memory, Overpass answers 200 with nothing in it and says so in a remark.
+                && result.Remark?.Contains("error", StringComparison.OrdinalIgnoreCase) != true
+                ? result.Elements.Length > 0
+                : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Overpass coastline lookup failed");
+            return null;
+        }
+    }
+
     // Tile (cellLat, cellLng) covers [cellLat/2, (cellLat+1)/2) degrees, see TileHelper.CellOf.
     private static string BuildBbox(int cellLat, int cellLng) =>
         FormattableString.Invariant($"({cellLat / 2.0},{cellLng / 2.0},{(cellLat + 1) / 2.0},{(cellLng + 1) / 2.0})");
@@ -197,6 +234,7 @@ public sealed class OverpassApiClient(
 
     private sealed class OverpassResponse
     {
+        [JsonPropertyName("remark")] public string? Remark { get; init; }
         [JsonPropertyName("elements")] public OverpassElement[] Elements { get; init; } = [];
     }
 

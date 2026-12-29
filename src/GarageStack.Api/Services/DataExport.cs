@@ -20,6 +20,7 @@ internal sealed class DataExport(
     ICommutePlaceRepository places,
     IVehicleDriverRepository drivers,
     IVehicleTyresRepository tyres,
+    IWorldRepository world,
     INotificationRepository notifications,
     IUserSettingsRepository settings,
     IPhoneFusionRepository phones,
@@ -57,6 +58,8 @@ internal sealed class DataExport(
                 ["vehicles/{vin}/phone-trackers.json"] = "Linked Dawarich trackers, without credentials",
                 ["vehicles/{vin}/phone-positions.json"] = "Positions the installed app sent from a phone in the last 30 days",
                 ["vehicles/{vin}/routes/{id}.json"] = "Saved route points including phone points and the original route when edited",
+                ["vehicles/{vin}/my-world.json"] = "What you added to My world: notes and photos of towns, collections, and the titles, styles and photos of the album",
+                ["vehicles/{vin}/my-world/{id}.jpg"] = "Those photos, by the id my-world.json names (.png and .webp too)",
                 ["vehicles/{vin}/telemetry.csv"] = "Every telemetry row, oldest first, as recorded",
             },
         }, ct);
@@ -176,6 +179,21 @@ internal sealed class DataExport(
                 tyreSet.FittedAt,
                 tyreSet.LogItemId,
             }, ct);
+
+            await ZipExport.WriteJsonAsync(zip, $"{folder}/my-world.json", new
+            {
+                // A town by its country, region and name, and what OpenStreetMap calls its boundary.
+                towns = (await world.ListMarksAsync(car.Id, ct)).Select(m => new { Town = m.TownKey, m.Kind, m.Note, m.PhotoId }),
+                collections = (await world.ListCollectionsAsync(car.Id, ct)).Select(c => new { c.Name, Towns = c.TownKeys }),
+                album = (await world.ListKeepsakesAsync(car.Id, ct)).Select(k => new { k.TripId, k.Title, k.Style, k.PhotoId }),
+            }, ct);
+            // One at a time, so a full album is never in memory at once.
+            foreach (var id in await world.ListPhotoIdsAsync(car.Id, ct))
+            {
+                if (await world.GetPhotoAsync(car.Id, id, ct) is not { } photo) continue;
+                var extension = photo.ContentType == "image/jpeg" ? "jpg" : photo.ContentType["image/".Length..];
+                await ZipExport.WriteBytesAsync(zip, $"{folder}/my-world/{id}.{extension}", photo.Content, ct);
+            }
 
             await ZipExport.WriteCsvAsync(zip, $"{folder}/telemetry.csv", ZipExport.TelemetryColumns, telemetry.StreamAllAsync(car.Id, ct: ct), ct);
         }

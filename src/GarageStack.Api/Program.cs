@@ -103,6 +103,7 @@ try
     builder.Services.AddScoped<GeocodeService>();
     builder.Services.AddScoped<TripPlaceService>();
     builder.Services.AddScoped<MapMatchService>();
+    builder.Services.AddScoped<WorldService>();
     builder.Services.AddScoped<DataExport>();
     builder.Services.AddScoped<DiagnosticsExport>();
     builder.Services.AddSingleton(sp => LogDirectories.From(sp.GetRequiredService<IConfiguration>()));
@@ -210,6 +211,7 @@ try
     app.MapVehicleTyresEndpoints();
     app.MapLiveTripEndpoints();
     app.MapFavouriteRouteEndpoints();
+    app.MapWorldEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();
     app.MapPhonePositionEndpoints();

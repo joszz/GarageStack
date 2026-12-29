@@ -74,6 +74,9 @@ public static class DemoSeeder
                 && n.Category == NotificationCategories.ChargingComplete, ct))
             await SeedHsPhevChargedAsync(db, ct);
 
+        if (!await db.TownAreas.AnyAsync(ct))
+            await DemoWorld.SeedAsync(db, vehicles, ct);
+
         if (!await db.Reminders.AnyAsync(ct))
             await SeedRemindersAsync(db, ct);
 

@@ -93,6 +93,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChargeUseSource, TripChargeUseSource>();
         services.AddScoped<FrostDefrostBooker>();
         services.AddScoped<IFavouriteRouteRepository, FavouriteRouteRepository>();
+        services.AddScoped<IWorldRepository, WorldRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();

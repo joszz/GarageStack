@@ -89,6 +89,7 @@ internal static class ApiReferenceText
         ["Live trip links"] = "Addresses that show one drive of a car on a map to anyone who has them, and end with the drive. Made and stopped while signed in; the page reads them without signing in, by the token in a header.",
         ["Commute places"] = "Home, work and other places, each other place with a purpose. Trips between home and work are labelled as commutes, and trips to and from other places take their purpose, unless someone chose one.",
         ["Favourite routes"] = "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared.",
+        ["My world"] = "Where a car has been: hexagons of about 1 km², towns as passport stamps, badges, and an album of the starred trips. Worked out from the saved trips; only what the driver adds to it (notes, photos, titles, collections) is stored.",
         ["RDW"] = "The Dutch registration: APK, insurance and recalls. Answers 404 `rdw.disabled` unless RDW_ENABLED is set.",
         ["Dawarich"] = "Phone GPS from Dawarich, merged into trips. Answers 404 `dawarich.disabled` unless Dawarich is configured.",
         ["Phone GPS"] = "Positions the installed app records on a phone in the car while it is open on screen, merged into trips like Dawarich's. Kept 30 days. Needs a signed-in session.",

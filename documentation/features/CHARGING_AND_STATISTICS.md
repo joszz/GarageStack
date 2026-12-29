@@ -49,6 +49,8 @@ The cards can be dragged into another order, and switched off one by one.
 - **Consumption by outside temperature** shows how much more the car uses in winter: L/100 km on a plain hybrid, kWh/100 km on a plug-in car, in steps of five degrees. A bar needs at least 5 km of driving, so a longer period fills more of them. An MG4 EV Urban often sends 0 °C while parked without having measured it; that is left out here and for the climate schedules, unless the reading before it was below 10 °C.
 - **12V battery** shows the lowest voltage of each day with the engine off, against the warning level. While driving, the car holds it near 14 V, which says nothing about the battery.
 
+At the end of the page, a link opens [My world](MY_WORLD.md): everywhere the car has ever been.
+
 ## Year in review
 
 ![The year in review: the year's distance, trips, driving time and days driven, its longest trip, busiest month, favourite day and most days in a row, above the distance per month as bars and the days the car was on the road](../screenshots/desktop-year-review.webp)

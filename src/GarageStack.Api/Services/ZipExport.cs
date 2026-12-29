@@ -65,6 +65,13 @@ internal static class ZipExport
         await JsonSerializer.SerializeAsync(entry, value, Json, ct);
     }
 
+    /// <summary>A file as it is; stored rather than compressed again, which a photo gains nothing from.</summary>
+    public static async Task WriteBytesAsync(ZipArchive zip, string name, byte[] content, CancellationToken ct)
+    {
+        await using var entry = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
+        await entry.WriteAsync(content, ct);
+    }
+
     /// <summary>The rows as a CSV entry: a header of the column names, then a line per row.</summary>
     public static async Task WriteCsvAsync<T>(
         ZipArchive zip, string name, IReadOnlyList<PropertyInfo> columns, IAsyncEnumerable<T> rows, CancellationToken ct)
