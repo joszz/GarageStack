@@ -75,6 +75,9 @@
     "empty": "Todavía no hay viajes. Tu mundo empieza con el primero.",
     "reading": "Leyendo tus viajes: queda uno. | Leyendo tus viajes: quedan {n}.",
     "lookingUp": "Buscando las poblaciones por las que has pasado. Los sellos aparecen a medida que se encuentran.",
+    "fewer": "Mostrar menos",
+    "moreTowns": "Una población más | {n} poblaciones más",
+    "moreBadges": "Una insignia más | {n} insignias más",
     "map": {
       "all": "Todo",
       "month": "Nuevo este mes",
@@ -85,11 +88,22 @@
       "until": "Tu mundo el {date}",
       "play": "Ver crecer tu mundo",
       "stop": "Parar",
-      "keyArea": "Zona explorada, cerca de 1 km² cada una",
+      "keyArea": "Donde ha estado el coche: cada hexágono es de unos {n} km²",
       "keyTerritory": "Tu territorio: donde ha estado {n} días o más"
     },
     "badgesTitle": "Insignias",
     "badgesEmpty": "Ninguna todavía. Aparecen cuando pasan cosas.",
+    "badgesShow": {
+      "label": "Qué insignias mostrar",
+      "all": "Todas",
+      "road": "Carretera",
+      "places": "Lugares"
+    },
+    "badgesSort": {
+      "change": "Cambiar el orden",
+      "newest": "Más recientes",
+      "oldest": "Más antiguas"
+    },
     "badge": {
       "when": "Cuándo",
       "where": "Dónde",
@@ -183,11 +197,13 @@
       "kind": "Visita o de paso",
       "visit": "Visita",
       "passage": "De paso",
-      "kindAutomatic": "Automático: {kind}. Se deduce de cuánto se quedó el coche; elige una opción para cambiarlo.",
-      "kindManual": "Lo elegiste tú. Elígelo otra vez para volver a lo que duró la parada.",
+      "kindAutomatic": "Según cuánto se quedó el coche: {kind}.",
+      "kindManual": "Lo elegiste tú. Automático vuelve a lo que duró la parada.",
       "note": "Nota",
       "notePlaceholder": "¿Qué hiciste allí?",
-      "trips": "Viajes"
+      "trips": "Viajes",
+      "automatic": "Automático",
+      "allTrips": "Mostrar el viaje | Mostrar los {n} viajes"
     },
     "photo": {
       "add": "Añadir foto",

@@ -75,6 +75,9 @@
     "empty": "Nenhuma viagem ainda. Seu mundo começa com a primeira.",
     "reading": "Lendo suas viagens: falta uma. | Lendo suas viagens: faltam {n}.",
     "lookingUp": "Procurando as cidades por onde você passou. Os carimbos aparecem conforme são encontrados.",
+    "fewer": "Mostrar menos",
+    "moreTowns": "Mais uma cidade | Mais {n} cidades",
+    "moreBadges": "Mais uma insígnia | Mais {n} insígnias",
     "map": {
       "all": "Tudo",
       "month": "Novo neste mês",
@@ -85,11 +88,22 @@
       "until": "Seu mundo em {date}",
       "play": "Ver seu mundo crescer",
       "stop": "Parar",
-      "keyArea": "Explorado, cerca de 1 km² cada",
+      "keyArea": "Por onde o carro passou: cada hexágono tem cerca de {n} km²",
       "keyTerritory": "Seu território: onde esteve em {n} dias ou mais"
     },
     "badgesTitle": "Insígnias",
     "badgesEmpty": "Nenhuma ainda. Elas aparecem quando as coisas acontecem.",
+    "badgesShow": {
+      "label": "Quais insígnias mostrar",
+      "all": "Todas",
+      "road": "Estrada",
+      "places": "Lugares"
+    },
+    "badgesSort": {
+      "change": "Mudar a ordem",
+      "newest": "Mais recentes",
+      "oldest": "Mais antigas"
+    },
     "badge": {
       "when": "Quando",
       "where": "Onde",
@@ -183,11 +197,13 @@
       "kind": "Visita ou passagem",
       "visit": "Visita",
       "passage": "Só passagem",
-      "kindAutomatic": "Automático: {kind}. Definido pelo tempo que o carro ficou; escolha uma opção para mudar.",
-      "kindManual": "Você escolheu. Toque de novo para voltar ao tempo que o carro ficou.",
+      "kindAutomatic": "Pelo tempo que o carro ficou: {kind}.",
+      "kindManual": "Você escolheu. Automático volta a usar o tempo que o carro ficou.",
       "note": "Nota",
       "notePlaceholder": "O que você fez por lá?",
-      "trips": "Viagens"
+      "trips": "Viagens",
+      "automatic": "Automático",
+      "allTrips": "Mostrar a viagem | Mostrar todas as {n} viagens"
     },
     "photo": {
       "add": "Adicionar foto",

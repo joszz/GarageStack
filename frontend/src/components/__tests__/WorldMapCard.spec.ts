@@ -60,6 +60,7 @@ describe('WorldMapCard', () => {
 
   it('names the home ground only for a car that has one', async () => {
     const wrapper = mountCard()
+    expect(wrapper.find('.world-key').text()).toContain('each hexagon is about 1 km²')
     expect(wrapper.find('.world-key').text()).toContain('Your home ground')
     await wrapper.setProps({ world: world({ areas: [world().areas[1]!] }) })
     expect(wrapper.find('.world-key').text()).not.toContain('Your home ground')

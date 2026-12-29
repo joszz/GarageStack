@@ -6,7 +6,8 @@ import { fitLetters, inkOf, seedOf, shapePath, stampLetters, wornSpots } from '@
 
 // A town as a rubber stamp in a passport: a plain rectangle for one the car drove through, a round
 // one with the town's own outline for a visit, and with a scalloped edge and a count once it came
-// back. One ink, with a few worn spots and a tilt that stay the same for the same town.
+// back. Two inks, one for the lines and one for the town itself, with a few worn spots and a tilt that
+// stay the same for the same town.
 const props = defineProps<{ town: WorldTown }>()
 
 const id = useId()
@@ -14,7 +15,7 @@ const { stampDay, country } = useWorldText()
 
 const isVisit = computed(() => props.town.kind === 'visit')
 const cameBack = computed(() => props.town.visits > 1)
-const ink = computed(() => inkOf(props.town.regionIndex))
+const ink = computed(() => inkOf(props.town.inkIndex))
 
 const name = computed(() => stampLetters(props.town.name, props.town.countryCode))
 const date = computed(() => stampDay(props.town.firstOn))
@@ -87,6 +88,8 @@ const STAR = 'M0 -8L2.3 -2.7L8 -2.2L3.7 1.6L5 7.2L0 4.2L-5 7.2L-3.7 1.6L-8 -2.2L
       <g :mask="`url(#${id}-worn)`">
         <path v-if="cameBack" class="town-stamp__line" :d="SCALLOPS" stroke-width="3.5" />
         <g :transform="cameBack ? 'scale(.93)' : undefined">
+          <circle class="town-stamp__ring" r="76" />
+          <circle class="town-stamp__middle" r="62" />
           <circle class="town-stamp__line" r="98" stroke-width="5" />
           <circle class="town-stamp__line" r="90" stroke-width="1.8" />
           <circle class="town-stamp__line" r="62" stroke-width="1.8" />
@@ -106,8 +109,8 @@ const STAR = 'M0 -8L2.3 -2.7L8 -2.2L3.7 1.6L5 7.2L0 4.2L-5 7.2L-3.7 1.6L-8 -2.2L
           >
             <textPath :href="`#${id}-under`" startOffset="50%">{{ below.text }}</textPath>
           </text>
-          <path class="town-stamp__fill" :d="STAR" transform="translate(-77 4) scale(.75)" />
-          <path class="town-stamp__fill" :d="STAR" transform="translate(77 4) scale(.75)" />
+          <path class="town-stamp__star" :d="STAR" transform="translate(-77 4) scale(.9)" />
+          <path class="town-stamp__star" :d="STAR" transform="translate(77 4) scale(.9)" />
           <path v-if="outline" class="town-stamp__outline" :d="outline" />
           <!-- No boundary on the map: a compass star instead. -->
           <path
@@ -116,35 +119,42 @@ const STAR = 'M0 -8L2.3 -2.7L8 -2.2L3.7 1.6L5 7.2L0 4.2L-5 7.2L-3.7 1.6L-8 -2.2L
             :d="STAR"
             transform="translate(0 -20) scale(3.4)"
           />
-          <rect class="town-stamp__band" x="-104" y="21" width="208" height="29" rx="3" />
-          <text class="town-stamp__name" text-anchor="middle" y="42.5" font-size="19.5">
-            {{ date }}
-          </text>
         </g>
-        <g v-if="cameBack" transform="translate(85 -84)">
-          <circle class="town-stamp__band" r="27" />
-          <circle class="town-stamp__fill" r="21.5" />
-          <text
-            class="town-stamp__count"
-            text-anchor="middle"
-            y="7"
-            :font-size="town.visits > 99 ? 14 : 19"
-          >
-            {{ town.visits }}×
-          </text>
-        </g>
+      </g>
+      <!-- Not worn: the spots would read as marks in the date. -->
+      <g :transform="cameBack ? 'scale(.93)' : undefined">
+        <rect class="town-stamp__band" x="-104" y="21" width="208" height="29" rx="3" />
+        <text class="town-stamp__date" text-anchor="middle" y="42.5" font-size="19.5">
+          {{ date }}
+        </text>
+      </g>
+      <g v-if="cameBack" transform="translate(85 -84)">
+        <circle class="town-stamp__count-edge" r="27" />
+        <circle class="town-stamp__star" r="22.5" />
+        <text
+          class="town-stamp__count"
+          text-anchor="middle"
+          y="7"
+          :font-size="town.visits > 99 ? 14 : 19"
+        >
+          {{ town.visits }}×
+        </text>
       </g>
     </g>
 
     <g v-else :transform="`rotate(${tilt / 2})`">
       <g :mask="`url(#${id}-worn)`">
         <path
-          class="town-stamp__line"
+          class="town-stamp__line town-stamp__line--tinted"
           d="M-92 -46H92L108 -30V30L92 46H-92L-108 30V-30Z"
           stroke-width="3.5"
         />
         <path class="town-stamp__line" d="M-86 -22H-18M18 -22H86" stroke-width="1.8" />
-        <path class="town-stamp__line" d="M-12 -22H10M3 -29L11 -22L3 -15" stroke-width="3.5" />
+        <path
+          class="town-stamp__line town-stamp__line--arrow"
+          d="M-12 -22H10M3 -29L11 -22L3 -15"
+          stroke-width="4"
+        />
         <text class="town-stamp__small" text-anchor="middle" x="-52" y="-28.5" font-size="11">
           {{ town.countryCode }}
         </text>

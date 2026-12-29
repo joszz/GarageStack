@@ -75,6 +75,9 @@
     "empty": "Ainda não há viagens. O seu mundo começa com a primeira.",
     "reading": "A ler as suas viagens: falta uma. | A ler as suas viagens: faltam {n}.",
     "lookingUp": "A procurar as localidades por onde passou. Os carimbos aparecem à medida que são encontrados.",
+    "fewer": "Mostrar menos",
+    "moreTowns": "Mais uma localidade | Mais {n} localidades",
+    "moreBadges": "Mais uma insígnia | Mais {n} insígnias",
     "map": {
       "all": "Tudo",
       "month": "Novo neste mês",
@@ -85,11 +88,22 @@
       "until": "O seu mundo em {date}",
       "play": "Ver o seu mundo crescer",
       "stop": "Parar",
-      "keyArea": "Explorado, cerca de 1 km² cada",
+      "keyArea": "Por onde o carro passou: cada hexágono tem cerca de {n} km²",
       "keyTerritory": "O seu território: onde esteve {n} dias ou mais"
     },
     "badgesTitle": "Insígnias",
     "badgesEmpty": "Ainda nenhuma. Aparecem quando as coisas acontecem.",
+    "badgesShow": {
+      "label": "Que insígnias mostrar",
+      "all": "Todas",
+      "road": "Estrada",
+      "places": "Lugares"
+    },
+    "badgesSort": {
+      "change": "Alterar a ordem",
+      "newest": "Mais recentes",
+      "oldest": "Mais antigas"
+    },
     "badge": {
       "when": "Quando",
       "where": "Onde",
@@ -183,11 +197,13 @@
       "kind": "Visita ou passagem",
       "visit": "Visita",
       "passage": "Só passagem",
-      "kindAutomatic": "Automático: {kind}. Definido pelo tempo que o carro ficou; escolha uma opção para alterar.",
-      "kindManual": "Foi escolha sua. Toque de novo para voltar ao tempo que o carro ficou.",
+      "kindAutomatic": "Pelo tempo que o carro ficou: {kind}.",
+      "kindManual": "Foi escolha sua. Automático volta a usar o tempo que o carro ficou.",
       "note": "Nota",
       "notePlaceholder": "O que fez por lá?",
-      "trips": "Viagens"
+      "trips": "Viagens",
+      "automatic": "Automático",
+      "allTrips": "Mostrar a viagem | Mostrar todas as {n} viagens"
     },
     "photo": {
       "add": "Adicionar foto",

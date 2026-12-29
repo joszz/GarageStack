@@ -133,9 +133,13 @@ public sealed class WorldMap
     public IReadOnlyList<WorldTown> Towns(IEnumerable<TownMark> marks)
     {
         var byKey = marks.ToDictionary(m => m.TownKey, StringComparer.Ordinal);
+        // Counted from the first town on, so a stamp keeps its inks as new ones come in.
+        var stamped = new Dictionary<TownVisitKind, int>();
         return [.. _towns.Values
             .Select(t => ToTown(t, byKey.GetValueOrDefault(t.Key)))
-            .OrderByDescending(t => t.FirstOn).ThenByDescending(t => t.Id)];
+            .OrderBy(t => t.FirstOn).ThenBy(t => t.Id)
+            .Select(t => t with { InkIndex = (stamped[t.Kind] = stamped.GetValueOrDefault(t.Kind, -1) + 1) })
+            .Reverse()];
     }
 
     /// <summary>The badges, oldest first.</summary>
@@ -315,7 +319,7 @@ public sealed class WorldMap
         var first = kind == TownVisitKind.Visit && visits.Count > 0 ? DayOf(visits[0].From) : town.Days.Min;
         return new WorldTown(
             town.AreaId, town.Area.Name, town.Area.Region, town.Area.RegionCode, town.Area.CountryCode,
-            _regions[RegionKey(town.Area)],
+            InkIndex: 0,
             kind, mark?.Kind is not null,
             first, town.Days.Max,
             kind == TownVisitKind.Visit ? Math.Max(1, visits.Select(v => DayOf(v.From)).Distinct().Count()) : 0,

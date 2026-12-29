@@ -31,7 +31,7 @@ const paths = computed(() => {
   <svg
     v-if="paths"
     class="town-map"
-    :class="inkOf(town.regionIndex)"
+    :class="inkOf(town.inkIndex)"
     viewBox="0 0 320 200"
     role="img"
     :aria-label="t('world.town.mapLabel', { town: town.name })"

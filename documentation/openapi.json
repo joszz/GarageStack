@@ -18064,7 +18064,7 @@
           "region",
           "regionCode",
           "countryCode",
-          "regionIndex",
+          "inkIndex",
           "kind",
           "kindIsManual",
           "firstOn",
@@ -18109,9 +18109,9 @@
             ],
             "description": "ISO 3166-1, in capitals."
           },
-          "regionIndex": {
+          "inkIndex": {
             "type": "integer",
-            "description": "Which of the regions the car has been in this is, in the order it first came there, from 0: what the ink of its stamp goes by.",
+            "description": "Which of the towns visited, or of those passed through, this is in the order the car first came there, from 0: what the inks of its stamp go by.",
             "format": "int32"
           },
           "kind": {

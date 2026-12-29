@@ -26,7 +26,7 @@ public sealed record WorldArea(int Q, int R, DateOnly FirstOn, int Days);
 /// <param name="Region">The state, province or region; null where the country has none.</param>
 /// <param name="RegionCode">Its short code, such as RJ; null when it has none.</param>
 /// <param name="CountryCode">ISO 3166-1, in capitals.</param>
-/// <param name="RegionIndex">Which of the regions the car has been in this is, in the order it first came there, from 0: what the ink of its stamp goes by.</param>
+/// <param name="InkIndex">Which of the towns visited, or of those passed through, this is in the order the car first came there, from 0: what the inks of its stamp go by.</param>
 /// <param name="Kind">Whether the car visited or only passed through.</param>
 /// <param name="KindIsManual">Whether the driver said so.</param>
 /// <param name="FirstOn">The day of the first visit, or of passing through first.</param>
@@ -44,7 +44,7 @@ public sealed record WorldTown(
     string? Region,
     string? RegionCode,
     string? CountryCode,
-    int RegionIndex,
+    int InkIndex,
     TownVisitKind Kind,
     bool KindIsManual,
     DateOnly FirstOn,

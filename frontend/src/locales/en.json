@@ -75,6 +75,9 @@
     "empty": "No trips yet. Your world starts with the first one.",
     "reading": "Reading your trips: one to go. | Reading your trips: {n} to go.",
     "lookingUp": "Looking up the towns you have been through. New stamps appear as they are found.",
+    "fewer": "Show less",
+    "moreTowns": "One more town | {n} more towns",
+    "moreBadges": "One more badge | {n} more badges",
     "map": {
       "all": "Everywhere",
       "month": "New this month",
@@ -85,11 +88,22 @@
       "until": "Your world on {date}",
       "play": "Watch your world grow",
       "stop": "Stop",
-      "keyArea": "Explored, about 1 km² each",
+      "keyArea": "Where the car has been: each hexagon is about {n} km²",
       "keyTerritory": "Your home ground: there on {n} days or more"
     },
     "badgesTitle": "Badges",
     "badgesEmpty": "None yet. They turn up as things happen.",
+    "badgesShow": {
+      "label": "Which badges to show",
+      "all": "All",
+      "road": "Road",
+      "places": "Places"
+    },
+    "badgesSort": {
+      "change": "Change the order",
+      "newest": "Newest first",
+      "oldest": "Oldest first"
+    },
     "badge": {
       "when": "When",
       "where": "Where",
@@ -183,11 +197,13 @@
       "kind": "Visit or passing through",
       "visit": "Visit",
       "passage": "Passing through",
-      "kindAutomatic": "Automatic: {kind}. Worked out from how long the car stayed; choose one to change it.",
-      "kindManual": "You chose this. Choose it again to leave it to how long the car stayed.",
+      "kindAutomatic": "By how long the car stayed: {kind}.",
+      "kindManual": "You chose this. Automatic goes back to how long the car stayed.",
       "note": "Note",
       "notePlaceholder": "What did you do there?",
-      "trips": "Trips"
+      "trips": "Trips",
+      "automatic": "Automatic",
+      "allTrips": "Show the one trip | Show all {n} trips"
     },
     "photo": {
       "add": "Add a photo",

@@ -27,7 +27,7 @@ describe('worldArt', () => {
     expect(Object.values(BADGE_PICTURES).every(Boolean)).toBe(true)
   })
 
-  it('goes round the inks when the car has been in more regions than there are', () => {
+  it('goes round the inks when there are more towns than inks', () => {
     expect([0, 5, 6].map(inkOf)).toEqual(['ink-1', 'ink-6', 'ink-1'])
   })
 

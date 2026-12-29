@@ -76,6 +76,19 @@ public class WorldMapTests
     }
 
     [Fact]
+    public void AStampsInks_GoByWhichOfItsKindTheTownWas_FromTheFirstOn()
+    {
+        var map = new Log().Drive(0, Home, Seaside).Drive(6, Seaside, Home).Drive(24, Home, Midway).Drive(30, Midway, Home).Map();
+
+        var towns = map.Towns([]);
+        foreach (var kind in towns.GroupBy(t => t.Kind))
+        {
+            Assert.Equal(Enumerable.Range(0, kind.Count()), kind.OrderBy(t => t.FirstOn).ThenBy(t => t.Id).Select(t => t.InkIndex));
+        }
+        Assert.True(towns.Count(t => t.Kind == TownVisitKind.Visit) > 1);
+    }
+
+    [Fact]
     public void AShortStop_IsAPassage_ButADayOfShortStopsInOneTown_IsAVisit()
     {
         // Twenty minutes at a charger.

@@ -2,7 +2,27 @@
 
 .my-world__tabs {
   align-self: flex-start;
-  margin-bottom: 1rem;
+}
+
+/* A one-of-N choice as wide as what it chooses for: the whole row on a phone, where a box half as
+   wide stood to one side of everything under it. A long label takes a second line. */
+.world-choice {
+  margin-bottom: 0.75rem;
+}
+
+.toggle-chip-group--segmented.world-choice .toggle-chip {
+  white-space: normal;
+}
+
+@media (width <= 767px) {
+  .world-choice {
+    display: grid;
+    width: 100%;
+  }
+
+  .toggle-chip-group--segmented.world-choice .toggle-chip {
+    padding-inline: 0.3rem;
+  }
 }
 
 .world-card {
@@ -18,6 +38,87 @@
   margin-top: 1rem;
 }
 
+.world-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.world-card__heading .card-title {
+  margin: 0;
+}
+
+/* ── A pile of what does not show yet ─────────────────────── */
+
+.world-pile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--touch-target);
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.world-pile:hover {
+  border-color: var(--color-primary);
+}
+
+.world-pile:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.world-pile__items {
+  display: flex;
+  flex: none;
+}
+
+/* Each lies half over the one before it, a little askew, on the pile's own ground. */
+.world-pile__item {
+  width: 4rem;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+}
+
+.world-pile__item + .world-pile__item {
+  margin-left: -1.9rem;
+}
+
+.world-pile__item:nth-child(odd) {
+  transform: rotate(-6deg);
+}
+
+.world-pile__item:nth-child(even) {
+  transform: rotate(5deg);
+}
+
+.world-pile__label {
+  min-width: 0;
+  text-align: left;
+}
+
+.world-pile__chevron {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: transform 0.15s;
+}
+
+.world-pile__chevron--open {
+  transform: rotate(180deg);
+}
+
 /* ── Map ──────────────────────────────────────────────────── */
 
 .world-map__bar {
@@ -25,11 +126,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.75rem;
+  gap: 0 1rem;
 }
 
 .world-map__count {
+  margin-bottom: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -94,6 +195,7 @@
 }
 
 .world-key__area {
+  flex: none;
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 3px;
@@ -189,36 +291,54 @@
   max-width: 17rem;
 }
 
-.badge-detail .town-detail__facts {
+.badge-detail .detail-figures {
   width: 100%;
+  text-align: left;
+}
+
+/* A badge that was not earned in a town has only its day to tell. */
+.badge-detail .detail-figures:not(:has(> :nth-child(2))) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ── Stamps in a passport ─────────────────────────────────── */
 
-/* Six inks, one for each of the car's regions in turn. Each is a text colour, so it reads on a
-   card in either theme. */
+/* Six pairs of inks, handed out town by town: the ink the lines and letters are in, and a second one
+   for the town itself. Each is a text colour, so it reads on a card in either theme. */
 .ink-1 {
+  --stamp-accent: var(--color-warning-text);
+
   color: var(--color-primary-light);
 }
 
 .ink-2 {
-  color: var(--color-success-text);
-}
+  --stamp-accent: var(--color-info-text);
 
-.ink-3 {
   color: var(--color-danger-text);
 }
 
+.ink-3 {
+  --stamp-accent: var(--color-warning-text);
+
+  color: var(--color-success-text);
+}
+
 .ink-4 {
-  color: var(--color-warning-text);
+  --stamp-accent: var(--color-danger-text);
+
+  color: var(--color-violet-text);
 }
 
 .ink-5 {
-  color: var(--color-info-text);
+  --stamp-accent: var(--color-primary-light);
+
+  color: var(--color-warning-text);
 }
 
 .ink-6 {
-  color: var(--color-violet-text);
+  --stamp-accent: var(--color-violet-text);
+
+  color: var(--color-info-text);
 }
 
 .town-stamp {
@@ -235,13 +355,39 @@
   stroke-linejoin: round;
 }
 
-.town-stamp__fill,
+/* The ring the name is on, tinted in the first ink, and the middle in the second. */
+.town-stamp__ring {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 28;
+  opacity: 0.16;
+}
+
+.town-stamp__middle {
+  fill: var(--stamp-accent);
+  fill-opacity: 0.14;
+}
+
+.town-stamp__line--tinted {
+  fill: currentcolor;
+  fill-opacity: 0.12;
+}
+
+.town-stamp__line--arrow {
+  stroke: var(--stamp-accent);
+}
+
+.town-stamp__star {
+  fill: var(--stamp-accent);
+}
+
 .town-stamp__name,
 .town-stamp__small {
   fill: currentcolor;
 }
 
 .town-stamp__name,
+.town-stamp__date,
 .town-stamp__count {
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -257,46 +403,46 @@
   letter-spacing: normal;
 }
 
+.town-stamp__date {
+  fill: var(--color-surface);
+}
+
 .town-stamp__count {
   fill: var(--color-surface);
   letter-spacing: 0;
 }
 
+/* Lifts the count off the scallops with a ring of the paper's own colour. */
+.town-stamp__count-edge {
+  fill: var(--color-surface);
+}
+
 .town-stamp__outline {
-  fill: currentcolor;
-  fill-opacity: 0.34;
+  fill: var(--stamp-accent);
   stroke: currentcolor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
-/* The date runs across the rings, so it covers them with the paper's own colour. */
+/* The date runs across the rings on a solid band, edged with the paper's own colour. */
 .town-stamp__band {
-  fill: var(--color-surface);
-  stroke: currentcolor;
-  stroke-width: 3.5;
+  fill: currentcolor;
+  stroke: var(--color-surface);
+  stroke-width: 4;
 }
 
-.world-passport__bar {
+.world-passport__stamps:not(:first-child) {
+  margin-top: 0.25rem;
+}
+
+.world-passport__collections {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
-}
-
-.world-passport__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.world-passport__form .form-control {
-  flex: 1 1 12rem;
-  max-width: 22rem;
 }
 
 .world-passport__stamps {
@@ -330,12 +476,6 @@
 
 /* ── A town's detail ──────────────────────────────────────── */
 
-.town-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 .town-detail__header {
   display: flex;
   align-items: center;
@@ -357,66 +497,41 @@
   width: 7rem;
 }
 
-.town-detail__facts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.town-detail__facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.town-detail__facts dt {
-  color: var(--color-text-muted);
-  text-align: left;
-}
-
-.town-detail__facts dd {
-  font-weight: 600;
-  text-align: right;
-}
-
 .town-detail__part {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
-.town-detail__heading {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+.town-detail__part .card-title {
+  margin: 0;
 }
 
-.town-detail__trips {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  width: 100%;
-  list-style: none;
+.town-detail__part .world-choice {
+  margin: 0;
 }
 
+/* The trip log's row, as a link of one line and without its icon. */
 .town-detail__trip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  grid-template-areas: 'when value chevron';
+  grid-template-columns: minmax(0, 1fr) auto auto;
   min-height: var(--touch-target);
-  padding: 0 0.75rem;
-  border-radius: var(--field-radius);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
+  color: inherit;
   text-decoration: none;
 }
 
-.town-detail__trip:hover {
-  color: var(--color-primary-light);
+.town-detail__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.town-detail__form .form-control {
+  flex: 1 1 100%;
+}
+
+.town-detail__form .btn {
+  flex: 1;
 }
 
 .town-map {
@@ -463,6 +578,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  width: 100%;
+}
+
+.world-photo__actions .btn,
+.stamp-detail__actions .btn {
+  flex: 1 1 auto;
 }
 
 /* The file field itself is out of sight, so its label shows the focus. */
@@ -737,9 +858,14 @@
 }
 
 /* The date's band and the count take the paper's colour: here that is this card's. */
-.trip-news .town-stamp__band,
-.trip-news .town-stamp__count {
+.trip-news .town-stamp__date,
+.trip-news .town-stamp__count,
+.trip-news .town-stamp__count-edge {
   fill: var(--color-surface-2);
+}
+
+.trip-news .town-stamp__band {
+  stroke: var(--color-surface-2);
 }
 
 .trip-news__link {

@@ -10,6 +10,7 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import type { ChipOption } from '@/utils/chips'
 import { localDateKey, localDay, MS_PER_DAY } from '@/utils/dates'
 import { formatNumber } from '@/utils/format'
+import { basemapVariant } from '@/utils/basemapStyle'
 import { DEFAULT_MAP_CENTER, L, type LeafletMap } from '@/utils/leaflet'
 import {
   cellCorners,
@@ -126,9 +127,23 @@ function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#3b82f6'
 }
 
+// How many times wider than an area of about 1 km² the hexagons are drawn, by how far out the map is.
+const drawnFactor = ref(1)
+const areaKey = computed(() =>
+  t('world.map.keyArea', { n: formatNumber(drawnFactor.value ** 2, 0, true) }),
+)
+
+// The full-colour map is a light one in either theme, so it takes a white veil and dark lines: a dark
+// veil turns it to grey mud, with the areas lost in it.
+const onColourMap = computed(
+  () => basemapVariant(settings.effectiveTheme, settings.colorfulMaps) === 'colorful',
+)
+
 function draw() {
   const map = mapInstance.value
   if (!map) return
+  const paper = onColourMap.value ? '#fff' : token('--color-bg')
+  const ink = onColourMap.value ? '#0f172a' : token('--color-text')
   layers?.remove()
   const renderer = (canvas ??= L.canvas({ padding: 0.3 }))
   layers = L.layerGroup().addTo(map)
@@ -142,7 +157,7 @@ function draw() {
     {
       renderer,
       stroke: false,
-      fillColor: token('--color-bg'),
+      fillColor: paper,
       fillOpacity: 0.45,
       interactive: false,
     },
@@ -150,6 +165,7 @@ function draw() {
 
   const side = hexSide(props.world.gridLatitude)
   const factor = cellFactor(map.getZoom(), side)
+  drawnFactor.value = factor
   const drawCells = (cells: readonly HexCell[], color: string, opacity: number) => {
     // Zoomed out, the cells under one bigger cell are drawn as that one.
     const shown = new Map<string, HexCell>()
@@ -162,7 +178,7 @@ function draw() {
       [...shown.values()].map((cell) => [cellCorners(cell, side * factor)]),
       {
         renderer,
-        color: token('--color-bg'),
+        color: paper,
         weight: 1,
         opacity: 0.55,
         fillColor: color,
@@ -202,7 +218,7 @@ function draw() {
     }
     L.polyline(outlineOf([...around.values()], side * factor), {
       renderer,
-      color: token('--color-text'),
+      color: ink,
       weight: 2.5,
       interactive: false,
     }).addTo(layers)
@@ -247,9 +263,11 @@ watch(
   },
   { flush: 'post' },
 )
-watch([() => props.world, show, step, showsTerritory, () => settings.effectiveTheme], draw, {
-  flush: 'post',
-})
+watch(
+  [() => props.world, show, step, showsTerritory, () => settings.effectiveTheme, onColourMap],
+  draw,
+  { flush: 'post' },
+)
 onUnmounted(stop)
 </script>
 
@@ -258,7 +276,7 @@ onUnmounted(stop)
     <div class="world-map__bar">
       <ChipGroup
         v-model="show"
-        class="toggle-chip-group--segmented"
+        class="toggle-chip-group--segmented world-choice"
         :options="showOptions"
         :group-label="t('world.map.show')"
       />
@@ -296,7 +314,7 @@ onUnmounted(stop)
       </label>
     </div>
     <ul class="world-key">
-      <li><span class="world-key__area" aria-hidden="true" />{{ t('world.map.keyArea') }}</li>
+      <li><span class="world-key__area" aria-hidden="true" />{{ areaKey }}</li>
       <li v-if="showsTerritory">
         <span class="world-key__area world-key__area--own" aria-hidden="true" />{{
           t('world.map.keyTerritory', { n: TERRITORY_DAYS })

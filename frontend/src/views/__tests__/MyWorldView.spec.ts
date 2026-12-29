@@ -11,7 +11,7 @@ import type { Vehicle } from '@/services/vehicleApi'
 import { feat, stamp, town, world } from '@/services/__tests__/worldFixtures'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useVehicleStore } from '@/stores/vehicle'
-import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
+import { PHONE_MEDIA_QUERY, WIDE_MEDIA_QUERY } from '@/utils/viewport'
 import { shrinkPhoto } from '@/utils/photo'
 import MyWorldView from '../MyWorldView.vue'
 
@@ -33,7 +33,7 @@ enableAutoUnmount(afterEach)
 
 function setWide(wide: boolean) {
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === WIDE_MEDIA_QUERY && wide,
+    matches: query === (wide ? WIDE_MEDIA_QUERY : PHONE_MEDIA_QUERY),
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }))
@@ -87,10 +87,48 @@ describe('MyWorldView', () => {
 
     expect(wrapper.find('.map-stub').exists()).toBe(true)
     expect(wrapper.findAll('.world-badges__name').map((n) => n.text())).toEqual([
-      'Over the hills',
       'Sea level',
+      'Over the hills',
     ])
-    expect(wrapper.find('.world-badge__label').text()).toBe('5,000 KM')
+    expect(wrapper.findAll('.world-badge__label')[1]!.text()).toBe('5,000 KM')
+  })
+
+  it('shows the last few badges and the others as a pile, by what they are about', async () => {
+    setWide(false)
+    vi.mocked(worldApi.get).mockResolvedValue(
+      world({
+        feats: [
+          feat({ kind: 'distance', value: 1000, unit: 'km', earnedOn: null }),
+          feat({ kind: 'areas', value: 500, earnedOn: '2026-12-01' }),
+          feat({ kind: 'longTrip', value: 100, unit: 'km', earnedOn: '2026-12-02' }),
+          feat({ kind: 'highest', value: 1200, earnedOn: '2026-12-03' }),
+          feat({ kind: 'region', earnedOn: '2026-12-04' }),
+          feat({ kind: 'coast', earnedOn: '2026-12-05' }),
+        ],
+      }),
+    )
+    useUiSettingsStore().units = { ...useUiSettingsStore().units, distance: 'km' }
+    const { wrapper } = await mountView()
+    const names = () => wrapper.findAll('.world-badges__name').map((n) => n.text())
+    const newest = ['Sea level', 'Another province', 'Top of the world', 'Roof box']
+    expect(names()).toHaveLength(4)
+    expect(names()[0]).toBe(newest[0])
+    const pile = wrapper.find('.world-pile')
+    expect(pile.text()).toContain('2 more badges')
+
+    await pile.trigger('click')
+    expect(names()).toHaveLength(6)
+    expect(pile.text()).toBe('Show less')
+
+    // From before GarageStack was there, so without a day: the oldest of all.
+    await wrapper.find('.world-card__heading .btn').trigger('click')
+    expect(names()[0]).toBe('On the road')
+    expect(names()[5]).toBe('Sea level')
+
+    const road = wrapper.findAll('.world-card .toggle-chip').find((c) => c.text() === 'Road')!
+    await road.trigger('click')
+    expect(names()).toHaveLength(2)
+    expect(wrapper.find('.world-pile').exists()).toBe(false)
   })
 
   it('tells what a badge was for, and leads to its trip', async () => {
@@ -177,7 +215,7 @@ describe('the passport', () => {
     expect(names).toEqual(['Delft, visited once', 'Leiden, passed through'])
     expect(wrapper.find('.town-detail__name').text()).toBe('Delft')
     expect(wrapper.find('.town-map__outline').exists()).toBe(true)
-    expect(wrapper.find('.town-detail').text()).toContain('Automatic: Visit')
+    expect(wrapper.find('.town-detail').text()).toContain('By how long the car stayed: Visit.')
   })
 
   it('opens a town in a dialog on a narrow screen', async () => {
@@ -196,36 +234,74 @@ describe('the passport', () => {
     const setTown = vi.spyOn(worldApi, 'setTown').mockResolvedValue()
     const { wrapper } = await mountView('/my-world#passport')
 
-    await wrapper.findAll('.town-detail .toggle-chip')[1]!.trigger('click')
+    const kinds = wrapper.findAll('.town-detail .toggle-chip')
+    await kinds[2]!.trigger('click')
     await flushPromises()
     expect(setTown).toHaveBeenLastCalledWith(VIN, 1, 'passage', 'Blue tiles')
     expect(worldApi.get).toHaveBeenCalledTimes(2)
+    await kinds[0]!.trigger('click')
+    expect(setTown).toHaveBeenLastCalledWith(VIN, 1, null, 'Blue tiles')
+    await flushPromises()
 
     await wrapper.find('textarea').setValue('  Pottery ')
     await wrapper.find('textarea').trigger('change')
     expect(setTown).toHaveBeenLastCalledWith(VIN, 1, 'visit', 'Pottery')
   })
 
-  it('makes a collection, adds a town to it and shows only its towns', async () => {
-    const made = { id: 5, name: 'Old towns', townIds: [] as number[] }
+  it('starts a collection at a town, adds and removes towns and shows only its own', async () => {
+    const made = { id: 5, name: 'Old towns', townIds: [2] }
     vi.spyOn(worldApi, 'addCollection').mockResolvedValue(made)
     const setCollection = vi.spyOn(worldApi, 'setCollection').mockResolvedValue(made)
     const { wrapper } = await mountView('/my-world#passport')
     vi.mocked(worldApi.get).mockResolvedValue(world({ collections: [made] }))
 
-    await wrapper.find('.world-passport__bar > .btn').trigger('click')
-    await wrapper.find('.world-passport__form input').setValue('Old towns')
-    await wrapper.find('.world-passport__form').trigger('submit')
+    expect(wrapper.find('.world-passport__collections').exists()).toBe(false)
+    await wrapper
+      .findAll('.town-detail .btn')
+      .find((button) => button.text() === 'New collection')!
+      .trigger('click')
+    await wrapper.find('.town-detail__form input').setValue(' Old towns ')
+    await wrapper.find('.town-detail__form').trigger('submit')
     await flushPromises()
-    expect(worldApi.addCollection).toHaveBeenCalledWith(VIN, 'Old towns', [])
-    expect(wrapper.text()).toContain('Nothing in it yet')
+    expect(worldApi.addCollection).toHaveBeenCalledWith(VIN, 'Old towns', [1])
 
-    await wrapper.findAll('.world-passport__bar .toggle-chip')[0]!.trigger('click')
     await wrapper
       .findAll('.town-detail .toggle-chip')
       .find((chip) => chip.text() === 'Old towns')!
       .trigger('click')
-    expect(setCollection).toHaveBeenCalledWith(VIN, 5, 'Old towns', [1])
+    expect(setCollection).toHaveBeenCalledWith(VIN, 5, 'Old towns', [2, 1])
+
+    await wrapper.find('.world-passport__collections .toggle-chip').trigger('click')
+    expect(wrapper.findAll('.world-passport__stamps button')).toHaveLength(1)
+    expect(wrapper.find('.town-detail__name').text()).toBe('Leiden')
+  })
+
+  it('stays short: a few stamps with the others as a pile, and a few of a town’s trips', async () => {
+    setWide(false)
+    const trips = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      startedAt: '2026-12-12T09:00:00Z',
+      distanceKm: 10,
+    }))
+    vi.mocked(worldApi.get).mockResolvedValue(
+      world({
+        towns: Array.from({ length: 7 }, (_, i) => town({ id: i + 1, inkIndex: i, trips })),
+      }),
+    )
+    const { wrapper } = await mountView('/my-world#passport')
+    const stamps = () => wrapper.findAll('.world-passport__stamps button')
+    expect(stamps()).toHaveLength(4)
+    expect(wrapper.find('.world-pile').text()).toContain('3 more towns')
+    await wrapper.find('.world-pile').trigger('click')
+    expect(stamps()).toHaveLength(7)
+
+    await stamps()[0]!.trigger('click')
+    expect(wrapper.findAll('.town-detail__trip')).toHaveLength(3)
+    await wrapper
+      .findAll('.town-detail .btn')
+      .find((button) => button.text() === 'Show all 5 trips')!
+      .trigger('click')
+    expect(wrapper.findAll('.town-detail__trip')).toHaveLength(5)
   })
 
   it('marks a town that was come back to, and one the map has no outline of', async () => {
@@ -263,7 +339,7 @@ describe('the passport', () => {
 
     // The note is still on its way when the chip is pressed. Setting it is a change event too.
     await wrapper.find('textarea').setValue('Pottery')
-    await wrapper.findAll('.town-detail .toggle-chip')[1]!.trigger('click')
+    await wrapper.findAll('.town-detail .toggle-chip')[2]!.trigger('click')
     await flushPromises()
     expect(setTown.mock.calls).toEqual([
       [VIN, 1, null, 'Pottery'],

@@ -75,6 +75,9 @@
     "empty": "Nog geen ritten. Je wereld begint met de eerste.",
     "reading": "Je ritten worden gelezen: nog één. | Je ritten worden gelezen: nog {n}.",
     "lookingUp": "De plaatsen waar je doorheen kwam worden opgezocht. Nieuwe stempels verschijnen vanzelf.",
+    "fewer": "Minder tonen",
+    "moreTowns": "Nog één plaats | Nog {n} plaatsen",
+    "moreBadges": "Nog één speldje | Nog {n} speldjes",
     "map": {
       "all": "Overal",
       "month": "Nieuw deze maand",
@@ -85,11 +88,22 @@
       "until": "Jouw wereld op {date}",
       "play": "Zie je wereld groeien",
       "stop": "Stoppen",
-      "keyArea": "Verkend, elk ongeveer 1 km²",
+      "keyArea": "Waar de auto is geweest: elke zeshoek is ongeveer {n} km²",
       "keyTerritory": "Jouw terrein: er geweest op {n} dagen of meer"
     },
     "badgesTitle": "Speldjes",
     "badgesEmpty": "Nog geen. Ze verschijnen als er iets gebeurt.",
+    "badgesShow": {
+      "label": "Welke speldjes tonen",
+      "all": "Alle",
+      "road": "Onderweg",
+      "places": "Plekken"
+    },
+    "badgesSort": {
+      "change": "Volgorde wijzigen",
+      "newest": "Nieuwste eerst",
+      "oldest": "Oudste eerst"
+    },
     "badge": {
       "when": "Wanneer",
       "where": "Waar",
@@ -183,11 +197,13 @@
       "kind": "Bezoek of doorreis",
       "visit": "Bezoek",
       "passage": "Doorreis",
-      "kindAutomatic": "Automatisch: {kind}. Afgeleid van hoe lang de auto bleef; kies er een om het te wijzigen.",
-      "kindManual": "Dit koos je zelf. Kies het nogmaals om het weer te laten afhangen van hoe lang de auto bleef.",
+      "kindAutomatic": "Naar hoe lang de auto bleef: {kind}.",
+      "kindManual": "Dit koos je zelf. Automatisch kijkt weer naar hoe lang de auto bleef.",
       "note": "Notitie",
       "notePlaceholder": "Wat deed je daar?",
-      "trips": "Ritten"
+      "trips": "Ritten",
+      "automatic": "Automatisch",
+      "allTrips": "Toon de ene rit | Toon alle {n} ritten"
     },
     "photo": {
       "add": "Foto toevoegen",

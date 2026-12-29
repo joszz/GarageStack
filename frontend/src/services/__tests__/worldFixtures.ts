@@ -6,7 +6,7 @@ export const town = (over: Partial<WorldTown> = {}): WorldTown => ({
   region: 'Zuid-Holland',
   regionCode: 'ZH',
   countryCode: 'NL',
-  regionIndex: 0,
+  inkIndex: 0,
   kind: 'visit',
   kindIsManual: false,
   firstOn: '2026-12-12',

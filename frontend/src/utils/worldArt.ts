@@ -71,11 +71,19 @@ export function badgeOf({ kind, value }: Pick<WorldFeat, 'kind' | 'value'>): Wor
   return kind
 }
 
-// A stamp's inks, by the region the town is in: the first region a car is in is stamped in blue.
+/** What a badge is about: how far the car drove, or where it got to. */
+export type BadgeGroup = 'road' | 'places'
+
+const ROAD_BADGES: ReadonlySet<WorldFeat['kind']> = new Set(['distance', 'longTrip', 'chargeAway'])
+
+export const badgeGroup = ({ kind }: Pick<WorldFeat, 'kind'>): BadgeGroup =>
+  ROAD_BADGES.has(kind) ? 'road' : 'places'
+
+// A stamp's pair of inks, each town the next pair, so no two beside one another look the same.
 const INKS = 6
 
-export function inkOf(regionIndex: number): string {
-  return `ink-${(regionIndex % INKS) + 1}`
+export function inkOf(inkIndex: number): string {
+  return `ink-${(inkIndex % INKS) + 1}`
 }
 
 /** A steady number from a text: the same town always gets the same tilt and the same worn spots. */

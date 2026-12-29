@@ -75,6 +75,9 @@
     "empty": "Aucun trajet pour le moment. Votre monde commence avec le premier.",
     "reading": "Lecture de vos trajets\u00A0: encore un. | Lecture de vos trajets\u00A0: encore {n}.",
     "lookingUp": "Recherche des communes que vous avez traversées. Les tampons apparaissent au fur et à mesure.",
+    "fewer": "Afficher moins",
+    "moreTowns": "Encore une commune | Encore {n} communes",
+    "moreBadges": "Encore un insigne | Encore {n} insignes",
     "map": {
       "all": "Partout",
       "month": "Nouveau ce mois-ci",
@@ -85,11 +88,22 @@
       "until": "Votre monde le {date}",
       "play": "Voir votre monde grandir",
       "stop": "Arrêter",
-      "keyArea": "Zone explorée, environ 1 km² chacune",
+      "keyArea": "Où la voiture est allée\u00A0: chaque hexagone fait environ {n} km²",
       "keyTerritory": "Votre territoire\u00A0: visité {n} jours ou plus"
     },
     "badgesTitle": "Insignes",
     "badgesEmpty": "Aucun pour le moment. Ils arrivent au fil des événements.",
+    "badgesShow": {
+      "label": "Insignes à afficher",
+      "all": "Tous",
+      "road": "Route",
+      "places": "Lieux"
+    },
+    "badgesSort": {
+      "change": "Changer l'ordre",
+      "newest": "Plus récents",
+      "oldest": "Plus anciens"
+    },
     "badge": {
       "when": "Quand",
       "where": "Où",
@@ -183,11 +197,13 @@
       "kind": "Visite ou passage",
       "visit": "Visite",
       "passage": "De passage",
-      "kindAutomatic": "Automatique\u00A0: {kind}. Déduit du temps que la voiture y est restée\u00A0; choisissez une option pour changer.",
-      "kindManual": "C'est votre choix. Choisissez-le encore pour revenir au temps passé sur place.",
+      "kindAutomatic": "Selon le temps que la voiture y est restée\u00A0: {kind}.",
+      "kindManual": "C'est votre choix. Automatique revient au temps passé sur place.",
       "note": "Note",
       "notePlaceholder": "Qu'y avez-vous fait\u00A0?",
-      "trips": "Trajets"
+      "trips": "Trajets",
+      "automatic": "Automatique",
+      "allTrips": "Afficher le trajet | Afficher les {n} trajets"
     },
     "photo": {
       "add": "Ajouter une photo",

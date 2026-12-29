@@ -26,7 +26,7 @@ A stretch of more than 5 km the car did not report on stays undiscovered, and of
 
 ## Badges
 
-A badge appears once something happened, and there is no list of the ones still to come.
+A badge appears once something happened, and there is no list of the ones still to come. The latest four show (eight on a wider screen), and the others lie in a pile: press it to see them all. You can put the oldest first, or show only the badges for the **road** or for **places**.
 
 | Shape | For |
 | --- | --- |
@@ -38,7 +38,7 @@ None is for speed, or for driving more than you would.
 
 ## Passport
 
-![The passport: round stamps for the towns visited and rectangular ones for the towns passed through, in one colour per province, beside the details of the picked town](../screenshots/desktop-my-world-passport.webp)
+![The passport: round stamps for the towns visited and rectangular ones for the towns passed through, each in its own pair of colours, beside the details of the picked town](../screenshots/desktop-my-world-passport.webp)
 
 | Stamp | Means |
 | --- | --- |
@@ -46,13 +46,15 @@ None is for speed, or for driving more than you would.
 | Round, with the town's outline | A visit: an hour or more between arriving and leaving, short drives inside the town included |
 | Round, with a scalloped edge and a count | It came back on other days. The date stays that of the first visit |
 
-The ink goes by the state, province or region. Towns carry the name they have in their own language.
+Each town gets the next pair of colours, so no two beside one another look the same. The region is under the name. Towns carry the name they have in their own language.
+
+The latest few show, and the others lie in a pile: press it to see them all.
 
 Open a stamp for the dates, the part of the town the car has seen, and its trips. There you can also:
 
-- **correct it**: say it was a visit, or only passing through. Choose the same one again to leave it to the time the car stayed;
+- **correct it**: say it was a visit, or only passing through. **Automatic** leaves it to the time the car stayed;
 - add a **note** and a **photo**;
-- put it in a **collection** of your own, such as "Weekends at the coast".
+- put it in a **collection** of your own, such as "Weekends at the coast", or start one. Collections show above the stamps once you have one.
 
 ## Album
 

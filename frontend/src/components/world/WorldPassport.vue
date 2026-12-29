@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  WORLD_COLLECTION_NAME_MAX_LENGTH,
-  worldApi,
-  type WorldTown,
-  type WorldView,
-} from '@/services/worldApi'
+import { worldApi, type WorldTown, type WorldView } from '@/services/worldApi'
 import { useConnection } from '@/composables/useConnection'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useListDetail } from '@/composables/useListDetail'
+import { usePile } from '@/composables/usePile'
 import { useRoomBelow } from '@/composables/useRoomBelow'
 import { useSaveQueue } from '@/composables/useSaveQueue'
 import type { ChipOption } from '@/utils/chips'
@@ -19,9 +15,10 @@ import ConfirmButton from '@/components/ConfirmButton.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import TownDetail from './TownDetail.vue'
 import TownStamp from './TownStamp.vue'
+import WorldPile from './WorldPile.vue'
 
 // The passport: a stamp for every town, the visits before the towns only driven through, and the
-// driver's own collections of them. On a desktop the picked town stands beside the stamps, on a
+// driver's own collections of them. A few show, the others lie in a pile. On a desktop the picked town stands beside the stamps, on a
 // narrower screen it opens in a dialog, as in the trip log.
 const props = defineProps<{
   vin: string
@@ -31,7 +28,6 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const id = useId()
 const connection = useConnection()
 const errorMessage = useErrorMessage()
 
@@ -43,16 +39,18 @@ const collection = computed(
 )
 const byKind = (kind: WorldTown['kind']) => props.world.towns.filter((town) => town.kind === kind)
 
-const filterOptions = computed((): ChipOption<Filter>[] => [
+const kindOptions = computed((): ChipOption<Filter>[] => [
   { value: 'all', label: t('world.passport.all', { n: props.world.towns.length }) },
   { value: 'visit', label: t('world.passport.visits', { n: byKind('visit').length }) },
   { value: 'passage', label: t('world.passport.passages', { n: byKind('passage').length }) },
-  ...props.world.collections.map((c) => ({
+])
+const collectionOptions = computed((): ChipOption<Filter>[] =>
+  props.world.collections.map((c) => ({
     value: String(c.id),
     label: c.name,
     icon: 'folder-open',
   })),
-])
+)
 
 const towns = computed(() => {
   if (collection.value) {
@@ -67,8 +65,9 @@ watch(collection, (now, before) => {
   if (before && !now && !['all', 'visit', 'passage'].includes(filter.value)) filter.value = 'all'
 })
 
-const { displayItems, sentinelRef, reset } = useInfiniteScroll(towns, 24)
-watch(filter, reset)
+const { open: allShown, canPile, shown, piled } = usePile(towns)
+const { displayItems, sentinelRef, reset } = useInfiniteScroll(shown, 24)
+watch([filter, allShown], reset)
 
 const { wide, selected, inDialog, pick, clear } = useListDetail<WorldTown, number>(
   (key) => props.world.towns.find((town) => town.id === key),
@@ -77,24 +76,7 @@ const { wide, selected, inDialog, pick, clear } = useListDetail<WorldTown, numbe
 const panel = useTemplateRef<HTMLElement>('panel')
 useRoomBelow(panel)
 
-// ── Making a collection ───────────────────────────────────────
-
-const naming = ref(false)
-const name = ref('')
 const { save, failure, saving } = useSaveQueue(() => props.reload())
-
-async function addCollection() {
-  if (!name.value.trim()) return
-  let made: number | null = null
-  const saved = await save(async () => {
-    // Empty for a start: a town goes in from its own detail.
-    made = (await worldApi.addCollection(props.vin, name.value.trim(), [])).id
-  })
-  if (!saved) return
-  naming.value = false
-  name.value = ''
-  if (made !== null) filter.value = String(made)
-}
 
 const stampName = (town: WorldTown) =>
   town.kind === 'passage'
@@ -104,57 +86,37 @@ const stampName = (town: WorldTown) =>
 
 <template>
   <section class="world-passport" :aria-label="t('world.tabs.passport')">
-    <div class="world-passport__bar">
-      <ChipGroup
-        v-model="filter"
-        :options="filterOptions"
-        :group-label="t('world.passport.filter')"
-      />
-      <button
-        v-if="connection.reachable && !naming"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
-        @click="naming = true"
-      >
-        <font-awesome-icon icon="plus" />{{ t('world.collections.new') }}
-      </button>
-      <ConfirmButton
-        v-if="collection && connection.reachable"
-        class="btn-outline-secondary btn-sm"
-        icon="trash"
-        :disabled="saving"
-        :label="t('world.collections.remove')"
-        :confirm-label="t('world.collections.removeConfirm')"
-        @confirm="save(() => worldApi.removeCollection(vin, collection!.id))"
-      />
-    </div>
-
-    <form v-if="naming" class="world-passport__form" @submit.prevent="addCollection">
-      <label :for="`${id}-name`" class="text-sm">{{ t('world.collections.name') }}</label>
-      <input
-        :id="`${id}-name`"
-        v-model="name"
-        type="text"
-        class="form-control"
-        :maxlength="WORLD_COLLECTION_NAME_MAX_LENGTH"
-        :placeholder="t('world.collections.namePlaceholder')"
-        :disabled="saving"
-      />
-      <button type="submit" class="btn btn-primary" :disabled="saving || !name.trim()">
-        {{ t('world.collections.save') }}
-      </button>
-      <button type="button" class="btn btn-outline-secondary" @click="naming = false">
-        {{ t('common.cancel') }}
-      </button>
-    </form>
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ errorMessage(failure) }}</p>
 
     <p v-if="world.towns.length === 0" class="empty-state">{{ t('world.passport.empty') }}</p>
-    <p v-else-if="towns.length === 0" class="empty-state">
-      {{ collection ? t('world.collections.empty') : t('world.passport.none') }}
-    </p>
     <div v-else class="list-detail">
       <div class="world-card world-passport__page">
+        <ChipGroup
+          v-model="filter"
+          class="toggle-chip-group--segmented world-choice"
+          :options="kindOptions"
+          :group-label="t('world.passport.filter')"
+        />
+        <!-- Made from a town (TownDetail), so there is nothing here for whoever has none. -->
+        <div v-if="collectionOptions.length > 0" class="world-passport__collections">
+          <ChipGroup
+            v-model="filter"
+            :options="collectionOptions"
+            :group-label="t('world.collections.title')"
+          />
+          <ConfirmButton
+            v-if="collection && connection.reachable"
+            class="btn-outline-secondary btn-sm"
+            icon="trash"
+            :disabled="saving"
+            :label="t('world.collections.remove')"
+            :confirm-label="t('world.collections.removeConfirm')"
+            @confirm="save(() => worldApi.removeCollection(vin, collection!.id))"
+          />
+        </div>
+        <p v-if="towns.length === 0" class="empty-state">
+          {{ collection ? t('world.collections.empty') : t('world.passport.none') }}
+        </p>
         <ul class="world-passport__stamps">
           <li v-for="town in displayItems" :key="town.id">
             <button
@@ -171,6 +133,15 @@ const stampName = (town: WorldTown) =>
           </li>
         </ul>
         <div ref="sentinelRef" aria-hidden="true" />
+        <WorldPile
+          v-if="canPile"
+          v-slot="{ item }"
+          v-model:open="allShown"
+          :items="piled"
+          :label="t('world.moreTowns', piled.length)"
+        >
+          <TownStamp :town="item" />
+        </WorldPile>
       </div>
 
       <aside

@@ -48,7 +48,7 @@ const reading = computed(() => (world.value?.tripsPending ?? 0) > 0)
 
     <ChipGroup
       v-model="tab"
-      class="toggle-chip-group--segmented my-world__tabs"
+      class="toggle-chip-group--segmented world-choice my-world__tabs"
       :options="tabOptions"
       :group-label="t('world.title')"
     />
