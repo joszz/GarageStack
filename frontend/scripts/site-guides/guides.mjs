@@ -83,6 +83,16 @@ function contents(headings) {
   return `<ul>\n${items.join('\n')}\n</ul>`
 }
 
+/** What the search finds of a guide: each heading with the text under it (site/assets/search.js). */
+function searchable(page, headings, texts) {
+  return headings.map(({ level, id, text: title }, index) => ({
+    href: level === 1 ? page : `${page}#${id}`,
+    guide: headings[0].text,
+    title,
+    text: texts[index],
+  }))
+}
+
 /** The template with its {{slots}} filled in, and its own links leading out of docs/. */
 function fill(template, slots) {
   return template
@@ -94,7 +104,7 @@ function fill(template, slots) {
 }
 
 /**
- * Every docs page. Throws with the whole list when a guide links to a file or a heading that is
+ * Every docs page, and what the search finds in them. Throws with the whole list when a guide links to a file or a heading that is
  * not there, so a broken link never reaches the website.
  *
  * @param {object} options
@@ -104,7 +114,10 @@ function fill(template, slots) {
  * @param {(file: string) => { width: number, height: number }} options.imageSize
  * @param {string[]} options.guideFiles The Markdown files that have to be in the index.
  * @param {string[]} options.sitePages The website's other pages, whose links to a guide are checked.
- * @returns {{ name: string, html: string }[]}
+ * @returns {{
+ *   pages: { name: string, html: string }[],
+ *   search: { href: string, guide: string, title: string, text: string }[],
+ * }}
  */
 export function buildGuides({ template, read, kind, imageSize, guideFiles, sitePages }) {
   const problems = []
@@ -158,15 +171,18 @@ export function buildGuides({ template, read, kind, imageSize, guideFiles, siteP
 
   const anchors = new Map()
   const built = []
+  const search = []
   for (const { file, description } of guides) {
     const name = pages.get(file)
     try {
-      const { html, headings } = renderMarkdown(file === INDEX ? index : read(file), {
+      const { html, headings, texts } = renderMarkdown(file === INDEX ? index : read(file), {
         link: (href) => link(file, href),
         title: (href) => (hasScheme(href) ? undefined : titles.get(target(file, href).file)),
         image: (src) => image(file, src),
       })
       anchors.set(name, new Set(headings.map(({ id }) => id)))
+      // The index only names the guides, which the search finds themselves.
+      if (file !== INDEX) search.push(...searchable(name, headings, texts))
       built.push({
         name,
         html: fill(template, {
@@ -200,5 +216,5 @@ export function buildGuides({ template, read, kind, imageSize, guideFiles, siteP
   }
 
   if (problems.length > 0) throw new Error([...new Set(problems)].join('\n  '))
-  return built
+  return { pages: built, search }
 }

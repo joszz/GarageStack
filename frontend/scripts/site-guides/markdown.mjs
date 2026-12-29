@@ -110,6 +110,26 @@ function headings({ tokens, env }) {
   })
 }
 
+/** Lists the text under each heading in env, for the search: its paragraphs, tables and code. */
+function searchText({ tokens, env }) {
+  env.texts = env.headings.map(() => [])
+  let current = -1
+  tokens.forEach((token, index) => {
+    if (token.type === 'heading_open') current++
+    const under = env.texts[current]
+    if (!under) return
+    if (token.type === 'inline' && tokens[index - 1].type !== 'heading_open') {
+      under.push(plainText(token))
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      under.push(token.content)
+    } else if (token.type === 'html_block') {
+      for (const [, summary] of token.content.matchAll(/<summary>([^<]*)<\/summary>/g)) {
+        under.push(summary)
+      }
+    }
+  })
+}
+
 /** A column's alignment as a class: the Content Security Policy blocks the style attribute. */
 function alignment({ tokens }) {
   for (const token of tokens) {
@@ -129,6 +149,7 @@ const markdown = new MarkdownIt({ html: true })
 markdown.core.ruler.before('inline', 'alerts', alerts)
 markdown.core.ruler.push('link_titles', linkTitles)
 markdown.core.ruler.push('headings', headings)
+markdown.core.ruler.push('search_text', searchText)
 markdown.core.ruler.push('alignment', alignment)
 
 const { rules } = markdown.renderer
@@ -176,7 +197,7 @@ export function parseMarkdown(source) {
 }
 
 /**
- * A guide as HTML, with the headings in it.
+ * A guide as HTML, with the headings in it and the plain text under each.
  *
  * @param {string} source The guide's Markdown.
  * @param {object} where
@@ -184,10 +205,15 @@ export function parseMarkdown(source) {
  * @param {(href: string) => string | undefined} where.title The title of the guide it leads to.
  * @param {(src: string) => { src: string, width: number, height: number }} where.image The same
  *   for a picture.
- * @returns {{ html: string, headings: { level: number, id: string, text: string }[] }}
+ * @returns {{
+ *   html: string,
+ *   headings: { level: number, id: string, text: string }[],
+ *   texts: string[],
+ * }}
  */
 export function renderMarkdown(source, { link, title, image }) {
   const env = { link, title, image }
   const html = markdown.render(source, env)
-  return { html, headings: env.headings }
+  const texts = env.texts.map((pieces) => pieces.join(' ').replace(/\s+/g, ' ').trim())
+  return { html, headings: env.headings, texts }
 }

@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="assets/vendor/photoswipe/photoswipe.css" />
     <link rel="stylesheet" href="assets/lightbox.css" />
     <script type="module" src="assets/lightbox.js"></script>
+    <script type="module" src="assets/search.js"></script>
     <title>{{title}}: GarageStack</title>
     <meta name="description" content="{{description}}" />
     <link rel="canonical" href="{{url}}" />
@@ -17,10 +18,25 @@
     <!-- include header docs -->
 
     <div class="container docs">
-      <details class="docs-nav docs-menu">
-        <summary>All guides</summary>
-        <nav aria-label="Guides">{{menu}}</nav>
-      </details>
+      <div class="docs-side">
+        <form class="docs-search" role="search">
+          <input
+            type="search"
+            aria-label="Search the guides"
+            placeholder="Search the guides"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div class="docs-search-panel" hidden>
+            <p class="docs-search-status" role="status"></p>
+            <ul></ul>
+          </div>
+        </form>
+        <details class="docs-nav docs-menu">
+          <summary>All guides</summary>
+          <nav aria-label="Guides">{{menu}}</nav>
+        </details>
+      </div>
 
       <details class="docs-nav docs-toc">
         <summary>On this page</summary>

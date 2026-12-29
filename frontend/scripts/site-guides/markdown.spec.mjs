@@ -34,6 +34,14 @@ describe('renderMarkdown', () => {
     expect(html).toContain('<h2 id="setup-1">Setup</h2>')
   })
 
+  it('gives the plain text under each heading, tables, code and folded parts included', () => {
+    const { texts } = render(
+      'Before\n\n# One\n\n- a **bold**\n  word\n\n| Name | Is |\n| --- | --- |\n| `KEY` | [x](y) |\n\n' +
+        '## Two\n\n```bash\nrun   it\n```\n\n<details>\n<summary>More</summary>\n\nhidden\n\n</details>\n\n## Three',
+    )
+    expect(texts).toEqual(['a bold word Name Is KEY x', 'run it More hidden', ''])
+  })
+
   it('sends links and pictures where the caller says', () => {
     const { html } = render('See [the map](MAP.md#layers).\n\n![A "map" & more](map.webp)')
     expect(html).toContain('<a href="linked:MAP.md#layers">the map</a>')

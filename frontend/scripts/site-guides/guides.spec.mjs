@@ -37,7 +37,7 @@ const FILES = {
 
 function build(changes = {}, options = {}) {
   const files = { ...FILES, ...changes }
-  const pages = buildGuides({
+  const { pages, search } = buildGuides({
     template: TEMPLATE,
     read: (file) => files[file],
     kind: (file) => {
@@ -49,7 +49,7 @@ function build(changes = {}, options = {}) {
     sitePages: ['site/install.html'],
     ...options,
   })
-  return Object.fromEntries(pages.map(({ name, html }) => [name, html]))
+  return { ...Object.fromEntries(pages.map(({ name, html }) => [name, html])), search }
 }
 
 describe('pageName', () => {
@@ -98,12 +98,14 @@ describe('readIndex', () => {
 
 describe('buildGuides', () => {
   it('makes a page of every guide in the index, and none of the screenshots', () => {
-    expect(Object.keys(build())).toEqual([
+    const { search, ...pages } = build()
+    expect(Object.keys(pages)).toEqual([
       'index.html',
       'map.html',
       'all-in-one.html',
       'security.html',
     ])
+    expect(search).not.toHaveLength(0)
   })
 
   it('fills in the template and leads its own links out of the folder', () => {
@@ -141,6 +143,35 @@ describe('buildGuides', () => {
     expect(pages['all-in-one.html']).toContain(
       `<a href="${github}/blob/main/documentation/screenshots/README.md#retake">retake</a>`,
     )
+  })
+
+  it('lists every heading with the text under it for the search, but not the index', () => {
+    const { search } = build({
+      '.github/SECURITY.md': '# Security policy\n\nReport *it*.\n\n## By mail\n\nTo us.',
+    })
+    expect(search.map(({ href }) => href)).toEqual([
+      'map.html',
+      'map.html#layers',
+      'map.html#fuel--more',
+      'all-in-one.html',
+      'all-in-one.html#ports',
+      'security.html',
+      'security.html#by-mail',
+    ])
+    expect(search.slice(-2)).toEqual([
+      {
+        href: 'security.html',
+        guide: 'Security policy',
+        title: 'Security policy',
+        text: 'Report it.',
+      },
+      {
+        href: 'security.html#by-mail',
+        guide: 'Security policy',
+        title: 'By mail',
+        text: 'To us.',
+      },
+    ])
   })
 
   it('names a guide by its title where the link shows its file name', () => {
