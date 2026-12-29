@@ -4,7 +4,12 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { ApiError } from '@/services/apiCore'
-import type { Vehicle, VehicleSettings, VehicleType } from '@/services/vehicleApi'
+import type {
+  TelemetrySnapshot,
+  Vehicle,
+  VehicleSettings,
+  VehicleType,
+} from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { withSettingsDrafts } from '@/composables/__tests__/settingsDraftsHost'
@@ -106,6 +111,26 @@ describe('VehicleSettingsForm', () => {
     expect(field(wrapper, 'hvBatteryCapacityKwh').attributes('placeholder')).toBe(
       en.settings.vehicleSettings.noDefault,
     )
+  })
+
+  it.each([
+    ['the size the gateway looked up, on a full electric car', 'bev', null, '54.00'],
+    ["the deployment's size, which wins", 'bev', 43, '43.00'],
+    // The gateway knows no plug-in hybrid's pack: what it reports is MG's nominal one.
+    ['nothing, on a plug-in hybrid', 'phev', null, en.settings.vehicleSettings.noDefault],
+  ] as const)('shows as the default battery size %s', async (_, type, deployment, shown) => {
+    const store = setUp(type)
+    vi.spyOn(store, 'fetchSettings').mockImplementation(async () => {
+      store.vehicleSettings = {
+        ...settings,
+        defaults: { ...settings.defaults, hvBatteryCapacityKwh: deployment },
+      }
+    })
+    store.currentStatus = { hvTotalCapacityKwh: 54 } as TelemetrySnapshot
+    const wrapper = await render()
+
+    expect(field(wrapper, 'hvBatteryCapacityKwh').element.value).toBe('')
+    expect(field(wrapper, 'hvBatteryCapacityKwh').attributes('placeholder')).toBe(shown)
   })
 
   it("saves a name of the car's own, and puts MG's back once it is emptied", async () => {
