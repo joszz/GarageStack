@@ -63,7 +63,7 @@ The gateway does not read these from its environment: it takes them as MQTT mess
 
 Emptying a variable again stops GarageStack sending it, but the value it sent last is still retained, so the gateway keeps using it. To give the gateway its default back, set the variable to the default from the table, or clear the retained message by hand (`-r -n` in place of `-m 60`) and restart the gateway.
 
-The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING` and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
+The gateway reads a few more settings from its own environment, such as `CACHED_STATUS_INTERVAL` (read the state the MG cloud keeps, which does not wake the car), `BATTERY_CAPACITY_MAPPING`, `SAIC_MESSAGE_TIMEZONE` (the time zone of the MG server's message times, `Europe/Rome` unless set, for a car outside the EU) and `SAIC_RELOGIN_DELAY`. The compose file does not pass them on, so add them to the gateway in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
 
 ```yaml
 services:
@@ -78,11 +78,92 @@ In the all-in-one container, add them as extra variables on the container; the g
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `POSTGRES_HOST` | `postgres` | Database server. Keep the default for the bundled database (`--profile bundled-postgres`), or point it at your own server. |
+| `POSTGRES_HOST` | `postgres` | Database server. Keep the default for the bundled database (`--profile bundled-postgres`), or point it at your own server: its address, or the folder of its socket (see [Connecting through a Unix socket](#connecting-through-a-unix-socket)). |
 | `POSTGRES_PORT` | `5432` | Database port. |
 | `POSTGRES_DB` | `garagestack` | Database name. Also used by the all-in-one container. |
 | `POSTGRES_USER` | `garagestack` | Database user. Also used by the all-in-one container. |
 | `COMPOSE_PROJECT_NAME` | `garagestack` | Read by Compose itself: the prefix of every volume and network (`garagestack_postgres_data`). `docker-compose.yml` fixes it to `garagestack` so the folder it runs from does not matter. Set it only when your install started in a folder with another name, see [Updating](UPDATING_AND_BACKUP.md#coming-from-an-older-compose-install). |
+
+### Connecting through a Unix socket
+
+A PostgreSQL server of your own on the same machine can be reached through its socket instead of over the network. It then needs no published port, and no Docker network in common with GarageStack. The socket is a file in a folder, `/var/run/postgresql` by default, and the API and the Worker need that folder.
+
+These steps are for a server in a container of its own. For one installed on the machine itself, see [below](#postgresql-installed-on-the-machine-itself).
+
+1. **Have the socket ask for a password.** The official PostgreSQL image lets everyone on the socket in without one, as any user, so any container that gets the folder could open every database on the server. In the server's `pg_hba.conf` (`SHOW hba_file;` says where it is), change the line
+
+   ```
+   local   all   all   trust
+   ```
+
+   to
+
+   ```
+   local   all   all   scram-sha-256
+   ```
+
+   and run `SELECT pg_reload_conf();`. Commands such as `docker exec <container> pg_dump -U postgres ...` use the socket too, and now ask for a password. Add `-h 127.0.0.1` to those, backup scripts included, and they work as before.
+
+2. **Share the folder.** Make a volume, and recreate the PostgreSQL container with it added as `-v postgres_socket:/var/run/postgresql`:
+
+   ```bash
+   docker volume create postgres_socket
+   ```
+
+3. **Point GarageStack at the folder** in `.env`. The database and the user have to exist already, and `POSTGRES_PASSWORD` is that user's password:
+
+   ```bash
+   POSTGRES_HOST=/var/run/postgresql
+   POSTGRES_PORT=5432
+   ```
+
+   The port is part of the socket's file name (`.s.PGSQL.5432`). Use the one the server itself listens on, not the one Docker publishes it on.
+
+4. **Give the API and the Worker the folder** in a `docker-compose.override.yml` (see [Settings without a variable](#settings-without-a-variable)):
+
+   ```yaml
+   services:
+     api:
+       volumes:
+         - postgres_socket:/var/run/postgresql:ro
+     worker:
+       volumes:
+         - postgres_socket:/var/run/postgresql:ro
+
+   volumes:
+     postgres_socket:
+       external: true
+   ```
+
+5. **Start it** with `docker compose up -d`, without the `bundled-postgres` profile. To check, run this on the server: `client_addr` is empty for a connection through the socket.
+
+   ```sql
+   SELECT usename, client_addr FROM pg_stat_activity WHERE datname = 'garagestack';
+   ```
+
+Always share the folder, never the socket file: PostgreSQL makes a new file each time it starts, and a container that was given the old one cannot connect again.
+
+#### PostgreSQL installed on the machine itself
+
+On Linux, mount the machine's own folder in step 4, and leave out the `volumes:` block at the end:
+
+```yaml
+services:
+  api:
+    volumes:
+      - /var/run/postgresql:/var/run/postgresql:ro
+  worker:
+    volumes:
+      - /var/run/postgresql:/var/run/postgresql:ro
+```
+
+Instead of step 1, add a line for GarageStack to `pg_hba.conf`, with your database and user, above the other `local` lines:
+
+```
+local   garagestack   garagestack   scram-sha-256
+```
+
+Many Linux packages set those other lines to `peer`, which goes by the name of the Linux user. The user inside the container has no such name on your machine, so `peer` refuses it.
 
 ## MQTT broker
 
@@ -262,7 +343,7 @@ The Docker images set these themselves.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `ConnectionStrings__DefaultConnection` | none | PostgreSQL connection string for the API and the Worker, for example `Host=localhost;Database=garagestack;Username=garagestack;Password=...`. |
+| `ConnectionStrings__DefaultConnection` | none | PostgreSQL connection string for the API and the Worker, for example `Host=localhost;Database=garagestack;Username=garagestack;Password=...`. `Host` can also be the folder of the server's Unix socket, such as `/var/run/postgresql`. |
 | `ASPNETCORE_ENVIRONMENT` | `Production` | `Development` relaxes CORS and CSRF for local work. The API reference at `/api/reference/` is there in every environment; see [`API.md`](API.md). |
 | `DEMO_MODE` | `false` | `true` runs the API on built-in fake data, without a database, broker or gateway. See [`DEMO.md`](DEMO.md). |
 

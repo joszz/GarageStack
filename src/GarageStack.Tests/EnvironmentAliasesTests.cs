@@ -115,7 +115,7 @@ public class EnvironmentAliasesTests
         "SAIC_REGION", "SAIC_REST_URI", "SAIC_STATUS_TIME_DRIFT_ACTION",
         // The gateway's own settings, which the configuration reference tells how to hand it
         // through an override file: the compose file does not pass them on.
-        "CACHED_STATUS_INTERVAL", "BATTERY_CAPACITY_MAPPING", "SAIC_RELOGIN_DELAY",
+        "CACHED_STATUS_INTERVAL", "BATTERY_CAPACITY_MAPPING", "SAIC_MESSAGE_TIMEZONE", "SAIC_RELOGIN_DELAY",
         "POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD",
         "MQTT_EXTERNAL_PORT", "MQTT_BIND_ADDRESS", "HA_MQTT_USERNAME", "HA_MQTT_PASSWORD",
         // Build arguments and Vite variables, baked into the frontend bundle at build time.

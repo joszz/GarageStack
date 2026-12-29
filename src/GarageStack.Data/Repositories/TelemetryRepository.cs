@@ -918,12 +918,12 @@ public class TelemetryRepository(
 
     // A charge poll always says whether the car is charging, and its stop reason, if any, arrives
     // within the same few seconds, so it lands on the same row.
-    public Task<string?> GetChargingStopReasonAsync(int vehicleId, CancellationToken ct = default) =>
+    public Task<ChargingReport?> GetNewestChargingReportAsync(int vehicleId, CancellationToken ct = default) =>
         db.TelemetrySnapshots
             .AsNoTracking()
             .Where(s => s.VehicleId == vehicleId && s.IsCharging != null)
             .OrderByDescending(s => s.RecordedAt)
-            .Select(s => s.ChargingStopReason)
+            .Select(s => new ChargingReport(s.RecordedAt, s.LastVehicleStateAt, s.ChargingStopReason))
             .FirstOrDefaultAsync(ct);
 
     public async Task<IReadOnlyList<ChargeSession>> GetChargeSessionsAsync(

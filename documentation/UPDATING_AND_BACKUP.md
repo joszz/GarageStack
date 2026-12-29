@@ -119,6 +119,16 @@ pg_dump -h <POSTGRES_HOST> -p <POSTGRES_PORT> -U <POSTGRES_USER> <POSTGRES_DB> >
 psql -h <POSTGRES_HOST> -p <POSTGRES_PORT> -U <POSTGRES_USER> <POSTGRES_DB> < garagestack-backup.sql
 ```
 
+If GarageStack reaches a server in a container [through its socket](CONFIGURATION.md#connecting-through-a-unix-socket), run them in that container:
+
+```bash
+docker exec <container> pg_dump -h 127.0.0.1 -U <POSTGRES_USER> <POSTGRES_DB> > garagestack-backup.sql
+```
+
+```bash
+docker exec -i <container> psql -h 127.0.0.1 -U <POSTGRES_USER> <POSTGRES_DB> < garagestack-backup.sql
+```
+
 ### The DataProtection keys with Docker Compose
 
 They are in the `api_dataprotection` volume. Back it up with the API stopped:
