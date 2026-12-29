@@ -1,12 +1,14 @@
 <script setup lang="ts">
 defineProps<{
+  /** Null (not known yet) shows as off, and switching it turns it on. */
+  modelValue: boolean | null
   icon: string
   label: string
   disabled?: boolean
 }>()
 
-// Null (not known yet) shows as off, and switching it turns it on.
-const model = defineModel<boolean | null>({ required: true })
+// Not defineModel: what comes in can be null, what goes out never is.
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 </script>
 
 <template>
@@ -18,10 +20,10 @@ const model = defineModel<boolean | null>({ required: true })
         class="form-check-input"
         type="checkbox"
         role="switch"
-        :checked="model === true"
+        :checked="modelValue === true"
         :disabled="disabled"
         :aria-label="label"
-        @change="model = !model"
+        @change="emit('update:modelValue', !modelValue)"
       />
     </div>
   </div>
