@@ -263,6 +263,7 @@
 
 .tyre-label:focus-visible,
 .diagram-level:focus-visible,
+.diagram-temperature:focus-visible,
 .charge-readout:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
@@ -373,9 +374,14 @@
   gap: 0.1rem;
   padding: 0.2rem 0.35rem;
   line-height: 1.15;
+  color: var(--color-text);
   white-space: nowrap;
+  background: none;
+  border: 0;
   border-radius: var(--field-radius);
   transform: translate(-50%, -50%);
+  cursor: pointer;
+  user-select: none;
 }
 
 /* On the road, dark in both themes, they get a plate of frosted glass, as the cards over a map
@@ -386,6 +392,11 @@
 
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
+}
+
+.tyre-car-wrap .diagram-temperature:hover,
+.tyre-car-wrap .diagram-temperature:focus-visible {
+  background: var(--color-surface-2);
 }
 
 .diagram-temperature--interior {

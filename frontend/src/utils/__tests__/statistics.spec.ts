@@ -6,8 +6,11 @@ import {
   averageTripKm,
   batteryDaysBelow,
   batteryVoltageChange,
+  bucketHighest,
   bucketLowest,
+  highestDay,
   lowestBatteryDay,
+  lowestDay,
   bucketAverages,
   bucketDays,
   bucketTickFormat,
@@ -339,5 +342,28 @@ describe('temperatureBands', () => {
         scale,
       ),
     ).toEqual([])
+  })
+})
+
+describe('the lowest and highest of a daily reading', () => {
+  const days = [
+    day('2026-12-01'),
+    day('2026-12-02', { exteriorTemperatureHigh: -3, exteriorTemperatureLow: -8 }),
+    day('2026-12-03', { exteriorTemperatureHigh: 6, exteriorTemperatureLow: 0 }),
+    day('2026-12-04', { exteriorTemperatureHigh: 6, exteriorTemperatureLow: -8 }),
+  ]
+  const high = (d: DailyStat) => d.exteriorTemperatureHigh ?? null
+  const low = (d: DailyStat) => d.exteriorTemperatureLow ?? null
+
+  it('finds the first day that got there', () => {
+    expect(highestDay(days, high)).toEqual({ date: '2026-12-03', value: 6 })
+    expect(lowestDay(days, low)).toEqual({ date: '2026-12-02', value: -8 })
+    expect(highestDay([day('2026-12-01')], high)).toBeNull()
+    expect(lowestDay([], low)).toBeNull()
+  })
+
+  it('takes the highest day of each point', () => {
+    expect(bucketHighest(bucketDays(days.slice(0, 2), 'day'), high)).toEqual([null, -3])
+    expect(bucketHighest(bucketDays(days, 'month'), high)).toEqual([6])
   })
 })

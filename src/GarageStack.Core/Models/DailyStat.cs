@@ -18,7 +18,9 @@ namespace GarageStack.Core.Models;
 /// set for a car that counts.
 /// <c>ExteriorTemperature</c> is the mean of the day's outside temperature readings, in degrees
 /// Celsius and without a 0 the car sent unmeasured (<c>OutsideTemperature</c>), for weighing that
-/// efficiency against the weather.
+/// efficiency against the weather. <c>ExteriorTemperatureLow</c> and <c>ExteriorTemperatureHigh</c>
+/// are the coldest and the warmest of those readings, and <c>InteriorTemperatureHigh</c> the warmest
+/// the cabin got, for the temperature history.
 /// <c>BatteryVoltageLow</c> is the 12 V battery's lowest reading of the day with the engine off,
 /// in volts: its health. While the car drives, its DC-DC converter holds the 12 V battery near
 /// 14 V whatever state it is in, so those readings are left out (charging only lifts it, so a
@@ -38,4 +40,7 @@ public sealed record DailyStat(
     bool CounterUnbacked = false,
     double? DistanceKm = null,
     double? ExteriorTemperature = null,
-    bool EnergyUnknown = false);
+    bool EnergyUnknown = false,
+    double? ExteriorTemperatureLow = null,
+    double? ExteriorTemperatureHigh = null,
+    double? InteriorTemperatureHigh = null);

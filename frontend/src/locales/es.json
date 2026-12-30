@@ -383,7 +383,7 @@
       "infoLevelTitle": "Combustible y batería",
       "infoLevelDesc": "Cuando hay datos disponibles, el porcentaje del nivel de combustible aparece en la parte delantera y el porcentaje de la batería del EV aparece en la parte posterior del diagrama. Toque uno de ellos o la presión de un neumático para ver sus últimos 30 días.",
       "infoTemperatureTitle": "Temperaturas",
-      "infoTemperatureDesc": "La temperatura dentro del coche está a la izquierda y la de fuera a la derecha, según lo informó el coche por última vez. Un copo de nieve marca {freezing} o menos en el exterior, cuando puede haber hielo. Si el coche no informa de una temperatura, no se muestra. Un guion indica que el coche no envió una lectura real.",
+      "infoTemperatureDesc": "La temperatura dentro del coche está a la izquierda y la del exterior a la derecha, según las informó el coche por última vez. Un copo de nieve marca {freezing} o menos en el exterior, cuando puede haber hielo. Una temperatura que el coche no informa se omite. Un guion significa que el coche no envió ninguna lectura real. Toca cualquiera de las dos para ver las últimas 48 horas y los últimos 30 días.",
       "infoChargingTitle": "Cargando",
       "infoChargingDesc": "Se muestra un cable debajo del indicador de batería cuando el cargador está conectado: fluye en verde mientras carga, se mantiene en azul cuando la carga está completa y se vuelve ámbar si hay cable conectado pero no está cargando. Mientras haya cable conectado, un anillo alrededor del coche se va llenando a medida que la batería se acerca al nivel en el que se detiene la carga. Encima del coche están el tiempo restante, la potencia de carga y cuándo terminará la carga. Toca para ver la curva de potencia, lo que se ha añadido en la carga y un botón para detenerla.",
       "tyrePosition": {
@@ -1915,6 +1915,27 @@
     "keepingUp": "Manteniendo el ritmo",
     "noTrend": "Aún no hay suficientes lecturas: la tendencia necesita una semana en la que los cuatro neumáticos reporten.",
     "noData": "No se informaron presiones de neumáticos en los últimos 30 días."
+  },
+  "temperatureHistory": {
+    "title": "Historial de temperaturas",
+    "open": "{place}: {reading}. Mostrar historial de temperaturas",
+    "nowTitle": "Ahora",
+    "warmerInside": "Más cálida dentro que fuera",
+    "colderInside": "Más fría dentro que fuera",
+    "curveTitle": "Últimas {hours} horas",
+    "curveDesc": "Interior y exterior, promediados por media hora. Mientras el coche duerme no informa nada, así que la línea va directa a su siguiente lectura.",
+    "curveNoData": "No se informaron temperaturas en las últimas {hours} horas.",
+    "monthTitle": "Últimos {days} días",
+    "monthDesc": "La mínima y la máxima del exterior de cada día, según las midió el coche. Al sol marca más que el parte meteorológico.",
+    "monthNoData": "No se informaron temperaturas exteriores en los últimos {days} días.",
+    "warmest": "Máxima exterior",
+    "coldest": "Mínima exterior",
+    "ice": "Posible hielo ({degrees})",
+    "warmestOn": "Máxima exterior, el {date}",
+    "coldestOn": "Mínima exterior, el {date}",
+    "warmestInsideOn": "Máxima interior, el {date}",
+    "freezingDays": "Días con {degrees} o menos en el exterior",
+    "days": "{count} día | {count} días"
   },
   "levelHistory": {
     "open": "{level}: {reading}. Mostrar historial",

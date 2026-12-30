@@ -294,7 +294,7 @@ process-local one doesn't already provide. The caches, each in memory or in Post
   widget, and every SignalR broadcast) uses a short-TTL `IMemoryCache` entry, invalidated
   immediately on every telemetry write so it can never serve data older than the write that
   triggered a SignalR broadcast.
-- `ITelemetryRepository.GetDailyStatsAsync` (the statistics page, the tyre history and the
+- `ITelemetryRepository.GetDailyStatsAsync` (the statistics page, the dashboard's history dialogs and the
   slow-puncture check) keeps each finished day in `IMemoryCache`, per vehicle and time zone, and
   reads only the span from the first day it lacks to the last: a page opened again reads today
   rather than the whole period. A finished day cannot change, since every row is stamped when it

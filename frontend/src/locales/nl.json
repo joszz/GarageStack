@@ -383,7 +383,7 @@
       "infoLevelTitle": "Brandstof & Accu",
       "infoLevelDesc": "Wanneer gegevens beschikbaar zijn, toont het diagram het brandstofpercentage aan de voorkant en het EV-accupercentage aan de achterkant. Tik op een van beide, of op de spanning van een band, voor de afgelopen 30 dagen.",
       "infoTemperatureTitle": "Temperaturen",
-      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst heeft doorgegeven. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan zijn. Een temperatuur die de auto niet doorgeeft, wordt weggelaten. Een streepje betekent dat de auto geen echte meting stuurde.",
+      "infoTemperatureDesc": "De temperatuur in de auto staat links en die buiten rechts, zoals de auto ze voor het laatst meldde. Een sneeuwvlok markeert {freezing} of kouder buiten, wanneer er ijs kan liggen. Een temperatuur die de auto niet meldt, wordt weggelaten. Een streep betekent dat de auto geen echte meting stuurde. Tik op een van beide om de laatste 48 uur en de laatste 30 dagen te zien.",
       "infoChargingTitle": "Laden",
       "infoChargingDesc": "Onder de accu-indicator wordt een kabel getoond zodra de lader is aangesloten: deze stroomt groen tijdens het laden, blijft blauw zodra het laden voltooid is en wordt amber wanneer hij aangesloten is maar niet laadt. Zolang de kabel is aangesloten, wordt een ring rond de auto voller naarmate de accu het niveau nadert waarop het laden stopt. Boven de auto staan de resterende tijd, het laadvermogen en wanneer het laden klaar is. Tik erop voor de vermogenscurve, hoeveel lading er is toegevoegd en een knop om te stoppen.",
       "tyrePosition": {
@@ -1915,6 +1915,27 @@
     "keepingUp": "Houdt bij",
     "noTrend": "Nog te weinig metingen: de trend heeft een week nodig waarin alle vier de banden gemeld hebben.",
     "noData": "Geen bandenspanning gemeld in de afgelopen 30 dagen."
+  },
+  "temperatureHistory": {
+    "title": "Temperatuurgeschiedenis",
+    "open": "{place}: {reading}. Temperatuurgeschiedenis tonen",
+    "nowTitle": "Nu",
+    "warmerInside": "Binnen warmer dan buiten",
+    "colderInside": "Binnen kouder dan buiten",
+    "curveTitle": "Laatste {hours} uur",
+    "curveDesc": "Binnen en buiten, gemiddeld per half uur. Terwijl de auto slaapt meldt hij niets, dus de lijn loopt recht door naar de volgende meting.",
+    "curveNoData": "Geen temperaturen gemeld in de laatste {hours} uur.",
+    "monthTitle": "Laatste {days} dagen",
+    "monthDesc": "De koudste en de warmste waarde buiten van elke dag, zoals de auto die meette. In de zon ligt hij hoger dan het weerbericht.",
+    "monthNoData": "Geen buitentemperaturen gemeld in de laatste {days} dagen.",
+    "warmest": "Warmste buiten",
+    "coldest": "Koudste buiten",
+    "ice": "Ijs mogelijk ({degrees})",
+    "warmestOn": "Warmste buiten, op {date}",
+    "coldestOn": "Koudste buiten, op {date}",
+    "warmestInsideOn": "Warmste binnen, op {date}",
+    "freezingDays": "Dagen met {degrees} of kouder buiten",
+    "days": "{count} dag | {count} dagen"
   },
   "levelHistory": {
     "open": "{level}: {reading}. Toon verloop",

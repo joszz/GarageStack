@@ -383,7 +383,7 @@
       "infoLevelTitle": "Fuel & Battery",
       "infoLevelDesc": "When data is available, the fuel level percentage appears at the front and the EV battery percentage appears at the rear of the diagram. Tap either one, or a tyre's pressure, to see its last 30 days.",
       "infoTemperatureTitle": "Temperatures",
-      "infoTemperatureDesc": "The temperature in the car is on the left and the one outside on the right, as the car last reported them. A snowflake marks {freezing} or colder outside, when there can be ice. A temperature the car does not report is left out. A dash means the car sent no real reading.",
+      "infoTemperatureDesc": "The temperature in the car is on the left and the one outside on the right, as the car last reported them. A snowflake marks {freezing} or colder outside, when there can be ice. A temperature the car does not report is left out. A dash means the car sent no real reading. Tap either one to see the last 48 hours and the last 30 days.",
       "infoChargingTitle": "Charging",
       "infoChargingDesc": "A cable is shown below the battery indicator when the charger is connected: it flows green while charging, stays blue once the charge is complete and turns amber when plugged in but not charging. While plugged in, a ring around the car fills up as the battery nears the level the charge stops at. Above the car are the time left, the charging power and when the charge will be done. Tap them for the power curve, what the charge added and a button to stop it.",
       "tyrePosition": {
@@ -1915,6 +1915,27 @@
     "keepingUp": "Keeping up",
     "noTrend": "Not enough readings yet: the trend needs a week in which all four tyres reported.",
     "noData": "No tyre pressures reported in the last 30 days."
+  },
+  "temperatureHistory": {
+    "title": "Temperature history",
+    "open": "{place}: {reading}. Show temperature history",
+    "nowTitle": "Now",
+    "warmerInside": "Warmer inside than outside",
+    "colderInside": "Colder inside than outside",
+    "curveTitle": "Last {hours} hours",
+    "curveDesc": "Inside and outside, averaged per half hour. While the car sleeps it reports nothing, so the line runs straight to its next reading.",
+    "curveNoData": "No temperatures reported in the last {hours} hours.",
+    "monthTitle": "Last {days} days",
+    "monthDesc": "The coldest and the warmest it got outside each day, as the car measured it. In the sun it reads higher than the weather report.",
+    "monthNoData": "No outside temperatures reported in the last {days} days.",
+    "warmest": "Warmest outside",
+    "coldest": "Coldest outside",
+    "ice": "Ice possible ({degrees})",
+    "warmestOn": "Warmest outside, on {date}",
+    "coldestOn": "Coldest outside, on {date}",
+    "warmestInsideOn": "Warmest inside, on {date}",
+    "freezingDays": "Days with {degrees} or colder outside",
+    "days": "{count} day | {count} days"
   },
   "levelHistory": {
     "open": "{level}: {reading}. Show history",

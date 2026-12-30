@@ -183,6 +183,8 @@ export const SHOTS = [
   { file: 'whats-new', path: '/', detail: true, prepare: openWhatsNew, after: takeReleasesBack },
   // Where the 12 V battery rested each day of the last month, from its dashboard card.
   { file: 'battery-12v', path: '/', detail: true, prepare: open12vBattery },
+  // The temperatures over two days and a month, from the readings beside the car.
+  { file: 'temperature-history', path: '/', detail: true, prepare: openTemperatureHistory },
 
   // The menu's status area in each state it can be in.
   { file: 'status-online', path: '/', devices: ['closeUp'], closeUp: true },
@@ -702,6 +704,12 @@ async function open12vBattery(page) {
   await card.scrollIntoViewIfNeeded()
   await card.click()
   await page.getByRole('dialog').locator('canvas').waitFor()
+  await page.waitForTimeout(1000)
+}
+
+async function openTemperatureHistory(page) {
+  await page.locator('.diagram-temperature--exterior').click()
+  await page.getByRole('dialog').locator('canvas').first().waitFor()
   await page.waitForTimeout(1000)
 }
 

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using GarageStack.Api.Endpoints;
+using GarageStack.Core.Models;
 using GarageStack.Data.Demo;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -206,6 +207,27 @@ public sealed class VehicleEndpointTests : ApiHostTests
         Assert.Equal(14, history.RootElement.GetProperty("trendDays").GetInt32());
         Assert.Equal(["rearRight"], history.RootElement.GetProperty("losing").EnumerateArray().Select(p => p.GetString()));
         Assert.False(trend.TryGetProperty("own", out _));
+    }
+
+    // Two days of half hours up to the reading on the dashboard, for a demo car that never sleeps.
+    [Fact]
+    public async Task Temperatures_AreTwoDaysOfHalfHours_UpToNow()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        await PasswordLoginAsync(client, ct);
+
+        var points = await client.GetFromJsonAsync<TemperaturePoint[]>($"/api/vehicles/{DemoVin}/temperatures", ct);
+
+        Assert.InRange(points!.Length, 96, 97);
+        Assert.All(points, p => Assert.NotNull(p.InteriorTemperature));
+        Assert.All(points.Zip(points.Skip(1)), pair => Assert.Equal(TimeSpan.FromMinutes(30), pair.Second.At - pair.First.At));
+        Assert.InRange(points[^1].ExteriorTemperature!.Value, 13, 15);
+
+        var inverted = await client.GetAsync($"/api/vehicles/{DemoVin}/temperatures?from=2026-01-02T00:00:00Z&to=2026-01-01T00:00:00Z", ct);
+        Assert.Equal(HttpStatusCode.BadRequest, inverted.StatusCode);
+        Assert.Equal("range.inverted", await ProblemCodeAsync(inverted, ct));
     }
 
     [Fact]

@@ -383,7 +383,7 @@
       "infoLevelTitle": "Carburant et batterie",
       "infoLevelDesc": "Lorsque les données sont disponibles, le niveau de carburant s'affiche à l'avant et le niveau de la batterie EV à l'arrière du schéma. Touchez l'un d'eux, ou la pression d'un pneu, pour voir les 30 derniers jours.",
       "infoTemperatureTitle": "Températures",
-      "infoTemperatureDesc": "La température à l'intérieur de la voiture est à gauche et celle à l'extérieur à droite, telles que la voiture les a communiquées en dernier. Un flocon de neige signale {freezing} ou moins à l'extérieur, quand il peut y avoir du verglas. Une température que la voiture ne communique pas est omise. Un tiret signifie que la voiture n'a pas envoyé de vraie mesure.",
+      "infoTemperatureDesc": "La température à l'intérieur de l'habitacle est à gauche et celle de l'extérieur à droite, telles que la voiture les a signalées en dernier lieu. Un flocon de neige marque {freezing} ou moins dehors, lorsqu'il peut y avoir du verglas. Une température que la voiture ne signale pas est omise. Un tiret signifie que la voiture n'a envoyé aucune mesure réelle. Touchez l'une ou l'autre pour voir les dernières 48 heures et les 30 derniers jours.",
       "infoChargingTitle": "Recharge",
       "infoChargingDesc": "Un câble s'affiche sous l'indicateur de batterie quand la borne est branchée\u00A0: il défile en vert pendant la recharge, reste bleu une fois la recharge terminée et devient orange quand la voiture est branchée sans recharger. Tant qu'elle est branchée, un anneau autour de la voiture se remplit à mesure que la batterie approche du niveau où la recharge s'arrête. Au-dessus de la voiture figurent le temps restant, la puissance de recharge et l'heure de fin. Touchez-les pour voir la courbe de puissance, l'énergie ajoutée et un bouton pour l'arrêter.",
       "tyrePosition": {
@@ -1915,6 +1915,27 @@
     "keepingUp": "Suit les autres",
     "noTrend": "Pas assez de relevés pour l'instant\u00A0: la tendance exige une semaine où les quatre pneus ont transmis des données.",
     "noData": "Aucune pression des pneus signalée ces 30 derniers jours."
+  },
+  "temperatureHistory": {
+    "title": "Historique des températures",
+    "open": "{place} : {reading}. Afficher l'historique des températures",
+    "nowTitle": "Maintenant",
+    "warmerInside": "Plus chaud à l'intérieur qu'à l'extérieur",
+    "colderInside": "Plus froid à l'intérieur qu'à l'extérieur",
+    "curveTitle": "Dernières {hours} heures",
+    "curveDesc": "Intérieur et extérieur, moyennés par demi-heure. Pendant que la voiture dort, elle ne signale rien, donc la ligne se prolonge tout droit jusqu'à sa prochaine mesure.",
+    "curveNoData": "Aucune température signalée au cours des {hours} dernières heures.",
+    "monthTitle": "Derniers {days} jours",
+    "monthDesc": "Le minimum et le maximum relevés dehors chaque jour, tels que la voiture les a mesurés. Au soleil, l'indication est plus élevée que celle des prévisions météo.",
+    "monthNoData": "Aucune température extérieure signalée au cours des {days} derniers jours.",
+    "warmest": "Maximum extérieur",
+    "coldest": "Minimum extérieur",
+    "ice": "Verglas possible ({degrees})",
+    "warmestOn": "Maximum extérieur, le {date}",
+    "coldestOn": "Minimum extérieur, le {date}",
+    "warmestInsideOn": "Maximum intérieur, le {date}",
+    "freezingDays": "Jours avec {degrees} ou moins dehors",
+    "days": "{count} jour | {count} jours"
   },
   "levelHistory": {
     "open": "{level}\u00A0: {reading}. Afficher l'historique",

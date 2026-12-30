@@ -16,7 +16,7 @@ New here? Start with [Installing GarageStack](INSTALLATION.md).
 
 | Guide | What is in it |
 | --- | --- |
-| [Dashboard](features/DASHBOARD.md) | The cards, tyre history, directions to the car, live drive link |
+| [Dashboard](features/DASHBOARD.md) | The cards, tyre and temperature history, directions to the car, live drive link |
 | [Remote control](features/REMOTE_CONTROL.md) | Commands, keeping climate on longer, walk-away locking |
 | [Notifications](features/NOTIFICATIONS.md) | Setting up push, choosing what you get, and every notification |
 | [Map](features/MAP.md) | Trips along the roads, speed limits, charging stations and the other layers |

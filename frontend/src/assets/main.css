@@ -718,6 +718,12 @@ body,
   position: relative;
 }
 
+/* A height of its own rather than one that follows its width, which on a phone would leave little
+   between the legend and the dates. For a chart with maintainAspectRatio: false. */
+.chart-container--tall .chart-container__plot {
+  height: 15rem;
+}
+
 /* Inside a dialog the dialog is the card, so the chart sits in it without a second frame. */
 .detail-modal .chart-container {
   background: none;

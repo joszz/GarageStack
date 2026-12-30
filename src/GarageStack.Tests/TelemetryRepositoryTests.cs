@@ -877,6 +877,30 @@ public class TelemetryRepositoryTests
 
     // ── Elevation ────────────────────────────────────────────────────────────
 
+    [Theory]
+    [InlineData(20, null)] // A warm day: the parked car's 0 was never measured.
+    [InlineData(3, 0.0)]
+    public async Task GetTemperatures_ChecksAParkedZeroAgainstTheReadingBeforeThePeriod(double before, double? expected)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = CreateDb();
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        var t0 = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = t0.AddHours(-3), ExteriorTemperature = before, InteriorTemperature = 30 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = t0.AddMinutes(5), ExteriorTemperature = 0, InteriorTemperature = 18, EngineRunning = false },
+            new TelemetrySnapshot { VehicleId = vehicle.Id, RecordedAt = t0.AddMinutes(6), BatteryVoltage = 12.6 },
+            new TelemetrySnapshot { VehicleId = vehicle.Id + 1, RecordedAt = t0.AddMinutes(7), ExteriorTemperature = 40, InteriorTemperature = 40 });
+        await db.SaveChangesAsync(ct);
+
+        // From within a step: its earlier readings belong to it too.
+        var points = await new TelemetryRepository(db).GetTemperaturesAsync(vehicle.Id, t0.AddMinutes(20), t0.AddMinutes(40), ct);
+
+        Assert.Equal([new TemperaturePoint(t0, 18, expected), new TemperaturePoint(t0.AddMinutes(30), null, null)], points);
+    }
+
     [Fact]
     public async Task GetElevations_GivesTheTripsHeights_LeavingOutWhatNoRoadIsAt()
     {

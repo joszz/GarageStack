@@ -172,6 +172,47 @@ export function bucketLowest(
   })
 }
 
+/** Each point's highest of a daily highest, null for a point without any. */
+export function bucketHighest(
+  buckets: readonly StatsBucket[],
+  read: (day: DailyStat) => number | null,
+): (number | null)[] {
+  return bucketLowest(buckets, (day) => negated(read(day))).map(negated)
+}
+
+function negated(value: number | null): number | null {
+  return value === null ? null : -value
+}
+
+/** A day of the period and what was read off it. */
+export interface DayReading {
+  date: string
+  value: number
+}
+
+/** The first day with the lowest of a daily reading, null when no day has one. */
+export function lowestDay(
+  stats: readonly DailyStat[],
+  read: (day: DailyStat) => number | null,
+): DayReading | null {
+  let lowest: DayReading | null = null
+  for (const stat of stats) {
+    const value = read(stat)
+    if (value !== null && (lowest === null || value < lowest.value))
+      lowest = { date: stat.date, value }
+  }
+  return lowest
+}
+
+/** The first day with the highest of a daily reading, null when no day has one. */
+export function highestDay(
+  stats: readonly DailyStat[],
+  read: (day: DailyStat) => number | null,
+): DayReading | null {
+  const day = lowestDay(stats, (stat) => negated(read(stat)))
+  return day && { date: day.date, value: -day.value }
+}
+
 /** Each point's sum of a daily total, null for a point without any. */
 export function bucketTotals(
   buckets: readonly StatsBucket[],
@@ -238,13 +279,8 @@ export function batteryVoltageChange(stats: readonly DailyStat[]): number | null
 export function lowestBatteryDay(
   stats: readonly DailyStat[],
 ): { volts: number; date: string } | null {
-  let lowest: { volts: number; date: string } | null = null
-  for (const stat of stats) {
-    const volts = stat.batteryVoltageLow
-    if (volts !== null && (lowest === null || volts < lowest.volts))
-      lowest = { volts, date: stat.date }
-  }
-  return lowest
+  const day = lowestDay(stats, (stat) => stat.batteryVoltageLow)
+  return day && { volts: day.value, date: day.date }
 }
 
 /** How many days of the period the 12 V battery rested below `volts`. */

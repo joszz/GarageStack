@@ -25,6 +25,9 @@ const modalStub = (name: string) =>
   })
 
 vi.mock('@/components/TyreHistoryModal.vue', () => ({ default: modalStub('tyre-history') }))
+vi.mock('@/components/TemperatureHistoryModal.vue', () => ({
+  default: modalStub('temperature-history'),
+}))
 vi.mock('@/components/LevelHistoryModal.vue', () => ({ default: modalStub('level-history') }))
 
 vi.mock('@/composables/useTyrePressureThresholds', async (importOriginal) => {
@@ -142,6 +145,20 @@ describe('CarDiagram', () => {
     // Mounted closed, then opened: its fade-in and its fetch both start from the change.
     expect(openAtMount).toEqual([false])
     expect(wrapper.find('.tyre-history').attributes('data-open')).toBe('true')
+  })
+
+  it('opens the temperature history from a temperature, and closes it again', async () => {
+    const wrapper = mountDiagram({ interiorTemperature: 21, exteriorTemperature: 14 })
+
+    await wrapper.find('.diagram-temperature--exterior').trigger('click')
+    await flushPromises()
+
+    expect(openAtMount).toEqual([false])
+    expect(wrapper.find('.temperature-history').attributes('data-open')).toBe('true')
+
+    wrapper.findComponent({ name: 'temperature-history' }).vm.$emit('close')
+    await flushPromises()
+    expect(wrapper.find('.temperature-history').attributes('data-open')).toBe('false')
   })
 
   it('opens the level history for the level that was tapped', async () => {

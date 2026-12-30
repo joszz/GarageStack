@@ -148,6 +148,21 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
                 .Select(p => new ElevationReading(p.RecordedAt, DemoElevation(p.Latitude, p.Longitude))),
         ]);
 
+    // The generated temperatures, then the live reading the demo controls change.
+    public Task<IReadOnlyList<TemperaturePoint>> GetTemperaturesAsync(
+        int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)
+    {
+        TemperatureReading live;
+        lock (_lock)
+        {
+            var current = Current(vehicleId);
+            live = new TemperatureReading(
+                current.RecordedAt, current.InteriorTemperature, current.ExteriorTemperature, current.EngineRunning);
+        }
+        var readings = DemoTemperatures.Between(DemoCars.For(vehicleId), live, TemperatureCurve.StepStart(from), to);
+        return Task.FromResult(TemperatureCurve.Build(readings, from, to));
+    }
+
     private static double DemoElevation(double latitude, double longitude) =>
         Math.Round(4 + 3 * Math.Sin(latitude * 120) + 2 * Math.Cos(longitude * 90), 1);
 
@@ -516,7 +531,7 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
             ObcCurrent = 0.0,
             ObcPowerSinglePhase = 0.0,
             InteriorTemperature = driving ? 21.0 : 16.0,
-            ExteriorTemperature = 14.0,
+            ExteriorTemperature = DemoTemperatures.LiveOutside,
             RemoteTemperature = 19.5,
             Speed = driving ? position.Speed : 0,
             Heading = driving ? DrivingHeading : 270,

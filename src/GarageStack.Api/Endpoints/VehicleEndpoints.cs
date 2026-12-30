@@ -189,6 +189,24 @@ public static class VehicleEndpoints
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .WithSummary("A month of daily tyre pressures, and each tyre's change against the others over the last two weeks");
 
+        // The temperature history dialog's curve: the last two days, so tonight stands beside last night.
+        vehicleGroup.MapGet("/temperatures", async (
+            HttpContext httpContext,
+            ITelemetryRepository telemetry,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            CancellationToken ct) =>
+        {
+            var rangeError = DateRange.TryResolve(from, to, TimeSpan.FromHours(48), TimeSpan.FromDays(7),
+                clock.GetUtcNow().UtcDateTime, out var start, out var end);
+            if (rangeError is not null) return rangeError;
+
+            return Results.Ok(await telemetry.GetTemperaturesAsync(httpContext.ResolvedVehicle().Id, start, end, ct));
+        })
+        .Produces<TemperaturePoint[]>()
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .WithSummary("The temperature in and outside the car in a period (default the last 48 hours, at most 7 days), in °C: one point per half hour, the mean of what the car reported in it, null for one without readings. A 0 a parked car sent without measuring is left out");
+
         vehicleGroup.MapPost("/commands/{command}", async (
             HttpContext httpContext,
             string command,

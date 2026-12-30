@@ -41,8 +41,7 @@ public sealed class DailyStatsBuilder(
     // that counter includes what it rose by while the car slept since the day before.
     private double? _lastSinceCharge;
 
-    // The last outside temperature that stands by itself, which a parked car's 0 is checked against.
-    private double? _lastOutside;
+    private readonly OutsideTemperatureFilter _outside = new();
 
     // The last odometer reading so far, across days, so a day's distance can be checked against
     // what the odometer gained from the reading before it.
@@ -82,6 +81,17 @@ public sealed class DailyStatsBuilder(
         }
     }
 
+    private sealed class Highest
+    {
+        public double? Value { get; private set; }
+
+        public void Add(double? value)
+        {
+            if (value is not { } v || !double.IsFinite(v)) return;
+            if (Value is not { } high || v > high) Value = v;
+        }
+    }
+
     private sealed class Day
     {
         public readonly Mean EvSoc = new(), Fuel = new(), FrontLeft = new(), FrontRight = new(),
@@ -89,6 +99,8 @@ public sealed class DailyStatsBuilder(
 
         // The 12 V battery parked: driving, the DC-DC converter holds it near 14 V (see DailyStat).
         public readonly Lowest VoltageParked = new();
+        public readonly Lowest OutsideLow = new();
+        public readonly Highest OutsideHigh = new(), InsideHigh = new();
         public readonly List<double> Counter = [], Distance = [];
         public readonly EnergyCheck Energy = new();
 
@@ -148,7 +160,7 @@ public sealed class DailyStatsBuilder(
         var use = energyFromBattery
             ? _battery.Add(odometer, reading.EvSocPercent, reading.IsCharging, reading.LastChargeStateAt)
             : null;
-        var outside = MeasuredOutside(reading);
+        var outside = _outside.Measured(reading.ExteriorTemperature, reading.EngineRunning);
         if (date < from)
         {
             _lastSinceCharge = since ?? _lastSinceCharge;
@@ -187,6 +199,9 @@ public sealed class DailyStatsBuilder(
         day.RearRight.Add(reading.TyrePressureRearRight);
         if (reading.EngineRunning == false) day.VoltageParked.Add(reading.BatteryVoltage);
         day.Outside.Add(outside);
+        day.OutsideLow.Add(outside);
+        day.OutsideHigh.Add(outside);
+        day.InsideHigh.Add(reading.InteriorTemperature);
         if (distance is { } driven)
         {
             if (_lastDistance is { } lastDriven && IsCounterReset(lastDriven, lastDriven, driven, mayFall: false)) _distanceRestarted = true;
@@ -203,15 +218,6 @@ public sealed class DailyStatsBuilder(
         }
         _lastCounter = counter ?? _lastCounter;
         _lastDistance = distance ?? _lastDistance;
-    }
-
-    // The reading's outside temperature, or null for a 0 the car sent without measuring.
-    private double? MeasuredOutside(TelemetryHistoryPoint reading)
-    {
-        if (OutsideTemperature.IsParkedZero(reading.ExteriorTemperature, reading.EngineRunning))
-            return OutsideTemperature.IsMeasuredZero(_lastOutside) ? reading.ExteriorTemperature : null;
-        _lastOutside = reading.ExteriorTemperature ?? _lastOutside;
-        return reading.ExteriorTemperature;
     }
 
     /// <summary>Every day of the period up to today, a day without readings included, oldest first.</summary>
@@ -237,7 +243,7 @@ public sealed class DailyStatsBuilder(
             stats.Add(new DailyStat(date, day.EvSoc.Value, day.Fuel.Value, day.FrontLeft.Value, day.FrontRight.Value,
                 day.RearLeft.Value, day.RearRight.Value, day.VoltageParked.Value, counter,
                 day.Energy.SinceChargeTotal, day.Energy.IsUnbacked(counter), distance, day.Outside.Value,
-                energyUnknown));
+                energyUnknown, day.OutsideLow.Value, day.OutsideHigh.Value, day.InsideHigh.Value));
         }
         return stats;
     }

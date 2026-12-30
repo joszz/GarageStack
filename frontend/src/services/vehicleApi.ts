@@ -189,8 +189,22 @@ export interface DailyStat {
   distanceKm: number | null
   /** The mean of the day's outside temperature readings, in degrees Celsius. */
   exteriorTemperature?: number | null
+  /** The coldest and the warmest of those readings. */
+  exteriorTemperatureLow?: number | null
+  exteriorTemperatureHigh?: number | null
+  /** The warmest the cabin got that day, in degrees Celsius. */
+  interiorTemperatureHigh?: number | null
   /** A car that does not count its days drove, and what it used is not known. Never set for one that counts. */
   energyUnknown?: boolean
+}
+
+/** Half an hour of the temperature in and outside the car: the mean of its readings, in degrees Celsius. */
+export interface TemperaturePoint {
+  /** When the half hour starts. */
+  at: string
+  /** Null when the car reported none, as while it sleeps. */
+  interiorTemperature: number | null
+  exteriorTemperature: number | null
 }
 
 export interface VehicleAggregateStats {
@@ -405,6 +419,8 @@ export const vehicleApi = {
   /** A month of daily tyre pressures, in the browser's days, and each tyre's trend against the others. */
   tyreHistory: (vin: string, timeZone: string) =>
     request<TyreHistory>(`/api/vehicles/${vin}/tyres${buildQuery({ timeZone })}`),
+  /** The temperature in and outside the car over the last 48 hours, one point per half hour. */
+  temperatures: (vin: string) => request<TemperaturePoint[]>(`/api/vehicles/${vin}/temperatures`),
   // Compact: up to 90 days of fixes, which as an object each would be twice the download.
   trips: async (vin: string, from?: string, to?: string) => {
     const query = buildQuery({ from, to, format: 'compact' })
