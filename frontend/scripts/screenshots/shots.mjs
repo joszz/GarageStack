@@ -187,6 +187,8 @@ export const SHOTS = [
   { file: 'temperature-history', path: '/', detail: true, prepare: openTemperatureHistory },
 
   // The menu's status area in each state it can be in.
+  // The places the car went to, on the map and by how often, from the statistics.
+  { file: 'visited-places', path: '/statistics', detail: true, prepare: openVisitedPlaces },
   { file: 'status-online', path: '/', devices: ['closeUp'], closeUp: true },
   {
     file: 'status-refreshing',
@@ -711,6 +713,18 @@ async function openTemperatureHistory(page) {
   await page.locator('.diagram-temperature--exterior').click()
   await page.getByRole('dialog').locator('canvas').first().waitFor()
   await page.waitForTimeout(1000)
+}
+
+// Every place of every trip, once its address is in and the map has its tiles.
+async function openVisitedPlaces(page) {
+  await page
+    .getByRole('button', { name: /Places visited/i })
+    .first()
+    .click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'All trips' }).click()
+  await dialog.locator('.visited-row').first().waitFor()
+  await page.waitForTimeout(15_000)
 }
 
 // What is known about the car's connection, from the menu's connection button.

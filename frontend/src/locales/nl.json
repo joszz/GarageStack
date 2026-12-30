@@ -242,7 +242,7 @@
       "climateUsage": "Voorconditionering",
       "commutePattern": "Piek rijtijd",
       "batteryVoltageTrend": "12V-trend",
-      "parkingLocations": "Parkeerlocaties",
+      "parkingLocations": "Bezochte plaatsen",
       "electricShare": "Elektrisch aandeel vandaag",
       "avgSpeed": "Gem. snelheid",
       "fullBatteryRange": "Bereik op een volle accu",
@@ -258,7 +258,7 @@
       "climateUsage": "Percentage van geregistreerde momenten waarop de klimaatvoorconditionering actief was. Geeft geen weergave van airco-gebruik tijdens het rijden.",
       "commutePattern": "Het uur van de dag met de meeste ritstarts in de geselecteerde periode - jouw meest voorkomende rijtijd.",
       "batteryVoltageTrend": "Hoeveel de rustspanning van de 12V-accu in de periode veranderde: het gemiddelde van de laagste geparkeerde meting per dag in de laatste week tegenover de eerste week. Dalend betekent dat de accu zwakker wordt of leeggetrokken wordt. Toont de huidige spanning bij minder dan twee dagen aan metingen.",
-      "parkingLocations": "Aantal unieke parkeerplaatsen gebruikt over alle ritten in de geselecteerde periode, gebaseerd op afgeronde GPS-coordinaten.",
+      "parkingLocations": "Hoeveel verschillende plaatsen de auto in de geselecteerde periode bezocht. Stops die ongeveer binnen 150 m van elkaar liggen tellen als één plaats, en bij een opgeslagen plaats telt elke stop binnen de straal ervan mee. Open de kaart om te zien hoe vaak de auto op elke plaats was, wanneer voor het laatst en hoe lang.",
       "electricShare": "Geschat aandeel van de ritten vandaag op elektrisch vermogen, afgeleid van de afstand sinds de laatste laadbeurt versus de totale afstand vandaag. Alleen zichtbaar voor HEV en PHEV.",
       "avgSpeed": "Gemiddelde rijsnelheid over alle geregistreerde GPS-punten in de geselecteerde periode, exclusief stilstaande momenten.",
       "fullBatteryRange": "Hoe ver de auto komt op een volle accu bij jouw rijstijl, uitgerekend uit de ladingen in de periode: de gereden afstand per procent gebruikte accu tussen twee ladingen, maal 100. Paren die te kort zijn om te lezen, en paren die ver afwijken omdat er tussendoor een lading niet is gezien, tellen niet mee. Er zijn minstens drie bruikbare paren nodig, en het geldt alleen voor een BEV, omdat een hybride een deel van de afstand op benzine rijdt.",
@@ -2100,5 +2100,25 @@
       "layerDesc": "Autogarages en bandenspecialisten uit OpenStreetMap.",
       "tyres": "Bandenspecialist"
     }
+  },
+  "visitedPlaces": {
+    "scope": "Welke ritten tellen mee",
+    "all": "Alle ritten",
+    "search": "Zoek een plaats",
+    "searchEmpty": "Geen plaats past bij de zoekopdracht.",
+    "empty": "Geen ritten in deze periode.",
+    "back": "Alle plaatsen",
+    "visits": "{n} bezoek | {n} bezoeken",
+    "days": "{n} dag | {n} dagen",
+    "last": "Laatst op {date}",
+    "lastAndStay": "Laatst op {date}, meestal {duration}",
+    "visitCount": "Bezoeken",
+    "lastVisit": "Laatste bezoek",
+    "usualStay": "Normale verblijfsduur",
+    "usualStayHint": "De middelste van de verblijven, zodat één lang verblijf hem niet omhoog trekt. Een verblijf telt mee als de auto zowel bij aankomst als bij vertrek is gezien.",
+    "stayed": "Verbleef {duration}",
+    "save": "Opslaan als plaats",
+    "saveHint": "Een opgeslagen plaats geeft de ritten hier vanzelf een doel, en kan je melden wanneer de auto aankomt of vertrekt.",
+    "openTrip": "Open deze rit in het rittenlogboek"
   }
 }

@@ -273,6 +273,11 @@ async function loadCar(carVin: string) {
   void drivers.fetchDrivers(carVin)
   void favouriteRoutes.fetchRoutes(carVin)
   await store.fetchLog(carVin, period.value)
+  // Asked for from another page (a visit to a place), which also set the period it is in.
+  if (store.tripToShow !== null && carVin === vin.value) {
+    pickTrip(store.tripToShow)
+    store.tripToShow = null
+  }
   lookUpPlaces()
 }
 

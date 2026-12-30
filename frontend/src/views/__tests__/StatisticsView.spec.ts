@@ -15,6 +15,9 @@ import {
   type VehicleAggregateStats,
 } from '@/services/vehicleApi'
 import { ApiError } from '@/services/apiCore'
+import { visitedPlacesApi } from '@/services/visitedPlacesApi'
+import { visitedPlace } from '@/services/__tests__/visitedPlaceFixtures'
+import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useDashboardSettingsStore } from '@/stores/settingsDashboard'
@@ -32,17 +35,19 @@ vi.mock('@/services/vehicleApi', () => ({
   },
 }))
 
-// The parking map is Leaflet's business; a marker per spot is all these tests look at.
-vi.mock('@vue-leaflet/vue-leaflet', () => ({
-  LMap: defineComponent({
-    setup:
-      (_, { slots }) =>
-      () =>
-        h('div', slots.default?.()),
-  }),
-  LMarker: defineComponent({ setup: () => () => h('div', { class: 'marker' }) }),
+vi.mock('@/services/visitedPlacesApi', () => ({
+  visitedPlacesApi: { list: vi.fn<typeof visitedPlacesApi.list>() },
 }))
-vi.mock('@/composables/useBasemap', () => ({ useBasemap: () => undefined }))
+
+// The dialog behind the places card has tests of its own; here it is what it was handed.
+vi.mock('@/components/VisitedPlacesModal.vue', () => ({
+  __esModule: true,
+  default: defineComponent({
+    name: 'VisitedPlacesModal',
+    props: ['open', 'vin', 'period', 'periodLabel', 'periodPlaces'],
+    setup: () => () => h('div'),
+  }),
+}))
 
 // Loaded only as edit mode opens; see DashboardView.spec.ts.
 vi.mock('@/components/EditableCardGrid.vue', () => ({
@@ -156,6 +161,10 @@ describe('StatisticsView', () => {
       totalClimateSnapshots: 4,
     })
     vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([])
+    vi.mocked(visitedPlacesApi.list).mockResolvedValue([
+      visitedPlace(),
+      visitedPlace({ latestTripId: 2 }),
+    ])
   })
 
   afterEach(() => {
@@ -328,13 +337,31 @@ describe('StatisticsView', () => {
     })
   })
 
-  it('shows where the car parked once the insight is opened', async () => {
+  it("opens the places of the page's own period, and asks for them again when a place changes", async () => {
     const wrapper = await mountView()
+    const dialog = wrapper.findComponent({ name: 'VisitedPlacesModal' })
+    const [, asked] = vi.mocked(visitedPlacesApi.list).mock.calls[0]!
+    expect(dialog.props('open')).toBe(false)
 
     await wrapper.find('.status-card--clickable').trigger('click')
 
-    // The modal is teleported to the page's body.
-    expect(document.body.querySelectorAll('.marker')).toHaveLength(2)
+    expect(dialog.props('open')).toBe(true)
+    expect(dialog.props('period')).toEqual(asked)
+    expect(dialog.props('periodPlaces')).toHaveLength(2)
+
+    vi.mocked(visitedPlacesApi.list).mockResolvedValue([visitedPlace()])
+    useCommutePlacesStore(pinia).revision++
+    await flushPromises()
+    expect(dialog.props('periodPlaces')).toHaveLength(1)
+  })
+
+  it('leaves only the places card empty when they cannot be read', async () => {
+    vi.mocked(visitedPlacesApi.list).mockRejectedValue(new ApiError(500, '/visited-places'))
+
+    const shown = shownInsights(await mountView())
+
+    expect(shown[insights.distanceInRange]).toBe('60.0 km')
+    expect(shown[insights.parkingLocations]).not.toBe('2')
   })
 
   it('loads the new days when the period changes, with a month table for a long one', async () => {

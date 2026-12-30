@@ -36,7 +36,7 @@ The cards can be dragged into another order, and switched off one by one.
 | Avg trip length | The average distance per trip |
 | Avg speed | The average speed while moving, stops left out |
 | Peak drive time | The hour most trips start in |
-| Parking locations | How many different spots the car was parked in |
+| Places visited | How many different [places the car went to](#places-visited) |
 | Remote preconditioning | How much of the readings had remote climate on |
 | 12V trend | How far the 12V battery's resting voltage moved: the last week against the first |
 | Electric share today | The estimated share of today's driving on electric power (PHEV) |
@@ -48,6 +48,18 @@ The cards can be dragged into another order, and switched off one by one.
 
 - **Consumption by outside temperature** shows how much more the car uses in winter: L/100 km on a plain hybrid, kWh/100 km on a plug-in car, in steps of five degrees. A bar needs at least 5 km of driving, so a longer period fills more of them. An MG4 EV Urban often sends 0 °C while parked without having measured it; that is left out here and for the climate schedules, unless the reading before it was below 10 °C.
 - **12V battery** shows the lowest voltage of each day with the engine off, against the warning level. While driving, the car holds it near 14 V, which says nothing about the battery.
+
+### Places visited
+
+![The places visited dialog: every place the car went to as a circle on a map, wider for more visits, above a list with the most visited place first, when the car was last there and how long it usually stays](../screenshots/desktop-visited-places.webp)
+
+Click the card to see where the car goes: each place on the map and in a list, the most visited first, with when the car was last there and how long it usually stays. It starts with the page's period; **All trips** goes back to the first trip. The search box finds a place by its name or address.
+
+Click a place for every visit to it, and a visit to open that trip in the [trip log](TRIP_LOG.md). **Save as place** makes the spot one of your [places](TRIP_LOG.md#places), so its trips get a purpose by themselves and it can notify you.
+
+- Stops within about 150 m of each other are one place. A saved place takes every stop within its own radius.
+- The usual stay is the middle one, so one long stay does not pull it up. A stay only counts when the car was seen both coming and going.
+- Moving the car on the spot (less than 1 km, back to the same place) does not end a visit. A [hidden trip](TRIP_LOG.md#hide-a-trip) is no visit itself, but does end the one before it.
 
 ## Year in review
 

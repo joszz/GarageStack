@@ -11,6 +11,7 @@ import { favouriteRoute } from '@/services/__tests__/favouriteRouteFixtures'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
+import { useTripLogStore } from '@/stores/tripLog'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import { WIDE_MEDIA_QUERY } from '@/utils/viewport'
 import { scrollToTheEnd } from '@/__tests__/fakeIntersectionObserver'
@@ -585,6 +586,17 @@ describe('TripLogView', () => {
     expect(wrapper.find('.detail-modal .trip-log-detail').exists()).toBe(true)
     expect(tripLogApi.editor).toHaveBeenCalledWith(car.vin, 1)
     expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('list-row--selected')
+  })
+
+  it('opens on the trip another page asked for, once', async () => {
+    const store = useTripLogStore(pinia)
+    store.tripToShow = 1
+
+    const wrapper = await mountView()
+
+    expect(wrapper.find('.detail-modal .trip-log-detail').exists()).toBe(true)
+    expect(tripLogApi.editor).toHaveBeenLastCalledWith(car.vin, 1)
+    expect(store.tripToShow).toBeNull()
   })
 
   it('shows the newest trip beside the list on a wide screen, until another is picked', async () => {

@@ -19,7 +19,6 @@ import {
   hasDailyReadings,
   hasSpeedReadings,
   monthlyTotals,
-  parkingSpots,
   peakDriveHour,
   periodCounterTotal,
   periodDistanceKm,
@@ -37,7 +36,6 @@ describe('trip statistics', () => {
     expect(averageTripKm([])).toBeNull()
     expect(peakDriveHour([])).toBeNull()
     expect(averageMovingSpeedKmh([])).toBeNull()
-    expect(parkingSpots([])).toEqual([])
     expect(hasSpeedReadings([])).toBe(false)
   })
 
@@ -56,20 +54,6 @@ describe('trip statistics', () => {
 
     expect(peakDriveHour(trips)).toBe(17)
     expect(peakDriveHour([tripSummary({ startedAt: at(7) })])).toBe(7)
-  })
-
-  it('counts a spot visited again once and skips trips without an end', () => {
-    const spots = parkingSpots([
-      tripSummary({ endLatitude: 52.10001, endLongitude: 5.10001 }),
-      tripSummary({ endLatitude: 52.10002, endLongitude: 5.10004 }),
-      tripSummary({ endLatitude: 52.2, endLongitude: 5.3 }),
-      tripSummary({ endLatitude: null, endLongitude: null }),
-    ])
-
-    expect(spots).toEqual([
-      { lat: 52.10001, lng: 5.10001 },
-      { lat: 52.2, lng: 5.3 },
-    ])
   })
 
   it('weighs each trip by the readings behind its average speed', () => {

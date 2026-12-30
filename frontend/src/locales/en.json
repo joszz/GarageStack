@@ -242,7 +242,7 @@
       "climateUsage": "Remote preconditioning",
       "commutePattern": "Peak drive time",
       "batteryVoltageTrend": "12V trend",
-      "parkingLocations": "Parking locations",
+      "parkingLocations": "Places visited",
       "electricShare": "Electric share today",
       "avgSpeed": "Avg speed",
       "fullBatteryRange": "Range on a full battery",
@@ -258,7 +258,7 @@
       "climateUsage": "Percentage of recorded snapshots during which remote climate preconditioning was active. Does not reflect in-car A/C usage while driving.",
       "commutePattern": "The hour of day with the most trip starts in the selected period - your most common time to drive.",
       "batteryVoltageTrend": "How far the 12V battery's resting voltage moved over the period: the average of each day's lowest parked reading over the last week against the first week. Falling means the battery is weakening or being drained. Shows the current voltage with less than two days of readings.",
-      "parkingLocations": "Number of distinct parking spots used across all trips in the selected period, based on rounded GPS coordinates.",
+      "parkingLocations": "How many different places the car went to in the selected period. Stops within about 150 m of each other are one place, and a place you saved takes every stop within its radius. Open the card to see how often the car was at each, when last and for how long.",
       "electricShare": "Estimated share of today's driving on electric power, derived from the distance since the last charge versus the total distance today. Only meaningful for PHEV, where the battery can be charged from the grid.",
       "avgSpeed": "Average moving speed across all recorded GPS points in the selected period, excluding stopped moments.",
       "fullBatteryRange": "How far the car goes on a full battery at the way you drive, worked out from the charges in the period: the distance driven per percent of battery used between one charge and the next, times 100. Pairs too short to read, and pairs far off the rest because a charge went unseen between them, are left out. It needs at least three usable pairs, and is only for a BEV, as a hybrid's distance includes petrol.",
@@ -2100,5 +2100,25 @@
       "layerDesc": "Car repair shops and tyre shops from OpenStreetMap.",
       "tyres": "Tyre shop"
     }
+  },
+  "visitedPlaces": {
+    "scope": "Which trips count",
+    "all": "All trips",
+    "search": "Find a place",
+    "searchEmpty": "No place matches your search.",
+    "empty": "No trips in this period.",
+    "back": "All places",
+    "visits": "{n} visit | {n} visits",
+    "days": "{n} day | {n} days",
+    "last": "Last on {date}",
+    "lastAndStay": "Last on {date}, usually for {duration}",
+    "visitCount": "Visits",
+    "lastVisit": "Last visit",
+    "usualStay": "Usual stay",
+    "usualStayHint": "The middle one of the stays, so one long one does not pull it up. A stay counts when the car was seen both coming and going.",
+    "stayed": "Stayed {duration}",
+    "save": "Save as place",
+    "saveHint": "A saved place gives the trips here a purpose by itself, and can notify you when the car arrives or leaves.",
+    "openTrip": "Open the trip in the trip log"
   }
 }

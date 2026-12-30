@@ -242,7 +242,7 @@
       "climateUsage": "Préconditionnement à distance",
       "commutePattern": "Heure de pointe",
       "batteryVoltageTrend": "Tendance 12 V",
-      "parkingLocations": "Lieux de parking",
+      "parkingLocations": "Lieux visités",
       "electricShare": "Part électrique aujourd'hui",
       "avgSpeed": "Vitesse moy.",
       "fullBatteryRange": "Autonomie à batterie pleine",
@@ -258,7 +258,7 @@
       "climateUsage": "Pourcentage des relevés enregistrés pendant lesquels le préconditionnement à distance de la climatisation était actif. Ne reflète pas l'usage de la clim dans la voiture en roulant.",
       "commutePattern": "L'heure de la journée où le plus de trajets démarrent sur la période choisie\u00A0: votre moment le plus fréquent pour conduire.",
       "batteryVoltageTrend": "De combien la tension au repos de la batterie 12 V a évolué sur la période\u00A0: la moyenne du relevé le plus bas de chaque jour en stationnement sur la dernière semaine, comparée à la première semaine. Une baisse signifie que la batterie faiblit ou se décharge. Affiche la tension actuelle avec moins de deux jours de relevés.",
-      "parkingLocations": "Nombre d'emplacements de stationnement distincts utilisés sur tous les trajets de la période choisie, d'après des coordonnées GPS arrondies.",
+      "parkingLocations": "Combien de lieux différents la voiture a fréquentés sur la période choisie. Les arrêts situés à moins de 150 m les uns des autres comptent pour un seul lieu, et un lieu enregistré regroupe tous les arrêts dans son rayon. Ouvrez la carte pour voir la fréquence de chaque lieu, la dernière visite et sa durée.",
       "electricShare": "Part estimée de la conduite d'aujourd'hui en électrique, déduite de la distance depuis la dernière recharge par rapport à la distance totale d'aujourd'hui. Pertinent uniquement pour un PHEV, dont la batterie peut être rechargée sur le réseau.",
       "avgSpeed": "Vitesse moyenne en mouvement sur tous les points GPS enregistrés de la période choisie, hors moments à l'arrêt.",
       "fullBatteryRange": "La distance que la voiture parcourt avec une batterie pleine selon votre façon de conduire, calculée à partir des recharges de la période\u00A0: la distance parcourue par pourcent de batterie utilisé entre une recharge et la suivante, multipliée par 100. Les paires trop courtes pour être lues, et celles très éloignées des autres parce qu'une recharge est passée inaperçue entre elles, sont écartées. Il faut au moins trois paires utilisables, et cela ne concerne qu'une BEV, car la distance d'un hybride inclut l'essence.",
@@ -2100,5 +2100,25 @@
       "layerDesc": "Ateliers de réparation auto et magasins de pneus d'après OpenStreetMap.",
       "tyres": "Magasin de pneus"
     }
+  },
+  "visitedPlaces": {
+    "scope": "Quels trajets comptent",
+    "all": "Tous les trajets",
+    "search": "Trouver un lieu",
+    "searchEmpty": "Aucun lieu ne correspond à la recherche.",
+    "empty": "Aucun trajet sur cette période.",
+    "back": "Tous les lieux",
+    "visits": "{n} visite | {n} visites",
+    "days": "{n} jour | {n} jours",
+    "last": "Dernier le {date}",
+    "lastAndStay": "Dernier le {date}, généralement {duration}",
+    "visitCount": "Visites",
+    "lastVisit": "Dernière visite",
+    "usualStay": "Séjour habituel",
+    "usualStayHint": "La médiane des séjours, pour qu'un séjour long ne la tire pas vers le haut. Un séjour compte quand la voiture a été vue à l'arrivée comme au départ.",
+    "stayed": "Séjour de {duration}",
+    "save": "Enregistrer comme lieu",
+    "saveHint": "Un lieu enregistré donne d'emblée un motif aux trajets ici, et peut vous notifier à l'arrivée ou au départ de la voiture.",
+    "openTrip": "Ouvrir ce trajet dans le journal des trajets"
   }
 }

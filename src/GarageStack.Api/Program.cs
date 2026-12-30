@@ -210,6 +210,7 @@ try
     app.MapVehicleTyresEndpoints();
     app.MapLiveTripEndpoints();
     app.MapFavouriteRouteEndpoints();
+    app.MapVisitedPlaceEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();
     app.MapPhonePositionEndpoints();
