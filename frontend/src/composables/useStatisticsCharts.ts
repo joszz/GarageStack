@@ -17,6 +17,7 @@ import {
 import { formatDate, formatNumber, numberLocale } from '@/utils/format'
 import {
   bucketAverages,
+  bucketHighest,
   bucketLowest,
   bucketTickFormat,
   bucketTotals,
@@ -27,6 +28,7 @@ import {
   type StatsBucket,
 } from '@/utils/statistics'
 import type { StatsGrouping } from '@/utils/statsPeriod'
+import { FREEZING_C } from '@/utils/temperature'
 import { burnsFuel, mayPlugIn, plugsIn } from '@/utils/vehicleType'
 import { useChartTheme } from './useChartTheme'
 import { useUnits } from './useUnits'
@@ -56,6 +58,9 @@ const CHART_ICONS: Record<StatsChartId, string> = {
 
 const BATTERY_12V_COLOR = '#14b8a6'
 const WARNING_COLOR = '#ef4444'
+const WARM_COLOR = '#f59e0b'
+const COLD_COLOR = '#3b82f6'
+const TEMPERATURE_BAND_FILL = 'rgba(148,163,184,0.18)'
 
 // The 12 V axis spans at least this many volts, so a calm week does not look like a storm.
 const MIN_VOLT_SPAN = 1.5
@@ -117,6 +122,18 @@ function lineDataset(label: string, data: (number | null)[], color: string, fill
     spanGaps: true,
     pointRadius: 2,
     pointHoverRadius: 4,
+  }
+}
+
+// A level to stay clear of, straight across a chart of `points` points, dashed and without dots.
+function thresholdDataset(label: string, value: number, points: number, color: string) {
+  return {
+    ...lineDataset(label, Array<number>(points).fill(value), color),
+    borderDash: [6, 4],
+    borderWidth: 1.5,
+    pointRadius: 0,
+    pointHoverRadius: 0,
+    tension: 0,
   }
 }
 
@@ -369,18 +386,12 @@ export function useStatisticsCharts(
         // The level the low-12V notification warns below, straight across, without points.
         ...(warning !== null
           ? [
-              {
-                ...lineDataset(
-                  t('statistics.battery12vChart.warning', { volts: formatNumber(warning) }),
-                  labels.value.map(() => warning),
-                  WARNING_COLOR,
-                ),
-                borderDash: [6, 4],
-                borderWidth: 1.5,
-                pointRadius: 0,
-                pointHoverRadius: 0,
-                tension: 0,
-              },
+              thresholdDataset(
+                t('statistics.battery12vChart.warning', { volts: formatNumber(warning) }),
+                warning,
+                labels.value.length,
+                WARNING_COLOR,
+              ),
             ]
           : []),
       ],
@@ -506,8 +517,8 @@ export function useStatisticsCharts(
   ])
 }
 
-/** One level's chart, and whether the car reported any of that level in the period. */
-export type LevelChart = Pick<ChartDef, 'title' | 'icon' | 'type' | 'data' | 'options'> & {
+/** A dialog's own chart, and whether the car reported anything for it in the period. */
+export type HistoryChart = Pick<ChartDef, 'title' | 'icon' | 'type' | 'data' | 'options'> & {
   hasReadings: boolean
 }
 
@@ -519,12 +530,12 @@ export function useLevelChart(
   buckets: Ref<StatsBucket[]>,
   grouping: Ref<StatsGrouping>,
   level: Ref<LevelKind>,
-): Ref<LevelChart> {
+): Ref<HistoryChart> {
   const { t } = useI18n()
   const { labels, chartOptions, levelDataset } = useChartFrame(buckets, grouping)
   const options = computed(() => chartOptions(2.6, false, PERCENT_AXIS))
 
-  return computed((): LevelChart => {
+  return computed((): HistoryChart => {
     const series = LEVEL_SERIES[level.value]
     const dataset = levelDataset(level.value, true)
     return {
@@ -534,6 +545,75 @@ export function useLevelChart(
       data: { labels: labels.value, datasets: [dataset] },
       options: options.value,
       hasReadings: dataset.data.some((v) => v !== null),
+    }
+  })
+}
+
+// Where the temperature axis may start and end, in whole steps of the shown unit.
+const DEGREES_STEP = 5
+
+/**
+ * How cold and how warm it got outside, one band per day, week or month, for the car diagram's
+ * temperature dialog. Once it got cold enough for ice, the level that starts at is drawn across it.
+ */
+export function useOutsideTemperatureChart(
+  buckets: Ref<StatsBucket[]>,
+  grouping: Ref<StatsGrouping>,
+): Ref<HistoryChart> {
+  const { t } = useI18n()
+  const units = useUnits()
+  const { labels, chartOptions } = useChartFrame(buckets, grouping)
+
+  return computed((): HistoryChart => {
+    const u = units.value
+    const shown = (celsius: number | null) =>
+      celsius === null ? null : roundTo2(u.convert('temperature', celsius))
+    const lows = bucketLowest(buckets.value, (d) => d.exteriorTemperatureLow ?? null)
+    const highs = bucketHighest(buckets.value, (d) => d.exteriorTemperatureHigh ?? null)
+    const icy = lows.some((low) => low !== null && low <= FREEZING_C)
+    const drawn = [...lows, ...highs].filter((c) => c !== null).map((c) => shown(c)!)
+    const min = drawn.length ? Math.floor(Math.min(...drawn) / DEGREES_STEP) * DEGREES_STEP : 0
+    const max = drawn.length ? Math.ceil(Math.max(...drawn) / DEGREES_STEP) * DEGREES_STEP : 0
+    const unit = u.symbol('temperature')
+
+    return {
+      title: t('temperatureHistory.monthTitle', { days: buckets.value.length }),
+      icon: 'calendar-days',
+      type: 'line',
+      data: {
+        labels: labels.value,
+        datasets: [
+          // Filled down to the next series: the band between the two.
+          {
+            ...lineDataset(
+              `${t('temperatureHistory.warmest')} (${unit})`,
+              highs.map(shown),
+              WARM_COLOR,
+              TEMPERATURE_BAND_FILL,
+            ),
+            fill: '+1',
+          },
+          lineDataset(`${t('temperatureHistory.coldest')} (${unit})`, lows.map(shown), COLD_COLOR),
+          ...(icy
+            ? [
+                thresholdDataset(
+                  t('temperatureHistory.ice', {
+                    degrees: u.format('temperature', FREEZING_C, { decimals: 0 }),
+                  }),
+                  shown(FREEZING_C)!,
+                  labels.value.length,
+                  WARNING_COLOR,
+                ),
+              ]
+            : []),
+        ],
+      },
+      // Its height comes from the stylesheet: a legend of three rows would leave a phone no chart.
+      options: {
+        ...chartOptions(2.3, true, { min, max: Math.max(max, min + DEGREES_STEP) }),
+        maintainAspectRatio: false,
+      },
+      hasReadings: drawn.length > 0,
     }
   })
 }

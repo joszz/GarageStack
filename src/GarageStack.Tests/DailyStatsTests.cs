@@ -44,9 +44,9 @@ public class DailyStatsBuilderTests
 
     private static TelemetryHistoryPoint Reading(
         DateTime utc, double? soc = null, double? volts = null, double? counter = null, double? distance = null,
-        double? outside = null, double? odometer = null, bool? engine = false) =>
+        double? outside = null, double? odometer = null, bool? engine = false, double? inside = null) =>
         new(utc, null, soc, counter, volts, null, null, null, null, null, null, distance, null, null, null, null, outside,
-            odometer, engine);
+            odometer, engine, InteriorTemperature: inside);
 
     [Fact]
     public void AReadingBelongsToItsLocalDay()
@@ -114,6 +114,23 @@ public class DailyStatsBuilderTests
         builder.Add(Reading(morning.AddHours(12), volts: 12.5));
 
         Assert.Equal(7.5, Assert.Single(builder.Build()).ExteriorTemperature);
+    }
+
+    // The 0 a warm parked car sends unmeasured is not the coldest it got.
+    [Fact]
+    public void ADayHasItsColdestAndWarmestOutside_AndItsWarmestInside()
+    {
+        var builder = new DailyStatsBuilder(Amsterdam, Today.AddDays(-2), Today.AddDays(-1), Today);
+        var morning = new DateTime(2026, 10, 11, 6, 0, 0, DateTimeKind.Utc);
+
+        builder.Add(Reading(morning, outside: 13, inside: 11));
+        builder.Add(Reading(morning.AddHours(1), outside: 12, inside: 22, engine: true));
+        builder.Add(Reading(morning.AddHours(6), outside: 0, inside: 19));
+        builder.Add(Reading(morning.AddHours(7), outside: 17, inside: 27));
+
+        var stats = builder.Build();
+        Assert.Equal((null, null, null), (stats[0].ExteriorTemperatureLow, stats[0].ExteriorTemperatureHigh, stats[0].InteriorTemperatureHigh));
+        Assert.Equal((12, 17, 27), (stats[1].ExteriorTemperatureLow, stats[1].ExteriorTemperatureHigh, stats[1].InteriorTemperatureHigh));
     }
 
     // An MG4 EV Urban sends 0 in many of its parked polls without having measured anything.

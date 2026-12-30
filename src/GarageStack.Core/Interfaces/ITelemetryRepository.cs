@@ -115,6 +115,12 @@ public interface ITelemetryRepository
     Task<IReadOnlyList<ElevationReading>> GetElevationsAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default);
 
     /// <summary>
+    /// The temperature in and outside the car from <paramref name="from"/> up to (not including)
+    /// <paramref name="to"/>, in even steps, oldest first. See <see cref="Helpers.TemperatureCurve"/>.
+    /// </summary>
+    Task<IReadOnlyList<TemperaturePoint>> GetTemperaturesAsync(int vehicleId, DateTime from, DateTime to, CancellationToken ct = default);
+
+    /// <summary>
     /// The car's last <paramref name="count"/> status polls (lock, doors, windows), newest first.
     /// A poll the broker delivers again, as it does with retained messages on a reconnect, is still
     /// one poll: it comes back once, at the time it first arrived.

@@ -142,6 +142,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The 12V battery dialog: where the battery rested each day of the last month, its lowest reading with the car parked, as a line well above a dashed warning line at 12.0 V; under it the lowest day, no days below the warning level, and the battery holding steady](desktop-battery-12v.webp)
 
+### Temperature history
+
+![The temperature history dialog: the temperatures inside and outside now and how far apart they are, both as lines over the last 48 hours, with the last 30 days further down](desktop-temperature-history.webp)
+
 ### Charging now
 
 ![The dashboard while the car charges: in the overview, a ring around the car that fills in green as the battery nears its charge target, with the time left above the car and the charge power, AC and when it will be ready under it; under the car the level heading for its target](desktop-dashboard-charging.webp)
@@ -191,8 +195,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-battery-12v.webp" alt="The 12V battery dialog on a phone" width="180"> | <img src="mobile-trip-log-route.webp" alt="The trip log on a phone, narrowed to one favourite route, its usual time above the totals" width="180"> | <img src="mobile-settings-auto-lock.webp" alt="Lock when left unlocked in the settings on a phone, with when to lock" width="180"> | <img src="mobile-dashboard-charging.webp" alt="The dashboard on a phone while the car charges: the charge ring around the car with the time left above it, and the target under the car" width="180"> |
 | **Charge complete** | **Before you leave** | **Year in review** | **Following a live drive** |
 | <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | <img src="mobile-live-trip.webp" alt="A live drive link opened on a phone: the car on the map, its speed and when it last reported" width="180"> |
-| **Live drive link** | **Doors, boot and a window open** | **What's new** | |
-| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | |
+| **Live drive link** | **Doors, boot and a window open** | **What's new** | **Temperature history** |
+| <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | <img src="mobile-temperature-history.webp" alt="The temperature history dialog on a phone: the temperatures now, and the last 48 hours inside and outside" width="180"> |
 
 <!-- markdownlint-enable MD033 -->
 

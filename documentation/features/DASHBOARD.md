@@ -7,6 +7,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 - [Making it yours](#making-it-yours)
 - [The cards](#the-cards)
 - [Tyre history](#tyre-history)
+- [Temperature history](#temperature-history)
 - [When the data is old](#when-the-data-is-old)
 - [Directions to the car](#directions-to-the-car)
 - [Live drive link](#live-drive-link)
@@ -16,7 +17,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 - **Cards.** The dashboard's edit mode reorders the cards and switches each one on or off.
 - **The car itself.** The app's own car, or an MG4, MG5, HS, ZS EV or Cyberster, under **Settings > Vehicle > Car model**. The map draws the same one. It has a sunroof if the car reports one, or if **Sunroof** is switched on there. The Cyberster is drawn with its roof down, so it shows none. With more than one car on the account, each keeps its own model and colour.
 - **Open parts.** An open door, bonnet, boot or sunroof is drawn open on the dashboard's car, and an open window glows amber. If the chosen model has no such part (the Cyberster has no rear doors), a badge shows it instead.
-- **Temperatures.** Beside the drawn car: inside on the left, outside on the right, in whole degrees. A snowflake marks 2 °C or colder outside. A temperature the car does not report is left out. A dash outside means the parked car sent a 0 it had not measured, as an MG4 EV Urban often does: one is only believed when the reading before it was below 10 °C. **Settings > General > Temperatures on the overview** switches them off.
+- **Temperatures.** Beside the drawn car: inside on the left, outside on the right, in whole degrees. A snowflake marks 2 °C or colder outside. A temperature the car does not report is left out. A dash outside means the parked car sent a 0 it had not measured, as an MG4 EV Urban often does: one is only believed when the reading before it was below 10 °C. Tap either one for its [history](#temperature-history). **Settings > General > Temperatures on the overview** switches them off.
 - **The car's colour.** A preset, or two colours of your own, under **Settings > Vehicle > Car colour**. The map draws the car in it too.
 - **The car's type.** Set it by hand under **Settings > Vehicle > Vehicle type** when detection gets it wrong.
 
@@ -94,6 +95,17 @@ Some cars do not report this themselves, or report more than the odometer moved 
 Tap a tyre's pressure on the drawn car for a month of daily pressures of all four tyres, and how each one moved against the other three over the last two weeks. A tyre that falls behind while the others hold is a slow puncture, which also sends a [notification](NOTIFICATIONS.md#tyres-battery-and-fuel).
 
 The colours of the dots follow the tyre pressures you set, see [The car](../CONFIGURATION.md#the-car).
+
+## Temperature history
+
+Tap a temperature beside the drawn car for:
+
+- **Now**: inside, outside, and how far apart they are.
+- **The last 48 hours**: both as a line, averaged per half hour. While the car sleeps it reports nothing, so the line runs straight to its next reading.
+- **The last 30 days**: the coldest and the warmest it got outside each day. Once it got down to 2 °C, a dashed line marks where ice is possible.
+- **Which days stood out**: the coldest and the warmest outside, the warmest inside, and how many days it got down to 2 °C.
+
+The car measures the outside temperature itself, so in the sun it reads higher than the weather report.
 
 ## When the data is old
 

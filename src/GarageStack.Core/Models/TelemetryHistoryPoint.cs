@@ -31,11 +31,12 @@ public sealed record TelemetryHistoryPoint(
     double? ExteriorTemperature,
     double? OdometerKm,
     bool? EngineRunning = null,
-    DateTime? LastChargeStateAt = null)
+    DateTime? LastChargeStateAt = null,
+    double? InteriorTemperature = null)
 {
     /// <summary>
     /// Fields read from the rows the other fields select, without selecting a row themselves, so
-    /// they need not be in the filter or the partial index. The outside temperature and the
+    /// they need not be in the filter or the partial index. The temperatures and the
     /// odometer come in the car's status poll with the 12 V battery's voltage and the tyre
     /// pressures, which the Worker folds into one row, so every reading of them lands in a row the
     /// statistics read anyway. Whether the engine runs comes in that row too (every row with a 12 V
@@ -47,6 +48,7 @@ public sealed record TelemetryHistoryPoint(
     public static readonly IReadOnlySet<string> ReadAlongOnly = new HashSet<string>
     {
         nameof(ExteriorTemperature), nameof(OdometerKm), nameof(EngineRunning), nameof(LastChargeStateAt),
+        nameof(InteriorTemperature),
     };
 
     /// <summary>
@@ -74,7 +76,8 @@ public sealed record TelemetryHistoryPoint(
             s.ExteriorTemperature,
             s.OdometerKm,
             s.EngineRunning,
-            s.LastChargeStateAt);
+            s.LastChargeStateAt,
+            s.InteriorTemperature);
 
     private static readonly Func<TelemetrySnapshot, TelemetryHistoryPoint> Compiled = Projection.Compile();
 

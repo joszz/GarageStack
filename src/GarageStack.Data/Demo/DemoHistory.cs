@@ -309,10 +309,13 @@ internal sealed class DemoHistory
 
     // The outside temperature by season and time of day: about 3 °C on a January night, 22 °C on a
     // July afternoon.
-    private static double Outside(DateTime at)
+    private static double Outside(DateTime at) => Outside(at.DayOfYear, at.Hour);
+
+    /// <summary>The outside temperature on a day of the year, at an hour that need not be whole.</summary>
+    public static double Outside(int dayOfYear, double hour)
     {
-        var season = -Math.Cos(2 * Math.PI * (at.DayOfYear - 15) / 365.0);
-        var afternoon = -Math.Cos(2 * Math.PI * (at.Hour - 3) / 24.0);
+        var season = -Math.Cos(2 * Math.PI * (dayOfYear - 15) / 365.0);
+        var afternoon = -Math.Cos(2 * Math.PI * (hour - 3) / 24.0);
         return 11 + season * 8 + afternoon * 3;
     }
 

@@ -54,6 +54,18 @@ describe('TemperatureReadouts', () => {
     expect(freezing(wrapper)).toBe(false)
   })
 
+  it('opens the history from either reading, each named with what it shows', async () => {
+    const wrapper = mountReadouts(21, null, true)
+    const buttons = wrapper.findAll('button')
+
+    expect(buttons.map((b) => b.attributes('aria-label'))).toStrictEqual([
+      'Inside: 21 °C. Show temperature history',
+      'Outside: No reading. Show temperature history',
+    ])
+    for (const button of buttons) await button.trigger('click')
+    expect(wrapper.emitted('select')).toHaveLength(2)
+  })
+
   it('follows the temperature unit', () => {
     useUiSettingsStore().units.temperature = 'fahrenheit'
     expect(readings(mountReadouts(20, -10))).toStrictEqual(['Inside 68 °F', 'Outside 14 °F'])

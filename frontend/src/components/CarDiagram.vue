@@ -27,9 +27,11 @@ const units = useUnits()
 const settings = useUiSettingsStore()
 const dashboardSettings = useDashboardSettingsStore()
 
-// Tapping a tyre's pressure opens its history, and tapping the fuel or battery level its own.
+// Tapping a tyre's pressure opens its history, and so does tapping a temperature, or the fuel or
+// battery level.
 // The level stays set after closing, so the dialog keeps its title while it fades out.
 const tyreHistoryOpen = ref(false)
+const temperatureHistoryOpen = ref(false)
 const levelHistoryOpen = ref(false)
 const levelHistory = ref<LevelKind>('fuel')
 
@@ -38,12 +40,21 @@ const levelHistory = ref<LevelKind>('fuel')
 // the next tick: a dialog mounted already open would skip its fade-in and the fetch its watcher
 // starts when it opens.
 const TyreHistoryModal = shallowRef<typeof import('./TyreHistoryModal.vue').default | null>(null)
+const TemperatureHistoryModal = shallowRef<
+  typeof import('./TemperatureHistoryModal.vue').default | null
+>(null)
 const LevelHistoryModal = shallowRef<typeof import('./LevelHistoryModal.vue').default | null>(null)
 
 async function openTyreHistory() {
   TyreHistoryModal.value ??= (await import('./TyreHistoryModal.vue')).default
   await nextTick()
   tyreHistoryOpen.value = true
+}
+
+async function openTemperatureHistory() {
+  TemperatureHistoryModal.value ??= (await import('./TemperatureHistoryModal.vue')).default
+  await nextTick()
+  temperatureHistoryOpen.value = true
 }
 
 async function openLevelHistory(level: LevelKind) {
@@ -367,6 +378,7 @@ const motionBlurAmount = computed(() => {
             :interior="interiorTemperature ?? null"
             :exterior="exteriorTemperature ?? null"
             :exterior-unmeasured="exteriorUnmeasured"
+            @select="openTemperatureHistory"
           />
 
           <!-- Open parts the drawing does not have, each where it would be -->
@@ -417,6 +429,12 @@ const motionBlurAmount = computed(() => {
       v-if="TyreHistoryModal"
       :open="tyreHistoryOpen"
       @close="tyreHistoryOpen = false"
+    />
+    <component
+      :is="TemperatureHistoryModal"
+      v-if="TemperatureHistoryModal"
+      :open="temperatureHistoryOpen"
+      @close="temperatureHistoryOpen = false"
     />
     <component
       :is="LevelHistoryModal"

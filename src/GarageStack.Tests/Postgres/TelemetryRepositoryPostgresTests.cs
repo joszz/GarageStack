@@ -71,6 +71,25 @@ public class TelemetryRepositoryPostgresTests
     }
 
     [Fact]
+    public async Task TheTemperaturesOfAPeriod_TranslateToSql()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct);
+        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = noon.AddHours(-5), ExteriorTemperature = 20 },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = noon.AddMinutes(1), ExteriorTemperature = 0, InteriorTemperature = 18, EngineRunning = false },
+            new TelemetrySnapshot { VehicleId = vehicleId, RecordedAt = noon.AddMinutes(31), ExteriorTemperature = 19, InteriorTemperature = 21, EngineRunning = true });
+        await db.SaveChangesAsync(ct);
+
+        var points = await new TelemetryRepository(db).GetTemperaturesAsync(vehicleId, noon, noon.AddHours(1), ct);
+
+        Assert.Equal([new TemperaturePoint(noon, 18, null), new TemperaturePoint(noon.AddMinutes(30), 21, 19)], points);
+    }
+
+    [Fact]
     public async Task AMergedMessage_UpdatesOnlyItsOwnFields()
     {
         var ct = TestContext.Current.CancellationToken;

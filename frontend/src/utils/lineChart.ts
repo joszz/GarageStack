@@ -8,7 +8,7 @@ export interface LineChart {
   options: ChartOptions<'line'>
 }
 
-/** How the value axis of a {@link singleLineChart} differs from a plain one. */
+/** How the value axis of a {@link lineChart} differs from a plain one. */
 export interface LineChartAxis {
   /** The lowest value shown, such as 0 for a speed; the data's own lowest when left out. */
   min?: number
@@ -22,8 +22,7 @@ export interface LineChartAxis {
 
 /**
  * One series as a line chart, in the look every single-line chart of a trip, a charge or a route
- * shares: no legend, no animation, a tooltip for the point under the pointer, at most five labels
- * along the bottom, and a smooth line without dots unless `series` asks for them.
+ * shares: that of {@link lineChart}, without a legend.
  */
 export function singleLineChart(
   theme: ChartTheme,
@@ -31,11 +30,25 @@ export function singleLineChart(
   series: ChartDataset<'line'>,
   axis: LineChartAxis = {},
 ): LineChart {
+  return lineChart(theme, labels, [series], axis)
+}
+
+/**
+ * Values over time as a line chart: no animation, a tooltip for the point under the pointer, at most
+ * five labels along the bottom, a legend when there is more than one series, and smooth lines without
+ * dots unless a series asks for them.
+ */
+export function lineChart(
+  theme: ChartTheme,
+  labels: string[],
+  series: ChartDataset<'line'>[],
+  axis: LineChartAxis = {},
+): LineChart {
   const lines = { grid: { color: theme.grid }, border: { color: theme.grid } }
   return {
     data: {
       labels,
-      datasets: [{ tension: 0.3, pointRadius: 0, pointHoverRadius: 4, ...series }],
+      datasets: series.map((s) => ({ tension: 0.3, pointRadius: 0, pointHoverRadius: 4, ...s })),
     },
     options: {
       locale: numberLocale(),
@@ -45,7 +58,7 @@ export function singleLineChart(
       maintainAspectRatio: false,
       animation: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false } },
+      plugins: { legend: { display: series.length > 1, labels: { color: theme.text } } },
       scales: {
         x: {
           ...lines,

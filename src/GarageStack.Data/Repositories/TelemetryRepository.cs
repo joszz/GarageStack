@@ -856,6 +856,28 @@ public class TelemetryRepository(
         return Stride(rows, ElevationReading.MaxReadings);
     }
 
+    public async Task<IReadOnlyList<TemperaturePoint>> GetTemperaturesAsync(
+        int vehicleId, DateTime from, DateTime to, CancellationToken ct = default)
+    {
+        var start = TemperatureCurve.StepStart(from);
+        // What a parked car's 0 at the start of the period is checked against.
+        var before = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt < start)
+            .Where(OutsideTemperature.StandsByItself)
+            .OrderByDescending(s => s.RecordedAt)
+            .Select(s => new TemperatureReading(s.RecordedAt, s.InteriorTemperature, s.ExteriorTemperature, s.EngineRunning))
+            .FirstOrDefaultAsync(ct);
+        var readings = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.RecordedAt >= start && s.RecordedAt < to
+                        && (s.InteriorTemperature != null || s.ExteriorTemperature != null))
+            .OrderBy(s => s.RecordedAt)
+            .Select(s => new TemperatureReading(s.RecordedAt, s.InteriorTemperature, s.ExteriorTemperature, s.EngineRunning))
+            .ToListAsync(ct);
+        return TemperatureCurve.Build(before is null ? readings : readings.Prepend(before), from, to);
+    }
+
     // Every n-th reading so at most `max` are left, the last one kept: a profile needs its shape,
     // not every fix, and an hour-long trip already fits.
     private static List<ElevationReading> Stride(List<ElevationReading> readings, int max)

@@ -4,15 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { useUnits } from '@/composables/useUnits'
 import { FREEZING_C } from '@/utils/temperature'
 
-// The temperature in the car and the one outside, beside the car between its tyre labels. Text
-// rather than a bordered label like those, as tapping it does nothing. A car that reports only one
-// of the two shows that one, and one that sent the outside temperature without measuring it a dash.
+// The temperature in the car and the one outside, beside the car between its tyre labels. Tapping
+// either opens their history. A car that reports only one of the two shows that one, and one that
+// sent the outside temperature without measuring it a dash.
 // In whole degrees, which is enough at a glance: the climate card has the exact readings.
 const props = defineProps<{
   interior: number | null
   exterior: number | null
   exteriorUnmeasured?: boolean
 }>()
+defineEmits<{ select: [] }>()
 
 const { t } = useI18n()
 const units = useUnits()
@@ -44,11 +45,19 @@ const readouts = computed(() => {
 </script>
 
 <template>
-  <div
+  <button
     v-for="{ id, icon, label, reading, freezing } in readouts"
     :key="id"
+    type="button"
     class="diagram-temperature"
     :class="[`diagram-temperature--${id}`, { 'diagram-temperature--freezing': freezing }]"
+    :aria-label="
+      t('temperatureHistory.open', {
+        place: label,
+        reading: reading ? `${reading.value} ${reading.unit}` : t('vehicle.temperature.noReading'),
+      })
+    "
+    @click="$emit('select')"
   >
     <span class="diagram-temperature__label">
       <font-awesome-icon :icon="icon" aria-hidden="true" />
@@ -64,5 +73,5 @@ const readouts = computed(() => {
         <span class="visually-hidden">{{ t('vehicle.temperature.noReading') }}</span>
       </template>
     </span>
-  </div>
+  </button>
 </template>
