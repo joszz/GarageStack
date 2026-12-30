@@ -242,7 +242,7 @@
       "climateUsage": "Preacondicionamiento remoto",
       "commutePattern": "Tiempo de conducción pico",
       "batteryVoltageTrend": "Tendencia de 12 V",
-      "parkingLocations": "Ubicaciones de estacionamiento",
+      "parkingLocations": "Lugares visitados",
       "electricShare": "Electric share hoy",
       "avgSpeed": "Velocidad media",
       "fullBatteryRange": "Autonomía con la batería llena",
@@ -258,7 +258,7 @@
       "climateUsage": "Porcentaje de lecturas registradas en las que estaba activo el preacondicionamiento remoto del climatizador. No incluye el uso del aire acondicionado durante la conducción.",
       "commutePattern": "La hora del día con más inicios de viaje en el período seleccionado: su hora más común para conducir.",
       "batteryVoltageTrend": "Cuánto cambió la tensión en reposo de la batería de 12V en el periodo: la media de la lectura más baja aparcado de cada día en la última semana frente a la primera. Si baja, la batería se debilita o algo la descarga. Muestra la tensión actual con menos de dos días de lecturas.",
-      "parkingLocations": "Número de lugares de estacionamiento distintos utilizados en todos los viajes en el período seleccionado, según coordenadas GPS redondeadas.",
+      "parkingLocations": "Cuántos lugares distintos visitó el coche en el período seleccionado. Las paradas a menos de unos 150 m entre sí cuentan como un solo lugar, y un lugar guardado incluye todas las paradas dentro de su radio. Abre la tarjeta para ver cuántas veces estuvo el coche en cada uno, cuándo fue la última vez y cuánto tiempo.",
       "electricShare": "Porcentaje estimado de la conducción reciente realizada con energía eléctrica. Se calcula a partir de la distancia recorrida desde la última carga y la distancia total. Solo es útil para PHEV, cuya batería se puede cargar desde la red.",
       "avgSpeed": "Velocidad media durante el período seleccionado, calculada con todos los puntos GPS registrados y excluyendo las paradas.",
       "fullBatteryRange": "Cuánto recorre el coche con la batería llena según tu forma de conducir, calculado con las cargas del período: la distancia recorrida por cada porcentaje de batería usado entre una carga y la siguiente, por 100. Se descartan los pares demasiado cortos para leer y los que se alejan del resto porque entre ellos hubo una carga que no se vio. Hacen falta al menos tres pares utilizables, y solo vale para un BEV, porque la distancia de un híbrido incluye gasolina.",
@@ -2100,5 +2100,25 @@
       "layerDesc": "Talleres de coches y tiendas de neumáticos de OpenStreetMap.",
       "tyres": "Tienda de neumáticos"
     }
+  },
+  "visitedPlaces": {
+    "scope": "Qué viajes cuentan",
+    "all": "Todos los viajes",
+    "search": "Buscar un lugar",
+    "searchEmpty": "Ningún lugar coincide con la búsqueda.",
+    "empty": "No hay viajes en este período.",
+    "back": "Todos los lugares",
+    "visits": "{n} visita | {n} visitas",
+    "days": "{n} día | {n} días",
+    "last": "Última vez el {date}",
+    "lastAndStay": "Última vez el {date}, normalmente {duration}",
+    "visitCount": "Visitas",
+    "lastVisit": "Última visita",
+    "usualStay": "Estancia habitual",
+    "usualStayHint": "La estancia de en medio entre todas, para que una muy larga no la suba. Se cuenta una estancia cuando se vio al coche tanto al llegar como al salir.",
+    "stayed": "Estuvo {duration}",
+    "save": "Guardar como lugar",
+    "saveHint": "Un lugar guardado le da propósito a los viajes de aquí por sí solo, y puede avisarte cuando el coche llega o se va.",
+    "openTrip": "Abrir el viaje en el registro"
   }
 }

@@ -79,19 +79,6 @@
 
 /* ── Statistics page layout (StatisticsView) */
 
-.parking-modal-map {
-  height: 280px;
-  width: 100%;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-@media (width >= 768px) {
-  .parking-modal-map {
-    height: 420px;
-  }
-}
-
 .stats-insights {
   margin-bottom: 1.5rem;
 }

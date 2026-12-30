@@ -10,14 +10,13 @@ import type { StatsInsightId, StatsChartId } from '@/stores/settingsShared'
 import type { Quantity } from '@/utils/units'
 import { vehicleApi } from '@/services/vehicleApi'
 import type { ChargeSession, VehicleAggregateStats } from '@/services/vehicleApi'
-import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
-import { DEFAULT_MAP_CENTER, STILL_MARKER, fitToPoints, type LeafletMap } from '@/utils/leaflet'
-import { useLeafletMap } from '@/composables/useLeafletMap'
-import { useBasemap } from '@/composables/useBasemap'
+import { visitedPlacesApi, type VisitedPlace } from '@/services/visitedPlacesApi'
+import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import CardInfoWrap from '@/components/CardInfoWrap.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import PeriodFilterPanel from '@/components/PeriodFilterPanel.vue'
 import StatsMonthTable from '@/components/StatsMonthTable.vue'
+import VisitedPlacesModal from '@/components/VisitedPlacesModal.vue'
 import SkeletonCard from '@/components/SkeletonCard.vue'
 import SkeletonChart from '@/components/SkeletonChart.vue'
 import StatusCard from '@/components/StatusCard.vue'
@@ -49,7 +48,6 @@ import {
   hasDailyReadings,
   hasSpeedReadings,
   monthlyTotals,
-  parkingSpots,
   peakDriveHour as peakTripHour,
   missesDriving,
   periodCounterTotal,
@@ -75,6 +73,8 @@ const loading = ref(false)
 const aggregateStats = ref<VehicleAggregateStats | null>(null)
 // The period's charges, for the insights that read them. Empty for a car that cannot plug in.
 const chargeSessions = ref<ChargeSession[]>([])
+// Where the period's trips went, the most visited first; null when that could not be asked.
+const visitedPlaces = ref<VisitedPlace[] | null>(null)
 
 // The days the page shows, from its own period: the map and the charge history keep theirs.
 const period = computed(() => resolveStatsPeriod(uiSettings.statsPeriod))
@@ -96,22 +96,33 @@ async function fetchChargeSessions(carVin: string, fromIso: string, toIso: strin
   }
 }
 
+// One card reads these, so an answer that does not come leaves that card empty, not the page.
+async function fetchVisitedPlaces(carVin: string, from: string, to: string | undefined) {
+  try {
+    return await visitedPlacesApi.list(carVin, { from, to })
+  } catch {
+    return null
+  }
+}
+
 async function load() {
   loading.value = true
   try {
     await store.fetchVehicles()
     if (!vin.value) return
     const query = periodQuery(period.value)
-    const [, , , , stats, sessions] = await Promise.all([
+    const [, , , , stats, sessions, places] = await Promise.all([
       store.fetchDailyStats(vin.value, query.fromDate, query.toDate),
       store.fetchTripSummaries(vin.value, query.fromIso, query.toIso),
       store.fetchStatus(vin.value),
       store.fetchConfig(vin.value),
       vehicleApi.stats(vin.value, query.fromIso, query.toIso),
       fetchChargeSessions(vin.value, query.fromIso, query.toIso),
+      fetchVisitedPlaces(vin.value, query.fromIso, query.toIso),
     ])
     aggregateStats.value = stats
     chargeSessions.value = sessions
+    visitedPlaces.value = places
   } finally {
     loading.value = false
   }
@@ -211,13 +222,6 @@ const peakDriveHour = computed(() => {
   return hour === null ? null : formatHour(hour)
 })
 
-// Shared with the parking-locations modal below - parkingLocations is just this list's count.
-const parkingCoordinates = computed(() => parkingSpots(store.tripSummaries))
-
-const parkingLocations = computed(() =>
-  store.tripSummaries.length ? parkingCoordinates.value.length : null,
-)
-
 const batteryVoltageTrend = computed(() => {
   const delta = batteryVoltageChange(store.dailyStats)
   return delta === null ? null : `${formatChange(delta, 2)} V`
@@ -246,33 +250,32 @@ const electricShareToday = computed(() => {
   return Math.min(100, Math.round((s.mileageSinceLastCharge / s.mileageOfTheDay) * 100))
 })
 
-// ── Parking locations modal ───────────────────────────────────
-
 const activeChartInfo = ref<StatsChartId | null>(null)
 
-const parkingModalOpen = ref(false)
-const { mapInstance: parkingMapInstance, bindMapReady: bindParkingMapReady } = useLeafletMap()
-useBasemap(parkingMapInstance)
+// ── Places visited ────────────────────────────────────────────
 
-const parkingMapCenter = computed<[number, number]>(() =>
-  parkingCoordinates.value.length
-    ? [parkingCoordinates.value[0]!.lat, parkingCoordinates.value[0]!.lng]
-    : DEFAULT_MAP_CENTER,
-)
-
-function onParkingMapReady(map: LeafletMap) {
-  bindParkingMapReady(map, () => {
-    fitToPoints(
-      map,
-      parkingCoordinates.value.map((c) => [c.lat, c.lng] as [number, number]),
-      24,
-    )
-  })
-}
+const placesOpen = ref(false)
+const visitedPeriod = computed(() => {
+  const { fromIso, toIso } = periodQuery(period.value)
+  return { from: fromIso, to: toIso }
+})
 
 function onInsightClick(id: StatsInsightId) {
-  if (id === 'parkingLocations') parkingModalOpen.value = true
+  if (id === 'parkingLocations') placesOpen.value = true
 }
+
+// A place saved or changed gathers its visits differently, from this page or from the settings.
+const commutePlaces = useCommutePlacesStore()
+watch(
+  () => commutePlaces.revision,
+  async () => {
+    const carVin = vin.value
+    if (!carVin) return
+    const { from, to } = visitedPeriod.value
+    const places = await fetchVisitedPlaces(carVin, from, to)
+    if (carVin === vin.value && from === visitedPeriod.value.from) visitedPlaces.value = places
+  },
+)
 
 // ── Insight card definitions ──────────────────────────────────
 
@@ -389,7 +392,7 @@ const insightDefs = computed((): InsightDef[] => [
     icon: INSIGHT_ICONS.parkingLocations,
     title: t('statistics.insights.parkingLocations'),
     description: t('statistics.cardDesc.parkingLocations'),
-    value: parkingLocations.value !== null ? String(parkingLocations.value) : null,
+    value: visitedPlaces.value?.length ? String(visitedPlaces.value.length) : null,
     vehicleApplicable: true,
     applicable: hasPeriodData.value,
     clickable: true,
@@ -712,24 +715,14 @@ const skeletonChartCount = computed(
           </p>
         </DetailModal>
 
-        <!-- Parking locations map modal -->
-        <DetailModal
-          :open="parkingModalOpen"
-          :title="t('statistics.insights.parkingLocations')"
-          wide
-          @close="parkingModalOpen = false"
-        >
-          <div class="parking-modal-map">
-            <LMap :zoom="13" :center="parkingMapCenter" @ready="onParkingMapReady">
-              <LMarker
-                v-for="(spot, i) in parkingCoordinates"
-                :key="i"
-                :lat-lng="[spot.lat, spot.lng]"
-                :options="STILL_MARKER"
-              />
-            </LMap>
-          </div>
-        </DetailModal>
+        <VisitedPlacesModal
+          :open="placesOpen"
+          :vin="vin"
+          :period="visitedPeriod"
+          :period-label="periodLabel"
+          :period-places="visitedPlaces ?? []"
+          @close="placesOpen = false"
+        />
       </template>
     </template>
   </div>

@@ -34,6 +34,7 @@ export {
   faChartPie,
   faCheck,
   faChevronDown,
+  faChevronLeft,
   faChevronRight,
   faCircle,
   faCircleExclamation,

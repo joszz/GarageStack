@@ -1,0 +1,150 @@
+/* The places the car went to (VisitedPlacesModal): a map over the list, or over one place's visits. */
+
+.visited-places__map {
+  height: 200px;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+@media (width >= 768px) {
+  .visited-places__map {
+    height: 300px;
+  }
+}
+
+.visited-spot {
+  fill: var(--color-primary);
+  fill-opacity: 0.45;
+  stroke: var(--color-primary);
+}
+
+.visited-spot--picked {
+  fill-opacity: 0.9;
+  stroke: var(--color-text);
+}
+
+.visited-places__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.visited-places__search.form-control {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
+}
+
+.visited-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The empty item more visits load at draws no line. */
+.visited-list li + li:not(.visited-list__end) {
+  border-top: 1px solid var(--color-border);
+}
+
+/* The whole row opens it: a name over a quieter line, with the figure and a chevron at the end. Rows
+   out of view skip layout and paint, as a few years hold hundreds. */
+.visited-row {
+  display: grid;
+  grid-template-areas:
+    'name value chevron'
+    'line value chevron';
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.1rem 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.55rem 0.4rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.4rem;
+}
+
+.visited-row:hover:not(:disabled) {
+  background: var(--color-surface-2);
+}
+
+.visited-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.visited-row:disabled {
+  cursor: default;
+}
+
+.visited-row:disabled .visited-row__chevron {
+  visibility: hidden;
+}
+
+.visited-row__name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visited-row__name > svg {
+  width: 1.1em;
+  margin-right: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+.visited-row__name > .visited-row__saved {
+  color: var(--color-primary);
+}
+
+.visited-row__line {
+  grid-area: line;
+}
+
+.visited-row__value {
+  grid-area: value;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visited-row__chevron {
+  grid-area: chevron;
+}
+
+.visited-place__name {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.visited-place__name > svg {
+  margin-right: 0.5rem;
+  color: var(--color-primary);
+}
+
+.visited-place__address {
+  margin: 0 0 0.75rem;
+}
+
+.visited-place__save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.visited-place__save p {
+  flex: 1 1 14rem;
+  margin: 0;
+}

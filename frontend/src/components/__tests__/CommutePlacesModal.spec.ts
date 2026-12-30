@@ -107,6 +107,14 @@ describe('CommutePlacesModal', () => {
     expect(wrapper.find('[aria-pressed="true"]').text()).toBe('Work')
   })
 
+  it('once home and work are set, a new place starts as another one', async () => {
+    useCommutePlacesStore().places = [home, { ...home, id: 2, kind: 'work' }]
+    const wrapper = mountModal({ pick: { latitude: 52.3, longitude: 4.9 } })
+    await open(wrapper)
+
+    expect(kindChip(wrapper, 'Other').attributes('aria-pressed')).toBe('true')
+  })
+
   it('once home is set, offers no second home', async () => {
     useCommutePlacesStore().places = [home]
     const wrapper = mountModal()

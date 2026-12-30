@@ -8835,6 +8835,161 @@
         ]
       }
     },
+    "/api/vehicles/{vin}/visited-places": {
+      "get": {
+        "tags": [
+          "Trips"
+        ],
+        "summary": "List the places the car went to in a period (all of its trips without one), the most visited first, with how often, when last and how long it usually stayed",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisitedPlace"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
+    "/api/vehicles/{vin}/visited-places/{tripId}/visits": {
+      "get": {
+        "tags": [
+          "Trips"
+        ],
+        "summary": "List the visits in a period to the place a trip ended at, newest first",
+        "parameters": [
+          {
+            "name": "tripId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceVisit"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/vehicles/{vin}/rdw": {
       "get": {
         "tags": [
@@ -13020,6 +13175,47 @@
         },
         "description": "A resolved place. All-null fields mean upstream knows no place at that coordinate, which is\ndifferent from the null entry a ReverseGeocodeResult carries for one it has not\nmanaged to look up yet."
       },
+      "PlaceVisit": {
+        "required": [
+          "tripId",
+          "startedAt",
+          "arrivedAt",
+          "stayMinutes",
+          "distanceKm"
+        ],
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "integer",
+            "description": "The trip, as the trip log knows it.",
+            "format": "int64"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "When the trip there left.",
+            "format": "date-time"
+          },
+          "arrivedAt": {
+            "type": "string",
+            "description": "When it arrived.",
+            "format": "date-time"
+          },
+          "stayMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "How long the car stood there, or null when that is not known: it is still there, or no poll saw it come or go.",
+            "format": "double"
+          },
+          "distanceKm": {
+            "type": "number",
+            "description": "How far the trip there was, as the trip log counts it.",
+            "format": "double"
+          }
+        },
+        "description": "One visit to a place: the trip that ended there."
+      },
       "PoiItemDto": {
         "required": [
           "externalId",
@@ -13687,6 +13883,30 @@
           }
         },
         "description": "What the runs of a favourite route add up to: how long it usually takes, the fastest and slowest\nrun, the usual distance, and the day counter over the runs that report it, which the app turns\ninto kWh or litres per distance as the trip log does. Typical is the median, so one drive stuck\nin a jam does not move it. Every figure is null without runs."
+      },
+      "SavedPlaceName": {
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CommutePlaceKind"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Which saved place a visited one is, and what it is called: home and work may go without a label."
       },
       "SavePhoneTrackersRequest": {
         "required": [
@@ -15897,6 +16117,77 @@
             "format": "int32"
           }
         }
+      },
+      "VisitedPlace": {
+        "required": [
+          "latestTripId",
+          "latitude",
+          "longitude",
+          "saved",
+          "address",
+          "visits",
+          "lastVisitAt",
+          "typicalStayMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "latestTripId": {
+            "type": "integer",
+            "description": "The trip that last ended here. Any trip that did names the place when its visits are asked for.",
+            "format": "int64"
+          },
+          "latitude": {
+            "type": "number",
+            "description": "The saved place's own pin, or else where the car first stopped here.",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Goes with Latitude.",
+            "format": "double"
+          },
+          "saved": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The saved place this is, or null for a spot nobody saved.",
+                "$ref": "#/components/schemas/SavedPlaceName"
+              }
+            ]
+          },
+          "address": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The address most of the visits ended at, or null when none was looked up yet.",
+                "$ref": "#/components/schemas/PlaceAddress"
+              }
+            ]
+          },
+          "visits": {
+            "type": "integer",
+            "description": "How many trips ended here.",
+            "format": "int32"
+          },
+          "lastVisitAt": {
+            "type": "string",
+            "description": "When the car last arrived.",
+            "format": "date-time"
+          },
+          "typicalStayMinutes": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The middle one of the stays known, or null when none is.",
+            "format": "double"
+          }
+        },
+        "description": "A place the car went to, with what its visits add up to (VisitedPlaces)."
       },
       "WeatherDay": {
         "required": [

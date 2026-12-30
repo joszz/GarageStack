@@ -96,9 +96,10 @@ const homeTaken = computed(() => {
   return editing?.kind !== 'home' && hasHome.value
 })
 
-// The first place someone sets is usually home; after that, work.
+// The first place someone sets is usually home; after that, work; after that, anywhere else.
 function newDraft(latitude: number, longitude: number, kind?: CommutePlaceKind): Draft {
-  const chosen = kind ?? (hasHome.value ? 'work' : 'home')
+  const hasWork = store.places.some((p) => p.kind === 'work')
+  const chosen = kind ?? (!hasHome.value ? 'home' : hasWork ? 'other' : 'work')
   return {
     kind: chosen,
     label: '',

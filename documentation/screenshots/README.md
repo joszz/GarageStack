@@ -146,6 +146,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ![The temperature history dialog: the temperatures inside and outside now and how far apart they are, both as lines over the last 48 hours, with the last 30 days further down](desktop-temperature-history.webp)
 
+### Places visited
+
+![The places visited dialog: every place the car went to as a circle on a map, wider for more visits, above a list with the most visited place first, when the car was last there and how long it usually stays](desktop-visited-places.webp)
+
 ### Charging now
 
 ![The dashboard while the car charges: in the overview, a ring around the car that fills in green as the battery nears its charge target, with the time left above the car and the charge power, AC and when it will be ready under it; under the car the level heading for its target](desktop-dashboard-charging.webp)
@@ -169,6 +173,8 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="status-online.webp" alt="The status row with the car online in green, Refresh, and the info button" width="160"> | <img src="status-refreshing.webp" alt="Refresh turning while the car is asked for fresh data" width="160"> | <img src="status-car-offline.webp" alt="The connection button saying Offline in red, as the car is out of reach" width="160"> | <img src="status-signed-out.webp" alt="The connection button saying MG signed out in red, as the gateway cannot sign in to the MG account" width="160"> |
 | **No report for a day** | **No report for two days** | **Live updates paused** | **No connection to GarageStack** |
 | <img src="status-data-aging.webp" alt="The info button turned into an amber warning, the car's last report over 24 hours old" width="160"> | <img src="status-data-stale.webp" alt="The info button turned into a red warning, the car's last report over 48 hours old" width="160"> | <img src="status-live-paused.webp" alt="A red Live updates paused line above the status row" width="160"> | <img src="status-no-server.webp" alt="The connection button saying No connection in amber, and no Refresh, while the server cannot be reached" width="160"> |
+| **Places visited** | | | |
+| <img src="mobile-visited-places.webp" alt="The places visited dialog on a phone: the map with a circle per place, and the list under it" width="180"> | | | |
 
 <!-- markdownlint-enable MD033 -->
 

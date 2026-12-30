@@ -29,6 +29,8 @@ export const useTripLogStore = defineStore('tripLog', () => {
   /** The car and period the entries are of, or null while those are still on their way. */
   const loadedLog = ref<string | null>(null)
   let placesStopped = false
+  /** A trip another page asked to see: the trip log opens on it once, and clears it. */
+  const tripToShow = ref<number | null>(null)
 
   /** The trips that count: everything but the hidden ones, which stay listable to show again. */
   const visibleEntries = computed(() => entries.value.filter((entry) => !entry.isHidden))
@@ -247,6 +249,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
 
   return {
     entries,
+    tripToShow,
     visibleEntries,
     hiddenCount,
     loading,

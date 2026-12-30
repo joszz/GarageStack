@@ -37,6 +37,7 @@ Save the places you go to, and trips get their purpose by themselves. Set them u
 - A label set this way shows **Automatic**. Trips you marked, or deliberately left unmarked, are never changed.
 - A trip counts as being at a place within its radius: 250 m, unless you change it. Where places overlap, the nearest one counts.
 - Adding, moving or removing a place also updates the automatic labels of trips already in the log.
+- Not sure which places are worth saving? [Places visited](CHARGING_AND_STATISTICS.md#places-visited) lists where the car goes most, and saves a place from there.
 
 A place can also notify you, each switched on per place:
 

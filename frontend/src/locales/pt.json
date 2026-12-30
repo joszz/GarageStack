@@ -242,7 +242,7 @@
       "climateUsage": "Pré-climatização remota",
       "commutePattern": "Horário de pico ao volante",
       "batteryVoltageTrend": "Tendência dos 12 V",
-      "parkingLocations": "Locais de estacionamento",
+      "parkingLocations": "Locais visitados",
       "electricShare": "Uso elétrico hoje",
       "avgSpeed": "Velocidade média",
       "fullBatteryRange": "Autonomia com a bateria cheia",
@@ -258,7 +258,7 @@
       "climateUsage": "Porcentagem dos registros em que a pré-climatização remota estava ativa. Não inclui o uso do ar-condicionado dentro do carro durante a condução.",
       "commutePattern": "A hora do dia com mais inícios de viagem no período selecionado: seu horário mais comum de dirigir.",
       "batteryVoltageTrend": "Quanto a tensão em repouso da bateria de 12V mudou no período: a média da leitura mais baixa estacionado de cada dia na última semana contra a primeira. Caindo, a bateria está enfraquecendo ou sendo descarregada. Mostra a tensão atual com menos de dois dias de leituras.",
-      "parkingLocations": "Número de vagas de estacionamento distintas usadas em todas as viagens do período selecionado, com base em coordenadas GPS arredondadas.",
+      "parkingLocations": "Quantos lugares diferentes o carro visitou no período selecionado. Paradas a cerca de 150 m entre si contam como um lugar, e um lugar salvo considera todas as paradas dentro do seu raio. Abra o cartão para ver com que frequência o carro esteve em cada um, quando foi pela última vez e por quanto tempo.",
       "electricShare": "Estimativa da parte da condução de hoje feita com energia elétrica, calculada a partir da distância desde a última carga em relação à distância total de hoje. Só faz sentido para PHEV, em que a bateria pode ser carregada na rede elétrica.",
       "avgSpeed": "Velocidade média em movimento considerando todos os pontos GPS registrados no período selecionado, sem contar os momentos parado.",
       "fullBatteryRange": "Quanto o carro anda com a bateria cheia do jeito que você dirige, calculado com as recargas do período: a distância rodada por ponto de bateria gasto entre uma recarga e a seguinte, vezes 100. Pares curtos demais para ler, e pares muito fora do resto porque uma recarga não foi vista entre eles, ficam de fora. São necessários pelo menos três pares utilizáveis, e vale só para um BEV, porque a distância de um híbrido inclui gasolina.",
@@ -2100,5 +2100,25 @@
       "layerDesc": "Oficinas mecânicas e lojas de pneus do OpenStreetMap.",
       "tyres": "Loja de pneus"
     }
+  },
+  "visitedPlaces": {
+    "scope": "Quais viagens contam",
+    "all": "Todas as viagens",
+    "search": "Buscar um local",
+    "searchEmpty": "Nenhum local corresponde à busca.",
+    "empty": "Nenhuma viagem neste período.",
+    "back": "Todos os locais",
+    "visits": "{n} visita | {n} visitas",
+    "days": "{n} dia | {n} dias",
+    "last": "Última em {date}",
+    "lastAndStay": "Última em {date}, geralmente por {duration}",
+    "visitCount": "Visitas",
+    "lastVisit": "Última visita",
+    "usualStay": "Permanência habitual",
+    "usualStayHint": "A do meio entre as permanências, para que uma longa não puxe o valor para cima. Uma permanência conta quando o carro foi visto na chegada e na saída.",
+    "stayed": "Ficou {duration}",
+    "save": "Salvar como local",
+    "saveHint": "Um local salvo dá finalidade às viagens aqui por conta própria, e pode avisar você quando o carro chega ou sai.",
+    "openTrip": "Abrir a viagem no registro de viagens"
   }
 }

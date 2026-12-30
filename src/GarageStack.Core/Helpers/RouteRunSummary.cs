@@ -50,7 +50,8 @@ public sealed record RouteRunSummary(
 
     private static int Seconds(TripLogEntry trip) => (int)Math.Max(0, (trip.EndedAt - trip.StartedAt).TotalSeconds);
 
-    private static double Median(List<double> values)
+    /// <summary>The middle value of a list that is not empty. Sorts the list.</summary>
+    internal static double Median(List<double> values)
     {
         values.Sort();
         var middle = values.Count / 2;

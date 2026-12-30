@@ -33,6 +33,8 @@ describe('isSavedApiPath', () => {
     `${CAR}/maintenance/12/log`,
     `${CAR}/climate-schedules`,
     `${CAR}/commute-places`,
+    `${CAR}/visited-places`,
+    `${CAR}/visited-places/12/visits`,
     '/api/notifications',
   ])('keeps %s', (path) => {
     expect(isSavedApiPath(path)).toBe(true)

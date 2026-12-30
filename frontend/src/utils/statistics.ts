@@ -16,11 +16,6 @@ import type { StatsGrouping } from '@/utils/statsPeriod'
  * fix of the period. Each returns null when there are no trips to say anything about.
  */
 
-export interface MapSpot {
-  lat: number
-  lng: number
-}
-
 /** Kilometres driven over all trips, unrounded: the unit formatter rounds once, in its own unit. */
 export function totalDistanceKm(trips: readonly TripSummary[]): number | null {
   if (trips.length === 0) return null
@@ -76,20 +71,6 @@ export function peakDriveHour(trips: readonly TripSummary[]): number | null {
     }
   }
   return bestHour
-}
-
-/**
- * Where the trips ended, one entry per spot: ends that agree to three decimals (about 100 m) are
- * the same place visited again.
- */
-export function parkingSpots(trips: readonly TripSummary[]): MapSpot[] {
-  const spots = new Map<string, MapSpot>()
-  for (const trip of trips) {
-    if (trip.endLatitude === null || trip.endLongitude === null) continue
-    const key = `${trip.endLatitude.toFixed(3)},${trip.endLongitude.toFixed(3)}`
-    if (!spots.has(key)) spots.set(key, { lat: trip.endLatitude, lng: trip.endLongitude })
-  }
-  return [...spots.values()]
 }
 
 /**
