@@ -12,10 +12,8 @@ export { ALL_CARD_IDS, defaultCards }
 export type { CardConfig, CardId }
 
 export type VehicleTypeOverride = 'auto' | VehicleType
-/** The theme a page is drawn in. */
+/** The theme a page is drawn in; a colour theme (src/themes) builds on one of the two. */
 export type Theme = 'dark' | 'light'
-/** The theme setting: one of the two, or whichever the device prefers at the moment. */
-export type ThemeChoice = Theme | 'system'
 /**
  * An interface language. A code names only the language, and a country is added only where the
  * language has variants: `pt` is Brazilian Portuguese, `pt-PT` European Portuguese.

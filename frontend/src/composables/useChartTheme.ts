@@ -33,6 +33,7 @@ export function useChartTheme() {
   return computed<ChartTheme>(() => {
     // Read for the dependency: the values come from the stylesheet, not from the setting.
     void settings.effectiveTheme
+    void settings.colorTheme
     return {
       text: readToken('--chart-text', FALLBACK.text),
       grid: readToken('--chart-grid', FALLBACK.grid),

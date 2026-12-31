@@ -1,0 +1,27 @@
+{
+  "id": "racing-green",
+  "name": "Racing Green",
+  "author": "GarageStack",
+  "base": "dark",
+  "tokens": {
+    "--color-bg": "#0b1711",
+    "--color-surface": "#13241b",
+    "--color-surface-2": "#1d3427",
+    "--color-border": "#2d4a39",
+    "--color-text": "#f1ead8",
+    "--color-text-muted": "#a9b8a6",
+    "--color-primary": "#c9a227",
+    "--color-primary-light": "#e3c35a",
+    "--color-primary-fill": "#d9b548",
+    "--color-on-primary": "#1b1503",
+    "--brand-route": "#f1ead8",
+    "--series-1": "#e3c35a",
+    "--series-2": "#4fc08d",
+    "--series-3": "#f08c4a",
+    "--series-4": "#ef5d5d",
+    "--series-5": "#b594f0",
+    "--series-6": "#6fb8d9",
+    "--chart-bar": "#6fb8d9",
+    "--chart-elevation": "#c08f4f"
+  }
+}

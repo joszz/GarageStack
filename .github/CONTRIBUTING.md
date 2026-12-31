@@ -94,6 +94,33 @@ node scripts/locales.mjs adopt      # puts your changes in the split files and r
 git add -A src/locales && git commit
 ```
 
+## Adding a theme
+
+A theme is one JSON file, and makes a good first pull request. Copy [`frontend/src/themes/racing-green.json`](../frontend/src/themes/racing-green.json) to a name of your own:
+
+```json
+{
+  "id": "racing-green",
+  "name": "Racing Green",
+  "author": "Your name",
+  "base": "dark",
+  "tokens": {
+    "--color-bg": "#0b1711",
+    "--color-surface": "#13241b",
+    "--color-primary": "#c9a227"
+  }
+}
+```
+
+- `id` is the file's name: lower-case letters, digits and dashes. It is saved in people's settings, so it never changes afterwards.
+- `name` is what the settings show, the same in every language.
+- `base` is `dark` or `light`: what your theme leaves out comes from there, and the maps follow it.
+- `tokens` are the colours you change, as `#rrggbb`. The [style guide](../documentation/STYLE_GUIDE.md#themes) says what each one colours.
+
+It shows up under **Settings > General > Theme** at once; run demo mode to look around in it. `pnpm check` tests every theme: that its tokens exist, that text reads at 4.5:1 or better on what it lies on, and that lines in a chart stand out at 3:1. When it fails, it names the two colours and their contrast.
+
+Look at least at the dashboard, a trip with its charts, the statistics and an open dialog, on a phone's width too, and put a screenshot in the pull request.
+
 ## The website
 
 The project's website, [joszz.github.io/GarageStack](https://joszz.github.io/GarageStack/), is a few static pages in `site/` (home, features, screenshots, install and brand), and a docs page for every guide: plain HTML, plain CSS on the app's colour tokens, a small script that adds a Copy button to each code block, and a screenshot viewer (PhotoSwipe, from the frontend's packages so Dependabot keeps it current) that opens the pictures on the screenshots and features pages full size, with zoom, swiping, captions and a link to each picture. `site/assemble.sh` builds it into `_site/`: it puts the shared parts from `site/partials/` (the `<head>` lines, the top bar and the footer) into each page where it says `<!-- include header features -->`, the second word marking that page's link as the current one, and adds the screenshots from `documentation/screenshots/` and the logo and icons from `frontend/public/` and PhotoSwipe from `frontend/node_modules/`, so a retaken screenshot shows up on the site with the next deploy. The **Website** workflow (`.github/workflows/pages.yml`) runs it and publishes to GitHub Pages on every push to `main` that touches those files.

@@ -42,9 +42,15 @@ Signing out removes the saved pages and maps from the device.
 
 Everything is stored in metric and converted only for display, so switching back and forth loses nothing. The Homepage widget, Home Assistant and the settings in [`CONFIGURATION.md`](../CONFIGURATION.md) stay metric.
 
+## Themes
+
+Under **Settings > General > Theme**: Light, Dark, or **System**, which follows each device's own light or dark setting. Below them are the colour themes, each shown as a page in its colours; a tap puts one on the page at once. The maps follow the light or dark theme a colour theme builds on.
+
+Missing one? A theme is a single file of colours: see [Adding a theme](../../.github/CONTRIBUTING.md#adding-a-theme).
+
 ## Settings follow you
 
-Theme, language, units, the dashboard's layout and the map's layers are saved to your account, so every device you sign in on looks the same. The theme can also be **System**, which follows each device's own light or dark setting. Notification choices are the exception: those are [per device](NOTIFICATIONS.md#choosing-what-you-get).
+Theme, language, units, the dashboard's layout and the map's layers are saved to your account, so every device you sign in on looks the same. Notification choices are the exception: those are [per device](NOTIFICATIONS.md#choosing-what-you-get).
 
 Settings has the tabs General, Vehicle, Map, Phone GPS, Notifications and Data & API. A tab with nothing to set for your car or installation is left out.
 

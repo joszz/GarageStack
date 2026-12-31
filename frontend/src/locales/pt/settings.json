@@ -16,7 +16,7 @@
     "light": "Claro",
     "dark": "Escuro",
     "system": "Sistema",
-    "desc": "Sistema segue a configuração clara ou escura deste dispositivo."
+    "desc": "O sistema segue a configuração de claro ou escuro deste dispositivo. Os outros têm cores próprias."
   },
   "phoneNavigation": {
     "label": "Navegação no celular",

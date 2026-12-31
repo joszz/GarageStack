@@ -4,19 +4,29 @@
 // take over once the app runs. Keep the three in step.
 ;(() => {
   const colors = { dark: '#0f1117', light: '#f0f4f8' }
-  let theme = 'dark'
+  const read = (key) => JSON.parse(localStorage.getItem(key) ?? '{}')
+  const root = document.documentElement
+  let theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+  let tokens = {}
   try {
-    const saved = JSON.parse(localStorage.getItem('garagestack-settings-ui') ?? '{}').theme
-    // "system", or nothing saved yet, follows the OS preference below.
+    // "system", or nothing saved yet, follows the OS preference above.
+    const saved = read('garagestack-settings-ui').theme
     if (saved === 'dark' || saved === 'light') theme = saved
-    else if (matchMedia('(prefers-color-scheme: light)').matches) theme = 'light'
+    else {
+      // A colour theme: its colours as the app last applied them.
+      const applied = read('garagestack-theme')
+      if (applied.id && applied.id === saved && applied.base in colors) {
+        theme = applied.base
+        tokens = applied.tokens
+      }
+    }
   } catch {
-    // Storage blocked or unreadable: the OS preference still decides.
-    if (matchMedia('(prefers-color-scheme: light)').matches) theme = 'light'
+    // Storage blocked or unreadable: the OS preference decides.
   }
-  document.documentElement.dataset.theme = theme
+  root.dataset.theme = theme
+  for (const [token, value] of Object.entries(tokens)) root.style.setProperty(token, value)
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
     meta.removeAttribute('media')
-    meta.content = colors[theme]
+    meta.content = tokens['--color-bg'] ?? colors[theme]
   }
 })()
