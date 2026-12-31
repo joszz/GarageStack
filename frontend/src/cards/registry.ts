@@ -14,8 +14,9 @@ import { burnsFuel, mayBurnFuel, mayPlugIn, plugsIn } from '@/utils/vehicleType'
 /**
  * Everything the dashboard needs to know about a card, in one place: its icon, whether it is
  * visible by default for a given vehicle type, and whether the current telemetry carries
- * anything for it. The card's markup lives in DashboardCardContent; everything else about it
- * lives here, so adding a card means adding one entry rather than touching four lists.
+ * anything for it. What it draws is its component, named in cards/components.ts; an older card's
+ * markup is in DashboardCardContent. Everything else about it lives here, so adding a card means
+ * adding one entry rather than touching four lists. CONTRIBUTING has the steps.
  */
 export interface CardDataContext {
   status: TelemetrySnapshot

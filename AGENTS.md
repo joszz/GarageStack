@@ -8,7 +8,7 @@ For coding agents and people alike. GarageStack is a self-hosted dashboard for M
 - [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md): how the parts fit together.
 - [`documentation/STYLE_GUIDE.md`](documentation/STYLE_GUIDE.md): how it looks and reads: the logo, the colour and spacing tokens, the components to reuse, and how its text is written. Read it before changing anything a user sees.
 - [`documentation/openapi.json`](documentation/openapi.json): every API endpoint, what it takes and answers, and its refusal codes. Quicker than reading the endpoint files. [`documentation/API.md`](documentation/API.md) explains it.
-- [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md): setting up, and the tests.
+- [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md): setting up, the tests, and the steps for [a theme](.github/CONTRIBUTING.md#adding-a-theme), [a dashboard card](.github/CONTRIBUTING.md#adding-a-dashboard-card) and [a data source](.github/CONTRIBUTING.md#adding-a-data-source).
 
 ## Seeing a change working
 
