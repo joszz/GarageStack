@@ -1,4 +1,5 @@
 import type { Theme } from '@/stores/settingsShared'
+import { THEME_TOKENS, type ThemeDefinition } from '@/themes/format'
 
 /**
  * The browser chrome's colour per theme: the page background (--color-bg in main.css), so the
@@ -9,17 +10,41 @@ export const THEME_COLORS: Record<Theme, string> = {
   light: '#f0f4f8',
 }
 
+/** Where the chosen colour theme is kept for public/theme-init.js, which runs before the app. */
+export const APPLIED_THEME_KEY = 'garagestack-theme'
+
+/** Sets a colour theme's tokens on an element, and clears those it leaves to its base. */
+export function setThemeTokens(element: HTMLElement, tokens: ThemeDefinition['tokens']): void {
+  for (const token of THEME_TOKENS) {
+    const value = tokens[token]
+    if (value) element.style.setProperty(token, value)
+    else element.style.removeProperty(token)
+  }
+}
+
 /**
- * Puts a theme on the document: `data-theme`, which the stylesheet's tokens follow, and the
- * theme-color meta tags. index.html ships one tag per OS preference; once a theme is chosen,
- * both name the chosen one, so a light page on a dark phone no longer gets a dark address bar.
- * public/theme-init.js does the same before the app loads; keep the two in step.
+ * Puts a theme on the document: `data-theme` (dark or light), which the stylesheet's tokens
+ * follow, a colour theme's own tokens over those, and the theme-color meta tags. index.html ships
+ * one tag per OS preference; once a theme is chosen, both name the chosen one, so a light page on
+ * a dark phone no longer gets a dark address bar. public/theme-init.js does the same before the
+ * app loads, from the copy kept here; keep the two in step.
  */
-export function applyTheme(theme: Theme, doc: Document = document): void {
-  doc.documentElement.dataset.theme = theme
+export function applyTheme(
+  base: Theme,
+  custom: ThemeDefinition | null = null,
+  doc: Document = document,
+): void {
+  doc.documentElement.dataset.theme = base
+  setThemeTokens(doc.documentElement, custom?.tokens ?? {})
   for (const meta of doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
     meta.removeAttribute('media')
-    meta.content = THEME_COLORS[theme]
+    meta.content = custom?.tokens['--color-bg'] ?? THEME_COLORS[base]
+  }
+  try {
+    if (custom) localStorage.setItem(APPLIED_THEME_KEY, JSON.stringify(custom))
+    else localStorage.removeItem(APPLIED_THEME_KEY)
+  } catch {
+    // Storage blocked: the next visit starts in the base theme until the app runs.
   }
 }
 

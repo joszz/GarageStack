@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { applyTheme, THEME_COLORS } from '@/utils/theme'
+import { APPLIED_THEME_KEY, applyTheme, THEME_COLORS } from '@/utils/theme'
+import type { ThemeDefinition } from '@/themes/format'
 
 // The script index.html runs before the app, read as the browser gets it.
 // Vitest runs from the frontend folder.
@@ -26,6 +27,15 @@ function themeColors() {
   }))
 }
 
+const sepia: ThemeDefinition = {
+  id: 'sepia',
+  name: 'Sepia',
+  author: 'Test',
+  base: 'light',
+  tokens: { '--color-bg': '#f4ecd8', '--color-primary': '#8b5e34' },
+}
+const rootToken = (name: string) => document.documentElement.style.getPropertyValue(name)
+
 describe('the theme on the document', () => {
   const originalMatchMedia = window.matchMedia
 
@@ -35,6 +45,7 @@ describe('the theme on the document', () => {
       '<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)" />' +
       '<meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)" />'
     delete document.documentElement.dataset.theme
+    document.documentElement.removeAttribute('style')
     localStorage.clear()
   })
 
@@ -84,6 +95,43 @@ describe('the theme on the document', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'sepia' }))
     runThemeInit()
     expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('applyTheme puts a colour theme over its base, and takes it off again', () => {
+    applyTheme('light', sepia)
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(rootToken('--color-primary')).toBe('#8b5e34')
+    expect(themeColors()[0]!.content).toBe('#f4ecd8')
+
+    applyTheme('dark')
+    expect(rootToken('--color-primary')).toBe('')
+    expect(themeColors()[0]!.content).toBe(THEME_COLORS.dark)
+    expect(localStorage.getItem(APPLIED_THEME_KEY)).toBeNull()
+  })
+
+  it('the boot script puts a colour theme on the page as the app last applied it', () => {
+    osPrefers(false)
+    applyTheme('light', sepia)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'sepia' }))
+    document.documentElement.removeAttribute('style')
+
+    runThemeInit()
+
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(rootToken('--color-bg')).toBe('#f4ecd8')
+    expect(themeColors()[0]!.content).toBe('#f4ecd8')
+  })
+
+  it('the boot script leaves out the colours of a theme that is no longer the chosen one', () => {
+    osPrefers(false)
+    applyTheme('light', sepia)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'dark' }))
+    document.documentElement.removeAttribute('style')
+
+    runThemeInit()
+
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(rootToken('--color-bg')).toBe('')
   })
 
   it('the boot script and applyTheme agree on every theme colour', () => {

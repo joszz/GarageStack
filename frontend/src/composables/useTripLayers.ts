@@ -381,12 +381,9 @@ export function useTripLayers(o: TripLayersOptions) {
   })
 
   // The lines follow a theme through the stylesheet; the heatmap is a canvas, drawn anew.
-  watch(
-    () => settings.effectiveTheme,
-    () => {
-      if (heatLayer) buildHeatLayer()
-    },
-  )
+  watch([() => settings.effectiveTheme, () => settings.colorTheme], () => {
+    if (heatLayer) buildHeatLayer()
+  })
 
   // Speed overlay toggle while a trip is selected. Only one of the two overlays can colour the same
   // line, so switching one on switches the other off rather than letting one quietly win.

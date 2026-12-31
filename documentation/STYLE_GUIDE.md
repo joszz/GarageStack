@@ -73,7 +73,7 @@ The name beside the mark, set to match its slant: **italic, weight 800, letter-s
 
 ## Colour
 
-GarageStack is dark first, with a full light theme. Every colour is a custom property on `:root` (dark) and overridden under `[data-theme='light']`. Components use the tokens, never a hex value.
+GarageStack is dark first, with a full light theme. Every colour is a custom property on `:root` (dark) and overridden under `[data-theme='light']`. Components use the tokens, never a hex value. A colour theme (see [Themes](#themes)) sets some of them on top.
 
 ### Core palette
 
@@ -87,8 +87,10 @@ GarageStack is dark first, with a full light theme. Every colour is a custom pro
 | `--color-text-muted` | `#8892a4` | `#5a6a7e` | Labels, captions, card titles |
 | `--color-primary` | `#3b82f6` | `#2563eb` | Links, focus, selected state, bars |
 | `--color-primary-light` | `#60a5fa` | `#1d4ed8` | Primary text on a surface (the active nav item) |
-| `--color-primary-fill` | `#2563eb` | `#2563eb` | Behind white text: primary buttons, count badges, chosen options |
+| `--color-primary-fill` | `#2563eb` | `#2563eb` | Primary buttons, count badges, chosen options |
+| `--color-on-primary` | `#fff` | `#fff` | Text on the primary fill |
 | `--color-danger-fill` | `#dc2626` | `#dc2626` | Behind white text: danger buttons |
+| `--color-danger-badge` | `#b91c1c` | `#b91c1c` | Behind white text: the count of what needs attention |
 
 ### Status colours
 
@@ -115,10 +117,33 @@ The generated icon files take the same values from `BRAND_COLORS` in `brandMark.
 
 ### Data colours
 
-- **Series** (`--series-1` to `--series-6`): blue, green, amber, red, violet, pink, in that order, for trips on the map and lines in a chart. Leaflet cannot read custom properties, so `utils/speedColors.ts` repeats them.
-- **Route ends:** `--route-start` (green) and `--route-end` (red) wherever a route has markers.
+- **Series** (`--series-1` to `--series-6`): blue, green, amber, red, violet, pink, in that order, for trips on the map and lines in a chart. A trip's line gets a class (`tripLineClass`), so the stylesheet colours it.
+- **Routes:** `--route-line` for the one route a map shows, `--route-outline` under it, `--route-phone` for the stretch only a phone recorded, and `--route-start` (green) and `--route-end` (red) wherever a route has markers.
 - **Map places:** the `--poi-*` tokens, shared by a place's marker and its cluster.
-- **Charts:** axis text and grid lines from `--chart-text` and `--chart-grid`, read through `useChartTheme()`.
+- **Charts:** axis text and grid lines from `--chart-text` and `--chart-grid`, and what has a colour of its own from `--chart-bar`, `--chart-charge`, `--chart-elevation` and `--chart-12v`, all read through `useChartTheme()`.
+
+### Themes
+
+A theme is one JSON file in [`frontend/src/themes`](../frontend/src/themes): a name, the built-in theme it builds on (`base`) and the colours it changes. What it leaves out comes from its base, which also decides how the maps are drawn. [Adding a theme](../.github/CONTRIBUTING.md#adding-a-theme) says how to make one.
+
+A theme can set these tokens, each as a plain hex colour such as `#4fb3a5`. The list in code is `THEME_TOKENS` in `themes/format.ts`; anything else is left out, so a theme cannot change the layout.
+
+| Tokens | What they colour |
+| --- | --- |
+| `--color-bg`, `--color-surface`, `--color-surface-2`, `--color-border` | The page, its cards, the step above a card, and the lines around them |
+| `--color-text`, `--color-text-muted` | Text, and labels and captions |
+| `--color-primary`, `--color-primary-light` | Links, focus and what is selected, and primary text on a card |
+| `--color-primary-fill`, `--color-on-primary` | Primary buttons, and the text on them |
+| `--color-success`, `--color-success-text`, `--color-on-success` | Good news: fill, text, and text on the fill |
+| `--color-warning`, `--color-warning-text` | Attention: fill and text |
+| `--color-danger`, `--color-danger-text`, `--color-danger-fill`, `--color-danger-badge` | Trouble: fill, text, and the two behind white text |
+| `--color-info`, `--color-info-text` | Information: fill and text |
+| `--brand-mark`, `--brand-route` | The logo in the menu |
+| `--series-1`, `--series-2`, `--series-3`, `--series-4`, `--series-5`, `--series-6` | Trips on the map and lines in a chart, in turn |
+| `--chart-text`, `--chart-grid`, `--chart-bar`, `--chart-charge`, `--chart-elevation`, `--chart-12v` | Charts |
+| `--route-line`, `--route-outline`, `--route-phone`, `--route-start`, `--route-end` | Routes on a map |
+
+These names are a promise to whoever made a theme: renaming or dropping one breaks theirs.
 
 ## Typography
 
@@ -213,6 +238,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A setting | `SettingsToggle`, `SettingsSelect` in settings rows |
 | A setting that is typed or slid, then saved | `useSettingsDraft`, for the one Save in the dialog's footer rather than a button of its own |
 | A slider | `RangeControl` |
+| A theme's colours in miniature | `ThemePreview`: any element with `data-theme` is drawn in that theme's tokens |
 | A period of time | `PeriodFilter` |
 | A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it |
 | A panel of tools on a page | `ToolbarPanel` |
@@ -230,7 +256,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 ## Charts
 
 - Chart.js only. `StatsChartCard` registers the parts in use, once.
-- Colours from the tokens: series from `--series-*`, axis and grid from `useChartTheme()`. A canvas cannot read CSS, so read the token, never hard-code it.
+- Colours from the tokens: series from `--series-*`, axis and grid from `--chart-*`, all through `useChartTheme()`. A canvas cannot read CSS, so read the token, never hard-code it.
 - Numbers on axes and in tooltips go through `formatNumber` and the unit helpers, like everywhere else.
 
 ## Motion
@@ -281,7 +307,7 @@ The project's commitment is in [`.github/ACCESSIBILITY.md`](../.github/ACCESSIBI
 
 ## Changing the design
 
-- **A new colour or size:** add a token to `:root` in `main.css` and, if it differs, to `[data-theme='light']`; add it to this guide.
+- **A new colour or size:** add a token to `:root` in `main.css` and, if it differs, to `[data-theme='light']`; add it to this guide. If a theme should be able to change it, add it to `THEME_TOKENS` and the table under [Themes](#themes) as well.
 - **The logo:** edit `brandMark.ts`, run `node scripts/gen-maskable-icon.mjs` in `frontend/`, commit the generated files, and check the favicon at 16 px.
 - **A new component worth reusing:** add it to [Building blocks](#building-blocks).
 - **A visible change:** retake the screenshots it shows in (see [`screenshots/README.md`](screenshots/README.md)).

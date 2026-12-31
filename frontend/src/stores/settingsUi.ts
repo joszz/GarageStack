@@ -1,13 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, toRefs, watch } from 'vue'
-import type {
-  CarColors,
-  CarModelId,
-  Theme,
-  ThemeChoice,
-  Locale,
-  VehicleTypeOverride,
-} from './settingsShared'
+import type { CarColors, CarModelId, Theme, Locale, VehicleTypeOverride } from './settingsShared'
 import {
   osPreferredTheme,
   browserLocale,
@@ -25,6 +18,8 @@ import {
 import { setRegionalFormat } from '@/utils/format'
 import { isCurrency, regionCurrency, type Currency } from '@/utils/currency'
 import { applyTheme } from '@/utils/theme'
+import { THEME_ID } from '@/themes/format'
+import { useThemesStore } from './themes'
 import {
   CHARGE_HISTORY_PERIOD,
   MAP_PERIOD,
@@ -103,7 +98,8 @@ export interface VehicleUiSettings {
 }
 
 interface UiSettings {
-  theme: ThemeChoice
+  /** 'light', 'dark', 'system' for whichever the device prefers, or the id of a colour theme. */
+  theme: string
   locale: Locale
   showCardInfoIcons: boolean
   phoneNavigation: PhoneNavigation
@@ -201,7 +197,6 @@ function defaultsFor(): UiSettings {
   }
 }
 
-const THEMES: readonly ThemeChoice[] = ['dark', 'light', 'system']
 const LOCALES: readonly Locale[] = ['en', 'nl', 'es', 'fr', 'pt', 'pt-PT']
 const VEHICLE_TYPE_OVERRIDES: readonly VehicleTypeOverride[] = ['auto', 'hev', 'phev', 'bev']
 // localStorage is user-editable and survives old builds, and the account's copy may have been
@@ -315,7 +310,11 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     fallback.carColorScheme,
   )
   return {
-    theme: oneOf(parsed.theme, THEMES, fallback.theme),
+    // Any id that could be a theme's: one that is not there (yet) shows as the device's own.
+    theme:
+      typeof parsed.theme === 'string' && THEME_ID.test(parsed.theme)
+        ? parsed.theme
+        : fallback.theme,
     locale: oneOf(parsed.locale, LOCALES, fallback.locale),
     showCardInfoIcons: parsed.showCardInfoIcons !== false,
     phoneNavigation: oneOf(parsed.phoneNavigation, PHONE_NAVIGATIONS, fallback.phoneNavigation),
@@ -416,13 +415,20 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
   const osQuery = window.matchMedia('(prefers-color-scheme: light)')
   osQuery.addEventListener?.('change', () => (osTheme.value = osPreferredTheme()))
 
-  /** The theme the page is drawn in: the setting, with "system" resolved on this device. */
-  const effectiveTheme = computed<Theme>(() =>
-    settings.theme === 'system' ? osTheme.value : settings.theme,
-  )
+  /** The colour theme chosen, or null for a plain light or dark page. */
+  const themes = useThemesStore()
+  const colorTheme = computed(() => themes.find(settings.theme))
+
+  /** Whether the page is dark or light: the setting, with "system" resolved on this device. */
+  const effectiveTheme = computed<Theme>(() => {
+    if (colorTheme.value) return colorTheme.value.base
+    return settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : osTheme.value
+  })
 
   // The theme and the car's colours live on the document, so they follow the setting at once.
-  watch(effectiveTheme, (theme) => applyTheme(theme), { immediate: true })
+  watch([effectiveTheme, colorTheme], ([base, custom]) => applyTheme(base, custom), {
+    immediate: true,
+  })
 
   // The car whose own colour and drawing apply, set by the vehicle store: the active car once the
   // account has more than one. Null with a single car, or before the vehicle list is in, and then
@@ -509,6 +515,7 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     chooseCarColorScheme,
     setColorVin,
     effectiveTheme,
+    colorTheme,
     detectedRegion,
     effectiveRegion,
     effectiveHourCycle,

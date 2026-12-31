@@ -16,7 +16,7 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System",
-    "desc": "System follows the light or dark setting of this device."
+    "desc": "System follows the light or dark setting of this device. The others have colours of their own."
   },
   "phoneNavigation": {
     "label": "Phone navigation",

@@ -6,7 +6,11 @@
      (width >= 1440px), (>= 1920px)  large screens, for content that can use the room
    A rule that needs another width says why next to it. */
 
-:root {
+/* The dark theme, and what a page starts from. An element with data-theme of its own, such as a
+   theme's preview in the settings, is drawn in that theme whatever the page is in: the light
+   theme's rule below changes only what differs, so every one starts from here. */
+:root,
+[data-theme] {
   /* Tells the browser which palette its own widgets use: the time and date pickers, select
      dropdowns and the clock and calendar icons inside inputs. */
   color-scheme: dark;

@@ -1,0 +1,128 @@
+/* ── Theme picker (ThemePicker, ThemePreview) ─────────────── */
+
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.35rem 0.35rem 0.45rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+  cursor: pointer;
+}
+
+.theme-choice:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+/* The frame is drawn inside, for the dialog's edge cuts off what lies around the first one. */
+.theme-choice--active,
+.theme-choice--active:hover {
+  font-weight: 600;
+  color: var(--color-text);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.theme-choice:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.theme-choice__name {
+  overflow-wrap: anywhere;
+}
+
+.theme-choice__picture {
+  position: relative;
+  display: block;
+  height: 3.75rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.theme-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  background: var(--color-bg);
+}
+
+/* The lower right half, over the other theme's page. */
+.theme-preview--other-half {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.theme-preview__card,
+.theme-preview__bars {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.theme-preview__card {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.theme-preview__title,
+.theme-preview__line,
+.theme-preview__button {
+  height: 0.25rem;
+  border-radius: 2px;
+}
+
+.theme-preview__title {
+  width: 85%;
+  background: var(--color-text);
+}
+
+.theme-preview__line {
+  width: 60%;
+  background: var(--color-text-muted);
+}
+
+.theme-preview__button {
+  width: 70%;
+  height: 0.5rem;
+  margin-top: auto;
+  background: var(--color-primary-fill);
+}
+
+.theme-preview__bars {
+  gap: 0.2rem;
+  align-items: flex-end;
+}
+
+.theme-preview__bar {
+  flex: 1;
+  height: 45%;
+  background: var(--series-1);
+  border-radius: 1px 1px 0 0;
+}
+
+.theme-preview__bar:nth-child(2) {
+  height: 100%;
+  background: var(--series-2);
+}
+
+.theme-preview__bar:nth-child(3) {
+  height: 70%;
+  background: var(--series-3);
+}

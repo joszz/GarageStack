@@ -12,6 +12,7 @@ import SettingsSelect from '../SettingsSelect.vue'
 import SettingsSection from './SettingsSection.vue'
 import SettingsTabs from '../SettingsTabs.vue'
 import ChipGroup from '../ChipGroup.vue'
+import ThemePicker from './ThemePicker.vue'
 import CarColorPicker from './CarColorPicker.vue'
 import CarModelPicker from './CarModelPicker.vue'
 import VehicleTypeSetting from './VehicleTypeSetting.vue'
@@ -33,7 +34,6 @@ import { useConnection } from '@/composables/useConnection'
 import { provideSettingsDrafts } from '@/composables/useSettingsDrafts'
 import type { SettingsTab } from '@/composables/useSettingsDialog'
 import type { ChipOption } from '@/utils/chips'
-import type { ThemeChoice } from '@/stores/settingsShared'
 import type { PhoneNavigation } from '@/stores/settingsUi'
 
 const props = defineProps<{
@@ -133,13 +133,6 @@ function undo() {
   vehiclePanel.value?.focus({ preventScroll: true })
 }
 
-// Says what each choice does, rather than a switch whose label names the current theme.
-const themeOptions = computed((): ChipOption<ThemeChoice>[] => [
-  { value: 'light', label: t('settings.theme.light'), icon: 'sun' },
-  { value: 'dark', label: t('settings.theme.dark'), icon: 'moon' },
-  { value: 'system', label: t('settings.theme.system'), icon: 'circle-half-stroke' },
-])
-
 // How a phone gets around, each choice named by the button that opens the menu.
 const phoneNavigationOptions = computed((): ChipOption<PhoneNavigation>[] => [
   { value: 'menu', label: t('settings.phoneNavigation.menu'), icon: 'bars' },
@@ -179,20 +172,7 @@ const languageOptions = [
              since a heading over one setting only repeats its label. -->
         <SettingsSection :title="t('settings.theme.title')">
           <div class="settings-toggles">
-            <SettingsToggle
-              class="settings-toggle--select"
-              :label="t('settings.theme.label')"
-              :desc="t('settings.theme.desc')"
-            >
-              <template #control>
-                <ChipGroup
-                  v-model="settings.theme"
-                  class="toggle-chip-group--segmented"
-                  :options="themeOptions"
-                  :group-label="t('settings.theme.label')"
-                />
-              </template>
-            </SettingsToggle>
+            <ThemePicker />
             <SettingsToggle
               class="settings-toggle--select"
               :label="t('settings.phoneNavigation.label')"
