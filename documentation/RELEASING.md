@@ -248,7 +248,7 @@ docker buildx imagetools inspect ghcr.io/joszz/garagestack:latest \
 
 ### Cosign Image Signing
 
-Every released image is signed with [Cosign](https://docs.sigstore.dev/cosign/overview/) using keyless signing via GitHub Actions OIDC. No long-lived signing keys are stored anywhere. The multi-architecture index is signed, which covers every tag, and so is each manifest inside it (`cosign sign --recursive`), so verifying one architecture's own digest works too.
+Every released image is signed with [Cosign](https://docs.sigstore.dev/cosign/) using keyless signing via GitHub Actions OIDC. No long-lived signing keys are stored anywhere. The multi-architecture index is signed, which covers every tag, and so is each manifest inside it (`cosign sign --recursive`), so verifying one architecture's own digest works too.
 
 Verify a signature (the workflow signs with Cosign 3, so use Cosign 3 or newer to verify):
 
