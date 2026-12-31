@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using GarageStack.Api.Endpoints;
 using GarageStack.Api.Mcp;
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -12,9 +13,11 @@ using Microsoft.Extensions.Options;
 namespace GarageStack.Api.Authentication;
 
 /// <summary>
-/// Read-only API tokens: "Authorization: Bearer gs_..." reads GarageStack's data as the account that
-/// made the token, without a session. A token reads and nothing more: it is refused for any request
-/// that changes something, for managing tokens, and for the full export and the server logs.
+/// API tokens: "Authorization: Bearer gs_..." reads GarageStack's data as the account that made the
+/// token, without a session. A token reads and nothing more: it is refused for any request that
+/// changes something, for managing tokens, and for the full export and the server logs. The one
+/// exception is a token made to send commands (<see cref="ApiTokenScope.Commands"/>), which may
+/// also call the endpoint marked with <see cref="TakesCommandTokens"/>.
 /// </summary>
 internal static class ApiTokenAuthentication
 {
@@ -25,6 +28,8 @@ internal static class ApiTokenAuthentication
 
     private const string TokenPrefix = "gs_";
     private const string BearerPrefix = "Bearer ";
+    private const string ScopeClaimType = "garagestack:token-scope";
+    private const string PrefixClaimType = "garagestack:token-prefix";
 
     // Last use is kept to the minute, so a script polling every few seconds is not a write each time.
     private static readonly TimeSpan UsageResolution = TimeSpan.FromMinutes(1);
@@ -42,6 +47,20 @@ internal static class ApiTokenAuthentication
     /// </summary>
     public static bool HasBearerToken(HttpRequest request) =>
         request.Headers.Authorization.ToString().StartsWith(BearerPrefix + TokenPrefix, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Marks the endpoint a token of <see cref="ApiTokenScope.Commands"/> may POST to.</summary>
+    internal sealed class TakesCommandTokens;
+
+    /// <summary>Whether the request is signed in with a token rather than a session.</summary>
+    public static bool IsToken(ClaimsPrincipal user) =>
+        user.Identity is { IsAuthenticated: true, AuthenticationType: Scheme };
+
+    /// <summary>
+    /// The token a request came with, for a log line: its name and how it starts, so the line can
+    /// be matched to one in the settings even when two share a name.
+    /// </summary>
+    public static string LogName(ClaimsPrincipal user) =>
+        $"API token {LogRedaction.Account(user.Identity?.Name)} ({user.FindFirstValue(PrefixClaimType)})";
 
     /// <summary>A new token, and what is kept of it: its hash and its first characters.</summary>
     public static (string Token, string Hash, string Prefix) Create()
@@ -70,7 +89,7 @@ internal static class ApiTokenAuthentication
         HttpMethods.IsPost(method) && path.Equals(McpSetup.Path, StringComparison.OrdinalIgnoreCase)
             ? null
             : !HttpMethods.IsGet(method) && !HttpMethods.IsHead(method)
-            ? new("token.readOnly", "An API token can only read; sign in to change anything")
+            ? ReadOnly
             : path.StartsWithSegments(ApiTokenEndpoints.Path) || path.StartsWithSegments(CalendarEndpoints.LinkPath)
                 ? new("token.cannotManageTokens", "API tokens are managed from a signed-in session only")
                 : SessionOnlyReads.Any(p => path.StartsWithSegments(p))
@@ -95,9 +114,11 @@ internal static class ApiTokenAuthentication
             var token = await tokens.FindByHashAsync(Hash(presented), Context.RequestAborted);
             if (token is null) return AuthenticateResult.Fail("Unknown or revoked API token");
             // A calendar feed's token opens the feed, through its address, and nothing else.
-            if (token.Scope != ApiTokenScope.Read) return AuthenticateResult.Fail("This token only opens the calendar feed");
+            if (token.Scope is not (ApiTokenScope.Read or ApiTokenScope.Commands))
+                return AuthenticateResult.Fail("This token only opens the calendar feed");
 
             var now = TimeProvider.GetUtcNow().UtcDateTime;
+            if (token.ExpiresAt <= now) return AuthenticateResult.Fail("This API token has expired");
             if (IsUseWorthNoting(token, now))
                 await MarkUsedAsync(token.Id, now);
 
@@ -105,6 +126,8 @@ internal static class ApiTokenAuthentication
                 [
                     new Claim(SessionPrincipal.AccountKeyClaimType, token.AccountKey),
                     new Claim(ClaimTypes.Name, token.Name),
+                    new Claim(ScopeClaimType, token.Scope.ToString()),
+                    new Claim(PrefixClaimType, token.Prefix),
                 ],
                 Scheme.Name);
             return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name));
@@ -128,14 +151,14 @@ internal static class ApiTokenAuthentication
     /// <summary>
     /// Holds a token to reading: a request signed in with one may only GET, and never reach the
     /// token endpoints, the export, the logs, the diagnostics or the webhooks, so a leaked token cannot send
-    /// commands, change settings, make more tokens or carry off the car's whole history.
+    /// commands, change settings, make more tokens or carry off the car's whole history. A token
+    /// made for it may send commands besides, while the deployment allows that.
     /// </summary>
-    internal sealed class ReadOnlyMiddleware(RequestDelegate next)
+    internal sealed class ReadOnlyMiddleware(RequestDelegate next, ApiTokenOptions options)
     {
         public async Task InvokeAsync(HttpContext context)
         {
-            if (context.User.Identity is { IsAuthenticated: true, AuthenticationType: Scheme }
-                && Refusal(context.Request.Method, context.Request.Path) is { } refusal)
+            if (IsToken(context.User) && RefusalFor(context) is { } refusal)
             {
                 await ApiProblems.Problem(StatusCodes.Status403Forbidden, refusal.Code, refusal.Message)
                     .ExecuteAsync(context);
@@ -144,5 +167,29 @@ internal static class ApiTokenAuthentication
 
             await next(context);
         }
+
+        private ValidationError? RefusalFor(HttpContext context)
+        {
+            var refusal = Refusal(context.Request.Method, context.Request.Path);
+            if (refusal is null || !context.User.HasClaim(ScopeClaimType, nameof(ApiTokenScope.Commands))) return refusal;
+            if (context.GetEndpoint()?.Metadata.GetMetadata<TakesCommandTokens>() is not null)
+                return options.CommandsEnabled ? null : CommandsOff;
+            return refusal == ReadOnly ? CommandsOnly : refusal;
+        }
     }
+
+    /// <summary>What a token is told that would change something it may not.</summary>
+    private static readonly ValidationError ReadOnly =
+        new("token.readOnly", "An API token can only read; sign in to change anything");
+
+    private static readonly ValidationError CommandsOnly =
+        new("token.commandsOnly", "This API token can read and send commands; sign in to change anything else");
+
+    /// <summary>The deployment does not let tokens send commands, or no longer does.</summary>
+    public static readonly ValidationError CommandsOff =
+        new("token.commandsOff", "API tokens cannot send commands here; API_TOKEN_COMMANDS_ENABLED switches that on");
+
+    /// <summary>No token opens the car, whatever it was made for.</summary>
+    public static readonly ValidationError CannotOpen =
+        new("token.cannotOpen", "An API token cannot unlock the car or open its boot; sign in to do that");
 }

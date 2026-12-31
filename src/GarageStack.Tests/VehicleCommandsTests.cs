@@ -15,6 +15,24 @@ public class VehicleCommandsTests
         "power-tailgate", "refresh",
     ];
 
+    // What an API token is refused. The whole table, so a new command is judged here before a token
+    // can send it.
+    [Fact]
+    public void OpensCar_IsUnlockingAndOpeningTheBoot_AndNothingElse()
+    {
+        var opening = new HashSet<string> { "lock", "boot", "power-tailgate" };
+
+        Assert.Equal(VehicleCommands.Names.Order(), Commands().Select(row => row.Data).Order());
+        Assert.All(VehicleCommands.Names.Except(opening), name => Assert.False(VehicleCommands.OpensCar(name, "anything")));
+        Assert.True(VehicleCommands.OpensCar("lock", "False"));
+        Assert.True(VehicleCommands.OpensCar("lock", "true"));
+        Assert.False(VehicleCommands.OpensCar("lock", "True"));
+        Assert.True(VehicleCommands.OpensCar("boot", "false"));
+        Assert.True(VehicleCommands.OpensCar("power-tailgate", "open"));
+        Assert.False(VehicleCommands.OpensCar("power-tailgate", "close"));
+        Assert.True(VehicleCommands.OpensCar("fly", "now"));
+    }
+
     // An answer is matched back to its command by topic, so two commands sharing a topic would
     // make the answer ambiguous.
     [Theory]

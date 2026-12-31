@@ -18,6 +18,7 @@ public sealed record DiagnosticsFeatures(bool DemoMode, IReadOnlyDictionary<stri
     public static DiagnosticsFeatures From(IServiceProvider services, bool isDemoMode) => new(isDemoMode, new SortedDictionary<string, bool>(StringComparer.Ordinal)
     {
         ["apiReference"] = services.GetRequiredService<ApiReferenceOptions>().Enabled,
+        ["apiTokenCommands"] = services.GetRequiredService<ApiTokenOptions>().CommandsEnabled,
         ["dawarich"] = services.GetRequiredService<DawarichOptions>().Enabled,
         ["geocoding"] = services.GetRequiredService<GeocodingOptions>().Enabled,
         ["mapMatching"] = services.GetRequiredService<MapMatchingOptions>().Enabled,

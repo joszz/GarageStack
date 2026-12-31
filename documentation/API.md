@@ -2,7 +2,7 @@
 
 The web app does everything through GarageStack's own REST API, and anything else can use the same API: a script, Home Assistant, a dashboard.
 
-- **Using it:** [read-only API tokens](#read-only-api-tokens), [the reference](#the-reference), [signing in](#signing-in) and [answers](#answers)
+- **Using it:** [read-only API tokens](#read-only-api-tokens), [tokens that send commands](#tokens-that-send-commands), [the reference](#the-reference), [signing in](#signing-in) and [answers](#answers)
 - **Working on GarageStack:** [changing the API](#changing-the-api)
 
 ## Read-only API tokens
@@ -18,7 +18,7 @@ A token lets a script, a dashboard or a watch read what the app shows, without s
 
 **It can only read.** A request that would change something, send a command or make another token is refused with `403`. So are the full data export, the logs, the diagnostics and the [webhooks](WEBHOOKS.md), which need a signed-in session.
 
-**It works until you revoke it.** Tokens do not expire, and nothing that ends a session ends a token: not logging out, not **Sign out other devices**, not changing `AUTH_USERNAME`, and not taking someone out of the group that may sign in. Revoke the tokens first, in the same list, which also shows when each was last used. For someone who can no longer sign in, see [Removing another account's tokens](AUTHENTICATION.md#removing-another-accounts-tokens).
+**It works until you revoke it.** A read-only token does not expire, and nothing that ends a session ends a token: not logging out, not **Sign out other devices**, not changing `AUTH_USERNAME`, and not taking someone out of the group that may sign in. Revoke the tokens first, in the same list, which also shows when each was last used. For someone who can no longer sign in, see [Removing another account's tokens](AUTHENTICATION.md#removing-another-accounts-tokens).
 
 Good to know:
 
@@ -26,6 +26,30 @@ Good to know:
 - Requests count against the same limit as the app, 120 a minute per address (`RATE_LIMIT_GLOBAL_PER_MINUTE`).
 - Live updates (`/hubs/telemetry`) do not take a token. Ask the REST endpoints again instead.
 - For ready-made uses, see [Home Assistant](HOME_ASSISTANT.md#reading-garagestack-with-an-api-token) and [AI assistants](MCP.md).
+
+## Tokens that send commands
+
+For a button by the door or an automation that starts the climate, a token can send commands as well. This is off until the deployment sets `API_TOKEN_COMMANDS_ENABLED=true` (on in [demo mode](DEMO.md)). Then **Settings > Data & API > API tokens** offers **With commands**, with how long the token works: 30, 90 or 365 days.
+
+```bash
+curl -X POST https://garagestack.example.com/api/vehicles/YOUR_VIN/commands/climate \
+  -H "Authorization: Bearer gs_..." -H "Content-Type: application/json" -d '{"value": "on"}'
+```
+
+The [reference](#the-reference) lists the commands under `POST /api/vehicles/{vin}/commands/{command}`.
+
+| Such a token | |
+| --- | --- |
+| Can | Read what a read-only token reads, and send commands: lock, climate, seats, charging, find my car, refresh |
+| Cannot open the car | Unlocking, the boot and opening the tailgate are refused with `403` and `token.cannotOpen` |
+| Cannot do anything else | Settings, schedules, tokens, webhooks, the export and the logs stay closed |
+| Ends | By itself, after the time you chose. There is no renewing it: make a new one |
+| Is held back | 10 commands a minute per address. The car takes about half a minute for each |
+
+> [!WARNING]
+> Whoever has the token can send these commands without signing in. Releasing the charging cable is one of them, and a script that keeps refreshing the car drains its 12V battery. Give every device a token of its own, so you can revoke one without the others.
+
+Each command is in the API's log with the token's name and first characters. Set the variable back to `false` and every such token stops sending at once; it still reads until it ends. An [AI assistant](MCP.md) only reads, whichever token it has.
 
 ## The reference
 
@@ -57,11 +81,12 @@ The reference page comes with a Content-Security-Policy of its own, built around
 | --- | --- | --- |
 | The browser, and the reference page | The session cookie that signing in sets | Everything |
 | A script | `Authorization: Bearer gs_...`, a read-only token from Settings | GET only, and not the export, the logs, the webhooks or the tokens. See [read-only API tokens](#read-only-api-tokens) |
+| A script that sends commands | The same header, with a token made for it | Reading as above, and the command endpoint, but not to open the car. See [tokens that send commands](#tokens-that-send-commands) |
 | The Homepage widget | `X-Widget-Key: <WIDGET_API_KEY>` | `/api/widget` only. See [`WIDGET.md`](WIDGET.md) |
 | A calendar app | `?token=gs_...` in the address of the calendar link from Settings | `/api/calendar/feed.ics` only. See [calendar feed](features/PLANNER.md#calendar-feed) |
 | An AI assistant | `Authorization: Bearer gs_...`, a read-only token, to `/api/mcp` | The MCP server's read-only tools, which are not in this reference. See [`MCP.md`](MCP.md) |
 
-The reference marks each endpoint with the ways in it accepts, so an endpoint a token cannot call says so. Every endpoint a token can call also carries a **Read-only token** badge beside its name, the command endpoint **Sends to the car**, and the demo endpoint **Demo only**.
+The reference marks each endpoint with the ways in it accepts, so an endpoint a token cannot call says so. Every endpoint a token can call also carries a **Read-only token** badge beside its name, the command endpoint **Sends to the car** and **Command token**, and the demo endpoint **Demo only**.
 
 The code examples open on curl, Python, Node.js and PowerShell, with every other language under the same menu. The widget endpoint's menu also holds the **Homepage services.yaml** block from [`WIDGET.md`](WIDGET.md).
 

@@ -40,6 +40,7 @@ Requests to the map, lookup and update services identify themselves as `GarageSt
 - Without an identity provider, the login is the MG account's until you set `AUTH_USERNAME` and `AUTH_PASSWORD`.
 - Setting `OIDC_AUTHORITY` hands sign-in to your identity provider and switches the password login off, unless `AUTH_PASSWORD_LOGIN_ENABLED=true` keeps it.
 - Sign-in attempts are limited per IP address, on top of the global limit.
+- API tokens only read. Letting one [send commands](API.md#tokens-that-send-commands) is off until `API_TOKEN_COMMANDS_ENABLED` is set, and such a token ends by itself and never unlocks or opens the car.
 
 > [!IMPORTANT]
 > With an identity provider, restrict who may sign in: at the provider, or with `OIDC_ALLOWED_GROUPS` or `OIDC_ALLOWED_EMAILS`. Without that, every account the provider accepts can control the car. See [Restrict who can sign in](AUTHENTICATION.md#restrict-who-can-sign-in).

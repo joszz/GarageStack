@@ -6,9 +6,9 @@ namespace GarageStack.Data.Repositories;
 
 public class ApiTokenRepository(AppDbContext db) : IApiTokenRepository
 {
-    public async Task<IReadOnlyList<ApiToken>> ListAsync(string accountKey, ApiTokenScope scope, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<ApiToken>> ListAsync(string accountKey, IReadOnlyList<ApiTokenScope> scopes, CancellationToken ct = default) =>
         await db.ApiTokens.AsNoTracking()
-            .Where(t => t.AccountKey == accountKey && t.Scope == scope)
+            .Where(t => t.AccountKey == accountKey && scopes.Contains(t.Scope))
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync(ct);
 

@@ -483,6 +483,17 @@
     Mask="false">false</Config>
 
   <Config
+    Name="API Token Commands"
+    Target="API_TOKEN_COMMANDS_ENABLED"
+    Default="false"
+    Mode=""
+    Description="Set to true to be able to make an API token that sends commands to the car (lock, climate, charging), for a script or a button at home. It ends within a year, and never unlocks the car or opens the boot. Left at false, API tokens only read."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">false</Config>
+
+  <Config
     Name="Update Check"
     Target="UPDATE_CHECK_ENABLED"
     Default="true"

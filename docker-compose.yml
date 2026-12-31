@@ -239,6 +239,8 @@ services:
       UPDATE_CHECK_ENABLED: "${UPDATE_CHECK_ENABLED:-}"
       # The API reference page at /api/reference/, off until true. See .env.example.
       API_REFERENCE_ENABLED: "${API_REFERENCE_ENABLED:-}"
+      # Lets an API token be made that sends commands to the car, off until true. See .env.example.
+      API_TOKEN_COMMANDS_ENABLED: "${API_TOKEN_COMMANDS_ENABLED:-}"
       # How often the SAIC gateway asks the car, in seconds, which the API hands it over MQTT.
       # Left empty, GarageStack sends nothing and the gateway keeps its own. See .env.example.
       GATEWAY_REFRESH_DRIVING_SECONDS: "${GATEWAY_REFRESH_DRIVING_SECONDS:-}"

@@ -87,6 +87,7 @@ try
     builder.Services.AddGarageStackOpenApi(releaseVersion);
     builder.Services.AddGarageStackMcp(releaseVersion);
     builder.Services.AddSingleton(apiReference);
+    builder.Services.AddSingleton(ApiTokenOptions.From(builder.Configuration, isDemoMode));
     // Every error answer is a ProblemDetails body; refusals add a `code` the browser translates.
     builder.Services.AddProblemDetails();
     builder.Services.ConfigureHttpJsonOptions(opts =>

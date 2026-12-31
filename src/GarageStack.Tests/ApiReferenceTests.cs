@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GarageStack.Api.Endpoints;
 using GarageStack.Api.Reference;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
@@ -53,12 +54,12 @@ public sealed class ApiReferenceTests : ApiHostTests
         await PasswordLoginAsync(client, ct);
         var page = await client.GetAsync(ReferencePagePath, ct);
         var document = await client.GetAsync(DocumentPath, ct);
-        var status = await client.GetFromJsonAsync<ApiReferenceStatus>("/api/tokens/reference", ct);
+        var options = await client.GetFromJsonAsync<ApiTokenOptionsDto>("/api/tokens/options", ct);
 
         Assert.NotEqual(HttpStatusCode.Redirect, beforeSignIn.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, page.StatusCode);
         Assert.Equal(HttpStatusCode.OK, document.StatusCode);
-        Assert.False(status!.Enabled);
+        Assert.False(options!.ReferenceEnabled);
     }
 
     // Demo mode, which these hosts run in, serves the page unless told not to.
@@ -70,9 +71,9 @@ public sealed class ApiReferenceTests : ApiHostTests
         using var client = CreateClient(factory);
         await PasswordLoginAsync(client, ct);
 
-        var status = await client.GetFromJsonAsync<ApiReferenceStatus>("/api/tokens/reference", ct);
+        var options = await client.GetFromJsonAsync<ApiTokenOptionsDto>("/api/tokens/options", ct);
 
-        Assert.True(status!.Enabled);
+        Assert.True(options!.ReferenceEnabled);
     }
 
     // A browser that is not signed in goes to the login page, which brings it back; a script gets
@@ -179,7 +180,9 @@ public sealed class ApiReferenceTests : ApiHostTests
                 $"{op.Key}: the token badge does not match whether a token is accepted ({tokenAccepted})");
         });
         Assert.Contains(ApiReferenceText.TokenBadge, Badges(operations["GET /api/vehicles"]));
-        Assert.Equal([ApiReferenceText.SendsToCarBadge], Badges(operations["POST /api/vehicles/{vin}/commands/{command}"]));
+        Assert.Equal([ApiReferenceText.SendsToCarBadge, ApiReferenceText.CommandTokenBadge],
+            Badges(operations["POST /api/vehicles/{vin}/commands/{command}"]));
+        Assert.Single(operations, op => Badges(op.Value).Contains(ApiReferenceText.CommandTokenBadge));
         Assert.Equal([ApiReferenceText.DemoOnlyBadge], Badges(operations["POST /api/demo/status/{vin}"]));
     }
 

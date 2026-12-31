@@ -1,3 +1,4 @@
+using GarageStack.Api.Authentication;
 using GarageStack.Api.Reference;
 using GarageStack.Core.Configuration;
 using Microsoft.Extensions.Configuration;
@@ -183,5 +184,18 @@ public class DeploymentOptionsTests
         var options = ApiReferenceOptions.From(Config((ApiReferenceOptions.SettingKey, setting)), environment, demoMode);
 
         Assert.Equal(expected, options.Enabled);
+    }
+
+    // A token that sends commands works without anyone signing in, so a deployment asks for it.
+    [Theory]
+    [InlineData(false, "", false)]
+    [InlineData(false, "true", true)]
+    [InlineData(true, "", true)]
+    [InlineData(true, "false", false)]
+    public void TokenCommands_AreOff_UntilSwitchedOn(bool demoMode, string setting, bool expected)
+    {
+        var options = ApiTokenOptions.From(Config((ApiTokenOptions.CommandsSettingKey, setting)), demoMode);
+
+        Assert.Equal(expected, options.CommandsEnabled);
     }
 }

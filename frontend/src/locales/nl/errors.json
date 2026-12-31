@@ -116,6 +116,12 @@
       "nameTooLong": "Die naam is te lang.",
       "tooMany": "Dit account heeft het maximale aantal tokens. Trek er eerst een in.",
       "readOnly": "Een API-token kan alleen lezen. Log in om iets te wijzigen.",
+      "commandsOnly": "Dit API-token kan lezen en commando's versturen. Log in om iets anders te wijzigen.",
+      "commandsOff": "Deze GarageStack laat API-tokens geen commando's versturen.",
+      "cannotOpen": "Een API-token kan de auto niet ontgrendelen of de kofferbak openen. Log in om dat te doen.",
+      "scopeInvalid": "Een token kan lezen, of lezen en commando's versturen.",
+      "expiryRequired": "Kies hoe lang een token dat commando's verstuurt werkt.",
+      "expiryInvalid": "Een token kan 1 tot 365 dagen werken.",
       "cannotManageTokens": "API-tokens beheer je alleen vanuit een ingelogde sessie.",
       "sessionOnly": "De export, de logs en de diagnose vragen een ingelogde sessie. Een API-token kan ze niet lezen.",
       "noAccount": "Deze sessie hoort bij geen account om tokens voor te maken."
