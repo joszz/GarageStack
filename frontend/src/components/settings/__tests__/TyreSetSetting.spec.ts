@@ -8,9 +8,9 @@ import type { VehicleTyreSet } from '@/services/tyreSetApi'
 // By name: a generic component's prop types do not survive findComponent.
 const settingsSelect = { name: 'SettingsSelect' }
 
-const { vehicle, weather, tyreSetApi, maintenanceApi } = vi.hoisted(() => ({
+const { vehicle, features, tyreSetApi, maintenanceApi } = vi.hoisted(() => ({
   vehicle: { activeVin: 'FAKEVN00000000001' },
-  weather: { available: true as boolean | null, load: vi.fn<() => Promise<void>>() },
+  features: { weather: true as boolean | null, load: vi.fn<() => Promise<void>>() },
   tyreSetApi: {
     get: vi.fn<(vin: string) => Promise<VehicleTyreSet>>(),
     save: vi.fn<
@@ -25,7 +25,7 @@ vi.mock('@/stores/vehicle', async () => {
   const store = reactive(vehicle)
   return { useVehicleStore: () => store }
 })
-vi.mock('@/stores/weather', () => ({ useWeatherStore: () => weather }))
+vi.mock('@/stores/features', () => ({ useFeaturesStore: () => features }))
 vi.mock('@/composables/useConnection', () => ({ useConnection: () => ({ reachable: true }) }))
 vi.mock('@/services/tyreSetApi', () => ({ tyreSetApi }))
 vi.mock('@/services/maintenanceApi', () => ({ maintenanceApi }))
@@ -44,8 +44,8 @@ describe('TyreSetSetting', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     ;(useVehicleStore() as { activeVin: string | null }).activeVin = 'FAKEVN00000000001'
-    weather.available = true
-    weather.load.mockResolvedValue()
+    features.weather = true
+    features.load.mockResolvedValue()
     tyreSetApi.get.mockResolvedValue({ fitted: 'summer', fittedAt: null, logItemId: null })
     tyreSetApi.save.mockImplementation((_vin, fitted, logItemId) =>
       Promise.resolve({
@@ -113,7 +113,7 @@ describe('TyreSetSetting', () => {
   })
 
   it('is not offered without the weather forecast', async () => {
-    weather.available = false
+    features.weather = false
     const wrapper = mountSetting()
     await flushPromises()
 

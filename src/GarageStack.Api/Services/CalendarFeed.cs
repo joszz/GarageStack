@@ -1,6 +1,7 @@
 using System.Globalization;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using Microsoft.Extensions.Localization;
 
 namespace GarageStack.Api.Services;
@@ -18,7 +19,7 @@ internal static class CalendarFeed
     // A run shorter than this still shows as a block that can be read in a day view.
     private static readonly TimeSpan ShortestClimateEvent = TimeSpan.FromMinutes(15);
 
-    /// <summary>One car and what the feed reads of it.</summary>
+    /// <summary>One car and what the feed reads of it; its RDW lookup from <see cref="RdwLookups.GetCurrentAsync"/>.</summary>
     internal sealed record Car(
         int VehicleId,
         RdwVehicleInfo? Rdw,
@@ -41,7 +42,7 @@ internal static class CalendarFeed
 
     private static void AddApk(IcsCalendar calendar, Car car, IStringLocalizer<CalendarStrings> strings)
     {
-        if (car.Rdw is not { Found: true, ApkExpiresOn: { } expiresOn } rdw) return;
+        if (car.Rdw is not { ApkExpiresOn: { } expiresOn } rdw) return;
         calendar.AddAllDay(Uid("apk", car.VehicleId, expiresOn.ToString("yyyyMMdd", CultureInfo.InvariantCulture)),
             expiresOn, strings["ApkExpires", rdw.LicensePlate]);
     }

@@ -63,14 +63,6 @@ public class CalendarFeedTests
     }
 
     [Fact]
-    public void Apk_IsLeftOutWhenTheRegistrationWasNotFound()
-    {
-        var ics = Build(rdw: new RdwVehicleInfo { VehicleId = 1, LicensePlate = "AB123C", Found = false, ApkExpiresOn = new DateOnly(2027, 3, 1) });
-
-        Assert.DoesNotContain("apk-", ics);
-    }
-
-    [Fact]
     public void Maintenance_DueByTime_IsOnItsDueDate_WithItsNotes()
     {
         var ics = Build(maintenance:

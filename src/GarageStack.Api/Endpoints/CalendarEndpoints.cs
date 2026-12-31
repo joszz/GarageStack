@@ -1,9 +1,9 @@
 using GarageStack.Api.Authentication;
 using GarageStack.Api.Reference;
 using GarageStack.Api.Services;
-using GarageStack.Core.Configuration;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using Microsoft.Extensions.Localization;
 using Microsoft.OpenApi;
 
@@ -32,15 +32,14 @@ public static class CalendarEndpoints
 
     public static IEndpointRouteBuilder MapCalendarEndpoints(this IEndpointRouteBuilder app)
     {
-        // Deployment configuration and the clock, fixed for the process lifetime.
+        // The clock, not request input.
         var clock = app.ServiceProvider.GetRequiredService<TimeProvider>();
-        var rdwEnabled = app.ServiceProvider.GetRequiredService<RdwOptions>().Enabled;
 
         app.MapGet(FeedPath, async (
                 HttpContext httpContext,
                 IApiTokenRepository tokens,
                 IVehicleRepository vehicles,
-                IRdwRepository rdw,
+                RdwLookups rdw,
                 IMaintenanceRepository maintenance,
                 IReminderRepository reminders,
                 IClimateScheduleRepository schedules,
@@ -59,9 +58,6 @@ public static class CalendarEndpoints
                 if (ApiTokenAuthentication.IsUseWorthNoting(token, now))
                     await tokens.MarkUsedAsync(token.Id, now, ct);
 
-                var rdwByVehicle = rdwEnabled
-                    ? (await rdw.ListAsync(ct)).ToDictionary(r => r.VehicleId)
-                    : [];
                 var itemsByVehicle = (await maintenance.ListAllAsync(ct)).ToLookup(m => m.VehicleId);
                 var remindersByVehicle = (await reminders.ListAllAsync(ct: ct)).ToLookup(r => r.VehicleId);
                 var cars = new List<CalendarFeed.Car>();
@@ -69,7 +65,7 @@ public static class CalendarEndpoints
                 {
                     cars.Add(new CalendarFeed.Car(
                         vehicle.Id,
-                        rdwByVehicle.GetValueOrDefault(vehicle.Id),
+                        await rdw.GetCurrentAsync(vehicle, ct),
                         [.. itemsByVehicle[vehicle.Id]],
                         [.. remindersByVehicle[vehicle.Id]],
                         await schedules.ListAsync(vehicle.Id, ct)));

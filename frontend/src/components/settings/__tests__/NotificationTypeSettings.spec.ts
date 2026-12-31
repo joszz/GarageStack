@@ -19,14 +19,14 @@ vi.mock('@/stores/vehicle', () => ({
 
 const rdwAvailable = vi.hoisted(() => ({ value: null as boolean | null }))
 
-vi.mock('@/stores/rdw', () => ({
-  useRdwStore: () => ({ available: rdwAvailable.value }),
-}))
-
 const weatherAvailable = vi.hoisted(() => ({ value: null as boolean | null }))
 
-vi.mock('@/stores/weather', () => ({
-  useWeatherStore: () => ({ available: weatherAvailable.value, load: () => Promise.resolve() }),
+vi.mock('@/stores/features', () => ({
+  useFeaturesStore: () => ({
+    rdw: rdwAvailable.value,
+    weather: weatherAvailable.value,
+    load: () => Promise.resolve(),
+  }),
 }))
 
 // Reactive, so a row follows the choice made in it as it does in the app.

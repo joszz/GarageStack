@@ -64,6 +64,7 @@ internal static class RdwTestServices
             .AddScoped<IVehicleRepository, VehicleRepository>()
             .AddScoped<IRdwRepository, RdwRepository>()
             .AddScoped<INotificationRepository, NotificationRepository>()
+            .AddScoped<RdwLookups>()
             .AddScoped<RdwRefresher>()
             .AddSingleton(client)
             .AddSingleton(options)

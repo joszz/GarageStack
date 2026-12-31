@@ -44,8 +44,11 @@ vi.mock('@/components/EditableCardGrid.vue', () => ({
   },
 }))
 
-vi.mock('@/services/rdwApi', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/services/rdwApi')>()),
+vi.mock('@/services/featuresApi', () => ({
+  featuresApi: { get: () => Promise.resolve({ rdw: true, weather: false }) },
+}))
+
+vi.mock('@/services/rdwApi', () => ({
   rdwApi: { get: vi.fn<(typeof import('@/services/rdwApi'))['rdwApi']['get']>() },
 }))
 
@@ -113,7 +116,7 @@ describe('DashboardView', () => {
     vi.mocked(vehicleApi.config).mockResolvedValue({})
     vi.mocked(vehicleApi.latestTrip).mockResolvedValue(undefined)
     vi.mocked(vehicleApi.chargeSessions).mockResolvedValue([])
-    vi.mocked(rdwApi.get).mockRejectedValue(new ApiError(404, '/rdw', { code: 'rdw.disabled' }))
+    vi.mocked(rdwApi.get).mockResolvedValue({ licensePlate: null, info: null })
   })
 
   afterEach(() => {

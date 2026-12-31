@@ -3,8 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { useVehicleStore } from '@/stores/vehicle'
-import { useRdwStore } from '@/stores/rdw'
-import { useWeatherStore } from '@/stores/weather'
+import { useFeaturesStore } from '@/stores/features'
 import { useNotificationPushSync } from '@/composables/useNotificationPushSync'
 import SettingsToggle from '../SettingsToggle.vue'
 import SettingsSelect, { type SettingsSelectOption } from '../SettingsSelect.vue'
@@ -24,9 +23,8 @@ import type { Vehicle } from '@/services/vehicleApi'
 const { t } = useI18n()
 const settings = useUiSettingsStore()
 const vehicleStore = useVehicleStore()
-const rdw = useRdwStore()
-const weather = useWeatherStore()
-void weather.load()
+const features = useFeaturesStore()
+void features.load()
 const {
   pushSupported,
   pushEnabled,
@@ -120,8 +118,8 @@ const offeredNotificationTypes = computed(() => {
   } else offered = notificationCategoryIdsFor(vehicleStore.effectiveVehicleType)
   return offered.filter(
     (id) =>
-      (id !== 'rdw' || rdw.available === true) &&
-      (!WEATHER_CATEGORY_IDS.includes(id) || weather.available === true),
+      (id !== 'rdw' || features.rdw === true) &&
+      (!WEATHER_CATEGORY_IDS.includes(id) || features.weather === true),
   )
 })
 

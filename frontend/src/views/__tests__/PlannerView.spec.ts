@@ -16,8 +16,11 @@ import { useVehicleStore } from '@/stores/vehicle'
 import type { Vehicle } from '@/services/vehicleApi'
 
 vi.mock('@/services/rdwApi', () => ({
-  RDW_DISABLED_CODE: 'rdw.disabled',
   rdwApi: { get: vi.fn<() => Promise<RdwStatus>>() },
+}))
+
+vi.mock('@/services/featuresApi', () => ({
+  featuresApi: { get: () => Promise.resolve({ rdw: true, weather: true }) },
 }))
 
 vi.mock('@/services/weatherApi', () => ({

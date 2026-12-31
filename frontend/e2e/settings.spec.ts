@@ -53,12 +53,9 @@ async function configureSettings(page: Page, dawarich = true, rdw = true) {
       },
     }),
   )
+  await page.route('**/api/features', (route) => route.fulfill({ json: { rdw, weather: false } }))
   await page.route('**/api/vehicles/*/rdw', (route) =>
-    route.fulfill(
-      rdw
-        ? { json: { licensePlate: null, info: null } }
-        : { status: 503, json: { code: 'rdw.disabled' } },
-    ),
+    route.fulfill({ json: { licensePlate: null, info: null } }),
   )
 }
 

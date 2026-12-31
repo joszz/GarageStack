@@ -211,6 +211,7 @@ try
     app.MapLiveTripEndpoints();
     app.MapFavouriteRouteEndpoints();
     app.MapVisitedPlaceEndpoints();
+    app.MapFeatureEndpoints();
     app.MapRdwEndpoints();
     app.MapDawarichEndpoints();
     app.MapPhonePositionEndpoints();

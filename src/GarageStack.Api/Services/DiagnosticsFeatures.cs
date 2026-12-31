@@ -10,6 +10,10 @@ namespace GarageStack.Api.Services;
 /// </summary>
 public sealed record DiagnosticsFeatures(bool DemoMode, IReadOnlyDictionary<string, bool> Switches)
 {
+    // The two the browser is told as well, see FeatureEndpoints.
+    internal const string Rdw = "rdw";
+    internal const string Weather = "weather";
+
     /// <summary>Read from the options the API registered, once, when it starts.</summary>
     public static DiagnosticsFeatures From(IServiceProvider services, bool isDemoMode) => new(isDemoMode, new SortedDictionary<string, bool>(StringComparer.Ordinal)
     {
@@ -21,9 +25,9 @@ public sealed record DiagnosticsFeatures(bool DemoMode, IReadOnlyDictionary<stri
         ["openChargeMap"] = services.GetRequiredService<OpenChargeMapOptions>().IsConfigured,
         ["passwordLogin"] = services.GetRequiredService<PasswordLoginOptions>().Enabled,
         ["pushNotifications"] = services.GetRequiredService<VapidOptions>().IsConfigured,
-        ["rdw"] = services.GetRequiredService<RdwOptions>().Enabled,
+        [Rdw] = services.GetRequiredService<RdwOptions>().Enabled,
         ["speedCameras"] = services.GetRequiredService<OverpassOptions>().SpeedCamerasEnabled,
         ["updateCheck"] = services.GetRequiredService<UpdateCheckOptions>().Enabled,
-        ["weather"] = services.GetRequiredService<WeatherOptions>().Enabled,
+        [Weather] = services.GetRequiredService<WeatherOptions>().Enabled,
     });
 }
