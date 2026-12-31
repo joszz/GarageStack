@@ -806,9 +806,11 @@
   align-items: center;
   justify-content: center;
 
-  /* Rows far enough apart for a finger to tell (24px from middle to middle). */
+  /* Rows far enough apart for a finger to tell: 24px from middle to middle, line and gap together,
+     whatever the font makes of a line by itself. */
   gap: 0.5rem 0.75rem;
   padding: 0 0.75rem;
+  line-height: 1rem;
 }
 
 .app-meta__copyright {
