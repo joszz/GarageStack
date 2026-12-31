@@ -7,6 +7,7 @@ import type { LatLng as LeafletLatLng, LeafletMouseEvent } from 'leaflet'
 import DetailModal from './DetailModal.vue'
 import ConfirmButton from './ConfirmButton.vue'
 import ChipGroup from './ChipGroup.vue'
+import MapAim from './MapAim.vue'
 import RangeControl from './RangeControl.vue'
 import SettingsToggle from './SettingsToggle.vue'
 import { useCommutePlacesStore } from '@/stores/commutePlaces'
@@ -75,8 +76,9 @@ const draft = ref<Draft | null>(null)
 const lastChange = ref<CommutePlaceChange | null>(null)
 // Fixed while a place is edited: moving the pin should not pan the map out from under the pointer.
 const mapCenter = ref<[number, number]>(DEFAULT_MAP_CENTER)
-// The pin is placed by clicking the map or dragging it, which the keyboard cannot do, so it is
-// no button to stop at; the hint above the map says what it is for.
+// The pin is placed by clicking the map, dragging it, or aiming the map with the keyboard (MapAim),
+// so it is no button to stop at; the hint above the map says what it is for.
+const MAP_OPTIONS = { keyboardPanDelta: 20 } as const
 const PIN_OPTIONS = { keyboard: false, alt: '' } as const
 
 const { mapInstance, bindMapReady } = useLeafletMap()
@@ -165,7 +167,7 @@ const purposeOptions = computed((): ChipOption<TripPurpose>[] =>
   })),
 )
 
-function moveTo(latLng: LeafletLatLng) {
+function moveTo(latLng: Pick<LeafletLatLng, 'lat' | 'lng'>) {
   if (!draft.value) return
   draft.value.latitude = latLng.lat
   draft.value.longitude = latLng.lng
@@ -358,7 +360,13 @@ function close() {
       <div class="form-group">
         <span class="text-xs text-muted">{{ t('tripLog.places.mapHint') }}</span>
         <div class="commute-places__map">
-          <LMap :zoom="16" :center="mapCenter" @ready="onMapReady" @click="onMapClick">
+          <LMap
+            :zoom="16"
+            :center="mapCenter"
+            :options="MAP_OPTIONS"
+            @ready="onMapReady"
+            @click="onMapClick"
+          >
             <LCircle v-if="pin" :lat-lng="pin" :radius="draft.radiusMeters" />
             <LMarker
               v-if="pin"
@@ -368,6 +376,7 @@ function close() {
               @update:lat-lng="moveTo"
             />
           </LMap>
+          <MapAim :map="mapInstance" @place="(lat, lng) => moveTo({ lat, lng })" />
         </div>
       </div>
 

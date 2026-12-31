@@ -1,5 +1,6 @@
 {
   "open": "{level}: {reading}. Ver histórico",
+  "towards": "{level}, a carregar para {target}",
   "nowTitle": "Agora",
   "fuel": {
     "title": "Histórico de combustível",

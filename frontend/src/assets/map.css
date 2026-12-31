@@ -742,8 +742,8 @@
 
 .charging-slider {
   --slider-connect-bg: var(--poi-charging);
-  --slider-tooltip-bg: var(--poi-charging);
-  --slider-tooltip-color: #fff;
+  --slider-tooltip-bg: var(--color-success-text);
+  --slider-tooltip-color: var(--color-on-success);
   --slider-handle-ring-color: color-mix(in srgb, var(--poi-charging) 20%, transparent);
 }
 

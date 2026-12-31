@@ -17,6 +17,20 @@
   min-height: 0;
 }
 
+/* Above everything, the phone's top bar included, and only while it has the focus. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: var(--z-toast);
+}
+
+.skip-link:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-200%);
+}
+
 /* ── Mobile topbar ────────────────────────────────────────── */
 
 /* The top bar's icon buttons: one size, one icon size, one gap. The menu button reaches past the
@@ -393,6 +407,11 @@
   scroll-padding-top: var(--chrome-top);
   scroll-padding-bottom: var(--bottom-bar-height);
   min-width: 0;
+}
+
+/* It takes focus on a navigation (App.vue): its controls show focus, not the whole page. */
+.main-content:focus {
+  outline: none;
 }
 
 .view-container {
@@ -786,8 +805,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem 0.75rem;
-  padding: 0.25rem 0.75rem 0;
+
+  /* Rows far enough apart for a finger to tell (24px from middle to middle). */
+  gap: 0.5rem 0.75rem;
+  padding: 0 0.75rem;
 }
 
 .app-meta__copyright {

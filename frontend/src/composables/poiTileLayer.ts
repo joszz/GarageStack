@@ -17,7 +17,10 @@ const MARKER_ANCHOR: L.PointExpression = [14, 14]
 
 // No stylesheet: the plugin animates clusters itself, and these layers draw their own cluster
 // icons, so MarkerCluster.Default.css would have nothing to style.
-function createMarkerCluster(clusterClassName: string): MarkerClusterGroup {
+function createMarkerCluster(
+  clusterClassName: string,
+  clusterLabel: (count: number) => string,
+): MarkerClusterGroup {
   // leaflet.markercluster ships types for Leaflet 2, which do not line up with @types/leaflet 1.9;
   // at run time it extends the Leaflet 1.9 FeatureGroup this app uses.
   return new ClusterGroup({
@@ -30,7 +33,8 @@ function createMarkerCluster(clusterClassName: string): MarkerClusterGroup {
       const count = cluster.getChildCount()
       return L.divIcon({
         className: '',
-        html: `<div class="${clusterClassName}">${count}</div>`,
+        // The number alone says nothing to a screen reader, to which this is a button.
+        html: `<div class="${clusterClassName}"><span aria-hidden="true">${count}</span><span class="visually-hidden">${escapeHtml(clusterLabel(count))}</span></div>`,
         iconSize: [36, 36],
         iconAnchor: [18, 18],
       })
@@ -127,6 +131,8 @@ export interface TileLayerOptions<T> {
   /** Preconditions other than the toggle, e.g. a vehicle type the server needs. */
   ready?: () => boolean
   clusterClassName: string
+  /** What a screen reader calls a cluster of so many. */
+  clusterLabel: (count: number) => string
   idOf: (item: T) => string
   fetchItems: (
     center: { lat: number; lng: number },
@@ -147,7 +153,8 @@ export interface TileLayerOptions<T> {
  * in where their items come from and how they are drawn, which is what the options describe.
  */
 export function createTileLayer<T>(options: TileLayerOptions<T>) {
-  const { map, enabled, clusterClassName, idOf, fetchItems, toMarker, include } = options
+  const { map, enabled, clusterClassName, clusterLabel, idOf, fetchItems, toMarker, include } =
+    options
   const items = new Map<string, T>()
   // One marker per item, made the first time it is drawn and reused by every redraw after it: a
   // filter change or a newly fetched tile then only changes which markers the cluster holds.
@@ -205,7 +212,7 @@ export function createTileLayer<T>(options: TileLayerOptions<T>) {
     // A new group is filled before it goes on the map, so the markers are clustered without the
     // page being touched until the result is shown.
     removeCluster()
-    cluster = createMarkerCluster(clusterClassName)
+    cluster = createMarkerCluster(clusterClassName, clusterLabel)
     cluster.addLayers(visible)
     cluster.addTo(instance)
     clusterMap = instance

@@ -1,8 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
+import MapAim from '../MapAim.vue'
 import TripEditMap from '../TripEditMap.vue'
 import type { TripPoint } from '@/services/vehicleApi'
 
@@ -136,5 +137,57 @@ describe('TripEditMap', () => {
 
     expect(wrapper.emitted('moveStart')).toEqual([[51.99, 5]])
     expect(wrapper.emitted('moveEnd')).toEqual([[52.11, 5]])
+  })
+
+  // The middle of the map, where the keyboard aims, 10 px from the point at 52.05.
+  describe('aimed with the keyboard', () => {
+    const map = {
+      latLngToContainerPoint: (at: { lat: number } | [number, number]) => {
+        const y = (Array.isArray(at) ? at[0] : at.lat) * 1000
+        return { y, distanceTo: (other: { y: number }) => Math.abs(other.y - y) }
+      },
+      getContainer: () => document.createElement('div'),
+      invalidateSize: vi.fn<() => void>(),
+      fitBounds: vi.fn<() => void>(),
+      setView: vi.fn<() => void>(),
+      on: vi.fn<() => void>(),
+      off: vi.fn<() => void>(),
+    }
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe = vi.fn<() => void>()
+          disconnect = vi.fn<() => void>()
+        },
+      )
+    })
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    async function aim(mode: 'start' | 'points', latitude: number) {
+      const wrapper = mountMap({ mode })
+      wrapper.getComponent({ name: 'LMap' }).vm.$emit('ready', map)
+      await wrapper.vm.$nextTick()
+      wrapper.getComponent(MapAim).vm.$emit('place', latitude, 5)
+      return wrapper
+    }
+
+    it('puts what is being placed at the middle of the map', async () => {
+      const wrapper = await aim('start', 52.05)
+      expect(wrapper.emitted('place')).toEqual([[52.05, 5]])
+    })
+
+    it('chooses the point that lies there, and adds one where none does', async () => {
+      const near = await aim('points', 52.06)
+      expect(near.emitted('selectPoint')).toEqual([[1]])
+      expect(near.emitted('place')).toBeUndefined()
+
+      const away = await aim('points', 52.075)
+      expect(away.emitted('selectPoint')).toBeUndefined()
+      expect(away.emitted('place')).toEqual([[52.075, 5]])
+    })
   })
 })

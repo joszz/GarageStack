@@ -11,6 +11,7 @@
   --ms-bg: var(--field-bg);
   --ms-bg-disabled: var(--field-bg-disabled);
   --ms-border-color: var(--color-border);
+  --ms-border-color-active: var(--color-primary);
   --ms-border-width: 1px;
   --ms-radius: var(--field-radius);
   --ms-py: var(--field-py);

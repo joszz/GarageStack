@@ -25,5 +25,13 @@
   "minute": "Minuut",
   "dayPeriod": "Ochtend of middag",
   "copy": "Kopiëren",
-  "copied": "Gekopieerd"
+  "copied": "Gekopieerd",
+  "map": "Kaart",
+  "mapAim": {
+    "hint": "Pijltjestoetsen verplaatsen de kaart, + en - zoomen, Enter kiest de plek onder het kruis.",
+    "placed": "Gezet in het midden van de kaart."
+  },
+  "chart": {
+    "extremes": "laagste {low} ({lowAt}), hoogste {high} ({highAt})"
+  }
 }

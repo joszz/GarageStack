@@ -84,6 +84,7 @@ function setup(
     map,
     enabled,
     clusterClassName: 'test-cluster',
+    clusterLabel: (count) => `${count} places`,
     idOf: (item) => item.id,
     fetchItems,
     toMarker: (item) => ({ id: item.id }) as never,

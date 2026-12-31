@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
+import { CONFIRM_WINDOW_KEYBOARD_MS, useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
 
 // The app's one way to ask before something hard to undo: the first tap turns the button red with
 // a short question ("Unlock?"), a second tap within a few seconds goes ahead. The question stays
@@ -39,6 +39,11 @@ const accessibleName = computed(() =>
     : props.ariaLabel,
 )
 
+// Enter held down clicks again and again: the repeats would answer the question the first one asked.
+function onEnter(event: KeyboardEvent) {
+  if (event.repeat) event.preventDefault()
+}
+
 function onClick(event: MouseEvent) {
   if (!props.confirmLabel) {
     emit('confirm')
@@ -46,7 +51,8 @@ function onClick(event: MouseEvent) {
   }
   // The second click of a quick double tap counts 2: it belongs to the tap that armed the button.
   if (armed.value && event.detail > 1) return
-  if (tap()) emit('confirm')
+  // A click no pointer made, from a key or a screen reader, counts 0.
+  if (tap(event.detail === 0 ? CONFIRM_WINDOW_KEYBOARD_MS : undefined)) emit('confirm')
 }
 </script>
 
@@ -59,6 +65,7 @@ function onClick(event: MouseEvent) {
     :aria-label="accessibleName"
     :aria-describedby="armed && confirmHint ? hintId : undefined"
     @click="onClick"
+    @keydown.enter="onEnter"
     @blur="disarm"
   >
     <font-awesome-icon v-if="armed" icon="triangle-exclamation" />
@@ -66,4 +73,6 @@ function onClick(event: MouseEvent) {
     {{ armed ? confirmLabel : label }}
   </button>
   <span v-if="armed && confirmHint" :id="hintId" class="confirm-hint">{{ confirmHint }}</span>
+  <!-- A screen reader does not read out by itself that the button it is on changed its name. -->
+  <span class="visually-hidden" role="status">{{ armed ? accessibleName : '' }}</span>
 </template>

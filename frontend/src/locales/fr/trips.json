@@ -84,5 +84,6 @@
   "durationMinutes": "{n} min",
   "durationHoursMinutes": "{h} h {m} min",
   "editRoute": "Modifier l'itinéraire",
-  "subtitle": "Tous les trajets de la période choisie dans Filtres, avec une carte de chaleur des routes que vous empruntez le plus. Choisissez un trajet dans la liste ou sur la carte pour voir son itinéraire le long des routes prises. Les boutons de la carte la centrent sur la voiture et choisissent ce qu'elle affiche, comme les couleurs de vitesse, les limitations de vitesse et les bornes de recharge ou stations-service. Les portions en pointillés ont été enregistrées par un téléphone et non par la voiture, et le crayon d'un trajet sélectionné corrige un itinéraire que la voiture a mal enregistré."
+  "subtitle": "Tous les trajets de la période choisie dans Filtres, avec une carte de chaleur des routes que vous empruntez le plus. Choisissez un trajet dans la liste ou sur la carte pour voir son itinéraire le long des routes prises. Les boutons de la carte la centrent sur la voiture et choisissent ce qu'elle affiche, comme les couleurs de vitesse, les limitations de vitesse et les bornes de recharge ou stations-service. Les portions en pointillés ont été enregistrées par un téléphone et non par la voiture, et le crayon d'un trajet sélectionné corrige un itinéraire que la voiture a mal enregistré.",
+  "cluster": "{count} lieux ici, zoomez"
 }

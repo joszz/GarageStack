@@ -82,8 +82,9 @@
 }
 
 .login-field__input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--field-ring);
 }
 
 .login-field__input::placeholder {

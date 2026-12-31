@@ -212,10 +212,13 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
   // credits.
   useLayerCredit(mapInstance, chargingLayerEnabled, OCM_ATTRIBUTION)
 
+  const clusterLabel = (count: number) => t('trips.cluster', { count })
+
   const chargingLayer = createTileLayer<ChargingStation>({
     map: mapInstance,
     enabled: chargingLayerEnabled,
     clusterClassName: 'poi-cluster poi-cluster--charging',
+    clusterLabel,
     idOf: (station) => String(station.id),
     // Always fetch unfiltered - the power filter is applied client-side from the cache, so
     // moving the slider never needs a new API call.
@@ -255,6 +258,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
     // fetch, and the vehicleType watch below reloads once it does.
     ready: () => vehicleType.value !== 'unknown',
     clusterClassName: 'poi-cluster poi-cluster--fuel',
+    clusterLabel,
     idOf: (item) => item.externalId,
     fetchItems: (center, radiusKm) =>
       mapApi.poi('fuel', center.lat, center.lng, radiusKm, vehicleType.value),
@@ -288,6 +292,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
     map: mapInstance,
     enabled: serviceAreasEnabled,
     clusterClassName: 'poi-cluster poi-cluster--service-area',
+    clusterLabel,
     idOf: (item) => item.externalId,
     fetchItems: (center, radiusKm) =>
       mapApi.poi('service_area', center.lat, center.lng, radiusKm, vehicleType.value),
@@ -317,6 +322,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
     map: mapInstance,
     enabled: speedCameraLayerEnabled,
     clusterClassName: 'poi-cluster poi-cluster--speed-camera',
+    clusterLabel,
     idOf: (item) => item.externalId,
     fetchItems: async (center, radiusKm) => {
       const response = await mapApi.poi(
@@ -352,6 +358,7 @@ export function usePoiLayers({ mapInstance, vehicleType }: UsePoiLayersOptions) 
       map: mapInstance,
       enabled: computed(() => settingsStore[def.setting]),
       clusterClassName: `poi-cluster poi-cluster--${def.className}`,
+      clusterLabel,
       idOf: (item) => item.externalId,
       fetchItems: (center, radiusKm) =>
         mapApi.poi(layer, center.lat, center.lng, radiusKm, vehicleType.value),

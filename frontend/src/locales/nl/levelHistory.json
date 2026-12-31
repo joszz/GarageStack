@@ -1,5 +1,6 @@
 {
   "open": "{level}: {reading}. Toon verloop",
+  "towards": "{level}, aan het laden naar {target}",
   "nowTitle": "Nu",
   "fuel": {
     "title": "Verloop brandstof",

@@ -11,7 +11,7 @@ import { useBasemap } from '@/composables/useBasemap'
 import { useLiveTrip } from '@/composables/useLiveTrip'
 import { useUnits } from '@/composables/useUnits'
 import { formatTime } from '@/utils/format'
-import { L, DEFAULT_MAP_CENTER, type LeafletMap } from '@/utils/leaflet'
+import { L, DEFAULT_MAP_CENTER, STILL_MARKER, type LeafletMap } from '@/utils/leaflet'
 import { buildCarMarkerIcon, moveCarMarker } from '@/utils/mapCarIcon'
 
 // A live trip link, opened by whoever it was sent to, without signing in: the car on a map while
@@ -67,7 +67,10 @@ function draw() {
       }).addTo(map)
   }
   if (carMarker) moveCarMarker(carMarker, here, p.heading)
-  else carMarker = L.marker(here, { icon: buildCarMarkerIcon(p.heading ?? 0) }).addTo(map)
+  else
+    carMarker = L.marker(here, { ...STILL_MARKER, icon: buildCarMarkerIcon(p.heading ?? 0) }).addTo(
+      map,
+    )
   map.setView(here, map.getZoom(), { animate: false })
 }
 

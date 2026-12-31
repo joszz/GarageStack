@@ -255,6 +255,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it |
 | A panel of tools on a page | `ToolbarPanel` |
 | Cards the user arranges | `EditableCardGrid` |
+| Picking a place on a map without a mouse | `MapAim`, inside the map |
 | The logo | `BrandLogo` |
 | A car from above, in the user's paints | `CarDrawing`, from the drawings in `assets/cars/` (its `index.ts` says how to add one) |
 
@@ -310,10 +311,15 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 ## Accessibility
 
 - Contrast: text 4.5:1, large text and controls 3:1, in both themes. Status text uses the `-text` tokens for this.
-- Keyboard: every control is reachable and shows focus; use `--focus-ring` where the hover look would otherwise be all that changes.
-- Names: icon-only buttons get an `aria-label`; decorative SVGs get `aria-hidden="true"`.
+- Keyboard: every control is reachable and shows focus. The ring comes from one rule in `main.css` (`:focus-visible`, in `--focus-ring`) and fields have their own in `forms.css`, so a component adds nothing and never takes the outline away. An element that cuts off what sticks out of it draws the ring inside, with a negative `outline-offset`.
+- Dragging: whatever is dragged can also be moved with the keyboard and with single presses, as the handles in `EditableCardGrid` and the cross of `MapAim` do.
+- Focus: a dialog uses `useDialogFocus`, which also keeps the focus inside when the row that had it is removed.
+- Changes without a page change: say them in a `role="status"` element that is there before its text is.
+- Names: icon-only buttons get an `aria-label`, and one that repeats per row or card names what it acts on ("Hide Odometer"); decorative SVGs get `aria-hidden="true"`; a chart says its highest and lowest values in its name (`chartSummary`).
 - Touch: anything tapped is at least `--touch-target` tall on a touch screen.
 - Real elements: `<button>`, `<a href>`, `<label>` with its field.
+- Windows contrast themes take away backgrounds and shadows: a state shown by those alone needs a rule under `@media (forced-colors: active)`.
+- `e2e/accessibility.spec.ts` checks every page with axe, in light and dark. Axe finds only part of what can be wrong, so also walk a new screen with the Tab key.
 
 The project's commitment is in [`.github/ACCESSIBILITY.md`](../.github/ACCESSIBILITY.md).
 

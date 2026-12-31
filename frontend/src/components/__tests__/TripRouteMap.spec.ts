@@ -25,7 +25,7 @@ vi.mock('@vue-leaflet/vue-leaflet', () => {
   // Every point lands at `projected` in the map's container, which sits at the page's top left.
   const fakeMap = {
     projected: { x: 0, y: 200 },
-    getContainer: () => ({ getBoundingClientRect: () => ({ left: 0, top: 0 }) }),
+    getContainer: () => document.createElement('div'),
     latLngToContainerPoint: () => fakeMap.projected,
     invalidateSize: () => {},
     on: (event: string, handler: () => void) => {

@@ -665,7 +665,10 @@
 }
 
 /* A charge that has stopped, done or waiting: its icon and why on one centred row, on either car. */
+
+/* Tall enough for a finger. */
 .tyre-car-wrap .charge-readout.charge-readout--stopped {
+  min-height: 24px;
   flex-flow: row nowrap;
   align-items: center;
   gap: 0.4rem;

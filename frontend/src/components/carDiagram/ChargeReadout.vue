@@ -37,6 +37,18 @@ const details = computed(() => {
 })
 
 const readyAt = computed(() => (props.charge.state === 'charging' ? props.charge.readyAt : null))
+
+// All the button shows, then what it does: the name replaces its text for a screen reader.
+const name = computed(() =>
+  [
+    headline.value,
+    details.value,
+    readyAt.value && t('vehicle.chargingNow.readyAt', { time: readyAt.value }),
+    props.label,
+  ]
+    .filter((part) => part)
+    .join('. '),
+)
 </script>
 
 <template>
@@ -44,7 +56,7 @@ const readyAt = computed(() => (props.charge.state === 'charging' ? props.charge
     type="button"
     class="charge-readout"
     :class="{ 'charge-readout--stopped': !headline }"
-    :aria-label="label"
+    :aria-label="name"
     :title="label"
     @click="$emit('select')"
   >

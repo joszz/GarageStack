@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+
 defineProps<{
   label: string
   desc?: string
@@ -9,6 +11,8 @@ defineProps<{
 }>()
 
 const model = defineModel<boolean>({ default: false })
+
+const descId = useId()
 </script>
 
 <template>
@@ -20,12 +24,13 @@ const model = defineModel<boolean>({ default: false })
           {{ label }}
         </span>
       </slot>
-      <span v-if="desc" class="settings-toggle__desc text-muted">{{ desc }}</span>
+      <span v-if="desc" :id="descId" class="settings-toggle__desc text-muted">{{ desc }}</span>
       <!-- What the setting has to say after a change: saved, or why it was not. -->
       <slot name="note" />
     </div>
     <div class="settings-toggle__control">
-      <slot name="control">
+      <!-- `descId` names the description, for a control to point at (aria-describedby). -->
+      <slot name="control" :desc-id="desc ? descId : undefined">
         <div class="form-check form-switch">
           <input
             :id="inputId"
@@ -34,6 +39,7 @@ const model = defineModel<boolean>({ default: false })
             type="checkbox"
             role="switch"
             :aria-label="label"
+            :aria-describedby="desc ? descId : undefined"
             :disabled="disabled"
           />
         </div>

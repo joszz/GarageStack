@@ -6,14 +6,19 @@ GarageStack is an open-source community project that aims to be usable by as man
 
 ## Current Status
 
-At this time, accessibility has not been a primary focus during development. As a result, GarageStack has not undergone a formal accessibility review and may not fully conform to accessibility standards such as WCAG 2.1 or WCAG 2.2.
+GarageStack aims for WCAG 2.2 level AA. The whole app was reviewed for keyboard use and accessibility in December 2026, and an automated check (axe) of the main pages and the settings, in light and dark, is part of the browser tests. It has not had a formal audit by an outside party, so full conformance is not claimed.
 
-Known limitations may include:
+What you can count on:
 
-- Incomplete keyboard navigation support.
-- Missing or insufficient labels for assistive technologies.
-- Inconsistent color contrast in some areas.
-- Limited testing with screen readers and other assistive technologies.
+- Everything works with the keyboard, including arranging cards, editing a trip's route and picking a place on the map. The first press of Tab offers a link past the menu.
+- The focus is always visible, stays inside an open dialog and returns to where it was.
+- Movement is reduced when your system asks for it, and Windows contrast themes are supported.
+
+Known limitations:
+
+- A chart is described by its lowest and highest values, not by every value in it.
+- Routes and markers on a map are not described. The trip log, the charge history and the places list hold the same information as text.
+- Testing with real screen readers has been limited.
 
 ## Best-Effort Approach
 

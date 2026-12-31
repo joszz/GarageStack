@@ -23,12 +23,13 @@ const model = defineModel<T>({ required: true })
     <template #note>
       <slot name="note" />
     </template>
-    <template #control>
+    <template #control="{ descId }">
       <select
         :id="id"
         v-model="model"
         class="form-select settings-toggle__select"
         :aria-label="label"
+        :aria-describedby="descId"
         :disabled="disabled"
       >
         <option v-for="option in options" :key="option.value" :value="option.value">

@@ -15,5 +15,6 @@
     "map": "Map",
     "tripLog": "Trip log"
   },
-  "vehicle": "Car"
+  "vehicle": "Car",
+  "skipToPage": "Skip to the page"
 }

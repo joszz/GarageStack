@@ -75,6 +75,15 @@ describe('NotificationPanel', () => {
     wrapper.unmount()
   })
 
+  it("says in the name of each row's buttons which notification they are for", () => {
+    const names = mountPanel({ notifications: [notification] })
+      .findAll('button')
+      .map((button) => button.attributes('aria-label'))
+
+    expect(names).toContain('Archive: Low tyre pressure')
+    expect(names).toContain('Delete: Low tyre pressure')
+  })
+
   it('says the list could not be loaded instead of claiming there is nothing, and offers a retry', async () => {
     const wrapper = mountPanel({ fetchError: new TypeError('Failed to fetch') })
 

@@ -3,6 +3,7 @@ import '@/assets/multiselect.css'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Multiselect from '@vueform/multiselect'
+import { MULTISELECT_ARIA } from '@/utils/multiselect'
 import { useDawarich } from '@/composables/useDawarich'
 import { formatDateTime } from '@/utils/format'
 import { localDateKey } from '@/utils/dates'
@@ -76,7 +77,7 @@ const options = computed(() => {
           :on-create="trimCreated"
           :close-on-select="false"
           :disabled="loading"
-          :aria="{ 'aria-labelledby': 'phone-trackers-label' }"
+          :aria="{ 'aria-labelledby': 'phone-trackers-label', ...MULTISELECT_ARIA }"
           :placeholder="t('dawarich.choose')"
           :no-options-text="t('dawarich.none')"
           :no-results-text="t('dawarich.noResults')"

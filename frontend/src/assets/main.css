@@ -241,7 +241,7 @@
   --color-danger: #dc2626;
   --color-info: #0891b2;
   --color-success-text: #15803d;
-  --color-warning-text: #b45309;
+  --color-warning-text: #ab4f09;
   --color-danger-text: #b91c1c;
   --color-info-text: #0e7490;
   --color-on-success: #fff;
@@ -266,6 +266,19 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Keyboard focus, wherever a component has no look of its own for it: the app's ring instead of the
+   browser's, which differs per browser and on a dark card hardly shows. Drawn outside the box, so
+   it moves nothing. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* A map fills its box to the edge, where a ring outside it would be cut off. */
+.leaflet-container:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Form controls take the system font from the browser rather than the page (Arial on Windows),
@@ -682,7 +695,12 @@ textarea {
 .status-card--clickable:focus-visible {
   background: var(--color-surface-2);
   border-color: var(--color-primary);
-  outline: none;
+}
+
+/* The same look as hover, on the card's own edge, so the ring is what tells focus apart. */
+.status-card--clickable:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .status-card__chevron {
@@ -1574,4 +1592,28 @@ textarea {
   color: var(--color-text-muted);
   font-size: 0.85em;
   overflow-wrap: anywhere;
+}
+
+/* ── Forced colours (Windows contrast themes) ─────────────── */
+
+/* What is chosen shows by its background or a shadow here, and the system takes both away. */
+@media (forced-colors: active) {
+  :root button[aria-pressed='true']:not(.list-row__select, .trip-list__button, .car-color-swatch),
+  :root .sidebar-nav a.active {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .list-row--selected,
+  .trip-list__item--active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* These are about their colours. */
+  .car-color-swatch,
+  .theme-preview {
+    forced-color-adjust: none;
+  }
 }

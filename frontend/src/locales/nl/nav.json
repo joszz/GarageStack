@@ -15,5 +15,6 @@
     "map": "Kaart",
     "tripLog": "Ritten"
   },
-  "vehicle": "Auto"
+  "vehicle": "Auto",
+  "skipToPage": "Naar de pagina"
 }

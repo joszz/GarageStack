@@ -84,5 +84,6 @@
   "durationMinutes": "{n} min",
   "durationHoursMinutes": "{h} u {m} min",
   "editRoute": "Route bewerken",
-  "subtitle": "Alle ritten in de periode onder Filters, met een heatmap van de wegen waar je het meest rijdt. Kies een rit in de lijst of op de kaart om de route over de gereden wegen te zien. De knoppen op de kaart centreren die op de auto en kiezen wat de kaart tekent, zoals snelheidskleuren, snelheidslimieten en laad- of tankstations. Gestippelde stukken zijn door een telefoon vastgelegd in plaats van door de auto, en met het potlood bij een gekozen rit herstel je een route die de auto verkeerd vastlegde."
+  "subtitle": "Alle ritten in de periode onder Filters, met een heatmap van de wegen waar je het meest rijdt. Kies een rit in de lijst of op de kaart om de route over de gereden wegen te zien. De knoppen op de kaart centreren die op de auto en kiezen wat de kaart tekent, zoals snelheidskleuren, snelheidslimieten en laad- of tankstations. Gestippelde stukken zijn door een telefoon vastgelegd in plaats van door de auto, en met het potlood bij een gekozen rit herstel je een route die de auto verkeerd vastlegde.",
+  "cluster": "{count} plekken hier, zoom in"
 }

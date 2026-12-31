@@ -20,7 +20,7 @@ const settings = useUiSettingsStore()
     <button
       v-if="settings.showCardInfoIcons"
       class="card-info-btn"
-      :aria-label="t('dashboard.cardInfoBtn')"
+      :aria-label="t('dashboard.cardInfoBtn', { card: title })"
       @click.stop="showInfo = true"
     >
       <font-awesome-icon icon="circle-info" />

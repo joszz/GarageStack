@@ -291,6 +291,7 @@ onUnmounted(() => {
         v-model="settings.overview"
         class="overview-row mb-4"
         :slot-class="(part) => `card-slot--large ${OVERVIEW_PARTS[part.id].className}`"
+        :label-of="(part) => t(OVERVIEW_PARTS[part.id].label)"
         @toggle-visible="(part) => settings.toggleOverview(part.id)"
       >
         <template #default="{ item: part }">
@@ -314,6 +315,7 @@ onUnmounted(() => {
       <EditableCardGrid
         v-model="editableCards"
         class="status-grid status-grid--edit"
+        :label-of="(card) => t(`settings.cards.${card.id}`)"
         @toggle-visible="(card) => settings.toggleCard(card.id)"
       >
         <template #default="{ item: card }">

@@ -84,5 +84,6 @@
   "durationMinutes": "{n} min",
   "durationHoursMinutes": "{h}h {m}min",
   "editRoute": "Editar rota",
-  "subtitle": "Todas as viagens do período escolhido em Filtros, com um mapa de calor das vias por onde você mais dirige. Escolha uma viagem na lista ou no mapa para ver a rota pelas vias que ela percorreu. Os botões no mapa o centralizam no carro e escolhem o que ele desenha, como cores de velocidade, limites de velocidade e eletropostos ou postos de combustível. Trechos pontilhados foram registrados por um celular, não pelo carro, e o lápis de uma viagem selecionada corrige uma rota que o carro registrou errado."
+  "subtitle": "Todas as viagens do período escolhido em Filtros, com um mapa de calor das vias por onde você mais dirige. Escolha uma viagem na lista ou no mapa para ver a rota pelas vias que ela percorreu. Os botões no mapa o centralizam no carro e escolhem o que ele desenha, como cores de velocidade, limites de velocidade e eletropostos ou postos de combustível. Trechos pontilhados foram registrados por um celular, não pelo carro, e o lápis de uma viagem selecionada corrige uma rota que o carro registrou errado.",
+  "cluster": "{count} lugares aqui, dê zoom"
 }

@@ -68,6 +68,27 @@ describe('useEscapeKey', () => {
     panel.unmount()
   })
 
+  // The list's own field closes it on the way up, before the press gets to the document.
+  it('leaves the press to a list that is dropped down inside it', () => {
+    const onEscape = vi.fn<() => void>()
+    const wrapper = mountWith(() => true, onEscape)
+    const field = document.createElement('input')
+    field.setAttribute('role', 'combobox')
+    field.setAttribute('aria-expanded', 'true')
+    field.addEventListener('keydown', () => field.setAttribute('aria-expanded', 'false'))
+    document.body.append(field)
+    const press = () =>
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    press()
+    expect(onEscape).not.toHaveBeenCalled()
+    press()
+    expect(onEscape).toHaveBeenCalledOnce()
+
+    field.remove()
+    wrapper.unmount()
+  })
+
   it('stops listening once the component is gone', () => {
     const onEscape = vi.fn<() => void>()
     mountWith(() => true, onEscape).unmount()
