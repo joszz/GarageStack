@@ -5,29 +5,32 @@ import { useVehicleStore } from '@/stores/vehicle'
 export const DEFAULT_AUX_BATTERY_LOW_VOLT = 12.0
 
 /**
+ * How far below its warning level a 12 V battery is very low rather than low. The low-12V
+ * notification warns again after the same drop (Low12VRewarnDropVolt in the Worker).
+ */
+export const AUX_BATTERY_VERY_LOW_DROP_VOLT = 0.3
+
+export type AuxBatteryLevel = 'ok' | 'low' | 'veryLow'
+
+/**
  * The 12 V battery's warning level: the car's own setting, or the deployment's default, as the
- * low-12V notification uses it. Null while that warning is switched off (0). The car's settings
- * are only loaded by the settings page, so {@link ensureLoaded} fetches them when missing.
+ * low-12V notification uses it. Null while that warning is switched off (0).
  */
 export function useAuxBatteryWarning() {
   const vehicleStore = useVehicleStore()
 
   const volts = computed((): number | null => {
-    const settings = vehicleStore.vehicleSettings
-    const level = settings
-      ? (settings.values.auxBatteryLowVolt ?? settings.defaults.auxBatteryLowVolt)
-      : DEFAULT_AUX_BATTERY_LOW_VOLT
-    return level !== null && level > 0 ? level : null
+    const level = vehicleStore.activeVehicle?.auxBatteryLowVolt ?? DEFAULT_AUX_BATTERY_LOW_VOLT
+    return level > 0 ? level : null
   })
 
-  async function ensureLoaded(vin: string): Promise<void> {
-    if (vehicleStore.vehicleSettings) return
-    try {
-      await vehicleStore.fetchSettings(vin)
-    } catch {
-      // Offline or refused: the default level stands.
-    }
+  /** How a voltage the battery has held stands against that level. */
+  function levelOf(sustained: number | null): AuxBatteryLevel {
+    if (volts.value === null || sustained === null || sustained >= volts.value) return 'ok'
+    // In the tenths the car reports, so 12.0 to 11.7 is the 0.3 it reads as.
+    const drop = Math.round((volts.value - sustained) * 10) / 10
+    return drop >= AUX_BATTERY_VERY_LOW_DROP_VOLT ? 'veryLow' : 'low'
   }
 
-  return { volts, ensureLoaded }
+  return { volts, levelOf }
 }

@@ -5,18 +5,20 @@ import StatusCard from './StatusCard.vue'
 import { useAuxBatteryWarning } from '@/composables/useAuxBatteryWarning'
 import { formatNumber } from '@/utils/format'
 
-// The 12 V battery's voltage now, red below the level the low-12V notification warns below. It
-// opens the last month of where the battery rested (Battery12vHistoryModal).
-const props = defineProps<{ voltage: number | null }>()
+// The 12 V battery's voltage now. It turns amber below the level the low-12V notification warns
+// below and red well below it, going by the voltage the battery has held for a few minutes, as the
+// notification does: one low reading is a dip. It opens the last month of where the battery rested
+// (Battery12vHistoryModal).
+const props = defineProps<{ voltage: number | null; sustained: number | null }>()
+
+const VARIANTS = { ok: 'success', low: 'warning', veryLow: 'danger' } as const
 
 const { t } = useI18n()
 const warning = useAuxBatteryWarning()
 
-const variant = computed(() => {
-  if (props.voltage === null) return undefined
-  const level = warning.volts.value
-  return level !== null && props.voltage < level ? 'danger' : 'success'
-})
+const variant = computed(() =>
+  props.voltage === null ? undefined : VARIANTS[warning.levelOf(props.sustained)],
+)
 
 // Fetched on the first tap rather than with the dashboard, and mounted closed then opened on the
 // next tick: a dialog mounted already open would skip its fade-in and the fetch its watcher starts.

@@ -326,7 +326,30 @@ public class TelemetryRepository(
             current.ExteriorTemperatureUnmeasured = true;
         }
 
+        if (merged.BatteryVoltage is not null &&
+            AuxBattery.SustainedVoltage(await GetAuxBatteryReadingsAsync(vehicleId, ct)) is { } sustained)
+        {
+            current ??= merged.Clone();
+            current.BatteryVoltageSustained = sustained;
+        }
+
         return current ?? merged;
+    }
+
+    // The newest polls that carry the 12V battery's voltage, newest first. Only its columns: this
+    // runs on every status read.
+    private async Task<IReadOnlyList<AuxBatteryReading>> GetAuxBatteryReadingsAsync(int vehicleId, CancellationToken ct)
+    {
+        var rows = await db.TelemetrySnapshots
+            .AsNoTracking()
+            .Where(s => s.VehicleId == vehicleId && s.BatteryVoltage != null)
+            .OrderByDescending(s => s.RecordedAt)
+            .Take(ParkedProblem.ReadingsToWeigh * RowsPerPoll)
+            .Select(s => new { s.RecordedAt, s.LastVehicleStateAt, s.BatteryVoltage })
+            .ToListAsync(ct);
+
+        return [.. NewestPolls(rows, r => r.RecordedAt, r => r.LastVehicleStateAt, ParkedProblem.ReadingsToWeigh)
+            .Select(r => new AuxBatteryReading(r.RecordedAt, r.BatteryVoltage))];
     }
 
     private sealed record RatedRangeAnswer(bool IsRated);
@@ -920,23 +943,30 @@ public class TelemetryRepository(
 
     public async Task<IReadOnlyList<StatusReading>> GetStatusReadingsAsync(int vehicleId, int count, CancellationToken ct = default)
     {
-        // Twice the rows asked for: a delivered-again poll takes a row of its own, folded away below.
         var rows = await db.TelemetrySnapshots
             .AsNoTracking()
             .Where(s => s.VehicleId == vehicleId && s.IsLocked != null)
             .OrderByDescending(s => s.RecordedAt)
-            .Take(count * 2)
+            .Take(count * RowsPerPoll)
             .ToListAsync(ct);
 
-        // The gateway stamps every poll (LastVehicleStateAt), and a poll delivered again carries the
-        // stamp of the one it repeats, so the stamp tells an old poll in a new row from a new poll.
-        return [.. rows
-            .GroupBy(r => r.LastVehicleStateAt ?? r.RecordedAt)
-            .Select(poll => poll.MinBy(r => r.RecordedAt)!)
-            .OrderByDescending(r => r.RecordedAt)
-            .Take(count)
+        return [.. NewestPolls(rows, r => r.RecordedAt, r => r.LastVehicleStateAt, count)
             .Select(r => new StatusReading(r.RecordedAt, r))];
     }
+
+    // Twice the rows for the polls asked for: a delivered-again poll takes a row of its own, which
+    // NewestPolls folds away.
+    private const int RowsPerPoll = 2;
+
+    // The gateway stamps every poll (LastVehicleStateAt), and a poll delivered again carries the
+    // stamp of the one it repeats, so the stamp tells an old poll in a new row from a new poll.
+    private static IEnumerable<T> NewestPolls<T>(
+        IEnumerable<T> rows, Func<T, DateTime> recordedAt, Func<T, DateTime?> polledAt, int count) =>
+        rows
+            .GroupBy(r => polledAt(r) ?? recordedAt(r))
+            .Select(poll => poll.MinBy(recordedAt)!)
+            .OrderByDescending(recordedAt)
+            .Take(count);
 
     // A charge poll always says whether the car is charging, and its stop reason, if any, arrives
     // within the same few seconds, so it lands on the same row.

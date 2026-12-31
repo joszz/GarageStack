@@ -163,10 +163,12 @@ describe('DashboardCardContent', () => {
     )
   })
 
-  // The level the low-12V notification warns below: 12 V until the car's own settings are in.
-  it('warns about a 12V battery below its warning level', () => {
-    expect(render('battery12v', status({ batteryVoltage: 11.8 })).variant).toBe('danger')
-    expect(render('battery12v', status({ batteryVoltage: 12.6 })).variant).toBe('success')
+  it('warns about a 12V battery held below its warning level, not about one dip', () => {
+    const variant = (batteryVoltageSustained?: number) =>
+      render('battery12v', status({ batteryVoltage: 11.8, batteryVoltageSustained })).variant
+    expect(variant(11.8)).toBe('warning')
+    expect(variant(12.1)).toBe('success')
+    expect(variant()).toBe('success')
   })
 
   it('shows the odometer in whole kilometres', () => {

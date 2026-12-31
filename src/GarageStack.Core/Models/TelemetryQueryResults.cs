@@ -8,3 +8,6 @@ public sealed record PositionFix(double Latitude, double Longitude, double? Head
 /// <see cref="State"/> is the telemetry row the poll landed in.
 /// </summary>
 public sealed record StatusReading(DateTime ArrivedAt, TelemetrySnapshot State);
+
+/// <summary>The 12V battery's voltage in one poll, and when that poll first arrived.</summary>
+public sealed record AuxBatteryReading(DateTime ArrivedAt, double? Voltage);

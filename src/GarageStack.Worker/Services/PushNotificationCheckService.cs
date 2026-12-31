@@ -24,10 +24,6 @@ public class PushNotificationCheckService(
     internal readonly VinStateTracker<bool?> _isChargingTracker = new();
     private readonly TimeSpan _parkingGrace = TimeSpan.FromMinutes(10);
 
-    // Enough polls to span ParkedProblem.MinimumDuration even from a drive, when the gateway polls
-    // every forty seconds or so: a window left open counts from before the car parked.
-    private const int StatusReadingsToWeigh = 20;
-
     // The positions each check reads, in the order they are listed in an alert body. Tyres keep
     // their conventional abbreviations; door and window positions are localized by resource key.
     private static readonly (string Label, Func<TelemetrySnapshot, double?> Read)[] TyrePositions =
@@ -206,7 +202,7 @@ public class PushNotificationCheckService(
 
         // Without what the car does not have or report, as the dashboard shows it: an MG4 or MG S5
         // sends a window value that does not follow the window (issue #869).
-        var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, StatusReadingsToWeigh, ct))
+        var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, ParkedProblem.ReadingsToWeigh, ct))
             .Select(r => r with { State = VehicleEquipment.WithoutMissingEquipment(r.State, vehicle) })
             .ToList();
         var alerts = new List<(string key, string title, string body)>();
@@ -410,16 +406,20 @@ public class PushNotificationCheckService(
     // voltage says how the battery is doing. Several polls in a row keep one dip from counting.
     internal void CheckAuxBatteryWhileParked(IReadOnlyList<StatusReading> readings, AlertThresholds alertThresholds, List<(string, string, string)> alerts)
     {
-        if (!ParkedProblem.Persists(readings, s => s.BatteryVoltage < alertThresholds.AuxBatteryLowVolt)) return;
+        if (readings is not [{ State.BatteryVoltage: { } newest }, ..]) return;
 
-        var voltage = readings[0].State.BatteryVoltage!.Value.ToString("0.0", CultureInfo.CurrentUICulture);
+        var sustained = AuxBattery.SustainedVoltage(readings.Select(r => new AuxBatteryReading(r.ArrivedAt, r.State.BatteryVoltage)));
+        if (sustained is null || sustained >= alertThresholds.AuxBatteryLowVolt) return;
+
+        var voltage = newest.ToString("0.0", CultureInfo.CurrentUICulture);
         alerts.Add((NotificationCategories.Low12V, strings["Low12VTitle"], strings["Low12VBody", voltage]));
     }
 
     /// <summary>
     /// How far the 12V battery has to drop below the voltage it was last warned about, in the same
     /// parking, before it is warned about again. A battery that stays low in the cold is news once;
-    /// one that keeps draining is news again.
+    /// one that keeps draining is news again. The dashboard's card turns from amber to red as far
+    /// below the warning level (AUX_BATTERY_VERY_LOW_DROP_VOLT in useAuxBatteryWarning.ts).
     /// </summary>
     internal const double Low12VRewarnDropVolt = 0.3;
 

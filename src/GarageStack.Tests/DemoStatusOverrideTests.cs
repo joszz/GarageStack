@@ -49,6 +49,17 @@ public class DemoStatusOverrideTests
         Assert.Equal((0.0, false), (again.ExteriorTemperature, again.ExteriorTemperatureUnmeasured));
     }
 
+    // The dashboard's card goes by the voltage the battery has held.
+    [Fact]
+    public async Task The12VBattery_HoldsTheVoltageItIsSetTo()
+    {
+        var telemetry = new DemoTelemetryRepository();
+
+        var low = await AfterAsync(telemetry, Zs, Nothing with { BatteryVoltage = 11.8 });
+
+        Assert.Equal((11.8, 11.8), (low.BatteryVoltage, low.BatteryVoltageSustained));
+    }
+
     [Fact]
     public async Task StartingACharge_PlugsTheCableIn_AndShowsWhatTheWallBoxGives()
     {

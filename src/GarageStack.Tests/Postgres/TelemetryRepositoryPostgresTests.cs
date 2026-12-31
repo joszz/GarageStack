@@ -289,6 +289,27 @@ public class TelemetryRepositoryPostgresTests
         Assert.Equal((unmeasured ? null : 0.0, unmeasured), (current!.ExteriorTemperature, current.ExteriorTemperatureUnmeasured));
     }
 
+    [Fact]
+    public async Task GetCurrentState_OneLow12VReading_KeepsTheVoltageHeldBeforeIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        await using var db = database.CreateContext();
+        var vehicleId = await AddVehicleAsync(db, ct, "bev");
+        db.TelemetrySnapshots.AddRange(new[] { 12.0, 12.0, 12.0, 11.9 }.Select((volts, i) => new TelemetrySnapshot
+        {
+            VehicleId = vehicleId,
+            RecordedAt = Now.AddMinutes((i - 4) * 2.5),
+            LastVehicleStateAt = Now.AddMinutes((i - 4) * 2.5),
+            BatteryVoltage = volts,
+        }));
+        await db.SaveChangesAsync(ct);
+
+        var current = await new TelemetryRepository(db).GetCurrentStateAsync(vehicleId, ct);
+
+        Assert.Equal((11.9, 12.0), (current!.BatteryVoltage, current.BatteryVoltageSustained));
+    }
+
     // #570: the week of range and state of charge is read as one aggregate.
     [Fact]
     public async Task ARatedElectricRange_IsToldFromAWeekOfReadings_AsPostgresRunsIt()

@@ -100,6 +100,12 @@ public class TelemetrySnapshot
     [NotMapped]
     public bool ExteriorTemperatureUnmeasured { get; set; }
 
+    /// <summary>
+    /// The voltage the 12V battery did not rise above over its last five minutes or more of readings (see <see cref="Helpers.AuxBattery"/>), which is what to hold against a warning level: one low reading in <c>BatteryVoltage</c> can be a dip. Null when the readings do not reach back that far. Only the current-state view sets it; it is not stored, merged or exported.
+    /// </summary>
+    [NotMapped]
+    public double? BatteryVoltageSustained { get; set; }
+
     // HV drivetrain (hybrid/EV high-voltage system)
     public double? HvVoltage { get; set; }
     public double? HvCurrent { get; set; }

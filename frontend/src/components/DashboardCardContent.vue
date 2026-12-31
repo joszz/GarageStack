@@ -356,7 +356,11 @@ const activeSimpleCard = computed(() => {
     />
 
     <!-- battery12v: opens where the 12 V battery rested over the last month -->
-    <Battery12vCard v-else-if="cardId === 'battery12v'" :voltage="status.batteryVoltage" />
+    <Battery12vCard
+      v-else-if="cardId === 'battery12v'"
+      :voltage="status.batteryVoltage"
+      :sustained="status.batteryVoltageSustained ?? null"
+    />
 
     <!-- findMyCar -->
     <FindMyCarCard v-else-if="cardId === 'findMyCar'" :vin="vin" />

@@ -26,6 +26,11 @@ export interface Vehicle {
    * place for a plug-in car and hides kWh entirely for a hybrid, where it is known to be wrong.
    */
   hvBatteryCapacityKwh: number | null
+  /**
+   * The voltage the parked car's 12 V battery is warned below, from the vehicle's settings or else
+   * the deployment; 0 while that warning is off. Missing from a list an older release cached.
+   */
+  auxBatteryLowVolt?: number
   /** Whether the car takes a charge target, by the gateway's own test; it drops one on any other. */
   supportsTargetSoc: boolean
   /**
@@ -114,6 +119,11 @@ export interface TelemetrySnapshot {
   electricRangeEstimated?: boolean
   /** True when the parked car sent a 0 outside without measuring it; exteriorTemperature is null then. */
   exteriorTemperatureUnmeasured?: boolean
+  /**
+   * The voltage to hold against a warning level: the highest of the 12 V battery's last five
+   * minutes or more of readings, so one dip does not count. Null while they do not reach that far.
+   */
+  batteryVoltageSustained?: number | null
   hvVoltage: number | null
   hvCurrent: number | null
   hvPower: number | null

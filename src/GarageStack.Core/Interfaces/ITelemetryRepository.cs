@@ -36,7 +36,8 @@ public interface ITelemetryRepository
     /// today's distance and the distance since a plug-in car's last charge from the odometer, and
     /// the energy a BEV used over the same two from its state of charge (the <c>...Calculated</c>
     /// flags of <see cref="TelemetrySnapshot"/> say which), and without an outside temperature the car
-    /// did not measure (<see cref="TelemetrySnapshot.ExteriorTemperatureUnmeasured"/>). Nothing else
+    /// did not measure (<see cref="TelemetrySnapshot.ExteriorTemperatureUnmeasured"/>), and with the voltage the 12V
+    /// battery has held (<see cref="TelemetrySnapshot.BatteryVoltageSustained"/>). Nothing else
     /// needs those, so the Worker reads the merged state and never pays for the lookups.
     /// </summary>
     Task<TelemetrySnapshot?> GetCurrentStateAsync(int vehicleId, CancellationToken ct = default);

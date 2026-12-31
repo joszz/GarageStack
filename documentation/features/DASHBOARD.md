@@ -40,7 +40,7 @@ The car's latest state, live. It shows the cards that fit your car: hybrid (HEV)
 | Battery Heating | Status and schedule. Switch it on or off, set the schedule | PHEV, BEV |
 | Distance Since Charge | See [below](#distance-since-the-last-charge) | PHEV, BEV |
 | Efficiency Since Charge | Energy used per distance since the last charge | PHEV, BEV |
-| 12V Battery | Voltage, red below the warning level. Opens the last month of where the battery rested each day parked | All |
+| 12V Battery | Voltage, amber once it has stayed below the warning level for five minutes and red once it has stayed 0.3 V or more below it. Opens the last month of where the battery rested each day parked | All |
 
 ### Driving
 

@@ -3,20 +3,19 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
-import type { DailyStat, Vehicle, VehicleSettings } from '@/services/vehicleApi'
+import type { DailyStat, Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import Battery12vHistoryModal from '../Battery12vHistoryModal.vue'
 import { DetailModalStub } from './stubs'
 
 const api = vi.hoisted(() => ({
   dailyStats: vi.fn<(vin: string, from: string, to: string, tz: string) => Promise<DailyStat[]>>(),
-  settings: vi.fn<(vin: string) => Promise<VehicleSettings>>(),
 }))
 vi.mock('@/services/vehicleApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/vehicleApi')>()
   return {
     ...actual,
-    vehicleApi: { ...actual.vehicleApi, dailyStats: api.dailyStats, settings: api.settings },
+    vehicleApi: { ...actual.vehicleApi, dailyStats: api.dailyStats },
   }
 })
 
@@ -39,11 +38,8 @@ function day(date: string, low: number | null): DailyStat {
   }
 }
 
-function settings(warning: number | null): VehicleSettings {
-  return {
-    values: { auxBatteryLowVolt: warning },
-    defaults: { auxBatteryLowVolt: 12 },
-  } as unknown as VehicleSettings
+function warnAt(auxBatteryLowVolt: number) {
+  useVehicleStore().vehicles = [{ id: 1, vin: 'FAKEVN00000000001', auxBatteryLowVolt } as Vehicle]
 }
 
 async function render(days: DailyStat[]) {
@@ -69,12 +65,11 @@ const rows = (wrapper: Awaited<ReturnType<typeof render>>) =>
 describe('Battery12vHistoryModal', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    useVehicleStore().vehicles = [{ id: 1, vin: 'FAKEVN00000000001' } as Vehicle]
+    warnAt(12)
     api.dailyStats.mockReset()
-    api.settings.mockReset().mockResolvedValue(settings(null))
   })
 
-  it("asks for the last month's days and the car's warning level when opened", async () => {
+  it("asks for the last month's days when opened", async () => {
     await render([])
 
     const [vin, from, to] = api.dailyStats.mock.calls[0]!
@@ -82,7 +77,6 @@ describe('Battery12vHistoryModal', () => {
     const span =
       (new Date(`${to}T00:00:00`).getTime() - new Date(`${from}T00:00:00`).getTime()) / 864e5
     expect(Math.round(span)).toBe(29)
-    expect(api.settings).toHaveBeenCalledWith('FAKEVN00000000001')
   })
 
   it('says how low it rested, how often below the warning level, and where it is heading', async () => {
@@ -118,8 +112,16 @@ describe('Battery12vHistoryModal', () => {
     expect(trend!.alert).toBe(false)
   })
 
+  it("counts the days below the car's own warning level", async () => {
+    warnAt(11.5)
+    const [, below] = rows(await render([day('2026-11-01', 11.6), day('2026-11-02', 11.4)]))
+
+    expect(below!.text).toContain('Days below 11.5 V')
+    expect(below!.text).toContain('1 day')
+  })
+
   it('leaves the warning level out while that warning is switched off', async () => {
-    api.settings.mockResolvedValue(settings(0))
+    warnAt(0)
     const texts = rows(await render([day('2026-11-01', 11.6), day('2026-11-02', 11.6)])).map(
       (r) => r.text,
     )

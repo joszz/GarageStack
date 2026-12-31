@@ -31,10 +31,7 @@ const {
   buckets,
 } = useHistoryDays(
   () => props.open,
-  (vin) => {
-    void warning.ensureLoaded(vin)
-    return recentDailyStats(vin)
-  },
+  recentDailyStats,
   (stats) => stats,
 )
 

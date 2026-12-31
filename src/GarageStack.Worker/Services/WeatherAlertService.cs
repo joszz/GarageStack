@@ -23,9 +23,6 @@ public sealed class WeatherAlertService(
     IStringLocalizer<NotificationStrings> strings,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
-    // As many polls as the parked checks weigh: enough to span ParkedProblem.MinimumDuration.
-    private const int StatusReadingsToWeigh = 20;
-
     protected override string Name => "Weather alerts";
 
     protected override TimeSpan InitialDelay => TimeSpan.FromMinutes(5);
@@ -92,7 +89,7 @@ public sealed class WeatherAlertService(
         if (vehicle is not { LastParkedAt: { } parkedAt, ParkedLatitude: { } lat, ParkedLongitude: { } lon }) return;
         if (await telemetry.GetMergedLatestAsync(vehicle.Id, ct) is not { EngineRunning: false }) return;
 
-        var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, StatusReadingsToWeigh, ct))
+        var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, ParkedProblem.ReadingsToWeigh, ct))
             .Select(r => r with { State = VehicleEquipment.WithoutMissingEquipment(r.State, vehicle) })
             .ToList();
         var open = OpenWindows(readings);

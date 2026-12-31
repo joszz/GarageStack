@@ -459,13 +459,6 @@ const insightRows = computed(() =>
 
 // The 12 V chart draws the level the low-12V notification warns below.
 const auxBatteryWarning = useAuxBatteryWarning()
-watch(
-  vin,
-  (v) => {
-    if (v) void auxBatteryWarning.ensureLoaded(v)
-  },
-  { immediate: true },
-)
 const chartDefs = useStatisticsCharts(
   buckets,
   grouping,
