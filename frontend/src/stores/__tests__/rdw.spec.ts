@@ -3,12 +3,16 @@ import { nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
 import { useRdwStore } from '@/stores/rdw'
 import { ApiError } from '@/services/apiCore'
+import { featuresApi, type Features } from '@/services/featuresApi'
 import type { RdwStatus } from '@/services/rdwApi'
 import type { Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 
-vi.mock('@/services/rdwApi', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/services/rdwApi')>()),
+vi.mock('@/services/featuresApi', () => ({
+  featuresApi: { get: vi.fn<() => Promise<Features>>() },
+}))
+
+vi.mock('@/services/rdwApi', () => ({
   rdwApi: {
     get: vi.fn<() => Promise<RdwStatus>>(),
     setLicensePlate: vi.fn<() => Promise<RdwStatus>>(),
@@ -21,9 +25,10 @@ describe('useRdwStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    vi.mocked(featuresApi.get).mockResolvedValue({ rdw: true, weather: true })
   })
 
-  it('learns that the deployment looks plates up from the first answer', async () => {
+  it('reads the plate where the deployment looks plates up', async () => {
     const { rdwApi } = await import('@/services/rdwApi')
     vi.mocked(rdwApi.get).mockResolvedValue(withPlate)
     const store = useRdwStore()
@@ -34,11 +39,9 @@ describe('useRdwStore', () => {
     expect(store.hasPlate).toBe(true)
   })
 
-  it('treats rdw.disabled as switched off, and does not ask again', async () => {
+  it('never asks for a plate while lookups are switched off', async () => {
     const { rdwApi } = await import('@/services/rdwApi')
-    vi.mocked(rdwApi.get).mockRejectedValue(
-      new ApiError(404, '/api/vehicles/VIN1/rdw', { code: 'rdw.disabled' }),
-    )
+    vi.mocked(featuresApi.get).mockResolvedValue({ rdw: false, weather: true })
     const store = useRdwStore()
 
     await store.fetchStatus('VIN1')
@@ -47,17 +50,29 @@ describe('useRdwStore', () => {
     expect(store.available).toBe(false)
     expect(store.hasPlate).toBe(false)
     expect(store.error).toBeNull()
-    expect(rdwApi.get).toHaveBeenCalledTimes(1)
+    expect(rdwApi.get).not.toHaveBeenCalled()
   })
 
-  it('keeps any other failure as an error, without deciding the feature is off', async () => {
+  it('asks again later when it could not learn what is switched on', async () => {
+    const { rdwApi } = await import('@/services/rdwApi')
+    vi.mocked(featuresApi.get).mockRejectedValueOnce(new Error('offline'))
+    vi.mocked(rdwApi.get).mockResolvedValue(withPlate)
+    const store = useRdwStore()
+
+    await store.ensureLoaded('VIN1')
+    expect(store.available).toBeNull()
+    await store.ensureLoaded('VIN1')
+
+    expect(store.hasPlate).toBe(true)
+  })
+
+  it('keeps a failure as an error', async () => {
     const { rdwApi } = await import('@/services/rdwApi')
     vi.mocked(rdwApi.get).mockRejectedValue(new ApiError(500, '/api/vehicles/VIN1/rdw'))
     const store = useRdwStore()
 
     await store.fetchStatus('VIN1')
 
-    expect(store.available).toBeNull()
     expect(store.error).not.toBeNull()
   })
 
@@ -136,6 +151,7 @@ describe('useRdwStore with more than one car', () => {
     setActivePinia(createPinia())
     // Reset, not clear: a queued answer left by one case must not reach the next.
     vi.resetAllMocks()
+    vi.mocked(featuresApi.get).mockResolvedValue({ rdw: true, weather: true })
     useVehicleStore().vehicles = [{ id: 1, vin: A } as Vehicle, { id: 2, vin: B } as Vehicle]
   })
 

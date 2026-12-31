@@ -370,6 +370,45 @@
         }
       }
     },
+    "/api/features": {
+      "get": {
+        "tags": [
+          "Features"
+        ],
+        "summary": "Which optional parts are switched on, so an app can leave out what this deployment does not offer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/dawarich/status": {
       "get": {
         "tags": [
@@ -12194,6 +12233,23 @@
         },
         "description": "A favourite route and every run of it, oldest first."
       },
+      "FeaturesDto": {
+        "required": [
+          "rdw",
+          "weather"
+        ],
+        "type": "object",
+        "properties": {
+          "rdw": {
+            "type": "boolean",
+            "description": "Looks the car's Dutch plate up at the RDW (RDW_ENABLED)."
+          },
+          "weather": {
+            "type": "boolean",
+            "description": "Fetches the weather forecast (WEATHER_ENABLED)."
+          }
+        }
+      },
       "GatewayStatus": {
         "required": [
           "signedIn"
@@ -16916,6 +16972,10 @@
     {
       "name": "Favourite routes",
       "description": "Drives the driver makes again and again, saved by their two ends. Every trip between them is a run of the route, and the runs are compared."
+    },
+    {
+      "name": "Features",
+      "description": "Which optional parts this deployment has switched on."
     },
     {
       "name": "Gateway",

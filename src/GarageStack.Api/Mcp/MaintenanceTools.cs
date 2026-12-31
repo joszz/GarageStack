@@ -2,6 +2,7 @@ using System.ComponentModel;
 using GarageStack.Api.Endpoints;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Interfaces;
+using GarageStack.Data.Services;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -10,7 +11,7 @@ namespace GarageStack.Api.Mcp;
 /// <summary>What the car needs: its services, and what the Dutch registry says about it.</summary>
 [McpServerToolType]
 internal sealed class MaintenanceTools(
-    McpContext context, IMaintenanceRepository maintenance, IReminderRepository reminders, ITelemetryRepository telemetry, IRdwRepository rdw, RdwOptions rdwOptions)
+    McpContext context, IMaintenanceRepository maintenance, IReminderRepository reminders, ITelemetryRepository telemetry, RdwLookups rdw, RdwOptions rdwOptions)
 {
     [McpServerTool(Name = "get_maintenance", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("The maintenance items the driver keeps (service, tyres, brake fluid, ...) with their interval, last service and whether they are ok, due soon or overdue against today's odometer (expectedDueDate: around when one due by distance comes due at the recent driving pace), plus every service logged with a cost, latest first, and the driver's own reminders by date, soonest first.")]
@@ -39,7 +40,7 @@ internal sealed class MaintenanceTools(
             throw new McpException("RDW lookups are switched off on this deployment (RDW_ENABLED).");
 
         var vehicle = await context.VehicleAsync(vin, ct);
-        return RdwEndpoints.ToDto(vehicle.LicensePlate, await rdw.GetAsync(vehicle.Id, ct), context.UtcNow);
+        return RdwEndpoints.ToDto(vehicle.LicensePlate, await rdw.GetForPlateAsync(vehicle, ct), context.UtcNow);
     }
 }
 

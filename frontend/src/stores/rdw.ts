@@ -1,18 +1,18 @@
-import { defineStore } from 'pinia'
+import { defineStore, storeToRefs } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { ApiError } from '@/services/apiCore'
-import { RDW_DISABLED_CODE, rdwApi, type RdwStatus } from '@/services/rdwApi'
+import { rdwApi, type RdwStatus } from '@/services/rdwApi'
+import { useFeaturesStore } from '@/stores/features'
 import { useVehicleStore } from '@/stores/vehicle'
 
 /**
- * The car's Dutch registration and what the RDW says about it. Whether the deployment looks
- * plates up at all is only known from the API's answer: switched off, it says so with
- * rdw.disabled, and then the plate field, the card and the notification type all stay out of
- * sight, the way the map leaves out a speed camera layer the deployment does not serve.
+ * The car's Dutch registration and what the RDW says about it. Where the deployment does not look
+ * plates up (the features store), the plate field, the card and the notification type all stay
+ * out of sight, the way the map leaves out a speed camera layer the deployment does not serve.
  */
 export const useRdwStore = defineStore('rdw', () => {
-  /** Null until the API has answered. */
-  const available = ref<boolean | null>(null)
+  const features = useFeaturesStore()
+  /** Null until the API has said what is switched on. */
+  const { rdw: available } = storeToRefs(features)
   const status = shallowRef<RdwStatus | null>(null)
   const error = ref<Error | null>(null)
   // A caller asking for the car already being read shares that request; one for another car
@@ -33,26 +33,22 @@ export const useRdwStore = defineStore('rdw', () => {
     },
   )
 
-  /** Reads the plate and the lookup again. Once the deployment said it is off, it is not asked again. */
+  /** Reads the plate and the lookup again, where the deployment looks plates up. */
   async function fetchStatus(vin: string) {
     if (available.value === false) return
     if (inFlight?.vin === vin) return inFlight.request
     const number = ++requestCount
     const request = (async () => {
       try {
+        await features.load()
+        if (!available.value) return
         const answer = await rdwApi.get(vin)
-        available.value = true
         if (vehicleStore.isForAnotherCar(vin)) return
         loadedVin = vin
         status.value = answer
         error.value = null
       } catch (e) {
-        if (e instanceof ApiError && e.code === RDW_DISABLED_CODE) {
-          available.value = false
-          status.value = null
-        } else if (!vehicleStore.isForAnotherCar(vin)) {
-          error.value = e as Error
-        }
+        if (!vehicleStore.isForAnotherCar(vin)) error.value = e as Error
       } finally {
         if (inFlight?.number === number) inFlight = null
       }
@@ -74,7 +70,6 @@ export const useRdwStore = defineStore('rdw', () => {
   /** Saves the plate as typed (blank removes it); the API normalises it and looks it up. Throws when refused. */
   async function setLicensePlate(vin: string, plate: string) {
     const answer = await rdwApi.setLicensePlate(vin, plate.trim() || null)
-    available.value = true
     if (vehicleStore.isForAnotherCar(vin)) return
     status.value = answer
     loadedVin = vin

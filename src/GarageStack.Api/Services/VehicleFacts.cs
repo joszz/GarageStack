@@ -1,7 +1,7 @@
-using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 
 namespace GarageStack.Api.Services;
 
@@ -47,8 +47,7 @@ public sealed record VehicleFacts(
 
 /// <summary>Builds <see cref="VehicleFacts"/> from the repositories, as of <see cref="TimeProvider"/>'s now.</summary>
 public sealed class VehicleFactsService(
-    IRdwRepository rdw,
-    RdwOptions rdwOptions,
+    RdwLookups rdw,
     IMaintenanceRepository maintenance,
     ITelemetryRepository telemetry,
     ITripRepository trips,
@@ -58,10 +57,7 @@ public sealed class VehicleFactsService(
     {
         var now = time.GetUtcNow().UtcDateTime;
 
-        var info = rdwOptions.Enabled && vehicle.LicensePlate is { } plate
-            && await rdw.GetAsync(vehicle.Id, ct) is { Found: true } found && found.LicensePlate == plate
-            ? found
-            : null;
+        var info = await rdw.GetCurrentAsync(vehicle, ct);
 
         var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, now, ct);
         var next = MostUrgent(await maintenance.ListAsync(vehicle.Id, ct), odometerKm, ZoneTime.Today(time));

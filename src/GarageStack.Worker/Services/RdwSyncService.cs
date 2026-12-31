@@ -64,7 +64,7 @@ public class RdwSyncService(
             if (refresher.IsDue(vehicle, info))
                 info = await refresher.RefreshAsync(vehicle, ct);
 
-            if (info is not { Found: true, FetchedAt: { } fetchedAt } || info.LicensePlate != vehicle.LicensePlate) continue;
+            if (info is not { Found: true, FetchedAt: { } fetchedAt } || !RdwLookups.IsForPlate(info, vehicle.LicensePlate)) continue;
 
             if (QuietHours.AreNow(time)) continue;
 

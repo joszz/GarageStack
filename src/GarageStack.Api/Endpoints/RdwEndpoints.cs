@@ -8,8 +8,8 @@ namespace GarageStack.Api.Endpoints;
 
 /// <summary>
 /// The car's Dutch registration: its plate, and what the RDW says about it (APK, insurance,
-/// recalls). Both answer 404 with <see cref="DisabledCode"/> while RDW_ENABLED is off, which is
-/// also how the browser learns to leave the plate field and the card out.
+/// recalls). Both answer 404 with <see cref="DisabledCode"/> while RDW_ENABLED is off; the browser
+/// asks <see cref="FeatureEndpoints"/> first, and leaves the plate field and the card out.
 /// </summary>
 public static class RdwEndpoints
 {
@@ -28,12 +28,12 @@ public static class RdwEndpoints
         var time = app.ServiceProvider.GetRequiredService<TimeProvider>();
 
         // A GET, so read-only API tokens can read it too.
-        group.MapGet("/rdw", async (HttpContext httpContext, IRdwRepository rdw, CancellationToken ct) =>
+        group.MapGet("/rdw", async (HttpContext httpContext, RdwLookups rdw, CancellationToken ct) =>
         {
             if (!options.Enabled) return Disabled();
 
             var vehicle = httpContext.ResolvedVehicle();
-            var info = await rdw.GetAsync(vehicle.Id, ct);
+            var info = await rdw.GetForPlateAsync(vehicle, ct);
             return Results.Ok(ToDto(vehicle.LicensePlate, info, time.GetUtcNow().UtcDateTime));
         })
         .Produces<RdwStatusDto>()
@@ -81,8 +81,8 @@ public static class RdwEndpoints
 
     internal static RdwStatusDto ToDto(string? licensePlate, RdwVehicleInfo? info, DateTime utcNow)
     {
-        // A lookup for another plate is about another car: the plate changed while it ran.
-        if (licensePlate is null || info is null || info.LicensePlate != licensePlate)
+        // The answer to a plate just saved can be for the one before it, when another save got in between.
+        if (info is null || !RdwLookups.IsForPlate(info, licensePlate))
             return new RdwStatusDto(licensePlate, null);
 
         var recalls = RdwRecalls.Parse(info.RecallsJson)

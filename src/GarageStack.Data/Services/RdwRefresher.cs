@@ -28,7 +28,7 @@ public sealed class RdwRefresher(
         options.Enabled
         && vehicle.LicensePlate is not null
         && (info is not { FetchedAt: { } fetchedAt }
-            || info.LicensePlate != vehicle.LicensePlate
+            || !RdwLookups.IsForPlate(info, vehicle.LicensePlate)
             || time.GetUtcNow().UtcDateTime - fetchedAt >= options.RefreshInterval);
 
     /// <summary>

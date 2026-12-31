@@ -136,6 +136,7 @@ public static class ServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IRdwRepository, RdwRepository>();
+        services.AddScoped<RdwLookups>();
         services.AddScoped<RdwRefresher>();
         return services;
     }

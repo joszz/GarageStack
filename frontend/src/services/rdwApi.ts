@@ -1,8 +1,5 @@
 import { request, requestJson } from '@/services/apiCore'
 
-/** The code both RDW endpoints answer with while the deployment has RDW lookups switched off. */
-export const RDW_DISABLED_CODE = 'rdw.disabled'
-
 /** A recall on the plate. The texts are the RDW's own, in Dutch. */
 export interface RdwRecall {
   code: string

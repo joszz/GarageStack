@@ -4,6 +4,7 @@ using GarageStack.Core.Helpers;
 using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
+using GarageStack.Data.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarageStack.Tests;
@@ -27,7 +28,7 @@ public class VehicleFactsServiceTests
     {
         var telemetry = new TelemetryRepository(db);
         return new VehicleFactsService(
-            new RdwRepository(db), new RdwOptions { Enabled = rdwEnabled }, new MaintenanceRepository(db),
+            new RdwLookups(new RdwRepository(db), new RdwOptions { Enabled = rdwEnabled }), new MaintenanceRepository(db),
             telemetry, new TripRepository(db, telemetry), new FixedTimeProvider(Now));
     }
 

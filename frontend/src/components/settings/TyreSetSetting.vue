@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicleStore } from '@/stores/vehicle'
-import { useWeatherStore } from '@/stores/weather'
+import { useFeaturesStore } from '@/stores/features'
 import { useConnection } from '@/composables/useConnection'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { maintenanceApi, type MaintenanceItem } from '@/services/maintenanceApi'
@@ -15,7 +15,7 @@ type FittedChoice = TyreSet | 'unknown'
 
 const { t } = useI18n()
 const vehicleStore = useVehicleStore()
-const weather = useWeatherStore()
+const features = useFeaturesStore()
 const connection = useConnection()
 const errorMessage = useErrorMessage()
 
@@ -42,7 +42,7 @@ async function load() {
 }
 
 onMounted(() => {
-  void weather.load()
+  void features.load()
   void load()
 })
 watch(() => vehicleStore.activeVin, load)
@@ -92,7 +92,7 @@ const disabled = computed(() => saving.value || !tyres.value || !connection.reac
 </script>
 
 <template>
-  <template v-if="weather.available">
+  <template v-if="features.weather">
     <SettingsSelect
       id="settings-tyre-set"
       :model-value="fitted"
