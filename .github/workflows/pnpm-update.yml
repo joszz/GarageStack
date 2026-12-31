@@ -1,0 +1,95 @@
+name: Update pnpm
+
+# Dependabot does not update the packageManager field in frontend/package.json, the one place that
+# pins pnpm for CI and the images. This opens a pull request for it, after Dependabot's own.
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pnpm-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update pnpm
+    if: github.repository == 'joszz/GarageStack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: chore/pnpm-update
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Always from main, also when started by hand on another branch.
+          ref: main
+          # Only the last step may push: no token in the git config while pnpm runs.
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # A version that already had a pull request is left alone, open or closed: closing one says
+      # no to that version, and the next release gets a new one.
+      - name: Look for a newer pnpm
+        id: find
+        run: |
+          version=$(node frontend/scripts/pnpm-update.mjs)
+          if [ -z "$version" ]; then
+            echo "The pinned pnpm is the newest release past the cooldown." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          title="chore(deps): pnpm $version"
+          titles=$(gh pr list --head "$BRANCH" --state all --json title --jq '.[].title')
+          if grep -qxF "$title" <<< "$titles"; then
+            echo "pnpm $version already had a pull request." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+
+      # Reads the version the step above wrote to package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.find.outputs.title
+        with:
+          package_json_file: frontend/package.json
+
+      # Versions can differ in how they write the lockfile. This installs nothing and keeps every
+      # package at its locked version.
+      - name: Rewrite the lockfile
+        if: steps.find.outputs.title
+        working-directory: frontend
+        run: pnpm install --lockfile-only
+
+      - name: Open or update the pull request
+        if: steps.find.outputs.title
+        env:
+          TITLE: ${{ steps.find.outputs.title }}
+          BODY: |
+            Moves the pinned pnpm to the newest release that is at least 3 days old, in `frontend/package.json` (CI and the images) and the dev container, with the lockfile as that version writes it. [Release notes](https://github.com/pnpm/pnpm/releases).
+
+            The checks wait for **Approve workflows to run** below, because a workflow opened this pull request. After merging, bring your own pnpm along with `pnpm self-update <version>`, outside the project folder.
+
+            To skip this version, close the pull request: the next release gets a new one.
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git commit -m "$TITLE" -- frontend/package.json frontend/pnpm-lock.yaml .devcontainer/devcontainer.json
+          gh auth setup-git
+          git push --force origin "$BRANCH"
+
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f title="$TITLE" -f body="$BODY" --silent
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY" --label dependencies
+          fi

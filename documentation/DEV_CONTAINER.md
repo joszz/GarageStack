@@ -29,7 +29,7 @@ The recipe is [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.
 |------|--------------|
 | `app` service | The container you work in: Ubuntu 24.04 (`mcr.microsoft.com/devcontainers/base`) with the repository at `/workspaces/garagestack` |
 | .NET feature | The .NET 11 SDK |
-| Node feature | Node 26 and pnpm 12.31.0, the version in `packageManager` in `frontend/package.json` |
+| Node feature | Node 26 and pnpm, in the version `packageManager` in `frontend/package.json` names |
 | `db` service | PostgreSQL 18, only for the backend tests in `src/GarageStack.Tests/Postgres`. Demo mode needs no database |
 | `node-modules` volume | `frontend/node_modules` lives in a volume of its own, so a Windows or macOS checkout keeps the packages it installed on the host |
 | `GARAGESTACK_TEST_POSTGRES` | Points the Postgres tests at the `db` service, so they run instead of being skipped |
@@ -67,7 +67,7 @@ In the codespace's terminal:
 ```bash
 dotnet --version   # 11.x
 node -v            # v26.x
-pnpm -v            # 12.31.0
+pnpm -v            # the version in frontend/package.json
 ```
 
 Then run the **Demo** task and the **Check** task as described in [Working in it](#working-in-it).
