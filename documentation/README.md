@@ -50,7 +50,7 @@ New here? Start with [Installing GarageStack](INSTALLATION.md).
 
 | Guide | What is in it |
 | --- | --- |
-| [Contributing](../.github/CONTRIBUTING.md) | Setting up, tests, adding a language |
+| [Contributing](../.github/CONTRIBUTING.md) | Setting up, tests, adding a language, a theme, a dashboard card or a data source |
 | [Demo mode](DEMO.md) | The app on sample data, without a car, also from a script or an AI agent |
 | [Dev container](DEV_CONTAINER.md) | The ready-made development environment, in GitHub Codespaces or on your own Docker |
 | [Architecture](ARCHITECTURE.md) | How the services fit together |

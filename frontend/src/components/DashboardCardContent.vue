@@ -12,6 +12,7 @@ import {
   hasFuelEconomy,
   sinceChargeWhPerKm,
 } from '@/cards/registry'
+import { CARD_COMPONENTS } from '@/cards/components'
 import { useCardData } from '@/cards/useCardData'
 import StatusCard from './StatusCard.vue'
 import DoorsCard from './DoorsCard.vue'
@@ -23,10 +24,6 @@ import Battery12vCard from './Battery12vCard.vue'
 import LightsCard from './LightsCard.vue'
 import ChargingSessionCard from './ChargingSessionCard.vue'
 import BatteryHeatingCard from './BatteryHeatingCard.vue'
-import MaintenanceSummaryCard from './MaintenanceSummaryCard.vue'
-import RdwCard from './RdwCard.vue'
-import ClimateScheduleSummaryCard from './ClimateScheduleSummaryCard.vue'
-import FavouriteRoutesCard from './FavouriteRoutesCard.vue'
 import { approximately, formatNumber } from '@/utils/format'
 import {
   chargeEndPercent,
@@ -415,12 +412,7 @@ const activeSimpleCard = computed(() => {
       :schedule-start-time="status.batteryHeatingScheduleStartTime"
     />
 
-    <!-- maintenance -->
-    <MaintenanceSummaryCard v-else-if="cardId === 'maintenance'" />
-
-    <!-- the Dutch registration (RDW) -->
-    <RdwCard v-else-if="cardId === 'rdw'" />
-    <ClimateScheduleSummaryCard v-else-if="cardId === 'climateSchedule'" />
-    <FavouriteRoutesCard v-else-if="cardId === 'favouriteRoutes'" />
+    <!-- the cards that read what they show from a store, see cards/components.ts -->
+    <component :is="CARD_COMPONENTS[cardId]" v-else-if="CARD_COMPONENTS[cardId]" />
   </template>
 </template>

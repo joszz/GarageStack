@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
 import type { DailyStat, TelemetrySnapshot } from '@/services/vehicleApi'
+import { trip } from '@/services/__tests__/tripFixtures'
 import { localDateKey } from '@/utils/dates'
-import type { CardId } from '@/cards/registry'
+import { ALL_CARD_IDS, type CardId } from '@/cards/registry'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import type { VehicleType } from '@/stores/vehicle'
@@ -24,9 +25,63 @@ const StatusCardStub = {
     '<div class="status-card-stub" :data-variant="variant" :data-icon="icon">{{ label }}|{{ value }}|{{ unit }}</div>',
 }
 
+// What the cards with a component of their own are handed: null on a car that does not report it.
+const READINGS_HANDED_ON = [
+  'batteryHeating',
+  'batteryHeatingScheduleMode',
+  'batteryHeatingScheduleStartTime',
+  'batteryVoltage',
+  'bmsChargeStatus',
+  'bonnetOpen',
+  'chargeCurrentLimit',
+  'chargerConnected',
+  'chargingCableLock',
+  'chargingLastEndAt',
+  'chargingLastStartAt',
+  'chargingScheduleEndTime',
+  'chargingScheduleMode',
+  'chargingScheduleStartTime',
+  'chargingType',
+  'climateMode',
+  'climateOn',
+  'driverDoorOpen',
+  'driverWindowOpen',
+  'exteriorTemperature',
+  'exteriorTemperatureUnmeasured',
+  'heatedSeatFrontLeft',
+  'heatedSeatFrontRight',
+  'hvBatteryActive',
+  'hvCurrent',
+  'hvPower',
+  'hvVoltage',
+  'interiorTemperature',
+  'isCharging',
+  'isLocked',
+  'lightsDippedBeam',
+  'lightsMainBeam',
+  'lightsSide',
+  'obcPowerSinglePhase',
+  'obcPowerThreePhase',
+  'passengerDoorOpen',
+  'passengerWindowOpen',
+  'powerUsageSinceLastCharge',
+  'powerUsageSinceLastChargeCalculated',
+  'rearLeftDoorOpen',
+  'rearLeftWindowOpen',
+  'rearRightDoorOpen',
+  'rearRightWindowOpen',
+  'rearWindowDefroster',
+  'remainingChargingTime',
+  'remoteTemperature',
+  'socTargetPercent',
+  'steeringWheelHeating',
+  'trunkOpen',
+] as const satisfies readonly (keyof TelemetrySnapshot)[]
+
 // The fields the simple cards read, all empty unless a spec fills them in.
 function status(values: Partial<TelemetrySnapshot> = {}): TelemetrySnapshot {
   return {
+    ...Object.fromEntries(READINGS_HANDED_ON.map((reading) => [reading, null])),
     fuelLevelPercent: null,
     fuelRangeKm: null,
     evSocPercent: null,
@@ -69,6 +124,37 @@ describe('DashboardCardContent', () => {
 
   it('renders nothing before the first status arrives', () => {
     expect(render('fuelLevel', null).wrapper.html()).toBe('<!--v-if-->')
+  })
+
+  // A card in the registry without a component would leave a hole in the grid.
+  it.each(ALL_CARD_IDS)('draws something for the %s card on a car that reports it', (cardId) => {
+    useUiSettingsStore().vehicleTypeOverride = 'bev'
+    const store = useVehicleStore()
+    store.currentStatus = status({
+      fuelLevelPercent: 50,
+      fuelRangeKm: 400,
+      evSocPercent: 60,
+      electricRangeKm: 40,
+      isCharging: false,
+      odometerKm: 1200,
+      sunRoofOpen: false,
+      mileageOfTheDay: 20,
+      powerUsageOfDay: 3,
+      mileageSinceLastCharge: 30,
+      powerUsageSinceLastCharge: 5,
+      speed: 0,
+      remainingChargingTime: 30,
+      hvTotalCapacityKwh: 20,
+      hvSocKwh: 12,
+    })
+    store.latestTrip = trip({ maxSpeedKmh: 90 })
+
+    const wrapper = shallowMount(DashboardCardContent, {
+      props: { cardId },
+      global: { plugins: [i18n] },
+    })
+
+    expect(wrapper.html()).toMatch(/-stub/)
   })
 
   it('shows the fuel level as a whole percentage', () => {

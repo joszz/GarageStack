@@ -397,7 +397,7 @@ A new value arriving from the car passes through several layers, in this order:
 2. `TelemetryMapper` in the Worker, which maps the MQTT topic onto the new property.
 3. The frontend's `TelemetrySnapshot` interface in `services/vehicleApi.ts`, mirrored by hand.
 4. Wherever it should show up: a card in `frontend/src/cards/registry.ts`, and the demo data in
-   `src/GarageStack.Data/Demo/` so the field is visible without a car.
+   `src/GarageStack.Data/Demo/` so the field is visible without a car. A new card has [steps of its own](../.github/CONTRIBUTING.md#adding-a-dashboard-card).
 5. Only for a counter that starts again from zero (per day, per charge, per journey): its entry in
    `TelemetryCompaction`'s resetting counters, so compaction keeps the total it reached before
    each reset.
@@ -435,7 +435,7 @@ through `toLocaleString` directly: dates are written in the interface language i
 order (`en-NL` reads "09/10/2026"), times on the chosen clock, and numbers stay in the interface
 language wherever the browser is.
 
-Dashboard cards are described once, in `frontend/src/cards/registry.ts`: each entry carries the card's icon, whether it is visible by default for a given drivetrain, and whether the current telemetry has anything to show. The card ids, the default layout and the "does this card have data" checks are all derived from that list, so a new card is one entry plus its markup in `DashboardCardContent.vue`. The map's point-of-interest layers work the same way: `composables/poiTileLayer.ts` holds the fetch-by-tile, cache and cluster logic, and charging stations, fuel stations, service areas and speed cameras are four configurations of it.
+Dashboard cards are described once, in `frontend/src/cards/registry.ts`: each entry carries the card's icon, whether it is visible by default for a given drivetrain, and whether the current telemetry has anything to show. The card ids, the default layout and the "does this card have data" checks are all derived from that list, so a new card is one entry plus its component, named in `cards/components.ts`: see [Adding a dashboard card](../.github/CONTRIBUTING.md#adding-a-dashboard-card). The older cards that are handed their readings as props are still spelled out in `DashboardCardContent.vue`. The map's point-of-interest layers work the same way: `composables/poiTileLayer.ts` holds the fetch-by-tile, cache and cluster logic, and charging stations, fuel stations, service areas and speed cameras are four configurations of it.
 
 Every map is Leaflet, and everything drawn on one (markers, clusters, routes, the heatmap) is a
 Leaflet layer. On the map view, `composables/useTripLayers.ts` draws the trips and frames the map,

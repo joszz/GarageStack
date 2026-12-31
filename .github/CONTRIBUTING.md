@@ -122,6 +122,46 @@ It shows up under **Settings > General > Theme** at once; run demo mode to look 
 
 Look at least at the dashboard, a trip with its charts, the statistics and an open dialog, on a phone's width too, and put a screenshot in the pull request.
 
+## Adding a dashboard card
+
+A card is a component and an entry in a list. [`FavouriteRoutesCard.vue`](../frontend/src/components/FavouriteRoutesCard.vue) is a good one to copy.
+
+1. **The component**, in `frontend/src/components/`. It takes no props: it reads the car from `useVehicleStore()` and anything else from a store of its own. Build it on `StatusCard`, which brings the icon, the coloured edge, the tooltip and the tap. Units go through `useUnits()`, dates and numbers through `utils/format.ts`.
+2. **The entry** in [`cards/registry.ts`](../frontend/src/cards/registry.ts): an `id`, which is saved in people's layouts and so never changes afterwards, and an `icon`. Leave out `defaultVisible` to show the card on every car, or give it `() => false` when most people would not miss it. `hasData` hides it on a car that reports nothing for it.
+3. **The component's line** in [`cards/components.ts`](../frontend/src/cards/components.ts), under the same `id`.
+4. **Its name** under `cards` in `frontend/src/locales/en/settings.json`, for the list that shows and hides cards, and its other texts in the file of its feature. Then the other languages: see [Where a text goes](#where-a-text-goes).
+5. **Demo data** in `src/GarageStack.Data/Demo/`, so the card shows without a car.
+6. **A test** in `frontend/src/components/__tests__/`: what it shows with data, and without.
+7. **A screenshot**, when the card adds something to see: see [Adding a shot](../documentation/screenshots/README.md#adding-a-shot).
+
+Look at it in demo mode at 320 px wide as well as on a desktop, and in edit mode, where cards are moved and hidden.
+
+A new reading from the car itself passes through the backend first: see [Adding a telemetry field](../documentation/ARCHITECTURE.md#adding-a-telemetry-field).
+
+## Adding a data source
+
+A data source is something outside the car: a forecast, a registry, a price. The weather forecast is the example to follow. It has every part below and little else.
+
+GarageStack is self-hosted, and what leaves the network is the operator's choice. So a source is **off until switched on**, sends as little as it can, and the app works the same without it.
+
+| Part | Weather's | What it does |
+| --- | --- | --- |
+| Options | [`WeatherOptions`](../src/GarageStack.Core/Configuration/WeatherOptions.cs) | Whether it is on, and its address. A self-hosted instance can take the public one's place |
+| Interface | [`IWeatherClient`](../src/GarageStack.Core/Interfaces/IWeatherClient.cs) | What the rest of the app asks for, in the app's own words. It answers `null` when the source is off or down, and never throws for that |
+| Client | [`OpenMeteoApiClient`](../src/GarageStack.Data/Services/OpenMeteoApiClient.cs) | The only place that knows the service's API. It caches, rounds a position before sending it, and has a timeout |
+| Demo stand-in | [`DemoWeatherClient`](../src/GarageStack.Data/Demo/DemoWeatherClient.cs) | Made-up answers, so the feature shows in demo mode and nothing is sent |
+| Registration | `AddGarageStackWeather` in [`ServiceCollectionExtensions`](../src/GarageStack.Data/Extensions/ServiceCollectionExtensions.cs) | One method for the options and the client. The stand-in goes in `AddDemoServices` |
+| Endpoint | [`WeatherEndpoints`](../src/GarageStack.Api/Endpoints/WeatherEndpoints.cs) | What the browser reads. The browser never calls the service itself |
+| Switch for the browser | [`FeatureEndpoints`](../src/GarageStack.Api/Endpoints/FeatureEndpoints.cs) | Lets the app leave out what this deployment does not offer. The diagnostics list it as well |
+
+Then the places an operator reads:
+
+- **The variable**: a line in `EnvironmentAliases.cs`, and the same name in `.env.example`, `docker-compose.yml`, `unraid/garagestack.xml` and `documentation/CONFIGURATION.md`. A test fails while the last one misses it.
+- **Privacy**: a row under "What leaves your network" in [`PRIVACY_AND_SECURITY.md`](../documentation/PRIVACY_AND_SECURITY.md), saying exactly what is sent and how to switch it off.
+- **Tests** for the client against saved answers, never the real service, and for what happens when it is down.
+
+Check the service's terms first: that they allow this use without a key per user, and what they ask in credit. For something only one country has, open an issue before you start.
+
 ## The website
 
 The project's website, [joszz.github.io/GarageStack](https://joszz.github.io/GarageStack/), is a few static pages in `site/` (home, features, screenshots, install and brand), and a docs page for every guide: plain HTML, plain CSS on the app's colour tokens, a small script that adds a Copy button to each code block, and a screenshot viewer (PhotoSwipe, from the frontend's packages so Dependabot keeps it current) that opens the pictures on the screenshots and features pages full size, with zoom, swiping, captions and a link to each picture. `site/assemble.sh` builds it into `_site/`: it puts the shared parts from `site/partials/` (the `<head>` lines, the top bar and the footer) into each page where it says `<!-- include header features -->`, the second word marking that page's link as the current one, and adds the screenshots from `documentation/screenshots/` and the logo and icons from `frontend/public/` and PhotoSwipe from `frontend/node_modules/`, so a retaken screenshot shows up on the site with the next deploy. The **Website** workflow (`.github/workflows/pages.yml`) runs it and publishes to GitHub Pages on every push to `main` that touches those files.
