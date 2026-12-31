@@ -58,7 +58,7 @@ All under **Settings > Data & API**:
 | **Trip log** | A month or a year of trips as a spreadsheet, see [Export](TRIP_LOG.md#export) |
 | **Diagnostics** | A small zip to attach to a bug report, see [Asking for help](../TROUBLESHOOTING.md#asking-for-help) |
 
-The diagnostics hold the version, which parts are on and healthy, the car's type and configuration codes, and a week of readings and warnings. VINs become car-1 and car-2. Plates, positions, email and IP addresses, web addresses, host names and sign-in names are taken out.
+The diagnostics hold the version, which parts are on and healthy, the car's type and configuration codes, and a week of readings and warnings. VINs become car-1 and car-2. Plates, positions, email and IP addresses, web addresses, host names, sign-in names and the names of API tokens are taken out. Each reading says only whether it came with a position, which shows why a trip is drawn as a straight line.
 
 The same page makes [API tokens](../API.md#read-only-api-tokens) and the [calendar feed](PLANNER.md#calendar-feed).
 

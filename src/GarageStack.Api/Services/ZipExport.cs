@@ -65,15 +65,19 @@ internal static class ZipExport
         await JsonSerializer.SerializeAsync(entry, value, Json, ct);
     }
 
-    /// <summary>The rows as a CSV entry: a header of the column names, then a line per row.</summary>
+    /// <summary>
+    /// The rows as a CSV entry: a header of the column names, then a line per row. An
+    /// <paramref name="extra"/> column, worked out from the row, comes last.
+    /// </summary>
     public static async Task WriteCsvAsync<T>(
-        ZipArchive zip, string name, IReadOnlyList<PropertyInfo> columns, IAsyncEnumerable<T> rows, CancellationToken ct)
+        ZipArchive zip, string name, IReadOnlyList<PropertyInfo> columns, IAsyncEnumerable<T> rows, CancellationToken ct,
+        (string Name, Func<T, object?> Value)? extra = null)
     {
         await using var entry = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
         await using var csv = new StreamWriter(entry, Utf8);
-        await csv.WriteLineAsync(string.Join(',', columns.Select(c => c.Name)));
+        await csv.WriteLineAsync(string.Join(',', columns.Select(c => c.Name).Concat(extra is { } header ? [header.Name] : [])));
         await foreach (var row in rows.WithCancellation(ct))
-            await csv.WriteLineAsync(string.Join(',', columns.Select(c => Cell(c.GetValue(row)))));
+            await csv.WriteLineAsync(string.Join(',', columns.Select(c => c.GetValue(row)).Concat(extra is { } column ? [column.Value(row)] : []).Select(Cell)));
     }
 
     public static async Task WriteTextAsync(ZipArchive zip, string name, IEnumerable<string> lines, CancellationToken ct)

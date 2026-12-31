@@ -59,7 +59,10 @@ public sealed class DiagnosticsExportTests : IDisposable
                 Latitude = 52.3702157,
                 Longitude = 4.8951679,
                 Speed = 50,
-            });
+            },
+            new TelemetrySnapshot { VehicleId = car.Id, RecordedAt = Now.UtcDateTime.AddHours(-23), Latitude = 52.3702157, Longitude = 4.8951679 },
+            new TelemetrySnapshot { VehicleId = car.Id, RecordedAt = Now.UtcDateTime.AddHours(-22), EngineRunning = true },
+            new TelemetrySnapshot { VehicleId = car.Id, RecordedAt = Now.UtcDateTime.AddHours(-21), Latitude = 52.3802157, Longitude = 4.8951679 });
         await db.SaveChangesAsync(ct);
         var gatewaySignIn = new GatewaySignInMonitor(new RecordingHub(), NullLogger<GatewaySignInMonitor>.Instance);
         await gatewaySignIn.UpdateAsync(false, ct);
@@ -122,8 +125,20 @@ public sealed class DiagnosticsExportTests : IDisposable
         Assert.DoesNotContain("Longitude", header);
         Assert.DoesNotContain("Speed", header);
         Assert.DoesNotContain("VehicleId", header);
-        Assert.Equal(2, lines.Length);
+        Assert.Equal(5, lines.Length);
         Assert.Equal("2", lines[1].TrimEnd('\r').Split(',')[Array.IndexOf(header, "MileageOfTheDay")]);
+    }
+
+    // Enough to tell a car that sent no position, or kept sending the same one, while it drove.
+    [Fact]
+    public async Task Write_SaysWhichReadingsCameWithAPosition_NotWhichPosition()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        using var zip = await WriteAsync(ct);
+        var lines = (await ReadAsync(zip, "cars/car-1/telemetry.csv", ct)).TrimEnd().Split('\n');
+
+        Assert.Equal(["Position", "new", "same", "", "new"], lines.Select(l => l.TrimEnd('\r').Split(',')[^1]));
     }
 
     [Fact]
@@ -139,6 +154,7 @@ public sealed class DiagnosticsExportTests : IDisposable
             Assert.DoesNotContain("ZZ123Z", text);
             Assert.DoesNotContain("owner@example.com", text);
             Assert.DoesNotContain("52.37", text);
+            Assert.DoesNotContain("52.38", text);
         }
 
         using var car = JsonDocument.Parse(await ReadAsync(zip, "cars/car-1/car.json", ct));
