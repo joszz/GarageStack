@@ -203,6 +203,14 @@ Named groups defined in `.github/dependabot.yml`:
 
 Everything else (ungrouped minor and all major updates) requires manual review and merge.
 
+### pnpm
+
+Dependabot does not update pnpm itself, which `packageManager` in `frontend/package.json` pins for CI and every image. The `pnpm-update` workflow does, on Mondays or by hand (*Run workflow*): it opens a pull request for the newest release that is at least 3 days old, with the dev container and the lockfile updated along.
+
+- Its checks start after a click on **Approve workflows to run** in the pull request, because GitHub does not run them by itself for a pull request a workflow opened. Merging is by hand too.
+- Closing the pull request skips that version. The next release gets a new one.
+- It stays on the current major. A new major moves by hand.
+
 ---
 
 ## Security Scanning
@@ -300,14 +308,14 @@ Use `0.x.y` while in active development, `1.0.0` for the first public release.
 
 | Secret / Permission | Where | Purpose |
 |--------------------|-------|---------|
-| `GITHUB_TOKEN` | Auto-provided | GHCR login, Dependabot auto-merge |
+| `GITHUB_TOKEN` | Auto-provided | GHCR login, Dependabot auto-merge, the pnpm update pull request |
 | `GHCR_PAT` | Optional repo secret | Override GITHUB_TOKEN for GHCR push |
 | `DOCKERHUB_USERNAME` | Repo secret | Avoid Docker Hub pull rate limits during builds |
 | `DOCKERHUB_TOKEN` | Repo secret | Avoid Docker Hub pull rate limits during builds |
 | Actions: Read and write permissions | Repo settings | Required for GHCR push and release creation |
 | `id-token: write` | Merge job of `docker-publish.yml` (and the `preview-build.yml` job that calls it, since a called workflow cannot ask for more than its caller grants) | Cosign keyless signing via OIDC |
 | Allow auto-merge | Repo settings > General | `auto-merge` queues Dependabot PRs with `gh pr merge --auto` |
-| Allow GitHub Actions to create and approve pull requests | Repo settings > Actions > General | `auto-merge` approves Dependabot PRs so branch protection's review rule is met |
+| Allow GitHub Actions to create and approve pull requests | Repo settings > Actions > General | `auto-merge` approves Dependabot PRs so branch protection's review rule is met, and `pnpm-update` opens its pull request |
 | An Actions policy allowing `pull_request_target` and `workflow_dispatch` for `.github/workflows/labeler.yml` and `.github/workflows/preview-cleanup.yml` | Repo settings > Actions > Policies | GitHub blocks `pull_request_target` on public repositories by default since 2 December 2026; without the policy both workflows fail to start ("startup failure"). `auto-merge` runs on `pull_request` and needs none |
 
 ---
