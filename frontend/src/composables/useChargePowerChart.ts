@@ -9,9 +9,6 @@ import { useChartTheme } from './useChartTheme'
 /** More points than a panel's width has pixels for only slows the chart down. */
 export const MAX_POWER_CHART_POINTS = 200
 
-const LINE_COLOR = '#22c55e'
-const FILL_COLOR = 'rgba(34,197,94,0.12)'
-
 /**
  * One charge session's power over time, as a line chart for StatsChartCard. Null until the curve
  * has loaded, or when the car reported no power during the session.
@@ -31,8 +28,8 @@ export function useChargePowerChart(points: Ref<readonly ChargeSessionPowerPoint
       {
         label: `${t('chargeHistory.power')} (kW)`,
         data: shown.map((p) => p.powerKw),
-        borderColor: LINE_COLOR,
-        backgroundColor: FILL_COLOR,
+        borderColor: chartTheme.value.color('--chart-charge'),
+        backgroundColor: chartTheme.value.color('--chart-charge', 0.12),
         fill: true,
       },
       { min: 0, title: 'kW' },

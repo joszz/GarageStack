@@ -21,8 +21,10 @@
   --color-primary-light: #60a5fa;
 
   /* Behind white text (buttons, count badges, chosen options), where the primary and danger colours
-     themselves read at under 3.8:1: the 600 shades, as the light theme has them. */
+     themselves read at under 3.8:1: the 600 shades, as the light theme has them. A theme whose
+     primary fill is a pale one puts dark text on it with --color-on-primary. */
   --color-primary-fill: #2563eb;
+  --color-on-primary: #fff;
   --color-danger-fill: #dc2626;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
@@ -40,8 +42,7 @@
   --brand-on-tile: #fff;
   --brand-route-on-tile: #bfdbfe;
 
-  /* The colours trips take in turn, on the map and in its list (utils/speedColors.ts holds the
-     same six for Leaflet, which draws SVG attributes that cannot read a custom property). */
+  /* The colours trips take in turn, on the map and in its list, and the lines of a chart. */
   --series-1: #3b82f6;
   --series-2: #10b981;
   --series-3: #f59e0b;
@@ -49,7 +50,11 @@
   --series-5: #8b5cf6;
   --series-6: #ec4899;
 
-  /* A route's two ends wherever one is drawn with markers. */
+  /* A route on a map: its line, the outline under it, the stretch only a phone recorded, and its
+     two ends wherever they are drawn with markers. */
+  --route-line: var(--series-1);
+  --route-outline: #111;
+  --route-phone: #c084fc;
   --route-start: #10b981;
   --route-end: #ef4444;
 
@@ -92,6 +97,12 @@
      defaults are made for a white page, and on a dark card read at under 3:1 with no grid to see. */
   --chart-text: var(--color-text-muted);
   --chart-grid: var(--color-border);
+
+  /* What a chart draws in a colour of its own; the rest take the --series-* colours. */
+  --chart-bar: #0ea5e9;
+  --chart-charge: #22c55e;
+  --chart-elevation: #a16207;
+  --chart-12v: #14b8a6;
 
   /* Keyboard focus on a control whose hover look would otherwise be all that shows. */
   --focus-ring: 2px solid var(--color-primary);

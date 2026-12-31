@@ -6,11 +6,11 @@ import { runEfficiency } from '@/utils/favouriteRoutes'
 import { tripDurationMs } from '@/utils/tripLog'
 import { formatDate } from '@/utils/format'
 import { singleLineChart, type LineChart } from '@/utils/lineChart'
-import { useChartTheme } from './useChartTheme'
+import { useChartTheme, type ChartColor } from './useChartTheme'
 import { useUnits } from './useUnits'
 
-const DURATION_COLOR = '#3b82f6'
-const CONSUMPTION_COLOR = '#10b981'
+const DURATION_COLOR = '--series-1'
+const CONSUMPTION_COLOR = '--series-2'
 
 export type RouteRunsChart = LineChart
 
@@ -25,7 +25,8 @@ export function useRouteRunsChart(runs: Ref<readonly TripLogEntry[]>, scale: Ref
   const chartTheme = useChartTheme()
 
   // A dot per run: there are few of them, each one a drive of its own.
-  function chart(label: string, color: string, values: (number | null)[]): RouteRunsChart {
+  function chart(label: string, token: ChartColor, values: (number | null)[]): RouteRunsChart {
+    const color = chartTheme.value.color(token)
     return singleLineChart(
       chartTheme.value,
       runs.value.map((run) => formatDate(run.startedAt)),

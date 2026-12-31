@@ -84,7 +84,7 @@
 
 .btn-primary {
   background: var(--color-primary-fill);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 /* An add button's icon (AddIcon): what it adds, with a plus in a small disc on its lower right
@@ -198,7 +198,7 @@
   border-radius: 999px;
   background: var(--color-primary-fill);
   box-shadow: 0 0 0 2px var(--count-badge-ring, transparent);
-  color: #fff;
+  color: var(--color-on-primary);
   font-size: 0.68rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -221,6 +221,7 @@
 
 .count-badge--alert {
   background: var(--color-danger-badge);
+  color: #fff;
 }
 
 .count-badge--corner {

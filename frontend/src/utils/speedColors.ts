@@ -3,16 +3,17 @@ import type { Trip } from '@/services/vehicleApi'
 import { downsample } from '@/utils/downsample'
 
 // The colours trips take on the map and in the trip list, in turn: the --series-1 to -6 tokens in
-// main.css, repeated here because Leaflet draws SVG attributes, which cannot read a custom
-// property. Change both together.
-const TRIP_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+// main.css, which the stylesheet gives each class.
+const TRIP_COLORS = 6
 
-export function tripColor(index: number): string {
-  return TRIP_COLORS[index % TRIP_COLORS.length] ?? '#3b82f6'
+/** The class of a trip's dot in the list. */
+export function tripColorClass(index: number): string {
+  return `trip-list__dot--${index % TRIP_COLORS}`
 }
 
-export function tripColorClass(index: number): string {
-  return `trip-list__dot--${index % TRIP_COLORS.length}`
+/** The class of the same trip's line on the map. */
+export function tripLineClass(index: number): string {
+  return `trip-line--${index % TRIP_COLORS}`
 }
 
 // The speed overlay's scale: green when slow, through yellow and orange, to red at motorway
@@ -25,9 +26,9 @@ const SPEED_STOPS: { speed: number; r: number; g: number; b: number }[] = [
   { speed: 150, r: 239, g: 68, b: 68 },
 ]
 
-/** The overlay's colour for a speed in km/h, or `fallback` when the fix has no speed. */
-export function speedToColor(speed: number | null, fallback: string): string {
-  if (speed === null) return fallback
+/** The overlay's colour for a speed in km/h, or null when the fix has no speed. */
+export function speedToColor(speed: number | null): string | null {
+  if (speed === null) return null
   const s = Math.max(0, speed)
   const last = SPEED_STOPS[SPEED_STOPS.length - 1]!
   if (s >= last.speed) return `rgb(${last.r},${last.g},${last.b})`

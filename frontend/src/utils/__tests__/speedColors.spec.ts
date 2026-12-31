@@ -2,33 +2,33 @@ import { describe, it, expect } from 'vitest'
 import type { TripMatch } from '@/composables/useTripMatch'
 import type { TripPoint } from '@/services/vehicleApi'
 import { trip } from '@/services/__tests__/tripFixtures'
-import { speedSegments, speedToColor, tripColor, tripColorClass } from '@/utils/speedColors'
+import { speedSegments, speedToColor, tripColorClass, tripLineClass } from '@/utils/speedColors'
 
 function point(latitude: number, speed: number | null): TripPoint {
   return { recordedAt: '2026-09-26T10:00:00Z', latitude, longitude: 5, speed }
 }
 
-describe('tripColor', () => {
-  it('takes the colours in turn, and the list dots follow the same turn', () => {
-    expect(tripColor(0)).toBe('#3b82f6')
-    expect(tripColor(6)).toBe(tripColor(0))
+describe('trip colours', () => {
+  it('gives a trip its line on the map and its dot in the list the same turn', () => {
+    expect(tripLineClass(0)).toBe('trip-line--0')
+    expect(tripLineClass(7)).toBe('trip-line--1')
     expect(tripColorClass(7)).toBe('trip-list__dot--1')
   })
 })
 
 describe('speedToColor', () => {
-  it('uses the fallback for a fix without a speed', () => {
-    expect(speedToColor(null, '#abcdef')).toBe('#abcdef')
+  it('has no colour for a fix without a speed', () => {
+    expect(speedToColor(null)).toBeNull()
   })
 
   it('is green standing still and red at motorway speeds and above', () => {
-    expect(speedToColor(0, '')).toBe('rgb(16,185,129)')
-    expect(speedToColor(150, '')).toBe('rgb(239,68,68)')
-    expect(speedToColor(200, '')).toBe('rgb(239,68,68)')
+    expect(speedToColor(0)).toBe('rgb(16,185,129)')
+    expect(speedToColor(150)).toBe('rgb(239,68,68)')
+    expect(speedToColor(200)).toBe('rgb(239,68,68)')
   })
 
   it('blends between two stops', () => {
-    expect(speedToColor(25, '')).toBe('rgb(74,195,76)')
+    expect(speedToColor(25)).toBe('rgb(74,195,76)')
   })
 })
 

@@ -62,14 +62,12 @@ const { mapInstance, bindMapReady } = useLeafletMap(wrapper)
 // The trip log's list comes first; the basemap under the route fills in once the page has loaded.
 useBasemap(mapInstance, { deferred: true })
 
-// The fixes the car reported no speed for are drawn in the line colour of the map's trips.
-const NO_SPEED_COLOR = '#3b82f6'
-
 const segments = computed(() =>
   props.points && props.points.length >= 2
     ? speedSegments({ points: [...props.points] }, null).map((segment) => ({
         coordinates: segment.coordinates,
-        color: speedToColor(segment.speed, NO_SPEED_COLOR),
+        // None where the car reported no speed: that stretch is a plain route line.
+        color: speedToColor(segment.speed) ?? undefined,
       }))
     : [],
 )
@@ -175,6 +173,7 @@ watch(framed, () => {
         :key="`segment-${i}`"
         :lat-lngs="segment.coordinates"
         :color="segment.color"
+        :class-name="segment.color ? undefined : 'route-line'"
         :weight="5"
         :opacity="0.9"
         :interactive="false"
