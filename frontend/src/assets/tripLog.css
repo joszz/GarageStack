@@ -467,10 +467,10 @@
   font-size: 0.95rem;
 }
 
-/* A route can have any name: it is cut off rather than taking a row of its own. */
+/* A route can have any name: one longer than a whole row is cut off. */
 .trip-log-actions > .trip-log-actions__route {
-  flex-basis: 6rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .trip-log-actions__name {
@@ -497,6 +497,11 @@
      320px. */
   .trip-log-actions > .btn {
     padding-inline: 0.4rem;
+  }
+
+  /* A route's name is cut off sooner here, so that it shares the one line. */
+  .trip-log-actions > .trip-log-actions__route {
+    flex-basis: 6rem;
   }
 
   .trip-log-totals {
