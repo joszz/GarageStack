@@ -12,10 +12,6 @@ describe('i18n', () => {
   afterEach(() => {
     i18n.global.locale.value = 'en'
     vi.doUnmock('@/locales/nl')
-    vi.doUnmock('@/locales/es')
-    vi.doUnmock('@/locales/fr')
-    vi.doUnmock('@/locales/pt')
-    vi.doUnmock('@/locales/pt-PT')
     vi.restoreAllMocks()
   })
 
@@ -38,55 +34,24 @@ describe('i18n', () => {
     expect(document.documentElement.lang).toBe(lang)
   })
 
-  it('ships English only, and fetches Dutch the first time it is chosen', async () => {
-    const fresh = await freshI18n()
-    expect(fresh.i18n.global.availableLocales).toEqual(['en'])
+  it.each([
+    ['nl', 'Instellingen'],
+    ['es', 'Ajustes'],
+    ['fr', 'Réglages'],
+    ['pt', 'Configurações'],
+    ['pt-PT', 'Definições'],
+  ] as const)(
+    'ships English only, and fetches %s the first time it is chosen',
+    async (locale, title) => {
+      const fresh = await freshI18n()
+      expect(fresh.i18n.global.availableLocales).toEqual(['en'])
 
-    await fresh.setLocale('nl')
+      await fresh.setLocale(locale)
 
-    expect(fresh.i18n.global.locale.value).toBe('nl')
-    expect(fresh.i18n.global.t('notifications.title')).toBe('Meldingen')
-  })
-
-  it('fetches Spanish the first time it is chosen', async () => {
-    const fresh = await freshI18n()
-    expect(fresh.i18n.global.availableLocales).toEqual(['en'])
-
-    await fresh.setLocale('es')
-
-    expect(fresh.i18n.global.locale.value).toBe('es')
-    expect(fresh.i18n.global.t('notifications.title')).toBe('Notificaciones')
-  })
-
-  it('fetches French the first time it is chosen', async () => {
-    const fresh = await freshI18n()
-    expect(fresh.i18n.global.availableLocales).toEqual(['en'])
-
-    await fresh.setLocale('fr')
-
-    expect(fresh.i18n.global.locale.value).toBe('fr')
-    expect(fresh.i18n.global.t('settings.title')).toBe('Réglages')
-  })
-
-  it('fetches Brazilian Portuguese the first time it is chosen', async () => {
-    const fresh = await freshI18n()
-    expect(fresh.i18n.global.availableLocales).toEqual(['en'])
-
-    await fresh.setLocale('pt')
-
-    expect(fresh.i18n.global.locale.value).toBe('pt')
-    expect(fresh.i18n.global.t('settings.title')).toBe('Configurações')
-  })
-
-  it('fetches European Portuguese the first time it is chosen', async () => {
-    const fresh = await freshI18n()
-    expect(fresh.i18n.global.availableLocales).toEqual(['en'])
-
-    await fresh.setLocale('pt-PT')
-
-    expect(fresh.i18n.global.locale.value).toBe('pt-PT')
-    expect(fresh.i18n.global.t('settings.title')).toBe('Definições')
-  })
+      expect(fresh.i18n.global.locale.value).toBe(locale)
+      expect(fresh.i18n.global.t('settings.title')).toBe(title)
+    },
+  )
 
   it('keeps the language chosen last when an earlier download finishes after it', async () => {
     const fresh = await freshI18n()

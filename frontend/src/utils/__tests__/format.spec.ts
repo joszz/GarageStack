@@ -81,36 +81,17 @@ describe('format', () => {
     expect(formatChange(-0.04, 2)).toBe('−0,04')
   })
 
-  it('writes numbers and dates in Spanish conventions', () => {
-    i18n.global.locale.value = 'es'
+  it.each([
+    ['es', 'es-ES', '24.852,4', '26 de septiembre'],
+    ['fr', 'fr-FR', '24\u202f852,4', '26 septembre'],
+    ['pt', 'pt-BR', '24.852,4', '26 de setembro'],
+    ['pt-PT', 'pt-PT', '24\u00a0852,4', '26 de setembro'],
+  ] as const)('writes numbers and dates in the conventions of %s', (locale, tag, number, date) => {
+    i18n.global.locale.value = locale
 
-    expect(numberLocale()).toBe('es-ES')
-    expect(formatNumber(24852.4, 1, true)).toBe('24.852,4')
-    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 de septiembre')
-  })
-
-  it('writes numbers and dates in French conventions', () => {
-    i18n.global.locale.value = 'fr'
-
-    expect(numberLocale()).toBe('fr-FR')
-    expect(formatNumber(24852.4, 1, true)).toBe('24\u202f852,4')
-    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 septembre')
-  })
-
-  it('writes numbers and dates in Brazilian Portuguese conventions', () => {
-    i18n.global.locale.value = 'pt'
-
-    expect(numberLocale()).toBe('pt-BR')
-    expect(formatNumber(24852.4, 1, true)).toBe('24.852,4')
-    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 de setembro')
-  })
-
-  it('writes numbers and dates in European Portuguese conventions', () => {
-    i18n.global.locale.value = 'pt-PT'
-
-    expect(numberLocale()).toBe('pt-PT')
-    expect(formatNumber(24852.4, 1, true)).toBe('24\u00a0852,4')
-    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe('26 de setembro')
+    expect(numberLocale()).toBe(tag)
+    expect(formatNumber(24852.4, 1, true)).toBe(number)
+    expect(formatDate(moment, { day: 'numeric', month: 'long' })).toBe(date)
   })
 
   it('writes Portuguese dates in the order of the region the user is in', () => {

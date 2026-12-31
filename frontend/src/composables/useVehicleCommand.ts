@@ -205,5 +205,5 @@ export function useVehicleCommand() {
     }
   }
 
-  return { sending, lastResult, isPending, pendingState, clearPending, send, waitUntilSettled }
+  return { sending, lastResult, isPending, pendingState, send, waitUntilSettled }
 }

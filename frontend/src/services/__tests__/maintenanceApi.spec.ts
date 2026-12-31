@@ -12,18 +12,13 @@ describe('maintenanceApi', () => {
     vi.unstubAllGlobals()
   })
 
-  it('list() resolves with the parsed JSON body', async () => {
+  it("list() reads the car's items", async () => {
     const items = [{ id: 1, name: 'Oil change' }]
-    vi.stubGlobal('fetch', vi.fn<FetchSpy>().mockResolvedValue(makeResponse(200, items)))
-    expect(await maintenanceApi.list('VIN1')).toEqual(items)
-  })
-
-  it('list() calls the correct vehicle-scoped URL', async () => {
-    const fetchSpy = vi.fn<FetchSpy>().mockResolvedValue(makeResponse(200, []))
+    const fetchSpy = vi.fn<FetchSpy>().mockResolvedValue(makeResponse(200, items))
     vi.stubGlobal('fetch', fetchSpy)
-    await maintenanceApi.list('VIN1')
-    const [url] = fetchSpy.mock.calls[0]!
-    expect(url).toBe('/api/vehicles/VIN1/maintenance')
+
+    expect(await maintenanceApi.list('VIN1')).toEqual(items)
+    expect(fetchSpy.mock.calls[0]![0]).toBe('/api/vehicles/VIN1/maintenance')
   })
 
   it('create() posts a JSON body and returns the parsed response', async () => {

@@ -38,22 +38,12 @@ describe('useUiSettingsStore', () => {
     ['pt', 'pt'],
     ['pt-PT', 'pt-PT'],
     ['pt-AO', 'pt-PT'],
+    ['es-ES', 'es'],
+    ['fr-FR', 'fr'],
   ] as const)('detects %s from the browser as %s', (language, locale) => {
     vi.stubGlobal('navigator', { language })
 
     expect(browserLocale()).toBe(locale)
-  })
-
-  it('detects Spanish from the browser language', () => {
-    vi.stubGlobal('navigator', { language: 'es-ES' })
-
-    expect(browserLocale()).toBe('es')
-  })
-
-  it('detects French from the browser language', () => {
-    vi.stubGlobal('navigator', { language: 'fr-FR' })
-
-    expect(browserLocale()).toBe('fr')
   })
 
   it('follows the device by default, dark when it reports no light preference', () => {
@@ -177,17 +167,14 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().mapPeriod.preset).toBe('last30')
   })
 
-  it.each(['pt', 'pt-PT'] as const)('keeps a stored %s locale when loading settings', (locale) => {
-    localStorage.setItem(UI_KEY, JSON.stringify({ locale }))
+  it.each(['es', 'pt', 'pt-PT'] as const)(
+    'keeps a stored %s locale when loading settings',
+    (locale) => {
+      localStorage.setItem(UI_KEY, JSON.stringify({ locale }))
 
-    expect(useUiSettingsStore().locale).toBe(locale)
-  })
-
-  it('keeps a stored Spanish locale when loading settings', () => {
-    localStorage.setItem(UI_KEY, JSON.stringify({ locale: 'es' }))
-
-    expect(useUiSettingsStore().locale).toBe('es')
-  })
+      expect(useUiSettingsStore().locale).toBe(locale)
+    },
+  )
 
   it('defaults placeNamesEnabled to on', () => {
     const store = useUiSettingsStore()

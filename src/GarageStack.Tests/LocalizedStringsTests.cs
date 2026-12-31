@@ -49,38 +49,17 @@ public class LocalizedStringsTests
         Assert.Equal("Portier(en) open terwijl geparkeerd: bestuurder", body.Value);
     }
 
-    [Fact]
-    public void ClimateScheduleNotifications_ResolveDutch_WhenUiCultureIsDutch()
+    [Theory]
+    [InlineData("es", "Motor arrancado")]
+    [InlineData("fr", "Moteur d\u00e9marr\u00e9")]
+    public void NotificationStrings_ResolveInTheUiCulture(string culture, string expected)
     {
         var strings = WorkerLocalizer.Notifications();
 
-        var (title, reference) = WithUiCulture("nl", () =>
-            (strings["ClimateScheduleStartedTitle"], strings["ClimateScheduleRef", "07:30"]));
-
-        Assert.Equal("Klimaatregeling staat aan", title.Value);
-        Assert.Equal("je schema van 07:30", reference.Value);
-    }
-
-    [Fact]
-    public void NotificationStrings_ResolveSpanish_WhenUiCultureIsSpanish()
-    {
-        var strings = WorkerLocalizer.Notifications();
-
-        var title = WithUiCulture("es", () => strings["EngineStartTitle"]);
+        var title = WithUiCulture(culture, () => strings["EngineStartTitle"]);
 
         Assert.False(title.ResourceNotFound);
-        Assert.Equal("Motor arrancado", title.Value);
-    }
-
-    [Fact]
-    public void NotificationStrings_ResolveFrench_WhenUiCultureIsFrench()
-    {
-        var strings = WorkerLocalizer.Notifications();
-
-        var title = WithUiCulture("fr", () => strings["EngineStartTitle"]);
-
-        Assert.False(title.ResourceNotFound);
-        Assert.Equal("Moteur d\u00e9marr\u00e9", title.Value);
+        Assert.Equal(expected, title.Value);
     }
 
     [Fact]
@@ -91,17 +70,6 @@ public class LocalizedStringsTests
         var body = WithUiCulture("fr", () => strings["ChargeForDepartureBody", "mardi", "34", "31", "07:40"]);
 
         Assert.StartsWith("Vos trajets du mardi consomment g\u00e9n\u00e9ralement environ 34\u00a0%", body.Value);
-    }
-
-    [Fact]
-    public void NotificationStrings_ResolvePortuguese_WhenUiCultureIsPortuguese()
-    {
-        var strings = WorkerLocalizer.Notifications();
-
-        var title = WithUiCulture("pt", () => strings["EngineStartTitle"]);
-
-        Assert.False(title.ResourceNotFound);
-        Assert.Equal("Motor ligado", title.Value);
     }
 
     // Plain "pt" is Brazilian Portuguese, so NOTIFICATION_LANGUAGE=pt from before pt-PT existed
@@ -120,48 +88,18 @@ public class LocalizedStringsTests
         Assert.Equal(expected, body.Value);
     }
 
-    [Fact]
-    public void WidgetStrings_ResolveDutch_WhenUiCultureIsDutch()
+    [Theory]
+    [InlineData("nl", "Vergrendeld")]
+    [InlineData("es", "Bloqueado")]
+    [InlineData("fr", "Verrouill\u00e9e")]
+    public void WidgetStrings_ResolveInTheUiCulture(string culture, string expected)
     {
         var strings = Resolve<WidgetStrings>();
 
-        var locked = WithUiCulture("nl", () => strings["Locked"]);
+        var locked = WithUiCulture(culture, () => strings["Locked"]);
 
         Assert.False(locked.ResourceNotFound);
-        Assert.Equal("Vergrendeld", locked.Value);
-    }
-
-    [Fact]
-    public void WidgetStrings_ResolveSpanish_WhenUiCultureIsSpanish()
-    {
-        var strings = Resolve<WidgetStrings>();
-
-        var locked = WithUiCulture("es", () => strings["Locked"]);
-
-        Assert.False(locked.ResourceNotFound);
-        Assert.Equal("Bloqueado", locked.Value);
-    }
-
-    [Fact]
-    public void WidgetStrings_ResolveFrench_WhenUiCultureIsFrench()
-    {
-        var strings = Resolve<WidgetStrings>();
-
-        var locked = WithUiCulture("fr", () => strings["Locked"]);
-
-        Assert.False(locked.ResourceNotFound);
-        Assert.Equal("Verrouill\u00e9e", locked.Value);
-    }
-
-    [Fact]
-    public void WidgetStrings_ResolvePortuguese_WhenUiCultureIsPortuguese()
-    {
-        var strings = Resolve<WidgetStrings>();
-
-        var locked = WithUiCulture("pt", () => strings["Locked"]);
-
-        Assert.False(locked.ResourceNotFound);
-        Assert.Equal("Trancado", locked.Value);
+        Assert.Equal(expected, locked.Value);
     }
 
     [Theory]

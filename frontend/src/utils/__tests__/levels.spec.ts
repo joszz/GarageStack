@@ -9,7 +9,7 @@ describe('fuelLevelVariant', () => {
     [29.9, 'warning'],
     [30, 'success'],
     [100, 'success'],
-  ])('reads %s %% as %s', (pct, variant) => {
+  ])('reads %s percent as %s', (pct, variant) => {
     expect(fuelLevelVariant(pct)).toBe(variant)
   })
 
@@ -26,7 +26,7 @@ describe('evLevelVariant', () => {
     [49.9, 'warning'],
     [50, 'success'],
     [100, 'success'],
-  ])('reads %s %% as %s', (pct, variant) => {
+  ])('reads %s percent as %s', (pct, variant) => {
     expect(evLevelVariant(pct)).toBe(variant)
   })
 

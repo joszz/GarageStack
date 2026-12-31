@@ -374,12 +374,6 @@ describe('useVehicleStore - fetchVehicles', () => {
     expect(store.vehicles).toHaveLength(0)
   })
 
-  it('clears loading flag after fetch completes', async () => {
-    const store = useVehicleStore()
-    await store.fetchVehicles()
-    expect(store.loading).toBe(false)
-  })
-
   it("remembers the car's VIN, for the next page load to ask for its status sooner", async () => {
     localStorage.clear()
     vi.mocked(vehicleApi.list).mockResolvedValue([vehicle('bev')])

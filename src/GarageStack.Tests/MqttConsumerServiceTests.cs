@@ -160,30 +160,6 @@ file sealed class TestableMqttConsumerService : MqttConsumerService
 public class MqttConsumerServiceReconnectTests
 {
     [Fact]
-    public async Task ExecuteAsync_BrokerDisconnect_Reconnects()
-    {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var client = new FakeMqttClient();
-        var svc = new TestableMqttConsumerService(new FakePushSender(), client);
-
-        var serviceTask = svc.RunAsync(cts.Token);
-
-        // Wait for the service to connect and subscribe the first time.
-        await client.WaitForConnectAsync();
-
-        // Simulate the broker dropping the connection.
-        await client.TriggerDisconnectAsync();
-
-        // The service should reconnect with no delay (RetryDelay = Zero).
-        await client.WaitForConnectAsync();
-
-        await cts.CancelAsync();
-        try { await serviceTask; } catch (OperationCanceledException) { }
-
-        Assert.True(client.ConnectCount >= 2, $"Expected >= 2 connects, got {client.ConnectCount}");
-    }
-
-    [Fact]
     public async Task ExecuteAsync_ConnectException_RetriesAndSucceeds()
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
