@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@vueform/slider/themes/default.css'
 import '@/assets/multiselect.css'
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import Multiselect from '@vueform/multiselect'
@@ -9,6 +9,7 @@ import Slider from '@vueform/slider'
 import { useMapSettingsStore } from '@/stores/settingsMap'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { FUEL_TYPES } from '@/utils/fuelTypes'
+import { MULTISELECT_ARIA } from '@/utils/multiselect'
 import { isSamePeriod, MAP_PERIOD } from '@/utils/period'
 import ToolbarPanel from '../ToolbarPanel.vue'
 import PeriodFilter from '../PeriodFilter.vue'
@@ -30,6 +31,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const id = useId()
 const { fuelTypeFilter, fuelBrandFilter, chargingMinPowerKw, chargingMaxPowerKw } =
   storeToRefs(useMapSettingsStore())
 const { mapPeriod, mapRouteId } = storeToRefs(useUiSettingsStore())
@@ -51,6 +53,14 @@ const powerRangeSlider = computed({
     chargingMaxPowerKw.value = (value[1] ?? 350) >= 350 ? 0 : value[1]!
   },
 })
+
+// The slider's two handles, named for a screen reader.
+const sliderOptions = computed(() => ({
+  handleAttributes: [
+    { 'aria-label': t('trips.chargingMinPower') },
+    { 'aria-label': t('trips.chargingMaxPower') },
+  ],
+}))
 
 const powerRangeLabel = computed(() => {
   const min = chargingMinPowerKw.value
@@ -95,7 +105,7 @@ const activeCount = computed(() => {
       <div class="poi-filter">
         <div class="poi-filter__header">
           <div class="settings-toggle__info">
-            <span class="settings-toggle__label">
+            <span :id="`${id}-type`" class="settings-toggle__label">
               <font-awesome-icon icon="gas-pump" class="settings-toggle__icon" />
               {{ t('trips.fuelTypeFilter') }}
             </span>
@@ -111,13 +121,14 @@ const activeCount = computed(() => {
           :clear-on-select="false"
           mode="tags"
           :no-results-text="t('trips.fuelTypeNoMatch')"
+          :aria="{ 'aria-labelledby': `${id}-type`, ...MULTISELECT_ARIA }"
           append-to="body"
         />
       </div>
       <div class="poi-filter">
         <div class="poi-filter__header">
           <div class="settings-toggle__info">
-            <span class="settings-toggle__label">
+            <span :id="`${id}-brand`" class="settings-toggle__label">
               <font-awesome-icon icon="tag" class="settings-toggle__icon" />
               {{ t('trips.fuelBrandFilter') }}
             </span>
@@ -134,6 +145,7 @@ const activeCount = computed(() => {
           mode="tags"
           :loading="brandsLoading"
           :no-results-text="t('trips.fuelBrandNoMatch')"
+          :aria="{ 'aria-labelledby': `${id}-brand`, ...MULTISELECT_ARIA }"
           :no-options-text="t('trips.fuelBrandNoneLoaded')"
           append-to="body"
         />
@@ -162,7 +174,7 @@ const activeCount = computed(() => {
             :merge="50"
             :lazy="false"
             class="charging-slider"
-            :aria-label="[t('trips.chargingMinPower'), t('trips.chargingMaxPower')]"
+            :options="sliderOptions"
           />
         </div>
       </div>

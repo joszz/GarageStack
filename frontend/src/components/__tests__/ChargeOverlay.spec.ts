@@ -45,8 +45,8 @@ function render(values: Partial<ChargingNow> = {}) {
 
 describe('ChargeOverlay', () => {
   it('names the charge in words for the state and what it opens', () => {
-    expect(render().find('.charge-readout').attributes('aria-label')).toBe(
-      'Charging now, show details',
+    expect(render().find('.charge-readout').attributes('aria-label')).toMatch(
+      /\. Charging now, show details$/,
     )
   })
 

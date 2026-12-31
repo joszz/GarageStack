@@ -84,5 +84,6 @@
   "durationMinutes": "{n} min",
   "durationHoursMinutes": "{h}h {m}m",
   "editRoute": "Edit route",
-  "subtitle": "Every trip in the period under Filters, with a heatmap of the roads you drive most. Pick a trip in the list or on the map to see its route along the roads it took. The buttons on the map centre it on the car and choose what it draws, such as speed colours, speed limits, and charging or fuel stations. Dotted stretches were recorded by a phone rather than the car, and the pencil on a selected trip fixes a route the car got wrong."
+  "subtitle": "Every trip in the period under Filters, with a heatmap of the roads you drive most. Pick a trip in the list or on the map to see its route along the roads it took. The buttons on the map centre it on the car and choose what it draws, such as speed colours, speed limits, and charging or fuel stations. Dotted stretches were recorded by a phone rather than the car, and the pencil on a selected trip fixes a route the car got wrong.",
+  "cluster": "{count} places here, zoom in"
 }

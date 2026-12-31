@@ -25,5 +25,13 @@
   "minute": "Minuto",
   "dayPeriod": "AM ou PM",
   "copy": "Copiar",
-  "copied": "Copiado"
+  "copied": "Copiado",
+  "map": "Mapa",
+  "mapAim": {
+    "hint": "As setas movem o mapa, + e - dão zoom, Enter escolhe o lugar sob a cruz.",
+    "placed": "Posicionado no centro do mapa."
+  },
+  "chart": {
+    "extremes": "mínimo {low} ({lowAt}), máximo {high} ({highAt})"
+  }
 }

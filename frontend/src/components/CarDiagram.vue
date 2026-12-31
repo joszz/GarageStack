@@ -267,6 +267,7 @@ const motionBlurAmount = computed(() => {
             viewBox="-40 0 420 480"
             xmlns="http://www.w3.org/2000/svg"
             class="tyre-diagram__svg"
+            role="img"
             :aria-label="t('vehicle.diagramLabel')"
           >
             <defs>

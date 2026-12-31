@@ -577,6 +577,7 @@ const skeletonChartCount = computed(
             v-if="editMode"
             v-model="settings.statsInsights"
             class="status-grid status-grid--edit"
+            :label-of="(item) => insightDefMap.get(item.id)?.title ?? ''"
             :is-shown="(item) => insightDefMap.get(item.id)?.vehicleApplicable !== false"
             @toggle-visible="(item) => (item.visible = !item.visible)"
           >
@@ -631,6 +632,7 @@ const skeletonChartCount = computed(
             v-model="settings.statsCharts"
             class="stats-chart-grid"
             slot-class="card-slot--chart"
+            :label-of="(item) => chartDefMap.get(item.id)?.title ?? ''"
             :is-shown="(item) => chartDefMap.get(item.id)?.vehicleApplicable !== false"
             @toggle-visible="(item) => (item.visible = !item.visible)"
           >
@@ -674,6 +676,7 @@ const skeletonChartCount = computed(
         <EditableCardSlot
           v-if="editMode"
           class="card-slot--large stats-months-slot"
+          :label="t('statistics.months.title')"
           :visible="settings.showStatsMonths"
           :draggable="false"
           @toggle-visible="settings.showStatsMonths = !settings.showStatsMonths"

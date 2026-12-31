@@ -88,11 +88,41 @@ describe('ConfirmButton', () => {
     vi.useFakeTimers()
     const wrapper = mountButton()
 
-    await wrapper.get('button').trigger('click')
+    await wrapper.get('button').trigger('click', { detail: 1 })
     vi.advanceTimersByTime(4000)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.get('button').text()).toBe('Unlock')
+  })
+
+  // A click from a key or a screen reader has no pointer's click count: reading the question out
+  // takes longer than a tap does.
+  it('waits longer for a key, and reads the question out', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountButton()
+
+    await wrapper.get('button').trigger('click', { detail: 0 })
+    expect(wrapper.get('[role="status"]').text()).toBe('Unlock? Tap again to confirm.')
+    vi.advanceTimersByTime(19_000)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('button').text()).toBe('Unlock?')
+
+    vi.advanceTimersByTime(1000)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('button').text()).toBe('Unlock')
+    expect(wrapper.get('[role="status"]').text()).toBe('')
+  })
+
+  it('does not take Enter held down for the second tap', () => {
+    const button = mountButton().get('button').element
+    const press = (repeat: boolean) => {
+      const event = new KeyboardEvent('keydown', { key: 'Enter', repeat, cancelable: true })
+      button.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(press(false)).toBe(false)
+    expect(press(true)).toBe(true)
   })
 
   it('forgets the first tap when focus moves on', async () => {

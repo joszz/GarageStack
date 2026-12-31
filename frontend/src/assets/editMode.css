@@ -56,6 +56,11 @@
   }
 }
 
+/* The grid with what it announces, taking no box of its own in the page. */
+.card-grid-editor {
+  display: contents;
+}
+
 .card-slot__handle {
   position: absolute;
   top: -9px;
@@ -85,6 +90,13 @@
   color: var(--color-text);
 }
 
+/* Picked up, waiting for the card whose place it takes. */
+.card-slot__handle--picked,
+.card-slot__handle--picked:hover {
+  background: var(--color-primary-fill);
+  color: var(--color-on-primary);
+}
+
 .card-slot--chosen {
   animation: none;
   opacity: 0.9;
@@ -98,8 +110,12 @@
   opacity: 0.3;
 }
 
-.card-slot--hidden {
-  opacity: 0.45;
+.card-slot--hidden .card-slot__content {
+  opacity: 0.7;
+}
+
+.card-slot--hidden .card-slot__placeholder {
+  color: var(--color-text);
 }
 
 .card-slot__content {
@@ -224,6 +240,10 @@
      as on a phone the edit button sits in the top bar rather than in the page. */
   .app-layout:has(.edit-layout-btn--editing) .view-container {
     padding-bottom: calc(var(--touch-target) + 3rem);
+  }
+
+  .app-layout:has(.edit-layout-btn--editing) .main-content {
+    scroll-padding-bottom: calc(var(--bottom-bar-height) + var(--touch-target) + 2.5rem);
   }
 }
 

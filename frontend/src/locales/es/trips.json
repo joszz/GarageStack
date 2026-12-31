@@ -84,5 +84,6 @@
   "durationMinutes": "{n} min",
   "durationHoursMinutes": "{h}h {m}m",
   "editRoute": "Editar ruta",
-  "subtitle": "Todos los trayectos del periodo elegido en Filtros, con un mapa de calor de las carreteras por las que más conduces. Elige un trayecto en la lista o en el mapa para ver su ruta por las carreteras que recorrió. Los botones del mapa lo centran en el coche y eligen qué dibuja, como los colores de velocidad, los límites de velocidad y las estaciones de carga o de servicio. Los tramos punteados los registró un teléfono y no el coche, y el lápiz de un trayecto seleccionado corrige una ruta que el coche registró mal."
+  "subtitle": "Todos los trayectos del periodo elegido en Filtros, con un mapa de calor de las carreteras por las que más conduces. Elige un trayecto en la lista o en el mapa para ver su ruta por las carreteras que recorrió. Los botones del mapa lo centran en el coche y eligen qué dibuja, como los colores de velocidad, los límites de velocidad y las estaciones de carga o de servicio. Los tramos punteados los registró un teléfono y no el coche, y el lápiz de un trayecto seleccionado corrige una ruta que el coche registró mal.",
+  "cluster": "{count} lugares aquí, haz zoom"
 }

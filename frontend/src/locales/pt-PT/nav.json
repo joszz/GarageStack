@@ -15,5 +15,6 @@
     "map": "Mapa",
     "tripLog": "Viagens"
   },
-  "vehicle": "Carro"
+  "vehicle": "Carro",
+  "skipToPage": "Saltar para a página"
 }

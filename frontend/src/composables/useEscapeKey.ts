@@ -16,6 +16,11 @@ function isNewestOpen(layer: object): boolean {
   return newest === layer
 }
 
+// A list dropped down from its field closes first, on a press of its own: the field sees to that.
+function isListOpen(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('[role="combobox"][aria-expanded="true"]')
+}
+
 /**
  * Calls `onEscape` when Escape is pressed while `isOpen()` is true and nothing opened after this
  * one is still open: the keyboard way out of a dialog or panel, which every one of them owes a
@@ -35,11 +40,14 @@ export function useEscapeKey(isOpen: () => boolean, onEscape: () => void): void 
   // Every open layer hears the same key press. The newest closes; by the time the others are
   // asked, it still counts as open (its watcher runs later), so they leave it be.
   function onKey(event: KeyboardEvent) {
-    if (event.key === 'Escape' && isOpen() && isNewestOpen(layer)) onEscape()
+    if (event.key !== 'Escape' || isListOpen(event.target)) return
+    if (isOpen() && isNewestOpen(layer)) onEscape()
   }
-  onMounted(() => document.addEventListener('keydown', onKey))
+  // Capturing, so a list is still open when asked: by the time the press has bubbled up here, its
+  // field has closed it.
+  onMounted(() => document.addEventListener('keydown', onKey, true))
   onUnmounted(() => {
-    document.removeEventListener('keydown', onKey)
+    document.removeEventListener('keydown', onKey, true)
     openedAt.delete(layer)
   })
 }

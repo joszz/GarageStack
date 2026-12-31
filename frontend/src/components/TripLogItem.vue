@@ -146,6 +146,7 @@ const purposeTitle = computed(() => {
         <span
           v-if="from.pending"
           class="skeleton skeleton--text skeleton--text-md"
+          role="img"
           :aria-label="t('tripLog.resolvingPlaces')"
         />
         <span v-else class="trip-log-item__place" :title="from.label ?? undefined">
@@ -159,6 +160,7 @@ const purposeTitle = computed(() => {
         <span
           v-if="to.pending"
           class="skeleton skeleton--text skeleton--text-md"
+          role="img"
           :aria-label="t('tripLog.resolvingPlaces')"
         />
         <span v-else class="trip-log-item__place" :title="to.label ?? undefined">

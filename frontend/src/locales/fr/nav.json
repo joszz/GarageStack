@@ -15,5 +15,6 @@
     "map": "Carte",
     "tripLog": "Trajets"
   },
-  "vehicle": "Voiture"
+  "vehicle": "Voiture",
+  "skipToPage": "Aller à la page"
 }

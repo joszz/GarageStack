@@ -3,6 +3,10 @@ import { computed, onScopeDispose, shallowRef } from 'vue'
 // How long a first tap waits for the second before it lapses.
 export const CONFIRM_WINDOW_MS = 4000
 
+// Longer for a press that came from a keyboard or a screen reader, which first has to read out what
+// the button now asks. Moving on from the button disarms it sooner.
+export const CONFIRM_WINDOW_KEYBOARD_MS = 20_000
+
 // The one button waiting for its second tap, anywhere in the app. Arming another disarms it, so
 // two can never wait at once: a phone moves no focus on a tap, so a blur alone would not catch it.
 const armedOwner = shallowRef<symbol | null>(null)
@@ -23,15 +27,15 @@ export function useTwoTapConfirm(windowMs = CONFIRM_WINDOW_MS) {
     armedOwner.value = null
   }
 
-  /** True when this tap confirms; false when it only armed. */
-  function tap(): boolean {
+  /** True when this tap confirms; false when it only armed, for `waitMs`. */
+  function tap(waitMs = windowMs): boolean {
     if (armed.value) {
       disarm()
       return true
     }
     clearTimeout(timer)
     armedOwner.value = owner
-    timer = setTimeout(disarm, windowMs)
+    timer = setTimeout(disarm, waitMs)
     return false
   }
 

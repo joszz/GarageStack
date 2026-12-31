@@ -28,6 +28,7 @@ defineEmits<{ select: [realIdx: number]; showPeriod: [] }>()
 // map its height. Beside the map, folding would free nothing, so there it is always open.
 const expanded = defineModel<boolean>('expanded', { default: true })
 const isWide = useMediaQuery(WIDE_MEDIA_QUERY)
+const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 const foldable = computed(() => !isWide.value)
 const folded = computed(() => foldable.value && !expanded.value)
 const listId = useId()
@@ -65,7 +66,7 @@ watch(
   ([idx, loading], [prevIdx, wasLoading]) => {
     if (idx === null || loading) return
     if (idx === prevIdx && !wasLoading) return
-    nextTick(() => scrollToSelected(wasLoading ? 'instant' : 'smooth'))
+    nextTick(() => scrollToSelected(wasLoading || reducedMotion.value ? 'instant' : 'smooth'))
   },
 )
 </script>

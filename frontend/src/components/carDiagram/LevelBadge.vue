@@ -19,6 +19,15 @@ defineEmits<{ select: [] }>()
 const { t } = useI18n()
 
 const rounded = computed(() => Math.round(props.percent))
+
+const reading = computed(() =>
+  props.target == null
+    ? `${rounded.value}%`
+    : t('levelHistory.towards', {
+        level: `${rounded.value}%`,
+        target: `${Math.round(props.target)}%`,
+      }),
+)
 </script>
 
 <template>
@@ -27,7 +36,7 @@ const rounded = computed(() => Math.round(props.percent))
     class="diagram-level"
     :class="`diagram-level--${variant}`"
     :title="`${label}: ${rounded}%`"
-    :aria-label="t('levelHistory.open', { level: label, reading: `${rounded}%` })"
+    :aria-label="t('levelHistory.open', { level: label, reading })"
     @click="$emit('select')"
   >
     <font-awesome-icon :icon="icon" />

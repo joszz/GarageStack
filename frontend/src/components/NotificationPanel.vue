@@ -233,7 +233,7 @@ watch([activeTab, carFilter], reset)
                 v-if="!n.isArchived"
                 class="notif-item__btn"
                 :title="t('notifications.archive')"
-                :aria-label="t('notifications.archive')"
+                :aria-label="`${t('notifications.archive')}: ${n.title}`"
                 @click="emit('archive', n.id)"
               >
                 <font-awesome-icon icon="box-archive" aria-hidden="true" />
@@ -241,7 +241,7 @@ watch([activeTab, carFilter], reset)
               <button
                 class="notif-item__btn notif-item__btn--danger"
                 :title="t('notifications.delete')"
-                :aria-label="t('notifications.delete')"
+                :aria-label="`${t('notifications.delete')}: ${n.title}`"
                 @click="emit('delete', n.id)"
               >
                 <font-awesome-icon icon="trash" aria-hidden="true" />

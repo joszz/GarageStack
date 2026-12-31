@@ -18,8 +18,11 @@
   cursor: pointer;
 }
 
-.form-select:focus-visible {
-  outline: none;
+.form-select:focus-visible,
+.form-control:focus-visible {
+  /* Seen only where the system draws the colours (forced colours), which drops shadows. */
+  outline: 2px solid transparent;
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--field-ring);
 }
 
@@ -314,4 +317,37 @@ textarea.form-control {
 
 .range-control--grow {
   flex: 1;
+}
+
+/* ── Forced colours (Windows contrast themes) ─────────────── */
+
+/* There the system takes away every background and shadow, which is all that told a switch that is on
+   from one that is off. */
+@media (forced-colors: active) {
+  .form-check.form-switch .form-check-input:checked {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .form-check.form-switch .form-check-input {
+    outline: 1px solid ButtonText;
+  }
+
+  .form-check.form-switch .form-check-input:focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .form-check.form-switch .form-check-input::after {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .form-check.form-switch .form-check-input:checked::after {
+    background: HighlightText;
+  }
+
+  .range-control input[type='range'] {
+    border: 1px solid ButtonText;
+  }
 }

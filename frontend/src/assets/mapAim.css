@@ -1,0 +1,38 @@
+/* Aiming at a place on a map with the keyboard (MapAim.vue): a cross over the map's middle, and
+   under it what the keys do. */
+
+.map-aim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map-overlay);
+  pointer-events: none;
+}
+
+/* A cross of two lines over the exact middle, edged so it shows on any map. */
+.map-aim__cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  background:
+    linear-gradient(var(--color-primary) 0 0) center / 2px 100% no-repeat,
+    linear-gradient(var(--color-primary) 0 0) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  transform: translate(-50%, -50%);
+}
+
+.map-aim__hint {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.35rem 0.6rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  text-align: center;
+  transform: translateX(-50%);
+}

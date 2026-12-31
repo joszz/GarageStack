@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
@@ -583,5 +583,35 @@ describe('App car status', () => {
     gateway.signedIn = false
 
     expect(await statusProps()).toMatchObject({ gatewaySignedOut: true })
+  })
+})
+
+describe('App keyboard focus', () => {
+  // jsdom scrolls nothing, and has no scrollTo on an element.
+  beforeEach(() => {
+    Element.prototype.scrollTo = vi.fn<() => void>() as never
+  })
+
+  it('moves to the page on a navigation, not on the page it opened on', async () => {
+    const wrapper = await mountAt('/', { attach: true })
+    const page = wrapper.get('main').element
+    expect(document.activeElement).not.toBe(page)
+
+    await wrapper.get('.sidebar-nav a[href="/map"]').trigger('click')
+    await flushPromises()
+
+    expect(document.activeElement).toBe(page)
+    wrapper.unmount()
+  })
+
+  it('starts with a link past the menu', async () => {
+    const wrapper = await mountAt('/', { attach: true })
+    const first = wrapper.get('a[href], button')
+    expect(first.classes()).toContain('skip-link')
+
+    await first.trigger('click')
+
+    expect(document.activeElement).toBe(wrapper.get('main').element)
+    wrapper.unmount()
   })
 })

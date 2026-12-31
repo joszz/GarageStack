@@ -1,5 +1,6 @@
 {
   "open": "{level}: {reading}. Show history",
+  "towards": "{level}, charging to {target}",
   "nowTitle": "Now",
   "fuel": {
     "title": "Fuel history",

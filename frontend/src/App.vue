@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@/assets/notifications.css'
 import '@/assets/demo.css'
-import { computed, ref, watch, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { computed, nextTick, ref, watch, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -242,11 +242,26 @@ async function logout() {
   await router.replace({ name: 'login', query: { loggedOut: '1' } })
 }
 
+// The page itself takes the focus on a navigation, as a page load would have it: a screen reader
+// starts at its heading, Tab at its first control and the arrow keys scroll it, rather than going on
+// from a link in the menu. After the menu, closing, has given the focus back to its button.
+function focusPage() {
+  mainContent.value?.focus({ preventScroll: true })
+}
+
+let arrived = route.matched.length > 0
 watch(
   () => route.path,
-  () => {
+  async () => {
     menuOpen.value = false
     mainContent.value?.scrollTo({ top: 0 })
+    // The first page is a page load already, with the menu still ahead of Tab.
+    const first = !arrived
+    arrived = true
+    if (first) return
+    await nextTick()
+    // A dialog the new page opened at once keeps it.
+    if (!document.activeElement?.closest('[role="dialog"]')) focusPage()
   },
 )
 </script>
@@ -262,6 +277,10 @@ watch(
     class="app-layout"
     :class="{ 'has-demo-banner': isDemoMode, 'app-layout--bottom-bar': bottomBar }"
   >
+    <!-- First in the page, and out of sight until Tab gets there: past the menu in one press. -->
+    <a href="#page" class="skip-link btn btn-primary" @click.prevent="focusPage">{{
+      t('nav.skipToPage')
+    }}</a>
     <DemoBanner v-if="isDemoMode" />
 
     <!-- Mobile topbar -->
@@ -413,7 +432,7 @@ watch(
         </div>
       </nav>
 
-      <main ref="mainContent" class="main-content">
+      <main id="page" ref="mainContent" class="main-content" tabindex="-1">
         <!-- Keyed on the user's switches of car, so the page mounts afresh and loads the new car.
              Not on the VIN itself: that arrives after a sign-in and would mount every page twice. -->
         <RouterView v-slot="{ Component }">

@@ -1,5 +1,15 @@
 import { nextTick, onUnmounted, shallowRef, type Ref } from 'vue'
+import { i18n } from '@/i18n'
 import type { LeafletMap } from '@/utils/leaflet'
+
+// A map the keyboard moves is a stop for Tab, so it says what it is, and that the arrow keys are its
+// own rather than the screen reader's.
+function nameMap(map: LeafletMap) {
+  if (map.options?.keyboard === false) return
+  const container = map.getContainer?.()
+  container?.setAttribute('role', 'application')
+  container?.setAttribute('aria-label', i18n.global.t('common.map'))
+}
 
 /**
  * Shared @ready wiring for Leaflet map views: stores the map instance, keeps it in sync with
@@ -23,6 +33,7 @@ export function useLeafletMap(wrapperRef?: Ref<HTMLElement | null>) {
   function bindMapReady(map: LeafletMap, afterReady?: (map: LeafletMap) => void) {
     unbindMap()
     mapInstance.value = map
+    nameMap(map)
     const current = generation
 
     if (wrapperRef?.value) {

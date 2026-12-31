@@ -11,6 +11,7 @@ import { useBasemap } from '@/composables/useBasemap'
 import { DEFAULT_MAP_CENTER, fitToPoints, withNearby, type LeafletMap } from '@/utils/leaflet'
 import { latLngsOf, type LatLng } from '@/utils/geo'
 import { addedStretches, phoneStretches } from '@/utils/tripSources'
+import MapAim from './MapAim.vue'
 import PhoneSourceKey from './PhoneSourceKey.vue'
 import TripSourceLines from './TripSourceLines.vue'
 import { sameRoute } from '@/utils/tripEdit'
@@ -86,6 +87,29 @@ function onMapClick(event: LeafletMouseEvent) {
   emit('place', event.latlng.lat, event.latlng.lng)
 }
 
+// Enter on the map, from the keyboard (MapAim): a tap on its middle, which in points mode is a tap
+// on a point when one lies there, within a finger's width.
+const AIM_REACH_PX = 22
+
+function onAim(latitude: number, longitude: number) {
+  const map = mapInstance.value
+  const middle = map?.latLngToContainerPoint([latitude, longitude])
+  const reached = between.value
+    .map((point) => ({
+      index: point.index,
+      distance: map && middle ? middle.distanceTo(map.latLngToContainerPoint(point.latLng)) : NaN,
+    }))
+    .filter(({ distance }) => distance <= AIM_REACH_PX)
+    .sort((a, b) => a.distance - b.distance)[0]
+  if (reached) emit('selectPoint', reached.index)
+  else emit('place', latitude, longitude)
+}
+
+// A smaller step than Leaflet's 80 px for the arrow keys, to aim with; Shift takes three at once.
+const MAP_OPTIONS = { keyboardPanDelta: 20 }
+// The ends are dragged, or put elsewhere by a tap on the map: nothing for a key to do on them.
+const markerOptions = (title: string) => ({ title, keyboard: false })
+
 function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
   const { lat, lng } = (event.target as Marker).getLatLng()
   if (which === 'start') emit('moveStart', lat, lng)
@@ -98,6 +122,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
     <LMap
       :zoom="13"
       :center="initialCenter"
+      :options="MAP_OPTIONS"
       class="map-canvas"
       @ready="onMapReady"
       @click="onMapClick"
@@ -136,7 +161,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         v-if="start"
         :key="markerClass('start')"
         :lat-lng="start"
-        :options="{ title: t('tripEdit.markerStart') }"
+        :options="markerOptions(t('tripEdit.markerStart'))"
         draggable
         @dragend="onDragEnd('start', $event)"
       >
@@ -152,7 +177,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         v-if="end"
         :key="markerClass('end')"
         :lat-lng="end"
-        :options="{ title: t('tripEdit.markerEnd') }"
+        :options="markerOptions(t('tripEdit.markerEnd'))"
         draggable
         @dragend="onDragEnd('end', $event)"
       >
@@ -165,6 +190,7 @@ function onDragEnd(which: 'start' | 'end', event: DragEndEvent) {
         </LIcon>
       </LMarker>
     </LMap>
+    <MapAim :map="mapInstance" @place="onAim" />
   </div>
   <PhoneSourceKey v-if="phoneLines.length" />
 </template>

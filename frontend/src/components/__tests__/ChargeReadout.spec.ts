@@ -97,10 +97,12 @@ describe('ChargeReadout', () => {
     expect(wrapper.find('.charge-readout__icon').attributes('data-icon')).toBe('bolt')
   })
 
-  it('is a button named for what it opens', async () => {
+  it('is a button named for what it shows and what it opens', async () => {
     const wrapper = render()
     const button = wrapper.find('button')
-    expect(button.attributes('aria-label')).toBe('Charging now, show details')
+    expect(button.attributes('aria-label')).toBe(
+      '1h 33m. 6.8 kW \u00b7 AC. Ready at 19:55. Charging now, show details',
+    )
     await button.trigger('click')
     expect(wrapper.emitted('select')).toHaveLength(1)
   })

@@ -31,7 +31,7 @@ describe('CommandButton', () => {
 
     await wrapper.get('button').trigger('click')
     expect(wrapper.emitted('click')).toBeUndefined()
-    expect(wrapper.text()).toBe('Open?')
+    expect(wrapper.get('button').text()).toBe('Open?')
     expect(wrapper.get('button').classes()).toContain('btn--armed')
 
     await wrapper.get('button').trigger('click')
@@ -43,7 +43,7 @@ describe('CommandButton', () => {
     vi.useFakeTimers()
     const wrapper = mountButton({ confirmLabel: 'Open?' })
 
-    await wrapper.get('button').trigger('click')
+    await wrapper.get('button').trigger('click', { detail: 1 })
     vi.advanceTimersByTime(4000)
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toBe('Open')

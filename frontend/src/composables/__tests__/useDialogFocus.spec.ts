@@ -127,4 +127,66 @@ describe('useDialogFocus', () => {
     pressTab()
     expect(focused()).toBe('first')
   })
+
+  describe('when what had focus goes away', () => {
+    const rows = ref<string[]>([])
+    const listed = ref(true)
+
+    async function openList() {
+      rows.value = ['a', 'b', 'c']
+      listed.value = true
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            const dialog = ref<HTMLElement | null>(null)
+            useDialogFocus(dialog, () => true)
+            return () =>
+              h('div', { ref: dialog, tabindex: -1, 'data-name': 'dialog' }, [
+                listed.value
+                  ? h(
+                      'ul',
+                      rows.value.map((row) =>
+                        h('li', { key: row }, [
+                          h('button', { class: `open-${row}` }),
+                          h('button', { class: `delete-${row}` }),
+                        ]),
+                      ),
+                    )
+                  : h('form', [h('input')]),
+              ])
+          },
+        }),
+        { attachTo: document.body },
+      )
+      mounted.push(wrapper)
+      await nextTick()
+      return wrapper
+    }
+
+    // The observer's own turn comes after Vue has changed the page.
+    const settle = () => new Promise((resolve) => setTimeout(resolve))
+
+    it('goes on to the same control of the row that took its place', async () => {
+      const wrapper = await openList()
+      wrapper.get<HTMLElement>('.delete-b').element.focus()
+
+      rows.value = ['a', 'c']
+      await settle()
+      expect(focused()).toBe('delete-c')
+
+      rows.value = ['a']
+      await settle()
+      expect(focused()).toBe('delete-a')
+    })
+
+    it('stays in the dialog when the whole list made way', async () => {
+      const wrapper = await openList()
+      wrapper.get<HTMLElement>('.open-a').element.focus()
+
+      listed.value = false
+      await settle()
+
+      expect(focused()).toBe('dialog')
+    })
+  })
 })
