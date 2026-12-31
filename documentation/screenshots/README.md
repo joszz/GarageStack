@@ -12,6 +12,10 @@ The main pages of GarageStack, on a desktop and on a phone, and the states the m
 
 ![The dashboard: the car on the road with its speed, tyre pressures, temperatures and charge, a map of where it is, and cards for the battery, range, doors, windows, climate and today's driving](desktop-dashboard.webp)
 
+### New Year theme
+
+![The dashboard in the New Year theme: midnight blue with gold, fireworks bursting over the cards, a skyline behind them and a countdown to 2027 in the menu](desktop-dashboard-new-year.webp)
+
 ### Driving
 
 An animation of a few seconds, at the top of the project's README: the demo car driving on along the road, its speed changing, the road under it scrolling, and the car and its route moving on the map.
@@ -88,7 +92,7 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 
 ### Settings
 
-![The settings dialog on its General tab, with tabs for Vehicle, Map, Phone GPS, Notifications and Data & API, and the appearance (Light, Dark or System), dashboard, language and region settings](desktop-settings.webp)
+![The settings dialog on its General tab, with tabs for Vehicle, Map, Phone GPS, Notifications and Data & API, and a small picture of each theme to choose from, then the dashboard, language and region settings](desktop-settings.webp)
 
 ### Settings for each car
 
@@ -101,6 +105,10 @@ The car stops remote climate after 10 minutes by itself. Switching climate on of
 ### Live drive link
 
 ![The Live drive link dialog: how long the link may stay open, Make a link, the address to copy, and the open links with Stop](desktop-live-trip-link.webp)
+
+### API tokens and webhooks
+
+![The Data & API tab of the settings: making an API token, read only or with commands, the address for AI assistants, and the webhooks with when the last message arrived](desktop-settings-data.webp)
 
 ### Walk-away locking
 
@@ -203,6 +211,7 @@ The bottom of the menu, beside every page on a desktop and in the menu on a phon
 | <img src="mobile-dashboard-charged.webp" alt="The dashboard on a phone with the charge done and the car still plugged in: the overview's ring full and blue with a check" width="180"> | <img src="mobile-climate-schedule-departure.webp" alt="A climate schedule on a phone that starts 15 minutes before the car usually leaves home, with the usual times under it" width="180"> | <img src="mobile-year-review.webp" alt="The year in review on a phone: the totals and highlights as cards" width="180"> | <img src="mobile-live-trip.webp" alt="A live drive link opened on a phone: the car on the map, its speed and when it last reported" width="180"> |
 | **Live drive link** | **Doors, boot and a window open** | **What's new** | **Temperature history** |
 | <img src="mobile-live-trip-link.webp" alt="The Live drive link dialog on a phone, with the address just made to copy" width="180"> | <img src="mobile-dashboard-open.webp" alt="The dashboard on a phone with the driver's door, a rear door and the tailgate drawn open, and the passenger's window lit up amber" width="180"> | <img src="mobile-whats-new.webp" alt="The What's new dialog on a phone" width="180"> | <img src="mobile-temperature-history.webp" alt="The temperature history dialog on a phone: the temperatures now, and the last 48 hours inside and outside" width="180"> |
+| <img src="mobile-dashboard-new-year.webp" alt="The dashboard in the New Year theme on a phone, with fireworks bursting over the overview" width="180"> | <img src="mobile-settings-data.webp" alt="The Data & API tab on a phone, with the webhooks under the API tokens" width="180"> | | |
 
 <!-- markdownlint-enable MD033 -->
 

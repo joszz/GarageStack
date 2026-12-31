@@ -86,6 +86,8 @@ export const SHOTS = [
   { file: 'dashboard-light', path: '/', theme: 'light' },
   { file: 'dashboard-charging', path: '/', prepare: startCharging, after: stopCharging },
   { file: 'dashboard-charged', path: '/', prepare: finishCharging, after: stopCharging },
+  // The New Year theme a few seconds into its fireworks, set off from the menu.
+  { file: 'dashboard-new-year', path: '/', prepare: celebrateNewYear, after: backToDark },
   // The car driving on along the road, for the top of the README: the speed, the road under the
   // car, and the car and its route on the map, all moving.
   {
@@ -161,6 +163,8 @@ export const SHOTS = [
   { file: 'climate-run', path: '/', detail: true, prepare: startClimateRun, after: climateOff },
   { file: 'settings', path: '/', prepare: openSettings },
   { file: 'settings-vehicle', path: '/', prepare: openVehicleSettings },
+  // The Data & API tab: API tokens, and the webhooks notifications also go to.
+  { file: 'settings-data', path: '/', detail: true, prepare: openDataSettings },
   // Walk-away locking: when it locks a car left unlocked, and when it last did.
   { file: 'settings-auto-lock', path: '/', detail: true, prepare: openAutoLockSettings },
   { file: 'logs', path: '/logs', prepare: showWorkerLog },
@@ -661,6 +665,36 @@ async function openVehicleSettings(page) {
   await openSettings(page)
   await page.getByRole('tab', { name: 'Vehicle' }).click()
   await page.waitForTimeout(500)
+}
+
+// The Data & API tab, scrolled so the API tokens' list and the webhooks are both in view.
+async function openDataSettings(page) {
+  await openSettings(page)
+  await page.getByRole('tab', { name: 'Data & API' }).click()
+  await page.getByRole('button', { name: 'Add webhook' }).waitFor()
+  await page
+    .getByText('Webhooks', { exact: true })
+    .evaluate((label) => label.closest('.settings-toggle').scrollIntoView({ block: 'end' }))
+  await page.waitForTimeout(500)
+}
+
+// The New Year theme with its effects on, whatever this machine says about motion, and a show set
+// off from the menu. The button is pressed three times so the sky is full, and the shot is taken
+// before the year is spelled out across the cards. On a phone the menu is closed, so the button is
+// pressed without opening it.
+async function celebrateNewYear(page) {
+  await saveSettings(page, 'ui', { theme: 'new-year', themeEffects: true })
+  await page.reload()
+  await settled(page)
+  for (let press = 0; press < 3; press++) {
+    await page.locator('.fireworks-btn').evaluate((button) => button.click())
+    await page.waitForTimeout(450)
+  }
+  await page.waitForTimeout(700)
+}
+
+async function backToDark(page) {
+  await saveSettings(page, 'ui', { theme: 'dark', themeEffects: null })
 }
 
 // Walk-away locking on the Vehicle tab, scrolled to the top of the dialog's panel.
