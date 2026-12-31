@@ -27,5 +27,5 @@ Closes #
 - [ ] New fields or features have demo data in `src/GarageStack.Data/Demo/`
 - [ ] No secrets or personal data committed, and no real VIN or licence plate in test data
 - [ ] Responsive on mobile, down to 320 px wide
-- [ ] Every new UI text is an i18n key, in every file in `frontend/src/locales/`
+- [ ] Every new UI text is an i18n key, in every language in `frontend/src/locales/`
 - [ ] If `unraid/garagestack.xml` changed: synced to `joszz/unraid-community-apps` after merge, through a pull request there (see "Keeping the Community Apps copy in sync" in `documentation/RELEASING.md`)

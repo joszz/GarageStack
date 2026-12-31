@@ -1,0 +1,15 @@
+{
+  "title": "Bateria de 12V",
+  "chartDesc": "Onde a bateria de 12V descansou a cada dia do último mês: sua leitura mais baixa com o carro estacionado. Dirigindo, o carro a mantém perto de 14 V, então essas leituras ficam de fora.",
+  "noData": "Ainda não há leituras de 12V estacionado no último mês.",
+  "monthTitle": "Último mês",
+  "lowest": "Mínima, em {date}",
+  "belowWarning": "Dias abaixo de {volts}",
+  "days": "{count} dia | {count} dias",
+  "trend": {
+    "steady": "Estável",
+    "dropping": "Caindo",
+    "rising": "Subindo"
+  },
+  "guide": "Estacionada, uma bateria de 12V saudável descansa entre cerca de 12,4 e 12,8 V; 12,2 V é cerca de meia carga e abaixo de 12,0 V é baixa. Uma noite fria pode tirar um décimo. Vale a pena testar uma bateria que não para de cair ou que descansa baixa noite após noite."
+}

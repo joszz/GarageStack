@@ -1,0 +1,24 @@
+{
+  "title": "GPS do celular (Dawarich)",
+  "privacy": "As posições do celular só são armazenadas quando passam a fazer parte de uma viagem de carro. As demais são descartadas.",
+  "status": {
+    "ok": "O Dawarich está conectado.",
+    "badKey": "O Dawarich rejeitou a chave de API. Verifique a configuração do servidor.",
+    "unreachable": "Não foi possível acessar o Dawarich ou ele retornou uma resposta não compatível.",
+    "disabled": "O Dawarich não está configurado."
+  },
+  "refresh": "Atualizar conexão e rastreadores",
+  "trackers": "Rastreadores de celular vinculados (visto por último)",
+  "choose": "Escolha ou digite rastreadores de celular",
+  "none": "Nenhum rastreador identificável encontrado recentemente. Digite o ID de um rastreador e pressione Enter.",
+  "noResults": "Nenhum rastreador correspondente.",
+  "linkHint": "Vale apenas para novas viagens. Um rastreador que não esteja na lista pode ser digitado pelo ID. Remova todos os rastreadores para desativar. O celular precisa acompanhar o carro; só um rastreador correspondente é usado por viagem.",
+  "save": "Salvar rastreadores",
+  "saved": "Vínculos de rastreadores salvos.",
+  "from": "Preencher a partir de",
+  "backfillHint": "Coloca na fila as viagens mais antigas até agora. Viagens editadas e as já preenchidas são ignoradas. O processamento acontece aos poucos, em segundo plano.",
+  "backfill": "Enfileirar preenchimento",
+  "queued": "Preenchimento na fila. As rotas serão atualizadas conforme as viagens forem processadas.",
+  "phonePoints": "GPS do celular (pontilhado roxo)",
+  "fused": "Preenchido com o GPS do celular"
+}

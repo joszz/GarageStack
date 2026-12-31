@@ -1,0 +1,78 @@
+{
+  "title": "Agendamentos de climatização",
+  "subtitle": "Aqueça ou resfrie o carro antes de sair. Os agendamentos rodam no servidor do GarageStack, então seu celular pode ficar desligado. Um agendamento pode rodar só em dias frios ou quentes, conforme a temperatura externa do carro. Um aviso 15 minutos antes permite pular essa execução, outro diz se o carro ligou a climatização, e uma execução que o servidor encontra com mais de 10 minutos de atraso é pulada.",
+  "addSchedule": "Adicionar agendamento",
+  "editSchedule": "Editar agendamento",
+  "delete": "Excluir",
+  "confirmDelete": "Excluir?",
+  "empty": "Nenhum agendamento ainda. Adicione um para deixar o carro pronto quando você sair.",
+  "off": "Desligado",
+  "notPlanned": "Nada previsto",
+  "nextRun": "Próximo: {when}",
+  "skip": "Pular",
+  "skipLabel": "Pular {when}: {name}",
+  "skipped": "Pulado: {when}",
+  "undoSkip": "Desfazer",
+  "undoSkipLabel": "Desfazer o pulo de {when}: {name}",
+  "seatHeating": "Aquecimento dos bancos",
+  "beforeLeaving": "{minutes} min antes de sair de {place}",
+  "beforeLeavingSomewhere": "{minutes} min antes de sair",
+  "activeCount": "Nenhum ativo | 1 ativo | {n} ativos",
+  "days": {
+    "once": "Uma vez",
+    "everyDay": "Todos os dias",
+    "weekdays": "Dias úteis",
+    "weekend": "Fim de semana"
+  },
+  "when": {
+    "today": "Hoje {time}",
+    "tomorrow": "Amanhã {time}",
+    "yesterday": "Ontem {time}"
+  },
+  "outcome": {
+    "running": "Em execução",
+    "started": "Iniciado",
+    "failed": "Falhou",
+    "unconfirmed": "Sem resposta",
+    "skippedDriving": "Ignorado: carro em uso",
+    "skippedTemperature": "Ignorado: clima ameno",
+    "skippedAway": "Ignorado: carro fora do local",
+    "missed": "Não executado"
+  },
+  "lastRun": {
+    "extraFailed": "{what} não funcionou"
+  },
+  "dashboard": {
+    "label": "Climatização ligada",
+    "add": "Adicione um agendamento para aquecer o carro antes de sair"
+  },
+  "form": {
+    "status": "Status",
+    "enabled": "Ativado",
+    "when": "Quando",
+    "startTime": "Horário de início",
+    "starts": "Inicia",
+    "atSetTime": "Em um horário definido",
+    "beforeLeaving": "Antes de eu sair normalmente",
+    "place": "Saindo de",
+    "lead": "Iniciar antes de sair",
+    "usuallyLeaves": "Normalmente sai de {place}: {times}. Executa somente enquanto o carro estiver estacionado lá.",
+    "noRoutine": "Nenhuma rotina saindo de {place} ainda. O carro precisa sair desse local em horários parecidos no mesmo dia da semana, pelo menos 3 vezes nas últimas 8 semanas. Até lá, este agendamento não executa.",
+    "name": "Nome (opcional)",
+    "namePlaceholder": "ex.: Trabalho",
+    "repeat": "Repetir",
+    "onceHint": "Nenhum dia escolhido: executa uma vez e depois se desativa.",
+    "repeatsOn": "Repete: {days}",
+    "climate": "Climatização",
+    "condition": "Condição",
+    "onlyColdOrHot": "Somente quando estiver frio ou quente",
+    "onlyColdOrHotDesc": "Ignora dias amenos, com base na temperatura externa do carro das últimas 3 horas. Sem uma leitura recente, usa a previsão do tempo quando o servidor tem isso ativado; caso contrário, executa mesmo assim.",
+    "colderThan": "Mais frio que ({unit})",
+    "warmerThan": "Mais quente que ({unit})",
+    "timingHint": "Inicia até um minuto após o horário definido. O carro leva até 30 segundos por ajuste, então o aquecimento dos bancos e o desembaçador entram logo depois.",
+    "zoneHint": "Executa no horário de {zone}, onde este agendamento foi criado.",
+    "validationCondition": "Informe pelo menos uma temperatura externa.",
+    "validationPlace": "Escolha o local de onde o carro sai.",
+    "save": "Salvar agendamento"
+  }
+}

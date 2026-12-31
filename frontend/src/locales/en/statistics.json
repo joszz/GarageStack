@@ -1,0 +1,82 @@
+{
+  "insightsSectionLabel": "Statistics insights",
+  "insights": {
+    "distanceInRange": "Distance in period",
+    "monthlyMileage": "Monthly mileage",
+    "avgTripLength": "Avg trip length",
+    "periodEnergy": "Energy used",
+    "periodFuel": "Fuel used",
+    "periodEfficiency": "Efficiency",
+    "periodConsumption": "Consumption",
+    "climateUsage": "Remote preconditioning",
+    "commutePattern": "Peak drive time",
+    "batteryVoltageTrend": "12V trend",
+    "parkingLocations": "Places visited",
+    "electricShare": "Electric share today",
+    "avgSpeed": "Avg speed",
+    "fullBatteryRange": "Range on a full battery",
+    "distancePerCharge": "Distance per charge",
+    "chargeHabit": "Typical charge"
+  },
+  "cardDesc": {
+    "distanceInRange": "Distance the car counted over the selected period, from its own day counter, so it matches the energy used. A car that reports no such counter gets what its odometer gained instead.",
+    "avgTripLength": "Average distance per trip in the selected period.",
+    "periodEnergy": "Energy the car took from its high-voltage battery over the selected period, as its own counter reports it. What the battery loses while the car is parked counts too. A BEV without that counter gets it from its battery level. Shown with ≈ when a charge hid what some of the driving used.",
+    "periodFuel": "Fuel burned over the selected period, from the trip computer's own counter.",
+    "periodEfficiency": "What the car used per distance over the selected period: the energy (or fuel) it counted, divided by the distance it counted on the same days. Lower is better. Standby losses while parked count too, so a car that mostly stands still reads higher. Shown once the period holds at least {min} of driving.",
+    "climateUsage": "Percentage of recorded snapshots during which remote climate preconditioning was active. Does not reflect in-car A/C usage while driving.",
+    "commutePattern": "The hour of day with the most trip starts in the selected period - your most common time to drive.",
+    "batteryVoltageTrend": "How far the 12V battery's resting voltage moved over the period: the average of each day's lowest parked reading over the last week against the first week. Falling means the battery is weakening or being drained. Shows the current voltage with less than two days of readings.",
+    "parkingLocations": "How many different places the car went to in the selected period. Stops within about 150 m of each other are one place, and a place you saved takes every stop within its radius. Open the card to see how often the car was at each, when last and for how long.",
+    "electricShare": "Estimated share of today's driving on electric power, derived from the distance since the last charge versus the total distance today. Only meaningful for PHEV, where the battery can be charged from the grid.",
+    "avgSpeed": "Average moving speed across all recorded GPS points in the selected period, excluding stopped moments.",
+    "fullBatteryRange": "How far the car goes on a full battery at the way you drive, worked out from the charges in the period: the distance driven per percent of battery used between one charge and the next, times 100. Pairs too short to read, and pairs far off the rest because a charge went unseen between them, are left out. It needs at least three usable pairs, and is only for a BEV, as a hybrid's distance includes petrol.",
+    "distancePerCharge": "The distance usually driven from the end of one charge to the end of the next, as the middle value over the charges in the period, so one very long stretch (a charge the app did not see) does not pull it up. It needs at least three charges after the first. A plug-in hybrid's distance includes what it drove on petrol.",
+    "chargeHabit": "The average battery level the finished charges in the period started from and ended at, over those that reported both. It needs at least three charges."
+  },
+  "chartDesc": {
+    "evChart": "Daily average EV battery state-of-charge over the selected period.",
+    "tyreChart": "Daily average tyre pressure per wheel over the selected period. Typical passenger-car range is {low} – {high} {unit}.",
+    "hybridSocChart": "Daily average EV battery and fuel level over the selected period. Lets you compare how both energy sources change together.",
+    "dailyKwhChart": "The bars are the kWh taken from the battery per day, week or month, as the car's own counter reports it (or a BEV's battery level where it has none), standby losses while parked included. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the efficiency over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
+    "dailyFuelChart": "The bars are the fuel burned per day, week or month, from the trip computer's own counter. A finished day counts the peak of its counter; today counts only the increase since midnight, or since the last counter reset. The line is the consumption over the same days, in {unit}, against the right-hand axis; a point with less than {min} of driving has none.",
+    "temperatureChart": "What the car used per distance, in {unit}, on the days of the selected period grouped by their average outside temperature, coldest on the left. Lower is better. It shows how much more the car takes in the cold. A band whose days hold less than {min} of driving is left out.",
+    "battery12vChart": "The 12V battery's lowest reading each day with the car parked, which is where it rests: about 12.6 V full, 12.4 V three quarters, 12.2 V half and below 12.0 V low. While driving the car holds it near 14 V, so those readings are left out. A week or a month shows its lowest day. A line that keeps sinking, or dips below the warning level, points to a weak battery or something draining it."
+  },
+  "hybridSocChart": "EV & Fuel Levels",
+  "weekOf": "Week of {date}",
+  "energyChart": {
+    "day": "Energy Used per Day (kWh)",
+    "week": "Energy Used per Week (kWh)",
+    "month": "Energy Used per Month (kWh)"
+  },
+  "fuelChart": {
+    "day": "Fuel Use per Day ({unit})",
+    "week": "Fuel Use per Week ({unit})",
+    "month": "Fuel Use per Month ({unit})"
+  },
+  "temperatureChart": {
+    "fuel": "Consumption by Outside Temperature",
+    "energy": "Efficiency by Outside Temperature"
+  },
+  "temperatureBand": "{from} to {to} {unit}",
+  "periodDesc": "The days the statistics cover. Longer periods are charted per week, and per month beyond a year.",
+  "months": {
+    "title": "Per month",
+    "description": "Each calendar month the selected period touches, so the first and last month may be partial. Distance comes from the car's own day counter, or its odometer when it reports none. Energy (or fuel) is what the car's counter reported, or a BEV's battery level where it has none, with ≈ when a charge hid what some of the driving used, and efficiency divides it by the distance counted on the same days, so a month with little driving shows a dash. The bottom row adds up the whole period.",
+    "month": "Month",
+    "trips": "Trips",
+    "distance": "Distance ({unit})",
+    "energy": "Energy used (kWh)",
+    "fuel": "Fuel ({unit})",
+    "efficiency": "Efficiency ({unit})",
+    "total": "Total",
+    "needsLongerPeriod": "Shown for a period of more than one month"
+  },
+  "subtitle": "Figures for the period under Filters, worked out from the trips and readings the car reported. Charts show a point per day up to about three months, per week up to a year and per month beyond, and a period over a month adds a table per month. The (i) on a card says how its figure is worked out. Press and hold a card, or use Edit layout, to move or hide cards.",
+  "battery12vChart": {
+    "title": "12V battery",
+    "lowest": "Lowest parked (V)",
+    "warning": "Warning level, {volts} V"
+  }
+}

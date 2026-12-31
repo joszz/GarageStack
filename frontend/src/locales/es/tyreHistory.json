@@ -1,0 +1,11 @@
+{
+  "title": "Historial de neumáticos",
+  "open": "{position}: {reading}. Mostrar historial de neumáticos",
+  "chartDesc": "Presión media diaria de cada neumático durante los últimos 30 días.",
+  "trendTitle": "Contra los otros neumáticos",
+  "trendDesc": "Durante los últimos días {days}. El clima mueve los cuatro neumáticos hacia arriba y hacia abajo juntos, por lo que un neumático que queda detrás de los demás está perdiendo aire. Un retraso de {drop} o más se informa como un posible pinchazo lento.",
+  "losing": "Perdiendo aire",
+  "keepingUp": "Manteniendo el ritmo",
+  "noTrend": "Aún no hay suficientes lecturas: la tendencia necesita una semana en la que los cuatro neumáticos reporten.",
+  "noData": "No se informaron presiones de neumáticos en los últimos 30 días."
+}

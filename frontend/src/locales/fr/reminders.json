@@ -1,0 +1,22 @@
+{
+  "title": "Rappels",
+  "subtitle": "Tout le reste avec une date : renouveler l'assurance, monter les pneus hiver. Une notification arrive une semaine avant et le jour même, puis chaque semaine jusqu'à ce que vous la marquiez comme terminée. Un rappel qui se répète passe ensuite à sa date suivante.",
+  "add": "Ajouter un rappel",
+  "edit": "Modifier le rappel",
+  "empty": "Aucun rappel pour l'instant. Ajoutez-en un pour toute chose avec une date, comme le renouvellement de l'assurance.",
+  "everyMonths": "Chaque mois | Tous les {n} mois",
+  "done": "Marquer comme terminé",
+  "delete": "Supprimer",
+  "confirmDelete": "Supprimer ?",
+  "form": {
+    "name": "Quoi",
+    "namePlaceholder": "ex. Renouveler l'assurance",
+    "date": "Date",
+    "repeat": "Se répéter tous les (mois)",
+    "hint": "Laissez la répétition vide pour un événement unique.",
+    "notes": "Note",
+    "save": "Enregistrer",
+    "nameRequired": "Indiquez son objet",
+    "dateRequired": "Choisissez une date"
+  }
+}

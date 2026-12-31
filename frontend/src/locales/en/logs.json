@@ -1,0 +1,29 @@
+{
+  "title": "Logs",
+  "subtitle": "The entries of the API's and the Worker's log files, newest first, older ones loading as you scroll. The files themselves stay on the server, one per day.",
+  "source": "Source",
+  "sources": {
+    "all": "All",
+    "api": "API",
+    "worker": "Worker"
+  },
+  "level": "Lowest level shown",
+  "fromLevel": "{level} and up",
+  "levels": {
+    "Verbose": "Verbose",
+    "Debug": "Debug",
+    "Information": "Information",
+    "Warning": "Warning",
+    "Error": "Error",
+    "Fatal": "Fatal"
+  },
+  "search": "Search the entries",
+  "searchPlaceholder": "Search",
+  "refresh": "Refresh",
+  "live": "Live",
+  "empty": "No entries match.",
+  "loadingOlder": "Loading older entries",
+  "end": "No older entries in the log files.",
+  "workerMissing": "The Worker's log files are not visible here: set WORKER_LOG_DIRECTORY to the folder they are in (see CONFIGURATION.md).",
+  "exception": "Exception"
+}

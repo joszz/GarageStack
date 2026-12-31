@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import type { CommandOutcome, PendingState } from '@/composables/useVehicleCommand'
 import CommandFeedback from '../CommandFeedback.vue'
 

@@ -1,0 +1,73 @@
+{
+  "title": "Manutenção",
+  "subtitle": "Mantenha os itens de revisão do carro, cada um com um intervalo de distância, um intervalo de tempo ou ambos, pelo que ocorrer primeiro. Um item vence em breve ao atingir 90 % do seu intervalo, e uma notificação chega nesse momento e quando ele está vencido. Registrar uma revisão reinicia o intervalo, e o custo dele se soma sob os itens.",
+  "addItem": "Adicionar item",
+  "editItem": "Editar item",
+  "delete": "Excluir",
+  "deleteHint": "O histórico de revisões dele também é excluído.",
+  "empty": "Nenhum item de manutenção ainda. Adicione um para começar a acompanhar os intervalos de revisão.",
+  "logService": "Registrar revisão",
+  "history": "Histórico de revisões",
+  "noHistory": "Nenhuma revisão registrada ainda",
+  "deleteLogEntry": "Excluir registro",
+  "confirmDelete": "Excluir?",
+  "confirmDeleteLogEntryLabel": "Toque de novo para excluir este registro",
+  "everyDistance": "A cada {distance}",
+  "everyMonths": "A cada {months} meses",
+  "or": "ou",
+  "nextDueOdometer": "Próxima revisão",
+  "nextDueDate": "Próxima revisão",
+  "nextDue": "Próxima revisão: {when}",
+  "suggestions": {
+    "title": "Sugestões",
+    "hint": "Sugestões. O manual de revisões do carro diz com que frequência cada uma é necessária.",
+    "tyreRotation": "Rodízio dos pneus",
+    "brakeFluid": "Fluido de freio",
+    "cabinFilter": "Filtro de ar da cabine",
+    "engineOil": "Troca de óleo",
+    "airConditioning": "Revisão do ar-condicionado",
+    "wipers": "Palhetas do limpador",
+    "battery12v": "Verificação da bateria 12 V",
+    "coolant": "Líquido de arrefecimento"
+  },
+  "expectedAround": "No seu ritmo de direção: por volta de {date}",
+  "startCounting": "Abra-o para registrar a última revisão e começar a contar.",
+  "intervalUsed": "Parte do intervalo que já passou",
+  "form": {
+    "name": "Nome",
+    "namePlaceholder": "ex.: Troca de óleo",
+    "notes": "Observações",
+    "intervalDistance": "Intervalo de distância ({unit})",
+    "intervalMonths": "Intervalo de tempo (meses)",
+    "intervalHint": "Defina pelo menos um intervalo. Com os dois definidos, a revisão vence pelo que ocorrer primeiro.",
+    "lastServiceDate": "Data da última revisão",
+    "lastServiceOdometer": "Odômetro da última revisão ({unit})",
+    "lastServiceHint": "Opcional. Deixe em branco se ainda não foi feita revisão.",
+    "save": "Salvar",
+    "validationNameRequired": "O nome é obrigatório",
+    "validationIntervalRequired": "Defina pelo menos um intervalo (distância ou tempo)"
+  },
+  "logForm": {
+    "performedAt": "Data da revisão",
+    "odometer": "Odômetro ({unit})",
+    "cost": "Custo ({currency})",
+    "notes": "Observações",
+    "submit": "Registrar revisão"
+  },
+  "costs": {
+    "thisYear": "Gasto este ano",
+    "lastYear": "Ano passado",
+    "allTime": "No total",
+    "hint": "O que somam as manutenções que você registrou com um custo, pelo ano em que foram feitas."
+  },
+  "status": {
+    "unknown": "Sem acompanhamento",
+    "ok": "OK",
+    "dueSoon": "Vence em breve",
+    "overdue": "Vencida"
+  },
+  "dashboard": {
+    "allOk": "Todos os itens de manutenção estão em dia",
+    "moreCount": "+{count} mais"
+  }
+}

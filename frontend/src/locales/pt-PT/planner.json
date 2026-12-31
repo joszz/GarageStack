@@ -1,0 +1,19 @@
+{
+  "title": "Planeador",
+  "subtitle": "«Em breve» lista o que se segue para o carro, primeiro o mais próximo: a próxima execução de cada climatização agendada, a manutenção a chegar, os seus lembretes e a APK, com o que está atrasado no topo. Escolha um para o abrir.",
+  "comingUp": "Em breve",
+  "nothingComingUp": "Ainda não há nada planeado. Adicione uma climatização agendada, um item de manutenção ou um lembrete, e o que vier a seguir aparece aqui.",
+  "today": "Hoje",
+  "tomorrow": "Amanhã",
+  "atDistance": "Aos {distance}",
+  "expectedAt": "Prevista, aos {distance}",
+  "climate": "Climatização ligada",
+  "apk": "A inspeção expira",
+  "registration": "Registo",
+  "week": "Os próximos sete dias",
+  "forecastSource": "Previsão: Open-Meteo.com",
+  "coldest": "Mais frio {temperature}",
+  "warmest": "Mais quente {temperature}",
+  "rainChance": "{percent}% de probabilidade de chuva",
+  "frost": "Geada"
+}

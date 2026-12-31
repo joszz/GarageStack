@@ -1,0 +1,78 @@
+{
+  "title": "Klimaatschema's",
+  "subtitle": "Verwarm of koel de auto voordat je vertrekt. Schema's draaien op de GarageStack-server, dus je telefoon mag uit. Een schema kan alleen op koude of warme dagen draaien, op basis van de buitentemperatuur die de auto meet. 15 minuten vooraf krijg je een melding waarmee je die keer kunt overslaan, daarna een of de auto de klimaatregeling startte. Een keer die de server meer dan 10 minuten te laat ziet, wordt overgeslagen.",
+  "addSchedule": "Schema toevoegen",
+  "editSchedule": "Schema bewerken",
+  "delete": "Verwijderen",
+  "confirmDelete": "Verwijderen?",
+  "empty": "Nog geen schema's. Voeg er een toe zodat de auto klaarstaat als je vertrekt.",
+  "off": "Uitgeschakeld",
+  "notPlanned": "Niets gepland",
+  "nextRun": "Volgende: {when}",
+  "skip": "Overslaan",
+  "skipLabel": "Overslaan: {when}, {name}",
+  "skipped": "Overgeslagen: {when}",
+  "undoSkip": "Herstel",
+  "undoSkipLabel": "Herstel: {when}, {name}",
+  "seatHeating": "Stoelverwarming",
+  "beforeLeaving": "{minutes} min voor vertrek vanaf {place}",
+  "beforeLeavingSomewhere": "{minutes} min voor vertrek",
+  "activeCount": "Geen actief | 1 actief | {n} actief",
+  "days": {
+    "once": "Eenmalig",
+    "everyDay": "Elke dag",
+    "weekdays": "Werkdagen",
+    "weekend": "Weekend"
+  },
+  "when": {
+    "today": "Vandaag {time}",
+    "tomorrow": "Morgen {time}",
+    "yesterday": "Gisteren {time}"
+  },
+  "outcome": {
+    "running": "Bezig",
+    "started": "Gestart",
+    "failed": "Mislukt",
+    "unconfirmed": "Geen antwoord",
+    "skippedDriving": "Overgeslagen: auto in gebruik",
+    "skippedTemperature": "Overgeslagen: mild weer",
+    "skippedAway": "Overgeslagen: auto niet op die plaats",
+    "missed": "Gemist"
+  },
+  "lastRun": {
+    "extraFailed": "{what} werkte niet"
+  },
+  "dashboard": {
+    "label": "Klimaat aan",
+    "add": "Voeg een schema toe om de auto voor te verwarmen"
+  },
+  "form": {
+    "status": "Status",
+    "enabled": "Ingeschakeld",
+    "when": "Wanneer",
+    "startTime": "Starttijd",
+    "starts": "Start",
+    "atSetTime": "Op een ingestelde tijd",
+    "beforeLeaving": "Voordat ik meestal vertrek",
+    "place": "Vertrek vanaf",
+    "lead": "Start voor vertrek",
+    "usuallyLeaves": "Vertrekt meestal van {place}: {times}. Draait alleen zolang de auto daar geparkeerd staat.",
+    "noRoutine": "Nog geen routine van {place}. De auto moet die plaats minstens 3 keer in de laatste 8 weken ongeveer op hetzelfde tijdstip op dezelfde weekdag verlaten. Tot die tijd draait dit schema niet.",
+    "name": "Naam (optioneel)",
+    "namePlaceholder": "bijv. Werk",
+    "repeat": "Herhalen",
+    "onceHint": "Geen dag gekozen: draait één keer en schakelt zichzelf daarna uit.",
+    "repeatsOn": "Herhaalt: {days}",
+    "climate": "Klimaat",
+    "condition": "Voorwaarde",
+    "onlyColdOrHot": "Alleen als het koud of warm is",
+    "onlyColdOrHotDesc": "Slaat milde dagen over, op basis van de buitentemperatuur van de auto uit de laatste 3 uur. Zonder recente meting kijkt het naar het weerbericht als de server dat heeft aangezet, en anders draait het gewoon.",
+    "colderThan": "Kouder dan ({unit})",
+    "warmerThan": "Warmer dan ({unit})",
+    "timingHint": "Start binnen een minuut na de ingestelde tijd. De auto doet tot 30 seconden over elke instelling, dus stoelverwarming en achterruitverwarming volgen kort daarna.",
+    "zoneHint": "Draait op de tijd van {zone}, waar dit schema is gemaakt.",
+    "validationCondition": "Vul minstens één buitentemperatuur in.",
+    "validationPlace": "Kies de plaats waar de auto vandaan vertrekt.",
+    "save": "Schema opslaan"
+  }
+}

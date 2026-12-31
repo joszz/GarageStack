@@ -1,0 +1,11 @@
+{
+  "title": "Tyres on the car",
+  "desc": "With the forecast on, a notification says when the coming week calls for winter tyres, and for summer tyres again in spring. Its Fitted button sets this for you.",
+  "unknown": "Not set",
+  "summer": "Summer tyres",
+  "winter": "Winter tyres",
+  "allSeason": "All-season tyres",
+  "logTitle": "Log a tyre swap under",
+  "logDesc": "Pressing Fitted on the notification adds a service to this maintenance item, at the odometer the car last reported.",
+  "logNone": "Nothing"
+}

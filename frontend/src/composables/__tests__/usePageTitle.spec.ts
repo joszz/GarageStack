@@ -3,8 +3,8 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import en from '@/locales/en.json'
-import nl from '@/locales/nl.json'
+import en from '@/locales/en'
+import nl from '@/locales/nl'
 import { usePageTitle } from '../usePageTitle'
 
 enableAutoUnmount(afterEach)

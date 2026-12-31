@@ -1,0 +1,38 @@
+{
+  "fee": {
+    "paid": "Payant",
+    "free": "Gratuit"
+  },
+  "parking": {
+    "title": "Parking",
+    "layer": "Parkings",
+    "layerDesc": "Parkings à étages, souterrains, parkings relais et parkings nommés, d'après OpenStreetMap. Les fenêtres affichent le tarif, la hauteur maximale et les places lorsqu'ils sont connus.",
+    "kind": {
+      "multiStorey": "À étages",
+      "underground": "Souterrain",
+      "surface": "En plein air"
+    },
+    "parkRide": "Parking relais",
+    "maxHeight": "Hauteur maximale {height}",
+    "capacity": "{count} places"
+  },
+  "carWash": {
+    "title": "Lavage auto",
+    "layer": "Stations de lavage",
+    "layerDesc": "Stations de lavage auto d'après OpenStreetMap.",
+    "selfService": "Libre-service",
+    "automated": "Automatique"
+  },
+  "air": {
+    "title": "Gonfleur",
+    "layer": "Gonfleurs",
+    "layerDesc": "Lieux pour gonfler vos pneus, dans les stations-service ou à part, d'après OpenStreetMap.",
+    "atFuelStation": "À la station-service"
+  },
+  "repair": {
+    "title": "Garage",
+    "layer": "Garages",
+    "layerDesc": "Ateliers de réparation auto et magasins de pneus d'après OpenStreetMap.",
+    "tyres": "Magasin de pneus"
+  }
+}

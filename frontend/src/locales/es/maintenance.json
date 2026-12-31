@@ -1,0 +1,73 @@
+{
+  "title": "Mantenimiento",
+  "subtitle": "Mantenga los elementos de servicio del coche, cada uno con un intervalo de distancia, un intervalo de tiempo o ambos, lo que ocurra primero. Un elemento está próximo a vencer al 90 % de su intervalo, y en ese momento se envía una notificación, y otra cuando ya está vencido. Registrar un servicio reinicia su intervalo, y su coste se suma debajo de los elementos.",
+  "addItem": "Añadir elemento",
+  "editItem": "Editar elemento",
+  "delete": "Eliminar",
+  "deleteHint": "Su historial de servicio también se elimina.",
+  "empty": "Aún no hay elementos de mantenimiento. Agregue uno para comenzar a rastrear los intervalos de servicio.",
+  "logService": "Registrar un servicio",
+  "history": "Historial de servicio",
+  "noHistory": "Aún no se ha registrado ningún historial de servicio",
+  "deleteLogEntry": "Eliminar entrada",
+  "confirmDelete": "¿Eliminar?",
+  "confirmDeleteLogEntryLabel": "Toque nuevamente para eliminar esta entrada",
+  "everyDistance": "Cada {distance}",
+  "everyMonths": "Cada {months} meses",
+  "or": "o",
+  "nextDueOdometer": "Próximo vencimiento",
+  "nextDueDate": "Próximo vencimiento",
+  "nextDue": "Próximo vencimiento: {when}",
+  "suggestions": {
+    "title": "Sugerencias",
+    "hint": "Sugerencias. El manual de servicio del auto indica cada cuánto corresponde hacer cada una.",
+    "tyreRotation": "Rotación de neumáticos",
+    "brakeFluid": "Líquido de frenos",
+    "cabinFilter": "Filtro de aire de la cabina",
+    "engineOil": "Cambio de aceite",
+    "airConditioning": "Servicio de aire acondicionado",
+    "wipers": "Escobillas del limpiaparabrisas",
+    "battery12v": "Revisión de la batería de 12 V",
+    "coolant": "Refrigerante"
+  },
+  "expectedAround": "Al ritmo que conduces: alrededor de {date}",
+  "startCounting": "Ábralo para registrar el último servicio y comenzar a contar.",
+  "intervalUsed": "Parte del intervalo que ha transcurrido",
+  "form": {
+    "name": "Nombre",
+    "namePlaceholder": "p. Cambio de aceite",
+    "notes": "Notas",
+    "intervalDistance": "Intervalo de distancia ({unit})",
+    "intervalMonths": "Intervalo de tiempo (meses)",
+    "intervalHint": "Establezca al menos un intervalo. Cuando ambos están configurados, el artículo vence lo que ocurra primero.",
+    "lastServiceDate": "Fecha del último servicio",
+    "lastServiceOdometer": "Odómetro del último servicio ({unit})",
+    "lastServiceHint": "Opcional. Déjelo en blanco si aún no se ha reparado.",
+    "save": "Guardar",
+    "validationNameRequired": "El nombre es obligatorio",
+    "validationIntervalRequired": "Establecer al menos un intervalo (distancia o tiempo)"
+  },
+  "logForm": {
+    "performedAt": "Fecha de servicio",
+    "odometer": "Odómetro ({unit})",
+    "cost": "Coste ({currency})",
+    "notes": "Notas",
+    "submit": "Servicio de registro"
+  },
+  "costs": {
+    "thisYear": "Gastado este año",
+    "lastYear": "El año pasado",
+    "allTime": "En total",
+    "hint": "Lo que suman los mantenimientos que registraste con un coste, por el año en que se hicieron."
+  },
+  "status": {
+    "unknown": "Aún no rastreado",
+    "ok": "OK",
+    "dueSoon": "Próximamente",
+    "overdue": "Vencido"
+  },
+  "dashboard": {
+    "allOk": "Todos los elementos de mantenimiento están actualizados",
+    "moreCount": "+{count} más"
+  }
+}

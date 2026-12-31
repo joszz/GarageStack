@@ -1,0 +1,21 @@
+{
+  "title": "Temperature history",
+  "open": "{place}: {reading}. Show temperature history",
+  "nowTitle": "Now",
+  "warmerInside": "Warmer inside than outside",
+  "colderInside": "Colder inside than outside",
+  "curveTitle": "Last {hours} hours",
+  "curveDesc": "Inside and outside, averaged per half hour. While the car sleeps it reports nothing, so the line runs straight to its next reading.",
+  "curveNoData": "No temperatures reported in the last {hours} hours.",
+  "monthTitle": "Last {days} days",
+  "monthDesc": "The coldest and the warmest it got outside each day, as the car measured it. In the sun it reads higher than the weather report.",
+  "monthNoData": "No outside temperatures reported in the last {days} days.",
+  "warmest": "Warmest outside",
+  "coldest": "Coldest outside",
+  "ice": "Ice possible ({degrees})",
+  "warmestOn": "Warmest outside, on {date}",
+  "coldestOn": "Coldest outside, on {date}",
+  "warmestInsideOn": "Warmest inside, on {date}",
+  "freezingDays": "Days with {degrees} or colder outside",
+  "days": "{count} day | {count} days"
+}

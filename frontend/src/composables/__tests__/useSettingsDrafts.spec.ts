@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { ApiError } from '@/services/apiCore'
 import { provideSettingsDrafts, useSettingsDraft } from '../useSettingsDrafts'
 

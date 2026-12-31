@@ -1,0 +1,62 @@
+{
+  "runs": "{n} vez | {n} vezes",
+  "typical": "Normalmente",
+  "typicalHint": "A viagem do meio: uma presa no trânsito não a altera.",
+  "usually": "Normalmente {distance}",
+  "fastest": "Mais rápida",
+  "slowest": "Mais lenta",
+  "distance": "Distância",
+  "consumption": "Consumo",
+  "consumptionHint": "Nas viagens em que o carro informou o consumo.",
+  "bothWays": "Ida e volta",
+  "oneWay": "Só ida",
+  "lastDriven": "Última vez {date}",
+  "noRuns": "Ainda não há viagens entre estes dois extremos. Aparecem aqui quando o carro fizer o trajeto, ou com um raio maior.",
+  "edit": "Editar rota",
+  "save": "Salvar como rota",
+  "saveHint": "Salve onde esta viagem começou e terminou, para comparar cada viagem entre eles.",
+  "runOf": "Rota: {name}",
+  "runOfHint": "Esta viagem faz parte de uma rota favorita. Mude o nome ou o raio, ou remova-a.",
+  "defaultName": "{from} para {to}",
+  "chart": {
+    "duration": "Tempo por viagem",
+    "consumption": "Consumo por viagem"
+  },
+  "form": {
+    "saveTitle": "Salvar como rota",
+    "editTitle": "Editar rota",
+    "name": "Nome",
+    "namePlaceholder": "ex. Casa para o escritório",
+    "nameRequired": "Dê um nome à rota.",
+    "radius": "Raio",
+    "radiusHint": "A que distância de cada extremo uma viagem pode começar ou terminar e ainda contar.",
+    "bothWaysDesc": "A volta também conta.",
+    "notify": "Avisar ao terminar",
+    "notifyDesc": "Uma notificação após cada viagem, com quanto levou comparado ao normal.",
+    "remove": "Remover",
+    "confirmRemove": "Remover?",
+    "removeHint": "As viagens continuam no registro.",
+    "save": "Salvar"
+  },
+  "card": {
+    "none": "Ainda não há rotas",
+    "add": "Salve uma a partir de uma viagem do registro",
+    "range": {
+      "covers": "A autonomia basta",
+      "chargeFirst": "Carregue antes",
+      "needsFuel": "Precisa de combustível também",
+      "refuelFirst": "Abasteça antes"
+    }
+  },
+  "filter": {
+    "label": "Rota favorita",
+    "all": "Todas as viagens",
+    "tripLogDesc": "Mostra só as viagens de uma rota favorita. Os totais continuam contando todas.",
+    "mapDesc": "Desenha só as viagens de uma rota favorita.",
+    "empty": "Nenhuma viagem desta rota neste período."
+  },
+  "summary": {
+    "title": "Rota favorita",
+    "open": "Os números e o tempo de cada viagem"
+  }
+}

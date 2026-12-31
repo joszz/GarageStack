@@ -1,0 +1,289 @@
+{
+  "tabs": {
+    "label": "Settings categories",
+    "general": "General",
+    "vehicle": "Vehicle",
+    "map": "Map",
+    "phone": "Phone GPS",
+    "phoneShort": "Phone GPS",
+    "notifications": "Notifications",
+    "data": "Data & API"
+  },
+  "title": "Settings",
+  "theme": {
+    "title": "Appearance",
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "desc": "System follows the light or dark setting of this device."
+  },
+  "phoneNavigation": {
+    "label": "Phone navigation",
+    "menu": "Menu button",
+    "bar": "Bottom bar",
+    "desc": "On a phone, open the menu from the button in the top bar, or use a bar along the bottom with the main pages and More. A larger screen always has the menu beside the page."
+  },
+  "language": {
+    "title": "Language",
+    "desc": "The language GarageStack is shown in. Push notifications use the language set on the server."
+  },
+  "cards": {
+    "fuelLevel": "Fuel Level",
+    "fuelRange": "Fuel Range",
+    "evBattery": "EV Battery",
+    "electricRange": "Electric Range",
+    "charging": "Charging",
+    "odometer": "Odometer",
+    "battery12v": "12V Battery",
+    "doors": "Doors",
+    "windows": "Windows",
+    "sunRoof": "Sunroof",
+    "climate": "Climate",
+    "hvBattery": "HV Battery",
+    "findMyCar": "Find My Car",
+    "lights": "Lights",
+    "efficiencyDistance": "Daily Distance",
+    "efficiencyEnergy": "Daily Energy",
+    "efficiencyCharge": "Distance Since Charge",
+    "efficiencySinceCharge": "Efficiency Since Charge",
+    "efficiencyRatio": "Efficiency Today",
+    "speed": "Speed",
+    "topSpeed": "Top Speed",
+    "activeTrip": "Active Trip",
+    "remainingCharge": "Charge Time",
+    "chargingSession": "Charging Session",
+    "batteryHeating": "Battery Heating",
+    "maintenance": "Maintenance",
+    "rdw": "APK & recalls",
+    "climateSchedule": "Next climate start",
+    "favouriteRoutes": "Favourite route"
+  },
+  "carModel": {
+    "title": "Car model",
+    "desc": "Which car the dashboard and the map draw.",
+    "classic": "Classic",
+    "mg4": "MG4",
+    "mg5": "MG5",
+    "hs": "MG HS",
+    "zsEv": "MG ZS EV",
+    "cyberster": "MG Cyberster"
+  },
+  "carColor": {
+    "title": "Car colour",
+    "desc": "How the car is drawn on the dashboard and the map.",
+    "orange": "Orange",
+    "red": "Red",
+    "blue": "Blue",
+    "silver": "Silver",
+    "white": "Pearl white",
+    "anthracite": "Anthracite",
+    "black": "Black",
+    "green": "Green",
+    "custom": "Your own colours",
+    "primary": "Primary colour",
+    "secondary": "Secondary colour"
+  },
+  "device": {
+    "title": "This device"
+  },
+  "phoneGps": {
+    "label": "Record GPS during drives",
+    "desc": "Sends this phone's location to GarageStack while the app is open on screen, to fill in the gaps between the car's own positions in its trips. Only while GarageStack is in front: a navigation app on top stops it. Positions are kept 30 days.",
+    "needsScreen": "Needs the screen kept on, so the app stays on screen during the drive.",
+    "denied": "Location access is blocked for GarageStack. Allow it in the phone's settings, then switch this on again.",
+    "recording": "Recording the phone's position."
+  },
+  "keepScreenOn": {
+    "label": "Keep the screen on",
+    "desc": "Stops the screen from dimming or locking while the app is open, for a phone in a holder or a tablet on the wall. Uses more battery."
+  },
+  "dashboard": {
+    "cardInfoIcons": "Show info icons",
+    "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
+    "mapBackdrop": "Map behind the dashboard",
+    "mapBackdropDesc": "Shows the car's map across the whole dashboard, with the cards over it and the car parked where the location card was. Phones keep the location card.",
+    "temperatures": "Temperatures on the overview",
+    "temperaturesDesc": "Shows the temperature inside and outside beside the drawn car, when the car reports them."
+  },
+  "map": {
+    "placeNames": "Show place names",
+    "placeNamesDesc": "Name trips after the cities they ran between and show the street the car is parked in. Off lists trips by date and sends no coordinates to the geocoder.",
+    "colorful": "Colourful maps",
+    "colorfulDesc": "Show every map in full colour. Off matches the maps to the dark or light theme."
+  },
+  "vehicleType": {
+    "title": "Vehicle type",
+    "desc": "The gateway reports {type}. Choose another type only if that is wrong: the dashboard cards, notifications and units on offer follow it.",
+    "notDetected": "Not detected yet: the gateway reports it once it runs. Until then, choose the type here.",
+    "auto": "Auto (use detected)",
+    "hev": "HEV (Hybrid, no plug)",
+    "phev": "PHEV (Plug-in Hybrid)",
+    "bev": "BEV (Full Electric)"
+  },
+  "drafts": {
+    "save": "Save",
+    "undo": "Undo changes",
+    "saved": "Saved."
+  },
+  "autoLock": {
+    "label": "Lock when left unlocked",
+    "desc": "The car does not lock itself when you walk away. GarageStack locks it once the car has reported itself unlocked for 5 minutes after parking, with every door, the boot and the bonnet closed. Once per parking, and a notification says it did, or that it could not.",
+    "whenLabel": "When to lock",
+    "whenDesc": "The car reports its locks for about 10 minutes after the engine stops, and then not until it next wakes.",
+    "delay": "Wait after parking",
+    "noDelay": "No extra wait",
+    "delayMinutes": "{n} minute | {n} minutes",
+    "delayHint": "Past about 10 minutes it locks on the last state the car reported. If you locked it yourself in the meantime, the lock changes nothing.",
+    "usePhone": "Also lock when my phone walks away",
+    "usePhoneDesc": "Locks as soon as a phone that was at the car is further away than the distance below, without waiting 5 minutes. While a phone is at the car (within 30 m), it does not lock, so you are not locked in while you sit in it; a phone no longer counts once it sends no position for 15 minutes through Dawarich, or for 3 minutes from the app. Needs Phone GPS from the app (open on screen) or a Dawarich tracker linked to this car.",
+    "phoneDistance": "Distance from the car",
+    "trigger": {
+      "polls": "the car kept reporting itself unlocked",
+      "phone": "your phone moved away from it"
+    },
+    "lastRun": {
+      "locked": "Last locked on {time}, because {how}.",
+      "failed": "Tried to lock on {time}, because {how}, but the car refused.",
+      "noAnswer": "Tried to lock on {time}, because {how}, but the car did not answer."
+    }
+  },
+  "vehicleSettings": {
+    "title": "Settings for {car}",
+    "desc": "This car's name in the app, and its own battery size, tyre pressures, warning levels and how long climate runs. Leave a field empty for the default, shown greyed out. The dashboard colours and the notifications follow them.",
+    "noDefault": "Not set",
+    "fields": {
+      "name": "Name",
+      "hvBatteryCapacityKwh": "Battery capacity (kWh)",
+      "tyreLowBar": "Low tyre pressure ({unit})",
+      "tyreGoodBar": "Good tyre pressure ({unit})",
+      "tyreHighBar": "High tyre pressure ({unit})",
+      "tyreDropBar": "Slow puncture margin ({unit})",
+      "auxBatteryLowVolt": "Low 12V battery (V)",
+      "lowFuelPercent": "Low fuel (%)",
+      "lowEvPercent": "Low charge (%)",
+      "climateRunMinutes": "Climate run (minutes)"
+    }
+  },
+  "licensePlate": {
+    "title": "Licence plate",
+    "desc": "The car's Dutch licence plate, for the APK date, recalls and insurance the RDW has on record. Only the plate is sent to the RDW.",
+    "label": "Licence plate",
+    "placeholder": "AB-123-C",
+    "clear": "Remove"
+  },
+  "powerTailgate": {
+    "label": "Power tailgate",
+    "desc": "Switch this on if the car's boot opens and closes by itself. The Doors card can then open and close it, instead of only unlocking it. It starts on when the car reports a power tailgate. A car without a power tailgate refuses the command."
+  },
+  "steeringWheelHeating": {
+    "label": "Steering wheel heating",
+    "desc": "Switch this off if the car has no heated steering wheel, or MG can't switch it remotely. The climate controls then leave out its switch. It starts on unless the car reports it has none. A car without it refuses the command."
+  },
+  "sunroof": {
+    "label": "Sunroof",
+    "desc": "Switch this on if the car has a sunroof or a glass roof. The car is then drawn with one, and the Sunroof card can show whether it's open. It starts on unless the car reports it has none."
+  },
+  "commutePlaces": {
+    "title": "Places",
+    "desc": "Save home, work and the other places you go to often. Trips between home and work are marked as commutes, a trip to or from another place takes the purpose you choose for it, and a place can notify you when the car arrives or leaves. In the trip log, a trip's start or end can be saved as a place too.",
+    "edit": "Edit places"
+  },
+  "units": {
+    "title": "Language, region and units",
+    "auto": "Automatic: {value}",
+    "region": "Region",
+    "regionDesc": "Sets the date order, and the clock and units left on automatic.",
+    "clock": "Clock",
+    "clockDesc": "How times of day are written.",
+    "currency": "Currency",
+    "currencyDesc": "What maintenance costs are shown in. Changing it relabels the amounts; it does not convert them.",
+    "clockOptions": {
+      "h23": "24-hour ({example})",
+      "h12": "12-hour ({example})"
+    },
+    "distance": "Distance and speed",
+    "distanceDesc": "Used for distances, the odometer and speed.",
+    "energyConsumption": "Energy consumption",
+    "energyConsumptionDesc": "Used for efficiency figures.",
+    "temperature": "Temperature",
+    "temperatureDesc": "Used for the climate control and its schedules.",
+    "pressure": "Tyre pressure",
+    "pressureDesc": "Used for the tyre readings and their warning limits.",
+    "fuelConsumption": "Fuel consumption",
+    "fuelConsumptionDesc": "Used for fuel economy. Fuel used is counted in the same gallon.",
+    "options": {
+      "km": "Kilometres (km, km/h)",
+      "mi": "Miles (mi, mph)",
+      "whPerKm": "Wh/km",
+      "whPerMi": "Wh/mi",
+      "kwhPer100Km": "kWh/100 km",
+      "kwhPer100Mi": "kWh/100 mi",
+      "kmPerKwh": "km/kWh",
+      "miPerKwh": "mi/kWh",
+      "celsius": "Celsius (°C)",
+      "fahrenheit": "Fahrenheit (°F)",
+      "bar": "bar",
+      "psi": "psi",
+      "kpa": "kPa",
+      "l100km": "L/100 km",
+      "mpgUk": "mpg (UK gallon)",
+      "mpgUs": "mpg (US gallon)"
+    }
+  },
+  "apiTokens": {
+    "title": "API tokens",
+    "desc": "Let a script, a dashboard or a watch read GarageStack's data without signing in. A token reads as your account and can only read: it cannot send commands or change anything. Send it as the header \"Authorization: Bearer\" followed by the token.",
+    "nameLabel": "Token name",
+    "namePlaceholder": "Name, e.g. Home Assistant",
+    "create": "Create token",
+    "copyNow": "Copy this token now: it is not shown again.",
+    "newToken": "New API token",
+    "none": "No tokens yet.",
+    "createdAt": "made {date}",
+    "lastUsed": "last used {date}",
+    "neverUsed": "never used",
+    "revoke": "Revoke",
+    "confirmRevoke": "Revoke?",
+    "revokeNamed": "Revoke {name}",
+    "confirmRevokeNamed": "Revoke {name}? Tap again to confirm",
+    "reference": "API reference",
+    "mcpDesc": "An AI assistant, such as Open WebUI on a local model or Claude Code, can answer questions about the car through GarageStack's MCP server: give it this address and a token. It reads trips with their routes and positions, so think about where the model runs.",
+    "mcpHelp": "How to set it up",
+    "mcpAddress": "MCP server address"
+  },
+  "calendarFeed": {
+    "title": "Calendar feed",
+    "desc": "Subscribe to the APK expiry date, maintenance due dates, your reminders and the next two weeks of climate schedules in any calendar app. The link opens this calendar and nothing else, but anyone who has it can read those dates.",
+    "create": "Make a calendar link",
+    "copyNow": "Copy this link now: it is not shown again. Your calendar app fetches it by itself every few hours.",
+    "link": "Calendar link",
+    "subscribe": "Add to calendar",
+    "active": "A calendar link is active",
+    "createdAt": "made {date}",
+    "lastUsed": "last fetched {date}",
+    "neverUsed": "not fetched yet",
+    "replace": "New link",
+    "confirmReplace": "Replace?",
+    "replaceHint": "The old link stops working.",
+    "stop": "Stop",
+    "confirmStop": "Stop?"
+  },
+  "export": {
+    "title": "Your data",
+    "desc": "Everything GarageStack keeps, in one zip: per car its trips, maintenance, reminders, schedules, places and every telemetry reading, and your notifications and settings. Telemetry comes as a CSV file a spreadsheet opens, the rest as JSON. A big history takes a moment to gather.",
+    "download": "Download everything"
+  },
+  "tripLogExport": {
+    "title": "Trip log",
+    "desc": "A month or a year of trips as a spreadsheet, with the addresses and odometer readings of every trip, in the columns of a Dutch rittenregistratie. Hidden trips are left out. Addresses not looked up yet are looked up first, which can take a while for a whole year. The log is only as complete as what the car reported: check it before you rely on it.",
+    "download": "Download CSV",
+    "lookingUp": "Looking up addresses: {n} trip to go | Looking up addresses: {n} trips to go",
+    "empty": "No trips in this period."
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "desc": "For a bug report: the version, which parts are switched on and healthy, per car its model and type, the last 7 days of readings, and the warnings and errors of the last 7 days from the logs. VINs, licence plates, positions, email and IP addresses and web addresses are taken out, and trips, places and settings are left out. Look it over before you share it.",
+    "download": "Download diagnostics"
+  }
+}

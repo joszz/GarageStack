@@ -1,0 +1,13 @@
+{
+  "install": {
+    "title": "GarageStack installeren",
+    "description": "Voeg GarageStack toe aan je startscherm voor de beste ervaring.",
+    "iconAlt": "GarageStack app-icoon",
+    "featureQuickStart": "Met één tik open vanaf je startscherm",
+    "featureNotifications": "Pushmeldingen voor voertuigevents",
+    "featureNative": "Volledig scherm, native app-gevoel",
+    "install": "App installeren",
+    "notNow": "Niet nu",
+    "neverShow": "Niet meer tonen"
+  }
+}

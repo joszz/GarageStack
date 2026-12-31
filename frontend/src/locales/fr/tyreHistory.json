@@ -1,0 +1,11 @@
+{
+  "title": "Historique des pneus",
+  "open": "{position} : {reading}. Afficher l'historique des pneus",
+  "chartDesc": "Pression moyenne quotidienne de chaque pneu sur les 30 derniers jours.",
+  "trendTitle": "Par rapport aux autres pneus",
+  "trendDesc": "Sur les {days} derniers jours. La météo fait monter et descendre les quatre pneus ensemble : un pneu qui décroche par rapport aux autres perd de l'air. Un retard de {drop} ou plus est signalé comme une possible crevaison lente.",
+  "losing": "Perd de l'air",
+  "keepingUp": "Suit les autres",
+  "noTrend": "Pas assez de relevés pour l'instant : la tendance exige une semaine où les quatre pneus ont transmis des données.",
+  "noData": "Aucune pression des pneus signalée ces 30 derniers jours."
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Registros",
+  "subtitle": "Las entradas de los archivos de registro de la API y del trabajador, las más nuevas primero, las más antiguas se cargan a medida que se desplaza. Los archivos permanecen en el servidor, uno por día.",
+  "source": "Fuente",
+  "sources": {
+    "all": "Todos",
+    "api": "API",
+    "worker": "Trabajador"
+  },
+  "level": "Nivel más bajo mostrado",
+  "fromLevel": "{level} y superiores",
+  "levels": {
+    "Verbose": "Detallado",
+    "Debug": "Depuración",
+    "Information": "Información",
+    "Warning": "Advertencia",
+    "Error": "Error",
+    "Fatal": "Fatal"
+  },
+  "search": "Buscar en las entradas",
+  "searchPlaceholder": "Buscar en",
+  "refresh": "Actualizar",
+  "live": "En vivo",
+  "empty": "No hay entradas que coincidan.",
+  "loadingOlder": "Cargando entradas más antiguas",
+  "end": "No hay entradas más antiguas en los archivos de registro.",
+  "workerMissing": "Los archivos de registro del trabajador no son visibles aquí: configure WORKER_LOG_DIRECTORY en la carpeta en la que se encuentran (consulte CONFIGURATION.md).",
+  "exception": "Excepción"
+}

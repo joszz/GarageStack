@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { commandReasonKey, commandReasonText } from '@/utils/commandReason'
 
 // The gateway's answers as it publishes them, after "Failed: ".

@@ -1,0 +1,19 @@
+{
+  "dashboard": "Painel",
+  "statistics": "Estatísticas",
+  "map": "Mapa",
+  "tripLog": "Registro de viagens",
+  "chargeHistory": "Histórico de carregamento",
+  "planner": "Planejador",
+  "logs": "Logs",
+  "menuLabel": "Menu",
+  "mainLabel": "Principal",
+  "more": "Mais",
+  "bar": {
+    "dashboard": "Painel",
+    "statistics": "Estatísticas",
+    "map": "Mapa",
+    "tripLog": "Viagens"
+  },
+  "vehicle": "Carro"
+}

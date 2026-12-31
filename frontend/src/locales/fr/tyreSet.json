@@ -1,0 +1,11 @@
+{
+  "title": "Pneus de la voiture",
+  "desc": "Avec la prévision activée, une notification indique quand la semaine à venir demande des pneus hiver, puis des pneus été au printemps. Son bouton Montés règle cela pour vous.",
+  "unknown": "Non défini",
+  "summer": "Pneus été",
+  "winter": "Pneus hiver",
+  "allSeason": "Pneus toutes saisons",
+  "logTitle": "Consigner un changement de pneus dans",
+  "logDesc": "Appuyer sur Montés dans la notification ajoute une intervention à cet élément d'entretien, au kilométrage que la voiture a communiqué en dernier.",
+  "logNone": "Rien"
+}

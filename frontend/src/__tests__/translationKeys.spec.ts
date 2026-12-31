@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 
 // A text that is asked for by a key nobody wrote shows the key itself, and the type check does not
 // see it: t() takes any string. The locale files are held to the same keys by their type, so

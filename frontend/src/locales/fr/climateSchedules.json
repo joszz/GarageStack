@@ -1,0 +1,78 @@
+{
+  "title": "Programmations de la climatisation",
+  "subtitle": "Chauffez ou rafraîchissez la voiture avant de partir. Les programmations s'exécutent sur le serveur GarageStack, votre téléphone peut donc rester éteint. Une programmation peut ne s'exécuter que par temps froid ou chaud, d'après la température extérieure de la voiture. Une notification 15 minutes avant permet d'ignorer cette exécution, une autre indique si la voiture a lancé la climatisation, et une exécution que le serveur constate en retard de plus de 10 minutes est ignorée.",
+  "addSchedule": "Ajouter une programmation",
+  "editSchedule": "Modifier la programmation",
+  "delete": "Supprimer",
+  "confirmDelete": "Supprimer ?",
+  "empty": "Aucune programmation pour l'instant. Ajoutez-en une pour retrouver la voiture prête à votre départ.",
+  "off": "Désactivée",
+  "notPlanned": "Rien de prévu",
+  "nextRun": "Prochaine : {when}",
+  "skip": "Ignorer",
+  "skipLabel": "Ignorer {when} : {name}",
+  "skipped": "Ignorée : {when}",
+  "undoSkip": "Annuler",
+  "undoSkipLabel": "Ne plus ignorer {when} : {name}",
+  "seatHeating": "Sièges chauffants",
+  "beforeLeaving": "{minutes} min avant de quitter {place}",
+  "beforeLeavingSomewhere": "{minutes} min avant le départ",
+  "activeCount": "Aucune active | 1 active | {n} actives",
+  "days": {
+    "once": "Une fois",
+    "everyDay": "Tous les jours",
+    "weekdays": "En semaine",
+    "weekend": "Week-end"
+  },
+  "when": {
+    "today": "Aujourd'hui {time}",
+    "tomorrow": "Demain {time}",
+    "yesterday": "Hier {time}"
+  },
+  "outcome": {
+    "running": "En cours",
+    "started": "Lancée",
+    "failed": "Échec",
+    "unconfirmed": "Sans réponse",
+    "skippedDriving": "Ignorée : voiture en route",
+    "skippedTemperature": "Ignorée : temps doux",
+    "skippedAway": "Ignorée : voiture absente du lieu",
+    "missed": "Manquée"
+  },
+  "lastRun": {
+    "extraFailed": "{what} n'a pas fonctionné"
+  },
+  "dashboard": {
+    "label": "Clim. activée",
+    "add": "Ajoutez une programmation pour chauffer la voiture avant de partir"
+  },
+  "form": {
+    "status": "État",
+    "enabled": "Activée",
+    "when": "Quand",
+    "startTime": "Heure de début",
+    "starts": "Démarre",
+    "atSetTime": "À une heure fixe",
+    "beforeLeaving": "Avant mon départ habituel",
+    "place": "Départ de",
+    "lead": "Démarrer avant le départ",
+    "usuallyLeaves": "Part habituellement de {place} : {times}. Ne s'exécute que si la voiture y est garée.",
+    "noRoutine": "Pas encore d'habitude de départ de {place}. La voiture doit en partir à peu près à la même heure le même jour de la semaine, au moins 3 fois ces 8 dernières semaines. D'ici là, cette programmation ne s'exécute pas.",
+    "name": "Nom (facultatif)",
+    "namePlaceholder": "ex. : travail",
+    "repeat": "Répéter",
+    "onceHint": "Aucun jour choisi : s'exécute une fois, puis se désactive.",
+    "repeatsOn": "Répétée : {days}",
+    "climate": "Climatisation",
+    "condition": "Condition",
+    "onlyColdOrHot": "Seulement par temps froid ou chaud",
+    "onlyColdOrHotDesc": "Ignore les jours doux, d'après la température extérieure relevée par la voiture ces 3 dernières heures. Sans relevé récent, elle se fie aux prévisions météo si le serveur les a activées, et s'exécute quand même sinon.",
+    "colderThan": "Plus froid que ({unit})",
+    "warmerThan": "Plus chaud que ({unit})",
+    "timingHint": "Démarre à la minute près de l'heure fixée. La voiture met jusqu'à 30 secondes par réglage, les sièges chauffants et le dégivrage suivent donc peu après.",
+    "zoneHint": "S'exécute à l'heure de {zone}, où cette programmation a été créée.",
+    "validationCondition": "Indiquez au moins une température extérieure.",
+    "validationPlace": "Choisissez le lieu de départ de la voiture.",
+    "save": "Enregistrer la programmation"
+  }
+}

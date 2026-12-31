@@ -1,0 +1,24 @@
+{
+  "title": "GPS del teléfono (Dawarich)",
+  "privacy": "Las posiciones del teléfono solo se guardan cuando forman parte de un viaje del coche. Las demás se descartan.",
+  "status": {
+    "ok": "Dawarich está conectado.",
+    "badKey": "Dawarich rechazó la clave API. Revisa la configuración del servidor.",
+    "unreachable": "No se pudo acceder a Dawarich o la respuesta no es compatible.",
+    "disabled": "Dawarich no está configurado."
+  },
+  "refresh": "Actualizar conexión y rastreadores",
+  "trackers": "Rastreadores vinculados (última actividad)",
+  "choose": "Elige o escribe rastreadores",
+  "none": "No se encontraron rastreadores identificables recientemente. Escribe un ID de rastreador y pulsa Intro.",
+  "noResults": "No hay rastreadores coincidentes.",
+  "linkHint": "Solo viajes nuevos. Un rastreador que no aparece en la lista se puede escribir por su ID. Quita todos los rastreadores para desactivar. El teléfono debe seguir al coche; solo se usa un rastreador por viaje.",
+  "save": "Guardar rastreadores",
+  "saved": "Vínculos guardados.",
+  "from": "Completar desde",
+  "backfillHint": "Pone en cola viajes anteriores hasta ahora. Omite viajes editados o ya completados. El proceso se realiza gradualmente en segundo plano.",
+  "backfill": "Poner en cola",
+  "queued": "Solicitud en cola. Las rutas se actualizarán al procesar los viajes.",
+  "phonePoints": "GPS del teléfono (puntos morados)",
+  "fused": "Completado con GPS del teléfono"
+}

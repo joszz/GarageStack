@@ -1,0 +1,24 @@
+{
+  "title": "Telefoon-GPS (Dawarich)",
+  "privacy": "Telefoonposities worden alleen opgeslagen als ze deel worden van een autorit. Andere posities worden weggegooid.",
+  "status": {
+    "ok": "Dawarich is verbonden.",
+    "badKey": "Dawarich heeft de API-sleutel geweigerd. Controleer de serverconfiguratie.",
+    "unreachable": "Dawarich is niet bereikbaar of gaf een niet-ondersteund antwoord.",
+    "disabled": "Dawarich is niet ingesteld."
+  },
+  "refresh": "Verbinding en trackers vernieuwen",
+  "trackers": "Gekoppelde telefoontrackers (laatst gezien)",
+  "choose": "Kies of typ telefoontrackers",
+  "none": "Onlangs geen herkenbare trackers gevonden. Typ een tracker-ID en druk op Enter.",
+  "noResults": "Geen overeenkomende trackers.",
+  "linkHint": "Alleen nieuwe ritten. Een tracker die niet in de lijst staat, typ je in met zijn ID. Verwijder alle trackers om uit te schakelen. De telefoon moet de auto volgen; per rit wordt slechts een passende tracker gebruikt.",
+  "save": "Trackers opslaan",
+  "saved": "Trackerkoppelingen opgeslagen.",
+  "from": "Aanvullen vanaf",
+  "backfillHint": "Zet oudere ritten tot nu in de wachtrij. Bewerkte en al aangevulde ritten worden overgeslagen. Verwerking gebeurt geleidelijk op de achtergrond.",
+  "backfill": "Aanvullen inplannen",
+  "queued": "Aanvullen ingepland. Routes worden bijgewerkt zodra de ritten zijn verwerkt.",
+  "phonePoints": "Telefoon-GPS (paarse stippen)",
+  "fused": "Aangevuld met telefoon-GPS"
+}

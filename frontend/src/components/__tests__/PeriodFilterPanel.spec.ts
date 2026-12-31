@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import PeriodFilterPanel from '../PeriodFilterPanel.vue'
 import { CHARGE_HISTORY_PERIOD, presetPeriod, type Period } from '@/utils/period'
 import { InlineTeleport } from '@/__tests__/inlineTeleport'

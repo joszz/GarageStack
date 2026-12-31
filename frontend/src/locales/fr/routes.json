@@ -1,0 +1,62 @@
+{
+  "runs": "{n} parcours | {n} parcours",
+  "typical": "Habituel",
+  "typicalHint": "Le parcours médian : un trajet bloqué dans un embouteillage ne le fait pas bouger.",
+  "usually": "Habituellement {distance}",
+  "fastest": "Le plus rapide",
+  "slowest": "Le plus lent",
+  "distance": "Distance",
+  "consumption": "Consommation",
+  "consumptionHint": "Sur les parcours pour lesquels la voiture a relevé sa consommation.",
+  "bothWays": "Aller-retour",
+  "oneWay": "Aller simple",
+  "lastDriven": "Dernier trajet le {date}",
+  "noRuns": "Aucun trajet entre ces deux extrémités pour l'instant. Les parcours s'affichent ici dès que la voiture l'emprunte, ou avec un rayon plus large.",
+  "edit": "Modifier l'itinéraire",
+  "save": "Enregistrer comme itinéraire",
+  "saveHint": "Enregistrez le départ et l'arrivée de ce trajet pour comparer tous les trajets entre les deux.",
+  "runOf": "Itinéraire : {name}",
+  "runOfHint": "Ce trajet est un parcours d'un itinéraire favori. Renommez-le, changez son rayon ou supprimez-le.",
+  "defaultName": "{from} à {to}",
+  "chart": {
+    "duration": "Durée par parcours",
+    "consumption": "Consommation par parcours"
+  },
+  "form": {
+    "saveTitle": "Enregistrer comme itinéraire",
+    "editTitle": "Modifier l'itinéraire",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. Maison au bureau",
+    "nameRequired": "Donnez un nom à l'itinéraire.",
+    "radius": "Rayon",
+    "radiusHint": "À quelle distance de l'une ou l'autre extrémité un trajet peut démarrer ou s'arrêter et compter quand même.",
+    "bothWaysDesc": "Le trajet retour compte aussi comme un parcours.",
+    "notify": "Notifier à l'arrivée",
+    "notifyDesc": "Une notification après chaque parcours, avec sa durée par rapport à la durée habituelle.",
+    "remove": "Supprimer",
+    "confirmRemove": "Supprimer ?",
+    "removeHint": "Les trajets restent dans le journal des trajets.",
+    "save": "Enregistrer"
+  },
+  "card": {
+    "none": "Aucun itinéraire pour l'instant",
+    "add": "Enregistrez-en un depuis un trajet du journal des trajets",
+    "range": {
+      "covers": "L'autonomie suffit",
+      "chargeFirst": "Recharger d'abord",
+      "needsFuel": "Du carburant aussi",
+      "refuelFirst": "Faire le plein d'abord"
+    }
+  },
+  "filter": {
+    "label": "Itinéraire favori",
+    "all": "Tous les trajets",
+    "tripLogDesc": "Liste uniquement les parcours d'un itinéraire favori. Les totaux comptent toujours tous les trajets.",
+    "mapDesc": "Trace uniquement les parcours d'un itinéraire favori.",
+    "empty": "Aucun parcours de cet itinéraire sur cette période."
+  },
+  "summary": {
+    "title": "Itinéraire favori",
+    "open": "Ses chiffres et la durée de chaque parcours"
+  }
+}

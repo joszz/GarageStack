@@ -1,0 +1,16 @@
+{
+  "open": "{level}: {reading}. Toon verloop",
+  "nowTitle": "Nu",
+  "fuel": {
+    "title": "Verloop brandstof",
+    "chartDesc": "Het gemiddelde niveau van de tank per dag, over de afgelopen {days} dagen.",
+    "noData": "Geen brandstofniveau gemeld in de afgelopen {days} dagen.",
+    "usageDesc": "Verbruikte brandstof per dag, volgens de eigen teller van de boordcomputer."
+  },
+  "battery": {
+    "title": "Verloop accu",
+    "chartDesc": "Het gemiddelde laadniveau van de accu per dag, over de afgelopen {days} dagen.",
+    "noData": "Geen accuniveau gemeld in de afgelopen {days} dagen.",
+    "usageDesc": "Energie uit de accu per dag, volgens de eigen teller van de boordcomputer, of volgens het accuniveau bij een auto zonder teller."
+  }
+}

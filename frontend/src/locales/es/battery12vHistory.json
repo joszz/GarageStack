@@ -1,0 +1,15 @@
+{
+  "title": "Batería de 12V",
+  "chartDesc": "Dónde reposó la batería de 12V cada día del último mes: su lectura más baja con el coche aparcado. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera.",
+  "noData": "Aún no hay lecturas de 12V aparcado en el último mes.",
+  "monthTitle": "Último mes",
+  "lowest": "Mínima, el {date}",
+  "belowWarning": "Días por debajo de {volts}",
+  "days": "{count} día | {count} días",
+  "trend": {
+    "steady": "Se mantiene estable",
+    "dropping": "Bajando",
+    "rising": "Subiendo"
+  },
+  "guide": "Aparcada, una batería de 12V sana reposa entre unos 12,4 y 12,8 V; 12,2 V es aproximadamente media carga y por debajo de 12,0 V es baja. Una noche fría puede restarle una décima. Conviene revisar una batería que no deja de bajar o que reposa baja noche tras noche."
+}

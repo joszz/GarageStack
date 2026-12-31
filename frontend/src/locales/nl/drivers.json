@@ -1,0 +1,30 @@
+{
+  "title": "Bestuurders",
+  "settingDesc": "Noem wie de auto rijdt en welke telefoons ze bij zich hebben, zodat het ritoverzicht toont wie elke rit reed.",
+  "manage": "Bestuurders bewerken",
+  "intro": "Een rit waarin de telefoon van een bestuurder zat, betekent dat hij die reed. Als de telefoons van twee bestuurders aan boord waren, vraagt het ritoverzicht wie reed. Telefoons komen van de telefoon-GPS in de app en van gekoppelde Dawarich-trackers.",
+  "unknownHint": "Wanneer de telefoon van elke bestuurder tijdens het rijden van de auto van een andere plek rapporteerde, verschijnt hierover een melding. Hiervoor zijn telefoons nodig die altijd rapporteren, zoals een Dawarich-tracker: telefoon-GPS in de app rapporteert alleen zolang de app open is.",
+  "empty": "Nog geen bestuurders.",
+  "add": "Bestuurder toevoegen",
+  "edit": "Bestuurder bewerken",
+  "editDriver": "{name} bewerken",
+  "phones": "Geen telefoons | 1 telefoon | {n} telefoons",
+  "name": "Naam",
+  "namePlaceholder": "Alex",
+  "phonesLabel": "Telefoons die ze bij zich hebben",
+  "phonesHint": "Een telefoon hoort bij één bestuurder. De telefoons van een andere bestuurder staan er niet bij.",
+  "noPhones": "Nog geen telefoons. Zet telefoon-GPS aan in de app op diens telefoon, of koppel een Dawarich-tracker, en hij verschijnt hier.",
+  "lastSeen": "Laatste positie {at}",
+  "linkedTracker": "Gekoppelde Dawarich-tracker",
+  "phone": {
+    "thisDevice": "Dit apparaat",
+    "app": "Telefoon met de app ({id})",
+    "dawarich": "Dawarich: {id}"
+  },
+  "save": "Bestuurder opslaan",
+  "remove": "Verwijderen",
+  "confirmRemove": "Bestuurder verwijderen?",
+  "removeHint": "Diens ritten gaan terug naar wie de telefoons aan boord aanwijzen.",
+  "relabelled": "Wie reed is bijgewerkt bij 1 rit. | Wie reed is bijgewerkt bij {n} ritten.",
+  "noChange": "Geen ritten gewijzigd."
+}

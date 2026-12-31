@@ -1,0 +1,13 @@
+{
+  "install": {
+    "title": "Installer GarageStack",
+    "description": "Ajoutez GarageStack à votre écran d'accueil pour une meilleure expérience.",
+    "iconAlt": "Icône de l'application GarageStack",
+    "featureQuickStart": "S'ouvre d'un geste depuis votre écran d'accueil",
+    "featureNotifications": "Notifications push pour les événements du véhicule",
+    "featureNative": "Plein écran, comme une application native",
+    "install": "Installer l'application",
+    "notNow": "Plus tard",
+    "neverShow": "Ne plus afficher"
+  }
+}

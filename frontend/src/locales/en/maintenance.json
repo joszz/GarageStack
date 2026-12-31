@@ -1,0 +1,73 @@
+{
+  "title": "Maintenance",
+  "subtitle": "Keep the car's service items, each with a distance interval, a time interval or both, whichever comes first. An item is due soon at 90 % of its interval, and a notification comes then and once it is overdue. Logging a service starts its interval again, and its cost adds up under the items.",
+  "addItem": "Add item",
+  "editItem": "Edit item",
+  "delete": "Delete",
+  "deleteHint": "Its service history goes with it.",
+  "empty": "No maintenance items yet. Add one to start tracking service intervals.",
+  "logService": "Log a service",
+  "history": "Service history",
+  "noHistory": "No service history recorded yet",
+  "deleteLogEntry": "Delete entry",
+  "confirmDelete": "Delete?",
+  "confirmDeleteLogEntryLabel": "Tap again to delete this entry",
+  "everyDistance": "Every {distance}",
+  "everyMonths": "Every {months} months",
+  "or": "or",
+  "nextDueOdometer": "Next due",
+  "nextDueDate": "Next due",
+  "nextDue": "Next due: {when}",
+  "suggestions": {
+    "title": "Suggestions",
+    "hint": "Suggestions. The car's service booklet says how often each is due.",
+    "tyreRotation": "Tyre rotation",
+    "brakeFluid": "Brake fluid",
+    "cabinFilter": "Cabin air filter",
+    "engineOil": "Oil change",
+    "airConditioning": "Air conditioning service",
+    "wipers": "Wiper blades",
+    "battery12v": "12 V battery check",
+    "coolant": "Coolant"
+  },
+  "expectedAround": "At the pace you drive: around {date}",
+  "startCounting": "Open it to log the last service and start counting.",
+  "intervalUsed": "Part of the interval that has passed",
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "e.g. Oil change",
+    "notes": "Notes",
+    "intervalDistance": "Distance interval ({unit})",
+    "intervalMonths": "Time interval (months)",
+    "intervalHint": "Set at least one interval. When both are set, the item is due whichever comes first.",
+    "lastServiceDate": "Last service date",
+    "lastServiceOdometer": "Last service odometer ({unit})",
+    "lastServiceHint": "Optional. Leave empty if this hasn't been serviced yet.",
+    "save": "Save",
+    "validationNameRequired": "Name is required",
+    "validationIntervalRequired": "Set at least one interval (distance or time)"
+  },
+  "logForm": {
+    "performedAt": "Service date",
+    "odometer": "Odometer ({unit})",
+    "cost": "Cost ({currency})",
+    "notes": "Notes",
+    "submit": "Log service"
+  },
+  "costs": {
+    "thisYear": "Spent this year",
+    "lastYear": "Last year",
+    "allTime": "All time",
+    "hint": "What the services you logged with a cost add up to, by the year they were done."
+  },
+  "status": {
+    "unknown": "Not tracked yet",
+    "ok": "OK",
+    "dueSoon": "Due soon",
+    "overdue": "Overdue"
+  },
+  "dashboard": {
+    "allOk": "All maintenance items are up to date",
+    "moreCount": "+{count} more"
+  }
+}

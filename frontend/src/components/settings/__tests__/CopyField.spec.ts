@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import CopyField from '../CopyField.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })

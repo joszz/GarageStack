@@ -1,0 +1,20 @@
+{
+  "scope": "Welke ritten tellen mee",
+  "all": "Alle ritten",
+  "search": "Zoek een plaats",
+  "searchEmpty": "Geen plaats past bij de zoekopdracht.",
+  "empty": "Geen ritten in deze periode.",
+  "back": "Alle plaatsen",
+  "visits": "{n} bezoek | {n} bezoeken",
+  "days": "{n} dag | {n} dagen",
+  "last": "Laatst op {date}",
+  "lastAndStay": "Laatst op {date}, meestal {duration}",
+  "visitCount": "Bezoeken",
+  "lastVisit": "Laatste bezoek",
+  "usualStay": "Normale verblijfsduur",
+  "usualStayHint": "De middelste van de verblijven, zodat één lang verblijf hem niet omhoog trekt. Een verblijf telt mee als de auto zowel bij aankomst als bij vertrek is gezien.",
+  "stayed": "Verbleef {duration}",
+  "save": "Opslaan als plaats",
+  "saveHint": "Een opgeslagen plaats geeft de ritten hier vanzelf een doel, en kan je melden wanneer de auto aankomt of vertrekt.",
+  "openTrip": "Open deze rit in het rittenlogboek"
+}

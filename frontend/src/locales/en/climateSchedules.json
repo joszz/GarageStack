@@ -1,0 +1,78 @@
+{
+  "title": "Climate schedules",
+  "subtitle": "Warm or cool the car before you leave. Schedules run on the GarageStack server, so your phone can stay off. A schedule can run only on cold or warm days, going by the car's outside temperature. A notification 15 minutes ahead lets you skip that run, another says whether the car started climate, and a run the server finds more than 10 minutes late is skipped.",
+  "addSchedule": "Add schedule",
+  "editSchedule": "Edit schedule",
+  "delete": "Delete",
+  "confirmDelete": "Delete?",
+  "empty": "No schedules yet. Add one to have the car ready when you leave.",
+  "off": "Switched off",
+  "notPlanned": "Nothing planned",
+  "nextRun": "Next: {when}",
+  "skip": "Skip",
+  "skipLabel": "Skip {when}: {name}",
+  "skipped": "Skipped: {when}",
+  "undoSkip": "Undo",
+  "undoSkipLabel": "Undo skipping {when}: {name}",
+  "seatHeating": "Seat heating",
+  "beforeLeaving": "{minutes} min before leaving {place}",
+  "beforeLeavingSomewhere": "{minutes} min before leaving",
+  "activeCount": "None active | 1 active | {n} active",
+  "days": {
+    "once": "Once",
+    "everyDay": "Every day",
+    "weekdays": "Weekdays",
+    "weekend": "Weekend"
+  },
+  "when": {
+    "today": "Today {time}",
+    "tomorrow": "Tomorrow {time}",
+    "yesterday": "Yesterday {time}"
+  },
+  "outcome": {
+    "running": "Running",
+    "started": "Started",
+    "failed": "Failed",
+    "unconfirmed": "No answer",
+    "skippedDriving": "Skipped: car in use",
+    "skippedTemperature": "Skipped: mild weather",
+    "skippedAway": "Skipped: car not at the place",
+    "missed": "Missed"
+  },
+  "lastRun": {
+    "extraFailed": "{what} did not work"
+  },
+  "dashboard": {
+    "label": "Climate on",
+    "add": "Add a schedule to warm the car before you leave"
+  },
+  "form": {
+    "status": "Status",
+    "enabled": "Switched on",
+    "when": "When",
+    "startTime": "Start time",
+    "starts": "Starts",
+    "atSetTime": "At a set time",
+    "beforeLeaving": "Before I usually leave",
+    "place": "Leaving from",
+    "lead": "Start before leaving",
+    "usuallyLeaves": "Usually leaves {place}: {times}. Runs only while the car is parked there.",
+    "noRoutine": "No routine from {place} yet. The car needs to leave it at about the same time on the same weekday, at least 3 times in the last 8 weeks. Until then this schedule does not run.",
+    "name": "Name (optional)",
+    "namePlaceholder": "e.g. Work",
+    "repeat": "Repeat",
+    "onceHint": "No day chosen: runs once, then switches itself off.",
+    "repeatsOn": "Repeats: {days}",
+    "climate": "Climate",
+    "condition": "Condition",
+    "onlyColdOrHot": "Only when it is cold or hot",
+    "onlyColdOrHotDesc": "Skips mild days, going by the car's outside temperature from the last 3 hours. Without a recent reading it goes by the weather forecast when the server has that switched on, and otherwise runs anyway.",
+    "colderThan": "Colder than ({unit})",
+    "warmerThan": "Warmer than ({unit})",
+    "timingHint": "Starts within a minute of the set time. The car takes up to 30 seconds per setting, so seat heating and the defroster follow shortly after.",
+    "zoneHint": "Runs on {zone} time, where this schedule was made.",
+    "validationCondition": "Enter at least one outside temperature.",
+    "validationPlace": "Choose the place the car leaves from.",
+    "save": "Save schedule"
+  }
+}

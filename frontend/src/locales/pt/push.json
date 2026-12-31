@@ -1,0 +1,7 @@
+{
+  "permissionDenied": "Permissão negada. Permita as notificações nas configurações do navegador",
+  "subscribeFailed": "Não foi possível registrar para receber notificações push. Verifique se o servidor está acessível e tente novamente.",
+  "enable": "Notificações push neste dispositivo",
+  "enableDesc": "Os alertas chegam como notificações do sistema, mesmo com o GarageStack fechado.",
+  "needsHttps": "As notificações push exigem o GarageStack em um endereço https://. Os navegadores não as permitem em um endereço http:// simples, exceto localhost."
+}

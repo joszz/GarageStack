@@ -1,0 +1,7 @@
+{
+  "permissionDenied": "Permiso denegado, permitir notificaciones en la configuración de su navegador",
+  "subscribeFailed": "No se pudo registrar para recibir notificaciones automáticas. Compruebe que se pueda acceder al servidor y vuelva a intentarlo.",
+  "enable": "Notificaciones push en este dispositivo",
+  "enableDesc": "Las alertas llegan como notificaciones del sistema, incluso cuando GarageStack está cerrado.",
+  "needsHttps": "Las notificaciones push necesitan GarageStack en una dirección https://. Los navegadores no los permiten en una dirección http:// simple que no sea localhost."
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Recordatorios",
+  "subtitle": "Cualquier otra cosa con fecha: renovar el seguro, montar los neumáticos de invierno. Se avisa una semana antes y el día, y luego cada semana hasta que lo marques como hecho. Uno que se repite pasa entonces a su siguiente fecha.",
+  "add": "Añadir recordatorio",
+  "edit": "Editar recordatorio",
+  "empty": "Aún no hay recordatorios. Añade uno para cualquier cosa con fecha, como renovar el seguro.",
+  "everyMonths": "Cada mes | Cada {n} meses",
+  "done": "Marcar como hecho",
+  "delete": "Eliminar",
+  "confirmDelete": "¿Eliminar?",
+  "form": {
+    "name": "Qué",
+    "namePlaceholder": "p. ej. Renovar el seguro",
+    "date": "Fecha",
+    "repeat": "Repetir cada (meses)",
+    "hint": "Deja la repetición vacía para algo que ocurre una sola vez.",
+    "notes": "Nota",
+    "save": "Guardar",
+    "nameRequired": "Indica de qué se trata",
+    "dateRequired": "Elige una fecha"
+  }
+}

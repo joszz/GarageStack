@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { useMapSettingsStore } from '@/stores/settingsMap'
 import MapLayerPanel from '../MapLayerPanel.vue'
 

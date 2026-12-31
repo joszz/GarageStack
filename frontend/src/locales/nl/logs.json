@@ -1,0 +1,29 @@
+{
+  "title": "Logboek",
+  "subtitle": "De regels uit de logbestanden van de API en de Worker, nieuwste eerst; oudere laden terwijl je scrolt. De bestanden zelf blijven op de server, één per dag.",
+  "source": "Bron",
+  "sources": {
+    "all": "Alle",
+    "api": "API",
+    "worker": "Worker"
+  },
+  "level": "Laagste niveau",
+  "fromLevel": "{level} en hoger",
+  "levels": {
+    "Verbose": "Uitgebreid",
+    "Debug": "Debug",
+    "Information": "Informatie",
+    "Warning": "Waarschuwing",
+    "Error": "Fout",
+    "Fatal": "Fataal"
+  },
+  "search": "Zoeken in de regels",
+  "searchPlaceholder": "Zoeken",
+  "refresh": "Vernieuwen",
+  "live": "Live",
+  "empty": "Geen regels gevonden.",
+  "loadingOlder": "Oudere regels laden",
+  "end": "Geen oudere regels in de logbestanden.",
+  "workerMissing": "De logbestanden van de Worker zijn hier niet zichtbaar: zet WORKER_LOG_DIRECTORY op de map waar ze staan (zie CONFIGURATION.md).",
+  "exception": "Uitzondering"
+}

@@ -1,0 +1,24 @@
+{
+  "title": "GPS du téléphone (Dawarich)",
+  "privacy": "Les positions du téléphone ne sont conservées que lorsqu'elles font partie d'un trajet en voiture. Les autres positions sont supprimées.",
+  "status": {
+    "ok": "Dawarich est connecté.",
+    "badKey": "Dawarich a rejeté la clé d'API. Vérifiez la configuration du serveur.",
+    "unreachable": "Dawarich est injoignable ou a renvoyé une réponse non prise en charge.",
+    "disabled": "Dawarich n'est pas configuré."
+  },
+  "refresh": "Actualiser la connexion et les traceurs",
+  "trackers": "Traceurs de téléphone liés (dernière activité)",
+  "choose": "Choisir ou saisir des traceurs de téléphone",
+  "none": "Aucun traceur identifiable trouvé récemment. Saisissez l'ID d'un traceur et appuyez sur Entrée.",
+  "noResults": "Aucun traceur correspondant.",
+  "linkHint": "Nouveaux trajets uniquement. Un traceur absent de la liste peut être saisi par son ID. Retirez tous les traceurs pour désactiver. Le téléphone doit suivre la voiture ; un seul traceur correspondant est utilisé par trajet.",
+  "save": "Enregistrer les traceurs",
+  "saved": "Liens des traceurs enregistrés.",
+  "from": "Rattraper depuis",
+  "backfillHint": "Met en file d'attente les trajets plus anciens jusqu'à maintenant. Les trajets modifiés et ceux déjà fusionnés sont ignorés. Le traitement se fait progressivement en arrière-plan.",
+  "backfill": "Mettre le rattrapage en file",
+  "queued": "Rattrapage en file d'attente. Les itinéraires seront mis à jour au fur et à mesure du traitement des trajets.",
+  "phonePoints": "GPS du téléphone (pointillés violets)",
+  "fused": "Complété par le GPS du téléphone"
+}

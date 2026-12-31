@@ -1,0 +1,39 @@
+{
+  "title": "Editar ruta",
+  "panelLabel": "Editor de rutas",
+  "loading": "Cargando la ruta",
+  "notFound": "Este trayecto no se puede editar. Los trayectos solo se pueden guardar unos minutos después de aparcar.",
+  "backToLog": "Volver al registro de viaje",
+  "suggestion": "Es posible que este trayecto empezara donde estaba aparcado el coche antes, aunque el coche no lo indicara. ¿Quieres empezar desde allí?",
+  "usePreviousStop": "Usar la plaza de aparcamiento anterior",
+  "useNextStop": "Usar la siguiente plaza de aparcamiento",
+  "distance": "Distancia a lo largo de la ruta",
+  "distanceChange": "{before} a {after}",
+  "from": "De",
+  "to": "A",
+  "odometerNote": "Editar la ruta cambia el mapa y las direcciones. El registro de viaje mantiene la distancia contada por el odómetro.",
+  "modeLabel": "Qué mover",
+  "mode": {
+    "start": "Iniciar",
+    "end": "Fin",
+    "points": "Puntos"
+  },
+  "hint": {
+    "start": "Toca el mapa donde comenzó el viaje o arrastra el marcador verde.",
+    "end": "Toca el mapa donde terminó el viaje o arrastra el marcador rojo.",
+    "points": "Pulsa en el mapa para añadir un punto o en un punto para seleccionarlo."
+  },
+  "pointLimit": "Esta ruta ya tiene el máximo de puntos. Elimina uno para añadir otro.",
+  "leaveConfirm": "¿Salir sin guardar? Se perderán los cambios en esta ruta.",
+  "noPreviousStop": "No se conoce ningún aparcamiento antes de este viaje.",
+  "atPreviousStop": "El viaje ya empieza en el aparcamiento anterior.",
+  "noNextStop": "No se conoce ningún aparcamiento después de este viaje.",
+  "atNextStop": "El viaje ya termina en el aparcamiento siguiente.",
+  "removePoint": "Eliminar punto",
+  "undo": "Deshacer",
+  "reset": "Restablecer a",
+  "resetHint": "Volver a la ruta registrada por el coche. Guarda los cambios para conservarlos.",
+  "save": "Guardar",
+  "markerStart": "Inicio del viaje",
+  "markerEnd": "Fin del viaje"
+}

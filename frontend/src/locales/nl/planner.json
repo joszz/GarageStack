@@ -1,0 +1,19 @@
+{
+  "title": "Planning",
+  "subtitle": "Binnenkort toont wat er voor de auto aankomt, eerst wat het soonst is: de volgende run van elke klimaatregeling, het onderhoud dat eraan komt, je herinneringen en de APK, met alles dat te laat is bovenaan. Kies er een om te openen.",
+  "comingUp": "Binnenkort",
+  "nothingComingUp": "Nog niets gepland. Voeg een klimaatregeling, een onderhoudsonderdeel of een herinnering toe, en wat dan volgt verschijnt hier.",
+  "today": "Vandaag",
+  "tomorrow": "Morgen",
+  "atDistance": "Bij {distance}",
+  "expectedAt": "Verwacht, bij {distance}",
+  "climate": "Klimaat aan",
+  "apk": "APK verloopt",
+  "registration": "Registratie",
+  "week": "De komende zeven dagen",
+  "forecastSource": "Verwachting: Open-Meteo.com",
+  "coldest": "Koelst {temperature}",
+  "warmest": "Warmst {temperature}",
+  "rainChance": "{percent}% kans op regen",
+  "frost": "Vorst"
+}

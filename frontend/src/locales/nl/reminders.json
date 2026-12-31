@@ -1,0 +1,22 @@
+{
+  "title": "Herinneringen",
+  "subtitle": "Alles andere met een datum: de verzekering verlengen, de winterbanden eropzetten. Je krijgt een melding een week vooraf en op de dag zelf, en daarna elke week totdat je hem als gedaan markeert. Een herhaling gaat daarna verder naar de volgende datum.",
+  "add": "Herinnering toevoegen",
+  "edit": "Herinnering bewerken",
+  "empty": "Nog geen herinneringen. Voeg er een toe voor alles met een datum, zoals het verlengen van de verzekering.",
+  "everyMonths": "Elke maand | Elke {n} maanden",
+  "done": "Markeren als gedaan",
+  "delete": "Verwijderen",
+  "confirmDelete": "Verwijderen?",
+  "form": {
+    "name": "Wat",
+    "namePlaceholder": "bijv. Verzekering verlengen",
+    "date": "Datum",
+    "repeat": "Herhaal elke (maanden)",
+    "hint": "Laat de herhaling leeg voor iets dat maar een keer gebeurt.",
+    "notes": "Notitie",
+    "save": "Opslaan",
+    "nameRequired": "Zeg waar het over gaat",
+    "dateRequired": "Kies een datum"
+  }
+}

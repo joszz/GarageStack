@@ -1,0 +1,30 @@
+{
+  "title": "Condutores",
+  "settingDesc": "Indique quem conduz o carro e que telemóveis leva consigo, para que o registo de viagens mostre quem conduziu cada viagem.",
+  "manage": "Editar condutores",
+  "intro": "Uma viagem em que o telemóvel de um condutor viajou mostra que ele a conduziu. Quando estavam a bordo telemóveis de dois condutores, o registo de viagens pergunta quem conduziu. Os telemóveis vêm do GPS do telemóvel na aplicação e de rastreadores Dawarich ligados.",
+  "unknownHint": "Quando o telemóvel de todos os condutores reportou de outro local enquanto o carro conduzia, é enviada uma notificação. Isso exige telemóveis que reportam o tempo todo, como um rastreador Dawarich: o GPS do telemóvel na aplicação só reporta enquanto a aplicação está aberta.",
+  "empty": "Ainda não há condutores.",
+  "add": "Adicionar condutor",
+  "edit": "Editar condutor",
+  "editDriver": "Editar {name}",
+  "phones": "Sem telemóveis | 1 telemóvel | {n} telemóveis",
+  "name": "Nome",
+  "namePlaceholder": "Alex",
+  "phonesLabel": "Telemóveis que leva",
+  "phonesHint": "Um telemóvel pertence a um condutor. Os telemóveis de outro condutor não são listados.",
+  "noPhones": "Ainda não há telemóveis. Ative o GPS do telemóvel na aplicação no telemóvel dele, ou ligue um rastreador Dawarich, e aparece aqui.",
+  "lastSeen": "Última posição {at}",
+  "linkedTracker": "Rastreador Dawarich ligado",
+  "phone": {
+    "thisDevice": "Este dispositivo",
+    "app": "Telemóvel com a aplicação ({id})",
+    "dawarich": "Dawarich: {id}"
+  },
+  "save": "Guardar condutor",
+  "remove": "Remover",
+  "confirmRemove": "Remover condutor?",
+  "removeHint": "As viagens dele voltam a ser atribuídas a quem os telemóveis a bordo indicarem.",
+  "relabelled": "Quem conduziu foi atualizado em 1 viagem. | Quem conduziu foi atualizado em {n} viagens.",
+  "noChange": "Não foi alterada nenhuma viagem."
+}

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import ConfirmButton from '../ConfirmButton.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })

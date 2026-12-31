@@ -1,0 +1,21 @@
+{
+  "title": "Histórico de temperaturas",
+  "open": "{place}: {reading}. Mostrar histórico de temperaturas",
+  "nowTitle": "Agora",
+  "warmerInside": "Mais quente dentro que fora",
+  "colderInside": "Mais frio dentro que fora",
+  "curveTitle": "Últimas {hours} horas",
+  "curveDesc": "Interna e externa, com média por meia hora. Enquanto o carro dorme, ele não informa nada, então a linha segue reta até a próxima leitura.",
+  "curveNoData": "Nenhuma temperatura informada nas últimas {hours} horas.",
+  "monthTitle": "Últimos {days} dias",
+  "monthDesc": "A mais fria e a mais quente que fez lá fora em cada dia, conforme o carro mediu. Ao sol, ela marca um valor mais alto que o boletim do tempo.",
+  "monthNoData": "Nenhuma temperatura externa informada nos últimos {days} dias.",
+  "warmest": "Mais quente lá fora",
+  "coldest": "Mais frio lá fora",
+  "ice": "Possibilidade de gelo ({degrees})",
+  "warmestOn": "Mais quente lá fora, em {date}",
+  "coldestOn": "Mais frio lá fora, em {date}",
+  "warmestInsideOn": "Mais quente dentro, em {date}",
+  "freezingDays": "Dias com {degrees} ou menos lá fora",
+  "days": "{count} dia | {count} dias"
+}

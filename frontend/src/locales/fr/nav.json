@@ -1,0 +1,19 @@
+{
+  "dashboard": "Tableau de bord",
+  "statistics": "Statistiques",
+  "map": "Carte",
+  "tripLog": "Journal des trajets",
+  "chargeHistory": "Historique des recharges",
+  "planner": "Planning",
+  "logs": "Journaux",
+  "menuLabel": "Menu",
+  "mainLabel": "Principal",
+  "more": "Plus",
+  "bar": {
+    "dashboard": "Tableau de bord",
+    "statistics": "Statistiques",
+    "map": "Carte",
+    "tripLog": "Trajets"
+  },
+  "vehicle": "Voiture"
+}

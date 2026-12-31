@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import TemperatureReadouts from '../carDiagram/TemperatureReadouts.vue'
 

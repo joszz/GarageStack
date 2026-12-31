@@ -1,0 +1,16 @@
+{
+  "open": "{level}: {reading}. Mostrar historial",
+  "nowTitle": "Ahora",
+  "fuel": {
+    "title": "Historial de combustible",
+    "chartDesc": "Nivel medio del depósito por día durante los últimos {days} días.",
+    "noData": "No se informó nivel de combustible en los últimos días {days}.",
+    "usageDesc": "Combustible consumido por día, procedente del propio contador del ordenador de a bordo."
+  },
+  "battery": {
+    "title": "Historial de batería",
+    "chartDesc": "Nivel de carga medio de la batería por día durante los últimos {days} días.",
+    "noData": "No se informó nivel de batería en los últimos días {days}.",
+    "usageDesc": "Energía extraída de la batería por día, del propio contador del ordenador de viaje, o del nivel de la batería en un coche sin contador."
+  }
+}

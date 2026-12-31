@@ -1,0 +1,11 @@
+{
+  "title": "Histórico dos pneus",
+  "open": "{position}: {reading}. Ver histórico dos pneus",
+  "chartDesc": "Pressão média diária de cada pneu nos últimos 30 dias.",
+  "trendTitle": "Em relação aos outros pneus",
+  "trendDesc": "Nos últimos {days} dias. A temperatura faz subir e descer os quatro pneus em conjunto, por isso um pneu que fica para trás em relação aos outros está a perder ar. Ficar {drop} ou mais abaixo é assinalado como possível furo lento.",
+  "losing": "A perder ar",
+  "keepingUp": "A acompanhar",
+  "noTrend": "Ainda não há leituras suficientes: a tendência precisa de uma semana em que os quatro pneus tenham enviado leituras.",
+  "noData": "Nenhuma pressão dos pneus comunicada nos últimos 30 dias."
+}

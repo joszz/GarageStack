@@ -1,0 +1,21 @@
+{
+  "google": "Walking directions in Google Maps",
+  "open": "Directions to car",
+  "apple": "Walking directions in Apple Maps",
+  "mapApp": "Open in a compatible map app (geo: link)",
+  "osm": "Walking directions in OpenStreetMap",
+  "copy": "Copy coordinates",
+  "copied": "Coordinates copied.",
+  "copyFailed": "Could not copy automatically. Select and copy the coordinates below.",
+  "coordinates": "Coordinates to copy",
+  "car": "Car",
+  "lastKnownUpdated": "Last known location. Vehicle updated {time}; the location may be older.",
+  "lastKnownUnknown": "Last known location. Its age is unknown.",
+  "moving": "The car may be moving. Directions are unavailable while it appears to be on a trip.",
+  "unavailable": "Directions unavailable: the car's location is unknown.",
+  "shareNotice": "Opening a map shares these coordinates with that service or app.",
+  "share": "Share location",
+  "shareTitle": "Where my car is parked",
+  "shareText": "My car is parked here.",
+  "shareFailed": "Could not share the location."
+}

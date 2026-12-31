@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
-import pt from '@/locales/pt.json'
+import en from '@/locales/en'
+import pt from '@/locales/pt'
 import WindowsCard from '../WindowsCard.vue'
 
 function valueIn(locale: 'en' | 'pt', driverWindowOpen: boolean, passengerWindowOpen = false) {

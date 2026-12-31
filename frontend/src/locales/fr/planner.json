@@ -1,0 +1,19 @@
+{
+  "title": "Planning",
+  "subtitle": "« À venir » liste ce qui attend la voiture, du plus proche au plus lointain : la prochaine exécution de chaque climatisation programmée, les entretiens à échéance, vos rappels et l'APK, les éléments en retard en tête. Choisissez-en un pour l'ouvrir.",
+  "comingUp": "À venir",
+  "nothingComingUp": "Rien de prévu pour l'instant. Ajoutez une climatisation programmée, un point d'entretien ou un rappel, et ce qui vient ensuite s'affiche ici.",
+  "today": "Aujourd'hui",
+  "tomorrow": "Demain",
+  "atDistance": "À {distance}",
+  "expectedAt": "Prévu, à {distance}",
+  "climate": "Clim. activée",
+  "apk": "Expiration de l'APK",
+  "registration": "Immatriculation",
+  "week": "Les sept prochains jours",
+  "forecastSource": "Prévisions : Open-Meteo.com",
+  "coldest": "Le plus froid {temperature}",
+  "warmest": "Le plus chaud {temperature}",
+  "rainChance": "{percent}% de risque de pluie",
+  "frost": "Gel"
+}

@@ -1,0 +1,82 @@
+{
+  "insightsSectionLabel": "Información estadística",
+  "insights": {
+    "distanceInRange": "Distancia en el período",
+    "monthlyMileage": "Kilometraje mensual",
+    "avgTripLength": "Duración media del trayecto",
+    "periodEnergy": "Energía consumida",
+    "periodFuel": "Combustible consumido",
+    "periodEfficiency": "Eficiencia",
+    "periodConsumption": "Consumo",
+    "climateUsage": "Preacondicionamiento remoto",
+    "commutePattern": "Tiempo de conducción pico",
+    "batteryVoltageTrend": "Tendencia de 12 V",
+    "parkingLocations": "Lugares visitados",
+    "electricShare": "Electric share hoy",
+    "avgSpeed": "Velocidad media",
+    "fullBatteryRange": "Autonomía con la batería llena",
+    "distancePerCharge": "Distancia por carga",
+    "chargeHabit": "Carga habitual"
+  },
+  "cardDesc": {
+    "distanceInRange": "Distancia que el coche ha contado en el período seleccionado, según su propio contador diario, para que coincida con la energía consumida. Si el coche no tiene ese contador, se usa lo que ha avanzado el cuentakilómetros.",
+    "avgTripLength": "Distancia media por viaje en el periodo seleccionado.",
+    "periodEnergy": "Energía que el coche ha tomado de su batería de alta tensión en el período seleccionado, según su propio contador. También cuenta lo que pierde la batería mientras el coche está aparcado. En un BEV sin ese contador se obtiene del nivel de la batería. Se muestra con ≈ si una carga ocultó parte del consumo.",
+    "periodFuel": "Combustible quemado en el período seleccionado, según el contador del ordenador de a bordo.",
+    "periodEfficiency": "Lo que el coche ha consumido por distancia en el período seleccionado: la energía (o el combustible) que ha contado, dividida por la distancia que ha contado en los mismos días. Un valor más bajo es mejor. Las pérdidas mientras está aparcado también cuentan, así que un coche que pasa mucho tiempo parado muestra un valor más alto. Se muestra cuando el período tiene al menos {min} de conducción.",
+    "climateUsage": "Porcentaje de lecturas registradas en las que estaba activo el preacondicionamiento remoto del climatizador. No incluye el uso del aire acondicionado durante la conducción.",
+    "commutePattern": "La hora del día con más inicios de viaje en el período seleccionado: su hora más común para conducir.",
+    "batteryVoltageTrend": "Cuánto cambió la tensión en reposo de la batería de 12V en el periodo: la media de la lectura más baja aparcado de cada día en la última semana frente a la primera. Si baja, la batería se debilita o algo la descarga. Muestra la tensión actual con menos de dos días de lecturas.",
+    "parkingLocations": "Cuántos lugares distintos visitó el coche en el período seleccionado. Las paradas a menos de unos 150 m entre sí cuentan como un solo lugar, y un lugar guardado incluye todas las paradas dentro de su radio. Abre la tarjeta para ver cuántas veces estuvo el coche en cada uno, cuándo fue la última vez y cuánto tiempo.",
+    "electricShare": "Porcentaje estimado de la conducción reciente realizada con energía eléctrica. Se calcula a partir de la distancia recorrida desde la última carga y la distancia total. Solo es útil para PHEV, cuya batería se puede cargar desde la red.",
+    "avgSpeed": "Velocidad media durante el período seleccionado, calculada con todos los puntos GPS registrados y excluyendo las paradas.",
+    "fullBatteryRange": "Cuánto recorre el coche con la batería llena según tu forma de conducir, calculado con las cargas del período: la distancia recorrida por cada porcentaje de batería usado entre una carga y la siguiente, por 100. Se descartan los pares demasiado cortos para leer y los que se alejan del resto porque entre ellos hubo una carga que no se vio. Hacen falta al menos tres pares utilizables, y solo vale para un BEV, porque la distancia de un híbrido incluye gasolina.",
+    "distancePerCharge": "La distancia que se recorre normalmente desde el final de una carga hasta el final de la siguiente, como valor central de las cargas del período, de modo que un tramo muy largo (una carga que la app no vio) no la sube. Hacen falta al menos tres cargas después de la primera. La distancia de un híbrido enchufable incluye lo recorrido con gasolina.",
+    "chargeHabit": "El nivel medio de batería con el que empezaron y terminaron las cargas completadas del período, entre las que informaron ambos. Hacen falta al menos tres cargas."
+  },
+  "chartDesc": {
+    "evChart": "Nivel de carga medio diario de la batería eléctrica durante el período seleccionado.",
+    "tyreChart": "Presión media diaria de cada neumático durante el período seleccionado. El intervalo habitual para un turismo es de {low} a {high} {unit}.",
+    "hybridSocChart": "Nivel medio diario de la batería eléctrica y del combustible durante el período seleccionado. Permite comparar cómo cambian ambas fuentes de energía.",
+    "dailyKwhChart": "Las barras son los kWh tomados de la batería por día, semana o mes, según el propio contador del coche (o el nivel de la batería en un BEV sin contador), incluidas las pérdidas mientras está aparcado. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio del contador. La línea es la eficiencia en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
+    "dailyFuelChart": "Las barras son el combustible consumido por día, semana o mes, según el contador del ordenador de a bordo. Para un día completo se usa el valor máximo del contador; para hoy, solo el aumento desde medianoche o desde el último reinicio. La línea es el consumo en los mismos días, en {unit}, en el eje derecho; un punto con menos de {min} de conducción no tiene valor.",
+    "temperatureChart": "Lo que usó el coche por distancia, en {unit}, en los días del periodo elegido agrupados por su temperatura exterior media, los más fríos a la izquierda. Cuanto más bajo, mejor. Muestra cuánto más necesita el coche con frío. Se omite un grupo cuyos días suman menos de {min} de conducción.",
+    "battery12vChart": "La lectura más baja de la batería de 12V cada día con el coche aparcado, que es donde reposa: unos 12,6 V llena, 12,4 V tres cuartos, 12,2 V a la mitad y por debajo de 12,0 V baja. Al conducir el coche la mantiene cerca de 14 V, así que esas lecturas se dejan fuera. Una semana o un mes muestra su día más bajo. Una línea que no deja de bajar, o que cae por debajo del nivel de aviso, apunta a una batería débil o a algo que la descarga."
+  },
+  "hybridSocChart": "EV y niveles de combustible",
+  "weekOf": "Semana de {date}",
+  "energyChart": {
+    "day": "Energía consumida por día (kWh)",
+    "week": "Energía consumida por semana (kWh)",
+    "month": "Energía consumida por mes (kWh)"
+  },
+  "fuelChart": {
+    "day": "Uso de combustible por día ({unit})",
+    "week": "Uso de combustible por semana ({unit})",
+    "month": "Uso de combustible por mes ({unit})"
+  },
+  "temperatureChart": {
+    "fuel": "Consumo según la temperatura exterior",
+    "energy": "Eficiencia según la temperatura exterior"
+  },
+  "temperatureBand": "{from} a {to} {unit}",
+  "periodDesc": "Los días que cubren las estadísticas. Los períodos más largos se registran por semana y por mes más allá de un año.",
+  "months": {
+    "title": "Por mes",
+    "description": "Cada mes natural que toca el periodo seleccionado, por lo que el primero y el último pueden ser parciales. La distancia sale del contador diario del propio coche, o del cuentakilómetros cuando no envía ninguno. La energía (o el combustible) es lo que informó el contador del coche, o el nivel de la batería en un BEV sin contador, con ≈ si una carga ocultó parte del consumo, y la eficiencia la divide entre la distancia contada en esos mismos días, por lo que un mes con pocos kilómetros muestra un guion. La fila inferior suma todo el periodo.",
+    "month": "Mes",
+    "trips": "Viajes",
+    "distance": "Distancia ({unit})",
+    "energy": "Energía consumida (kWh)",
+    "fuel": "Combustible ({unit})",
+    "efficiency": "Eficiencia ({unit})",
+    "total": "Total",
+    "needsLongerPeriod": "Se muestra con un periodo de más de un mes"
+  },
+  "subtitle": "Cifras del periodo elegido en Filtros, calculadas a partir de los trayectos y datos que comunicó el coche. Los gráficos muestran un punto por día hasta unos tres meses, por semana hasta un año y por mes a partir de ahí, y un periodo de más de un mes añade una tabla por mes. La (i) de una tarjeta explica cómo se calcula su cifra. Mantén pulsada una tarjeta, o usa Editar diseño, para mover u ocultar tarjetas.",
+  "battery12vChart": {
+    "title": "Batería de 12V",
+    "lowest": "Mínima aparcado (V)",
+    "warning": "Nivel de aviso, {volts} V"
+  }
+}

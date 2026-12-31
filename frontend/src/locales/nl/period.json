@@ -1,0 +1,16 @@
+{
+  "label": "Periode",
+  "preset": {
+    "last7": "Laatste 7 dagen",
+    "last30": "Laatste 30 dagen",
+    "last90": "Laatste 90 dagen",
+    "thisMonth": "Deze maand",
+    "lastMonth": "Vorige maand",
+    "thisYear": "Dit jaar",
+    "lastYear": "Vorig jaar",
+    "custom": "Eigen datums"
+  },
+  "from": "Van",
+  "to": "Tot en met",
+  "maxDays": "Hoogstens {days} dagen."
+}

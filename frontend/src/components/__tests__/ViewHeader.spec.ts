@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { h, nextTick } from 'vue'
 import ViewHeader from '../ViewHeader.vue'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { PHONE_MEDIA_QUERY } from '@/utils/viewport'
 

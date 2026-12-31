@@ -1,0 +1,39 @@
+{
+  "title": "Editar rota",
+  "panelLabel": "Editor de rota",
+  "loading": "Carregando a rota",
+  "notFound": "Esta viagem não pode ser editada. Só é possível editar viagens salvas, alguns minutos depois que o carro estaciona.",
+  "backToLog": "Voltar ao registro de viagens",
+  "suggestion": "Esta viagem provavelmente começou onde o carro estava estacionado antes, algo que o carro não informou. Começar a viagem lá?",
+  "usePreviousStop": "Usar o estacionamento anterior",
+  "useNextStop": "Usar o próximo estacionamento",
+  "distance": "Distância ao longo da rota",
+  "distanceChange": "{before} para {after}",
+  "from": "Origem",
+  "to": "Destino",
+  "odometerNote": "Editar a rota altera o mapa e os endereços. O registro de viagens mantém a distância contada pelo odômetro.",
+  "modeLabel": "O que mover",
+  "mode": {
+    "start": "Início",
+    "end": "Fim",
+    "points": "Pontos"
+  },
+  "hint": {
+    "start": "Toque no mapa onde a viagem começou ou arraste o marcador verde.",
+    "end": "Toque no mapa onde a viagem terminou ou arraste o marcador vermelho.",
+    "points": "Toque no mapa para adicionar um ponto ou toque em um ponto para selecioná-lo."
+  },
+  "pointLimit": "Esta rota já está com o máximo de pontos. Remova um para adicionar outro.",
+  "leaveConfirm": "Sair sem salvar? As alterações nesta rota serão perdidas.",
+  "noPreviousStop": "Não há estacionamento conhecido antes desta viagem.",
+  "atPreviousStop": "A viagem já começa no estacionamento anterior.",
+  "noNextStop": "Não há estacionamento conhecido depois desta viagem.",
+  "atNextStop": "A viagem já termina no próximo estacionamento.",
+  "removePoint": "Remover ponto",
+  "undo": "Desfazer",
+  "reset": "Restaurar original",
+  "resetHint": "Volta à rota como o carro a registrou. Salve para manter.",
+  "save": "Salvar",
+  "markerStart": "Início da viagem",
+  "markerEnd": "Fim da viagem"
+}

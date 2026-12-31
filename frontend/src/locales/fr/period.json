@@ -1,0 +1,16 @@
+{
+  "label": "Période",
+  "preset": {
+    "last7": "7 derniers jours",
+    "last30": "30 derniers jours",
+    "last90": "90 derniers jours",
+    "thisMonth": "Ce mois-ci",
+    "lastMonth": "Le mois dernier",
+    "thisYear": "Cette année",
+    "lastYear": "L'année dernière",
+    "custom": "Dates personnalisées"
+  },
+  "from": "Du",
+  "to": "Au",
+  "maxDays": "{days} jours au maximum."
+}

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import type { UpdateInfo } from '@/services/updatesApi'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import AppMeta from '../AppMeta.vue'

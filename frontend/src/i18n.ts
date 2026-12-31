@@ -2,7 +2,7 @@ import { watch } from 'vue'
 import { createI18n } from 'vue-i18n'
 import type { Locale } from '@/stores/settingsShared'
 import { localeTag } from '@/utils/locale'
-import en from './locales/en.json'
+import en from './locales/en'
 
 // Typed with every language, not only the one loaded up front: vue-i18n takes the locales it
 // accepts from the keys of this object.
@@ -24,11 +24,11 @@ export const i18n = createI18n({
 })
 
 const loadMessages: Record<Exclude<Locale, 'en'>, () => Promise<{ default: typeof en }>> = {
-  nl: () => import('./locales/nl.json'),
-  es: () => import('./locales/es.json'),
-  fr: () => import('./locales/fr.json'),
-  pt: () => import('./locales/pt.json'),
-  'pt-PT': () => import('./locales/pt-PT.json'),
+  nl: () => import('./locales/nl'),
+  es: () => import('./locales/es'),
+  fr: () => import('./locales/fr'),
+  pt: () => import('./locales/pt'),
+  'pt-PT': () => import('./locales/pt-PT'),
 }
 
 // The language asked for last. A download that finishes after the user has moved on to another

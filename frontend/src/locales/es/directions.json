@@ -1,0 +1,21 @@
+{
+  "google": "Ruta a pie en Google Maps",
+  "open": "Ruta al coche",
+  "apple": "Ruta a pie en Apple Maps",
+  "mapApp": "Abrir en una aplicación de mapas compatible (enlace geo:)",
+  "osm": "Ruta a pie en OpenStreetMap",
+  "copy": "Copiar coordenadas",
+  "copied": "Coordenadas copiadas.",
+  "copyFailed": "No se pudieron copiar automáticamente. Selecciona y copia las coordenadas de abajo.",
+  "coordinates": "Coordenadas para copiar",
+  "car": "Coche",
+  "lastKnownUpdated": "Última ubicación conocida. Vehículo actualizado el {time}; la ubicación puede ser anterior.",
+  "lastKnownUnknown": "Última ubicación conocida. Se desconoce su antigüedad.",
+  "moving": "El coche podría estar en movimiento. La ruta no está disponible mientras parece estar de viaje.",
+  "unavailable": "Ruta no disponible: se desconoce la ubicación del coche.",
+  "shareNotice": "Al abrir un mapa, estas coordenadas se comparten con ese servicio o aplicación.",
+  "share": "Compartir ubicación",
+  "shareTitle": "Dónde está aparcado mi coche",
+  "shareText": "Mi coche está aparcado aquí.",
+  "shareFailed": "No se pudo compartir la ubicación."
+}

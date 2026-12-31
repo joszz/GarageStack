@@ -1,0 +1,24 @@
+{
+  "title": "Phone GPS (Dawarich)",
+  "privacy": "Phone positions are only stored where they become part of a car trip. Other positions are discarded.",
+  "status": {
+    "ok": "Dawarich is connected.",
+    "badKey": "Dawarich rejected the API key. Check the server configuration.",
+    "unreachable": "Dawarich could not be reached or returned an unsupported response.",
+    "disabled": "Dawarich is not configured."
+  },
+  "refresh": "Refresh connection and trackers",
+  "trackers": "Linked phone trackers (last seen)",
+  "choose": "Choose or type phone trackers",
+  "none": "No identifiable trackers found recently. Type a tracker ID and press Enter.",
+  "noResults": "No matching trackers.",
+  "linkHint": "New trips only. A tracker missing from the list can be typed in by its ID. Clear all trackers to switch off. The phone must follow the car; only one matching tracker is used per trip.",
+  "save": "Save trackers",
+  "saved": "Tracker links saved.",
+  "from": "Backfill from",
+  "backfillHint": "Queues older trips up to now. Edited and already fused trips are skipped. Processing happens gradually in the background.",
+  "backfill": "Queue backfill",
+  "queued": "Backfill queued. Routes will update as trips are processed.",
+  "phonePoints": "Phone GPS (dotted purple)",
+  "fused": "Filled from phone GPS"
+}

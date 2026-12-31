@@ -1,0 +1,21 @@
+{
+  "google": "Rota a pé no Google Maps",
+  "open": "Rota até ao carro",
+  "apple": "Rota a pé no Apple Maps",
+  "mapApp": "Abrir numa aplicação de mapas compatível (link geo:)",
+  "osm": "Rota a pé no OpenStreetMap",
+  "copy": "Copiar coordenadas",
+  "copied": "Coordenadas copiadas.",
+  "copyFailed": "Não foi possível copiar automaticamente. Selecione e copie as coordenadas abaixo.",
+  "coordinates": "Coordenadas para copiar",
+  "car": "Carro",
+  "lastKnownUpdated": "Última localização conhecida. Veículo atualizado {time}; a localização pode estar desatualizada.",
+  "lastKnownUnknown": "Última localização conhecida. Não se sabe há quanto tempo.",
+  "moving": "O carro pode estar em movimento. As rotas ficam indisponíveis enquanto parecer estar em viagem.",
+  "unavailable": "Rotas indisponíveis: a localização do carro é desconhecida.",
+  "shareNotice": "Ao abrir um mapa, estas coordenadas são partilhadas com o serviço ou a aplicação correspondente.",
+  "share": "Partilhar localização",
+  "shareTitle": "Onde está estacionado o meu carro",
+  "shareText": "O meu carro está estacionado aqui.",
+  "shareFailed": "Não foi possível partilhar a localização."
+}

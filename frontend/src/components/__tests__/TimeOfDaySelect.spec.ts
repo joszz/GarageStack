@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { setRegionalFormat } from '@/utils/format'
 import TimeOfDaySelect from '../TimeOfDaySelect.vue'
 
