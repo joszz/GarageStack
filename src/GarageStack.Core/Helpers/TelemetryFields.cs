@@ -23,6 +23,7 @@ public static class TelemetryFields
         nameof(TelemetrySnapshot.PowerUsageOfDayCalculated),
         nameof(TelemetrySnapshot.PowerUsageSinceLastChargeCalculated),
         nameof(TelemetrySnapshot.ExteriorTemperatureUnmeasured),
+        nameof(TelemetrySnapshot.BatteryVoltageSustained),
     ];
 
     /// <summary>Every property that carries telemetry, in declaration order.</summary>

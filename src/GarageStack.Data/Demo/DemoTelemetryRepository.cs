@@ -38,7 +38,13 @@ public sealed class DemoTelemetryRepository(DemoOptions? options = null) : ITele
 
     public Task<TelemetrySnapshot?> GetMergedLatestAsync(int vehicleId, CancellationToken ct = default)
     {
-        lock (_lock) { return Task.FromResult<TelemetrySnapshot?>(Current(vehicleId).Clone()); }
+        lock (_lock)
+        {
+            var current = Current(vehicleId).Clone();
+            // The voltage stands until the demo controls move it, so it counts as held.
+            current.BatteryVoltageSustained = current.BatteryVoltage;
+            return Task.FromResult<TelemetrySnapshot?>(current);
+        }
     }
 
     // The demo's current state already carries the distance since the last charge, worked out or not

@@ -19,9 +19,6 @@ public sealed class AutoLockService(
     DawarichOptions dawarich,
     TimeProvider time) : PeriodicBackgroundService(logger)
 {
-    // Enough polls to span the five minutes ParkedProblem asks for, at the gateway's pace after parking.
-    private const int StatusReadingsToWeigh = 20;
-
     protected override string Name => "Walk-away locking";
 
     // The gateway polls a parked car about every 2.5 minutes; a minute catches each poll soon enough.
@@ -45,7 +42,7 @@ public sealed class AutoLockService(
 
             var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
             // Without what the car does not have or report, as the parked alerts read the polls.
-            var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, StatusReadingsToWeigh, ct))
+            var readings = (await telemetry.GetStatusReadingsAsync(vehicle.Id, ParkedProblem.ReadingsToWeigh, ct))
                 .Select(r => r with { State = VehicleEquipment.WithoutMissingEquipment(r.State, vehicle) })
                 .ToList();
 

@@ -14,6 +14,12 @@ public static class ParkedProblem
     public static readonly TimeSpan MinimumDuration = TimeSpan.FromMinutes(5);
 
     /// <summary>
+    /// How many polls to read for it: enough to span <see cref="MinimumDuration"/> even from a
+    /// drive, when the gateway polls every forty seconds or so.
+    /// </summary>
+    public const int ReadingsToWeigh = 20;
+
+    /// <summary>
     /// True when the newest reading shows the problem, and so does every reading back to one at
     /// least <see cref="MinimumDuration"/> older than it.
     /// </summary>

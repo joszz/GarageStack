@@ -98,7 +98,7 @@ public static class VehicleEndpoints
         })
         .Produces<TelemetrySnapshot>()
         .Produces(StatusCodes.Status204NoContent)
-        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors and their windows the car's configuration codes say it lacks are null, and so is a sunroof the user or those codes say it lacks. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set");
+        .WithSummary("Get latest telemetry for a vehicle (204 before the car has reported anything). Doors and their windows the car's configuration codes say it lacks are null, and so is a sunroof the user or those codes say it lacks. A plug-in car (BEV or PHEV) that does not report its distance since the last charge gets it worked out from the odometer, once a charge has been recorded. A car that reports its rated electric range rather than a live one gets it worked out from the state of charge, with electricRangeEstimated set. batteryVoltageSustained is the 12V voltage to hold against a warning level: the highest of the last five minutes or more of readings, so one dip does not count");
 
         // A plain hybrid gets none: see ChargeSessionHistory.Applies.
         vehicleGroup.MapGet("/charge-sessions", async (
@@ -374,6 +374,7 @@ public record VehicleListItemDto(
     string VehicleType,
     string? VehicleTypeOverride,
     double? HvBatteryCapacityKwh,
+    double AuxBatteryLowVolt,
     bool SupportsTargetSoc,
     bool HasPowerTailgate,
     int SeatHeatingMaxLevel,
@@ -387,7 +388,7 @@ public record VehicleListItemDto(
         return new VehicleListItemDto(
             vehicle.Id, vehicle.Vin, vehicle.Settings?.Name, vehicle.Model, vehicle.Series, vehicle.CreatedAt,
             effective.DetectedVehicleType,
-            vehicle.Settings?.VehicleType, effective.HvBatteryCapacityKwh,
+            vehicle.Settings?.VehicleType, effective.HvBatteryCapacityKwh, effective.Alerts.AuxBatteryLowVolt,
             VehicleTypeHelper.SupportsTargetSoc(vehicle), VehicleEquipment.HasPowerTailgate(vehicle),
             VehicleEquipment.SeatHeatingMaxLevel(vehicle), VehicleEquipment.HasSteeringWheelHeating(vehicle),
             VehicleEquipment.HasSunroof(vehicle),

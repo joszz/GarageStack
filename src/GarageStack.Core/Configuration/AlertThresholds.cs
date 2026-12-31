@@ -2,7 +2,7 @@ namespace GarageStack.Core.Configuration;
 
 /// <summary>
 /// When the Worker's level alerts fire. The defaults match the dashboard's own warning colours, so
-/// a card turns red about when its alert goes out. Zero switches an alert off: no reading is below
+/// a card changes colour about when its alert goes out. Zero switches an alert off: no reading is below
 /// zero, and no car is ever silent for zero hours.
 /// </summary>
 /// <param name="AuxBatteryLowVolt">The 12V battery voltage a parked car is warned below.</param>

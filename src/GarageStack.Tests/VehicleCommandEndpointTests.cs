@@ -234,10 +234,11 @@ public sealed class VehicleCommandEndpointTests : ApiHostTests
             Assert.Equal(2.2, before.GetProperty("defaults").GetProperty("tyreLowBar").GetDouble());
             Assert.Equal("bev", before.GetProperty("defaults").GetProperty("vehicleType").GetString());
             Assert.Equal(JsonValueKind.Null, listBefore[0].GetProperty("hvBatteryCapacityKwh").ValueKind);
+            Assert.Equal(12.0, listBefore[0].GetProperty("auxBatteryLowVolt").GetDouble());
             Assert.Equal(JsonValueKind.Null, listBefore[0].GetProperty("vehicleTypeOverride").ValueKind);
             Assert.Equal(TyrePressureThresholds.Default, tyresBefore);
 
-            var saved = await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = 2.4, hvBatteryCapacityKwh = 51.0, vehicleType = "phev" }, ct);
+            var saved = await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = 2.4, hvBatteryCapacityKwh = 51.0, auxBatteryLowVolt = 11.5, vehicleType = "phev" }, ct);
             var listAfter = await client.GetFromJsonAsync<JsonElement>("/api/vehicles", ct);
             var tyresAfter = await client.GetFromJsonAsync<TyrePressureThresholds>(thresholdsUrl, ct);
             var deployment = await client.GetFromJsonAsync<TyrePressureThresholds>("/api/vehicles/tyre-pressure-thresholds", ct);
@@ -245,6 +246,7 @@ public sealed class VehicleCommandEndpointTests : ApiHostTests
             Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
             Assert.Equal(2.4, (await saved.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("values").GetProperty("tyreLowBar").GetDouble());
             Assert.Equal(51.0, listAfter[0].GetProperty("hvBatteryCapacityKwh").GetDouble());
+            Assert.Equal(11.5, listAfter[0].GetProperty("auxBatteryLowVolt").GetDouble());
             Assert.Equal("phev", listAfter[0].GetProperty("vehicleTypeOverride").GetString());
             Assert.Equal("bev", listAfter[0].GetProperty("vehicleType").GetString());
             Assert.Equal(TyrePressureThresholds.Default with { LowBar = 2.4 }, tyresAfter);
@@ -264,7 +266,7 @@ public sealed class VehicleCommandEndpointTests : ApiHostTests
         }
         finally
         {
-            await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = (double?)null, hvBatteryCapacityKwh = (double?)null, vehicleType = (string?)null }, ct);
+            await client.PatchAsJsonAsync(settingsUrl, new { tyreLowBar = (double?)null, hvBatteryCapacityKwh = (double?)null, auxBatteryLowVolt = (double?)null, vehicleType = (string?)null }, ct);
         }
     }
 

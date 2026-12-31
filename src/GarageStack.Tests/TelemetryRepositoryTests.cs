@@ -774,6 +774,57 @@ public class TelemetryRepositoryTests
         Assert.Equal(polledAt, Assert.Single(readings).ArrivedAt);
     }
 
+    private static async Task<TelemetrySnapshot> CurrentWithVoltagesAsync(
+        AppDbContext db, CancellationToken ct, params (double Minutes, double PolledMinutes, double? Volts)[] rows)
+    {
+        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+        var t0 = new DateTime(2026, 12, 31, 20, 0, 0, DateTimeKind.Utc);
+        db.TelemetrySnapshots.AddRange(rows.Select(r => new TelemetrySnapshot
+        {
+            VehicleId = vehicle.Id,
+            RecordedAt = t0.AddMinutes(r.Minutes),
+            LastVehicleStateAt = t0.AddMinutes(r.PolledMinutes),
+            IsLocked = true,
+            BatteryVoltage = r.Volts,
+        }));
+        await db.SaveChangesAsync(ct);
+        return (await new TelemetryRepository(db).GetCurrentStateAsync(vehicle.Id, ct))!;
+    }
+
+    [Fact]
+    public async Task GetCurrentState_OneLow12VReading_KeepsTheVoltageHeldBeforeIt()
+    {
+        await using var db = CreateDb();
+
+        var current = await CurrentWithVoltagesAsync(
+            db, TestContext.Current.CancellationToken, (0, 0, 12.0), (2.5, 2.5, 12.0), (5, 5, 12.0), (7.5, 7.5, 11.9));
+
+        Assert.Equal((11.9, 12.0), (current.BatteryVoltage, current.BatteryVoltageSustained));
+    }
+
+    // One low poll handed over again by a reconnecting broker is still one poll, however much later.
+    [Fact]
+    public async Task GetCurrentState_ALow12VPollDeliveredAgain_DoesNotCountAsHeld()
+    {
+        await using var db = CreateDb();
+
+        var current = await CurrentWithVoltagesAsync(db, TestContext.Current.CancellationToken, (0, 0, 11.9), (60, 0, 11.9));
+
+        Assert.Equal((11.9, null), (current.BatteryVoltage, current.BatteryVoltageSustained));
+    }
+
+    [Fact]
+    public async Task GetCurrentState_No12VReading_HoldsNone()
+    {
+        await using var db = CreateDb();
+
+        var current = await CurrentWithVoltagesAsync(db, TestContext.Current.CancellationToken, (0, 0, null), (6, 6, null));
+
+        Assert.Null(current.BatteryVoltageSustained);
+    }
+
     private static async Task<int> ChargePollsAsync(AppDbContext db, CancellationToken ct, params (DateTime At, string? Reason)[] polls)
     {
         var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
