@@ -426,8 +426,31 @@
   min-width: 0;
 }
 
+/* In the panel too they stay in view at the bottom, over what scrolls on under them, out to the
+   panel's edges through its padding, as a dialog's footer does (modals.css). */
+.list-detail__panel:has(> .trip-log-actions) {
+  /* A control reached with the keyboard is not left behind them, two rows high. */
+  scroll-padding-bottom: 8rem;
+}
+
+.list-detail__panel > .trip-log-detail {
+  isolation: isolate;
+}
+
 .list-detail__panel > .trip-log-actions {
-  margin-top: 1rem;
+  position: sticky;
+
+  /* Measured from inside the panel's padding, so this is its very edge. */
+  bottom: calc(-1 * var(--card-padding));
+  z-index: 1;
+  margin: 1rem calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding));
+  padding: 0.75rem var(--card-padding) var(--card-padding);
+
+  /* The line on top keeps to the width of the content. */
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) var(--card-padding) 0 /
+      calc(100% - 2 * var(--card-padding)) 1px no-repeat,
+    var(--color-surface);
 }
 
 /* The buttons share out each row, like the purpose chips above them, so every row ends flush
