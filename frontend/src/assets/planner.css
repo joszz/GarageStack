@@ -318,13 +318,17 @@
 }
 
 /* A day keeps the room it needs: where seven do not fit, as on a phone, the row scrolls sideways,
-   out to the panel's edges, so a day cut off there shows that there is more. */
+   out to the panel's edges, so a day cut off there shows that there is more. The room between the
+   days and the scrollbar comes out of the panel's own padding, so without a scrollbar the panel
+   looks the same. */
 .planner-week__days {
+  --scrollbar-gap: 0.625rem;
+
   display: grid;
   grid-template-columns: repeat(7, minmax(6.5rem, 1fr));
   gap: 0.5rem;
-  margin: 0 calc(-1 * var(--card-padding));
-  padding: 0 var(--card-padding);
+  margin: 0 calc(-1 * var(--card-padding)) calc(-1 * var(--scrollbar-gap));
+  padding: 0 var(--card-padding) var(--scrollbar-gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--card-padding);
