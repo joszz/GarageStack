@@ -18,7 +18,7 @@ import {
 import { setRegionalFormat } from '@/utils/format'
 import { isCurrency, regionCurrency, type Currency } from '@/utils/currency'
 import { applyTheme } from '@/utils/theme'
-import { THEME_ID } from '@/themes/format'
+import { BUILT_IN_CHOICES, THEME_ID } from '@/themes/format'
 import { useThemesStore } from './themes'
 import {
   CHARGE_HISTORY_PERIOD,
@@ -427,6 +427,14 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
   /** The colour theme chosen, or null for a plain light or dark page. */
   const themes = useThemesStore()
   const colorTheme = computed(() => themes.find(settings.theme))
+  // One that does not ship with the app: this installation's own, which has to be asked for.
+  watch(
+    () => settings.theme,
+    (id) => {
+      if (!BUILT_IN_CHOICES.includes(id) && !themes.isBundled(id)) void themes.load()
+    },
+    { immediate: true },
+  )
 
   /** Whether the page is dark or light: the setting, with "system" resolved on this device. */
   const effectiveTheme = computed<Theme>(() => {

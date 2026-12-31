@@ -218,7 +218,7 @@ RUN rm -f /etc/nginx/sites-enabled/default \
     && ln -sfn /data/api /app/api/logs \
     && ln -sfn /data/dataprotection /app/api/keys \
     && ln -sfn /data/worker /app/worker/logs \
-    && mkdir -p /data/db/postgres /data/db/mosquitto /data/logs /data/dataprotection /data/api /data/worker
+    && mkdir -p /data/db/postgres /data/db/mosquitto /data/logs /data/dataprotection /data/api /data/worker /data/themes
 
 # Port 80  -- nginx (web UI + API proxy)
 # Port 1883 -- Mosquitto MQTT broker

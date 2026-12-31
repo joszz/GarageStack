@@ -325,8 +325,10 @@ textarea {
   }
 }
 
-html,
-body,
+/* :root, or the dark background the build puts in the page for its first paint (vite.config.ts)
+   would keep winning over the theme's. */
+:root,
+:root > body,
 #app {
   height: 100%;
   font-family: Inter, system-ui, sans-serif;

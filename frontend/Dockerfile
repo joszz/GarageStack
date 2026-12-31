@@ -45,6 +45,8 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nginx-base-headers.conf /etc/nginx/snippets/garagestack-base-headers.conf
 COPY nginx-security-headers.conf /etc/nginx/snippets/garagestack-security-headers.conf
 COPY nginx-app.conf /etc/nginx/snippets/garagestack-app.conf
+# Where a folder with extra colour themes can be mounted.
+RUN mkdir -p /usr/share/garagestack/themes
 EXPOSE 80
 HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=5 \
 	CMD wget --quiet --tries=1 --spider http://127.0.0.1/ || exit 1

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@/assets/themePicker.css'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Theme } from '@/stores/settingsShared'
 import { useUiSettingsStore } from '@/stores/settingsUi'
@@ -14,6 +14,7 @@ import ThemePreview from './ThemePreview.vue'
 const { t } = useI18n()
 const settings = useUiSettingsStore()
 const themes = useThemesStore()
+onMounted(themes.load)
 
 interface Choice {
   id: string

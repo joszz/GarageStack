@@ -124,7 +124,7 @@ The generated icon files take the same values from `BRAND_COLORS` in `brandMark.
 
 ### Themes
 
-A theme is one JSON file in [`frontend/src/themes`](../frontend/src/themes): a name, the built-in theme it builds on (`base`) and the colours it changes. What it leaves out comes from its base, which also decides how the maps are drawn. [Adding a theme](../.github/CONTRIBUTING.md#adding-a-theme) says how to make one.
+A theme is one JSON file in [`frontend/src/themes`](../frontend/src/themes): a name, the built-in theme it builds on (`base`) and the colours it changes. What it leaves out comes from its base, which also decides how the maps are drawn. [Adding a theme](../.github/CONTRIBUTING.md#adding-a-theme) says how to make one. A self-hoster can also add one to [their own installation](features/APP_AND_SETTINGS.md#a-theme-of-your-own), so a file can be older or newer than the app that reads it.
 
 A theme can set these tokens, each as a plain hex colour such as `#4fb3a5`. The list in code is `THEME_TOKENS` in `themes/format.ts`; anything else is left out, so a theme cannot change the layout.
 
