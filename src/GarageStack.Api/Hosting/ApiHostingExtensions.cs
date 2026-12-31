@@ -1,5 +1,6 @@
 using System.Net;
 using System.Threading.RateLimiting;
+using GarageStack.Api.Authentication;
 using GarageStack.Api.Endpoints;
 using GarageStack.Api.Mcp;
 using GarageStack.Api.Security;
@@ -94,6 +95,14 @@ internal static class ApiHostingExtensions
             // A model answering one question calls a few tools in a row; one stuck in a loop must
             // not keep the database busy.
             opts.AddPolicy(McpSetup.RateLimitPolicy, FixedWindowPerIp(TimeSpan.FromMinutes(1), permitLimit: 60));
+
+            // A script in a loop must not keep the car awake, or run into MG's own limits: the car
+            // takes about half a minute per command anyway. Someone at the buttons is not held to it.
+            var tokenCommands = FixedWindowPerIp(TimeSpan.FromMinutes(1), permitLimit: 10);
+            opts.AddPolicy(VehicleEndpoints.CommandRateLimitPolicy, httpContext =>
+                ApiTokenAuthentication.HasBearerToken(httpContext.Request)
+                    ? tokenCommands(httpContext)
+                    : RateLimitPartition.GetNoLimiter(""));
         });
     }
 

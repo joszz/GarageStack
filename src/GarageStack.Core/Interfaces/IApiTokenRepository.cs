@@ -2,11 +2,11 @@ using GarageStack.Core.Models;
 
 namespace GarageStack.Core.Interfaces;
 
-/// <summary>The read-only API tokens, each kept as a hash with the account it reads as.</summary>
+/// <summary>The API tokens, each kept as a hash with the account it reads as.</summary>
 public interface IApiTokenRepository
 {
-    /// <summary>An account's tokens of one scope, newest first.</summary>
-    Task<IReadOnlyList<ApiToken>> ListAsync(string accountKey, ApiTokenScope scope, CancellationToken ct = default);
+    /// <summary>An account's tokens of these scopes, newest first.</summary>
+    Task<IReadOnlyList<ApiToken>> ListAsync(string accountKey, IReadOnlyList<ApiTokenScope> scopes, CancellationToken ct = default);
 
     Task<int> CountAsync(string accountKey, CancellationToken ct = default);
 

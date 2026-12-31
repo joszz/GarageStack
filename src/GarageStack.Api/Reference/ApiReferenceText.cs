@@ -17,6 +17,8 @@ internal static class ApiReferenceText
         - **From a script**, make a read-only token under *Settings, API tokens* and send it as
           `Authorization: Bearer gs_...`. A token only reads (GET), and never the export, the logs,
           the webhooks or the tokens themselves: every endpoint it can call carries a *Read-only token* badge.
+          One made to send commands, where the deployment allows it, may call the endpoint with
+          the *Command token* badge too, but never to unlock or open the car.
         - **The Homepage widget** sends the `X-Widget-Key` header (WIDGET_API_KEY) instead.
 
         ## Answers
@@ -37,6 +39,9 @@ internal static class ApiReferenceText
     /// <see cref="TokenBadge"/>; an endpoint declares the others itself with <c>.WithBadge(...)</c>.
     /// </summary>
     public const string TokenBadge = "Read-only token";
+
+    /// <summary>The endpoint a token made to send commands may call besides.</summary>
+    public const string CommandTokenBadge = "Command token";
 
     /// <inheritdoc cref="TokenBadge"/>
     public const string SendsToCarBadge = "Sends to the car";
@@ -96,7 +101,7 @@ internal static class ApiReferenceText
         ["Notifications"] = "The alerts the Worker raised, as the bell lists them.",
         ["Push Notifications"] = "Browser push subscriptions (Web Push).",
         ["Settings"] = "The signed-in account's settings, kept per section so they follow it to every device.",
-        ["API tokens"] = "Read-only tokens for scripts. Made and revoked from a signed-in session only.",
+        ["API tokens"] = "Tokens for scripts: read-only, or with commands to the car where API_TOKEN_COMMANDS_ENABLED is on. Made and revoked from a signed-in session only.",
         ["Webhooks"] = "The addresses every notification is sent to, for Home Assistant, Node-RED or a script. One list for the whole installation, managed from a signed-in session only.",
         ["Export"] = "Everything GarageStack keeps, as one zip.",
         ["Logs"] = "The API's and the Worker's log entries, as the log viewer pages through them.",

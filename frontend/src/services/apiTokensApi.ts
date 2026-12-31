@@ -3,7 +3,10 @@ import { request, requestJson, send } from '@/services/apiCore'
 /** As the API's ApiTokenLimits.NameMaxLength. */
 export const API_TOKEN_NAME_MAX_LENGTH = 100
 
-/** A read-only API token as the list shows it: never the token itself, only how it starts. */
+/** What a token may do: read, or read and send commands to the car. */
+export type ApiTokenScope = 'read' | 'commands'
+
+/** An API token as the list shows it: never the token itself, only how it starts. */
 export interface ApiToken {
   id: number
   name: string
@@ -11,6 +14,9 @@ export interface ApiToken {
   prefix: string
   createdAt: string
   lastUsedAt: string | null
+  scope: ApiTokenScope
+  /** When it stops working, or null for one that works until revoked. */
+  expiresAt: string | null
 }
 
 /** A token just made: `token` is shown this once and never again. */
@@ -19,14 +25,24 @@ export interface CreatedApiToken {
   token: string
 }
 
-/** Whether the deployment serves the API reference page (API_REFERENCE_ENABLED). */
-export interface ApiReferenceStatus {
-  enabled: boolean
+/** What to make: a token that sends commands has to end, after 365 days at most. */
+export interface NewApiToken {
+  name: string
+  scope: ApiTokenScope
+  expiresInDays?: number
+}
+
+/** What the deployment offers besides reading. */
+export interface ApiTokenOptions {
+  /** The API reference page (API_REFERENCE_ENABLED). */
+  referenceEnabled: boolean
+  /** Tokens that send commands (API_TOKEN_COMMANDS_ENABLED). */
+  commandsEnabled: boolean
 }
 
 export const apiTokensApi = {
   list: () => request<ApiToken[]>('/api/tokens'),
-  create: (name: string) => requestJson<CreatedApiToken>('/api/tokens', 'POST', { name }),
+  create: (token: NewApiToken) => requestJson<CreatedApiToken>('/api/tokens', 'POST', token),
   revoke: (id: number) => send(`/api/tokens/${id}`, 'DELETE'),
-  reference: () => request<ApiReferenceStatus>('/api/tokens/reference'),
+  options: () => request<ApiTokenOptions>('/api/tokens/options'),
 }

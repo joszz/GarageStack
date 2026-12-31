@@ -116,6 +116,12 @@
       "nameTooLong": "Ce nom est trop long.",
       "tooMany": "Ce compte a atteint le nombre maximal de jetons. Révoquez-en un d'abord.",
       "readOnly": "Un jeton d'API ne peut que lire. Connectez-vous pour modifier quoi que ce soit.",
+      "commandsOnly": "Ce jeton d'API peut lire et envoyer des commandes. Connectez-vous pour modifier quoi que ce soit d'autre.",
+      "commandsOff": "Ce GarageStack ne permet pas aux jetons d'API d'envoyer des commandes.",
+      "cannotOpen": "Un jeton d'API ne peut pas déverrouiller la voiture ni ouvrir son coffre. Connectez-vous pour le faire.",
+      "scopeInvalid": "Un jeton peut lire, ou lire et envoyer des commandes.",
+      "expiryRequired": "Choisissez pendant combien de temps un jeton qui envoie des commandes fonctionne.",
+      "expiryInvalid": "Un jeton peut fonctionner de 1 à 365 jours.",
       "cannotManageTokens": "Les jetons d'API se gèrent uniquement depuis une session connectée.",
       "sessionOnly": "L'export, les journaux et les diagnostics exigent une session connectée. Un jeton d'API ne peut pas les lire.",
       "noAccount": "Cette session n'indique aucun compte pour lequel créer des jetons."

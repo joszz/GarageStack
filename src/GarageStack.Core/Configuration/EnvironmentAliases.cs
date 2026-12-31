@@ -78,6 +78,9 @@ public static class EnvironmentAliases
         // The API reference page (Scalar) at /api/reference, off in production until switched on.
         ["API_REFERENCE_ENABLED"] = "ApiReference:Enabled",
 
+        // API tokens that send commands to the car, off until switched on.
+        ["API_TOKEN_COMMANDS_ENABLED"] = "ApiTokens:CommandsEnabled",
+
         // Optional extras, each off until given a key.
         ["WIDGET_API_KEY"] = "Widget:ApiKey",
         ["OPENCHARGEMAP_API_KEY"] = "OpenChargeMap:ApiKey",

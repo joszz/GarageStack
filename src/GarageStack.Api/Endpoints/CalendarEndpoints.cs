@@ -98,7 +98,7 @@ public static class CalendarEndpoints
         link.MapGet("/", async (HttpContext httpContext, IApiTokenRepository tokens, CancellationToken ct) =>
         {
             if (SessionPrincipal.ResolveAccountKey(httpContext.User) is not { } account) return NoAccount();
-            var current = (await tokens.ListAsync(account, ApiTokenScope.Calendar, ct)).FirstOrDefault();
+            var current = (await tokens.ListAsync(account, [ApiTokenScope.Calendar], ct)).FirstOrDefault();
             return Results.Ok(new CalendarLinkDto(current is not null, current?.CreatedAt, current?.LastUsedAt));
         })
         .Produces<CalendarLinkDto>()

@@ -26,6 +26,9 @@ public static class VehicleEndpoints
     internal static readonly ValidationError UnknownTimeZone =
         new("stats.timeZoneUnknown", "timeZone must be an IANA time zone, such as Europe/Amsterdam");
 
+    /// <summary>Held to for a command sent with an API token; one from a session has the global limit only.</summary>
+    internal const string CommandRateLimitPolicy = "token-commands";
+
     /// <summary>The log category of the line each command sent from the app writes.</summary>
     internal const string CommandLogCategory = "GarageStack.Commands";
 
@@ -234,6 +237,11 @@ public static class VehicleEndpoints
             if (string.IsNullOrWhiteSpace(value))
                 return ApiProblems.BadRequest("command.valueEmpty", "'value' must be a non-empty string");
 
+            var byToken = ApiTokenAuthentication.IsToken(httpContext.User);
+            if (byToken && VehicleCommands.TopicFor(command) is not null && VehicleCommands.OpensCar(command, value))
+                return ApiProblems.Problem(StatusCodes.Status403Forbidden,
+                    ApiTokenAuthentication.CannotOpen.Code, ApiTokenAuthentication.CannotOpen.Message);
+
             // The resolved vehicle, not the raw route value, so the topic always matches the row
             // the filter found.
             var outcome = await sender.SendAsync(vehicle, command, value, ct);
@@ -244,7 +252,9 @@ public static class VehicleEndpoints
             // forge a log entry of their own.
             commandLog.LogInformation("Command {Command}={Value} sent for VIN={Vin} by {User}",
                 LogRedaction.OneLine(command), LogRedaction.OneLine(value), LogRedaction.Vin(vehicle.Vin),
-                LogRedaction.Account(SessionPrincipal.ResolveDisplayName(httpContext.User)));
+                byToken
+                    ? ApiTokenAuthentication.LogName(httpContext.User)
+                    : LogRedaction.Account(SessionPrincipal.ResolveDisplayName(httpContext.User)));
 
             // Switched off here, climate is not to be started again by the run keeping it on.
             if (command == ClimateSchedulePlan.ClimateCommand && value == "off"
@@ -272,6 +282,8 @@ public static class VehicleEndpoints
                 && body is OpenApiMediaType media)
                 media.Schema = await context.GetOrCreateSchemaAsync(typeof(VehicleCommandRequest), cancellationToken: ct);
         })
+        .RequireRateLimiting(CommandRateLimitPolicy)
+        .WithMetadata(new ApiTokenAuthentication.TakesCommandTokens())
         .WithBadge(ApiReferenceText.SendsToCarBadge)
         .WithSummary("Send a command to the vehicle via MQTT; the car's answer arrives later over SignalR");
 

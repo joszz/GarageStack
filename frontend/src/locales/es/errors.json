@@ -116,6 +116,12 @@
       "nameTooLong": "Ese nombre es demasiado largo.",
       "tooMany": "Esta cuenta tiene la mayor cantidad de tokens que puede tener. Revocar uno primero.",
       "readOnly": "Un token API solo puede leer. Inicia sesión para cambiar cualquier cosa. Los tokens de API",
+      "commandsOnly": "Este token API puede leer y enviar comandos. Inicia sesión para cambiar cualquier otra cosa.",
+      "commandsOff": "Este GarageStack no permite que los tokens API envíen comandos.",
+      "cannotOpen": "Un token API no puede desbloquear el coche ni abrir su maletero. Inicia sesión para hacerlo.",
+      "scopeInvalid": "Un token puede leer, o leer y enviar comandos.",
+      "expiryRequired": "Elige cuánto tiempo funciona un token que envía comandos.",
+      "expiryInvalid": "Un token puede funcionar de 1 a 365 días.",
       "cannotManageTokens": "se administran únicamente desde una sesión iniciada.",
       "sessionOnly": "La exportación, los registros y el diagnóstico necesitan una sesión iniciada. Un token API no puede leerlos.",
       "noAccount": "Esta sesión no nombra ninguna cuenta para la cual crear tokens. La fuente"

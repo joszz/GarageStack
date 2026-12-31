@@ -3,14 +3,19 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
-import type { ApiReferenceStatus, ApiToken, CreatedApiToken } from '@/services/apiTokensApi'
+import type {
+  ApiToken,
+  ApiTokenOptions,
+  CreatedApiToken,
+  NewApiToken,
+} from '@/services/apiTokensApi'
 import ApiTokenSettings from '../ApiTokenSettings.vue'
 
 const api = vi.hoisted(() => ({
   list: vi.fn<() => Promise<ApiToken[]>>(),
-  create: vi.fn<(name: string) => Promise<CreatedApiToken>>(),
+  create: vi.fn<(token: NewApiToken) => Promise<CreatedApiToken>>(),
   revoke: vi.fn<(id: number) => Promise<void>>(),
-  reference: vi.fn<() => Promise<ApiReferenceStatus>>(),
+  options: vi.fn<() => Promise<ApiTokenOptions>>(),
 }))
 vi.mock('@/services/apiTokensApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/apiTokensApi')>()),
@@ -25,6 +30,8 @@ const watch: ApiToken = {
   prefix: 'gs_abc123',
   createdAt: '2026-10-01T08:00:00Z',
   lastUsedAt: null,
+  scope: 'read',
+  expiresAt: null,
 }
 
 async function render() {
@@ -41,7 +48,7 @@ describe('ApiTokenSettings', () => {
     api.list.mockReset().mockResolvedValue([watch])
     api.create.mockReset()
     api.revoke.mockReset().mockResolvedValue()
-    api.reference.mockReset().mockResolvedValue({ enabled: true })
+    api.options.mockReset().mockResolvedValue({ referenceEnabled: true, commandsEnabled: false })
   })
 
   it('lists tokens by name and how they start, never the token itself', async () => {
@@ -64,14 +71,14 @@ describe('ApiTokenSettings', () => {
   })
 
   it('shows no link to the API reference where the deployment does not serve it', async () => {
-    api.reference.mockResolvedValue({ enabled: false })
+    api.options.mockResolvedValue({ referenceEnabled: false, commandsEnabled: false })
     const wrapper = await render()
 
     expect(wrapper.find('a.api-token-reference').exists()).toBe(false)
   })
 
   it('shows no link to the API reference when the API cannot say', async () => {
-    api.reference.mockRejectedValue(new Error('offline'))
+    api.options.mockRejectedValue(new Error('offline'))
     const wrapper = await render()
 
     expect(wrapper.find('a.api-token-reference').exists()).toBe(false)
@@ -89,11 +96,58 @@ describe('ApiTokenSettings', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(api.create).toHaveBeenCalledWith('Home Assistant')
+    expect(api.create).toHaveBeenCalledWith({ name: 'Home Assistant', scope: 'read' })
     const shown = wrapper.find<HTMLInputElement>('input[readonly]')
     expect(shown.element.value).toBe('gs_xyz789-the-whole-secret')
     expect(wrapper.text()).toContain(en.settings.apiTokens.copyNow)
     expect(wrapper.text().indexOf('Home Assistant')).toBeLessThan(wrapper.text().indexOf('Watch'))
+  })
+
+  const choice = (wrapper: Awaited<ReturnType<typeof render>>, text: string) =>
+    wrapper.findAll('button').find((b) => b.text() === text)
+
+  it('offers a token that sends commands only where the deployment allows it', async () => {
+    const wrapper = await render()
+
+    expect(choice(wrapper, en.settings.apiTokens.scopeCommands)).toBeUndefined()
+  })
+
+  // What it can do is said before it is made, and it always ends.
+  it('makes a token that sends commands for the chosen time, then goes back to read only', async () => {
+    api.options.mockResolvedValue({ referenceEnabled: false, commandsEnabled: true })
+    api.create.mockResolvedValue({ details: { ...watch, id: 3, name: 'Button' }, token: 'gs_new' })
+    const wrapper = await render()
+
+    expect(wrapper.text()).not.toContain(en.settings.apiTokens.commandsDesc)
+    await choice(wrapper, en.settings.apiTokens.scopeCommands)!.trigger('click')
+    expect(wrapper.text()).toContain(en.settings.apiTokens.commandsDesc)
+    await choice(wrapper, '30 days')!.trigger('click')
+    await wrapper.find('input').setValue('Button')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(api.create).toHaveBeenCalledWith({
+      name: 'Button',
+      scope: 'commands',
+      expiresInDays: 30,
+    })
+    expect(wrapper.text()).not.toContain(en.settings.apiTokens.commandsDesc)
+  })
+
+  it('says of a token that it sends commands, and whether it has ended', async () => {
+    const button: ApiToken = { ...watch, name: 'Button', scope: 'commands' }
+    api.list.mockResolvedValue([
+      { ...button, id: 1, expiresAt: '2999-01-01T00:00:00Z' },
+      { ...button, id: 2, expiresAt: '2020-01-01T00:00:00Z' },
+      { ...watch, id: 3 },
+    ])
+    const wrapper = await render()
+
+    const [working, ended, plain] = wrapper.findAll('.api-token-row')
+    expect(working!.text()).toContain('sends commands · works until')
+    expect(working!.find('.text-danger').exists()).toBe(false)
+    expect(ended!.find('.text-danger').text()).toContain('stopped working')
+    expect(plain!.text()).not.toContain('sends commands')
   })
 
   // An assistant's MCP client is given the address with a token, so it is there to copy.

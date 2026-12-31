@@ -27,6 +27,7 @@ internal static class OpenApiSetup
 
     public const string SessionScheme = "session";
     public const string TokenScheme = "apiToken";
+    public const string CommandTokenScheme = "commandToken";
     public const string WidgetKeyScheme = "widgetKey";
     public const string CalendarTokenScheme = "calendarToken";
 
@@ -81,6 +82,13 @@ internal static class OpenApiSetup
                 BearerFormat = "gs_...",
                 Description = "A read-only API token from Settings, API tokens. It only reads, and not the export, the logs, the webhooks or the tokens.",
             },
+            [CommandTokenScheme] = new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "gs_...",
+                Description = "An API token made to send commands (API_TOKEN_COMMANDS_ENABLED). It reads as a read-only one does, and sends any command that does not unlock or open the car.",
+            },
             [WidgetKeyScheme] = new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.ApiKey,
@@ -127,8 +135,17 @@ internal static class OpenApiSetup
                 operation.Security.Add(Requirement(TokenScheme, context.Document));
                 AddBadge(operation, ApiReferenceText.TokenBadge);
             }
+            else if (metadata.OfType<ApiTokenAuthentication.TakesCommandTokens>().Any())
+            {
+                operation.Security.Add(Requirement(CommandTokenScheme, context.Document));
+                AddBadge(operation, ApiReferenceText.CommandTokenBadge);
+                Answer(operation, StatusCodes.Status403Forbidden,
+                    $"`{ApiTokenAuthentication.CannotOpen.Code}`: {ApiTokenAuthentication.CannotOpen.Message}.", problem);
+                Answer(operation, StatusCodes.Status403Forbidden,
+                    $"`{ApiTokenAuthentication.CommandsOff.Code}`: {ApiTokenAuthentication.CommandsOff.Message}.", problem);
+            }
 
-            Answer(operation, StatusCodes.Status401Unauthorized, "Not signed in, or the API token is unknown or revoked.");
+            Answer(operation, StatusCodes.Status401Unauthorized, "Not signed in, or the API token is unknown, revoked or expired.");
             if (tokenRefusal is not null)
                 Answer(operation, StatusCodes.Status403Forbidden, $"`{tokenRefusal.Code}`: {tokenRefusal.Message}.", problem);
         }

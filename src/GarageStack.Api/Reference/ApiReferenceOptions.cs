@@ -22,6 +22,3 @@ public sealed record ApiReferenceOptions(bool Enabled)
                 || environmentName == Environments.Development
                 || environmentName == DemoEnvironment));
 }
-
-/// <summary>Whether this deployment serves the API reference page, for the link under the token settings.</summary>
-public sealed record ApiReferenceStatus(bool Enabled);

@@ -20,7 +20,9 @@ public static class VehicleCommands
     /// drops while still answering "Success", or one for equipment only the user knows the car has.
     /// Null when the car itself says no.
     /// </param>
-    private sealed record Command(string Topic, Func<string, string?> Check, Func<Vehicle, string, bool>? Supports = null);
+    /// <param name="Opens">Which values unlock or open the car, see <see cref="OpensCar"/>.</param>
+    private sealed record Command(
+        string Topic, Func<string, string?> Check, Func<Vehicle, string, bool>? Supports = null, Func<string, bool>? Opens = null);
 
     // The gateway maps this onto its ChargeCurrentLimitCode enum, which only knows these four
     // values (it upper-cases the payload first, so any casing is accepted here).
@@ -84,17 +86,17 @@ public static class VehicleCommands
         // The gateway reads the start time even when the schedule is switched off.
         ["battery-heating-schedule"] = new("drivetrain/batteryHeatingSchedule", BatteryHeatingSchedule),
         ["lock"] = new("doors/locked", value =>
-            value is "True" or "False" ? null : "'lock' value must be 'True' or 'False'"),
+            value is "True" or "False" ? null : "'lock' value must be 'True' or 'False'", Opens: value => value != "True"),
         // "false" unlatches the tailgate. The gateway takes "true" too, but only logs that the latch
         // cannot be closed remotely and answers "Success", so it is not offered. Closing the boot
         // takes a power tailgate, the next command.
         ["boot"] = new("doors/boot", value =>
-            value == "false" ? null : "'boot' value must be 'false': the latch can only be opened"),
+            value == "false" ? null : "'boot' value must be 'false': the latch can only be opened", Opens: _ => true),
         // Moves a power tailgate open or shut; its state still arrives on doors/boot. The gateway
         // sends it to any car, so it is only sent to a car that has one, by its codes or the user's say.
         ["power-tailgate"] = new("doors/boot/powerTailgate", value =>
             value is "open" or "close" ? null : "'power-tailgate' value must be 'open' or 'close'",
-            (vehicle, _) => VehicleEquipment.HasPowerTailgate(vehicle)),
+            (vehicle, _) => VehicleEquipment.HasPowerTailgate(vehicle), Opens: value => value != "close"),
         ["refresh"] = new("refresh/mode", value =>
             value == "force" ? null : "'refresh' value must be 'force'"),
     };
@@ -163,6 +165,14 @@ public static class VehicleCommands
     /// </summary>
     public static string? Validate(string command, string value) =>
         ByName.GetValueOrDefault(command)?.Check(value);
+
+    /// <summary>
+    /// Whether <paramref name="command"/> with <paramref name="value"/> unlocks the car or opens it.
+    /// An API token never sends one: it works without anyone signing in, so a leaked one must not
+    /// let someone into the car. A command GarageStack does not know counts as one.
+    /// </summary>
+    public static bool OpensCar(string command, string value) =>
+        !ByName.TryGetValue(command, out var known) || known.Opens?.Invoke(value) == true;
 
     /// <summary>
     /// Whether the gateway carries <paramref name="command"/> with <paramref name="value"/> out on
