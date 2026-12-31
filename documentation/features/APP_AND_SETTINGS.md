@@ -48,7 +48,20 @@ Under **Settings > General > Theme**: Light, Dark, or **System**, which follows 
 
 **New Year** comes with a night sky and fireworks behind the page. In December the menu counts down to the new year, the last ten seconds are spelled in the sky, and at midnight the fireworks come to the front, on your device's own clock. The button in the menu sets them off at any time; they never block a tap. **Fireworks and moving stars** under the themes makes the sky stand still. That switch starts off on a device that asks for less motion (Windows: Animation effects), and is kept per device.
 
-Missing one? A theme is a single file of colours: see [Adding a theme](../../.github/CONTRIBUTING.md#adding-a-theme).
+### A theme of your own
+
+A theme is one JSON file of colours. [Adding a theme](../../.github/CONTRIBUTING.md#adding-a-theme) shows what goes in it, and the [style guide](../STYLE_GUIDE.md#themes) what each colour is for. To use one on your own installation, put the file in its themes folder and open Settings again; there is nothing to build or restart afterwards.
+
+| Installation | Folder |
+| --- | --- |
+| All-in-one, Unraid | `themes` inside the folder you mounted at `/data` |
+| Docker Compose | `themes` beside `docker-compose.yml`. Take the `#` away in front of the two `volumes` lines under `frontend` once, and run `docker compose up -d` |
+
+- Everyone who can open the sign-in page can read these files, so put nothing else in the folder.
+- A theme does not show up? The browser's console (F12) says what is wrong with its file.
+- It has the same `id` as one that comes with GarageStack? Then that one is shown. Give yours another.
+
+Made one others would like? It makes a good first pull request.
 
 ## Settings follow you
 

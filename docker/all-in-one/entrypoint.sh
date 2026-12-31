@@ -2,7 +2,7 @@
 set -e
 
 # Ensure volume subdirectories exist on a fresh mount
-mkdir -p /data/db/postgres /data/db/mosquitto /data/logs /data/dataprotection /data/api /data/worker
+mkdir -p /data/db/postgres /data/db/mosquitto /data/logs /data/dataprotection /data/api /data/worker /data/themes
 
 # Runs a command as the postgres account. supervisord drops privileges for the services
 # themselves (user= in supervisord.conf); this covers the setup steps below.

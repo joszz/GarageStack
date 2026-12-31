@@ -1,5 +1,5 @@
 import type { Theme } from '@/stores/settingsShared'
-import { THEME_TOKENS, type ThemeDefinition } from '@/themes/format'
+import { parseTheme, THEME_TOKENS, type ThemeDefinition } from '@/themes/format'
 
 /**
  * The browser chrome's colour per theme: the page background (--color-bg in main.css), so the
@@ -12,6 +12,15 @@ export const THEME_COLORS: Record<Theme, string> = {
 
 /** Where the chosen colour theme is kept for public/theme-init.js, which runs before the app. */
 export const APPLIED_THEME_KEY = 'garagestack-theme'
+
+/** The colour theme this browser showed last, or null. */
+export function appliedTheme(): ThemeDefinition | null {
+  try {
+    return parseTheme(JSON.parse(localStorage.getItem(APPLIED_THEME_KEY) ?? 'null')).theme
+  } catch {
+    return null
+  }
+}
 
 /** Sets a colour theme's tokens on an element, and clears those it leaves to its base. */
 export function setThemeTokens(element: HTMLElement, tokens: ThemeDefinition['tokens']): void {

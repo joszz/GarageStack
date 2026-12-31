@@ -37,6 +37,7 @@ Mount a single volume at `/data`. The container creates the following layout ins
   worker/         The Worker's own log files, one per day (shown on the Logs page)
   logs/           What each service writes to its console (supervisord, PostgreSQL, Mosquitto, the gateway, nginx, and the API's and Worker's stdout)
   dataprotection/ ASP.NET Core Data Protection keys
+  themes/         Your own colour themes, one JSON file each (see Themes in documentation/features/APP_AND_SETTINGS.md)
   .postgres_password   Auto-generated DB password (if not set via env var)
   .db_initialized      Marker written after full database setup completes
 ```

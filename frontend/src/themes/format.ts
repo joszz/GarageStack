@@ -77,8 +77,8 @@ export interface ParsedTheme {
 /** What a theme may be called in the settings: lower-case letters, digits and dashes. */
 export const THEME_ID = /^[a-z0-9][a-z0-9-]{0,39}$/
 
-/** Taken by the choices that are no theme file. */
-const RESERVED_IDS = ['dark', 'light', 'system']
+/** The choices that are no theme file, whose names no file can take. */
+export const BUILT_IN_CHOICES: readonly string[] = ['dark', 'light', 'system']
 
 const HEX_COLOR = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 const MAX_NAME_LENGTH = 40
@@ -105,7 +105,7 @@ export function parseTheme(raw: unknown): ParsedTheme {
   const problems: string[] = []
   if (typeof id !== 'string' || !THEME_ID.test(id))
     problems.push('"id" must be lower-case letters, digits and dashes, 40 at most')
-  else if (RESERVED_IDS.includes(id)) problems.push(`"id" cannot be "${id}"`)
+  else if (BUILT_IN_CHOICES.includes(id)) problems.push(`"id" cannot be "${id}"`)
   if (!text(name)) problems.push('"name" is missing')
   if (base !== 'dark' && base !== 'light') problems.push('"base" must be "dark" or "light"')
   if (typeof tokens !== 'object' || tokens === null || Array.isArray(tokens))
