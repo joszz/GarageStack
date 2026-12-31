@@ -6,9 +6,6 @@ import { lineChart } from '@/utils/lineChart'
 import { useChartTheme } from './useChartTheme'
 import { useUnits } from './useUnits'
 
-const INSIDE_COLOR = '#f59e0b'
-const OUTSIDE_COLOR = '#3b82f6'
-
 // "Mon 14:30": two days of times alone would show every one of them twice.
 const WEEKDAY_TIME: Intl.DateTimeFormatOptions = {
   weekday: 'short',
@@ -32,12 +29,12 @@ export function useTemperatureCurveChart(points: Ref<readonly TemperaturePoint[]
       {
         label: t('vehicle.temperature.inside'),
         read: (p: TemperaturePoint) => p.interiorTemperature,
-        color: INSIDE_COLOR,
+        color: chartTheme.value.color('--series-3'),
       },
       {
         label: t('vehicle.temperature.outside'),
         read: (p: TemperaturePoint) => p.exteriorTemperature,
-        color: OUTSIDE_COLOR,
+        color: chartTheme.value.color('--series-1'),
       },
     ].filter(({ read }) => all.some((p) => read(p) !== null))
     if (!series.length) return null

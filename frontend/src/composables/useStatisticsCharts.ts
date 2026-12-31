@@ -30,7 +30,7 @@ import {
 import type { StatsGrouping } from '@/utils/statsPeriod'
 import { FREEZING_C } from '@/utils/temperature'
 import { burnsFuel, mayPlugIn, plugsIn } from '@/utils/vehicleType'
-import { useChartTheme } from './useChartTheme'
+import { useChartTheme, type ChartColor } from './useChartTheme'
 import { useUnits } from './useUnits'
 
 export interface ChartDef {
@@ -56,10 +56,9 @@ const CHART_ICONS: Record<StatsChartId, string> = {
   battery12vChart: 'battery-three-quarters',
 }
 
-const BATTERY_12V_COLOR = '#14b8a6'
-const WARNING_COLOR = '#ef4444'
-const WARM_COLOR = '#f59e0b'
-const COLD_COLOR = '#3b82f6'
+const WARNING_COLOR = '--series-4'
+const WARM_COLOR = '--series-3'
+const COLD_COLOR = '--series-1'
 const TEMPERATURE_BAND_FILL = 'rgba(148,163,184,0.18)'
 
 // The 12 V axis spans at least this many volts, so a calm week does not look like a storm.
@@ -69,41 +68,38 @@ const MIN_VOLT_SPAN = 1.5
 const TYRE_SERIES: {
   position: 'frontLeft' | 'frontRight' | 'rearLeft' | 'rearRight'
   read: (d: DailyStat) => number | null
-  color: string
+  color: ChartColor
 }[] = [
-  { position: 'frontLeft', read: (p) => p.tyrePressureFrontLeft, color: '#f59e0b' },
-  { position: 'frontRight', read: (p) => p.tyrePressureFrontRight, color: '#ef4444' },
-  { position: 'rearLeft', read: (p) => p.tyrePressureRearLeft, color: '#8b5cf6' },
-  { position: 'rearRight', read: (p) => p.tyrePressureRearRight, color: '#ec4899' },
+  { position: 'frontLeft', read: (p) => p.tyrePressureFrontLeft, color: '--series-3' },
+  { position: 'frontRight', read: (p) => p.tyrePressureFrontRight, color: '--series-4' },
+  { position: 'rearLeft', read: (p) => p.tyrePressureRearLeft, color: '--series-5' },
+  { position: 'rearRight', read: (p) => p.tyrePressureRearRight, color: '--series-6' },
 ]
 
 /** A level the car reports in percent: the fuel tank's, or the traction battery's charge. */
 export type LevelKind = 'fuel' | 'battery'
 
-// Each level's line, in the colours every chart draws it in, filled where it is the only line.
+// Each level's line, in the colour every chart draws it in, filled where it is the only line.
 const LEVEL_SERIES: Record<
   LevelKind,
   {
     labelKey: string
     icon: string
     read: (d: DailyStat) => number | null
-    color: string
-    fill: string
+    color: ChartColor
   }
 > = {
   battery: {
     labelKey: 'vehicle.evSoc',
     icon: 'bolt',
     read: (d) => d.evSocPercent,
-    color: '#10b981',
-    fill: 'rgba(16,185,129,0.1)',
+    color: '--series-2',
   },
   fuel: {
     labelKey: 'vehicle.fuel',
     icon: 'gas-pump',
     read: (d) => d.fuelLevelPercent,
-    color: '#3b82f6',
-    fill: 'rgba(59,130,246,0.1)',
+    color: '--series-1',
   },
 }
 
@@ -215,12 +211,12 @@ function useChartFrame(buckets: Ref<StatsBucket[]>, grouping: Ref<StatsGrouping>
     return lineDataset(
       `${t(series.labelKey)} (%)`,
       bucketAverages(buckets.value, series.read),
-      series.color,
-      filled ? series.fill : undefined,
+      chartTheme.value.color(series.color),
+      filled ? chartTheme.value.color(series.color, 0.1) : undefined,
     )
   }
 
-  return { labels, chartOptions, levelDataset }
+  return { labels, chartOptions, levelDataset, chartTheme }
 }
 
 /**
@@ -239,7 +235,7 @@ export function useStatisticsCharts(
 ): Ref<ChartDef[]> {
   const { t } = useI18n()
   const units = useUnits()
-  const { labels, chartOptions, levelDataset } = useChartFrame(buckets, grouping)
+  const { labels, chartOptions, levelDataset, chartTheme } = useChartFrame(buckets, grouping)
 
   const hasLargeEv = computed(() => mayPlugIn(vehicleType.value))
   const isHybrid = computed(() => burnsFuel(vehicleType.value))
@@ -265,7 +261,7 @@ export function useStatisticsCharts(
           bucketAverages(buckets.value, read).map((bar) =>
             bar === null ? null : u.convert('pressure', bar),
           ),
-          color,
+          chartTheme.value.color(color),
         ),
       ),
     }
@@ -310,8 +306,8 @@ export function useStatisticsCharts(
             return used !== null ? roundTo2(used) : null
           },
         ),
-        borderColor: '#f59e0b',
-        backgroundColor: 'rgba(245,158,11,0.7)',
+        borderColor: chartTheme.value.color('--series-3'),
+        backgroundColor: chartTheme.value.color('--series-3', 0.7),
       },
       // Drawn over the bars, on the right-hand axis, and only where there is something to draw.
       ...(hasEfficiency.value
@@ -320,7 +316,7 @@ export function useStatisticsCharts(
               ...lineDataset(
                 units.value.symbol(efficiencyQuantity.value),
                 efficiencyPoints.value,
-                '#10b981',
+                chartTheme.value.color('--series-2'),
               ),
               type: 'line' as const,
               order: 0,
@@ -361,8 +357,8 @@ export function useStatisticsCharts(
       {
         label: units.value.symbol(efficiencyQuantity.value),
         data: bands.value.map((band) => band.value),
-        borderColor: '#0ea5e9',
-        backgroundColor: 'rgba(14,165,233,0.7)',
+        borderColor: chartTheme.value.color('--chart-bar'),
+        backgroundColor: chartTheme.value.color('--chart-bar', 0.7),
       },
     ],
   }))
@@ -382,7 +378,11 @@ export function useStatisticsCharts(
     return {
       labels: labels.value,
       datasets: [
-        lineDataset(t('statistics.battery12vChart.lowest'), batteryLows.value, BATTERY_12V_COLOR),
+        lineDataset(
+          t('statistics.battery12vChart.lowest'),
+          batteryLows.value,
+          chartTheme.value.color('--chart-12v'),
+        ),
         // The level the low-12V notification warns below, straight across, without points.
         ...(warning !== null
           ? [
@@ -390,7 +390,7 @@ export function useStatisticsCharts(
                 t('statistics.battery12vChart.warning', { volts: formatNumber(warning) }),
                 warning,
                 labels.value.length,
-                WARNING_COLOR,
+                chartTheme.value.color(WARNING_COLOR),
               ),
             ]
           : []),
@@ -562,7 +562,7 @@ export function useOutsideTemperatureChart(
 ): Ref<HistoryChart> {
   const { t } = useI18n()
   const units = useUnits()
-  const { labels, chartOptions } = useChartFrame(buckets, grouping)
+  const { labels, chartOptions, chartTheme } = useChartFrame(buckets, grouping)
 
   return computed((): HistoryChart => {
     const u = units.value
@@ -588,12 +588,16 @@ export function useOutsideTemperatureChart(
             ...lineDataset(
               `${t('temperatureHistory.warmest')} (${unit})`,
               highs.map(shown),
-              WARM_COLOR,
+              chartTheme.value.color(WARM_COLOR),
               TEMPERATURE_BAND_FILL,
             ),
             fill: '+1',
           },
-          lineDataset(`${t('temperatureHistory.coldest')} (${unit})`, lows.map(shown), COLD_COLOR),
+          lineDataset(
+            `${t('temperatureHistory.coldest')} (${unit})`,
+            lows.map(shown),
+            chartTheme.value.color(COLD_COLOR),
+          ),
           ...(icy
             ? [
                 thresholdDataset(
@@ -602,7 +606,7 @@ export function useOutsideTemperatureChart(
                   }),
                   shown(FREEZING_C)!,
                   labels.value.length,
-                  WARNING_COLOR,
+                  chartTheme.value.color(WARNING_COLOR),
                 ),
               ]
             : []),

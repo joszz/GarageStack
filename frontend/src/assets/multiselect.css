@@ -30,7 +30,7 @@
   --ms-tag-mx: 0.2rem;
   --ms-tag-bg: var(--color-primary-fill);
   --ms-tag-bg-disabled: var(--color-surface);
-  --ms-tag-color: #fff;
+  --ms-tag-color: var(--color-on-primary);
   --ms-tag-color-disabled: var(--color-text-muted);
   --ms-tag-radius: 4px;
   --ms-tag-remove-radius: 3px;
@@ -45,9 +45,9 @@
   --ms-option-bg-pointed: var(--color-surface-2);
   --ms-option-color-pointed: var(--color-text);
   --ms-option-bg-selected: var(--color-primary-fill);
-  --ms-option-color-selected: #fff;
+  --ms-option-color-selected: var(--color-on-primary);
   --ms-option-bg-selected-pointed: color-mix(in srgb, var(--color-primary-fill) 85%, #000);
-  --ms-option-color-selected-pointed: #fff;
+  --ms-option-color-selected-pointed: var(--color-on-primary);
   --ms-option-bg-disabled: transparent;
   --ms-option-color-disabled: var(--color-text-muted);
   --ms-option-py: 0.5rem;

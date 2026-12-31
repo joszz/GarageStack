@@ -3,13 +3,15 @@ import { storeToRefs } from 'pinia'
 import type { TripMatch } from '@/composables/useTripMatch'
 import type { TelemetrySnapshot, Trip } from '@/services/vehicleApi'
 import { useMapSettingsStore } from '@/stores/settingsMap'
+import { useUiSettingsStore } from '@/stores/settingsUi'
 import { heatLayer as createHeatLayer } from '@/utils/heatLayer'
 import { fitToPoints, L, STILL_MARKER, type LeafletMap } from '@/utils/leaflet'
 import { buildCarMarkerIcon, moveCarMarker } from '@/utils/mapCarIcon'
 import { speedLimitSegments } from '@/utils/speedLimits'
-import { speedSegments, speedToColor, tripColor } from '@/utils/speedColors'
+import { speedSegments, speedToColor, tripLineClass } from '@/utils/speedColors'
 import { latLngsOf } from '@/utils/geo'
 import { addedStretches, phoneStretches } from '@/utils/tripSources'
+import { readToken } from '@/utils/theme'
 import { tripEndIcon, tripStartIcon } from '@/utils/tripMarkers'
 
 type HeatPoints = Parameters<typeof createHeatLayer>[0]
@@ -45,6 +47,7 @@ export interface TripLayersOptions {
  * imperative, so this redraws on every change that affects the picture.
  */
 export function useTripLayers(o: TripLayersOptions) {
+  const settings = useUiSettingsStore()
   const { heatmapEnabled, routeOutlineEnabled, speedOverlayEnabled, speedLimitOverlayEnabled } =
     storeToRefs(useMapSettingsStore())
 
@@ -82,7 +85,11 @@ export function useTripLayers(o: TripLayersOptions) {
       radius: 18,
       blur: 22,
       maxZoom: 17,
-      gradient: { 0.4: '#3b82f6', 0.65: '#f59e0b', 1.0: '#ef4444' },
+      gradient: {
+        0.4: readToken('--series-1', '#3b82f6'),
+        0.65: readToken('--series-3', '#f59e0b'),
+        1.0: readToken('--series-4', '#ef4444'),
+      },
     })
     if (heatLayer) heatLayer.remove()
     heatLayer = layer.addTo(map)
@@ -103,12 +110,16 @@ export function useTripLayers(o: TripLayersOptions) {
       const pts = latLngsOf(trip.points)
       if (pts.length < 2) return
       if (routeOutlineEnabled.value) {
-        const border = L.polyline(pts, { color: '#111', weight: 7, opacity: 0.4 })
+        const border = L.polyline(pts, {
+          className: 'route-outline',
+          weight: 7,
+          opacity: 0.4,
+        })
         border.on('click', () => o.onSelect(i))
         border.addTo(map)
         routeLines.push(border)
       }
-      const line = L.polyline(pts, { color: tripColor(i), weight: 3, opacity: 0.75 })
+      const line = L.polyline(pts, { className: tripLineClass(i), weight: 3, opacity: 0.75 })
       line.on('click', () => o.onSelect(i))
       line.addTo(map)
       routeLines.push(line)
@@ -159,7 +170,11 @@ export function useTripLayers(o: TripLayersOptions) {
     const coords = match?.coordinates ?? latLngsOf(pts)
 
     if (routeOutlineEnabled.value) {
-      const border = L.polyline(coords, { color: '#111', weight: 9, opacity: 0.4 })
+      const border = L.polyline(coords, {
+        className: 'route-outline',
+        weight: 9,
+        opacity: 0.4,
+      })
       border.addTo(map)
       routeLines.push(border)
     }
@@ -179,8 +194,10 @@ export function useTripLayers(o: TripLayersOptions) {
       }
     } else if (speedOverlayEnabled.value) {
       for (const { coordinates, speed } of speedSegments(trip, match)) {
+        const color = speedToColor(speed)
         const segment = L.polyline(coordinates, {
-          color: speedToColor(speed, tripColor(idx)),
+          // A stretch without a speed keeps the trip's own colour.
+          ...(color ? { color } : { className: tripLineClass(idx) }),
           weight: 5,
           opacity: 1,
           lineCap: 'square',
@@ -189,7 +206,7 @@ export function useTripLayers(o: TripLayersOptions) {
         routeLines.push(segment)
       }
     } else {
-      const line = L.polyline(coords, { color: tripColor(idx), weight: 5, opacity: 1 })
+      const line = L.polyline(coords, { className: tripLineClass(idx), weight: 5, opacity: 1 })
       line.addTo(map)
       routeLines.push(line)
     }
@@ -362,6 +379,14 @@ export function useTripLayers(o: TripLayersOptions) {
     if (enabled) buildHeatLayer()
     else removeHeatLayer()
   })
+
+  // The lines follow a theme through the stylesheet; the heatmap is a canvas, drawn anew.
+  watch(
+    () => settings.effectiveTheme,
+    () => {
+      if (heatLayer) buildHeatLayer()
+    },
+  )
 
   // Speed overlay toggle while a trip is selected. Only one of the two overlays can colour the same
   // line, so switching one on switches the other off rather than letting one quietly win.

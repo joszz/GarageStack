@@ -2,6 +2,7 @@
  * The account's avatar: its initials in a coloured circle. GarageStack keeps no photo, as it keeps
  * no user record: the name comes from the password login or the identity provider.
  */
+import { contrastOn, parseColor } from '@/utils/color'
 
 /** The colours offered for the avatar, each dark enough for white initials (4.5:1 or more). */
 export const AVATAR_COLORS = [
@@ -86,25 +87,13 @@ export function resolveAvatarPaint(
 const DARK_INITIALS = '#111827'
 const LIGHT_INITIALS = '#ffffff'
 
-function channel(value: number): number {
-  const c = value / 255
-  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-}
-
-function luminance(hex: string): number {
-  const n = Number.parseInt(hex.slice(1), 16)
-  return (
-    0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
-  )
-}
-
 /**
  * White or near-black initials, whichever stands out more on the colour: a pale colour the user
  * picks would hide white ones.
  */
 export function initialsColorOn(hex: string): string {
-  const background = luminance(hex)
-  const onWhite = 1.05 / (background + 0.05)
-  const onDark = (background + 0.05) / (luminance(DARK_INITIALS) + 0.05)
-  return onWhite >= onDark ? LIGHT_INITIALS : DARK_INITIALS
+  const background = parseColor(hex)
+  if (!background) return LIGHT_INITIALS
+  const contrast = (initials: string) => contrastOn(parseColor(initials)!, background)
+  return contrast(LIGHT_INITIALS) >= contrast(DARK_INITIALS) ? LIGHT_INITIALS : DARK_INITIALS
 }

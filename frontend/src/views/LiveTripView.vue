@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '@/assets/liveTrip.css'
+import '@/assets/tripLines.css'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -59,7 +60,11 @@ function draw() {
   if (route.value.length >= 2) {
     if (routeLine) routeLine.setLatLngs(route.value)
     else
-      routeLine = L.polyline(route.value, { color: '#3b82f6', weight: 4, opacity: 0.8 }).addTo(map)
+      routeLine = L.polyline(route.value, {
+        className: 'route-line',
+        weight: 4,
+        opacity: 0.8,
+      }).addTo(map)
   }
   if (carMarker) moveCarMarker(carMarker, here, p.heading)
   else carMarker = L.marker(here, { icon: buildCarMarkerIcon(p.heading ?? 0) }).addTo(map)

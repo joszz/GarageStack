@@ -25,7 +25,7 @@ export interface LineChartAxis {
  * shares: that of {@link lineChart}, without a legend.
  */
 export function singleLineChart(
-  theme: ChartTheme,
+  theme: Pick<ChartTheme, 'text' | 'grid'>,
   labels: string[],
   series: ChartDataset<'line'>,
   axis: LineChartAxis = {},
@@ -39,7 +39,7 @@ export function singleLineChart(
  * dots unless a series asks for them.
  */
 export function lineChart(
-  theme: ChartTheme,
+  theme: Pick<ChartTheme, 'text' | 'grid'>,
   labels: string[],
   series: ChartDataset<'line'>[],
   axis: LineChartAxis = {},

@@ -8,9 +8,6 @@ import { useChartTheme } from './useChartTheme'
 import { useUnits } from './useUnits'
 import { MAX_SPEED_CHART_POINTS } from './useTripSpeedChart'
 
-const LINE_COLOR = '#a16207'
-const FILL_COLOR = 'rgba(161,98,7,0.14)'
-
 /**
  * The height over the course of one trip, as a line chart for StatsChartCard, in metres or feet
  * as the distances are. Null with fewer than two readings, so the panel leaves the chart out.
@@ -32,8 +29,8 @@ export function useTripElevationChart(readings: Ref<readonly ElevationReading[]>
       {
         label: `${t('tripLog.detail.elevation')} (${units.value.symbol('elevation')})`,
         data: shown.map((r) => Math.round(units.value.convert('elevation', r.elevationM))),
-        borderColor: LINE_COLOR,
-        backgroundColor: FILL_COLOR,
+        borderColor: chartTheme.value.color('--chart-elevation'),
+        backgroundColor: chartTheme.value.color('--chart-elevation', 0.14),
         fill: 'start',
       },
       { precision: 0 },

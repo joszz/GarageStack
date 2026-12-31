@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '@/assets/dashboard.css'
+import '@/assets/tripLines.css'
 import { onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LMap, LMarker } from '@vue-leaflet/vue-leaflet'
@@ -59,7 +60,7 @@ function buildActiveTripLayers() {
 
   if (trip.points.length >= 2) {
     const coords = latLngsOf(trip.points)
-    routeLine = L.polyline(coords, { color: '#3b82f6', weight: 4, opacity: 0.8 }).addTo(map)
+    routeLine = L.polyline(coords, { className: 'route-line', weight: 4, opacity: 0.8 }).addTo(map)
   }
   carMarker = L.marker(center.value, {
     ...STILL_MARKER,

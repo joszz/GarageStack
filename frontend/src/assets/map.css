@@ -741,10 +741,10 @@
 }
 
 .charging-slider {
-  --slider-connect-bg: #22c55e;
-  --slider-tooltip-bg: #22c55e;
+  --slider-connect-bg: var(--poi-charging);
+  --slider-tooltip-bg: var(--poi-charging);
   --slider-tooltip-color: #fff;
-  --slider-handle-ring-color: rgb(34 197 94 / 20%);
+  --slider-handle-ring-color: color-mix(in srgb, var(--poi-charging) 20%, transparent);
 }
 
 /* Shared by the fuel-type and brand filters, which are the same block with a different list. */

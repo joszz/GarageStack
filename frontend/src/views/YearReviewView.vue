@@ -13,6 +13,7 @@ import { heatmapDays, type HeatmapDay } from '@/utils/yearReview'
 import { formatDate, formatNumber, numberLocale } from '@/utils/format'
 import { formatDurationMs } from '@/utils/tripRows'
 import { cityName } from '@/utils/places'
+import { readToken } from '@/utils/theme'
 import { reviewCardPng, shareOrSave, type ReviewCard } from '@/utils/yearReviewImage'
 
 // A year of the car at a glance: the totals, a few highlights, the distance month by month, where
@@ -106,8 +107,8 @@ const chartData = computed(() => ({
       data: review.value.months.map((m) =>
         Math.round(units.value.convert('distance', m.distanceKm)),
       ),
-      borderColor: '#0ea5e9',
-      backgroundColor: 'rgba(14,165,233,0.7)',
+      borderColor: chartTheme.value.color('--chart-bar'),
+      backgroundColor: chartTheme.value.color('--chart-bar', 0.7),
     },
   ],
 }))
@@ -190,13 +191,11 @@ const shareError = ref<string | null>(null)
 
 // A canvas cannot read CSS variables, so the theme's colours are looked up when the card is drawn.
 function cardColours() {
-  const style = getComputedStyle(document.documentElement)
-  const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
   return {
-    background: token('--color-surface', '#ffffff'),
-    text: token('--color-text', '#111827'),
-    muted: token('--color-text-muted', '#6b7280'),
-    accent: token('--color-primary', '#0ea5e9'),
+    background: readToken('--color-surface', '#ffffff'),
+    text: readToken('--color-text', '#111827'),
+    muted: readToken('--color-text-muted', '#6b7280'),
+    accent: readToken('--color-primary', '#0ea5e9'),
   }
 }
 

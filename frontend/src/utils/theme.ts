@@ -22,3 +22,8 @@ export function applyTheme(theme: Theme, doc: Document = document): void {
     meta.content = THEME_COLORS[theme]
   }
 }
+
+/** What a colour token stands for on the page now, or `fallback` where the stylesheet is not. */
+export function readToken(name: string, fallback: string, doc: Document = document): string {
+  return getComputedStyle(doc.documentElement).getPropertyValue(name).trim() || fallback
+}

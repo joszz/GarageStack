@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '@/assets/dashboard.css'
+import '@/assets/tripLines.css'
 import { onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import {
   L,
@@ -84,7 +85,7 @@ function drawCar() {
   const trip = activeTrip.value
   if (trip && trip.points.length >= 2) {
     routeLine = L.polyline(latLngsOf(trip.points), {
-      color: '#3b82f6',
+      className: 'route-line',
       weight: 4,
       opacity: 0.8,
       interactive: false,

@@ -10,9 +10,6 @@ import { useUnits } from './useUnits'
 /** More points than a panel's width has pixels for only slows the chart down. */
 export const MAX_SPEED_CHART_POINTS = 200
 
-const LINE_COLOR = '#3b82f6'
-const FILL_COLOR = 'rgba(59,130,246,0.12)'
-
 /**
  * The speed over the course of one trip, as a line chart for StatsChartCard. Null when no fix
  * carried a speed, so the panel leaves the chart out rather than drawing an empty one.
@@ -33,8 +30,8 @@ export function useTripSpeedChart(points: Ref<readonly TripPoint[] | null>) {
       {
         label: `${t('tripLog.detail.speed')} (${units.value.symbol('speed')})`,
         data: shown.map((p) => (p.speed === null ? null : units.value.convert('speed', p.speed))),
-        borderColor: LINE_COLOR,
-        backgroundColor: FILL_COLOR,
+        borderColor: chartTheme.value.color('--series-1'),
+        backgroundColor: chartTheme.value.color('--series-1', 0.12),
         fill: true,
         spanGaps: true,
       },
