@@ -16,7 +16,7 @@ A token lets a script, a dashboard or a watch read what the app shows, without s
    curl -H "Authorization: Bearer gs_..." https://garagestack.example.com/api/vehicles
    ```
 
-**It can only read.** A request that would change something, send a command or make another token is refused with `403`. So are the full data export, the logs and the diagnostics, which need a signed-in session.
+**It can only read.** A request that would change something, send a command or make another token is refused with `403`. So are the full data export, the logs, the diagnostics and the [webhooks](WEBHOOKS.md), which need a signed-in session.
 
 **It works until you revoke it.** Tokens do not expire, and nothing that ends a session ends a token: not logging out, not **Sign out other devices**, not changing `AUTH_USERNAME`, and not taking someone out of the group that may sign in. Revoke the tokens first, in the same list, which also shows when each was last used. For someone who can no longer sign in, see [Removing another account's tokens](AUTHENTICATION.md#removing-another-accounts-tokens).
 
@@ -56,7 +56,7 @@ The reference page comes with a Content-Security-Policy of its own, built around
 | Who | How | What it may do |
 | --- | --- | --- |
 | The browser, and the reference page | The session cookie that signing in sets | Everything |
-| A script | `Authorization: Bearer gs_...`, a read-only token from Settings | GET only, and not the export, the logs or the tokens. See [read-only API tokens](#read-only-api-tokens) |
+| A script | `Authorization: Bearer gs_...`, a read-only token from Settings | GET only, and not the export, the logs, the webhooks or the tokens. See [read-only API tokens](#read-only-api-tokens) |
 | The Homepage widget | `X-Widget-Key: <WIDGET_API_KEY>` | `/api/widget` only. See [`WIDGET.md`](WIDGET.md) |
 | A calendar app | `?token=gs_...` in the address of the calendar link from Settings | `/api/calendar/feed.ics` only. See [calendar feed](features/PLANNER.md#calendar-feed) |
 | An AI assistant | `Authorization: Bearer gs_...`, a read-only token, to `/api/mcp` | The MCP server's read-only tools, which are not in this reference. See [`MCP.md`](MCP.md) |

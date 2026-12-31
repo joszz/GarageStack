@@ -7,6 +7,13 @@ public class Vehicle
     public string? Model { get; set; }
     public string? Series { get; set; }
     public string? SaicUser { get; set; }
+
+    /// <summary>
+    /// What the car is called: the user's own name for it or else its model, as the app names it
+    /// (frontend/src/utils/vehicleLabels.ts).
+    /// </summary>
+    public string DisplayName => Settings?.Name ?? Model ?? Series ?? Vin;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     /// <summary>JSON blob of capability flags from info/configuration/* MQTT messages.</summary>

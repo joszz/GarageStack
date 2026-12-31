@@ -192,6 +192,7 @@ try
     app.MapAuthEndpoints();
     app.MapSettingsEndpoints();
     app.MapApiTokenEndpoints();
+    app.MapWebhookEndpoints();
     app.MapCalendarEndpoints();
     app.MapExportEndpoints();
     app.MapDiagnosticsEndpoints();

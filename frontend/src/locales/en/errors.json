@@ -117,8 +117,16 @@
       "tooMany": "This account has the most tokens it can have. Revoke one first.",
       "readOnly": "An API token can only read. Sign in to change anything.",
       "cannotManageTokens": "API tokens are managed from a signed-in session only.",
-      "sessionOnly": "The export, the logs and the diagnostics need a signed-in session. An API token cannot read them.",
+      "sessionOnly": "The export, the logs, the diagnostics and the webhooks need a signed-in session. An API token cannot read them.",
       "noAccount": "This session names no account to make tokens for."
+    },
+    "webhook": {
+      "nameRequired": "Give the webhook a name, to know it by later.",
+      "nameTooLong": "That name is too long.",
+      "urlTooLong": "That address is too long.",
+      "urlInvalid": "The address must start with http:// or https://, without a name and password in it.",
+      "unknownCategory": "There is no such type of notification.",
+      "tooMany": "There can be 10 webhooks. Delete one first."
     },
     "logs": {
       "sourceUnknown": "source must be api, worker or all.",

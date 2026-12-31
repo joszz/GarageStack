@@ -1,6 +1,6 @@
 # Notifications
 
-GarageStack tells you when something about the car needs attention: in the app's bell, and as a push notification on your phone or computer once you [set that up](#setting-up-push).
+GarageStack tells you when something about the car needs attention: in the app's bell, and as a push notification on your phone or computer once you [set that up](#setting-up-push). A [webhook](../WEBHOOKS.md) sends them to Home Assistant or another program as well.
 
 - [Setting up push](#setting-up-push)
 - [Choosing what you get](#choosing-what-you-get)
@@ -168,6 +168,8 @@ Each of these is switched on per [place](TRIP_LOG.md#places) or [favourite route
 | --- | --- |
 | Weekly summary | Monday from 08:00, about the week before |
 | Monthly summary | The 1st from 08:00, about the month before |
+
+They are made once a device has switched them on, or a [webhook](../WEBHOOKS.md) takes them.
 
 They have the trips and the distance, with the fuel used on a plain hybrid and the energy used on a full electric car. A plug-in hybrid's has no energy, as MG counts that on a battery of another size. Where [a day's use is not known](DASHBOARD.md#what-the-car-does-not-count), the total is left out and the consumption is over the other days. A period without driving sends nothing. Days follow the server's time zone (`TZ`).
 

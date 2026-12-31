@@ -1,0 +1,27 @@
+/* Webhooks in the settings (WebhookSettings, WebhookForm). */
+
+/* The buttons go under the text on a narrow phone rather than squeeze it. */
+.webhook-item {
+  flex-wrap: wrap;
+}
+
+.webhook-item__text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.webhook-item__actions,
+.webhook-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.webhook-form {
+  flex: 1;
+  min-width: 0;
+}

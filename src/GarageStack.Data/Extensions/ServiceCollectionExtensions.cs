@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         })
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
         .RemoveAllLoggers();
+        services.AddGarageStackWebhooks();
 
         return services;
     }
@@ -68,6 +69,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IReleaseSource>(sp => sp.GetRequiredService<DemoReleaseSource>());
         services.AddSingleton(new DawarichOptions { Url = "https://demo.invalid", ApiKey = "demo" });
         services.AddSingleton<IDawarichClient, DemoDawarichClient>();
+        services.AddSingleton<IWebhookSender, DemoWebhookSender>();
         services.AddRdwLookups();
 
         return services;
@@ -98,6 +100,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
         services.AddScoped<IApiTokenRepository, ApiTokenRepository>();
+        services.AddScoped<IWebhookRepository, WebhookRepository>();
         services.AddScoped<IPhoneFusionRepository, PhoneFusionRepository>();
         services.AddScoped<IPhonePositionRepository, PhonePositionRepository>();
         services.TryAddSingleton(TimeProvider.System);
@@ -129,6 +132,21 @@ public static class ServiceCollectionExtensions
         });
         services.AddSingleton(sp => WeatherOptions.From(sp.GetRequiredService<IConfiguration>()));
         services.AddSingleton<IWeatherClient, OpenMeteoApiClient>();
+        return services;
+    }
+
+    // No redirects and no cookies: a notification goes to the address someone entered and nowhere
+    // else. No loggers either, since they write the whole address, which can hold a key.
+    internal static IServiceCollection AddGarageStackWebhooks(this IServiceCollection services)
+    {
+        services.AddHttpClient(WebhookSender.HttpClientName, client =>
+        {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(UpstreamHttp.UserAgent);
+            client.Timeout = WebhookSender.Timeout;
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+        .RemoveAllLoggers();
+        services.AddSingleton<IWebhookSender, WebhookSender>();
         return services;
     }
 

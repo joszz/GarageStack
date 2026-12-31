@@ -120,6 +120,14 @@
       "sessionOnly": "De export, de logs en de diagnose vragen een ingelogde sessie. Een API-token kan ze niet lezen.",
       "noAccount": "Deze sessie hoort bij geen account om tokens voor te maken."
     },
+    "webhook": {
+      "nameRequired": "Geef de webhook een naam, om hem later te herkennen.",
+      "nameTooLong": "Die naam is te lang.",
+      "urlTooLong": "Dat adres is te lang.",
+      "urlInvalid": "Het adres moet beginnen met http:// of https://, zonder naam en wachtwoord erin.",
+      "unknownCategory": "Dat soort melding bestaat niet.",
+      "tooMany": "Er kunnen 10 webhooks zijn. Verwijder er eerst één."
+    },
     "logs": {
       "sourceUnknown": "De bron moet api, worker of all zijn.",
       "cursorInvalid": "Die plek in de logbestanden komt niet van een eerdere pagina. Vernieuw om opnieuw te beginnen."

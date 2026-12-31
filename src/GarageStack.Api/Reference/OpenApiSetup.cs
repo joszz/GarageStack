@@ -79,7 +79,7 @@ internal static class OpenApiSetup
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
                 BearerFormat = "gs_...",
-                Description = "A read-only API token from Settings, API tokens. It only reads, and not the export, the logs or the tokens.",
+                Description = "A read-only API token from Settings, API tokens. It only reads, and not the export, the logs, the webhooks or the tokens.",
             },
             [WidgetKeyScheme] = new OpenApiSecurityScheme
             {
