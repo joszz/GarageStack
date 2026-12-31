@@ -13,7 +13,7 @@ public class Webhook
 
     /// <summary>
     /// Where it goes, http or https. The address often holds a key of its own (Home Assistant's
-    /// does), so it is never logged whole (<see cref="Helpers.LogRedaction.UrlHost"/>).
+    /// does), so it is never logged whole (<see cref="Helpers.LogRedaction.UrlOrigin"/>).
     /// </summary>
     public string Url { get; set; } = string.Empty;
 

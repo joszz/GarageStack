@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using GarageStack.Api.Endpoints;
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using GarageStack.Data;
@@ -143,8 +144,10 @@ public class WebhookTests
         Assert.Equal(new WebhookResult(false, null), result);
         Assert.True(result.WorthRetrying);
         var line = Assert.Single(log.Lines);
-        Assert.Contains("receiver-1.example", line);
+        Assert.Contains("http://receiver-1.example could", line);
         Assert.DoesNotContain("secret-key", line);
+        // The diagnostics go to a public issue, and the host is often someone's own domain.
+        Assert.DoesNotContain("receiver-1", new DiagnosticsRedaction([]).Scrub(line));
     }
 
     [Theory]

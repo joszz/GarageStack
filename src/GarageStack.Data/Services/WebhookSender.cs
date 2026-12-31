@@ -21,7 +21,7 @@ public class WebhookSender(IHttpClientFactory httpClientFactory, TimeProvider cl
 
     public async Task<WebhookResult> SendAsync(Webhook webhook, WebhookPayload payload, CancellationToken ct = default)
     {
-        var host = LogRedaction.UrlHost(webhook.Url);
+        var address = LogRedaction.UrlOrigin(webhook.Url);
         try
         {
             var body = payload.ToJson();
@@ -37,13 +37,13 @@ public class WebhookSender(IHttpClientFactory httpClientFactory, TimeProvider cl
             using var client = httpClientFactory.CreateClient(HttpClientName);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
             if (!response.IsSuccessStatusCode)
-                logger.LogWarning("Webhook {WebhookId} at {Host} answered {StatusCode}", webhook.Id, host, (int)response.StatusCode);
+                logger.LogWarning("Webhook {WebhookId} at {Address} answered {StatusCode}", webhook.Id, address, (int)response.StatusCode);
             return new WebhookResult(response.IsSuccessStatusCode, (int)response.StatusCode);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             // The type and not the exception: its message can hold the whole address.
-            logger.LogWarning("Webhook {WebhookId} at {Host} could not be reached ({Failure})", webhook.Id, host, ex.GetType().Name);
+            logger.LogWarning("Webhook {WebhookId} at {Address} could not be reached ({Failure})", webhook.Id, address, ex.GetType().Name);
             return new WebhookResult(false, null);
         }
     }

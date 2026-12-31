@@ -130,4 +130,4 @@ The address is then `http://homeassistant.local:8123/api/webhook/garagestack-REP
 
 A notification that did not arrive is tried again after 5 seconds, 30 seconds and 3 minutes, when the receiver did not answer, was busy or had a problem of its own (408, 429 and 5xx). After that it is given up, and it is still in the app's bell. A receiver that is down never holds up push notifications or other webhooks. What is still waiting when GarageStack restarts is not sent.
 
-The log says which webhook failed and its host, never the whole address.
+The log says which webhook failed and its host, never the whole address. The [diagnostics](TROUBLESHOOTING.md) you attach to an issue leave the host out as well.

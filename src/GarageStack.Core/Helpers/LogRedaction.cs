@@ -58,6 +58,14 @@ public static partial class LogRedaction
         Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : "***";
 
     /// <summary>
+    /// Where a URL points without its path and query, which can hold a key: "https://host:port".
+    /// For a host someone chose themselves, often a domain of their own: written with its scheme,
+    /// <see cref="DiagnosticsRedaction"/> knows it for an address and takes it out.
+    /// </summary>
+    public static string UrlOrigin(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) ? $"{uri.Scheme}://{uri.Authority}" : "***";
+
+    /// <summary>
     /// Redacts the account email and VIN segments of a saic-mqtt-gateway topic, and the VIN in any
     /// other topic: GarageStack's own state topic (garagestack/{vin}/state) and its Home Assistant
     /// discovery topics (homeassistant/sensor/garagestack_{vin}/...) carry it too.
