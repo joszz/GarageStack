@@ -143,6 +143,18 @@ A theme can set these tokens, each as a plain hex colour such as `#4fb3a5`. The 
 | `--chart-text`, `--chart-grid`, `--chart-bar`, `--chart-charge`, `--chart-elevation`, `--chart-12v` | Charts |
 | `--route-line`, `--route-outline`, `--route-phone`, `--route-start`, `--route-end` | Routes on a map |
 
+A theme can also name an effect the app has, with `"effect"`:
+
+| Effect | What it does |
+| --- | --- |
+| `fireworks` | A night sky with a town behind the page, fireworks now and then, and a button in the menu that sets them off and counts down to the new year |
+
+An effect takes its colours from the tokens above, so any theme can use it. Its parts are listed in `themes/effects.ts` and load only with a theme that names it. A new one follows the same rules:
+
+- It stays behind the page (`z-index: -1`), and comes in front only when someone asks for it or for a moment that is worth it, without taking a tap.
+- It holds still when the device asks for less motion or the setting is off (`themeMoves`), and draws nothing while nobody looks.
+- Nothing flashes more than three times in a second.
+
 These names are a promise to whoever made a theme: renaming or dropping one breaks theirs.
 
 ## Typography

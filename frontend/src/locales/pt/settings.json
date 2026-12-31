@@ -18,6 +18,10 @@
     "system": "Sistema",
     "desc": "O sistema segue a configuração de claro ou escuro deste dispositivo. Os outros têm cores próprias."
   },
+  "themeEffects": {
+    "label": "Fogos e estrelas em movimento",
+    "desc": "Desligado, o céu fica parado até você soltar fogos pelo menu. Começa desligado em um dispositivo que pede menos movimento, e vale só para este dispositivo."
+  },
   "phoneNavigation": {
     "label": "Navegação no celular",
     "menu": "Botão de menu",

@@ -46,6 +46,8 @@ Everything is stored in metric and converted only for display, so switching back
 
 Under **Settings > General > Theme**: Light, Dark, or **System**, which follows each device's own light or dark setting. Below them are the colour themes, each shown as a page in its colours; a tap puts one on the page at once. The maps follow the light or dark theme a colour theme builds on.
 
+**New Year** comes with a night sky and fireworks behind the page. In December the menu counts down to the new year, the last ten seconds are spelled in the sky, and at midnight the fireworks come to the front, on your device's own clock. The button in the menu sets them off at any time; they never block a tap. **Fireworks and moving stars** under the themes makes the sky stand still. That switch starts off on a device that asks for less motion (Windows: Animation effects), and is kept per device.
+
 Missing one? A theme is a single file of colours: see [Adding a theme](../../.github/CONTRIBUTING.md#adding-a-theme).
 
 ## Settings follow you

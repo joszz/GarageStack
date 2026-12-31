@@ -28,6 +28,11 @@ const choices = computed((): Choice[] => [
   { id: 'dark', name: t('settings.theme.dark'), base: 'dark' },
   ...themes.themes,
 ])
+// Shown on or off as it is now; from then on this device keeps what was chosen.
+const moves = computed({
+  get: () => settings.themeMoves,
+  set: (value) => (settings.themeEffects = value),
+})
 </script>
 
 <template>
@@ -61,4 +66,11 @@ const choices = computed((): Choice[] => [
       </div>
     </template>
   </SettingsToggle>
+  <SettingsToggle
+    v-if="settings.colorTheme?.effect"
+    v-model="moves"
+    :label="t('settings.themeEffects.label')"
+    :desc="t('settings.themeEffects.desc')"
+    input-id="footer-toggle-theme-effects"
+  />
 </template>

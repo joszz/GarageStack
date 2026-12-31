@@ -18,6 +18,10 @@
     "system": "Sistema",
     "desc": "O sistema segue a definição de claro ou escuro deste dispositivo. Os outros têm cores próprias."
   },
+  "themeEffects": {
+    "label": "Fogo de artifício e estrelas em movimento",
+    "desc": "Desativado, o céu fica parado até disparar fogo de artifício a partir do menu. Começa desativado num dispositivo que pede menos movimento, e aplica-se apenas a este dispositivo."
+  },
   "phoneNavigation": {
     "label": "Navegação no telemóvel",
     "menu": "Botão de menu",

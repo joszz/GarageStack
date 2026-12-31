@@ -156,6 +156,9 @@
   --z-dropdown: 1200;
   --z-toast: 2000;
 
+  /* A theme's fireworks in front of the page, which take no tap. */
+  --z-celebration: 2100;
+
   /* Dark cards stand off the page by their surface alone; light ones need a hint of depth, or a
      white card on the pale page blends into it. */
   --shadow-card: none;

@@ -18,6 +18,10 @@
     "system": "Système",
     "desc": "Le système suit le réglage clair ou sombre de cet appareil. Les autres ont leurs propres couleurs."
   },
+  "themeEffects": {
+    "label": "Feux d'artifice et étoiles animées",
+    "desc": "Désactivé, le ciel reste immobile jusqu'à ce que vous lanciez des feux d'artifice depuis le menu. Désactivé d'office sur un appareil qui demande moins d'animation, et s'applique uniquement à cet appareil."
+  },
   "phoneNavigation": {
     "label": "Navigation sur téléphone",
     "menu": "Bouton de menu",

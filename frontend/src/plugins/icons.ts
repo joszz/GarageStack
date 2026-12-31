@@ -62,6 +62,7 @@ export {
   faFire,
   faFlagCheckered,
   faFlask,
+  faChampagneGlasses,
   faGasPump,
   faGauge,
   faGaugeHigh,

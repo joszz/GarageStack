@@ -41,6 +41,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { PHONE_MEDIA_QUERY } from '@/utils/viewport'
 import { useAvatarPaint } from '@/composables/useAvatarPaint'
+import { THEME_EFFECT_PARTS } from '@/themes/effects'
 import { mayPlugIn } from '@/utils/vehicleType'
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
@@ -209,6 +210,10 @@ watch(isPhone, (phone) => {
 // How a phone gets around (Settings > General): the menu button in the top bar, or the bar along
 // the bottom with the main pages and More, which opens the rest of the menu as a sheet.
 const uiSettings = useUiSettingsStore()
+const themeEffect = computed(() => {
+  const effect = uiSettings.colorTheme?.effect
+  return effect ? THEME_EFFECT_PARTS[effect] : null
+})
 const bottomBar = computed(() => uiSettings.phoneNavigation === 'bar')
 
 // The bar's pages, in the menu's order, with names short enough for a fifth of a narrow screen.
@@ -247,6 +252,9 @@ watch(
 </script>
 
 <template>
+  <!-- What the chosen theme draws behind every page. -->
+  <component :is="themeEffect.backdrop" v-if="themeEffect" />
+
   <RouterView v-if="isBareRoute" />
 
   <div
@@ -378,6 +386,7 @@ watch(
             <font-awesome-icon :icon="['fas', 'flask']" />
             <span>{{ t('demo.controlPanel') }}</span>
           </button>
+          <component :is="themeEffect.menu" v-if="themeEffect?.menu" />
           <button
             class="sidebar-action sidebar-notif-btn"
             :aria-label="notificationsLabel"

@@ -1,0 +1,7 @@
+{
+  "launch": "Vuurwerk afsteken",
+  "days": "{year} in {n} dag | {year} in {n} dagen",
+  "countdown": "{year} in {time}",
+  "happy": "Gelukkig {year}!",
+  "greeting": "Gelukkig nieuwjaar!"
+}

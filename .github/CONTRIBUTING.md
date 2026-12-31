@@ -116,6 +116,7 @@ A theme is one JSON file, and makes a good first pull request. Copy [`frontend/s
 - `name` is what the settings show, the same in every language.
 - `base` is `dark` or `light`: what your theme leaves out comes from there, and the maps follow it.
 - `tokens` are the colours you change, as `#rrggbb`. The [style guide](../documentation/STYLE_GUIDE.md#themes) says what each one colours.
+- `effect` is optional: `"fireworks"` puts the New Year theme's night sky and fireworks behind the page, in your colours.
 
 It shows up under **Settings > General > Theme** at once; run demo mode to look around in it. `pnpm check` tests every theme: that its tokens exist, that text reads at 4.5:1 or better on what it lies on, and that lines in a chart stand out at 3:1. When it fails, it names the two colours and their contrast.
 
