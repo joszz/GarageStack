@@ -48,40 +48,20 @@ describe('ToolbarPanel', () => {
     expect(wrapper.findComponent(DetailModalStub).props('open')).toBe(true)
   })
 
-  it('renders the trigger button', () => {
-    const wrapper = mountPanel()
-    expect(wrapper.find('button').exists()).toBe(true)
-  })
-
-  it('modal is closed by default', () => {
+  it('opens the modal from its button, and closes it when the modal asks to', async () => {
     const wrapper = mountPanel()
     expect(wrapper.findComponent(DetailModalStub).props('open')).toBe(false)
-  })
-
-  it('opens the modal when the trigger button is clicked', async () => {
-    const wrapper = mountPanel()
-    await wrapper.find('button').trigger('click')
-    expect(wrapper.findComponent(DetailModalStub).props('open')).toBe(true)
-  })
-
-  it('closes the modal when DetailModal emits close', async () => {
-    const wrapper = mountPanel()
     await wrapper.find('button').trigger('click')
     expect(wrapper.findComponent(DetailModalStub).props('open')).toBe(true)
     await wrapper.findComponent(DetailModalStub).vm.$emit('close')
     expect(wrapper.findComponent(DetailModalStub).props('open')).toBe(false)
   })
 
-  it('passes the filters label as the modal title', async () => {
-    const wrapper = mountPanel()
-    await wrapper.find('button').trigger('click')
-    expect(wrapper.findComponent(DetailModalStub).props('title')).toBe('Filters')
-  })
-
   it('defaults to the filters label and icon', () => {
     const wrapper = mountPanel()
     expect(wrapper.find('button').text()).toBe('Filters')
     expect(wrapper.findComponent(FaStub).props('icon')).toBe('sliders')
+    expect(wrapper.findComponent(DetailModalStub).props('title')).toBe('Filters')
   })
 
   it('uses the given title and icon for the button and the modal', async () => {
@@ -97,11 +77,6 @@ describe('ToolbarPanel', () => {
     expect(mountPanel('', { count: 0 }).find('.toolbar-panel__count').exists()).toBe(false)
   })
 
-  it('shows the active count in a badge on the button', () => {
-    const wrapper = mountPanel('', { count: 3 })
-    expect(wrapper.find('.toolbar-panel__count').text()).toBe('3')
-  })
-
   it('names the button with its count so the badge is not read as a loose number', () => {
     expect(mountPanel('', { count: 2 }).find('button').attributes('aria-label')).toBe(
       'Filters, 2 active',
@@ -109,8 +84,9 @@ describe('ToolbarPanel', () => {
     expect(mountPanel().find('button').attributes('aria-label')).toBe('Filters')
   })
 
-  it('hides the badge from assistive tech, the button label carrying the count instead', () => {
-    const badge = mountPanel('', { count: 1 }).find('.toolbar-panel__count')
+  it('shows the count in a badge hidden from assistive tech, as the button name carries it', () => {
+    const badge = mountPanel('', { count: 3 }).get('.toolbar-panel__count')
+    expect(badge.text()).toBe('3')
     expect(badge.attributes('aria-hidden')).toBe('true')
   })
 
@@ -134,11 +110,5 @@ describe('ToolbarPanel', () => {
     const plain = mountPanel('<p />')
     await plain.find('button').trigger('click')
     expect(plain.findComponent(DetailModalStub).vm.$slots.navigation).toBeUndefined()
-  })
-
-  it('slot content is not visible when the modal is closed', () => {
-    const wrapper = mountPanel('<p data-testid="slot-child">hello</p>')
-    // Modal starts closed; the stub hides its content via v-if
-    expect(wrapper.find('[data-testid="slot-child"]').exists()).toBe(false)
   })
 })

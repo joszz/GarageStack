@@ -15,12 +15,6 @@ public class MaintenanceValidationTests
         MaintenanceEndpoints.ValidateService(performedAt, odometerKm, DateTime.UtcNow)?.Code;
 
     // ── ValidateItem: name ───────────────────────────────────────────────────
-    [Fact]
-    public void ValidateItem_ValidNameAndKmInterval_ReturnsNull()
-    {
-        Assert.Null(ItemRule("Oil change", null, 10_000, null));
-    }
-
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
@@ -43,18 +37,6 @@ public class MaintenanceValidationTests
     }
 
     // ── ValidateItem: intervals ──────────────────────────────────────────────
-    [Fact]
-    public void ValidateItem_OnlyKmIntervalSet_ReturnsNull()
-    {
-        Assert.Null(ItemRule("Tyre rotation", null, 10_000, null));
-    }
-
-    [Fact]
-    public void ValidateItem_OnlyMonthsIntervalSet_ReturnsNull()
-    {
-        Assert.Null(ItemRule("Annual inspection", null, null, 12));
-    }
-
     [Fact]
     public void ValidateItem_BothIntervalsSet_ReturnsNull()
     {

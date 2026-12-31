@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect } from 'vitest'
-import { asksWhoDrove, driverName, driversOnBoard, matchesDriver, phoneLabel } from '../drivers'
+import { asksWhoDrove, driverName, matchesDriver, phoneLabel } from '../drivers'
 import { logEntry } from '@/services/__tests__/tripLogFixtures'
 import type { VehicleDriver } from '@/services/driversApi'
 
@@ -19,11 +19,6 @@ describe('drivers', () => {
     expect(asksWhoDrove(logEntry({ onBoardDriverIds: [1, 2], driverId: 2 }))).toBe(false)
     expect(asksWhoDrove(logEntry({ onBoardDriverIds: [1], driverId: null }))).toBe(false)
     expect(asksWhoDrove(logEntry({}))).toBe(false)
-  })
-
-  it('lists the drivers on board in the order the car lists them', () => {
-    const entry = logEntry({ onBoardDriverIds: [2, 1] })
-    expect(driversOnBoard(entry, drivers).map((d) => d.name)).toEqual(['Sam', 'Robin'])
   })
 
   it('names a driver, and nobody for an id the car has not', () => {

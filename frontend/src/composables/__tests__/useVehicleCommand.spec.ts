@@ -113,35 +113,36 @@ describe('useVehicleCommand', () => {
     vi.useRealTimers()
   })
 
-  it('does nothing when vin is null', async () => {
+  it.each([null, undefined])('sends nothing without a car (%s)', async (vin) => {
     const { send, sending, lastResult } = useVehicleCommand()
-    await send(null, 'lock', 'True')
+
+    expect(await send(vin, 'lock', 'True')).toBe(false)
+
     expect(sending.value).toBeNull()
     expect(lastResult.value).toBeNull()
     expect(sendCommandMock).not.toHaveBeenCalled()
   })
 
-  it('returns false when vin is null', async () => {
-    const { send } = useVehicleCommand()
-    expect(await send(null, 'lock', 'True')).toBe(false)
-  })
-
-  it('returns true after a successful command', async () => {
+  it('leaves a command the API took pending, with a good result', async () => {
     sendCommandMock.mockResolvedValue(undefined)
-    const { send } = useVehicleCommand()
-    expect(await send('VIN1', 'lock', 'True')).toBe(true)
-  })
+    const { send, sending, lastResult, isPending } = useVehicleCommand()
 
-  it('returns false after a failed command', async () => {
-    sendCommandMock.mockRejectedValue(new Error('API error'))
-    const { send } = useVehicleCommand()
-    expect(await send('VIN1', 'lock', 'True')).toBe(false)
-  })
+    expect(await send('VIN1', 'climate', 'on')).toBe(true)
 
-  it('does nothing when vin is undefined', async () => {
-    const { send, sending } = useVehicleCommand()
-    await send(undefined, 'lock', 'True')
     expect(sending.value).toBeNull()
+    expect(lastResult.value).toEqual({ key: 'climate', ok: true, detail: null })
+    expect(isPending('climate')).toBe(true)
+  })
+
+  it('leaves nothing pending after a request that failed, and says so', async () => {
+    sendCommandMock.mockRejectedValue(new Error('API error'))
+    const { send, sending, lastResult, isPending } = useVehicleCommand()
+
+    expect(await send('VIN1', 'climate', 'on')).toBe(false)
+
+    expect(sending.value).toBeNull()
+    expect(lastResult.value).toEqual({ key: 'climate', ok: false, detail: null })
+    expect(isPending('climate')).toBe(false)
   })
 
   it('sets sending to the command name while the request is in flight', async () => {
@@ -152,34 +153,6 @@ describe('useVehicleCommand', () => {
     })
     await send('VIN1', 'climate', 'on')
     expect(sendingDuringCall).toBe('climate')
-  })
-
-  it('resets sending to null after a successful command', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, sending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(sending.value).toBeNull()
-  })
-
-  it('resets sending to null after a failed command', async () => {
-    sendCommandMock.mockRejectedValue(new Error('API error'))
-    const { send, sending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(sending.value).toBeNull()
-  })
-
-  it('sets lastResult ok:true after a successful command', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, lastResult } = useVehicleCommand()
-    await send('VIN1', 'climate', 'on')
-    expect(lastResult.value).toEqual({ key: 'climate', ok: true, detail: null })
-  })
-
-  it('sets lastResult ok:false after a failed command', async () => {
-    sendCommandMock.mockRejectedValue(new Error('API error'))
-    const { send, lastResult } = useVehicleCommand()
-    await send('VIN1', 'climate', 'on')
-    expect(lastResult.value).toEqual({ key: 'climate', ok: false, detail: null })
   })
 
   it('clears lastResult when a new command starts', async () => {
@@ -203,20 +176,6 @@ describe('useVehicleCommand', () => {
     expect(sendCommandMock).toHaveBeenCalledWith('MYVIN', 'charge-limit', '16A')
   })
 
-  it('marks a command as pending after success', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, isPending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(isPending('lock')).toBe(true)
-  })
-
-  it('does not mark a command as pending after failure', async () => {
-    sendCommandMock.mockRejectedValue(new Error('API error'))
-    const { send, isPending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(isPending('lock')).toBe(false)
-  })
-
   it('blocks re-sending a command while it is pending', async () => {
     sendCommandMock.mockResolvedValue(undefined)
     const { send } = useVehicleCommand()
@@ -225,23 +184,15 @@ describe('useVehicleCommand', () => {
     expect(sendCommandMock).toHaveBeenCalledTimes(1)
   })
 
-  it('clears pending state after the 45s timeout', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, isPending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(isPending('lock')).toBe(true)
-    vi.advanceTimersByTime(45_000)
-    expect(isPending('lock')).toBe(false)
-  })
-
   // Rather than the waiting line simply going away, as if it had worked.
-  it('says so when nothing answered before the timeout', async () => {
+  it('stops waiting after 45 seconds, and says nothing answered', async () => {
     sendCommandMock.mockResolvedValue(undefined)
-    const { send, lastResult } = useVehicleCommand()
+    const { send, isPending, lastResult } = useVehicleCommand()
     await send('VIN1', 'lock', 'True')
 
     vi.advanceTimersByTime(45_000)
 
+    expect(isPending('lock')).toBe(false)
     expect(lastResult.value).toEqual({ key: 'lock', ok: true, detail: null, noAnswer: true })
   })
 
@@ -257,79 +208,23 @@ describe('useVehicleCommand', () => {
     expect(lastResult.value).toEqual({ key: 'boot', ok: true, detail: null })
   })
 
-  it('clears pending state manually via clearPending', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, isPending, clearPending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    expect(isPending('lock')).toBe(true)
-    clearPending('lock')
-    expect(isPending('lock')).toBe(false)
-  })
-
-  it('allows resending after pending is cleared', async () => {
-    sendCommandMock.mockResolvedValue(undefined)
-    const { send, clearPending } = useVehicleCommand()
-    await send('VIN1', 'lock', 'True')
-    clearPending('lock')
-    await send('VIN1', 'lock', 'False')
-    expect(sendCommandMock).toHaveBeenCalledTimes(2)
-  })
-
   describe('isConfirmed', () => {
-    it('clears pending when isConfirmed returns true on telemetry update', async () => {
+    it('is confirmed once telemetry shows the change', async () => {
       sendCommandMock.mockResolvedValue(undefined)
       const store = useVehicleStore()
       const { send, isPending } = useVehicleCommand()
-
-      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true })
-      expect(isPending('lock')).toBe(true)
-
-      store.applyLiveStatus(makeSnapshot({ isLocked: true }))
-      await nextTick()
-
-      expect(isPending('lock')).toBe(false)
-    })
-
-    it('does not clear pending when isConfirmed returns false', async () => {
-      sendCommandMock.mockResolvedValue(undefined)
-      const store = useVehicleStore()
-      const { send, isPending } = useVehicleCommand()
-
-      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true })
-      expect(isPending('lock')).toBe(true)
-
-      store.applyLiveStatus(makeSnapshot({ isLocked: false }))
-      await nextTick()
-
-      expect(isPending('lock')).toBe(true)
-    })
-
-    it('calls onConfirmed when isConfirmed returns true', async () => {
-      sendCommandMock.mockResolvedValue(undefined)
-      const store = useVehicleStore()
-      const { send } = useVehicleCommand()
       const onConfirmed = vi.fn<() => void>()
-
-      await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true, onConfirmed })
-
-      store.applyLiveStatus(makeSnapshot({ isLocked: true }))
-      await nextTick()
-
-      expect(onConfirmed).toHaveBeenCalledTimes(1)
-    })
-
-    it('does not call onConfirmed when isConfirmed returns false', async () => {
-      sendCommandMock.mockResolvedValue(undefined)
-      const store = useVehicleStore()
-      const { send } = useVehicleCommand()
-      const onConfirmed = vi.fn<() => void>()
-
       await send('VIN1', 'lock', 'True', { isConfirmed: (s) => s.isLocked === true, onConfirmed })
 
       store.applyLiveStatus(makeSnapshot({ isLocked: false }))
       await nextTick()
-
+      expect(isPending('lock')).toBe(true)
       expect(onConfirmed).not.toHaveBeenCalled()
+
+      store.applyLiveStatus(makeSnapshot({ isLocked: true }))
+      await nextTick()
+      expect(isPending('lock')).toBe(false)
+      expect(onConfirmed).toHaveBeenCalledTimes(1)
     })
 
     it('still clears pending via timeout when isConfirmed is provided', async () => {
@@ -550,11 +445,12 @@ describe('useVehicleCommand', () => {
       const first = useVehicleCommand()
       const second = useVehicleCommand()
       await first.send('VIN1', 'refresh', 'force')
+      vi.advanceTimersByTime(20_000)
       await second.send('VIN1', 'refresh', 'force')
       expect(store.awaitingAnswer).toEqual(['refresh', 'refresh'])
 
-      first.clearPending('refresh')
-      first.clearPending('refresh')
+      // The first gives up; the second is still waiting for its answer.
+      vi.advanceTimersByTime(25_000)
       expect(store.awaitingAnswer).toEqual(['refresh'])
       expect(store.refreshing).toBe(true)
     })

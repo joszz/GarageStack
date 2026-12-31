@@ -90,61 +90,34 @@ describe('useAuthStore', () => {
 
   // ── login() ───────────────────────────────────────────────────────────────
 
-  it('login() sets username and persists to localStorage', async () => {
+  it('login() signs in with the credentials given, and keeps the session in localStorage', async () => {
     const expiry = futureExpiry()
     vi.mocked(authApi.login).mockResolvedValue({ username: 'alice', expiresAtUtc: expiry })
 
     const store = useAuthStore()
-    await store.login('alice', 'secret')
+    await store.login('alice', 'secret', true)
 
+    expect(vi.mocked(authApi.login)).toHaveBeenCalledWith('alice', 'secret', true)
     expect(store.username).toBe('alice')
-    expect(localStorage.getItem(AUTH_USERNAME_KEY)).toBe('alice')
-  })
-
-  it('login() makes isAuthenticated true after success', async () => {
-    const expiry = futureExpiry()
-    vi.mocked(authApi.login).mockResolvedValue({ username: 'alice', expiresAtUtc: expiry })
-
-    const store = useAuthStore()
-    await store.login('alice', 'secret')
-
     expect(store.isAuthenticated).toBe(true)
-  })
-
-  it('login() passes credentials to the API', async () => {
-    const expiry = futureExpiry()
-    vi.mocked(authApi.login).mockResolvedValue({ username: 'bob', expiresAtUtc: expiry })
-
-    const store = useAuthStore()
-    await store.login('bob', 'password', true)
-
-    expect(vi.mocked(authApi.login)).toHaveBeenCalledWith('bob', 'password', true)
+    expect(localStorage.getItem(AUTH_USERNAME_KEY)).toBe('alice')
+    expect(localStorage.getItem(AUTH_EXPIRES_KEY)).toBe(expiry)
   })
 
   // ── logout() ──────────────────────────────────────────────────────────────
 
-  it('logout() clears username and isAuthenticated', async () => {
+  it('logout() ends the session on the server, in the store and in localStorage', async () => {
     localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
     localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
     vi.mocked(authApi.logout).mockResolvedValue(undefined)
-
     const store = useAuthStore()
     expect(store.isAuthenticated).toBe(true)
 
     await store.logout()
 
+    expect(vi.mocked(authApi.logout)).toHaveBeenCalledOnce()
     expect(store.username).toBe('')
     expect(store.isAuthenticated).toBe(false)
-  })
-
-  it('logout() removes entries from localStorage', async () => {
-    localStorage.setItem(AUTH_USERNAME_KEY, 'testuser')
-    localStorage.setItem(AUTH_EXPIRES_KEY, futureExpiry())
-    vi.mocked(authApi.logout).mockResolvedValue(undefined)
-
-    const store = useAuthStore()
-    await store.logout()
-
     expect(localStorage.getItem(AUTH_USERNAME_KEY)).toBeNull()
     expect(localStorage.getItem(AUTH_EXPIRES_KEY)).toBeNull()
   })
@@ -171,15 +144,6 @@ describe('useAuthStore', () => {
     await useAuthStore().logout()
 
     expect(queuedPositions('FAKEVN00000000001')).toEqual([])
-  })
-
-  it('logout() calls the API', async () => {
-    vi.mocked(authApi.logout).mockResolvedValue(undefined)
-
-    const store = useAuthStore()
-    await store.logout()
-
-    expect(vi.mocked(authApi.logout)).toHaveBeenCalledOnce()
   })
 
   // The session cookie is out of the page's reach: only the server can end it.

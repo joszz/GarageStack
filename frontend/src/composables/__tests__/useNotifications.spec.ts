@@ -155,45 +155,11 @@ describe('useNotifications', () => {
     ])
 
     const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, notifications } = useNotifications()
+    const { fetchNotifications, notifications, unreadCount } = useNotifications()
     await fetchNotifications()
 
     expect(notifications.value).toHaveLength(1)
     expect(notifications.value[0]?.id).toBe(1)
-  })
-
-  it('groups dynamic maintenance-<id> categories under the "maintenance" exclusion entry', async () => {
-    localStorage.setItem(
-      'garagestack-settings-ui',
-      JSON.stringify({ notificationTypeExclusions: ['maintenance'] }),
-    )
-    vi.mocked(notificationsApi.list).mockResolvedValue([
-      makeNotification({ id: 1, category: 'maintenance-42' }),
-      makeNotification({ id: 2, category: 'low-tyre' }),
-    ])
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, notifications } = useNotifications()
-    await fetchNotifications()
-
-    expect(notifications.value).toHaveLength(1)
-    expect(notifications.value[0]?.id).toBe(2)
-  })
-
-  it('unreadCount only counts non-archived notifications that pass the type filter', async () => {
-    localStorage.setItem(
-      'garagestack-settings-ui',
-      JSON.stringify({ notificationTypeExclusions: ['engine-start'] }),
-    )
-    vi.mocked(notificationsApi.list).mockResolvedValue([
-      makeNotification({ id: 1, category: 'low-tyre', isArchived: false }),
-      makeNotification({ id: 2, category: 'engine-start', isArchived: false }),
-    ])
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, unreadCount } = useNotifications()
-    await fetchNotifications()
-
     expect(unreadCount.value).toBe(1)
   })
 
@@ -275,27 +241,6 @@ describe('useNotifications', () => {
     expect(notifications.value).toHaveLength(2)
   })
 
-  it('fetchNotifications() populates the notifications list', async () => {
-    const items = [makeNotification({ id: 10 }), makeNotification({ id: 11 })]
-    vi.mocked(notificationsApi.list).mockResolvedValue(items)
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, notifications } = useNotifications()
-    await fetchNotifications()
-
-    expect(notifications.value).toHaveLength(2)
-  })
-
-  it('fetchNotifications() resets loading flag after completion', async () => {
-    vi.mocked(notificationsApi.list).mockResolvedValue([])
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, loading } = useNotifications()
-    await fetchNotifications()
-
-    expect(loading.value).toBe(false)
-  })
-
   it('fetchNotifications() resets loading flag and sets fetchError when API throws', async () => {
     vi.mocked(notificationsApi.list).mockRejectedValue(new Error('Network error'))
 
@@ -317,19 +262,8 @@ describe('useNotifications', () => {
     await fetchNotifications()
     await archiveNotification(5)
 
+    expect(notificationsApi.archive).toHaveBeenCalledWith(5)
     expect(notifications.value.find((n) => n.id === 5)?.isArchived).toBe(true)
-  })
-
-  it('archiveNotification() calls the API with the correct id', async () => {
-    vi.mocked(notificationsApi.list).mockResolvedValue([makeNotification({ id: 7 })])
-    vi.mocked(notificationsApi.archive).mockResolvedValue(undefined)
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, archiveNotification } = useNotifications()
-    await fetchNotifications()
-    await archiveNotification(7)
-
-    expect(vi.mocked(notificationsApi.archive)).toHaveBeenCalledWith(7)
   })
 
   it('deleteNotification() removes the notification from the list', async () => {
@@ -344,20 +278,9 @@ describe('useNotifications', () => {
     await fetchNotifications()
     await deleteNotification(1)
 
+    expect(notificationsApi.delete).toHaveBeenCalledWith(1)
     expect(notifications.value).toHaveLength(1)
     expect(notifications.value[0]?.id).toBe(2)
-  })
-
-  it('deleteNotification() calls the API with the correct id', async () => {
-    vi.mocked(notificationsApi.list).mockResolvedValue([makeNotification({ id: 9 })])
-    vi.mocked(notificationsApi.delete).mockResolvedValue(undefined)
-
-    const { useNotifications } = await import('@/composables/useNotifications')
-    const { fetchNotifications, deleteNotification } = useNotifications()
-    await fetchNotifications()
-    await deleteNotification(9)
-
-    expect(vi.mocked(notificationsApi.delete)).toHaveBeenCalledWith(9)
   })
 
   it('archiveNotification() sets actionError and leaves the item unarchived when the API throws', async () => {

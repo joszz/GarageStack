@@ -14,15 +14,6 @@ export function asksWhoDrove(entry: TripLogEntry): boolean {
   return entry.driverId == null && (entry.onBoardDriverIds?.length ?? 0) >= 2
 }
 
-/** The drivers whose phones travelled in the trip, in the order the car's drivers are listed. */
-export function driversOnBoard(
-  entry: TripLogEntry,
-  drivers: readonly VehicleDriver[],
-): VehicleDriver[] {
-  const onBoard = new Set(entry.onBoardDriverIds ?? [])
-  return drivers.filter((driver) => onBoard.has(driver.id))
-}
-
 export function driverName(drivers: readonly VehicleDriver[], id: number | null | undefined) {
   return drivers.find((driver) => driver.id === id)?.name ?? null
 }

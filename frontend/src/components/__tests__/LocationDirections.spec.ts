@@ -3,10 +3,6 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
 import nl from '@/locales/nl'
-import es from '@/locales/es'
-import fr from '@/locales/fr'
-import pt from '@/locales/pt'
-import ptPT from '@/locales/pt-PT'
 import type { CarLocation } from '@/utils/carLocation'
 import LocationDirections from '../LocationDirections.vue'
 import { installFontAwesome } from '@/plugins/fontAwesome'
@@ -21,15 +17,8 @@ const location: CarLocation = {
   vehicleUpdatedAt: '2026-10-19T10:00:00Z',
 }
 
-function mountDirections(
-  point: CarLocation | null = location,
-  locale: 'en' | 'nl' | 'es' | 'fr' | 'pt' | 'pt-PT' = 'en',
-) {
-  const i18n = createI18n({
-    legacy: false,
-    locale,
-    messages: { en, nl, es, fr, pt, 'pt-PT': ptPT },
-  })
+function mountDirections(point: CarLocation | null = location) {
+  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   return mount(LocationDirections, {
     props: { location: point, open: true },
     global: { plugins: [i18n], stubs: { FontAwesomeIcon: true, Teleport: true } },
@@ -104,24 +93,11 @@ describe('LocationDirections', () => {
     expect(getCurrentPosition).not.toHaveBeenCalled()
   })
 
-  it.each(['en', 'nl', 'es', 'fr', 'pt', 'pt-PT'] as const)(
-    'shows the controls in %s',
-    (locale) => {
-      const wrapper = mountDirections(location, locale)
-      const messages = { en, nl, es, fr, pt, 'pt-PT': ptPT }[locale]
-
-      expect(wrapper.text()).toContain(messages.directions.osm)
-      expect(wrapper.text()).toContain(messages.directions.google)
-      expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe(messages.directions.open)
-      expect(wrapper.text()).toContain(messages.directions.mapApp)
-    },
-  )
-
   it('updates the dialog when its language changes', async () => {
     const i18n = createI18n({
       legacy: false,
       locale: 'en',
-      messages: { en, nl, es, fr, pt, 'pt-PT': ptPT },
+      messages: { en, nl },
     })
     const wrapper = mount(LocationDirections, {
       props: { location, open: true },

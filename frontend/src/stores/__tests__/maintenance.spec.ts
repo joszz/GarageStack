@@ -165,10 +165,4 @@ describe('useMaintenanceStore', () => {
     expect(store.costs).toEqual([])
     expect(store.itemsError).toBeNull()
   })
-
-  it('clears loading flag after fetch completes', async () => {
-    const store = useMaintenanceStore()
-    await store.fetchItems('VIN1')
-    expect(store.loading).toBe(false)
-  })
 })

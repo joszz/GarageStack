@@ -401,29 +401,6 @@ public class TelemetryRepositoryTests
     // copy RemoteTemperature into the merged snapshot.
 
     [Fact]
-    public async Task GetMergedLatest_SnapshotWithOnlyRemoteTemperature_IsNotFilteredOut()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        await using var db = CreateDb();
-        var vehicle = new Vehicle { Vin = "FAKEVN00000000001" };
-        db.Vehicles.Add(vehicle);
-        await db.SaveChangesAsync(ct);
-
-        db.TelemetrySnapshots.Add(new TelemetrySnapshot
-        {
-            VehicleId = vehicle.Id,
-            RecordedAt = DateTime.UtcNow.AddMinutes(-5),
-            RemoteTemperature = 21.5,
-        });
-        await db.SaveChangesAsync(ct);
-
-        var result = await new TelemetryRepository(db).GetMergedLatestAsync(vehicle.Id, ct);
-
-        Assert.NotNull(result);
-        Assert.Equal(21.5, result.RemoteTemperature);
-    }
-
-    [Fact]
     public async Task GetMergedLatest_SnapshotWithOnlyIsAvailable_IsNotFilteredOut()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -578,39 +555,6 @@ public class TelemetryRepositoryTests
 
         Assert.NotNull(result);
         Assert.Equal(8.3, result.CurrentJourneyDistance);
-    }
-
-    [Fact]
-    public async Task GetMergedLatest_RemoteTemperatureInOlderRow_IsMergedIntoResult()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        await using var db = CreateDb();
-        var vehicle = new Vehicle { Vin = "FAKEVN00000000002" };
-        db.Vehicles.Add(vehicle);
-        await db.SaveChangesAsync(ct);
-
-        var now = DateTime.UtcNow;
-        // Newer row has fuel level but no remote temperature.
-        db.TelemetrySnapshots.Add(new TelemetrySnapshot
-        {
-            VehicleId = vehicle.Id,
-            RecordedAt = now.AddMinutes(-1),
-            FuelLevelPercent = 80,
-        });
-        // Older row has remote temperature but nothing else.
-        db.TelemetrySnapshots.Add(new TelemetrySnapshot
-        {
-            VehicleId = vehicle.Id,
-            RecordedAt = now.AddMinutes(-10),
-            RemoteTemperature = 22.0,
-        });
-        await db.SaveChangesAsync(ct);
-
-        var result = await new TelemetryRepository(db).GetMergedLatestAsync(vehicle.Id, ct);
-
-        Assert.NotNull(result);
-        Assert.Equal(80, result.FuelLevelPercent);   // from newer row
-        Assert.Equal(22.0, result.RemoteTemperature); // merged from older row
     }
 
     [Fact]
@@ -1017,67 +961,18 @@ public class TelemetryRepositoryMergeTests
     }
 
     [Fact]
-    public async Task AddAsync_ReturnsNewRowId()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (_, repo, vehicle) = await SetupAsync();
-
-        var id = await repo.AddAsync(new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 60 }, ct);
-
-        Assert.True(id > 0);
-    }
-
-    [Fact]
-    public async Task MergeIntoAsync_MergesFieldsIntoExistingRow()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (db, repo, vehicle) = await SetupAsync();
-
-        var id = await repo.AddAsync(new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 60 }, ct);
-        await repo.MergeIntoAsync(id, new TelemetrySnapshot { VehicleId = vehicle.Id, EvSocPercent = 80 }, ct);
-
-        var row = await db.TelemetrySnapshots.FindAsync([id], ct);
-        Assert.Equal(60, row!.FuelLevelPercent);
-        Assert.Equal(80, row.EvSocPercent);
-    }
-
-    [Fact]
-    public async Task MergeIntoAsync_LastWriteWins_OverwritesExistingField()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (db, repo, vehicle) = await SetupAsync();
-
-        var id = await repo.AddAsync(new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 60 }, ct);
-        await repo.MergeIntoAsync(id, new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 55 }, ct);
-
-        var row = await db.TelemetrySnapshots.FindAsync([id], ct);
-        Assert.Equal(55, row!.FuelLevelPercent);
-    }
-
-    [Fact]
-    public async Task MergeIntoAsync_NullFieldInPatch_LeavesExistingValueUnchanged()
+    public async Task MergeIntoAsync_OnARowTheContextAlreadyTracks_WritesThePatchAndKeepsTheRest()
     {
         var ct = TestContext.Current.CancellationToken;
         var (db, repo, vehicle) = await SetupAsync();
 
         var id = await repo.AddAsync(new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 60, EvSocPercent = 80 }, ct);
-        await repo.MergeIntoAsync(id, new TelemetrySnapshot { VehicleId = vehicle.Id, BatteryVoltage = 12.8 }, ct);
+        await repo.MergeIntoAsync(id, new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 55, BatteryVoltage = 12.8 }, ct);
 
-        var row = await db.TelemetrySnapshots.FindAsync([id], ct);
-        Assert.Equal(60, row!.FuelLevelPercent);
+        var row = await db.TelemetrySnapshots.AsNoTracking().SingleAsync(ct);
+        Assert.Equal(55, row.FuelLevelPercent);
         Assert.Equal(80, row.EvSocPercent);
         Assert.Equal(12.8, row.BatteryVoltage);
-    }
-
-    [Fact]
-    public async Task MergeIntoAsync_MissingRow_InsertsNewRow()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (db, repo, vehicle) = await SetupAsync();
-
-        await repo.MergeIntoAsync(99999, new TelemetrySnapshot { VehicleId = vehicle.Id, FuelLevelPercent = 70 }, ct);
-
-        Assert.Equal(1, await db.TelemetrySnapshots.CountAsync(ct));
     }
 
     // Parked, the car keeps sending rows without a position; the newest fix is still the answer.

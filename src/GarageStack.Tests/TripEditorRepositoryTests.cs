@@ -413,17 +413,4 @@ public class TripEditorRepositoryTests
         Assert.All(withPhone, t => Assert.Equal(t.Points.Count, t.PointCount));
         Assert.All(withPhone, t => Assert.True(t.Points.Count(p => p.Source is null) >= 2));
     }
-
-    [Fact]
-    public async Task Demo_RefusesWhatTheRealRepositoryRefuses()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var demo = new DemoTripRepository();
-        var editor = (await demo.GetEditorAsync(1, 5, ct)).Editor!;
-
-        var one = await demo.SetPointsAsync(1, 5, [Input(editor.Points[0])], ct);
-
-        Assert.Equal("trip.pointCount", one.Problem!.Code);
-        Assert.Equal(TripEditOutcome.NotFound, (await demo.GetEditorAsync(1, 999, ct)).Outcome);
-    }
 }

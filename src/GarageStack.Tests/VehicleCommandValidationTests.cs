@@ -35,25 +35,6 @@ public class VehicleCommandValidationTests
         Assert.NotNull(VehicleCommands.Validate(command, value));
     }
 
-    // ── steering-wheel-heating ──────────────────────────────────────────────────
-    // The gateway switches it with a boolean, unlike the rear window's on and off.
-    [Theory]
-    [InlineData("true")]
-    [InlineData("false")]
-    public void SteeringWheelHeating_TrueOrFalse_ReturnsNull(string value)
-    {
-        Assert.Null(VehicleCommands.Validate("steering-wheel-heating", value));
-    }
-
-    [Theory]
-    [InlineData("on")]
-    [InlineData("1")]
-    [InlineData("True")]
-    public void SteeringWheelHeating_OtherValues_ReturnsError(string value)
-    {
-        Assert.NotNull(VehicleCommands.Validate("steering-wheel-heating", value));
-    }
-
     // ── climate-temperature ───────────────────────────────────────────────────
     [Theory]
     [InlineData("16")]
@@ -195,7 +176,8 @@ public class VehicleCommandValidationTests
         Assert.NotNull(VehicleCommands.Validate("charge-target", value));
     }
 
-    // ── charging / charging-cable-lock / battery-heating ──────────────────────
+    // ── charging / charging-cable-lock / battery-heating / steering-wheel-heating ──
+    // The gateway switches these with a boolean, unlike the rear window's on and off.
     [Theory]
     [InlineData("charging", "true")]
     [InlineData("charging", "false")]
@@ -203,6 +185,8 @@ public class VehicleCommandValidationTests
     [InlineData("charging-cable-lock", "false")]
     [InlineData("battery-heating", "true")]
     [InlineData("battery-heating", "false")]
+    [InlineData("steering-wheel-heating", "true")]
+    [InlineData("steering-wheel-heating", "false")]
     public void TrueFalseCommands_ValidValues_ReturnsNull(string command, string value)
     {
         Assert.Null(VehicleCommands.Validate(command, value));
@@ -213,6 +197,9 @@ public class VehicleCommandValidationTests
     [InlineData("charging", "True")]
     [InlineData("charging-cable-lock", "1")]
     [InlineData("battery-heating", "start")]
+    [InlineData("steering-wheel-heating", "on")]
+    [InlineData("steering-wheel-heating", "1")]
+    [InlineData("steering-wheel-heating", "True")]
     public void TrueFalseCommands_InvalidValues_ReturnsError(string command, string value)
     {
         Assert.NotNull(VehicleCommands.Validate(command, value));
