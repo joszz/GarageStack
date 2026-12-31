@@ -161,6 +161,7 @@
   "show": "Mostrar de nuevo",
   "hideHint": "Deje este viaje fuera del mapa, las estadísticas, el tablero y estos totales, por un problema de posicionamiento. Permanece en la lista de viajes ocultos.",
   "joinNext": "Unirse al próximo viaje",
+  "joinNextShort": "Unir",
   "joinNextConfirm": "¿Unir viajes?",
   "joinNextHint": "Une este viaje con el siguiente, para un trayecto que una parada corta, como en una gasolinera, dividió en dos. Se puede deshacer desde el viaje unido.",
   "unjoin": "Deshacer unión",

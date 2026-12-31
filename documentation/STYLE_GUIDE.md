@@ -252,7 +252,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | A slider | `RangeControl` |
 | A theme's colours in miniature | `ThemePreview`: any element with `data-theme` is drawn in that theme's tokens |
 | A period of time | `PeriodFilter` |
-| A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it |
+| A dialog | `DetailModal` (a bottom sheet on phones), `.detail-list` rows inside it. Its title and its `footer` slot stay in view as it scrolls, so the actions go in the footer, a delete button first with `.me-auto` |
 | A panel of tools on a page | `ToolbarPanel` |
 | Cards the user arranges | `EditableCardGrid` |
 | Picking a place on a map without a mouse | `MapAim`, inside the map |

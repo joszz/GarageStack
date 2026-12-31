@@ -14,6 +14,7 @@
   "noRuns": "Aún no hay trayectos entre estos dos extremos. Aparecerán aquí cuando el coche los recorra, o con un radio mayor.",
   "edit": "Editar ruta",
   "save": "Guardar como ruta",
+  "saveShort": "Ruta",
   "saveHint": "Guarda dónde empezó y terminó este trayecto, para comparar cada viaje entre ellos.",
   "runOf": "Ruta: {name}",
   "runOfHint": "Este trayecto es parte de una ruta favorita. Cámbiale el nombre o el radio, o elimínala.",

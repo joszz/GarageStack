@@ -14,6 +14,7 @@
   "noRuns": "Ainda não há viagens entre estes dois extremos. Aparecem aqui quando o carro fizer o trajeto, ou com um raio maior.",
   "edit": "Editar rota",
   "save": "Salvar como rota",
+  "saveShort": "Rota",
   "saveHint": "Salve onde esta viagem começou e terminou, para comparar cada viagem entre eles.",
   "runOf": "Rota: {name}",
   "runOfHint": "Esta viagem faz parte de uma rota favorita. Mude o nome ou o raio, ou remova-a.",

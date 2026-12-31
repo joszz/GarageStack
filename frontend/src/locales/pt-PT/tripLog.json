@@ -161,6 +161,7 @@
   "show": "Mostrar novamente",
   "hideHint": "Deixa esta viagem fora do mapa, das estatísticas, do painel e destes totais, em caso de falha de posicionamento. Continua listada entre as viagens ocultas.",
   "joinNext": "Unir à próxima viagem",
+  "joinNextShort": "Unir",
   "joinNextConfirm": "Unir viagens?",
   "joinNextHint": "Une esta viagem à seguinte, para um trajeto que uma paragem curta, como num posto de combustível, dividiu em dois. Pode ser anulado a partir da viagem unida.",
   "unjoin": "Anular união",

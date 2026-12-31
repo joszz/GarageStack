@@ -10,7 +10,6 @@ import { formatDurationMs } from '@/utils/tripRows'
 import { formatDate } from '@/utils/format'
 import { useUnits } from '@/composables/useUnits'
 import { useErrorMessage } from '@/composables/useErrorMessage'
-import { useConnection } from '@/composables/useConnection'
 import { useRouteRunsChart } from '@/composables/useRouteRunsChart'
 import DetailFigureList from './DetailFigureList.vue'
 import StatsChartCard from './StatsChartCard.vue'
@@ -26,15 +25,12 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** Asks to rename, resize or remove the route. */
-  (e: 'edit'): void
   (e: 'retry'): void
 }>()
 
 const { t } = useI18n()
 const units = useUnits()
 const errorMessage = useErrorMessage()
-const connection = useConnection()
 
 const summary = computed(() => props.route.summary)
 
@@ -155,11 +151,5 @@ const lastDriven = computed(() =>
         {{ t('common.loading') }}
       </p>
     </template>
-
-    <div v-if="connection.reachable" class="favourite-route-summary__actions">
-      <button type="button" class="btn btn-outline-secondary btn-sm" @click="emit('edit')">
-        <font-awesome-icon icon="pen-to-square" />{{ t('routes.edit') }}
-      </button>
-    </div>
   </article>
 </template>

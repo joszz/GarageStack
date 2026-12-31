@@ -172,14 +172,6 @@
   padding-left: 2.25rem;
 }
 
-/* The route's summary, in the dialog behind its card. */
-.favourite-route-summary__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 1rem;
-}
-
 /* ── Trip rows ────────────────────────────────────────────── */
 
 /* The list, its rows and the detail beside it are laid out by listDetail.css; these are what a
@@ -425,21 +417,71 @@
   color: var(--color-text);
 }
 
-.trip-log-detail__actions {
+/* The trip's buttons: under the detail in the panel, in the footer of the dialog. */
+.trip-log-actions {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   gap: 0.4rem;
+  min-width: 0;
+}
+
+/* In the panel too they stay in view at the bottom, over what scrolls on under them, out to the
+   panel's edges through its padding, as a dialog's footer does (modals.css). */
+.list-detail__panel:has(> .trip-log-actions) {
+  /* A control reached with the keyboard is not left behind them, two rows high. */
+  scroll-padding-bottom: 8rem;
+}
+
+.list-detail__panel > .trip-log-detail {
+  isolation: isolate;
+}
+
+.list-detail__panel > .trip-log-actions {
+  position: sticky;
+
+  /* Measured from inside the panel's padding, so this is its very edge. */
+  bottom: calc(-1 * var(--card-padding));
+  z-index: 1;
+  margin: 1rem calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding));
+  padding: 0.75rem var(--card-padding) var(--card-padding);
+
+  /* The line on top keeps to the width of the content. */
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) var(--card-padding) 0 /
+      calc(100% - 2 * var(--card-padding)) 1px no-repeat,
+    var(--color-surface);
 }
 
 /* The buttons share out each row, like the purpose chips above them, so every row ends flush
    with the pane however many buttons the trip has and wherever they wrap. */
-.trip-log-detail__actions > .btn {
+.trip-log-actions > .btn {
   flex: 1 1 auto;
+}
+
+/* On a phone, a button that shows only its icon: square, so the ones with a word get the rest. */
+.trip-log-actions > .trip-log-actions__icon {
+  flex: none;
+  width: var(--touch-target);
+  padding-inline: 0;
+  font-size: 0.95rem;
+}
+
+/* A route can have any name: one longer than a whole row is cut off. */
+.trip-log-actions > .trip-log-actions__route {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trip-log-actions__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A starred trip's star, in the list and on its button, in the colour stars are. */
 .trip-log-item__favourite,
-.trip-log-detail__star--on svg {
+.trip-log-actions__star--on svg {
   color: var(--color-warning);
 }
 
@@ -451,6 +493,17 @@
 /* ── Phones ───────────────────────────────────────────────── */
 
 @media (width <= 767px) {
+  /* The buttons grow to fill the row, so little padding of their own keeps them on one line down to
+     320px. */
+  .trip-log-actions > .btn {
+    padding-inline: 0.4rem;
+  }
+
+  /* A route's name is cut off sooner here, so that it shares the one line. */
+  .trip-log-actions > .trip-log-actions__route {
+    flex-basis: 6rem;
+  }
+
   .trip-log-totals {
     gap: 0.5rem;
     margin-bottom: 1rem;

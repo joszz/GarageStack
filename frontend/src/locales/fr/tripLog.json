@@ -161,6 +161,7 @@
   "show": "Afficher à nouveau",
   "hideHint": "Exclut ce trajet de la carte, des statistiques, du tableau de bord et de ces totaux, en cas d'erreur de positionnement. Il reste listé dans les trajets masqués.",
   "joinNext": "Fusionner avec le trajet suivant",
+  "joinNextShort": "Fusionner",
   "joinNextConfirm": "Fusionner les trajets ?",
   "joinNextHint": "Fusionne ce trajet avec le suivant, pour un trajet qu'un court arrêt, comme une station-service, a coupé en deux. Vous pouvez l'annuler depuis le trajet fusionné.",
   "unjoin": "Annuler la fusion",

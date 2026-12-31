@@ -9,7 +9,6 @@ import {
   type TripPurpose,
 } from '@/services/tripLogApi'
 import type { CommutePlace } from '@/services/commutePlacesApi'
-import type { FavouriteRoute } from '@/services/favouriteRoutesApi'
 import type { VehicleDriver } from '@/services/driversApi'
 import { asksWhoDrove } from '@/utils/drivers'
 import type { TripPoint } from '@/services/vehicleApi'
@@ -32,13 +31,10 @@ import { useTripEnds } from '@/composables/useTripEnds'
 import { useTripSpeedChart } from '@/composables/useTripSpeedChart'
 import { useTripElevationChart } from '@/composables/useTripElevationChart'
 import ChipGroup from './ChipGroup.vue'
-import ConfirmButton from './ConfirmButton.vue'
 import StatsChartCard from './StatsChartCard.vue'
 import TripRouteMap from './TripRouteMap.vue'
 import DetailFigureList from './DetailFigureList.vue'
 import { useConnection } from '@/composables/useConnection'
-import { tripGpx, tripGpxFileName } from '@/utils/gpx'
-import { downloadGpx } from '@/utils/download'
 
 const props = defineProps<{
   entry: TripLogEntry
@@ -54,10 +50,6 @@ const props = defineProps<{
   saving: boolean
   /** Home and work, to mark the ends that are at one of them. */
   commutePlaces: readonly CommutePlace[]
-  /** A saved trip follows this one, so it can be joined with it. */
-  canJoinNext: boolean
-  /** The favourite route this trip is a run of, linked from the detail; null for none. */
-  favouriteRoute?: Pick<FavouriteRoute, 'id' | 'name'> | null
   /** The heights the car reported during the trip; empty when it reported none. */
   elevation?: readonly ElevationReading[]
   /** The car's drivers, to say who drove; the choice is left out while there are none. */
@@ -68,23 +60,12 @@ const emit = defineEmits<{
   (e: 'save', purpose: TripPurpose | null, notes: string | null): void
   /** One of the trip's ends, to set as home or work. */
   (e: 'pickPlace', latitude: number, longitude: number): void
-  (e: 'setHidden', hidden: boolean): void
-  (e: 'setFavourite', favourite: boolean): void
   /** Who drove it; null hands it back to the phones on board. */
   (e: 'setDriver', driverId: number | null): void
-  /** Asks to save the trip's two ends as a favourite route; the page opens the dialog. */
-  (e: 'saveRoute'): void
-  /** Asks to rename, resize or remove the favourite route this trip is a run of. */
-  (e: 'editRoute', id: number): void
-  /** Joins it with the trip after it, once a second tap confirmed. */
-  (e: 'joinNext'): void
-  /** Undoes the join that made this trip, once a second tap confirmed: later changes are lost. */
-  (e: 'unjoin'): void
 }>()
 
 const { t } = useI18n()
-// Without the server a trip is only read: its purpose and notes show but cannot change, and the
-// actions that change it are not offered.
+// Without the server a trip is only read: its purpose and notes show but cannot change.
 const connection = useConnection()
 const readOnly = computed(() => props.saving || !connection.reachable)
 const units = useUnits()
@@ -290,21 +271,6 @@ function saveNotes() {
 }
 
 const notesId = computed(() => `trip-log-notes-${props.entry.id}`)
-
-// The route as the preview draws it, fixes the phone added and points placed by hand included.
-// It is built from what the page already holds, so it downloads without the server too.
-const canDownloadGpx = computed(() => (props.routePoints?.length ?? 0) > 1)
-
-function downloadRoute() {
-  const points = props.routePoints
-  if (!points || points.length < 2) return
-  const name = t('tripLog.gpx.name', {
-    date: formatDate(props.entry.startedAt),
-    from: from.value.label ?? '',
-    to: to.value.label ?? '',
-  })
-  downloadGpx(tripGpxFileName(props.entry.startedAt), tripGpx(name, points))
-}
 </script>
 
 <template>
@@ -456,86 +422,5 @@ function downloadRoute() {
         @keydown.enter="($event.target as HTMLInputElement).blur()"
       />
     </section>
-
-    <!-- Editing the route and opening it on the map are buttons on the route preview. -->
-    <div v-if="connection.reachable || canDownloadGpx" class="trip-log-detail__actions">
-      <button
-        v-if="connection.reachable"
-        type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-detail__star"
-        :class="{ 'trip-log-detail__star--on': entry.isFavourite }"
-        :disabled="saving"
-        :aria-pressed="entry.isFavourite"
-        :title="entry.isFavourite ? undefined : t('tripLog.starHint')"
-        @click="emit('setFavourite', !entry.isFavourite)"
-      >
-        <font-awesome-icon icon="star" />{{
-          entry.isFavourite ? t('tripLog.unstar') : t('tripLog.star')
-        }}
-      </button>
-      <button
-        v-if="favouriteRoute"
-        type="button"
-        class="btn btn-outline-secondary btn-sm trip-log-detail__route"
-        :disabled="!connection.reachable"
-        :title="t('routes.runOfHint')"
-        @click="emit('editRoute', favouriteRoute.id)"
-      >
-        <font-awesome-icon icon="route" />{{ t('routes.runOf', { name: favouriteRoute.name }) }}
-      </button>
-      <button
-        v-else-if="connection.reachable"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
-        :disabled="saving"
-        :title="t('routes.saveHint')"
-        @click="emit('saveRoute')"
-      >
-        <font-awesome-icon icon="route" />{{ t('routes.save') }}
-      </button>
-      <button
-        v-if="canDownloadGpx"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
-        :title="t('tripLog.gpx.hint')"
-        @click="downloadRoute"
-      >
-        <font-awesome-icon icon="download" />{{ t('tripLog.gpx.download') }}
-      </button>
-      <ConfirmButton
-        v-if="connection.reachable && canJoinNext"
-        class="btn-outline-secondary btn-sm"
-        :disabled="saving"
-        :title="t('tripLog.joinNextHint')"
-        icon="link"
-        :label="t('tripLog.joinNext')"
-        :confirm-label="t('tripLog.joinNextConfirm')"
-        :confirm-hint="t('tripLog.joinNextHint')"
-        @confirm="emit('joinNext')"
-      />
-      <ConfirmButton
-        v-if="connection.reachable && entry.isJoined"
-        class="btn-outline-secondary btn-sm"
-        :disabled="saving"
-        :title="t('tripLog.unjoinHint')"
-        icon="link-slash"
-        :label="t('tripLog.unjoin')"
-        :confirm-label="t('tripLog.unjoinConfirm')"
-        :confirm-hint="t('tripLog.unjoinHint')"
-        @confirm="emit('unjoin')"
-      />
-      <button
-        v-if="connection.reachable"
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
-        :disabled="saving"
-        :title="entry.isHidden ? undefined : t('tripLog.hideHint')"
-        @click="emit('setHidden', !entry.isHidden)"
-      >
-        <font-awesome-icon :icon="entry.isHidden ? 'eye' : 'eye-slash'" />{{
-          entry.isHidden ? t('tripLog.show') : t('tripLog.hide')
-        }}
-      </button>
-    </div>
   </article>
 </template>

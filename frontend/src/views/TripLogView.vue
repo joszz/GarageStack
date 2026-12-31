@@ -14,6 +14,7 @@ import SkeletonListRow from '@/components/SkeletonListRow.vue'
 import SkeletonTripDetail from '@/components/SkeletonTripDetail.vue'
 import TripLogItem from '@/components/TripLogItem.vue'
 import TripLogDetail from '@/components/TripLogDetail.vue'
+import TripLogActions from '@/components/TripLogActions.vue'
 import CommutePlacesModal from '@/components/CommutePlacesModal.vue'
 import DetailModal from '@/components/DetailModal.vue'
 import TripLogFilterPanel from '@/components/TripLogFilterPanel.vue'
@@ -228,35 +229,45 @@ const elevation = useTripElevation(vin, selected)
 // until the page scrolls it up; what does not fit scrolls inside it.
 useRoomBelow(useTemplateRef<HTMLElement>('detailPanel'))
 
-// What the detail shows and does, the same beside the list and in the dialog.
+// What the detail and its buttons show and do, the same beside the list and in the dialog.
 const detail = computed(() => {
   const entry = selected.value
   if (!entry) return null
+  const shared = {
+    entry,
+    routePoints: route.points.value,
+    placesShown: placesShown.value,
+    placesResolving: store.placesResolving,
+    saving: store.saving.has(entry.id),
+    commutePlaces: commutePlaces.places,
+  }
   return {
     props: {
-      entry,
-      routePoints: route.points.value,
+      ...shared,
       routeLoading: route.loading.value,
       routeError: route.error.value,
       elevation: elevation.value,
-      placesShown: placesShown.value,
-      placesResolving: store.placesResolving,
-      saving: store.saving.has(entry.id),
-      commutePlaces: commutePlaces.places,
-      canJoinNext: entry.id !== newestId.value,
-      favouriteRoute: routeOfTrip(favouriteRoutes.routes, entry),
       drivers: drivers.drivers,
     },
     on: {
-      saveRoute: () => openSaveRoute(entry),
-      editRoute: (id: number) => openEditRoute(id),
       save: (purpose: TripPurpose | null, notes: string | null) => save(entry.id, purpose, notes),
       pickPlace: openPlaces,
-      setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
-      setFavourite: (favourite: boolean) => setFavourite(entry.id, favourite),
       setDriver: (driverId: number | null) => setDriver(entry.id, driverId),
-      joinNext: () => joinNext(entry.id),
-      unjoin: () => unjoin(entry.id),
+    },
+    actions: {
+      props: {
+        ...shared,
+        canJoinNext: entry.id !== newestId.value,
+        favouriteRoute: routeOfTrip(favouriteRoutes.routes, entry),
+      },
+      on: {
+        saveRoute: () => openSaveRoute(entry),
+        editRoute: (id: number) => openEditRoute(id),
+        setHidden: (hidden: boolean) => setHidden(entry.id, hidden),
+        setFavourite: (favourite: boolean) => setFavourite(entry.id, favourite),
+        joinNext: () => joinNext(entry.id),
+        unjoin: () => unjoin(entry.id),
+      },
     },
   }
 })
@@ -571,12 +582,22 @@ async function classifyAll(purpose: TripPurpose) {
         :aria-label="t('tripLog.detail.title')"
       >
         <SkeletonTripDetail v-if="awaitingLog" />
-        <TripLogDetail v-else-if="detail" v-bind="detail.props" v-on="detail.on" />
+        <template v-else-if="detail">
+          <TripLogDetail v-bind="detail.props" v-on="detail.on" />
+          <TripLogActions v-bind="detail.actions.props" v-on="detail.actions.on" />
+        </template>
       </aside>
     </div>
 
     <DetailModal :open="detailInModal" :title="t('tripLog.detail.title')" wide @close="closeDetail">
       <TripLogDetail v-if="detailInModal && detail" v-bind="detail.props" v-on="detail.on" />
+      <template #footer>
+        <TripLogActions
+          v-if="detailInModal && detail"
+          v-bind="detail.actions.props"
+          v-on="detail.actions.on"
+        />
+      </template>
     </DetailModal>
 
     <TripLogSummaryModal
@@ -625,9 +646,18 @@ async function classifyAll(purpose: TripPurpose) {
         :runs-loading="favouriteRoutes.runsLoading"
         :runs-error="favouriteRoutes.runsError"
         :scale="vehicleStore.energyCounterScale"
-        @edit="editShownRoute(activeRoute)"
         @retry="retryRouteRuns"
       />
+      <template #footer>
+        <button
+          v-if="connection.reachable && activeRoute"
+          type="button"
+          class="btn btn-primary"
+          @click="editShownRoute(activeRoute)"
+        >
+          <font-awesome-icon icon="pen-to-square" />{{ t('routes.edit') }}
+        </button>
+      </template>
     </DetailModal>
 
     <FavouriteRouteDialog
