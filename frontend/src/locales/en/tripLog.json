@@ -161,6 +161,7 @@
   "show": "Show again",
   "hideHint": "Leave this trip out of the map, the statistics, the dashboard and these totals, for a positioning glitch. It stays listed under the hidden trips.",
   "joinNext": "Join with next trip",
+  "joinNextShort": "Join",
   "joinNextConfirm": "Join trips?",
   "joinNextHint": "Joins this trip with the one after it, for a drive a short stop such as a fuel station split in two. You can undo it from the joined trip.",
   "unjoin": "Undo join",

@@ -14,6 +14,7 @@
   "noRuns": "Aucun trajet entre ces deux extrémités pour l'instant. Les parcours s'affichent ici dès que la voiture l'emprunte, ou avec un rayon plus large.",
   "edit": "Modifier l'itinéraire",
   "save": "Enregistrer comme itinéraire",
+  "saveShort": "Itinéraire",
   "saveHint": "Enregistrez le départ et l'arrivée de ce trajet pour comparer tous les trajets entre les deux.",
   "runOf": "Itinéraire : {name}",
   "runOfHint": "Ce trajet est un parcours d'un itinéraire favori. Renommez-le, changez son rayon ou supprimez-le.",

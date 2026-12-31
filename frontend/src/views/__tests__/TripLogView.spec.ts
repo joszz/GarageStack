@@ -585,6 +585,7 @@ describe('TripLogView', () => {
 
     expect(wrapper.find('.detail-modal .trip-log-detail').exists()).toBe(true)
     expect(tripLogApi.editor).toHaveBeenCalledWith(car.vin, 1)
+    expect(wrapper.find('.detail-modal__footer .trip-log-actions').exists()).toBe(true)
     expect(wrapper.findAll('.trip-log-item')[1]!.classes()).toContain('list-row--selected')
   })
 
@@ -643,7 +644,7 @@ describe('TripLogView', () => {
       bothWays: true,
       notify: false,
     })
-    expect(wrapper.find('.list-detail__panel .trip-log-detail__route').exists()).toBe(true)
+    expect(wrapper.find('.list-detail__panel .trip-log-actions__route').exists()).toBe(true)
     expect(
       wrapper.findAll('.list-detail__panel button').some((b) => b.text() === en.routes.save),
     ).toBe(false)
@@ -685,6 +686,12 @@ describe('TripLogView', () => {
     expect(wrapper.get('[role="dialog"] .list-detail-item__title').text()).toBe(
       'Office in Deventer',
     )
+
+    await wrapper.get('.detail-modal__footer .btn').trigger('click')
+    expect(wrapper.get('#favourite-route-name').element).toHaveProperty(
+      'value',
+      'Office in Deventer',
+    )
   })
 
   it('says so when no trip in the period runs the chosen route', async () => {
@@ -721,7 +728,7 @@ describe('TripLogView', () => {
     settings.tripLogRouteId = 4
     const wrapper = await mountView()
 
-    await wrapper.get('.list-detail__panel .trip-log-detail__route').trigger('click')
+    await wrapper.get('.list-detail__panel .trip-log-actions__route').trigger('click')
     expect((wrapper.get('#favourite-route-name').element as HTMLInputElement).value).toBe(
       'Office in Deventer',
     )

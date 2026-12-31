@@ -172,14 +172,6 @@
   padding-left: 2.25rem;
 }
 
-/* The route's summary, in the dialog behind its card. */
-.favourite-route-summary__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 1rem;
-}
-
 /* ── Trip rows ────────────────────────────────────────────── */
 
 /* The list, its rows and the detail beside it are laid out by listDetail.css; these are what a
@@ -425,21 +417,48 @@
   color: var(--color-text);
 }
 
-.trip-log-detail__actions {
+/* The trip's buttons: under the detail in the panel, in the footer of the dialog. */
+.trip-log-actions {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   gap: 0.4rem;
+  min-width: 0;
+}
+
+.list-detail__panel > .trip-log-actions {
+  margin-top: 1rem;
 }
 
 /* The buttons share out each row, like the purpose chips above them, so every row ends flush
    with the pane however many buttons the trip has and wherever they wrap. */
-.trip-log-detail__actions > .btn {
+.trip-log-actions > .btn {
   flex: 1 1 auto;
+}
+
+/* On a phone, a button that shows only its icon: square, so the ones with a word get the rest. */
+.trip-log-actions > .trip-log-actions__icon {
+  flex: none;
+  width: var(--touch-target);
+  padding-inline: 0;
+  font-size: 0.95rem;
+}
+
+/* A route can have any name: it is cut off rather than taking a row of its own. */
+.trip-log-actions > .trip-log-actions__route {
+  flex-basis: 6rem;
+  min-width: 0;
+}
+
+.trip-log-actions__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A starred trip's star, in the list and on its button, in the colour stars are. */
 .trip-log-item__favourite,
-.trip-log-detail__star--on svg {
+.trip-log-actions__star--on svg {
   color: var(--color-warning);
 }
 
@@ -451,6 +470,12 @@
 /* ── Phones ───────────────────────────────────────────────── */
 
 @media (width <= 767px) {
+  /* The buttons grow to fill the row, so little padding of their own keeps them on one line down to
+     320px. */
+  .trip-log-actions > .btn {
+    padding-inline: 0.4rem;
+  }
+
   .trip-log-totals {
     gap: 0.5rem;
     margin-bottom: 1rem;

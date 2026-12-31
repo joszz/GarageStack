@@ -14,6 +14,7 @@
   "noRuns": "Nog geen rit tussen deze twee punten. Ritten verschijnen hier zodra de auto hem rijdt, of met een grotere straal.",
   "edit": "Route bewerken",
   "save": "Opslaan als route",
+  "saveShort": "Route",
   "saveHint": "Bewaar waar deze rit begon en eindigde, om elke rit daartussen te vergelijken.",
   "runOf": "Route: {name}",
   "runOfHint": "Deze rit hoort bij een favoriete route. Hernoem hem, wijzig de straal of verwijder hem.",

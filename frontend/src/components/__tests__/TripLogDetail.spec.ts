@@ -21,8 +21,6 @@ vi.mock('../TripRouteMap.vue', () => ({
     template: '<div class="route-map" />',
   },
 }))
-const downloadGpx = vi.hoisted(() => vi.fn<(filename: string, gpx: string) => void>())
-vi.mock('@/utils/download', () => ({ downloadGpx }))
 vi.mock('../StatsChartCard.vue', () => ({
   default: {
     name: 'StatsChartCard',
@@ -71,8 +69,6 @@ function mountDetail(
     placesShown: boolean
     saving: boolean
     commutePlaces: CommutePlace[]
-    canJoinNext: boolean
-    favouriteRoute: { id: number; name: string } | null
     elevation: { recordedAt: string; elevationM: number }[]
     drivers: { id: number; name: string; trackerIds: string[] }[]
   }> = {},
@@ -87,7 +83,6 @@ function mountDetail(
       placesResolving: false,
       saving: false,
       commutePlaces: [],
-      canJoinNext: true,
       ...props,
     },
     global: {
@@ -222,25 +217,6 @@ describe('TripLogDetail', () => {
 
     expect(labels(wrapper)).not.toContain('Fuel used')
     expect(labels(wrapper)).not.toContain('Consumption')
-  })
-
-  it('saves the route it shows as a GPX file, named after the trip', async () => {
-    const wrapper = mountDetail(logEntry({ startPlace: null, endPlace: null }), {
-      placesShown: false,
-      routePoints: [fix(50), fix(80)],
-    })
-
-    await button(wrapper, en.tripLog.gpx.download)!.trigger('click')
-
-    expect(downloadGpx).toHaveBeenCalledOnce()
-    const [filename, gpx] = downloadGpx.mock.calls[0]!
-    expect(filename).toMatch(/^trip-2026-09-24-\d{4}\.gpx$/)
-    expect(gpx.match(/<trkpt /g)).toHaveLength(2)
-    expect(gpx).toContain('52.51230, 6.09210 to 52.25540, 6.16390')
-  })
-
-  it('offers no GPX file without a route to put in it', () => {
-    expect(button(mountDetail(logEntry()), en.tripLog.gpx.download)).toBeUndefined()
   })
 
   it('draws the elevation profile once there are heights to draw', () => {
@@ -397,42 +373,6 @@ describe('TripLogDetail', () => {
     expect(wrapper.find('input.trip-log-detail__notes').attributes('disabled')).toBeDefined()
   })
 
-  it('hides a trip, and shows a hidden one again', async () => {
-    const shown = mountDetail(logEntry())
-    const hidden = mountDetail(logEntry({ isHidden: true }))
-
-    await button(shown, 'Hide')!.trigger('click')
-    await button(hidden, 'Show again')!.trigger('click')
-
-    expect(shown.emitted('setHidden')).toEqual([[true]])
-    expect(hidden.emitted('setHidden')).toEqual([[false]])
-  })
-
-  it('offers to save the trip as a route, or to change the route it is a run of', async () => {
-    const plain = mountDetail(logEntry())
-    const run = mountDetail(logEntry(), { favouriteRoute: { id: 4, name: 'Home to Utrecht' } })
-
-    await button(plain, 'Save as route')!.trigger('click')
-    await button(run, 'Route: Home to Utrecht')!.trigger('click')
-
-    expect(plain.emitted('saveRoute')).toHaveLength(1)
-    expect(button(run, 'Save as route')).toBeUndefined()
-    expect(run.emitted('editRoute')).toEqual([[4]])
-  })
-
-  it('stars a trip, and takes the star off a starred one', async () => {
-    const plain = mountDetail(logEntry())
-    const starred = mountDetail(logEntry({ isFavourite: true }))
-
-    await button(plain, 'Star')!.trigger('click')
-    await button(starred, 'Remove star')!.trigger('click')
-
-    expect(plain.emitted('setFavourite')).toEqual([[true]])
-    expect(starred.emitted('setFavourite')).toEqual([[false]])
-    expect(button(starred, 'Remove star')!.attributes('aria-pressed')).toBe('true')
-    expect(button(starred, 'Remove star')!.classes()).toContain('trip-log-detail__star--on')
-  })
-
   it('leaves the link to the map to the route preview, which offers none for a hidden trip', () => {
     const routeMap = (e: TripLogEntry) => mountDetail(e).findComponent({ name: 'TripRouteMap' })
     const mapLinks = mountDetail(logEntry())
@@ -450,30 +390,6 @@ describe('TripLogDetail', () => {
     expect(wrapper.findAll('.router-link')).toHaveLength(0)
     expect(button(wrapper, 'Edit route')).toBeUndefined()
     expect(wrapper.findComponent({ name: 'TripRouteMap' }).props('tripId')).toBe(9)
-  })
-
-  it('asks to join with the next trip at a second tap, but not for the newest', async () => {
-    const wrapper = mountDetail(logEntry())
-
-    await button(wrapper, 'Join with next trip')!.trigger('click')
-    expect(wrapper.emitted('joinNext')).toBeUndefined()
-    await button(wrapper, 'Join trips?')!.trigger('click')
-
-    expect(wrapper.emitted('joinNext')).toHaveLength(1)
-    expect(
-      button(mountDetail(logEntry(), { canJoinNext: false }), 'Join with next trip'),
-    ).toBeUndefined()
-  })
-
-  it('asks to undo a join at a second tap, only on a trip that was joined', async () => {
-    const wrapper = mountDetail(logEntry({ isJoined: true }))
-
-    await button(wrapper, 'Undo join')!.trigger('click')
-    expect(wrapper.emitted('unjoin')).toBeUndefined()
-    await button(wrapper, 'Undo join?')!.trigger('click')
-
-    expect(wrapper.emitted('unjoin')).toHaveLength(1)
-    expect(button(mountDetail(logEntry()), 'Undo join')).toBeUndefined()
   })
 
   it('says when a commute was marked automatically', () => {
@@ -509,13 +425,12 @@ describe('TripLogDetail without the server', () => {
     resetConnection()
   })
 
-  it('shows the purpose and notes but lets neither change, and offers no actions', () => {
+  it('shows the purpose and notes but lets neither change', () => {
     const wrapper = mountDetail(logEntry({ purpose: 'business', notes: 'Client visit' }))
 
     expect(purposeButton(wrapper, 'Business').attributes('disabled')).toBeDefined()
     expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Client visit')
     expect(wrapper.find('input').attributes('disabled')).toBeDefined()
-    expect(wrapper.find('.trip-log-detail__actions').exists()).toBe(false)
     expect(wrapper.find('.trip-log-detail__place').attributes('disabled')).toBeDefined()
   })
 })

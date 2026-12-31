@@ -206,7 +206,7 @@ function close() {
       <template v-else>
         <ConfirmButton
           v-if="draft.id !== undefined"
-          class="btn-outline-secondary"
+          class="btn-outline-secondary me-auto"
           :disabled="store.loading"
           icon="trash"
           :label="t('drivers.remove')"

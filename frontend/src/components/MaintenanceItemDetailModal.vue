@@ -208,7 +208,7 @@ async function deleteItem() {
       <template v-if="connection.reachable">
         <span v-if="deleteError" class="text-danger text-sm" role="alert">{{ deleteError }}</span>
         <ConfirmButton
-          class="btn-outline-secondary"
+          class="btn-outline-secondary me-auto"
           :disabled="deleting"
           icon="trash"
           :label="t('maintenance.delete')"

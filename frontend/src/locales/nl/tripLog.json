@@ -161,6 +161,7 @@
   "show": "Weer tonen",
   "hideHint": "Laat deze rit weg uit de kaart, de statistieken, het dashboard en deze totalen, bij een fout in de positie. Hij blijft staan bij de verborgen ritten.",
   "joinNext": "Samenvoegen met volgende rit",
+  "joinNextShort": "Samenvoegen",
   "joinNextConfirm": "Ritten samenvoegen?",
   "joinNextHint": "Voegt deze rit samen met de rit erna, voor een rit die door een korte stop, zoals bij een tankstation, in tweeën is gesplitst. Je kunt dit ongedaan maken vanuit de samengevoegde rit.",
   "unjoin": "Samenvoegen ongedaan maken",

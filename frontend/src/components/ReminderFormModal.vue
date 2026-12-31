@@ -132,7 +132,7 @@ async function remove(reminder: Reminder) {
     <template #footer>
       <template v-if="reminder">
         <ConfirmButton
-          class="btn-outline-secondary"
+          class="btn-outline-secondary me-auto"
           :disabled="busy"
           icon="trash"
           :label="t('reminders.delete')"

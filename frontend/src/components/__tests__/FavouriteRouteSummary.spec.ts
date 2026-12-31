@@ -109,19 +109,14 @@ describe('FavouriteRouteSummary', () => {
     expect(wrapper.find('.detail-figures').exists()).toBe(false)
   })
 
-  it('offers to try the runs again when they could not be loaded, and to edit the route', async () => {
+  it('offers to try the runs again when they could not be loaded', async () => {
     const wrapper = mountDetail({ runs: null, runsError: new Error('offline') })
 
     await wrapper
       .findAll('button')
       .find((b) => b.text() === en.common.retry)!
       .trigger('click')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Edit route')!
-      .trigger('click')
 
     expect(wrapper.emitted('retry')).toHaveLength(1)
-    expect(wrapper.emitted('edit')).toHaveLength(1)
   })
 })

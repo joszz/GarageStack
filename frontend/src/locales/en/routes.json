@@ -14,6 +14,7 @@
   "noRuns": "No trip between these two ends yet. Runs show here once the car drives it, or after a wider radius.",
   "edit": "Edit route",
   "save": "Save as route",
+  "saveShort": "Route",
   "saveHint": "Save where this trip started and ended, to compare every drive between them.",
   "runOf": "Route: {name}",
   "runOfHint": "This trip is a run of a favourite route. Rename it, change its radius or remove it.",
