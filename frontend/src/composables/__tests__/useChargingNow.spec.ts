@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, type ComputedRef } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import {
   vehicleApi,
   type ChargeSession,

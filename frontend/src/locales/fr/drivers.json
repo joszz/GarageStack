@@ -1,0 +1,30 @@
+{
+  "title": "Conducteurs",
+  "settingDesc": "Nommez ceux qui conduisent la voiture et les téléphones qu'ils portent, pour que le journal des trajets indique qui a conduit chaque trajet.",
+  "manage": "Modifier les conducteurs",
+  "intro": "Un trajet effectué avec le téléphone d'un conducteur indique qu'il l'a conduit. Quand les téléphones de deux conducteurs étaient à bord, le journal des trajets demande qui conduisait. Les téléphones viennent du GPS du téléphone dans l'application et des traceurs Dawarich liés.",
+  "unknownHint": "Quand le téléphone de chaque conducteur se trouvait ailleurs pendant que la voiture roulait, une notification le signale. Cela suppose des téléphones qui envoient leur position en permanence, comme un traceur Dawarich : le GPS du téléphone dans l'application ne le fait que lorsque l'application est ouverte.",
+  "empty": "Aucun conducteur pour le moment.",
+  "add": "Ajouter un conducteur",
+  "edit": "Modifier le conducteur",
+  "editDriver": "Modifier {name}",
+  "phones": "Aucun téléphone | 1 téléphone | {n} téléphones",
+  "name": "Nom",
+  "namePlaceholder": "Alex",
+  "phonesLabel": "Téléphones portés",
+  "phonesHint": "Un téléphone appartient à un seul conducteur. Les téléphones des autres conducteurs ne sont pas listés.",
+  "noPhones": "Aucun téléphone pour le moment. Activez le GPS du téléphone dans l'application sur son téléphone, ou liez un traceur Dawarich, et il apparaît ici.",
+  "lastSeen": "Dernière position {at}",
+  "linkedTracker": "Traceur Dawarich lié",
+  "phone": {
+    "thisDevice": "Cet appareil",
+    "app": "Téléphone avec l'application ({id})",
+    "dawarich": "Dawarich : {id}"
+  },
+  "save": "Enregistrer le conducteur",
+  "remove": "Retirer",
+  "confirmRemove": "Retirer le conducteur ?",
+  "removeHint": "Ses trajets reviennent à celui que désignent les téléphones à bord.",
+  "relabelled": "Le conducteur a été mis à jour sur 1 trajet. | Le conducteur a été mis à jour sur {n} trajets.",
+  "noChange": "Aucun trajet modifié."
+}

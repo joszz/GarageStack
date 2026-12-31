@@ -1,0 +1,73 @@
+{
+  "title": "Onderhoud",
+  "subtitle": "Houd de service-items van de auto bij, elk met een afstandsinterval, een tijdsinterval of beide, wat het eerst komt telt mee. Een item is binnenkort aan de beurt bij 90 % van het interval, en dan komt er een melding, en nog een keer zodra het item verlopen is. Bij het registreren van een service begint het interval opnieuw, en de kosten tellen onder de items op.",
+  "addItem": "Item toevoegen",
+  "editItem": "Item bewerken",
+  "delete": "Verwijderen",
+  "deleteHint": "De servicegeschiedenis wordt ook verwijderd.",
+  "empty": "Nog geen onderhoudsitems. Voeg er een toe om servicetermijnen bij te houden.",
+  "logService": "Onderhoud registreren",
+  "history": "Servicegeschiedenis",
+  "noHistory": "Nog geen servicegeschiedenis geregistreerd",
+  "deleteLogEntry": "Item verwijderen",
+  "confirmDelete": "Verwijderen?",
+  "confirmDeleteLogEntryLabel": "Tik nogmaals om dit item te verwijderen",
+  "everyDistance": "Elke {distance}",
+  "everyMonths": "Elke {months} maanden",
+  "or": "of",
+  "nextDueOdometer": "Volgende beurt",
+  "nextDueDate": "Volgende beurt",
+  "nextDue": "Volgende beurt: {when}",
+  "suggestions": {
+    "title": "Suggesties",
+    "hint": "Suggesties. In het serviceboek van de auto staat hoe vaak elk item aan beurt is.",
+    "tyreRotation": "Banden wisselen",
+    "brakeFluid": "Remvloeistof",
+    "cabinFilter": "Cabinefilter",
+    "engineOil": "Olie verversen",
+    "airConditioning": "Airconditioningservice",
+    "wipers": "Ruitenwissers",
+    "battery12v": "12 V-batterij controleren",
+    "coolant": "Koelvloeistof"
+  },
+  "expectedAround": "Bij jouw rijpatroon: ongeveer {date}",
+  "startCounting": "Open het om de laatste service te registreren en de telling te starten.",
+  "intervalUsed": "Deel van het interval dat is verstreken",
+  "form": {
+    "name": "Naam",
+    "namePlaceholder": "bijv. Olie verversen",
+    "notes": "Notities",
+    "intervalDistance": "Afstandsinterval ({unit})",
+    "intervalMonths": "Tijdsinterval (maanden)",
+    "intervalHint": "Stel minstens één interval in. Als beide zijn ingesteld, is het item verschuldigd op wat het eerst komt.",
+    "lastServiceDate": "Laatste servicedatum",
+    "lastServiceOdometer": "Kilometerstand bij laatste service ({unit})",
+    "lastServiceHint": "Optioneel. Laat leeg als dit nog niet onderhouden is.",
+    "save": "Opslaan",
+    "validationNameRequired": "Naam is verplicht",
+    "validationIntervalRequired": "Stel minstens één interval in (afstand of tijd)"
+  },
+  "logForm": {
+    "performedAt": "Servicedatum",
+    "odometer": "Kilometerstand ({unit})",
+    "cost": "Kosten ({currency})",
+    "notes": "Notities",
+    "submit": "Onderhoud registreren"
+  },
+  "costs": {
+    "thisYear": "Uitgegeven dit jaar",
+    "lastYear": "Vorig jaar",
+    "allTime": "Totaal",
+    "hint": "Wat de onderhoudsbeurten die je met kosten hebt vastgelegd bij elkaar kosten, per jaar waarin ze zijn gedaan."
+  },
+  "status": {
+    "unknown": "Nog niet bijgehouden",
+    "ok": "OK",
+    "dueSoon": "Bijna verschuldigd",
+    "overdue": "Verlopen"
+  },
+  "dashboard": {
+    "allOk": "Alle onderhoudsitems zijn up-to-date",
+    "moreCount": "+{count} meer"
+  }
+}

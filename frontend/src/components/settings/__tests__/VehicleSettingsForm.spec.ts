@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { ApiError } from '@/services/apiCore'
 import type {
   TelemetrySnapshot,

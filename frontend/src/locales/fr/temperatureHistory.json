@@ -1,0 +1,21 @@
+{
+  "title": "Historique des températures",
+  "open": "{place} : {reading}. Afficher l'historique des températures",
+  "nowTitle": "Maintenant",
+  "warmerInside": "Plus chaud à l'intérieur qu'à l'extérieur",
+  "colderInside": "Plus froid à l'intérieur qu'à l'extérieur",
+  "curveTitle": "Dernières {hours} heures",
+  "curveDesc": "Intérieur et extérieur, moyennés par demi-heure. Pendant que la voiture dort, elle ne signale rien, donc la ligne se prolonge tout droit jusqu'à sa prochaine mesure.",
+  "curveNoData": "Aucune température signalée au cours des {hours} dernières heures.",
+  "monthTitle": "Derniers {days} jours",
+  "monthDesc": "Le minimum et le maximum relevés dehors chaque jour, tels que la voiture les a mesurés. Au soleil, l'indication est plus élevée que celle des prévisions météo.",
+  "monthNoData": "Aucune température extérieure signalée au cours des {days} derniers jours.",
+  "warmest": "Maximum extérieur",
+  "coldest": "Minimum extérieur",
+  "ice": "Verglas possible ({degrees})",
+  "warmestOn": "Maximum extérieur, le {date}",
+  "coldestOn": "Minimum extérieur, le {date}",
+  "warmestInsideOn": "Maximum intérieur, le {date}",
+  "freezingDays": "Jours avec {degrees} ou moins dehors",
+  "days": "{count} jour | {count} jours"
+}

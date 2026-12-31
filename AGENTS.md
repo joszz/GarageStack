@@ -21,7 +21,7 @@ Run demo mode: the whole app on sample data, without a car, a database or a brok
 - **TypeScript only** in the frontend, with no `any`, no `@ts-ignore` and no lint suppressions.
 - **pnpm**, never npm or yarn.
 - **.NET follows the newest major** (11 today). A new major moves by hand, all at once (target framework, packages, SDK, images, CI), once the Npgsql EF provider for it is out.
-- **Translations**: every text a user sees goes through vue-i18n. A new key goes into every file in `frontend/src/locales/` (`en`, `nl`, `es`, `fr`, `pt`, `pt-PT`), or the type check fails.
+- **Translations**: every text a user sees goes through vue-i18n. A new key goes into every language in `frontend/src/locales/` (`en`, `nl`, `es`, `fr`, `pt`, `pt-PT`), in the file of its feature (`en/dashboard.json`), or the type check fails. A new feature file needs `node scripts/locales.mjs index` (in `frontend/`).
 - **The current time** comes from an injected `TimeProvider`, never `DateTime.UtcNow` or `DateTimeOffset.UtcNow`: `BannedSymbols.txt` fails the build on those outside the tests, entity defaults and demo data.
 - **Dates, times and units** are formatted through `utils/format.ts` and `useUnits()`, never by hand.
 - **Icons** are Font Awesome, **charts** are Chart.js.

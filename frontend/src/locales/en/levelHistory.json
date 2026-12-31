@@ -1,0 +1,16 @@
+{
+  "open": "{level}: {reading}. Show history",
+  "nowTitle": "Now",
+  "fuel": {
+    "title": "Fuel history",
+    "chartDesc": "The tank's average level per day over the last {days} days.",
+    "noData": "No fuel level reported in the last {days} days.",
+    "usageDesc": "Fuel burned per day, from the trip computer's own counter."
+  },
+  "battery": {
+    "title": "Battery history",
+    "chartDesc": "The battery's average charge level per day over the last {days} days.",
+    "noData": "No battery level reported in the last {days} days.",
+    "usageDesc": "Energy drawn from the battery per day, from the trip computer's own counter, or from the battery level on a car without one."
+  }
+}

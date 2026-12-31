@@ -1,0 +1,142 @@
+{
+  "badRequest": "O pedido não foi aceite.",
+  "unauthorized": "A sua sessão terminou. Inicie sessão novamente.",
+  "forbidden": "Essa ação não é permitida.",
+  "notFound": "Não foi possível encontrar o item.",
+  "conflict": "Não é possível fazer isso agora.",
+  "rateLimited": "Demasiados pedidos. Aguarde um instante e tente novamente.",
+  "server": "Algo correu mal no servidor. Tente novamente mais tarde.",
+  "offline": "Não foi possível aceder ao GarageStack. Verifique a sua ligação e tente novamente.",
+  "unknown": "Algo correu mal.",
+  "codes": {
+    "dawarich": {
+      "disabled": "O Dawarich não está configurado neste servidor.",
+      "invalidTrackers": "Escolha no máximo 10 identificadores de rastreador distintos, com até 200 caracteres cada.",
+      "invalidFrom": "Escolha uma data entre 2000 e hoje.",
+      "notLinked": "Guarde pelo menos um rastreador associado antes de importar o histórico."
+    },
+    "csrf": {
+      "originNotAllowed": "Este endereço não é permitido. Defina CORS_ORIGIN com o endereço em que abre o GarageStack."
+    },
+    "vehicle": {
+      "accountUnknown": "O carro ainda não comunicou a sua conta MG. Tente novamente depois de enviar dados."
+    },
+    "command": {
+      "invalidValue": "O carro não aceita este valor.",
+      "unsupported": "Este carro não suporta este comando."
+    },
+    "maintenance": {
+      "nameRequired": "O nome é obrigatório",
+      "nameTooLong": "O nome pode ter no máximo 200 caracteres.",
+      "notesTooLong": "As observações podem ter no máximo 1000 caracteres.",
+      "intervalRequired": "Defina pelo menos um intervalo (distância ou tempo)",
+      "intervalKmOutOfRange": "O intervalo de distância está fora do limite aceite pelo GarageStack.",
+      "intervalMonthsOutOfRange": "O intervalo de tempo deve ficar entre 1 e 120 meses.",
+      "serviceDateInFuture": "A data da revisão não pode ser no futuro.",
+      "odometerNegative": "A leitura do conta-quilómetros não pode ser negativa.",
+      "costOutOfRange": "O custo deve ficar entre 0 e 1.000.000, com no máximo duas casas decimais."
+    },
+    "reminder": {
+      "nameRequired": "Indique do que se trata o lembrete.",
+      "nameTooLong": "O nome pode ter no máximo 200 caracteres.",
+      "notesTooLong": "A nota pode ter no máximo 1000 caracteres.",
+      "dateOutOfRange": "A data tem de estar entre 2000 e 2100.",
+      "repeatOutOfRange": "A repetição tem de estar entre 1 e 120 meses."
+    },
+    "climateSchedule": {
+      "limitReached": "Cada carro pode ter no máximo 20 agendamentos.",
+      "nameTooLong": "O nome pode ter no máximo 50 caracteres.",
+      "startTimeInvalid": "Escolha um horário de início.",
+      "daysInvalid": "Escolha os dias, de segunda a domingo.",
+      "timeZoneUnknown": "O servidor não reconhece o fuso horário do seu navegador.",
+      "temperatureOutOfRange": "O carro aceita temperaturas de 16 a 28 °C.",
+      "seatLevelOutOfRange": "O aquecimento dos bancos vai de desligado a alto.",
+      "thresholdOutOfRange": "As temperaturas exteriores devem ficar entre -40 e 50 °C.",
+      "conditionAlwaysTrue": "A temperatura de \"mais frio que\" deve ser menor que a de \"mais quente que\".",
+      "departureIncomplete": "Escolha o local de onde o carro sai.",
+      "leadInvalid": "Inicie entre 5 e 60 minutos antes de sair, de 5 em 5.",
+      "placeUnknown": "Esse local já não está guardado para este carro.",
+      "runGone": "Essa execução já começou ou foi alterada. A lista mostra agora o que vem a seguir.",
+      "noDeparture": "O carro não está estacionado num local guardado de onde costuma sair a uma hora definida."
+    },
+    "trip": {
+      "notesTooLong": "As observações podem ter no máximo 500 caracteres.",
+      "tooManyIds": "Demasiadas viagens de uma vez. Escolha um período mais curto.",
+      "hiddenRequired": "Informe se a viagem está oculta.",
+      "favouriteRequired": "Indique se a viagem é favorita.",
+      "noNextTrip": "Ainda não há uma viagem guardada depois desta para unir.",
+      "unreadable": "Não foi possível ler uma das duas viagens, por isso não é possível uni-las.",
+      "pointCount": "Um trajeto precisa de pelo menos 2 pontos e pode ter no máximo 200 a mais do que o carro registou.",
+      "pointInvalid": "Um dos pontos não está no mapa.",
+      "pointOrder": "Os pontos devem estar na ordem em que foram percorridos.",
+      "overlapsPrevious": "A viagem não pode começar antes do fim da viagem anterior.",
+      "overlapsNext": "A viagem não pode terminar depois do início da próxima.",
+      "pointTooFast": "Um troço deste trajeto exigiria conduzir a mais de 250 km/h.",
+      "changed": "Esta viagem mudou enquanto a editava, por exemplo quando o GPS do telemóvel lhe foi adicionado. Nada foi guardado. Recarregue a página e volte a fazer a alteração.",
+      "routeUnreadable": "Não foi possível ler o trajeto desta viagem, por isso não pode ser editada.",
+      "notJoined": "Esta viagem não foi unida, ou foi unida antes de ser possível anular uma união.",
+      "joinUnreadable": "Não é possível ler de que viagens esta foi formada, por isso a união não pode ser anulada.",
+      "unjoinOverlaps": "Outra viagem ocupa agora o tempo de uma das duas viagens, por isso a união não pode ser anulada. Altere essa viagem primeiro.",
+      "driverUnknown": "Esse condutor não é um dos condutores deste carro. Recarregue a página."
+    },
+    "driver": {
+      "nameRequired": "Dê um nome ao condutor.",
+      "nameTooLong": "O nome pode ter no máximo 40 caracteres.",
+      "nameTaken": "Este carro já tem um condutor com esse nome.",
+      "tooManyPhones": "Um condutor pode levar no máximo 10 telemóveis.",
+      "phoneInvalid": "Um dos telemóveis não é um rastreador válido.",
+      "phoneTaken": "Outro condutor deste carro já tem um destes telemóveis.",
+      "limitReached": "Cada carro pode ter no máximo 10 condutores."
+    },
+    "push": {
+      "notConfigured": "As notificações push não estão configuradas neste servidor.",
+      "subscriptionInvalid": "O endereço push deste navegador não foi aceite."
+    },
+    "commutePlace": {
+      "limitReached": "Cada carro pode ter no máximo 30 locais.",
+      "homeExists": "Este carro já tem uma casa. Para mudá-la, edite esse local.",
+      "kindRequired": "Escolha casa, trabalho ou outro.",
+      "invalidPosition": "Posicione o marcador no mapa.",
+      "invalidRadius": "O raio deve ficar entre 50 e 1000 metros.",
+      "labelTooLong": "O nome pode ter no máximo 60 caracteres.",
+      "labelRequired": "Dê um nome ao local.",
+      "purposeRequired": "Escolha para que servem as viagens de e para este local.",
+      "timeZoneUnknown": "O servidor não reconhece o fuso horário do seu navegador.",
+      "plugInInvalid": "Escolha um nível de carga entre 10 e 100%, de 10 em 10."
+    },
+    "favouriteRoute": {
+      "nameRequired": "Dê um nome à rota.",
+      "nameTooLong": "O nome pode ter no máximo 60 caracteres.",
+      "invalidPosition": "A rota precisa de dois extremos no mapa.",
+      "invalidRadius": "O raio deve estar entre 50 e 1000 metros.",
+      "limitReached": "Um carro pode ter no máximo 20 rotas favoritas."
+    },
+    "token": {
+      "nameRequired": "Dê um nome ao token para reconhecê-lo depois.",
+      "nameTooLong": "Esse nome é demasiado longo.",
+      "tooMany": "Esta conta já atingiu o limite de tokens. Revogue um antes de criar outro.",
+      "readOnly": "Um token de API só pode ler dados. Inicie sessão na sua conta para fazer alterações.",
+      "cannotManageTokens": "Os tokens de API só podem ser geridos numa sessão iniciada.",
+      "sessionOnly": "A exportação, os registos e o diagnóstico exigem uma sessão iniciada. Um token de API não lhes pode aceder.",
+      "noAccount": "Esta sessão não indica nenhuma conta para criar tokens."
+    },
+    "logs": {
+      "sourceUnknown": "source deve ser api, worker ou all.",
+      "cursorInvalid": "Essa posição nos ficheiros de registo não veio de uma página anterior. Atualize para recomeçar."
+    },
+    "rdw": {
+      "disabled": "As consultas ao RDW (a autoridade de veículos neerlandesa) estão desativadas neste servidor.",
+      "invalidPlate": "Uma matrícula tem letras e números, no máximo 8 caracteres sem os hífenes."
+    },
+    "vehicleSettings": {
+      "nameTooLong": "O nome pode ter até 30 caracteres.",
+      "outOfRange": "Um valor está fora do intervalo permitido.",
+      "tyreOrder": "As pressões dos pneus devem ir de baixa para correta e alta.",
+      "batteryOnHybrid": "Um híbrido não recarregável não aceita uma capacidade de bateria própria.",
+      "vehicleTypeUnknown": "Escolha HEV, PHEV ou BEV.",
+      "bodyNotObject": "Não foi possível ler as definições.",
+      "unknownField": "Uma das definições enviadas não existe.",
+      "wrongType": "Uma definição tem de ser um número, ou ficar vazia."
+    }
+  }
+}

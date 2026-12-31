@@ -1,0 +1,21 @@
+{
+  "google": "Looproute in Google Maps",
+  "open": "Route naar de auto",
+  "apple": "Looproute in Apple Kaarten",
+  "mapApp": "Open in een geschikte kaart-app (geo:-link)",
+  "osm": "Looproute in OpenStreetMap",
+  "copy": "Coördinaten kopiëren",
+  "copied": "Coördinaten gekopieerd.",
+  "copyFailed": "Automatisch kopiëren is niet gelukt. Selecteer en kopieer de coördinaten hieronder.",
+  "coordinates": "Te kopiëren coördinaten",
+  "car": "Auto",
+  "lastKnownUpdated": "Laatst bekende locatie. Auto bijgewerkt op {time}; de locatie kan ouder zijn.",
+  "lastKnownUnknown": "Laatst bekende locatie. De leeftijd van de locatie is onbekend.",
+  "moving": "De auto rijdt mogelijk. Een route is niet beschikbaar zolang de auto onderweg lijkt.",
+  "unavailable": "Route niet beschikbaar: de locatie van de auto is onbekend.",
+  "shareNotice": "Als je een kaart opent, worden deze coördinaten met die dienst of app gedeeld.",
+  "share": "Locatie delen",
+  "shareTitle": "Waar mijn auto geparkeerd staat",
+  "shareText": "Mijn auto staat hier geparkeerd.",
+  "shareFailed": "De locatie kon niet worden gedeeld."
+}

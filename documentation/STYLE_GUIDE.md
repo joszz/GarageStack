@@ -260,7 +260,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 
 ### Translations
 
-- Every text a user sees is a vue-i18n key. A new key goes into every file in `frontend/src/locales/` (`en`, `nl`, `es`, `fr`, `pt`, `pt-PT`), or the type check fails. Adding a language: see [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
+- Every text a user sees is a vue-i18n key. A new key goes into every language in `frontend/src/locales/` (`en`, `nl`, `es`, `fr`, `pt`, `pt-PT`), in the file of its feature, or the type check fails. Adding a language: see [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
 - Leave room: Dutch compounds and Spanish, French and Portuguese phrases run longer than English. Labels wrap or clamp; they never overflow.
 - Product names stay untranslated: GarageStack, MG, Home Assistant.
 

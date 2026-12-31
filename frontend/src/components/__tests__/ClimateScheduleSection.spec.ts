@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import ClimateScheduleFormModal from '../ClimateScheduleFormModal.vue'
 import ClimateScheduleSection from '../ClimateScheduleSection.vue'
 import {

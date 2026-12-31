@@ -1,0 +1,20 @@
+{
+  "scope": "Quais viagens contam",
+  "all": "Todas as viagens",
+  "search": "Buscar um local",
+  "searchEmpty": "Nenhum local corresponde à busca.",
+  "empty": "Nenhuma viagem neste período.",
+  "back": "Todos os locais",
+  "visits": "{n} visita | {n} visitas",
+  "days": "{n} dia | {n} dias",
+  "last": "Última em {date}",
+  "lastAndStay": "Última em {date}, geralmente por {duration}",
+  "visitCount": "Visitas",
+  "lastVisit": "Última visita",
+  "usualStay": "Permanência habitual",
+  "usualStayHint": "A do meio entre as permanências, para que uma longa não puxe o valor para cima. Uma permanência conta quando o carro foi visto na chegada e na saída.",
+  "stayed": "Ficou {duration}",
+  "save": "Salvar como local",
+  "saveHint": "Um local salvo dá finalidade às viagens aqui por conta própria, e pode avisar você quando o carro chega ou sai.",
+  "openTrip": "Abrir a viagem no registro de viagens"
+}

@@ -61,7 +61,7 @@ To work against the full stack (real or self-provided credentials):
   - Frontend: `pnpm lint` (oxlint, ESLint and Stylelint, each with `--fix`) and `pnpm format`
 - A few rules hold everywhere, and CI checks most of them. The full list is in [AGENTS.md](../AGENTS.md#rules-that-are-settled):
   - No em dashes, in code, comments, documentation or translations. Use a comma, colon, semicolon or full stop.
-  - Every text a user sees goes through vue-i18n, and a new key goes into every file in `frontend/src/locales/`.
+  - Every text a user sees goes through vue-i18n, and a new key goes into every language in `frontend/src/locales/`, in the file of its feature (`en/dashboard.json`, `nl/dashboard.json`, ...).
   - A new field or feature gets demo data in `src/GarageStack.Data/Demo/`, or nobody without a car ever sees it.
   - Test data never holds a real VIN or licence plate. Use synthetic ones such as `FAKEVN00000000001`.
 - Changed an EF Core entity? Add a migration from the repository root (no Api configuration needed). `dotnet tool restore` installs the pinned `dotnet-ef` first:
@@ -71,14 +71,28 @@ To work against the full stack (real or self-provided credentials):
 
 GarageStack ships in English, Dutch, Spanish, French, Brazilian Portuguese (`pt`) and European Portuguese (`pt-PT`). A new language touches these places (use its code, here `de`):
 
-- **Interface:** copy `frontend/src/locales/en.json` to `de.json` and translate the values; keys and `{placeholders}` stay as they are. English is the fallback for any key a language lacks.
+- **Interface:** copy the folder `frontend/src/locales/en` to `de` and translate the values in its files; keys and `{placeholders}` stay as they are. English is the fallback for any key a language lacks.
 - **Language list:** add `'de'` to the `Locale` type in `frontend/src/stores/settingsShared.ts` (and to its browser-language guess just below it), a loader to `loadMessages` in `frontend/src/i18n.ts` (each language is a chunk fetched when first chosen), and its number and date locale in `frontend/src/utils/format.ts`.
 - **Language setting:** add the language to the choice in Settings > General > Language (`frontend/src/components/settings/SettingsModal.vue`).
 - **Notifications:** copy `src/GarageStack.Worker/Resources/NotificationStrings.resx` to `NotificationStrings.de.resx`. `NOTIFICATION_LANGUAGE=de` then picks it; document the value in `documentation/CONFIGURATION.md`, `.env.example` and `unraid/garagestack.xml`.
 - **Homepage widget and API:** copy `src/GarageStack.Api/Resources/WidgetStrings.resx` to `WidgetStrings.de.resx`, and add the culture to `SupportedCultures` and `SupportedUICultures` in `src/GarageStack.Api/Program.cs`.
 - **Place names:** add the code to `GeocodeDefaults.SupportedLanguages` in `src/GarageStack.Core/Configuration` so addresses come back in that language.
 
-Every file in `frontend/src/locales/` holds the same keys, and `pnpm type-check` fails when one lacks a key that `en.json` has. Keep that true for the new file.
+Every language in `frontend/src/locales/` holds the same keys, and `pnpm type-check` fails when one lacks a key that English has. Keep that true for the new one.
+
+### Where a text goes
+
+Each language is a folder with one file per feature, so two pull requests that add texts to different features do not conflict. A key is the file's name and the path inside it: `t('dashboard.title')` is `title` in `dashboard.json`. For a new feature, add its file to every language and run `node scripts/locales.mjs index` in `frontend/`, which writes the `index.ts` that puts a language together.
+
+### A branch from before the split
+
+Up to v0.46.0 each language was a single file (`frontend/src/locales/en.json`). A branch that changed those conflicts when you merge `main` into it: git says they were deleted on `main` and modified by you. Leave your versions where they are, and carry your texts over from inside `frontend/`:
+
+```bash
+git merge main                      # stops on the locale files
+node scripts/locales.mjs adopt      # puts your changes in the split files and removes the old ones
+git add -A src/locales && git commit
+```
 
 ## The website
 

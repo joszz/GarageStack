@@ -1,0 +1,62 @@
+{
+  "runs": "{n} keer | {n} keer",
+  "typical": "Meestal",
+  "typicalHint": "De middelste rit: één rit in de file verschuift hem niet.",
+  "usually": "Meestal {distance}",
+  "fastest": "Snelste",
+  "slowest": "Langzaamste",
+  "distance": "Afstand",
+  "consumption": "Verbruik",
+  "consumptionHint": "Over de ritten waarvan de auto zijn verbruik doorgaf.",
+  "bothWays": "Heen en terug",
+  "oneWay": "Eén richting",
+  "lastDriven": "Laatst gereden {date}",
+  "noRuns": "Nog geen rit tussen deze twee punten. Ritten verschijnen hier zodra de auto hem rijdt, of met een grotere straal.",
+  "edit": "Route bewerken",
+  "save": "Opslaan als route",
+  "saveHint": "Bewaar waar deze rit begon en eindigde, om elke rit daartussen te vergelijken.",
+  "runOf": "Route: {name}",
+  "runOfHint": "Deze rit hoort bij een favoriete route. Hernoem hem, wijzig de straal of verwijder hem.",
+  "defaultName": "{from} naar {to}",
+  "chart": {
+    "duration": "Tijd per rit",
+    "consumption": "Verbruik per rit"
+  },
+  "form": {
+    "saveTitle": "Opslaan als route",
+    "editTitle": "Route bewerken",
+    "name": "Naam",
+    "namePlaceholder": "bijv. Thuis naar kantoor",
+    "nameRequired": "Geef de route een naam.",
+    "radius": "Straal",
+    "radiusHint": "Hoe ver van elk uiteinde een rit mag beginnen of stoppen en toch meetelt.",
+    "bothWaysDesc": "De terugweg telt ook mee.",
+    "notify": "Melden na afloop",
+    "notifyDesc": "Een melding na elke rit, met hoe lang hij duurde tegenover meestal.",
+    "remove": "Verwijderen",
+    "confirmRemove": "Verwijderen?",
+    "removeHint": "De ritten blijven in het rittenlogboek.",
+    "save": "Opslaan"
+  },
+  "card": {
+    "none": "Nog geen routes",
+    "add": "Sla er een op vanuit een rit in het rittenlogboek",
+    "range": {
+      "covers": "Actieradius volstaat",
+      "chargeFirst": "Eerst laden",
+      "needsFuel": "Ook brandstof nodig",
+      "refuelFirst": "Eerst tanken"
+    }
+  },
+  "filter": {
+    "label": "Favoriete route",
+    "all": "Alle ritten",
+    "tripLogDesc": "Toon alleen de ritten van één favoriete route. De totalen tellen nog alle ritten.",
+    "mapDesc": "Teken alleen de ritten van één favoriete route.",
+    "empty": "Geen rit van deze route in deze periode."
+  },
+  "summary": {
+    "title": "Favoriete route",
+    "open": "De cijfers en de tijd van elke rit"
+  }
+}

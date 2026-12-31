@@ -1,0 +1,62 @@
+{
+  "runs": "{n} run | {n} runs",
+  "typical": "Usually",
+  "typicalHint": "The middle run: one drive stuck in a jam does not move it.",
+  "usually": "Usually {distance}",
+  "fastest": "Fastest",
+  "slowest": "Slowest",
+  "distance": "Distance",
+  "consumption": "Consumption",
+  "consumptionHint": "Over the runs the car reported its use for.",
+  "bothWays": "Both ways",
+  "oneWay": "One way",
+  "lastDriven": "Last driven {date}",
+  "noRuns": "No trip between these two ends yet. Runs show here once the car drives it, or after a wider radius.",
+  "edit": "Edit route",
+  "save": "Save as route",
+  "saveHint": "Save where this trip started and ended, to compare every drive between them.",
+  "runOf": "Route: {name}",
+  "runOfHint": "This trip is a run of a favourite route. Rename it, change its radius or remove it.",
+  "defaultName": "{from} to {to}",
+  "chart": {
+    "duration": "Time per run",
+    "consumption": "Use per run"
+  },
+  "form": {
+    "saveTitle": "Save as route",
+    "editTitle": "Edit route",
+    "name": "Name",
+    "namePlaceholder": "e.g. Home to the office",
+    "nameRequired": "Give the route a name.",
+    "radius": "Radius",
+    "radiusHint": "How far from either end a trip may start or stop and still count.",
+    "bothWaysDesc": "The way back counts as a run too.",
+    "notify": "Notify when finished",
+    "notifyDesc": "A notification after each run, with how long it took against the usual.",
+    "remove": "Remove",
+    "confirmRemove": "Remove?",
+    "removeHint": "The trips stay in the trip log.",
+    "save": "Save"
+  },
+  "card": {
+    "none": "No routes yet",
+    "add": "Save one from a trip in the trip log",
+    "range": {
+      "covers": "Range covers it",
+      "chargeFirst": "Charge first",
+      "needsFuel": "Needs fuel too",
+      "refuelFirst": "Refuel first"
+    }
+  },
+  "filter": {
+    "label": "Favourite route",
+    "all": "Every trip",
+    "tripLogDesc": "List only the runs of one favourite route. The totals still count every trip.",
+    "mapDesc": "Draw only the runs of one favourite route.",
+    "empty": "No run of this route in this period."
+  },
+  "summary": {
+    "title": "Favourite route",
+    "open": "Its figures and the time each run took"
+  }
+}

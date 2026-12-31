@@ -1,0 +1,15 @@
+{
+  "title": "12V-accu",
+  "chartDesc": "Waar de 12V-accu elke dag van de afgelopen maand op rustte: zijn laagste meting terwijl de auto geparkeerd stond. Tijdens het rijden houdt de auto hem rond 14 V, dus die metingen tellen niet mee.",
+  "noData": "Nog geen geparkeerde 12V-metingen in de afgelopen maand.",
+  "monthTitle": "Afgelopen maand",
+  "lowest": "Laagste, op {date}",
+  "belowWarning": "Dagen onder {volts}",
+  "days": "{count} dag | {count} dagen",
+  "trend": {
+    "steady": "Blijft stabiel",
+    "dropping": "Daalt",
+    "rising": "Stijgt"
+  },
+  "guide": "Geparkeerd rust een gezonde 12V-accu op ongeveer 12,4 tot 12,8 V; 12,2 V is ongeveer half geladen en onder 12,0 V is laag. Eén koude nacht kan er een tiende af halen. Een accu die blijft dalen of nacht na nacht laag rust, is het waard om te laten testen."
+}

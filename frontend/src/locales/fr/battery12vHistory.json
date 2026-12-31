@@ -1,0 +1,15 @@
+{
+  "title": "Batterie 12 V",
+  "chartDesc": "Où la batterie 12 V s'est stabilisée chaque jour du dernier mois : son relevé le plus bas voiture garée. En roulant, la voiture la maintient près de 14 V, donc ces relevés sont écartés.",
+  "noData": "Aucun relevé 12 V en stationnement sur le dernier mois pour le moment.",
+  "monthTitle": "Dernier mois",
+  "lowest": "Plus bas, le {date}",
+  "belowWarning": "Jours sous {volts}",
+  "days": "{count} jour | {count} jours",
+  "trend": {
+    "steady": "Stable",
+    "dropping": "En baisse",
+    "rising": "En hausse"
+  },
+  "guide": "À l'arrêt, une batterie 12 V saine se stabilise vers 12,4 à 12,8 V ; 12,2 V correspond à environ la moitié de charge et sous 12,0 V c'est faible. Une nuit froide peut faire perdre un dixième. Une batterie qui ne cesse de baisser, ou qui reste basse nuit après nuit, mérite d'être testée."
+}

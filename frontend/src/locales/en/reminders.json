@@ -1,0 +1,22 @@
+{
+  "title": "Reminders",
+  "subtitle": "Anything else with a date: renewing the insurance, putting the winter tyres on. A notification comes a week ahead and on the day, and then every week until you mark it as done. One that repeats then moves on to its next date.",
+  "add": "Add reminder",
+  "edit": "Edit reminder",
+  "empty": "No reminders yet. Add one for anything with a date, such as renewing the insurance.",
+  "everyMonths": "Every month | Every {n} months",
+  "done": "Mark as done",
+  "delete": "Delete",
+  "confirmDelete": "Delete?",
+  "form": {
+    "name": "What",
+    "namePlaceholder": "e.g. Renew the insurance",
+    "date": "Date",
+    "repeat": "Repeat every (months)",
+    "hint": "Leave the repeat empty for something that happens once.",
+    "notes": "Note",
+    "save": "Save",
+    "nameRequired": "Say what it is about",
+    "dateRequired": "Choose a date"
+  }
+}

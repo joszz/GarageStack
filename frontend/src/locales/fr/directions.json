@@ -1,0 +1,21 @@
+{
+  "google": "Itinéraire à pied dans Google Maps",
+  "open": "Itinéraire jusqu'à la voiture",
+  "apple": "Itinéraire à pied dans Apple Plans",
+  "mapApp": "Ouvrir dans une application de cartes compatible (lien geo:)",
+  "osm": "Itinéraire à pied dans OpenStreetMap",
+  "copy": "Copier les coordonnées",
+  "copied": "Coordonnées copiées.",
+  "copyFailed": "Copie automatique impossible. Sélectionnez et copiez les coordonnées ci-dessous.",
+  "coordinates": "Coordonnées à copier",
+  "car": "Voiture",
+  "lastKnownUpdated": "Dernier emplacement connu. Véhicule mis à jour {time} ; l'emplacement peut être plus ancien.",
+  "lastKnownUnknown": "Dernier emplacement connu. Son ancienneté est inconnue.",
+  "moving": "La voiture est peut-être en mouvement. L'itinéraire n'est pas disponible tant qu'elle semble être en trajet.",
+  "unavailable": "Itinéraire indisponible : l'emplacement de la voiture est inconnu.",
+  "shareNotice": "Ouvrir une carte partage ces coordonnées avec ce service ou cette application.",
+  "share": "Partager l'emplacement",
+  "shareTitle": "Où ma voiture est garée",
+  "shareText": "Ma voiture est garée ici.",
+  "shareFailed": "Impossible de partager l'emplacement."
+}

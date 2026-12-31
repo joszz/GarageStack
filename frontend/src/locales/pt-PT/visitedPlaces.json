@@ -1,0 +1,20 @@
+{
+  "scope": "Que viagens contam",
+  "all": "Todas as viagens",
+  "search": "Encontre um local",
+  "searchEmpty": "Nenhum local corresponde à pesquisa.",
+  "empty": "Nenhuma viagem neste período.",
+  "back": "Todos os locais",
+  "visits": "{n} visita | {n} visitas",
+  "days": "{n} dia | {n} dias",
+  "last": "Última em {date}",
+  "lastAndStay": "Última em {date}, geralmente por {duration}",
+  "visitCount": "Visitas",
+  "lastVisit": "Última visita",
+  "usualStay": "Estadia habitual",
+  "usualStayHint": "A estadia do meio entre as estadias, para que uma estadia longa não a puxe para cima. Conta uma estadia quando o carro foi visto a chegar e a sair.",
+  "stayed": "Ficou {duration}",
+  "save": "Guardar como local",
+  "saveHint": "Um local guardado dá por si uma finalidade às viagens aqui feitas, e pode avisá-lo quando o carro chega ou sai.",
+  "openTrip": "Abrir a viagem no registo"
+}

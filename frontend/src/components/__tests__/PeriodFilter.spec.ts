@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import PeriodFilter from '../PeriodFilter.vue'
 import { MAP_PERIOD, STATS_PERIOD, type Period, type PeriodOptions } from '@/utils/period'
 

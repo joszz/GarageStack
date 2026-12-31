@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
-import nl from '@/locales/nl.json'
+import en from '@/locales/en'
+import nl from '@/locales/nl'
 import { i18n as appI18n } from '@/i18n'
 import {
   AUTO_UNITS,

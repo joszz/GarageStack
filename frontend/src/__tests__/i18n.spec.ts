@@ -11,11 +11,11 @@ async function freshI18n() {
 describe('i18n', () => {
   afterEach(() => {
     i18n.global.locale.value = 'en'
-    vi.doUnmock('@/locales/nl.json')
-    vi.doUnmock('@/locales/es.json')
-    vi.doUnmock('@/locales/fr.json')
-    vi.doUnmock('@/locales/pt.json')
-    vi.doUnmock('@/locales/pt-PT.json')
+    vi.doUnmock('@/locales/nl')
+    vi.doUnmock('@/locales/es')
+    vi.doUnmock('@/locales/fr')
+    vi.doUnmock('@/locales/pt')
+    vi.doUnmock('@/locales/pt-PT')
     vi.restoreAllMocks()
   })
 
@@ -101,7 +101,7 @@ describe('i18n', () => {
   })
 
   it('stays in the current language when the messages cannot be fetched', async () => {
-    vi.doMock('@/locales/nl.json', () => {
+    vi.doMock('@/locales/nl', () => {
       throw new Error('offline')
     })
     vi.spyOn(console, 'warn').mockImplementation(() => {})

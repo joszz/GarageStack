@@ -1,0 +1,289 @@
+{
+  "tabs": {
+    "label": "Instellingencategorieën",
+    "general": "Algemeen",
+    "vehicle": "Voertuig",
+    "map": "Kaart",
+    "phone": "Telefoon-GPS",
+    "phoneShort": "GPS",
+    "notifications": "Meldingen",
+    "data": "Data & API"
+  },
+  "title": "Instellingen",
+  "theme": {
+    "title": "Weergave",
+    "label": "Thema",
+    "light": "Licht",
+    "dark": "Donker",
+    "system": "Systeem",
+    "desc": "Systeem volgt de lichte of donkere instelling van dit apparaat."
+  },
+  "phoneNavigation": {
+    "label": "Navigatie op de telefoon",
+    "menu": "Menuknop",
+    "bar": "Onderbalk",
+    "desc": "Op een telefoon open je het menu via de knop in de bovenbalk, of gebruik je een balk langs de onderkant met de belangrijkste pagina's en Meer. Een groter scherm heeft altijd het menu naast de pagina."
+  },
+  "language": {
+    "title": "Taal",
+    "desc": "De taal waarin GarageStack wordt getoond. Pushmeldingen gebruiken de taal die op de server is ingesteld."
+  },
+  "cards": {
+    "fuelLevel": "Brandstofniveau",
+    "fuelRange": "Rijbereik",
+    "evBattery": "EV-accu",
+    "electricRange": "Elektrisch bereik",
+    "charging": "Laden",
+    "odometer": "Kilometerteller",
+    "battery12v": "12V-accu",
+    "doors": "Deuren",
+    "windows": "Ramen",
+    "sunRoof": "Dakraam",
+    "climate": "Klimaat",
+    "hvBattery": "HV-accu",
+    "findMyCar": "Zoek mijn auto",
+    "lights": "Verlichting",
+    "efficiencyDistance": "Dagafstand",
+    "efficiencyEnergy": "Dagenergie",
+    "efficiencyCharge": "Afstand sinds lading",
+    "efficiencySinceCharge": "Verbruik sinds lading",
+    "efficiencyRatio": "Verbruik vandaag",
+    "speed": "Snelheid",
+    "topSpeed": "Topsnelheid",
+    "activeTrip": "Actieve rit",
+    "remainingCharge": "Laadtijd",
+    "chargingSession": "Laadsessie",
+    "batteryHeating": "Accuverwarming",
+    "maintenance": "Onderhoud",
+    "rdw": "APK & terugroepacties",
+    "climateSchedule": "Volgende klimaatstart",
+    "favouriteRoutes": "Favoriete route"
+  },
+  "carModel": {
+    "title": "Automodel",
+    "desc": "Welke auto het dashboard en de kaart tekent.",
+    "classic": "Klassiek",
+    "mg4": "MG4",
+    "mg5": "MG5",
+    "hs": "MG HS",
+    "zsEv": "MG ZS EV",
+    "cyberster": "MG Cyberster"
+  },
+  "carColor": {
+    "title": "Autokleur",
+    "desc": "Hoe de auto op het dashboard en de kaart wordt getekend.",
+    "orange": "Oranje",
+    "red": "Rood",
+    "blue": "Blauw",
+    "silver": "Zilver",
+    "white": "Parelwit",
+    "anthracite": "Antraciet",
+    "black": "Zwart",
+    "green": "Groen",
+    "custom": "Eigen kleuren",
+    "primary": "Primaire kleur",
+    "secondary": "Secundaire kleur"
+  },
+  "device": {
+    "title": "Dit apparaat"
+  },
+  "phoneGps": {
+    "label": "GPS opnemen tijdens ritten",
+    "desc": "Stuurt de locatie van deze telefoon naar GarageStack zolang de app op het scherm open is, om de gaten tussen de eigen posities van de auto in zijn ritten op te vullen. Alleen zolang GarageStack vooraan staat: een navigatie-app erboven stopt het. Posities worden 30 dagen bewaard.",
+    "needsScreen": "Werkt alleen met het scherm aan, zodat de app tijdens de rit op het scherm blijft.",
+    "denied": "Locatietoegang is geblokkeerd voor GarageStack. Sta die toe in de instellingen van de telefoon en zet dit daarna opnieuw aan.",
+    "recording": "De positie van de telefoon wordt opgenomen."
+  },
+  "keepScreenOn": {
+    "label": "Scherm aan houden",
+    "desc": "Voorkomt dat het scherm dimt of vergrendelt zolang de app open is, voor een telefoon in een houder of een tablet aan de muur. Kost meer batterij."
+  },
+  "dashboard": {
+    "cardInfoIcons": "Info-iconen tonen",
+    "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",
+    "mapBackdrop": "Kaart achter het dashboard",
+    "mapBackdropDesc": "Toont de kaart van de auto over het hele dashboard, met de kaarten erboven en de auto geparkeerd waar de locatiekaart stond. Telefoons houden de locatiekaart.",
+    "temperatures": "Temperaturen op het overzicht",
+    "temperaturesDesc": "Toont de binnen- en buitentemperatuur naast de getekende auto, wanneer de auto die meldt."
+  },
+  "map": {
+    "placeNames": "Plaatsnamen tonen",
+    "placeNamesDesc": "Noem ritten naar de plaatsen waartussen ze liepen en toon de straat waar de auto geparkeerd staat. Uit toont ritten op datum en stuurt geen coördinaten naar de geocoder.",
+    "colorful": "Kleurrijke kaarten",
+    "colorfulDesc": "Toon elke kaart in volle kleur. Uit past de kaarten aan het donkere of lichte thema aan."
+  },
+  "vehicleType": {
+    "title": "Voertuigtype",
+    "desc": "De gateway meldt {type}. Kies alleen een ander type als dat niet klopt: de dashboardkaarten, meldingen en aangeboden eenheden volgen het.",
+    "notDetected": "Nog niet gedetecteerd: de gateway meldt het zodra hij draait. Kies het type tot die tijd hier.",
+    "auto": "Automatisch (gebruik gedetecteerd type)",
+    "hev": "HEV (Hybride, geen stekker)",
+    "phev": "PHEV (Plug-in hybride)",
+    "bev": "BEV (Volledig elektrisch)"
+  },
+  "drafts": {
+    "save": "Opslaan",
+    "undo": "Wijzigingen ongedaan maken",
+    "saved": "Opgeslagen."
+  },
+  "autoLock": {
+    "label": "Vergrendelen terwijl opengelaten",
+    "desc": "De auto gaat niet vanzelf op slot als je wegloopt. GarageStack vergrendelt hem zodra de auto 5 minuten na het parkeren heeft gemeld dat hij niet op slot is, met elk portier, de kofferbak en de motorkap dicht. Eén keer per parkeerbeurt, en een melding zegt of dat lukte of niet.",
+    "whenLabel": "Wanneer vergrendelen",
+    "whenDesc": "De auto meldt ongeveer 10 minuten na het stoppen van de motor zijn vergrendelstatus, en daarna pas weer als hij de volgende keer wakker wordt.",
+    "delay": "Wachten na parkeren",
+    "noDelay": "Geen extra wachten",
+    "delayMinutes": "{n} minuut | {n} minuten",
+    "delayHint": "Na ongeveer 10 minuten vergrendelt hij op basis van de laatste status die de auto meldde. Als je in de tussentijd zelf op slot deed, verandert vergrendelen niets.",
+    "usePhone": "Ook vergrendelen als mijn telefoon weggaat",
+    "usePhoneDesc": "Vergrendelt zodra een telefoon die bij de auto was verder weg is dan de afstand hieronder, zonder 5 minuten te wachten. Zolang een telefoon bij de auto is (binnen 30 m) vergrendelt hij niet, zodat je er niet op slot zit terwijl je erin zit. Een telefoon telt niet meer mee zodra hij 15 minuten lang geen positie doorgeeft via Dawarich, of 3 minuten lang via de app. Hiervoor is Telefoon-GPS uit de app nodig (open op het scherm) of een Dawarich-tracker die aan deze auto is gekoppeld.",
+    "phoneDistance": "Afstand van de auto",
+    "trigger": {
+      "polls": "de auto bleef melden dat hij niet op slot is",
+      "phone": "je telefoon bewoog zich van de auto weg"
+    },
+    "lastRun": {
+      "locked": "Voor het laatst vergrendeld op {time}, omdat {how}.",
+      "failed": "Poging tot vergrendelen op {time}, omdat {how}, maar de auto weigerde.",
+      "noAnswer": "Poging tot vergrendelen op {time}, omdat {how}, maar de auto reageerde niet."
+    }
+  },
+  "vehicleSettings": {
+    "title": "Instellingen voor {car}",
+    "desc": "De naam van deze auto in de app, en de eigen accucapaciteit, bandenspanningen, waarschuwingsniveaus en hoe lang de klimaatregeling aan blijft van deze auto. Laat een veld leeg voor de standaardwaarde, grijs weergegeven. De kleuren op het dashboard en de meldingen volgen ze.",
+    "noDefault": "Niet ingesteld",
+    "fields": {
+      "name": "Naam",
+      "hvBatteryCapacityKwh": "Accucapaciteit (kWh)",
+      "tyreLowBar": "Lage bandenspanning ({unit})",
+      "tyreGoodBar": "Goede bandenspanning ({unit})",
+      "tyreHighBar": "Hoge bandenspanning ({unit})",
+      "tyreDropBar": "Marge langzaam lek ({unit})",
+      "auxBatteryLowVolt": "Lage 12V-accu (V)",
+      "lowFuelPercent": "Weinig brandstof (%)",
+      "lowEvPercent": "Lage lading (%)",
+      "climateRunMinutes": "Klimaatregeling aan (minuten)"
+    }
+  },
+  "licensePlate": {
+    "title": "Kenteken",
+    "desc": "Het Nederlandse kenteken van de auto, voor de APK-datum, terugroepacties en verzekering die de RDW heeft geregistreerd. Alleen het kenteken gaat naar de RDW.",
+    "label": "Kenteken",
+    "placeholder": "AB-123-C",
+    "clear": "Verwijderen"
+  },
+  "powerTailgate": {
+    "label": "Elektrische achterklep",
+    "desc": "Zet dit aan als de achterklep van de auto vanzelf opent en sluit. De Deuren-kaart kan hem dan openen en sluiten, in plaats van alleen ontgrendelen. Het staat al aan als de auto zelf een elektrische achterklep meldt. Een auto zonder elektrische achterklep weigert de opdracht."
+  },
+  "steeringWheelHeating": {
+    "label": "Stuurverwarming",
+    "desc": "Zet dit uit als de auto geen stuurverwarming heeft, of MG die niet op afstand kan schakelen. De klimaatbediening laat de schakelaar dan weg. Het staat aan, tenzij de auto meldt dat hij geen stuurverwarming heeft. Een auto zonder stuurverwarming weigert de opdracht."
+  },
+  "sunroof": {
+    "label": "Dakraam",
+    "desc": "Zet dit aan als de auto een schuifdak of glazen dak heeft. De auto wordt dan met een schuifdak getekend, en de kaart Dakraam kan tonen of het open is. Dit staat standaard aan, tenzij de auto meldt dat hij er geen heeft."
+  },
+  "commutePlaces": {
+    "title": "Plaatsen",
+    "desc": "Sla thuis, werk en andere plaatsen op waar je vaak komt. Ritten tussen thuis en werk worden als woon-werk ingedeeld, een rit van of naar een andere plaats krijgt het doel dat je daarvoor kiest, en een plaats kan een melding geven als de auto aankomt of vertrekt. In de rittenregistratie kun je ook het begin of eind van een rit als plaats opslaan.",
+    "edit": "Plaatsen bewerken"
+  },
+  "units": {
+    "title": "Taal, regio en eenheden",
+    "auto": "Automatisch: {value}",
+    "region": "Regio",
+    "regionDesc": "Bepaalt de datumnotatie, en de klok en eenheden die op automatisch staan.",
+    "clock": "Klok",
+    "clockDesc": "Hoe tijdstippen worden geschreven.",
+    "currency": "Valuta",
+    "currencyDesc": "Waarin onderhoudskosten worden getoond. Wisselen geeft de bedragen een ander teken; het rekent ze niet om.",
+    "clockOptions": {
+      "h23": "24-uurs ({example})",
+      "h12": "12-uurs ({example})"
+    },
+    "distance": "Afstand en snelheid",
+    "distanceDesc": "Gebruikt voor afstanden, de kilometerteller en snelheid.",
+    "energyConsumption": "Energieverbruik",
+    "energyConsumptionDesc": "Gebruikt voor verbruikscijfers.",
+    "temperature": "Temperatuur",
+    "temperatureDesc": "Gebruikt voor de klimaatregeling en de schema's ervan.",
+    "pressure": "Bandenspanning",
+    "pressureDesc": "Gebruikt voor de bandenspanning en de waarschuwingsgrenzen.",
+    "fuelConsumption": "Brandstofverbruik",
+    "fuelConsumptionDesc": "Gebruikt voor het brandstofverbruik. Verbruikte brandstof telt in dezelfde gallon.",
+    "options": {
+      "km": "Kilometers (km, km/h)",
+      "mi": "Mijlen (mi, mph)",
+      "whPerKm": "Wh/km",
+      "whPerMi": "Wh/mi",
+      "kwhPer100Km": "kWh/100 km",
+      "kwhPer100Mi": "kWh/100 mi",
+      "kmPerKwh": "km/kWh",
+      "miPerKwh": "mi/kWh",
+      "celsius": "Celsius (°C)",
+      "fahrenheit": "Fahrenheit (°F)",
+      "bar": "bar",
+      "psi": "psi",
+      "kpa": "kPa",
+      "l100km": "L/100 km",
+      "mpgUk": "mpg (Britse gallon)",
+      "mpgUs": "mpg (Amerikaanse gallon)"
+    }
+  },
+  "apiTokens": {
+    "title": "API-tokens",
+    "desc": "Laat een script, een dashboard of een horloge de gegevens van GarageStack lezen zonder in te loggen. Een token leest als jouw account en kan alleen lezen: geen opdrachten sturen en niets wijzigen. Stuur hem mee als de header \"Authorization: Bearer\" gevolgd door het token.",
+    "nameLabel": "Naam van het token",
+    "namePlaceholder": "Naam, bijv. Home Assistant",
+    "create": "Token maken",
+    "copyNow": "Kopieer dit token nu: het wordt niet opnieuw getoond.",
+    "newToken": "Nieuw API-token",
+    "none": "Nog geen tokens.",
+    "createdAt": "gemaakt {date}",
+    "lastUsed": "laatst gebruikt {date}",
+    "neverUsed": "nooit gebruikt",
+    "revoke": "Intrekken",
+    "confirmRevoke": "Intrekken?",
+    "revokeNamed": "{name} intrekken",
+    "confirmRevokeNamed": "{name} intrekken? Tik nogmaals om te bevestigen",
+    "reference": "API-referentie",
+    "mcpDesc": "Een AI-assistent, zoals Open WebUI op een lokaal model of Claude Code, kan vragen over de auto beantwoorden via de MCP-server van GarageStack: geef die het adres en een token. Hij leest ritten met hun routes en posities, dus denk na over waar het model draait.",
+    "mcpHelp": "Hoe je dit instelt",
+    "mcpAddress": "Adres van de MCP-server"
+  },
+  "calendarFeed": {
+    "title": "Agenda-feed",
+    "desc": "Abonneer je in een agenda-app op de APK-vervaldatum, de data waarop onderhoud nodig is, je herinneringen en de geplande klimaatregelingen van de komende twee weken. De link opent alleen deze agenda, maar iedereen die hem heeft kan die data lezen.",
+    "create": "Agendalink maken",
+    "copyNow": "Kopieer deze link nu: hij wordt niet opnieuw getoond. Je agenda-app haalt hem zelf elke paar uur op.",
+    "link": "Agendalink",
+    "subscribe": "Toevoegen aan agenda",
+    "active": "Er is een agendalink actief",
+    "createdAt": "gemaakt {date}",
+    "lastUsed": "laatst opgehaald {date}",
+    "neverUsed": "nog niet opgehaald",
+    "replace": "Nieuwe link",
+    "confirmReplace": "Vervangen?",
+    "replaceHint": "De oude link werkt dan niet meer.",
+    "stop": "Stoppen",
+    "confirmStop": "Stoppen?"
+  },
+  "export": {
+    "title": "Je gegevens",
+    "desc": "Alles wat GarageStack bewaart, in één zip: per auto de ritten, het onderhoud, de herinneringen, planningen, plekken en elke meetwaarde, plus je meldingen en instellingen. De meetgegevens komen als CSV-bestand dat een spreadsheet opent, de rest als JSON. Een grote geschiedenis duurt even om bij elkaar te zoeken.",
+    "download": "Alles downloaden"
+  },
+  "tripLogExport": {
+    "title": "Rittenregistratie",
+    "desc": "Een maand of een jaar aan ritten als spreadsheet, met de adressen en kilometerstanden van elke rit, in de kolommen van een Nederlandse rittenregistratie. Verborgen ritten worden weggelaten. Adressen die nog niet opgezocht zijn, worden eerst opgezocht, wat bij een heel jaar even kan duren. Het logboek is zo compleet als wat de auto doorgeeft: controleer het voordat je erop vertrouwt.",
+    "download": "CSV downloaden",
+    "lookingUp": "Adressen opzoeken: nog {n} rit | Adressen opzoeken: nog {n} ritten",
+    "empty": "Geen ritten in deze periode."
+  },
+  "diagnostics": {
+    "title": "Diagnose",
+    "desc": "Voor een foutmelding: de versie, welke onderdelen aan staan en gezond zijn, per auto het model en type, de metingen van de afgelopen 7 dagen, en de waarschuwingen en fouten van de afgelopen 7 dagen uit de logs. Chassisnummers, kentekens, posities, e-mail- en IP-adressen en webadressen worden eruit gehaald, en ritten, plaatsen en instellingen blijven weg. Kijk het na voordat je het deelt.",
+    "download": "Diagnose downloaden"
+  }
+}

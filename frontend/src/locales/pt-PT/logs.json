@@ -1,0 +1,29 @@
+{
+  "title": "Registos",
+  "subtitle": "As entradas dos ficheiros de registo da API e do Worker, das mais recentes para as mais antigas, com as antigas a carregar à medida que se desloca na página. Os ficheiros em si ficam no servidor, um por dia.",
+  "source": "Origem",
+  "sources": {
+    "all": "Todas",
+    "api": "API",
+    "worker": "Worker"
+  },
+  "level": "Nível mínimo mostrado",
+  "fromLevel": "{level} ou superior",
+  "levels": {
+    "Verbose": "Detalhado",
+    "Debug": "Depuração",
+    "Information": "Informação",
+    "Warning": "Aviso",
+    "Error": "Erro",
+    "Fatal": "Fatal"
+  },
+  "search": "Pesquisar nas entradas",
+  "searchPlaceholder": "Pesquisar",
+  "refresh": "Atualizar",
+  "live": "Em direto",
+  "empty": "Nenhuma entrada encontrada.",
+  "loadingOlder": "A carregar entradas mais antigas",
+  "end": "Não há entradas mais antigas nos ficheiros de registo.",
+  "workerMissing": "Os ficheiros de registo do Worker não estão visíveis aqui: defina WORKER_LOG_DIRECTORY com a pasta onde se encontram (consulte CONFIGURATION.md).",
+  "exception": "Exceção"
+}

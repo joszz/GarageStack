@@ -1,0 +1,29 @@
+{
+  "title": "Journaux",
+  "subtitle": "Les entrées des fichiers de journaux de l'API et du Worker, les plus récentes d'abord, les plus anciennes se chargeant au fil du défilement. Les fichiers eux-mêmes restent sur le serveur, un par jour.",
+  "source": "Source",
+  "sources": {
+    "all": "Toutes",
+    "api": "API",
+    "worker": "Worker"
+  },
+  "level": "Niveau minimal affiché",
+  "fromLevel": "{level} et plus",
+  "levels": {
+    "Verbose": "Verbeux",
+    "Debug": "Débogage",
+    "Information": "Information",
+    "Warning": "Avertissement",
+    "Error": "Erreur",
+    "Fatal": "Fatal"
+  },
+  "search": "Rechercher dans les entrées",
+  "searchPlaceholder": "Rechercher",
+  "refresh": "Actualiser",
+  "live": "En direct",
+  "empty": "Aucune entrée ne correspond.",
+  "loadingOlder": "Chargement des entrées plus anciennes",
+  "end": "Aucune entrée plus ancienne dans les fichiers de journaux.",
+  "workerMissing": "Les fichiers de journaux du Worker ne sont pas visibles ici : définissez WORKER_LOG_DIRECTORY sur le dossier où ils se trouvent (voir CONFIGURATION.md).",
+  "exception": "Exception"
+}

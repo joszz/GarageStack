@@ -1,0 +1,78 @@
+{
+  "title": "Programación del climatizador",
+  "subtitle": "Programa el climatizador para calentar o enfriar el coche antes de salir. Las programaciones se ejecutan en el servidor de GarageStack; no hace falta mantener el teléfono encendido. Una programación puede ejecutarse solo los días fríos o cálidos, según la temperatura exterior del coche. Un aviso 15 minutos antes permite saltar esa ejecución, otro indica si el coche encendió el climatizador, y una ejecución que el servidor detecta con más de 10 minutos de retraso se omite.",
+  "addSchedule": "Añadir programación",
+  "editSchedule": "Editar programación",
+  "delete": "Eliminar",
+  "confirmDelete": "¿Eliminar?",
+  "empty": "Aún no hay programaciones. Añade una para tener el coche listo cuando vayas a salir.",
+  "off": "Apagado",
+  "notPlanned": "Nada planeado",
+  "nextRun": "Siguiente: {when}",
+  "skip": "Saltar",
+  "skipLabel": "Saltar {when}: {name}",
+  "skipped": "Saltado: {when}",
+  "undoSkip": "Deshacer",
+  "undoSkipLabel": "Deshacer el salto de {when}: {name}",
+  "seatHeating": "Calefacción de asiento",
+  "beforeLeaving": "{minutes} min antes de salir de {place}",
+  "beforeLeavingSomewhere": "{minutes} min antes de salir",
+  "activeCount": "Ninguna activa | 1 activa | {n} activas",
+  "days": {
+    "once": "Una vez",
+    "everyDay": "Todos los días",
+    "weekdays": "Entre semana",
+    "weekend": "Fin de semana"
+  },
+  "when": {
+    "today": "Hoy {time}",
+    "tomorrow": "Mañana {time}",
+    "yesterday": "Ayer {time}"
+  },
+  "outcome": {
+    "running": "En ejecución",
+    "started": "Iniciado",
+    "failed": "Fallido",
+    "unconfirmed": "Sin respuesta",
+    "skippedDriving": "Omitida: el coche está en uso",
+    "skippedTemperature": "Omitido: clima templado",
+    "skippedAway": "Omitida: el coche no está en el lugar",
+    "missed": "Perdido"
+  },
+  "lastRun": {
+    "extraFailed": "{what} no funcionó"
+  },
+  "dashboard": {
+    "label": "Clima en",
+    "add": "Añade una programación para calentar el coche antes de salir."
+  },
+  "form": {
+    "status": "Estado",
+    "enabled": "Encendido",
+    "when": "Cuando",
+    "startTime": "Hora de inicio",
+    "starts": "Se activa",
+    "atSetTime": "A una hora fijada",
+    "beforeLeaving": "Antes de salir habitualmente",
+    "place": "Sale de",
+    "lead": "Actívalo antes de salir",
+    "usuallyLeaves": "Habitualmente sale de {place}: {times}. Solo se ejecuta mientras el coche está aparcado ahí.",
+    "noRoutine": "Aún no hay rutina desde {place}. El coche necesita salir de allí a una hora parecida el mismo día de la semana, al menos 3 veces en las últimas 8 semanas. Hasta entonces esta programación no se ejecuta.",
+    "name": "Nombre (opcional)",
+    "namePlaceholder": "p.e. Trabajar",
+    "repeat": "Repetir",
+    "onceHint": "No se elige ningún día: se ejecuta una vez y luego se apaga solo.",
+    "repeatsOn": "Se repite: {days}",
+    "climate": "Clima",
+    "condition": "Condición",
+    "onlyColdOrHot": "Solo cuando haga frío o calor",
+    "onlyColdOrHotDesc": "Omite los días de clima templado, según la temperatura exterior del coche de las últimas 3 horas. Sin una lectura reciente, se guía por la previsión meteorológica si el servidor tiene esa opción activada; si no, se ejecuta igualmente.",
+    "colderThan": "Más frío que ({unit})",
+    "warmerThan": "Más cálido que ({unit})",
+    "timingHint": "Se activa como máximo un minuto después de la hora indicada. El coche puede tardar hasta 30 segundos en aplicar los ajustes; la calefacción de los asientos y el desempañador se activan poco después.",
+    "zoneHint": "Se ejecuta en la hora {zone} en la que se realizó esta programación.",
+    "validationCondition": "Introduzca al menos una temperatura exterior.",
+    "validationPlace": "Elige el lugar desde el que sale el coche.",
+    "save": "Guardar programación"
+  }
+}

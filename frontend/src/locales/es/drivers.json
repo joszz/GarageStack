@@ -1,0 +1,30 @@
+{
+  "title": "Conductores",
+  "settingDesc": "Indica quién conduce el coche y qué teléfonos llevan, para que el registro de viajes muestre quién condujo cada viaje.",
+  "manage": "Editar conductores",
+  "intro": "Un viaje en el que se desplazó el teléfono de un conductor indica que lo condujo. Cuando había teléfonos de dos conductores a bordo, el registro de viajes pregunta quién condujo. Los teléfonos vienen del GPS del teléfono en la app y de rastreadores de Dawarich vinculados.",
+  "unknownHint": "Cuando el teléfono de todos los conductores informó desde otro lugar mientras el coche circuló, se muestra una notificación. Esto requiere teléfonos que informen todo el tiempo, como un rastreador de Dawarich: el GPS del teléfono en la app solo informa mientras la app está abierta.",
+  "empty": "Aún no hay conductores.",
+  "add": "Añadir conductor",
+  "edit": "Editar conductor",
+  "editDriver": "Editar {name}",
+  "phones": "Ningún teléfono | 1 teléfono | {n} teléfonos",
+  "name": "Nombre",
+  "namePlaceholder": "Alex",
+  "phonesLabel": "Teléfonos que lleva",
+  "phonesHint": "Un teléfono pertenece a un solo conductor. Los teléfonos de otro conductor no aparecen en la lista.",
+  "noPhones": "Aún no hay teléfonos. Activa el GPS del teléfono en la app de su teléfono, o vincula un rastreador de Dawarich, y aparecerá aquí.",
+  "lastSeen": "Última posición {at}",
+  "linkedTracker": "Rastreador de Dawarich vinculado",
+  "phone": {
+    "thisDevice": "Este dispositivo",
+    "app": "Teléfono con la app ({id})",
+    "dawarich": "Dawarich: {id}"
+  },
+  "save": "Guardar conductor",
+  "remove": "Quitar",
+  "confirmRemove": "¿Quitar conductor?",
+  "removeHint": "Sus viajes vuelven a quien indiquen los teléfonos que estaban a bordo.",
+  "relabelled": "Se actualizó quién condujo en 1 viaje. | Se actualizó quién condujo en {n} viajes.",
+  "noChange": "No cambió ningún viaje."
+}

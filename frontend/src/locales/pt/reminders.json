@@ -1,0 +1,22 @@
+{
+  "title": "Lembretes",
+  "subtitle": "Qualquer outra coisa com data: renovar o seguro, colocar os pneus de inverno. Uma notificação chega uma semana antes e no dia, e depois toda semana até você marcar como concluído. Um que se repete passa então para a próxima data.",
+  "add": "Adicionar lembrete",
+  "edit": "Editar lembrete",
+  "empty": "Nenhum lembrete ainda. Adicione um para qualquer coisa com data, como renovar o seguro.",
+  "everyMonths": "Todo mês | A cada {n} meses",
+  "done": "Marcar como concluído",
+  "delete": "Excluir",
+  "confirmDelete": "Excluir?",
+  "form": {
+    "name": "O quê",
+    "namePlaceholder": "ex.: Renovar o seguro",
+    "date": "Data",
+    "repeat": "Repetir a cada (meses)",
+    "hint": "Deixe a repetição vazia para algo que acontece uma vez.",
+    "notes": "Nota",
+    "save": "Salvar",
+    "nameRequired": "Diga do que se trata",
+    "dateRequired": "Escolha uma data"
+  }
+}

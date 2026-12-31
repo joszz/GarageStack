@@ -1,0 +1,20 @@
+{
+  "scope": "Which trips count",
+  "all": "All trips",
+  "search": "Find a place",
+  "searchEmpty": "No place matches your search.",
+  "empty": "No trips in this period.",
+  "back": "All places",
+  "visits": "{n} visit | {n} visits",
+  "days": "{n} day | {n} days",
+  "last": "Last on {date}",
+  "lastAndStay": "Last on {date}, usually for {duration}",
+  "visitCount": "Visits",
+  "lastVisit": "Last visit",
+  "usualStay": "Usual stay",
+  "usualStayHint": "The middle one of the stays, so one long one does not pull it up. A stay counts when the car was seen both coming and going.",
+  "stayed": "Stayed {duration}",
+  "save": "Save as place",
+  "saveHint": "A saved place gives the trips here a purpose by itself, and can notify you when the car arrives or leaves.",
+  "openTrip": "Open the trip in the trip log"
+}

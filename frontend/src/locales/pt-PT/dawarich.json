@@ -1,0 +1,24 @@
+{
+  "title": "GPS do telemóvel (Dawarich)",
+  "privacy": "As posições do telemóvel só são armazenadas quando passam a fazer parte de uma viagem de carro. As restantes são descartadas.",
+  "status": {
+    "ok": "O Dawarich está ligado.",
+    "badKey": "O Dawarich rejeitou a chave de API. Verifique a configuração do servidor.",
+    "unreachable": "Não foi possível aceder ao Dawarich ou este devolveu uma resposta não compatível.",
+    "disabled": "O Dawarich não está configurado."
+  },
+  "refresh": "Atualizar ligação e rastreadores",
+  "trackers": "Rastreadores de telemóvel associados (visto por último)",
+  "choose": "Escolha ou introduza rastreadores de telemóvel",
+  "none": "Nenhum rastreador identificável encontrado recentemente. Introduza o ID de um rastreador e prima Enter.",
+  "noResults": "Nenhum rastreador correspondente.",
+  "linkHint": "Aplica-se apenas a novas viagens. Um rastreador que não esteja na lista pode ser introduzido pelo ID. Remova todos os rastreadores para desativar. O telemóvel tem de acompanhar o carro; só é usado um rastreador correspondente por viagem.",
+  "save": "Guardar rastreadores",
+  "saved": "Associações de rastreadores guardadas.",
+  "from": "Preencher a partir de",
+  "backfillHint": "Coloca em fila as viagens mais antigas até agora. As viagens editadas e as já preenchidas são ignoradas. O processamento decorre aos poucos, em segundo plano.",
+  "backfill": "Colocar preenchimento em fila",
+  "queued": "Preenchimento em fila. As rotas vão sendo atualizadas à medida que as viagens são processadas.",
+  "phonePoints": "GPS do telemóvel (pontilhado roxo)",
+  "fused": "Preenchido com o GPS do telemóvel"
+}

@@ -1,0 +1,142 @@
+{
+  "badRequest": "Het verzoek is niet geaccepteerd.",
+  "unauthorized": "Je sessie is verlopen. Log opnieuw in.",
+  "forbidden": "Dit is niet toegestaan.",
+  "notFound": "Dat kon niet worden gevonden.",
+  "conflict": "Dat kan nu niet.",
+  "rateLimited": "Te veel verzoeken. Wacht even en probeer het opnieuw.",
+  "server": "Er ging iets mis op de server. Probeer het later opnieuw.",
+  "offline": "GarageStack is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+  "unknown": "Er is iets misgegaan.",
+  "codes": {
+    "dawarich": {
+      "disabled": "Dawarich is niet ingesteld op deze server.",
+      "invalidTrackers": "Kies maximaal 10 verschillende tracker-ID's van maximaal 200 tekens.",
+      "invalidFrom": "Kies een datum tussen 2000 en vandaag.",
+      "notLinked": "Sla eerst minstens een gekoppelde tracker op."
+    },
+    "csrf": {
+      "originNotAllowed": "Dit adres is niet toegestaan. Stel CORS_ORIGIN in op het adres waarop je GarageStack opent."
+    },
+    "vehicle": {
+      "accountUnknown": "De auto heeft zijn MG-account nog niet doorgegeven. Probeer het opnieuw zodra hij gegevens heeft gestuurd."
+    },
+    "command": {
+      "invalidValue": "De auto accepteert deze waarde niet.",
+      "unsupported": "Deze auto ondersteunt dit commando niet."
+    },
+    "maintenance": {
+      "nameRequired": "Naam is verplicht",
+      "nameTooLong": "De naam mag hoogstens 200 tekens lang zijn.",
+      "notesTooLong": "De notities mogen hoogstens 1000 tekens lang zijn.",
+      "intervalRequired": "Stel minstens één interval in (afstand of tijd)",
+      "intervalKmOutOfRange": "Het afstandsinterval valt buiten wat GarageStack accepteert.",
+      "intervalMonthsOutOfRange": "Het tijdsinterval moet tussen 1 en 120 maanden liggen.",
+      "serviceDateInFuture": "De servicedatum kan niet in de toekomst liggen.",
+      "odometerNegative": "De kilometerstand kan niet negatief zijn.",
+      "costOutOfRange": "De kosten moeten tussen 0 en 1.000.000 liggen, in hele centen."
+    },
+    "reminder": {
+      "nameRequired": "Zeg waar de herinnering over gaat.",
+      "nameTooLong": "De naam is maximaal 200 tekens.",
+      "notesTooLong": "De notitie is maximaal 1000 tekens.",
+      "dateOutOfRange": "De datum moet tussen 2000 en 2100 liggen.",
+      "repeatOutOfRange": "De herhaling moet tussen 1 en 120 maanden liggen."
+    },
+    "climateSchedule": {
+      "limitReached": "Een auto kan hooguit 20 schema's hebben.",
+      "nameTooLong": "De naam mag hooguit 50 tekens zijn.",
+      "startTimeInvalid": "Kies een starttijd.",
+      "daysInvalid": "Kies dagen van maandag tot en met zondag.",
+      "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server.",
+      "temperatureOutOfRange": "De auto neemt een temperatuur van 16 tot 28 °C.",
+      "seatLevelOutOfRange": "Stoelverwarming gaat van uit tot hoog.",
+      "thresholdOutOfRange": "Buitentemperaturen moeten tussen -40 en 50 °C liggen.",
+      "conditionAlwaysTrue": "De 'kouder dan'-temperatuur moet lager zijn dan de 'warmer dan'-temperatuur.",
+      "departureIncomplete": "Kies de plaats waar de auto vandaan vertrekt.",
+      "leadInvalid": "Start 5 tot 60 minuten voor vertrek, in stappen van 5.",
+      "placeUnknown": "Die plaats is niet meer opgeslagen voor deze auto.",
+      "runGone": "Die uitvoering is al gestart of is gewijzigd. De lijst toont nu wat er volgt.",
+      "noDeparture": "De auto staat niet op een opgeslagen plaats waar hij meestal op een vaste tijd vandaan vertrekt."
+    },
+    "trip": {
+      "notesTooLong": "De notities mogen hoogstens 500 tekens lang zijn.",
+      "tooManyIds": "Te veel ritten tegelijk. Kies een kortere periode.",
+      "hiddenRequired": "Geef aan of de rit verborgen is.",
+      "favouriteRequired": "Geef aan of de rit een ster heeft.",
+      "noNextTrip": "Er is nog geen opgeslagen rit na deze om hem mee samen te voegen.",
+      "unreadable": "Een van de twee ritten kan niet worden gelezen, dus ze kunnen niet worden samengevoegd.",
+      "pointCount": "Een route heeft minstens 2 punten nodig, en mag er hoogstens 200 meer hebben dan de auto opnam.",
+      "pointInvalid": "Een punt ligt niet op de kaart.",
+      "pointOrder": "De punten moeten in de volgorde staan waarin ze zijn gereden.",
+      "overlapsPrevious": "De rit kan niet beginnen voordat de rit ervoor was afgelopen.",
+      "overlapsNext": "De rit kan niet eindigen nadat de volgende rit begon.",
+      "pointTooFast": "Een stuk van deze route zou betekenen dat er harder dan 250 km/u is gereden.",
+      "changed": "Deze rit is veranderd terwijl je hem bewerkte, bijvoorbeeld doordat de gps van je telefoon is toegevoegd. Er is niets opgeslagen. Laad de pagina opnieuw en breng de wijziging nog eens aan.",
+      "routeUnreadable": "De route van deze rit kan niet worden gelezen, dus hij kan niet worden bewerkt.",
+      "notJoined": "Deze rit is niet samengevoegd, of is samengevoegd voordat dat ongedaan gemaakt kon worden.",
+      "joinUnreadable": "Waaruit deze rit is samengevoegd kan niet worden gelezen, dus het samenvoegen kan niet ongedaan worden gemaakt.",
+      "unjoinOverlaps": "Een andere rit valt nu in de tijd van een van de twee ritten, dus het samenvoegen kan niet ongedaan worden gemaakt. Pas die rit eerst aan.",
+      "driverUnknown": "Die bestuurder is geen bestuurder van deze auto. Laad de pagina opnieuw."
+    },
+    "driver": {
+      "nameRequired": "Geef de bestuurder een naam.",
+      "nameTooLong": "De naam mag hoogstens 40 tekens lang zijn.",
+      "nameTaken": "Deze auto heeft al een bestuurder met die naam.",
+      "tooManyPhones": "Een bestuurder kan hoogstens 10 telefoons hebben.",
+      "phoneInvalid": "Een van de telefoons is geen geldige tracker.",
+      "phoneTaken": "Een andere bestuurder van deze auto heeft al een van deze telefoons.",
+      "limitReached": "Een auto kan hoogstens 10 bestuurders hebben."
+    },
+    "push": {
+      "notConfigured": "Pushmeldingen zijn op deze server niet ingesteld.",
+      "subscriptionInvalid": "Het pushadres van deze browser werd niet geaccepteerd."
+    },
+    "commutePlace": {
+      "limitReached": "Een auto kan maximaal 30 plaatsen hebben.",
+      "homeExists": "Deze auto heeft al een thuis. Bewerk die plaats om hem te verplaatsen.",
+      "kindRequired": "Kies thuis, werk of overig.",
+      "invalidPosition": "Zet de speld op de kaart.",
+      "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
+      "labelTooLong": "De naam mag maximaal 60 tekens zijn.",
+      "labelRequired": "Geef de plaats een naam.",
+      "purposeRequired": "Kies waarvoor ritten van en naar deze plaats zijn.",
+      "timeZoneUnknown": "De tijdzone van je browser is niet bekend bij de server.",
+      "plugInInvalid": "Kies een accuniveau van 10 tot 100%, in stappen van 10."
+    },
+    "favouriteRoute": {
+      "nameRequired": "Geef de route een naam.",
+      "nameTooLong": "De naam mag hoogstens 60 tekens lang zijn.",
+      "invalidPosition": "De route heeft twee uiteinden op de kaart nodig.",
+      "invalidRadius": "De straal moet tussen 50 en 1000 meter liggen.",
+      "limitReached": "Een auto kan hoogstens 20 favoriete routes hebben."
+    },
+    "token": {
+      "nameRequired": "Geef het token een naam, om het later te herkennen.",
+      "nameTooLong": "Die naam is te lang.",
+      "tooMany": "Dit account heeft het maximale aantal tokens. Trek er eerst een in.",
+      "readOnly": "Een API-token kan alleen lezen. Log in om iets te wijzigen.",
+      "cannotManageTokens": "API-tokens beheer je alleen vanuit een ingelogde sessie.",
+      "sessionOnly": "De export, de logs en de diagnose vragen een ingelogde sessie. Een API-token kan ze niet lezen.",
+      "noAccount": "Deze sessie hoort bij geen account om tokens voor te maken."
+    },
+    "logs": {
+      "sourceUnknown": "De bron moet api, worker of all zijn.",
+      "cursorInvalid": "Die plek in de logbestanden komt niet van een eerdere pagina. Vernieuw om opnieuw te beginnen."
+    },
+    "rdw": {
+      "disabled": "Opzoeken bij de RDW staat uit op deze server.",
+      "invalidPlate": "Een kenteken bestaat uit letters en cijfers, hoogstens 8 zonder de streepjes."
+    },
+    "vehicleSettings": {
+      "nameTooLong": "Een naam mag hooguit 30 tekens lang zijn.",
+      "outOfRange": "Een waarde valt buiten het bereik dat is toegestaan.",
+      "tyreOrder": "De bandenspanningen moeten oplopen van laag via goed naar hoog.",
+      "batteryOnHybrid": "Een hybride zonder stekker heeft geen eigen accucapaciteit.",
+      "vehicleTypeUnknown": "Kies HEV, PHEV of BEV.",
+      "bodyNotObject": "De instellingen konden niet worden gelezen.",
+      "unknownField": "Een van de verstuurde instellingen bestaat niet.",
+      "wrongType": "Een instelling moet een getal zijn, of leeg."
+    }
+  }
+}

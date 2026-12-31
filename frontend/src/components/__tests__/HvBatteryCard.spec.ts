@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import HvBatteryCard from '../HvBatteryCard.vue'
 
 const send = vi.fn<(...args: unknown[]) => Promise<boolean>>().mockResolvedValue(true)

@@ -1,0 +1,73 @@
+{
+  "title": "Entretien",
+  "subtitle": "Conservez les opérations d'entretien de la voiture, chacune avec un intervalle de distance, un intervalle de temps ou les deux, selon celle qui arrive en premier. Une opération approche à échéance à 90 % de son intervalle, et une notification est envoyée à ce moment puis une fois l'échéance dépassée. Consigner une révision relance son intervalle, et son coût s'additionne sous les opérations.",
+  "addItem": "Ajouter une opération",
+  "editItem": "Modifier l'opération",
+  "delete": "Supprimer",
+  "deleteHint": "Son historique de révisions disparaît avec elle.",
+  "empty": "Aucune opération d'entretien pour l'instant. Ajoutez-en une pour suivre les intervalles de révision.",
+  "logService": "Consigner une révision",
+  "history": "Historique des révisions",
+  "noHistory": "Aucune révision enregistrée pour l'instant",
+  "deleteLogEntry": "Supprimer l'entrée",
+  "confirmDelete": "Supprimer ?",
+  "confirmDeleteLogEntryLabel": "Touchez de nouveau pour supprimer cette entrée",
+  "everyDistance": "Tous les {distance}",
+  "everyMonths": "Tous les {months} mois",
+  "or": "ou",
+  "nextDueOdometer": "Prochaine échéance",
+  "nextDueDate": "Prochaine échéance",
+  "nextDue": "Prochaine échéance : {when}",
+  "suggestions": {
+    "title": "Suggestions",
+    "hint": "Suggestions. Le carnet d'entretien de la voiture indique la fréquence de chacune d'elles.",
+    "tyreRotation": "Permutation des pneus",
+    "brakeFluid": "Liquide de frein",
+    "cabinFilter": "Filtre d'habitacle",
+    "engineOil": "Vidange",
+    "airConditioning": "Révision de la climatisation",
+    "wipers": "Balais d'essuie-glace",
+    "battery12v": "Contrôle de la batterie 12 V",
+    "coolant": "Liquide de refroidissement"
+  },
+  "expectedAround": "Au rythme où vous roulez : vers {date}",
+  "startCounting": "Ouvrez-la pour consigner la dernière révision et lancer le comptage.",
+  "intervalUsed": "Part de l'intervalle écoulée",
+  "form": {
+    "name": "Nom",
+    "namePlaceholder": "ex. : vidange",
+    "notes": "Notes",
+    "intervalDistance": "Intervalle de distance ({unit})",
+    "intervalMonths": "Intervalle de temps (mois)",
+    "intervalHint": "Indiquez au moins un intervalle. Si les deux sont renseignés, l'échéance est celle qui arrive en premier.",
+    "lastServiceDate": "Date de la dernière révision",
+    "lastServiceOdometer": "Kilométrage de la dernière révision ({unit})",
+    "lastServiceHint": "Facultatif. Laissez vide si elle n'a pas encore été faite.",
+    "save": "Enregistrer",
+    "validationNameRequired": "Le nom est obligatoire",
+    "validationIntervalRequired": "Indiquez au moins un intervalle (distance ou temps)"
+  },
+  "logForm": {
+    "performedAt": "Date de la révision",
+    "odometer": "Kilométrage ({unit})",
+    "cost": "Coût ({currency})",
+    "notes": "Notes",
+    "submit": "Consigner la révision"
+  },
+  "costs": {
+    "thisYear": "Dépensé cette année",
+    "lastYear": "Année dernière",
+    "allTime": "Total",
+    "hint": "Le total des révisions consignées avec un coût, selon l'année où elles ont été faites."
+  },
+  "status": {
+    "unknown": "Pas encore suivi",
+    "ok": "OK",
+    "dueSoon": "Bientôt dû",
+    "overdue": "En retard"
+  },
+  "dashboard": {
+    "allOk": "Toutes les opérations d'entretien sont à jour",
+    "moreCount": "+{count} autres"
+  }
+}

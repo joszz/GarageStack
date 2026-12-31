@@ -1,0 +1,39 @@
+{
+  "title": "Route bewerken",
+  "panelLabel": "Routebewerker",
+  "loading": "Route laden",
+  "notFound": "Deze rit kan niet worden bewerkt. Dat kan alleen bij opgeslagen ritten, een paar minuten nadat de auto is geparkeerd.",
+  "backToLog": "Terug naar het rittenregister",
+  "suggestion": "Deze rit begon waarschijnlijk waar de auto ervoor geparkeerd stond, wat de auto niet heeft doorgegeven. Daar laten beginnen?",
+  "usePreviousStop": "Vorige parkeerplek gebruiken",
+  "useNextStop": "Volgende parkeerplek gebruiken",
+  "distance": "Afstand langs de route",
+  "distanceChange": "{before} naar {after}",
+  "from": "Van",
+  "to": "Naar",
+  "odometerNote": "Het bewerken van de route verandert de kaart en de adressen. Het rittenregister houdt de afstand die de kilometerteller telde.",
+  "modeLabel": "Wat verplaatsen",
+  "mode": {
+    "start": "Begin",
+    "end": "Einde",
+    "points": "Punten"
+  },
+  "hint": {
+    "start": "Tik op de kaart waar de rit begon, of sleep de groene markering.",
+    "end": "Tik op de kaart waar de rit eindigde, of sleep de rode markering.",
+    "points": "Tik op de kaart om een punt toe te voegen, of tik op een punt om het te selecteren."
+  },
+  "pointLimit": "Deze route heeft het maximale aantal punten. Verwijder er een om een nieuw punt toe te voegen.",
+  "leaveConfirm": "Weggaan zonder op te slaan? De wijzigingen aan deze route gaan verloren.",
+  "noPreviousStop": "Er is geen parkeerplek bekend van voor deze rit.",
+  "atPreviousStop": "De rit begint al op de vorige parkeerplek.",
+  "noNextStop": "Er is geen parkeerplek bekend van na deze rit.",
+  "atNextStop": "De rit eindigt al op de volgende parkeerplek.",
+  "removePoint": "Punt verwijderen",
+  "undo": "Ongedaan maken",
+  "reset": "Terug naar opname",
+  "resetHint": "Terug naar de route zoals de auto die opnam. Sla op om dat te bewaren.",
+  "save": "Opslaan",
+  "markerStart": "Begin van de rit",
+  "markerEnd": "Einde van de rit"
+}

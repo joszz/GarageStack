@@ -1,0 +1,142 @@
+{
+  "badRequest": "The request was not accepted.",
+  "unauthorized": "Your session has ended. Sign in again.",
+  "forbidden": "This is not allowed.",
+  "notFound": "That could not be found.",
+  "conflict": "That cannot be done right now.",
+  "rateLimited": "Too many requests. Wait a moment and try again.",
+  "server": "Something went wrong on the server. Try again later.",
+  "offline": "GarageStack cannot be reached. Check your connection and try again.",
+  "unknown": "Something went wrong.",
+  "codes": {
+    "dawarich": {
+      "disabled": "Dawarich is not configured on this server.",
+      "invalidTrackers": "Choose at most 10 distinct tracker identifiers, each up to 200 characters.",
+      "invalidFrom": "Choose a date between 2000 and today.",
+      "notLinked": "Save at least one linked tracker before backfilling."
+    },
+    "csrf": {
+      "originNotAllowed": "This address is not allowed. Set CORS_ORIGIN to the address you open GarageStack on."
+    },
+    "vehicle": {
+      "accountUnknown": "The car has not reported its MG account yet. Try again once it has sent data."
+    },
+    "command": {
+      "invalidValue": "The car does not accept this value.",
+      "unsupported": "This car does not support this command."
+    },
+    "maintenance": {
+      "nameRequired": "Name is required",
+      "nameTooLong": "The name can be at most 200 characters.",
+      "notesTooLong": "The notes can be at most 1000 characters.",
+      "intervalRequired": "Set at least one interval (distance or time)",
+      "intervalKmOutOfRange": "The distance interval is outside the range GarageStack accepts.",
+      "intervalMonthsOutOfRange": "The time interval must be between 1 and 120 months.",
+      "serviceDateInFuture": "The service date cannot be in the future.",
+      "odometerNegative": "The odometer reading cannot be negative.",
+      "costOutOfRange": "The cost must be between 0 and 1,000,000, in cents at most."
+    },
+    "reminder": {
+      "nameRequired": "Say what the reminder is about.",
+      "nameTooLong": "The name can be at most 200 characters.",
+      "notesTooLong": "The note can be at most 1000 characters.",
+      "dateOutOfRange": "The date must be between 2000 and 2100.",
+      "repeatOutOfRange": "The repeat must be between 1 and 120 months."
+    },
+    "climateSchedule": {
+      "limitReached": "A car can have at most 20 schedules.",
+      "nameTooLong": "The name can be at most 50 characters.",
+      "startTimeInvalid": "Choose a start time.",
+      "daysInvalid": "Choose days from Monday to Sunday.",
+      "timeZoneUnknown": "Your browser's time zone is not known to the server.",
+      "temperatureOutOfRange": "The car takes a temperature from 16 to 28 °C.",
+      "seatLevelOutOfRange": "Seat heating runs from off to high.",
+      "thresholdOutOfRange": "Outside temperatures must be between -40 and 50 °C.",
+      "conditionAlwaysTrue": "The 'colder than' temperature must be below the 'warmer than' one.",
+      "departureIncomplete": "Choose the place the car leaves from.",
+      "leadInvalid": "Start 5 to 60 minutes before leaving, in steps of 5.",
+      "placeUnknown": "That place is no longer saved for this car.",
+      "runGone": "That run has already started or was changed. The list now shows what is next.",
+      "noDeparture": "The car is not parked at a saved place it usually leaves at a set time."
+    },
+    "trip": {
+      "notesTooLong": "The notes can be at most 500 characters.",
+      "tooManyIds": "Too many trips at once. Choose a shorter period.",
+      "hiddenRequired": "Say whether the trip is hidden.",
+      "favouriteRequired": "Say whether the trip is starred.",
+      "noNextTrip": "There is no saved trip after this one to join it with yet.",
+      "unreadable": "One of the two trips cannot be read, so they cannot be joined.",
+      "pointCount": "A route needs at least 2 points, and can have at most 200 more than the car recorded.",
+      "pointInvalid": "A point is not on the map.",
+      "pointOrder": "The points must be in the order they were driven.",
+      "overlapsPrevious": "The trip cannot start before the trip before it ended.",
+      "overlapsNext": "The trip cannot end after the next trip started.",
+      "pointTooFast": "A stretch of this route would mean driving faster than 250 km/h.",
+      "changed": "This trip changed while you were editing it, for example by adding your phone's GPS. Nothing was saved. Reload the page and make the change again.",
+      "routeUnreadable": "This trip's route cannot be read, so it cannot be edited.",
+      "notJoined": "This trip was not joined, or was joined before a join could be undone.",
+      "joinUnreadable": "What this trip was joined from cannot be read, so the join cannot be undone.",
+      "unjoinOverlaps": "Another trip now runs into the time of one of the two trips, so the join cannot be undone. Change that trip first.",
+      "driverUnknown": "That driver is not one of this car's drivers. Reload the page."
+    },
+    "driver": {
+      "nameRequired": "Give the driver a name.",
+      "nameTooLong": "The name can be at most 40 characters.",
+      "nameTaken": "This car already has a driver with that name.",
+      "tooManyPhones": "A driver can carry at most 10 phones.",
+      "phoneInvalid": "One of the phones is not a valid tracker.",
+      "phoneTaken": "Another driver of this car already carries one of these phones.",
+      "limitReached": "A car can have at most 10 drivers."
+    },
+    "push": {
+      "notConfigured": "Push notifications are not set up on this server.",
+      "subscriptionInvalid": "This browser's push address was not accepted."
+    },
+    "commutePlace": {
+      "limitReached": "A car can have at most 30 places.",
+      "homeExists": "This car already has a home. To move it, edit that place.",
+      "kindRequired": "Choose home, work or another place.",
+      "invalidPosition": "Place the pin on the map.",
+      "invalidRadius": "The radius must be between 50 and 1000 metres.",
+      "labelTooLong": "The name can be at most 60 characters.",
+      "labelRequired": "Give the place a name.",
+      "purposeRequired": "Choose what trips to and from this place are for.",
+      "timeZoneUnknown": "Your browser's time zone is not known to the server.",
+      "plugInInvalid": "Choose a charge level from 10 to 100%, in steps of 10."
+    },
+    "favouriteRoute": {
+      "nameRequired": "Give the route a name.",
+      "nameTooLong": "The name can be at most 60 characters.",
+      "invalidPosition": "The route needs two ends on the map.",
+      "invalidRadius": "The radius must be between 50 and 1000 metres.",
+      "limitReached": "A car can have at most 20 favourite routes."
+    },
+    "token": {
+      "nameRequired": "Give the token a name, to know it by later.",
+      "nameTooLong": "That name is too long.",
+      "tooMany": "This account has the most tokens it can have. Revoke one first.",
+      "readOnly": "An API token can only read. Sign in to change anything.",
+      "cannotManageTokens": "API tokens are managed from a signed-in session only.",
+      "sessionOnly": "The export, the logs and the diagnostics need a signed-in session. An API token cannot read them.",
+      "noAccount": "This session names no account to make tokens for."
+    },
+    "logs": {
+      "sourceUnknown": "source must be api, worker or all.",
+      "cursorInvalid": "That place in the log files is not one an earlier page gave. Refresh to start over."
+    },
+    "rdw": {
+      "disabled": "RDW lookups are switched off on this server.",
+      "invalidPlate": "A plate is letters and digits, at most 8 without the dashes."
+    },
+    "vehicleSettings": {
+      "nameTooLong": "A name may be up to 30 characters long.",
+      "outOfRange": "A value is outside the range it may take.",
+      "tyreOrder": "The tyre pressures must run from low to good to high.",
+      "batteryOnHybrid": "A hybrid without a plug takes no battery capacity of its own.",
+      "vehicleTypeUnknown": "Choose HEV, PHEV or BEV.",
+      "bodyNotObject": "The settings could not be read.",
+      "unknownField": "One of the settings sent does not exist.",
+      "wrongType": "A setting must be a number, or empty."
+    }
+  }
+}

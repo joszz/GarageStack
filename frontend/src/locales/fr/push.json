@@ -1,0 +1,7 @@
+{
+  "permissionDenied": "Autorisation refusée, autorisez les notifications dans les réglages de votre navigateur",
+  "subscribeFailed": "Impossible de s'inscrire aux notifications push. Vérifiez que le serveur est accessible, puis réessayez.",
+  "enable": "Notifications push sur cet appareil",
+  "enableDesc": "Les alertes arrivent sous forme de notifications système, même quand GarageStack est fermé.",
+  "needsHttps": "Les notifications push exigent que GarageStack soit sur une adresse https://. Les navigateurs ne les autorisent pas sur une adresse http:// simple autre que localhost."
+}

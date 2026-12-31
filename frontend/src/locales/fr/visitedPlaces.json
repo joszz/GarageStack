@@ -1,0 +1,20 @@
+{
+  "scope": "Quels trajets comptent",
+  "all": "Tous les trajets",
+  "search": "Trouver un lieu",
+  "searchEmpty": "Aucun lieu ne correspond à la recherche.",
+  "empty": "Aucun trajet sur cette période.",
+  "back": "Tous les lieux",
+  "visits": "{n} visite | {n} visites",
+  "days": "{n} jour | {n} jours",
+  "last": "Dernier le {date}",
+  "lastAndStay": "Dernier le {date}, généralement {duration}",
+  "visitCount": "Visites",
+  "lastVisit": "Dernière visite",
+  "usualStay": "Séjour habituel",
+  "usualStayHint": "La médiane des séjours, pour qu'un séjour long ne la tire pas vers le haut. Un séjour compte quand la voiture a été vue à l'arrivée comme au départ.",
+  "stayed": "Séjour de {duration}",
+  "save": "Enregistrer comme lieu",
+  "saveHint": "Un lieu enregistré donne d'emblée un motif aux trajets ici, et peut vous notifier à l'arrivée ou au départ de la voiture.",
+  "openTrip": "Ouvrir ce trajet dans le journal des trajets"
+}

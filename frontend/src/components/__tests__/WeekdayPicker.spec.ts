@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import WeekdayPicker from '../WeekdayPicker.vue'
 import type { IsoWeekday } from '@/services/climateScheduleApi'
 

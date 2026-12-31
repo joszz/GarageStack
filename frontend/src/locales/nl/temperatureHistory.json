@@ -1,0 +1,21 @@
+{
+  "title": "Temperatuurgeschiedenis",
+  "open": "{place}: {reading}. Temperatuurgeschiedenis tonen",
+  "nowTitle": "Nu",
+  "warmerInside": "Binnen warmer dan buiten",
+  "colderInside": "Binnen kouder dan buiten",
+  "curveTitle": "Laatste {hours} uur",
+  "curveDesc": "Binnen en buiten, gemiddeld per half uur. Terwijl de auto slaapt meldt hij niets, dus de lijn loopt recht door naar de volgende meting.",
+  "curveNoData": "Geen temperaturen gemeld in de laatste {hours} uur.",
+  "monthTitle": "Laatste {days} dagen",
+  "monthDesc": "De koudste en de warmste waarde buiten van elke dag, zoals de auto die meette. In de zon ligt hij hoger dan het weerbericht.",
+  "monthNoData": "Geen buitentemperaturen gemeld in de laatste {days} dagen.",
+  "warmest": "Warmste buiten",
+  "coldest": "Koudste buiten",
+  "ice": "Ijs mogelijk ({degrees})",
+  "warmestOn": "Warmste buiten, op {date}",
+  "coldestOn": "Koudste buiten, op {date}",
+  "warmestInsideOn": "Warmste binnen, op {date}",
+  "freezingDays": "Dagen met {degrees} of kouder buiten",
+  "days": "{count} dag | {count} dagen"
+}

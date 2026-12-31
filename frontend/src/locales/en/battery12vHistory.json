@@ -1,0 +1,15 @@
+{
+  "title": "12V battery",
+  "chartDesc": "Where the 12V battery rested each day of the last month: its lowest reading with the car parked. While driving the car holds it near 14 V, so those readings are left out.",
+  "noData": "No parked 12V readings in the last month yet.",
+  "monthTitle": "Last month",
+  "lowest": "Lowest, on {date}",
+  "belowWarning": "Days below {volts}",
+  "days": "{count} day | {count} days",
+  "trend": {
+    "steady": "Holding steady",
+    "dropping": "Dropping",
+    "rising": "Rising"
+  },
+  "guide": "Parked, a healthy 12V battery rests at about 12.4 to 12.8 V; 12.2 V is about half charged and below 12.0 V is low. One cold night can take a tenth off. A battery that keeps dropping, or rests low night after night, is worth having tested."
+}

@@ -1,0 +1,16 @@
+{
+  "open": "{level} : {reading}. Afficher l'historique",
+  "nowTitle": "Maintenant",
+  "fuel": {
+    "title": "Historique du carburant",
+    "chartDesc": "Niveau moyen du réservoir par jour sur les {days} derniers jours.",
+    "noData": "Aucun niveau de carburant signalé ces {days} derniers jours.",
+    "usageDesc": "Carburant consommé par jour, d'après le compteur de l'ordinateur de bord."
+  },
+  "battery": {
+    "title": "Historique de la batterie",
+    "chartDesc": "Niveau de charge moyen de la batterie par jour sur les {days} derniers jours.",
+    "noData": "Aucun niveau de batterie signalé ces {days} derniers jours.",
+    "usageDesc": "Énergie tirée de la batterie par jour, d'après le compteur de l'ordinateur de bord, ou le niveau de la batterie pour une voiture sans compteur."
+  }
+}

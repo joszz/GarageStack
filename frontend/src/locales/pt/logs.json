@@ -1,0 +1,29 @@
+{
+  "title": "Logs",
+  "subtitle": "As entradas dos arquivos de log da API e do Worker, das mais recentes para as mais antigas, com as antigas carregando conforme você rola. Os arquivos em si ficam no servidor, um por dia.",
+  "source": "Origem",
+  "sources": {
+    "all": "Todas",
+    "api": "API",
+    "worker": "Worker"
+  },
+  "level": "Nível mínimo exibido",
+  "fromLevel": "{level} ou superior",
+  "levels": {
+    "Verbose": "Detalhado",
+    "Debug": "Depuração",
+    "Information": "Informação",
+    "Warning": "Aviso",
+    "Error": "Erro",
+    "Fatal": "Fatal"
+  },
+  "search": "Pesquisar nas entradas",
+  "searchPlaceholder": "Pesquisar",
+  "refresh": "Atualizar",
+  "live": "Ao vivo",
+  "empty": "Nenhuma entrada encontrada.",
+  "loadingOlder": "Carregando entradas mais antigas",
+  "end": "Não há entradas mais antigas nos arquivos de log.",
+  "workerMissing": "Os arquivos de log do Worker não estão visíveis aqui: defina WORKER_LOG_DIRECTORY com a pasta onde eles estão (veja CONFIGURATION.md).",
+  "exception": "Exceção"
+}

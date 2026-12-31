@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import type { ChargingNow } from '@/composables/useChargingNow'
 import ChargeOverlay from '../carDiagram/ChargeOverlay.vue'
 

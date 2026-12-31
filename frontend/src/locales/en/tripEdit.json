@@ -1,0 +1,39 @@
+{
+  "title": "Edit route",
+  "panelLabel": "Route editor",
+  "loading": "Loading the route",
+  "notFound": "This trip cannot be edited. Only saved trips can be, a few minutes after the car parks.",
+  "backToLog": "Back to the trip log",
+  "suggestion": "This trip probably started where the car was parked before it, which the car did not report. Start it there?",
+  "usePreviousStop": "Use previous parking spot",
+  "useNextStop": "Use next parking spot",
+  "distance": "Distance along the route",
+  "distanceChange": "{before} to {after}",
+  "from": "From",
+  "to": "To",
+  "odometerNote": "Editing the route changes the map and the addresses. The trip log keeps the distance the odometer counted.",
+  "modeLabel": "What to move",
+  "mode": {
+    "start": "Start",
+    "end": "End",
+    "points": "Points"
+  },
+  "hint": {
+    "start": "Tap the map where the trip started, or drag the green marker.",
+    "end": "Tap the map where the trip ended, or drag the red marker.",
+    "points": "Tap the map to add a point, or tap a point to select it."
+  },
+  "pointLimit": "This route has as many points as it can hold. Remove one to add another.",
+  "leaveConfirm": "Leave without saving? The changes to this route will be lost.",
+  "noPreviousStop": "No parking spot is known before this trip.",
+  "atPreviousStop": "The trip already starts at the previous parking spot.",
+  "noNextStop": "No parking spot is known after this trip.",
+  "atNextStop": "The trip already ends at the next parking spot.",
+  "removePoint": "Remove point",
+  "undo": "Undo",
+  "reset": "Reset to recorded",
+  "resetHint": "Back to the route as the car recorded it. Save to keep it.",
+  "save": "Save",
+  "markerStart": "Start of the trip",
+  "markerEnd": "End of the trip"
+}

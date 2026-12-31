@@ -1,0 +1,39 @@
+{
+  "title": "Modifier l'itinéraire",
+  "panelLabel": "Éditeur d'itinéraire",
+  "loading": "Chargement de l'itinéraire",
+  "notFound": "Ce trajet ne peut pas être modifié. Seuls les trajets enregistrés le peuvent, quelques minutes après le stationnement de la voiture.",
+  "backToLog": "Retour au journal des trajets",
+  "suggestion": "Ce trajet a probablement démarré là où la voiture était garée avant, ce qu'elle n'a pas signalé. Le démarrer à cet endroit ?",
+  "usePreviousStop": "Utiliser le stationnement précédent",
+  "useNextStop": "Utiliser le stationnement suivant",
+  "distance": "Distance le long de l'itinéraire",
+  "distanceChange": "{before} à {after}",
+  "from": "De",
+  "to": "À",
+  "odometerNote": "Modifier l'itinéraire change la carte et les adresses. Le journal des trajets conserve la distance comptée par le compteur kilométrique.",
+  "modeLabel": "Ce qu'il faut déplacer",
+  "mode": {
+    "start": "Départ",
+    "end": "Arrivée",
+    "points": "Points"
+  },
+  "hint": {
+    "start": "Touchez la carte là où le trajet a commencé, ou faites glisser le repère vert.",
+    "end": "Touchez la carte là où le trajet s'est terminé, ou faites glisser le repère rouge.",
+    "points": "Touchez la carte pour ajouter un point, ou touchez un point pour le sélectionner."
+  },
+  "pointLimit": "Cet itinéraire a atteint le nombre maximal de points. Supprimez-en un pour en ajouter un autre.",
+  "leaveConfirm": "Quitter sans enregistrer ? Les modifications de cet itinéraire seront perdues.",
+  "noPreviousStop": "Aucun stationnement n'est connu avant ce trajet.",
+  "atPreviousStop": "Le trajet commence déjà au stationnement précédent.",
+  "noNextStop": "Aucun stationnement n'est connu après ce trajet.",
+  "atNextStop": "Le trajet se termine déjà au stationnement suivant.",
+  "removePoint": "Supprimer le point",
+  "undo": "Annuler",
+  "reset": "Revenir à l'original",
+  "resetHint": "Retour à l'itinéraire tel que la voiture l'a enregistré. Enregistrez pour le conserver.",
+  "save": "Enregistrer",
+  "markerStart": "Départ du trajet",
+  "markerEnd": "Arrivée du trajet"
+}

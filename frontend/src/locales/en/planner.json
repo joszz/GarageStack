@@ -1,0 +1,19 @@
+{
+  "title": "Planner",
+  "subtitle": "Coming up lists what is next for the car, soonest first: each climate schedule's next run, the maintenance coming due, your reminders and the APK, with anything overdue at the top. Choose one to open it.",
+  "comingUp": "Coming up",
+  "nothingComingUp": "Nothing planned yet. Add a climate schedule, a maintenance item or a reminder, and what comes up next shows here.",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "atDistance": "At {distance}",
+  "expectedAt": "Expected, at {distance}",
+  "climate": "Climate on",
+  "apk": "APK expires",
+  "registration": "Registration",
+  "week": "The next seven days",
+  "forecastSource": "Forecast: Open-Meteo.com",
+  "coldest": "Coldest {temperature}",
+  "warmest": "Warmest {temperature}",
+  "rainChance": "{percent}% chance of rain",
+  "frost": "Freezing"
+}

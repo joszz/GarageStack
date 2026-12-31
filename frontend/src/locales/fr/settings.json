@@ -1,0 +1,289 @@
+{
+  "tabs": {
+    "label": "Catégories de réglages",
+    "general": "Général",
+    "vehicle": "Véhicule",
+    "map": "Carte",
+    "phone": "GPS du téléphone",
+    "phoneShort": "GPS",
+    "notifications": "Notifications",
+    "data": "Données et API"
+  },
+  "title": "Réglages",
+  "theme": {
+    "title": "Apparence",
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "desc": "Système suit le réglage clair ou sombre de cet appareil."
+  },
+  "phoneNavigation": {
+    "label": "Navigation sur téléphone",
+    "menu": "Bouton de menu",
+    "bar": "Barre du bas",
+    "desc": "Sur un téléphone, ouvrez le menu avec le bouton de la barre du haut, ou utilisez une barre en bas avec les pages principales et Plus. Un écran plus grand affiche toujours le menu à côté de la page."
+  },
+  "language": {
+    "title": "Langue",
+    "desc": "La langue d'affichage de GarageStack. Les notifications push utilisent la langue définie sur le serveur."
+  },
+  "cards": {
+    "fuelLevel": "Niveau de carburant",
+    "fuelRange": "Autonomie carburant",
+    "evBattery": "Batterie EV",
+    "electricRange": "Autonomie électrique",
+    "charging": "Recharge",
+    "odometer": "Kilométrage",
+    "battery12v": "Batterie 12 V",
+    "doors": "Portes",
+    "windows": "Vitres",
+    "sunRoof": "Toit ouvrant",
+    "climate": "Climatisation",
+    "hvBattery": "Batterie HT",
+    "findMyCar": "Retrouver ma voiture",
+    "lights": "Feux",
+    "efficiencyDistance": "Distance du jour",
+    "efficiencyEnergy": "Énergie du jour",
+    "efficiencyCharge": "Distance depuis la recharge",
+    "efficiencySinceCharge": "Efficacité depuis la recharge",
+    "efficiencyRatio": "Efficacité du jour",
+    "speed": "Vitesse",
+    "topSpeed": "Vitesse maximale",
+    "activeTrip": "Trajet en cours",
+    "remainingCharge": "Durée de recharge",
+    "chargingSession": "Session de recharge",
+    "batteryHeating": "Chauffage batterie",
+    "maintenance": "Entretien",
+    "rdw": "APK et rappels",
+    "climateSchedule": "Prochaine mise en route de la clim",
+    "favouriteRoutes": "Itinéraire favori"
+  },
+  "carModel": {
+    "title": "Modèle de voiture",
+    "desc": "Quelle voiture le tableau de bord et la carte dessinent.",
+    "classic": "Classique",
+    "mg4": "MG4",
+    "mg5": "MG5",
+    "hs": "MG HS",
+    "zsEv": "MG ZS EV",
+    "cyberster": "MG Cyberster"
+  },
+  "carColor": {
+    "title": "Couleur de la voiture",
+    "desc": "Comment la voiture est dessinée sur le tableau de bord et la carte.",
+    "orange": "Orange",
+    "red": "Rouge",
+    "blue": "Bleu",
+    "silver": "Argent",
+    "white": "Blanc nacré",
+    "anthracite": "Anthracite",
+    "black": "Noir",
+    "green": "Vert",
+    "custom": "Vos couleurs",
+    "primary": "Couleur principale",
+    "secondary": "Couleur secondaire"
+  },
+  "device": {
+    "title": "Cet appareil"
+  },
+  "phoneGps": {
+    "label": "Enregistrer le GPS pendant la conduite",
+    "desc": "Envoie la position de ce téléphone à GarageStack tant que l'app est ouverte à l'écran, pour combler les trous entre les positions de la voiture dans ses trajets. Uniquement quand GarageStack est au premier plan : une app de navigation par-dessus l'arrête. Les positions sont conservées 30 jours.",
+    "needsScreen": "Nécessite que l'écran reste allumé, pour que l'app reste affichée pendant la conduite.",
+    "denied": "L'accès à la localisation est bloqué pour GarageStack. Autorisez-le dans les réglages du téléphone, puis réactivez cette option.",
+    "recording": "Enregistrement de la position du téléphone."
+  },
+  "keepScreenOn": {
+    "label": "Garder l'écran allumé",
+    "desc": "Empêche l'écran de s'assombrir ou de se verrouiller tant que l'app est ouverte, pour un téléphone sur support ou une tablette au mur. Consomme plus de batterie."
+  },
+  "dashboard": {
+    "cardInfoIcons": "Afficher les icônes d'info",
+    "cardInfoIconsDesc": "Ajoute un bouton à côté du titre de chaque page, et sur chaque carte du tableau de bord et des statistiques, qui explique ce qu'elle affiche.",
+    "mapBackdrop": "Carte derrière le tableau de bord",
+    "mapBackdropDesc": "Affiche la carte de la voiture sur tout le tableau de bord, avec les cartes par-dessus et la voiture garée à la place de la carte de localisation. Les téléphones gardent la carte de localisation.",
+    "temperatures": "Températures sur le tableau de bord",
+    "temperaturesDesc": "Affiche la température intérieure et extérieure à côté de la voiture dessinée, lorsque la voiture les signale."
+  },
+  "map": {
+    "placeNames": "Afficher les noms de lieux",
+    "placeNamesDesc": "Nomme les trajets d'après les villes traversées et affiche la rue où la voiture est garée. Désactivé, les trajets sont listés par date et aucune coordonnée n'est envoyée au géocodeur.",
+    "colorful": "Cartes en couleurs",
+    "colorfulDesc": "Affiche toutes les cartes en couleurs. Désactivé, les cartes suivent le thème sombre ou clair."
+  },
+  "vehicleType": {
+    "title": "Type de véhicule",
+    "desc": "La passerelle indique {type}. Ne choisissez un autre type que si c'est faux : les cartes du tableau de bord, les notifications et les unités proposées en dépendent.",
+    "notDetected": "Pas encore détecté : la passerelle le signale une fois en marche. D'ici là, choisissez le type ici.",
+    "auto": "Auto (détecté)",
+    "hev": "HEV (hybride, sans prise)",
+    "phev": "PHEV (hybride rechargeable)",
+    "bev": "BEV (100 % électrique)"
+  },
+  "drafts": {
+    "save": "Enregistrer",
+    "undo": "Annuler les modifications",
+    "saved": "Enregistré."
+  },
+  "autoLock": {
+    "label": "Verrouiller en cas d'oubli",
+    "desc": "La voiture ne se verrouille pas toute seule quand vous vous éloignez. GarageStack la verrouille dès qu'elle s'est signalée déverrouillée pendant 5 minutes après le stationnement, avec toutes les portes, le coffre et le capot fermés. Une fois par stationnement, et une notification indique que c'est fait, ou que cela a échoué.",
+    "whenLabel": "Quand verrouiller",
+    "whenDesc": "La voiture signale l'état de ses verrous pendant environ 10 minutes après l'arrêt du moteur, puis plus rien jusqu'à son prochain réveil.",
+    "delay": "Attente après le stationnement",
+    "noDelay": "Pas d'attente supplémentaire",
+    "delayMinutes": "{n} minute | {n} minutes",
+    "delayHint": "Au-delà d'environ 10 minutes, le verrouillage se fait sur le dernier état signalé par la voiture. Si vous l'avez verrouillée vous-même entre-temps, le verrouillage ne change rien.",
+    "usePhone": "Verrouiller aussi quand mon téléphone s'éloigne",
+    "usePhoneDesc": "Verrouille dès qu'un téléphone qui était près de la voiture est plus loin que la distance ci-dessous, sans attendre 5 minutes. Tant qu'un téléphone est près de la voiture (à moins de 30 m), elle ne se verrouille pas, pour que vous ne soyez pas enfermé à bord ; un téléphone n'est plus pris en compte s'il n'envoie aucune position pendant 15 minutes via Dawarich, ou 3 minutes depuis l'app. Nécessite le GPS du téléphone depuis l'app (ouverte à l'écran) ou un traceur Dawarich lié à cette voiture.",
+    "phoneDistance": "Distance de la voiture",
+    "trigger": {
+      "polls": "la voiture a continué de se signaler déverrouillée",
+      "phone": "votre téléphone s'en est éloigné"
+    },
+    "lastRun": {
+      "locked": "Dernier verrouillage le {time}, car {how}.",
+      "failed": "Tentative de verrouillage le {time}, car {how}, mais la voiture a refusé.",
+      "noAnswer": "Tentative de verrouillage le {time}, car {how}, mais la voiture n'a pas répondu."
+    }
+  },
+  "vehicleSettings": {
+    "title": "Réglages de {car}",
+    "desc": "Le nom de cette voiture dans l'application, et la capacité de batterie, les pressions de pneus, les seuils d'alerte et la durée de climatisation propres à cette voiture. Laissez un champ vide pour la valeur par défaut, affichée en grisé. Les couleurs du tableau de bord et les notifications s'y conforment.",
+    "noDefault": "Non défini",
+    "fields": {
+      "name": "Nom",
+      "hvBatteryCapacityKwh": "Capacité de la batterie (kWh)",
+      "tyreLowBar": "Pression des pneus basse ({unit})",
+      "tyreGoodBar": "Bonne pression des pneus ({unit})",
+      "tyreHighBar": "Pression des pneus élevée ({unit})",
+      "tyreDropBar": "Marge de crevaison lente ({unit})",
+      "auxBatteryLowVolt": "Batterie 12 V faible (V)",
+      "lowFuelPercent": "Carburant bas (%)",
+      "lowEvPercent": "Charge faible (%)",
+      "climateRunMinutes": "Durée de la clim (minutes)"
+    }
+  },
+  "licensePlate": {
+    "title": "Plaque d'immatriculation",
+    "desc": "La plaque néerlandaise de la voiture, pour la date d'APK, les rappels et l'assurance connus du RDW. Seule la plaque est envoyée au RDW.",
+    "label": "Plaque d'immatriculation",
+    "placeholder": "AB-123-C",
+    "clear": "Retirer"
+  },
+  "powerTailgate": {
+    "label": "Hayon électrique",
+    "desc": "Activez cette option si le coffre de la voiture s'ouvre et se ferme tout seul. La carte Portes peut alors l'ouvrir et le fermer, au lieu de seulement le déverrouiller. Elle est activée par défaut quand la voiture signale un hayon électrique. Une voiture sans hayon électrique refuse la commande."
+  },
+  "steeringWheelHeating": {
+    "label": "Volant chauffant",
+    "desc": "Désactivez cette option si la voiture n'a pas de volant chauffant, ou si MG ne permet pas de l'activer à distance. Les commandes de climatisation n'affichent alors plus son interrupteur. Elle est activée par défaut, sauf si la voiture signale qu'elle n'en a pas. Une voiture qui n'en a pas refuse la commande."
+  },
+  "sunroof": {
+    "label": "Toit ouvrant",
+    "desc": "Activez cette option si la voiture a un toit ouvrant ou un toit vitré. La voiture est alors dessinée avec, et la carte Toit ouvrant peut indiquer s'il est ouvert. Activé par défaut, sauf si la voiture indique n'en pas avoir."
+  },
+  "commutePlaces": {
+    "title": "Lieux",
+    "desc": "Enregistrez le domicile, le travail et les autres lieux où vous allez souvent. Les trajets entre domicile et travail sont marqués comme trajets domicile-travail, un trajet vers ou depuis un autre lieu prend le motif que vous choisissez pour lui, et un lieu peut vous notifier quand la voiture arrive ou part. Dans le journal des trajets, le départ ou l'arrivée d'un trajet peut aussi être enregistré comme lieu.",
+    "edit": "Modifier les lieux"
+  },
+  "units": {
+    "title": "Langue, région et unités",
+    "auto": "Automatique : {value}",
+    "region": "Région",
+    "regionDesc": "Définit l'ordre des dates, ainsi que l'horloge et les unités laissées en automatique.",
+    "clock": "Horloge",
+    "clockDesc": "Comment les heures sont écrites.",
+    "currency": "Devise",
+    "currencyDesc": "La devise d'affichage des coûts d'entretien. La changer modifie l'étiquette des montants, sans les convertir.",
+    "clockOptions": {
+      "h23": "24 heures ({example})",
+      "h12": "12 heures ({example})"
+    },
+    "distance": "Distance et vitesse",
+    "distanceDesc": "Utilisé pour les distances, le compteur kilométrique et la vitesse.",
+    "energyConsumption": "Consommation d'énergie",
+    "energyConsumptionDesc": "Utilisé pour les valeurs d'efficacité.",
+    "temperature": "Température",
+    "temperatureDesc": "Utilisé pour la climatisation et ses programmations.",
+    "pressure": "Pression des pneus",
+    "pressureDesc": "Utilisé pour les relevés des pneus et leurs seuils d'alerte.",
+    "fuelConsumption": "Consommation de carburant",
+    "fuelConsumptionDesc": "Utilisé pour la consommation de carburant. Le carburant utilisé est compté dans le même gallon.",
+    "options": {
+      "km": "Kilomètres (km, km/h)",
+      "mi": "Miles (mi, mph)",
+      "whPerKm": "Wh/km",
+      "whPerMi": "Wh/mi",
+      "kwhPer100Km": "kWh/100 km",
+      "kwhPer100Mi": "kWh/100 mi",
+      "kmPerKwh": "km/kWh",
+      "miPerKwh": "mi/kWh",
+      "celsius": "Celsius (°C)",
+      "fahrenheit": "Fahrenheit (°F)",
+      "bar": "bar",
+      "psi": "psi",
+      "kpa": "kPa",
+      "l100km": "L/100 km",
+      "mpgUk": "mpg (gallon britannique)",
+      "mpgUs": "mpg (gallon américain)"
+    }
+  },
+  "apiTokens": {
+    "title": "Jetons d'API",
+    "desc": "Permettez à un script, un tableau de bord ou une montre de lire les données de GarageStack sans connexion. Un jeton agit comme votre compte et ne peut que lire : il ne peut ni envoyer de commandes ni rien modifier. Envoyez-le dans l'en-tête \"Authorization: Bearer\" suivi du jeton.",
+    "nameLabel": "Nom du jeton",
+    "namePlaceholder": "Nom, ex. Home Assistant",
+    "create": "Créer un jeton",
+    "copyNow": "Copiez ce jeton maintenant : il ne sera plus affiché.",
+    "newToken": "Nouveau jeton d'API",
+    "none": "Aucun jeton pour l'instant.",
+    "createdAt": "créé le {date}",
+    "lastUsed": "dernière utilisation le {date}",
+    "neverUsed": "jamais utilisé",
+    "revoke": "Révoquer",
+    "confirmRevoke": "Révoquer ?",
+    "revokeNamed": "Révoquer {name}",
+    "confirmRevokeNamed": "Révoquer {name} ? Appuyez à nouveau pour confirmer",
+    "reference": "Référence de l'API",
+    "mcpDesc": "Un assistant IA, comme Open WebUI sur un modèle local ou Claude Code, peut répondre à des questions sur la voiture via le serveur MCP de GarageStack : donnez-lui cette adresse et un jeton. Il lit les trajets avec leurs itinéraires et leurs positions, pensez donc à l'endroit où tourne le modèle.",
+    "mcpHelp": "Comment le configurer",
+    "mcpAddress": "Adresse du serveur MCP"
+  },
+  "calendarFeed": {
+    "title": "Flux de calendrier",
+    "desc": "Abonnez-vous à la date d'expiration de l'APK, aux échéances d'entretien, à vos rappels et aux deux prochaines semaines de climatisation programmée dans n'importe quelle application de calendrier. Le lien ouvre ce calendrier et rien d'autre, mais toute personne qui le détient peut lire ces dates.",
+    "create": "Créer un lien de calendrier",
+    "copyNow": "Copiez ce lien maintenant : il ne sera plus affiché. Votre application de calendrier le récupère d'elle-même toutes les quelques heures.",
+    "link": "Lien du calendrier",
+    "subscribe": "Ajouter au calendrier",
+    "active": "Un lien de calendrier est actif",
+    "createdAt": "créé le {date}",
+    "lastUsed": "dernière récupération le {date}",
+    "neverUsed": "pas encore récupéré",
+    "replace": "Nouveau lien",
+    "confirmReplace": "Remplacer ?",
+    "replaceHint": "L'ancien lien cesse de fonctionner.",
+    "stop": "Arrêter",
+    "confirmStop": "Arrêter ?"
+  },
+  "export": {
+    "title": "Vos données",
+    "desc": "Tout ce que GarageStack conserve, dans un zip : par voiture ses trajets, entretiens, rappels, programmations, lieux et chaque relevé de télémétrie, ainsi que vos notifications et vos réglages. La télémétrie est fournie dans un fichier CSV qu'un tableur ouvre, le reste en JSON. Un grand historique prend un moment à rassembler.",
+    "download": "Tout télécharger"
+  },
+  "tripLogExport": {
+    "title": "Journal des trajets",
+    "desc": "Un mois ou une année de trajets sous forme de tableur, avec les adresses et les relevés du compteur kilométrique de chaque trajet, dans les colonnes d'une rittenregistratie néerlandaise. Les trajets masqués sont exclus. Les adresses pas encore recherchées le sont d'abord, ce qui peut prendre du temps pour une année entière. Le journal n'est complet que dans la mesure de ce que la voiture a signalé : vérifiez-le avant de vous y fier.",
+    "download": "Télécharger le CSV",
+    "lookingUp": "Recherche des adresses : {n} trajet restant | Recherche des adresses : {n} trajets restants",
+    "empty": "Aucun trajet sur cette période."
+  },
+  "diagnostics": {
+    "title": "Diagnostic",
+    "desc": "Pour un rapport de bug : la version, les composants activés et en bonne santé, par voiture son modèle et son type, les relevés des 7 derniers jours, et les avertissements et erreurs des 7 derniers jours dans les journaux. Les VIN, plaques d'immatriculation, positions, adresses e-mail et IP et adresses web sont retirés, et les trajets, lieux et réglages sont exclus. Relisez-le avant de le partager.",
+    "download": "Télécharger le diagnostic"
+  }
+}

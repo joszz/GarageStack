@@ -1,0 +1,19 @@
+{
+  "title": "Planificador",
+  "subtitle": "Próximamente lista lo que sigue para el coche, primero lo más próximo: la próxima ejecución de cada clima programado, el mantenimiento que está por vencer, tus recordatorios y el APK, con lo que esté atrasado arriba. Elige uno para abrirlo.",
+  "comingUp": "Próximamente",
+  "nothingComingUp": "Aún no hay nada planificado. Añade un clima programado, un elemento de mantenimiento o un recordatorio, y lo que venga después aparecerá aquí.",
+  "today": "Hoy",
+  "tomorrow": "Mañana",
+  "atDistance": "A los {distance}",
+  "expectedAt": "Esperado, a los {distance}",
+  "climate": "Climatización encendida",
+  "apk": "Vence la ITV",
+  "registration": "Matriculación",
+  "week": "Los próximos siete días",
+  "forecastSource": "Pronóstico: Open-Meteo.com",
+  "coldest": "Más frío {temperature}",
+  "warmest": "Más cálido {temperature}",
+  "rainChance": "{percent}% de probabilidad de lluvia",
+  "frost": "Helada"
+}

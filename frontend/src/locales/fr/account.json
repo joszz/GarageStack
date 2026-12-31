@@ -1,0 +1,38 @@
+{
+  "title": "Compte",
+  "open": "Compte de {name}",
+  "sessionSection": "Session",
+  "signInMethod": "Connecté avec",
+  "methodPassword": "Mot de passe",
+  "methodProvider": "Authentification unique",
+  "sessionEnds": "Fin de la session",
+  "signOutOthersHint": "Chaque appareil a sa propre session. Déconnecter les autres appareils met fin à toutes les sessions de ce compte, sauf celle-ci. Les jetons d'API et les flux de calendrier ne sont pas des sessions et continuent de fonctionner.",
+  "signOutOthers": "Déconnecter les autres appareils",
+  "confirmSignOutOthers": "Déconnecter les autres ?",
+  "othersSignedOut": "Tous les autres appareils sont déconnectés.",
+  "signOutOthersFailed": "Impossible de déconnecter les autres appareils. Réessayez.",
+  "securitySection": "Sécurité",
+  "notices": {
+    "sharedMgPassword": "La connexion utilise le mot de passe de votre compte MG, car AUTH_PASSWORD n'est pas défini. Quiconque le découvre a aussi accès à votre compte MG, et donc à la voiture. Définissez AUTH_USERNAME et AUTH_PASSWORD pour une connexion dédiée.",
+    "oidcOpenAccess": "Tout compte accepté par votre fournisseur d'identité peut se connecter et contrôler la voiture. Restreignez l'accès chez le fournisseur, ou définissez OIDC_ALLOWED_GROUPS ou OIDC_ALLOWED_EMAILS.",
+    "passwordLoginAlongsideOidc": "La connexion par mot de passe intégrée est activée en plus de l'authentification unique : une seconde porte d'entrée que votre fournisseur ne connaît pas. Donnez-lui un mot de passe fort et dédié, ou désactivez-la."
+  },
+  "noticesHelp": "Comment configurer la connexion",
+  "avatarColor": "Couleur de l'avatar",
+  "avatarColorDesc": "Comment vos initiales sont dessinées dans le menu.",
+  "customColor": "Couleur",
+  "accessSection": "Accès pour les applications",
+  "accessHint": "Les jetons d'API permettent à des scripts et des tableaux de bord de lire vos données, et un flux de calendrier affiche les échéances dans une application de calendrier.",
+  "manageAccess": "Gérer les jetons et les flux de calendrier",
+  "colors": {
+    "auto": "Automatique",
+    "blue": "Bleu",
+    "teal": "Turquoise",
+    "green": "Vert",
+    "orange": "Orange",
+    "red": "Rouge",
+    "pink": "Rose",
+    "purple": "Violet",
+    "custom": "Votre couleur"
+  }
+}

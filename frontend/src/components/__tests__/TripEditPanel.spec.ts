@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import TripEditPanel from '../TripEditPanel.vue'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import type { TripEditMode } from '@/composables/useTripEditor'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })

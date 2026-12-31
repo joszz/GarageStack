@@ -1,0 +1,62 @@
+{
+  "runs": "{n} vez | {n} veces",
+  "typical": "Normalmente",
+  "typicalHint": "El trayecto del medio: uno atascado en un embotellamiento no lo mueve.",
+  "usually": "Normalmente {distance}",
+  "fastest": "Más rápido",
+  "slowest": "Más lento",
+  "distance": "Distancia",
+  "consumption": "Consumo",
+  "consumptionHint": "Sobre los trayectos de los que el coche informó su consumo.",
+  "bothWays": "Ida y vuelta",
+  "oneWay": "Solo ida",
+  "lastDriven": "Último trayecto {date}",
+  "noRuns": "Aún no hay trayectos entre estos dos extremos. Aparecerán aquí cuando el coche los recorra, o con un radio mayor.",
+  "edit": "Editar ruta",
+  "save": "Guardar como ruta",
+  "saveHint": "Guarda dónde empezó y terminó este trayecto, para comparar cada viaje entre ellos.",
+  "runOf": "Ruta: {name}",
+  "runOfHint": "Este trayecto es parte de una ruta favorita. Cámbiale el nombre o el radio, o elimínala.",
+  "defaultName": "{from} a {to}",
+  "chart": {
+    "duration": "Tiempo por trayecto",
+    "consumption": "Consumo por trayecto"
+  },
+  "form": {
+    "saveTitle": "Guardar como ruta",
+    "editTitle": "Editar ruta",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. Casa a la oficina",
+    "nameRequired": "Ponle un nombre a la ruta.",
+    "radius": "Radio",
+    "radiusHint": "A qué distancia de cada extremo puede empezar o terminar un trayecto y seguir contando.",
+    "bothWaysDesc": "La vuelta también cuenta.",
+    "notify": "Avisar al terminar",
+    "notifyDesc": "Un aviso tras cada trayecto, con lo que tardó frente a lo habitual.",
+    "remove": "Eliminar",
+    "confirmRemove": "¿Eliminar?",
+    "removeHint": "Los trayectos siguen en el registro.",
+    "save": "Guardar"
+  },
+  "card": {
+    "none": "Aún no hay rutas",
+    "add": "Guarda una desde un trayecto del registro",
+    "range": {
+      "covers": "La autonomía alcanza",
+      "chargeFirst": "Carga primero",
+      "needsFuel": "Necesita combustible también",
+      "refuelFirst": "Reposta primero"
+    }
+  },
+  "filter": {
+    "label": "Ruta favorita",
+    "all": "Todos los trayectos",
+    "tripLogDesc": "Muestra solo los trayectos de una ruta favorita. Los totales siguen contando todos.",
+    "mapDesc": "Dibuja solo los trayectos de una ruta favorita.",
+    "empty": "Ningún trayecto de esta ruta en este período."
+  },
+  "summary": {
+    "title": "Ruta favorita",
+    "open": "Sus cifras y el tiempo de cada trayecto"
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createI18n } from 'vue-i18n'
-import en from '@/locales/en.json'
+import en from '@/locales/en'
 import { gatewayLabel } from '@/utils/gatewayLabel'
 
 const { global: i18n } = createI18n({ legacy: false, locale: 'en', messages: { en } })
