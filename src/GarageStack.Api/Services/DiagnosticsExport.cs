@@ -53,12 +53,33 @@ internal sealed class DiagnosticsExport(
     internal static readonly IReadOnlyList<PropertyInfo> TelemetryColumns =
         [.. ZipExport.TelemetryColumns.Where(c => !LocationColumns.Contains(c.Name))];
 
+    /// <summary>
+    /// The column that says whether a row came with a position, without saying which: "new" for one
+    /// that differs from the row before that had one, "same" for a repeat, empty for none. A trip
+    /// drawn as a straight line is a car that sent none, or the same one, while it drove.
+    /// </summary>
+    internal const string PositionColumn = "Position";
+
+    // Remembers the last position, so one per car, called for each row in order. A row counts as
+    // the trips count it (GetGpsFixesAsync): with both a latitude and a longitude.
+    private static Func<TelemetrySnapshot, object?> PositionOf()
+    {
+        (double, double)? last = null;
+        return row =>
+        {
+            if (row is not { Latitude: { } latitude, Longitude: { } longitude }) return null;
+            var isNew = last != (latitude, longitude);
+            last = (latitude, longitude);
+            return isNew ? "new" : "same";
+        };
+    }
+
     /// <summary>Writes the zip to <paramref name="target"/>, which stays open.</summary>
     public async Task WriteAsync(Stream target, CancellationToken ct)
     {
         using var zip = new ZipArchive(target, ZipArchiveMode.Create, leaveOpen: true);
         var cars = (await vehicles.GetAllAsync(ct)).OrderBy(c => c.Id).ToList();
-        var redaction = new DiagnosticsRedaction(cars.Select(c => (c.Vin, c.LicensePlate)));
+        var redaction = new DiagnosticsRedaction(cars.Select(c => (c.Vin, c.LicensePlate, c.SaicUser)));
         var now = clock.GetUtcNow();
         var since = now - Window;
         var report = await health.CheckHealthAsync(ct);
@@ -91,10 +112,10 @@ internal sealed class DiagnosticsExport(
             {
                 ["diagnostics.json"] = "This file: the version, the platform, which optional parts are switched on, the health checks and whether the gateway is signed in to the MG account",
                 ["cars/car-{n}/car.json"] = "What GarageStack knows about the car: model, series, detected drivetrain, the battery size set for it and the configuration codes the gateway reported",
-                ["cars/car-{n}/telemetry.csv"] = $"Every telemetry row of the last {Window.TotalDays:0} days, oldest first, without the position, elevation, speed and heading",
+                ["cars/car-{n}/telemetry.csv"] = $"Every telemetry row of the last {Window.TotalDays:0} days, oldest first, without the elevation, speed and heading; {PositionColumn} says only whether the row came with a position: new, same (as the last one) or empty (none)",
                 ["logs.txt"] = $"Warnings and errors of the API and the Worker from the last {Window.TotalDays:0} days, oldest first",
             },
-            removed = "VINs (each car is car-1, car-2, ...), licence plates, the MG account, email and IP addresses, the host and query of URLs, host names before a port, the name and groups of a single sign-in, the account name in file paths, anything that looks like a coordinate and the map tiles the logs name. Trips, places, notifications and settings are not included.",
+            removed = "VINs (each car is car-1, car-2, ...), licence plates, the MG account, the names of API tokens, email and IP addresses, the host and query of URLs, host names before a port, the name and groups of a single sign-in, the account name in file paths, anything that looks like a coordinate and the map tiles and areas the logs name. Trips, places, notifications and settings are not included.",
         }, ct);
 
         for (var i = 0; i < cars.Count; i++)
@@ -131,7 +152,8 @@ internal sealed class DiagnosticsExport(
                 car.TelemetryCompactedUntil,
             }, ct);
             await ZipExport.WriteCsvAsync(
-                zip, $"{folder}/telemetry.csv", TelemetryColumns, telemetry.StreamAllAsync(car.Id, since.UtcDateTime, ct), ct);
+                zip, $"{folder}/telemetry.csv", TelemetryColumns, telemetry.StreamAllAsync(car.Id, since.UtcDateTime, ct), ct,
+                (PositionColumn, PositionOf()));
         }
 
         await ZipExport.WriteTextAsync(zip, "logs.txt", ReadLogs(since).Select(e => Line(e, redaction)), ct);

@@ -7,7 +7,7 @@ public class DiagnosticsRedactionTests
     private const string FirstVin = "FAKEVN00000000001";
     private const string SecondVin = "FAKEVN00000000002";
 
-    private static readonly DiagnosticsRedaction Redaction = new([(FirstVin, "ZZ-123-Z"), (SecondVin, null)]);
+    private static readonly DiagnosticsRedaction Redaction = new([(FirstVin, "ZZ-123-Z", "+440000000000"), (SecondVin, null, null)]);
 
     [Fact]
     public void Scrub_NamesEachKnownCarByItsPlaceInTheList()
@@ -29,7 +29,7 @@ public class DiagnosticsRedactionTests
     [Fact]
     public void Scrub_ShortenedVinOfTwoCarsAlike_SaysNotWhichOne()
     {
-        var alike = new DiagnosticsRedaction([("FAKEVNA0000000001", null), ("FAKEVNB0000000001", null)]);
+        var alike = new DiagnosticsRedaction([("FAKEVNA0000000001", null, null), ("FAKEVNB0000000001", null, null)]);
 
         Assert.Equal("car-? parked", alike.Scrub("***0001 parked"));
     }
@@ -63,6 +63,13 @@ public class DiagnosticsRedactionTests
         Assert.Equal(
             "Message on saic/[account]/vehicles/car-1/drivetrain/soc",
             Redaction.Scrub($"Message on saic/user@example.com/vehicles/{FirstVin}/drivetrain/soc"));
+    }
+
+    // An MG account can be a phone number, which no rule for email addresses finds.
+    [Fact]
+    public void Scrub_ReplacesTheKnownMgAccount()
+    {
+        Assert.Equal("Account [account] is locked", Redaction.Scrub("Account +440000000000 is locked"));
     }
 
     [Theory]
@@ -164,6 +171,70 @@ public class DiagnosticsRedactionTests
         Assert.Equal(expected, Redaction.Scrub(text));
     }
 
+    // The end of a sentence is not part of the number.
+    [Theory]
+    [InlineData("Refused by 192.0.2.15.", "Refused by [ip].")]
+    [InlineData("Last seen at 52.3702157.", "Last seen at [coord].")]
+    public void Scrub_ReplacesAnAddressOrPositionAtTheEndOfASentence(string text, string expected)
+    {
+        Assert.Equal(expected, Redaction.Scrub(text));
+    }
+
+    // How .NET writes the address of a connection that failed on looking up its name.
+    [Fact]
+    public void Scrub_ReplacesTheHostOfADnsEndPoint()
+    {
+        var endPoint = new System.Net.DnsEndPoint("mqtt.example.org", 1883);
+
+        Assert.Equal(
+            "Name or service not known Unspecified/[host]:1883",
+            Redaction.Scrub($"Name or service not known {endPoint}"));
+    }
+
+    // Rounded to a tenth of a degree, so they do not look like a position, yet they lie around the car.
+    [Fact]
+    public void Scrub_ReplacesTheBoundsOfAMapArea()
+    {
+        Assert.Equal(
+            "hit the 5000-row cap for source=osm poiType=parking bounds=[tile]-[tile]",
+            Redaction.Scrub("hit the 5000-row cap for source=osm poiType=parking bounds=(52.3,-4.8)-(52.5,5)"));
+    }
+
+    // A zoom 14 tile is about two kilometres wide.
+    [Theory]
+    [InlineData(
+        "AJAXError: Failed to fetch (0): https://tiles.example.org/planet/20261216_001001_pt/14/8415/5384.pbf",
+        "AJAXError: Failed to fetch (0): https://[host]/planet/20261216_001001_pt/[tile].pbf")]
+    [InlineData("https://tile.example.org/14/8415/5384.png failed", "https://[host]/[tile].png failed")]
+    public void Scrub_ReplacesTheTileInAMapAddress(string text, string expected)
+    {
+        Assert.Equal(expected, Redaction.Scrub(text));
+    }
+
+    // Whoever made the token named it, often after a person or their phone.
+    [Fact]
+    public void Scrub_ReplacesTheNameOfAnApiToken()
+    {
+        Assert.Equal(
+            "MCP tool get_trips for token [token] failed after 12 ms",
+            Redaction.Scrub("MCP tool get_trips for token Jane's laptop failed after 12 ms"));
+    }
+
+    [Theory]
+    [InlineData(
+        "OIDC sign-in denied for Jane Doe (Janie): email is not in OIDC_ALLOWED_EMAILS",
+        "OIDC sign-in denied for [user]: email is not in OIDC_ALLOWED_EMAILS")]
+    [InlineData(
+        "OIDC sign-in denied for Dr: Jane Doe: no 'groups' claim was returned by the provider (OIDC_ALLOWED_GROUPS requires one)",
+        "OIDC sign-in denied for [user]: no 'groups' claim was returned by the provider (OIDC_ALLOWED_GROUPS requires one)")]
+    [InlineData(
+        "OIDC sign-in denied for Jane Doe: groups [[doe] family, admins] do not match OIDC_ALLOWED_GROUPS",
+        "OIDC sign-in denied for [user]: groups [groups] do not match OIDC_ALLOWED_GROUPS")]
+    public void Scrub_ReplacesTheWholeSignInName_WhateverIsInIt(string text, string expected)
+    {
+        Assert.Equal(expected, Redaction.Scrub(text));
+    }
+
     // What a bug report is about stays readable: times, versions, ordinary numbers.
     [Theory]
     [InlineData("Gateway quiet since 10:30:38, retrying in 00:05:00")]
@@ -173,6 +244,7 @@ public class DiagnosticsRedactionTests
     [InlineData("HTTP GET /api/settings responded 500 in 1.0346 ms")]
     [InlineData(@"at GarageStack.Api.Services.PoiService.GetAsync() in /src/PoiService.cs:line 31")]
     [InlineData("Column \"Cost\" has type numeric(10,2)")]
+    [InlineData("HTTP DELETE /api/vehicles/car-1/maintenance/12/log/3 responded 500")]
     public void Scrub_LeavesTextWithoutIdentifiersAlone(string text)
     {
         Assert.Equal(text, Redaction.Scrub(text));

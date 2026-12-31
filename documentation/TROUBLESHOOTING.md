@@ -56,7 +56,7 @@ The energy used, the consumption and the kWh charged are off by the same part, w
 
 ## Asking for help
 
-Open an issue with the **Bug report** form on GitHub, and attach the diagnostics file: **Settings > Data & API > Diagnostics**. It holds the version, which parts are on and healthy, per car its model and type, the last 7 days of readings, and the warnings and errors of the last 7 days from the logs. VINs, licence plates, positions, email and IP addresses and web addresses are taken out. Look it over before you share it.
+Open an issue with the **Bug report** form on GitHub, and attach the diagnostics file: **Settings > Data & API > Diagnostics**. It holds the version, which parts are on and healthy, per car its model and type, the last 7 days of readings, and the warnings and errors of the last 7 days from the logs. VINs, licence plates, positions, email and IP addresses and web addresses are taken out; of a position it says only whether a reading came with one. Look it over before you share it.
 
 Download it soon after the problem: it covers the last 7 days only.
 
