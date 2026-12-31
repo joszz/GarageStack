@@ -148,6 +148,10 @@ The Api publishes these every five minutes, and as soon as one changes, on the c
 
 Each reads its value from one retained JSON message, `garagestack/<VIN>/state`, so an automation can also use the whole object. The Homepage widget serves the same values (see [`WIDGET.md`](WIDGET.md)).
 
+## GarageStack's notifications
+
+GarageStack can send its notifications to Home Assistant too, for an automation to act on: a car left unlocked, a charge that stopped, a soft tyre. That is a [webhook](WEBHOOKS.md#home-assistant), and works apart from the broker.
+
 ## Reading GarageStack with an API token
 
 (For an AI assistant rather than a sensor, see [`MCP.md`](MCP.md). Home Assistant's own *Model Context Protocol Client* integration cannot use it: it signs in with OAuth only, and GarageStack takes a token.)

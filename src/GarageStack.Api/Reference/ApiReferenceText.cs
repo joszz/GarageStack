@@ -15,8 +15,8 @@ internal static class ApiReferenceText
         - **On this page**, *Test Request* sends the request as you, with the session of the browser
           you signed in with. It is the real thing: a command goes to the car, a delete deletes.
         - **From a script**, make a read-only token under *Settings, API tokens* and send it as
-          `Authorization: Bearer gs_...`. A token only reads (GET), and never the export, the logs
-          or the tokens themselves: every endpoint it can call carries a *Read-only token* badge.
+          `Authorization: Bearer gs_...`. A token only reads (GET), and never the export, the logs,
+          the webhooks or the tokens themselves: every endpoint it can call carries a *Read-only token* badge.
         - **The Homepage widget** sends the `X-Widget-Key` header (WIDGET_API_KEY) instead.
 
         ## Answers
@@ -97,6 +97,7 @@ internal static class ApiReferenceText
         ["Push Notifications"] = "Browser push subscriptions (Web Push).",
         ["Settings"] = "The signed-in account's settings, kept per section so they follow it to every device.",
         ["API tokens"] = "Read-only tokens for scripts. Made and revoked from a signed-in session only.",
+        ["Webhooks"] = "The addresses every notification is sent to, for Home Assistant, Node-RED or a script. One list for the whole installation, managed from a signed-in session only.",
         ["Export"] = "Everything GarageStack keeps, as one zip.",
         ["Logs"] = "The API's and the Worker's log entries, as the log viewer pages through them.",
         ["Updates"] = "Whether a newer GarageStack release is out, and what changed in it. Asked of GitHub once a day, unless UPDATE_CHECK_ENABLED is false.",

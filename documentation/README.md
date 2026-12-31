@@ -32,6 +32,7 @@ New here? Start with [Installing GarageStack](INSTALLATION.md).
 | Guide | What is in it |
 | --- | --- |
 | [Home Assistant](HOME_ASSISTANT.md) | The car in Home Assistant, through MQTT or an API token |
+| [Webhooks](WEBHOOKS.md) | Every notification to Home Assistant, Node-RED or a script of your own |
 | [Homepage widget](WIDGET.md) | The car on your gethomepage.dev dashboard |
 | [The API](API.md) | Read-only tokens and the API reference, for scripts and integrations |
 | [AI assistants](MCP.md) | Let an assistant answer questions about the car |

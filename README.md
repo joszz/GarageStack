@@ -44,7 +44,7 @@ Each links to a guide with the details.
 **Around it**
 
 - **[An app on every device](documentation/features/APP_AND_SETTINGS.md)**: installable, works without a connection, in six languages and your own units.
-- **Your homelab**: [Home Assistant](documentation/HOME_ASSISTANT.md), a [Homepage widget](documentation/WIDGET.md), [single sign-on](documentation/AUTHENTICATION.md), a [read-only API](documentation/API.md) and [AI assistants](documentation/MCP.md).
+- **Your homelab**: [Home Assistant](documentation/HOME_ASSISTANT.md), [webhooks](documentation/WEBHOOKS.md), a [Homepage widget](documentation/WIDGET.md), [single sign-on](documentation/AUTHENTICATION.md), a [read-only API](documentation/API.md) and [AI assistants](documentation/MCP.md).
 
 ## Screenshots
 

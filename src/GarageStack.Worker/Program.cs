@@ -31,7 +31,12 @@ try
     builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection(MqttOptions.SectionName));
     builder.Services.AddVehicleDefaults(builder.Configuration);
     builder.Services.AddSingleton(VapidOptions.From(builder.Configuration));
+    // Every notification goes to the bell, and from there to each channel that is set up.
     builder.Services.AddSingleton<IPushSender, PushSenderService>();
+    builder.Services.AddSingleton<INotificationChannel, WebPushChannel>();
+    builder.Services.AddSingleton<WebhookChannel>();
+    builder.Services.AddSingleton<INotificationChannel>(sp => sp.GetRequiredService<WebhookChannel>());
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<WebhookChannel>());
     builder.Services.AddSingleton<MqttConnectionState>();
     builder.Services.AddSingleton<GatewaySignInState>();
     builder.Services.AddHostedService<MqttConsumerService>();

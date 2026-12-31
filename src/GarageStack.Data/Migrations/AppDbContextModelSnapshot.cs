@@ -17,13 +17,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225232436_AddClimateScheduleSkip";
+    public override string LastMigrationId => "20261231150247_AddWebhooks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1595,6 +1595,52 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("LogItemId");
 
                 b.ToTable("VehicleTyres");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.Webhook", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.PrimitiveCollection<List<string>>("Categories")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text[]")
+                    .HasDefaultValueSql("'{}'::text[]");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("LastAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("LastDelivered")
+                    .HasColumnType("boolean");
+
+                b.Property<int?>("LastStatusCode")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Secret")
+                    .IsRequired()
+                    .HasMaxLength(49)
+                    .HasColumnType("character varying(49)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Webhooks");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.AutoLockRule", b =>

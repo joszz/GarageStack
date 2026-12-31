@@ -1,9 +1,9 @@
 namespace GarageStack.Core.Interfaces;
 
 /// <summary>
-/// Delivers a notification to every subscribed browser (Web Push/VAPID) and persists an
-/// <c>AppNotification</c> row so it also appears in the in-app bell, regardless of whether
-/// push is configured or delivery succeeds. The <c>category</c> argument is used by callers'
+/// Persists a notification as an <c>AppNotification</c> row, for the in-app bell, and hands it to
+/// every way out: the subscribed browsers (Web Push/VAPID) and the webhooks. The row is there
+/// whether or not either is set up or delivery succeeds. The <c>category</c> argument is used by callers'
 /// own cooldown logic (see <c>NotificationCooldownGate</c>) to dedupe repeated alerts for the
 /// same condition; <c>vehicleId</c> scopes an alert to one vehicle.
 /// </summary>

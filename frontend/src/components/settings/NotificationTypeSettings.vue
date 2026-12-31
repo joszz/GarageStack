@@ -13,6 +13,7 @@ import {
   isPerCarCategory,
   NOTIFICATION_CATEGORY_IDS,
   notificationCategoryIdsFor,
+  notificationLabelKey,
   type NotificationCategoryId,
   WEATHER_CATEGORY_IDS,
 } from '@/utils/notificationCategories'
@@ -36,43 +37,6 @@ const {
 // Browsers only offer push (and the service worker behind it) to secure pages: https, or
 // localhost. On a plain-HTTP LAN address the switch would simply be missing, so say why instead.
 const needsHttps = !pushSupported && !window.isSecureContext
-
-const NOTIFICATION_CATEGORY_LABEL_KEYS: Record<NotificationCategoryId, string> = {
-  'low-tyre': 'lowTyre',
-  'high-tyre': 'highTyre',
-  'slow-puncture': 'slowPuncture',
-  'low-ev': 'lowEv',
-  'charging-complete': 'chargingComplete',
-  'charging-interrupted': 'chargingInterrupted',
-  'engine-start': 'engineStart',
-  'unlocked-parked': 'unlockedParked',
-  'auto-locked': 'autoLocked',
-  'doors-open-parked': 'doorsOpenParked',
-  'windows-open-parked': 'windowsOpenParked',
-  'rain-windows-open': 'rainWindowsOpen',
-  'frost-warning': 'frostWarning',
-  'unknown-driver': 'unknownDriver',
-  'not-plugged-in': 'notPluggedIn',
-  'charge-for-departure': 'chargeForDeparture',
-  'moved-parked': 'movedParked',
-  'vehicle-message': 'vehicleMessage',
-  'climate-schedule-soon': 'climateScheduleSoon',
-  'climate-schedule': 'climateSchedule',
-  'climate-run': 'climateRun',
-  'low-12v': 'low12v',
-  'low-fuel': 'lowFuel',
-  'gateway-login': 'gatewayLogin',
-  'data-stale': 'dataStale',
-  'place-arrival': 'placeArrival',
-  'place-departure': 'placeDeparture',
-  'favourite-route': 'favouriteRoute',
-  maintenance: 'maintenance',
-  reminder: 'reminder',
-  'tyre-season': 'tyreSeason',
-  rdw: 'rdw',
-  'weekly-summary': 'weeklySummary',
-  'monthly-summary': 'monthlySummary',
-}
 
 // The list below is for every car, or, with more than one car on the account, for one of them:
 // 'all' or a vehicle id as text. A type switched off for all cars stays off for each of them,
@@ -126,7 +90,7 @@ const offeredNotificationTypes = computed(() => {
 const notificationTypeOptions = computed(() =>
   offeredNotificationTypes.value.map((id) => ({
     value: id,
-    label: t(`notifications.categories.${NOTIFICATION_CATEGORY_LABEL_KEYS[id]}`),
+    label: t(notificationLabelKey(id)),
   })),
 )
 

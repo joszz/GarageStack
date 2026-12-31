@@ -42,6 +42,7 @@ import units from './units.json'
 import updates from './updates.json'
 import vehicle from './vehicle.json'
 import visitedPlaces from './visitedPlaces.json'
+import webhooks from './webhooks.json'
 import yearReview from './yearReview.json'
 
 export default {
@@ -87,5 +88,6 @@ export default {
   updates,
   vehicle,
   visitedPlaces,
+  webhooks,
   yearReview,
 }

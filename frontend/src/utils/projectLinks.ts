@@ -16,5 +16,8 @@ export const TROUBLESHOOTING_URL = `${REPOSITORY_URL}/blob/main/documentation/TR
 /** How to let an AI assistant read the car over MCP, with a read-only API token. */
 export const MCP_URL = `${REPOSITORY_URL}/blob/main/documentation/MCP.md`
 
+/** What a webhook receives, how to check it, and an example for Home Assistant. */
+export const WEBHOOKS_GUIDE_URL = `${REPOSITORY_URL}/blob/main/documentation/WEBHOOKS.md`
+
 /** How sign-in is set up: the password login, an identity provider, and what each warning means. */
 export const AUTHENTICATION_URL = `${REPOSITORY_URL}/blob/main/documentation/AUTHENTICATION.md`

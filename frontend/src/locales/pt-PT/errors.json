@@ -120,6 +120,14 @@
       "sessionOnly": "A exportação, os registos e o diagnóstico exigem uma sessão iniciada. Um token de API não lhes pode aceder.",
       "noAccount": "Esta sessão não indica nenhuma conta para criar tokens."
     },
+    "webhook": {
+      "nameRequired": "Dê um nome ao webhook para reconhecê-lo depois.",
+      "nameTooLong": "Esse nome é demasiado longo.",
+      "urlTooLong": "Esse endereço é demasiado longo.",
+      "urlInvalid": "O endereço tem de começar por http:// ou https://, sem nome nem palavra-passe.",
+      "unknownCategory": "Não existe esse tipo de notificação.",
+      "tooMany": "Podem existir 10 webhooks. Apague um primeiro."
+    },
     "logs": {
       "sourceUnknown": "source deve ser api, worker ou all.",
       "cursorInvalid": "Essa posição nos ficheiros de registo não veio de uma página anterior. Atualize para recomeçar."

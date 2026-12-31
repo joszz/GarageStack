@@ -120,6 +120,14 @@
       "sessionOnly": "L'export, les journaux et les diagnostics exigent une session connectée. Un jeton d'API ne peut pas les lire.",
       "noAccount": "Cette session n'indique aucun compte pour lequel créer des jetons."
     },
+    "webhook": {
+      "nameRequired": "Donnez un nom au webhook, pour le reconnaître plus tard.",
+      "nameTooLong": "Ce nom est trop long.",
+      "urlTooLong": "Cette adresse est trop longue.",
+      "urlInvalid": "L'adresse doit commencer par http:// ou https://, sans nom ni mot de passe.",
+      "unknownCategory": "Ce type de notification n'existe pas.",
+      "tooMany": "Il peut y avoir 10 webhooks. Supprimez-en un d'abord."
+    },
     "logs": {
       "sourceUnknown": "source doit valoir api, worker ou all.",
       "cursorInvalid": "Cette position dans les fichiers de journaux ne vient pas d'une page précédente. Actualisez pour recommencer."

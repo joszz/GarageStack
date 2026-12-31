@@ -40,6 +40,48 @@ export const NOTIFICATION_CATEGORY_IDS = [
 
 export type NotificationCategoryId = (typeof NOTIFICATION_CATEGORY_IDS)[number]
 
+const LABEL_KEYS: Record<NotificationCategoryId, string> = {
+  'low-tyre': 'lowTyre',
+  'high-tyre': 'highTyre',
+  'slow-puncture': 'slowPuncture',
+  'low-ev': 'lowEv',
+  'charging-complete': 'chargingComplete',
+  'charging-interrupted': 'chargingInterrupted',
+  'engine-start': 'engineStart',
+  'unlocked-parked': 'unlockedParked',
+  'auto-locked': 'autoLocked',
+  'doors-open-parked': 'doorsOpenParked',
+  'windows-open-parked': 'windowsOpenParked',
+  'rain-windows-open': 'rainWindowsOpen',
+  'frost-warning': 'frostWarning',
+  'unknown-driver': 'unknownDriver',
+  'not-plugged-in': 'notPluggedIn',
+  'charge-for-departure': 'chargeForDeparture',
+  'moved-parked': 'movedParked',
+  'vehicle-message': 'vehicleMessage',
+  'climate-schedule-soon': 'climateScheduleSoon',
+  'climate-schedule': 'climateSchedule',
+  'climate-run': 'climateRun',
+  'low-12v': 'low12v',
+  'low-fuel': 'lowFuel',
+  'gateway-login': 'gatewayLogin',
+  'data-stale': 'dataStale',
+  'place-arrival': 'placeArrival',
+  'place-departure': 'placeDeparture',
+  'favourite-route': 'favouriteRoute',
+  maintenance: 'maintenance',
+  reminder: 'reminder',
+  'tyre-season': 'tyreSeason',
+  rdw: 'rdw',
+  'weekly-summary': 'weeklySummary',
+  'monthly-summary': 'monthlySummary',
+}
+
+/** The text that names a type wherever someone picks from them. */
+export function notificationLabelKey(id: NotificationCategoryId): string {
+  return `notifications.categories.${LABEL_KEYS[id]}`
+}
+
 // Categories the Worker only emits for a car that charges from an external charger: CheckEvSoc,
 // CheckChargingStopped, CheckPlugInAsync and CheckChargeForDepartureAsync return early unless
 // VehicleTypeHelper.CanCharge, so on a plain hybrid these are checklist rows that can never match

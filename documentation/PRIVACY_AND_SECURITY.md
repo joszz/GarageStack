@@ -20,6 +20,8 @@ A few features ask public services for what they know. Each one except the MG se
 | [GitHub](https://github.com/joszz/GarageStack/releases) | Update notice | One request a day for the list of releases, and one when you press **Check now** | `UPDATE_CHECK_ENABLED=false` |
 | Your browser's push service (Google, Mozilla, Apple) | Push notifications | Each notification, encrypted so only your browser can read it, and `VAPID_SUBJECT` | Leave the VAPID keys empty, or switch push off per device |
 
+A [webhook](WEBHOOKS.md) someone adds under **Settings > Data & API** receives the notifications chosen for it, with the car's VIN and name, at the address entered there. There are none until you add one, everyone who can sign in can, and the address may be on your own network. The secret and the address are stored in the database as they are, so protect its backups.
+
 ### Asked by your browser
 
 | Service | For | What it receives | Switch it off |

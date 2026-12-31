@@ -77,6 +77,9 @@ public static class DemoSeeder
         if (!await db.Reminders.AnyAsync(ct))
             await SeedRemindersAsync(db, ct);
 
+        if (!await db.Webhooks.AnyAsync(ct))
+            await SeedWebhookAsync(db, ct);
+
         if (await db.MaintenanceItems.AnyAsync(ct))
             return;
 
@@ -143,6 +146,23 @@ public static class DemoSeeder
             EndLatitude = route.End.Latitude,
             EndLongitude = route.End.Longitude,
         }));
+        await db.SaveChangesAsync(ct);
+    }
+
+    // One in Home Assistant that delivered a while ago. A test always arrives (DemoWebhookSender).
+    private static async Task SeedWebhookAsync(AppDbContext db, CancellationToken ct)
+    {
+        db.Webhooks.Add(new Webhook
+        {
+            Name = "Home Assistant",
+            Url = "http://homeassistant.example:8123/api/webhook/garagestack-demo",
+            Secret = WebhookSignature.NewSecret(),
+            Categories = [NotificationCategories.UnlockedParked, NotificationCategories.ChargingComplete],
+            CreatedAt = DateTime.UtcNow.AddDays(-20),
+            LastAttemptAt = DateTime.UtcNow.AddHours(-3),
+            LastDelivered = true,
+            LastStatusCode = 200,
+        });
         await db.SaveChangesAsync(ct);
     }
 

@@ -100,6 +100,20 @@ public class DrivingSummaryTests
 
 public class DrivingSummaryServiceTests
 {
+    // Nobody asked: not worked out, so it does not land in the bell either.
+    [Fact]
+    public void Wanted_IsWhatADeviceSwitchedOnOrAWebhookTakes()
+    {
+        static Webhook Hook(params string[] categories) => new() { Categories = [.. categories] };
+        var device = new PushSubscription { IncludedCategories = [NotificationCategories.MonthlySummary] };
+
+        Assert.Empty(DrivingSummaryService.Wanted([], [Hook(NotificationCategories.LowTyre)]));
+        Assert.Equal([NotificationCategories.MonthlySummary], DrivingSummaryService.Wanted([device], []));
+        Assert.Equal([NotificationCategories.WeeklySummary],
+            DrivingSummaryService.Wanted([], [Hook(NotificationCategories.WeeklySummary)]));
+        Assert.Equal(2, DrivingSummaryService.Wanted([], [Hook()]).Count);
+    }
+
     private static readonly HashSet<string> Both = [NotificationCategories.WeeklySummary, NotificationCategories.MonthlySummary];
 
     [Fact]

@@ -10,8 +10,8 @@ namespace GarageStack.Worker.Services;
 /// <summary>
 /// Sends what each car did last week, on Monday morning, and last month, on the first of the month:
 /// trips, distance, and what it used. Both are opt-in per device
-/// (<see cref="NotificationCategories.OptInGroups"/>): while no device has switched one on, it is
-/// not even worked out, so it never fills the notification list unasked either. Days are the
+/// (<see cref="NotificationCategories.OptInGroups"/>): while no device has switched one on and no
+/// webhook takes it, it is not even worked out, so it never fills the notification list unasked either. Days are the
 /// server's (TZ), as the other Worker checks count them. A period without driving sends nothing.
 /// </summary>
 public class DrivingSummaryService(
@@ -32,7 +32,7 @@ public class DrivingSummaryService(
     internal readonly record struct DueSummary(string Category, DateOnly From, DateOnly To);
 
     /// <summary>
-    /// The summaries due at <paramref name="local"/> among the ones some device wants: the past week
+    /// The summaries due at <paramref name="local"/> among the <paramref name="wanted"/> ones: the past week
     /// on a Monday once <see cref="QuietHours"/> are over, the past month on the first. On that day only, so a
     /// Worker that was down over the weekend does not send last week's on a Thursday.
     /// </summary>
@@ -48,6 +48,15 @@ public class DrivingSummaryService(
         return due;
     }
 
+    /// <summary>
+    /// The opt-in types someone asked for: a device that switched one on, or a webhook that takes
+    /// it, by name or because it takes every type.
+    /// </summary>
+    internal static HashSet<string> Wanted(IEnumerable<PushSubscription> devices, IReadOnlyCollection<Webhook> webhooks) =>
+        devices.SelectMany(d => d.IncludedCategories)
+            .Concat(NotificationCategories.OptInGroups.Where(group => webhooks.Any(w => w.Wants(group))))
+            .ToHashSet(StringComparer.Ordinal);
+
     protected override async Task RunOnceAsync(CancellationToken ct)
     {
         var zone = time.LocalTimeZone;
@@ -55,8 +64,9 @@ public class DrivingSummaryService(
         var local = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, zone);
 
         using var scope = scopeFactory.CreateScope();
-        var subscriptions = await scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>().ListAsync(ct);
-        var wanted = subscriptions.SelectMany(s => s.IncludedCategories).ToHashSet(StringComparer.Ordinal);
+        var wanted = Wanted(
+            await scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>().ListAsync(ct),
+            await scope.ServiceProvider.GetRequiredService<IWebhookRepository>().ListAsync(ct));
         var due = Due(local, wanted);
         if (due.Count == 0) return;
 

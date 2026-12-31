@@ -28,6 +28,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<CommutePlace> CommutePlaces => Set<CommutePlace>();
     public DbSet<FavouriteRoute> FavouriteRoutes => Set<FavouriteRoute>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<Webhook> Webhooks => Set<Webhook>();
     public DbSet<RdwVehicleInfo> RdwVehicleInfos => Set<RdwVehicleInfo>();
     public DbSet<VehiclePhoneTracker> VehiclePhoneTrackers => Set<VehiclePhoneTracker>();
     public DbSet<PhoneBackfillRequest> PhoneBackfillRequests => Set<PhoneBackfillRequest>();
@@ -334,6 +335,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(t => t.Name).HasMaxLength(ApiTokenLimits.NameMaxLength).IsRequired();
             e.Property(t => t.TokenHash).HasMaxLength(ApiTokenLimits.HashLength).IsRequired();
             e.Property(t => t.Prefix).HasMaxLength(ApiTokenLimits.PrefixLength).IsRequired();
+        });
+
+        modelBuilder.Entity<Webhook>(e =>
+        {
+            e.HasKey(w => w.Id);
+            e.Property(w => w.Name).HasMaxLength(WebhookLimits.NameMaxLength).IsRequired();
+            e.Property(w => w.Url).HasMaxLength(WebhookLimits.UrlMaxLength).IsRequired();
+            e.Property(w => w.Secret).HasMaxLength(WebhookLimits.SecretLength).IsRequired();
+            e.PrimitiveCollection(w => w.Categories).HasDefaultValueSql("'{}'::text[]");
         });
 
         modelBuilder.Entity<UserSettings>(e =>

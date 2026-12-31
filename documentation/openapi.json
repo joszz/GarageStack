@@ -2,7 +2,7 @@
   "openapi": "3.2.0",
   "info": {
     "title": "GarageStack API",
-    "description": "GarageStack's own API: everything the web app shows and does, for scripts, Home Assistant and\nanything else you connect.\n\n## Signing in\n\n- **On this page**, *Test Request* sends the request as you, with the session of the browser\n  you signed in with. It is the real thing: a command goes to the car, a delete deletes.\n- **From a script**, make a read-only token under *Settings, API tokens* and send it as\n  `Authorization: Bearer gs_...`. A token only reads (GET), and never the export, the logs\n  or the tokens themselves: every endpoint it can call carries a *Read-only token* badge.\n- **The Homepage widget** sends the `X-Widget-Key` header (WIDGET_API_KEY) instead.\n\n## Answers\n\n- Times are UTC, in ISO 8601. Distances are km, speeds km/h, temperatures °C, tyre pressures\n  bar, energy kWh and power kW, whatever units the web app is set to show.\n- A refusal is a problem details body (RFC 9457) with a `code`, such as `trip.changed`, that\n  stays the same between releases; `detail` says it in English.\n- Each address may make 120 requests a minute (RATE_LIMIT_GLOBAL_PER_MINUTE), and some\n  endpoints allow fewer. Past that the answer is 429.\n- A command's outcome arrives later, over the SignalR hub at `/hubs/telemetry`, as the car\n  answers it. The command endpoint only says it was sent.\n- `GET /api/health` reports the database, the MQTT broker and the Worker, without signing in.",
+    "description": "GarageStack's own API: everything the web app shows and does, for scripts, Home Assistant and\nanything else you connect.\n\n## Signing in\n\n- **On this page**, *Test Request* sends the request as you, with the session of the browser\n  you signed in with. It is the real thing: a command goes to the car, a delete deletes.\n- **From a script**, make a read-only token under *Settings, API tokens* and send it as\n  `Authorization: Bearer gs_...`. A token only reads (GET), and never the export, the logs,\n  the webhooks or the tokens themselves: every endpoint it can call carries a *Read-only token* badge.\n- **The Homepage widget** sends the `X-Widget-Key` header (WIDGET_API_KEY) instead.\n\n## Answers\n\n- Times are UTC, in ISO 8601. Distances are km, speeds km/h, temperatures °C, tyre pressures\n  bar, energy kWh and power kW, whatever units the web app is set to show.\n- A refusal is a problem details body (RFC 9457) with a `code`, such as `trip.changed`, that\n  stays the same between releases; `detail` says it in English.\n- Each address may make 120 requests a minute (RATE_LIMIT_GLOBAL_PER_MINUTE), and some\n  endpoints allow fewer. Past that the answer is 429.\n- A command's outcome arrives later, over the SignalR hub at `/hubs/telemetry`, as the car\n  answers it. The command endpoint only says it was sent.\n- `GET /api/health` reports the database, the MQTT broker and the Worker, without signing in.",
     "license": {
       "name": "MIT",
       "url": "https://github.com/joszz/garagestack/blob/main/LICENSE"
@@ -69,7 +69,7 @@
             "description": "Not signed in, or the API token is unknown or revoked."
           },
           "403": {
-            "description": "`token.sessionOnly`: The export, the logs and the diagnostics need a signed-in session; an API token cannot read them.",
+            "description": "`token.sessionOnly`: The export, the logs, the diagnostics and the webhooks need a signed-in session; an API token cannot read them.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -147,7 +147,7 @@
             "description": "Not signed in, or the API token is unknown or revoked."
           },
           "403": {
-            "description": "`token.sessionOnly`: The export, the logs and the diagnostics need a signed-in session; an API token cannot read them.",
+            "description": "`token.sessionOnly`: The export, the logs, the diagnostics and the webhooks need a signed-in session; an API token cannot read them.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -280,7 +280,7 @@
             "description": "Not signed in, or the API token is unknown or revoked."
           },
           "403": {
-            "description": "`token.sessionOnly`: The export, the logs and the diagnostics need a signed-in session; an API token cannot read them.",
+            "description": "`token.sessionOnly`: The export, the logs, the diagnostics and the webhooks need a signed-in session; an API token cannot read them.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1278,6 +1278,471 @@
           },
           "401": {
             "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/webhooks": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "List the webhooks and how the last delivery to each went, without their secrets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.sessionOnly`: The export, the logs, the diagnostics and the webhooks need a signed-in session; an API token cannot read them.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Add a webhook; the response is the only time its secret is shown",
+        "description": "Every notification of the chosen types is posted to the address as JSON, signed with the secret. An empty list of categories sends every type. The address may be on the local network.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWebhookDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/webhooks/{id}": {
+      "put": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Change a webhook; its secret stays",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Delete a webhook: nothing is sent to it any more",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/webhooks/{id}/test": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Send a test to a webhook, once, and answer how it went",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown or revoked."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests from this address; wait a minute and try again."
@@ -11636,6 +12101,22 @@
         },
         "description": "A live trip link just made."
       },
+      "CreatedWebhookDto": {
+        "required": [
+          "webhook",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "webhook": {
+            "$ref": "#/components/schemas/WebhookDto"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "description": "A webhook just added: Secret is shown this once and never again."
+      },
       "CreateLiveTripLinkRequest": {
         "required": [
           "hours"
@@ -15567,6 +16048,10 @@
               "string"
             ]
           },
+          "displayName": {
+            "type": "string",
+            "description": "What the car is called: the user's own name for it or else its model, as the app names it\n(frontend/src/utils/vehicleLabels.ts)."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -16298,6 +16783,116 @@
         },
         "description": "Whether the deployment fetches the forecast for where the car is parked."
       },
+      "WebhookDeliveryDto": {
+        "required": [
+          "at",
+          "delivered",
+          "statusCode"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When it was tried (UTC).",
+            "format": "date-time"
+          },
+          "delivered": {
+            "type": "boolean",
+            "description": "Whether the address took it."
+          },
+          "statusCode": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "What it answered, null when it did not answer in time or could not be reached.",
+            "format": "int32"
+          }
+        }
+      },
+      "WebhookDto": {
+        "required": [
+          "id",
+          "name",
+          "url",
+          "categories",
+          "createdAt",
+          "lastDelivery"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Its id.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is called."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where it is sent."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The types it is sent; empty for every type."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was added (UTC).",
+            "format": "date-time"
+          },
+          "lastDelivery": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How the last try went, null until there is one.",
+                "$ref": "#/components/schemas/WebhookDeliveryDto"
+              }
+            ]
+          }
+        }
+      },
+      "WebhookRequest": {
+        "required": [
+          "name",
+          "url",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What to know it by, 100 characters at most."
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where to send to, http or https."
+          },
+          "categories": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The types to send, by the id the notification settings use; empty or left out for every type."
+          }
+        }
+      },
       "WidgetStatusDto": {
         "required": [
           "recordedAt",
@@ -16906,7 +17501,7 @@
       },
       "apiToken": {
         "type": "http",
-        "description": "A read-only API token from Settings, API tokens. It only reads, and not the export, the logs or the tokens.",
+        "description": "A read-only API token from Settings, API tokens. It only reads, and not the export, the logs, the webhooks or the tokens.",
         "scheme": "bearer",
         "bearerFormat": "gs_..."
       },
@@ -17044,6 +17639,10 @@
     {
       "name": "Weather",
       "description": "The weather forecast for where the car is parked: whether it is fetched (WEATHER_ENABLED), and the coming week's."
+    },
+    {
+      "name": "Webhooks",
+      "description": "The addresses every notification is sent to, for Home Assistant, Node-RED or a script. One list for the whole installation, managed from a signed-in session only."
     },
     {
       "name": "Widget",
