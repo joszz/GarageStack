@@ -36,6 +36,8 @@ export function applyTheme(
 ): void {
   doc.documentElement.dataset.theme = base
   setThemeTokens(doc.documentElement, custom?.tokens ?? {})
+  if (custom?.effect) doc.documentElement.dataset.themeEffect = custom.effect
+  else delete doc.documentElement.dataset.themeEffect
   for (const meta of doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
     meta.removeAttribute('media')
     meta.content = custom?.tokens['--color-bg'] ?? THEME_COLORS[base]

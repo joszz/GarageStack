@@ -18,6 +18,10 @@
     "system": "Sistema",
     "desc": "Sistema sigue el ajuste de claro u oscuro de este dispositivo. Los demás tienen sus propios colores."
   },
+  "themeEffects": {
+    "label": "Fuegos artificiales y estrellas móviles",
+    "desc": "Desactivado, el cielo queda quieto hasta que lances fuegos artificiales desde el menú. Empieza desactivado en un dispositivo que pide menos movimiento, y se aplica solo a este dispositivo."
+  },
   "phoneNavigation": {
     "label": "Navegación en el teléfono",
     "menu": "Botón de menú",

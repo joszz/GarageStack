@@ -69,7 +69,9 @@ describe('useUiSettingsStore', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: light && query === '(prefers-color-scheme: light)',
       media: query,
-      addEventListener: (_type: string, listener: () => void) => (onChange = listener),
+      addEventListener: (_type: string, listener: () => void) => {
+        if (query.includes('color-scheme')) onChange = listener
+      },
       removeEventListener: () => {},
     }))
     const store = useUiSettingsStore()
@@ -87,6 +89,23 @@ describe('useUiSettingsStore', () => {
     onChange()
     await nextTick()
     expect(store.effectiveTheme).toBe('dark')
+  })
+
+  it('lets a theme move unless the device asks for less motion, or as chosen here', () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query === '(prefers-reduced-motion: reduce)',
+    })) as typeof window.matchMedia
+    try {
+      const store = useUiSettingsStore()
+      expect(store.themeMoves).toBe(false)
+
+      store.themeEffects = true
+      expect(store.themeMoves).toBe(true)
+    } finally {
+      window.matchMedia = original
+    }
   })
 
   it('persists theme change to its own localStorage key', async () => {

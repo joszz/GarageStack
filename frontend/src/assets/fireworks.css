@@ -1,0 +1,168 @@
+/* The "fireworks" effect of a theme (components/themes/FireworksBackdrop): a night sky behind the
+   page, with fireworks on a canvas over it. It lies below everything in the page (z-index -1), so
+   the page's own background has to let it through; the root element keeps the colour. */
+
+[data-theme-effect='fireworks'] :is(body, #app, .login-page) {
+  background: transparent;
+}
+
+.night-sky,
+.fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Night sky ────────────────────────────────────────────── */
+
+.night-sky {
+  overflow: hidden;
+  background:
+    radial-gradient(
+        ellipse 80% 45% at 50% 100%,
+        color-mix(in srgb, var(--color-primary) 16%, transparent),
+        transparent
+      )
+      no-repeat,
+    radial-gradient(
+        ellipse 60% 50% at 88% 0%,
+        color-mix(in srgb, var(--series-5) 14%, transparent),
+        transparent
+      )
+      no-repeat;
+}
+
+.night-sky__stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-text);
+  opacity: 0.5;
+}
+
+.night-sky__stars--1 {
+  fill: var(--color-primary-light);
+}
+
+.night-sky--twinkling .night-sky__stars {
+  animation: night-sky-twinkle 5s ease-in-out infinite alternate;
+}
+
+.night-sky--twinkling .night-sky__stars--1 {
+  animation-delay: -3.2s;
+  animation-duration: 7s;
+}
+
+.night-sky--twinkling .night-sky__stars--2 {
+  animation-delay: -1.7s;
+  animation-duration: 4s;
+}
+
+@keyframes night-sky-twinkle {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.7;
+  }
+}
+
+.night-sky__town {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(90px, 20vh, 200px);
+}
+
+.night-sky__buildings {
+  fill: color-mix(in srgb, var(--color-bg) 55%, var(--color-surface));
+}
+
+.night-sky__window {
+  fill: var(--color-primary);
+  opacity: 0.4;
+}
+
+/* ── Fireworks ────────────────────────────────────────────── */
+
+/* Fainter behind the page, where text can lie right on it. */
+.fireworks {
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+/* Asked for, or the turn of the year: over everything, and nothing stops working under it. */
+.fireworks--front {
+  z-index: var(--z-celebration);
+  opacity: 1;
+}
+
+.fireworks-greeting {
+  position: fixed;
+  inset: 58% 1rem auto;
+  z-index: var(--z-celebration);
+  margin: 0;
+  color: var(--color-primary-light);
+  font-size: clamp(1.75rem, 6vw, 3.5rem);
+  font-weight: 800;
+  font-style: italic;
+  text-align: center;
+  text-shadow:
+    0 0 1.5rem var(--color-bg),
+    0 0 0.5rem var(--color-bg),
+    0 2px 4px var(--color-bg);
+  pointer-events: none;
+}
+
+.fireworks-greeting-enter-active,
+.fireworks-greeting-leave-active {
+  transition: opacity 1.2s ease;
+}
+
+.fireworks-greeting-enter-from,
+.fireworks-greeting-leave-to {
+  opacity: 0;
+}
+
+/* ── The page over it ─────────────────────────────────────── */
+
+/* A glimpse of the bursts through the cards and the menu beside the page: too little to read
+   through, and without a blur, which would have to be drawn again for every spark. */
+:where([data-theme-effect='fireworks']) .status-card {
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+
+@media (width >= 768px) {
+  :where([data-theme-effect='fireworks']) .sidebar {
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :where([data-theme-effect='fireworks']) :is(.status-card, .sidebar) {
+    background: var(--color-surface);
+  }
+}
+
+@media (forced-colors: none) {
+  [data-theme-effect='fireworks'] .view-header h1 {
+    width: fit-content;
+    background: linear-gradient(100deg, var(--color-primary-light), var(--series-4)) text;
+    color: transparent;
+  }
+}
+
+/* ── In the menu ──────────────────────────────────────────── */
+
+.fireworks-btn {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+  color: var(--color-primary-light);
+}
+
+.fireworks-btn__text {
+  font-variant-numeric: tabular-nums;
+}

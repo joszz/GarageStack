@@ -48,6 +48,11 @@ export const THEME_TOKENS = [
   '--route-end',
 ] as const
 
+/** The moving backgrounds the app has, which a theme can ask for by name (themes/effects.ts). */
+export const THEME_EFFECTS = ['fireworks'] as const
+
+export type ThemeEffect = (typeof THEME_EFFECTS)[number]
+
 export type ThemeToken = (typeof THEME_TOKENS)[number]
 
 /** A colour theme, as its JSON file has it. */
@@ -58,6 +63,8 @@ export interface ThemeDefinition {
   author: string
   /** The built-in theme it starts from: what it leaves out, and how the maps are drawn. */
   base: Theme
+  /** The moving background it comes with, if any. */
+  effect?: ThemeEffect
   tokens: Partial<Record<ThemeToken, string>>
 }
 
@@ -79,19 +86,22 @@ const MAX_NAME_LENGTH = 40
 const isToken = (name: string): name is ThemeToken =>
   (THEME_TOKENS as readonly string[]).includes(name)
 
+const isEffect = (name: unknown): name is ThemeEffect =>
+  (THEME_EFFECTS as readonly unknown[]).includes(name)
+
 const text = (value: unknown): string =>
   typeof value === 'string' ? value.trim().slice(0, MAX_NAME_LENGTH) : ''
 
 /**
- * Reads a theme file. Without an id, a name and a base there is no theme; a token that is unknown
- * or no colour is left out, and the rest of the theme still works, so a theme written for another
+ * Reads a theme file. Without an id, a name and a base there is no theme; an effect or a token
+ * that is unknown, or no colour, is left out, and the rest of the theme still works, so a theme written for another
  * version does not disappear. The problems are for whoever wrote the file, in English.
  */
 export function parseTheme(raw: unknown): ParsedTheme {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
     return { theme: null, problems: ['it is not a JSON object'] }
 
-  const { id, name, author, base, tokens } = raw as Record<string, unknown>
+  const { id, name, author, base, effect, tokens } = raw as Record<string, unknown>
   const problems: string[] = []
   if (typeof id !== 'string' || !THEME_ID.test(id))
     problems.push('"id" must be lower-case letters, digits and dashes, 40 at most')
@@ -109,12 +119,15 @@ export function parseTheme(raw: unknown): ParsedTheme {
       problems.push(`"${token}" must be a colour such as #4fb3a5`)
     else accepted[token] = value
   }
+  if (effect !== undefined && !isEffect(effect))
+    problems.push(`"effect" must be one of: ${THEME_EFFECTS.join(', ')}`)
   return {
     theme: {
       id: id as string,
       name: text(name),
       author: text(author),
       base: base as Theme,
+      ...(isEffect(effect) && { effect }),
       tokens: accepted,
     },
     problems,

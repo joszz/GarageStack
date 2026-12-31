@@ -58,4 +58,23 @@ describe('ThemePicker', () => {
     expect(background()).toBe('')
     expect(document.documentElement.dataset.theme).toBe('light')
   })
+
+  it('lets a theme with an effect stand still, on this device', async () => {
+    const wrapper = mountPicker()
+    const settings = useUiSettingsStore()
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+
+    settings.theme = 'new-year'
+    await nextTick()
+    const toggle = wrapper.get<HTMLInputElement>('input[type="checkbox"]')
+    expect(toggle.element.checked).toBe(true)
+    expect(document.documentElement.dataset.themeEffect).toBe('fireworks')
+
+    await toggle.setValue(false)
+    expect(settings.themeEffects).toBe(false)
+
+    settings.theme = 'dark'
+    await nextTick()
+    expect(document.documentElement.dataset.themeEffect).toBeUndefined()
+  })
 })

@@ -1,0 +1,7 @@
+{
+  "launch": "Soltar fogos",
+  "days": "Faltam {n} dia para {year} | Faltam {n} dias para {year}",
+  "countdown": "{year} em {time}",
+  "happy": "Feliz {year}!",
+  "greeting": "Feliz Ano Novo!"
+}

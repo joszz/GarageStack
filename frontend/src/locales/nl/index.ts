@@ -14,6 +14,7 @@ import demo from './demo.json'
 import directions from './directions.json'
 import drivers from './drivers.json'
 import errors from './errors.json'
+import fireworks from './fireworks.json'
 import levelHistory from './levelHistory.json'
 import liveTrip from './liveTrip.json'
 import logs from './logs.json'
@@ -58,6 +59,7 @@ export default {
   directions,
   drivers,
   errors,
+  fireworks,
   levelHistory,
   liveTrip,
   logs,

@@ -28,6 +28,14 @@ describe('parseTheme', () => {
     expect(problems.join()).toContain(problem)
   })
 
+  it('reads the effect it comes with, and leaves out one this version does not have', () => {
+    expect(parseTheme({ ...file, effect: 'fireworks' }).theme!.effect).toBe('fireworks')
+
+    const { theme, problems } = parseTheme({ ...file, effect: 'snow' })
+    expect(theme).toEqual(file)
+    expect(problems.join()).toContain('"effect"')
+  })
+
   // A token renamed in a later version, or a typing mistake, should not take the theme away.
   it('leaves out what a theme cannot set, and keeps the rest', () => {
     const { theme, problems } = parseTheme({

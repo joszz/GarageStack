@@ -100,6 +100,11 @@ export interface VehicleUiSettings {
 interface UiSettings {
   /** 'light', 'dark', 'system' for whichever the device prefers, or the id of a colour theme. */
   theme: string
+  /**
+   * Whether a theme's effect moves; null leaves it to the device, which may ask for less motion.
+   * This device only.
+   */
+  themeEffects: boolean | null
   locale: Locale
   showCardInfoIcons: boolean
   phoneNavigation: PhoneNavigation
@@ -161,6 +166,7 @@ interface UiSettings {
 function defaultsFor(): UiSettings {
   return {
     theme: 'system',
+    themeEffects: null,
     locale: browserLocale(),
     showCardInfoIcons: true,
     phoneNavigation: 'menu',
@@ -315,6 +321,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
       typeof parsed.theme === 'string' && THEME_ID.test(parsed.theme)
         ? parsed.theme
         : fallback.theme,
+    themeEffects: typeof parsed.themeEffects === 'boolean' ? parsed.themeEffects : null,
     locale: oneOf(parsed.locale, LOCALES, fallback.locale),
     showCardInfoIcons: parsed.showCardInfoIcons !== false,
     phoneNavigation: oneOf(parsed.phoneNavigation, PHONE_NAVIGATIONS, fallback.phoneNavigation),
@@ -400,13 +407,15 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     // (useNotificationPushSync), so it stays with the device: unticking everything on one
     // computer must not unsubscribe a phone, or subscribe it without a tap there. Keeping the
     // screen on suits a phone in a holder, not every computer the account signs in on, and only
-    // the phone that travels in the car should record GPS.
+    // the phone that travels in the car should record GPS. Whether a theme may move depends on how
+    // strong the device is and on what it asks for.
     localKeys: [
       'notificationTypeExclusions',
       'notificationTypeInclusions',
       'notificationTypeExclusionsByVehicle',
       'keepScreenOn',
       'recordPhoneGps',
+      'themeEffects',
     ],
   })
 
@@ -424,6 +433,12 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     if (colorTheme.value) return colorTheme.value.base
     return settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : osTheme.value
   })
+
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const reducedMotion = ref(motionQuery.matches)
+  motionQuery.addEventListener?.('change', () => (reducedMotion.value = motionQuery.matches))
+  /** Whether a theme's effect moves here: as chosen on this device, or as the device asks. */
+  const themeMoves = computed(() => settings.themeEffects ?? !reducedMotion.value)
 
   // The theme and the car's colours live on the document, so they follow the setting at once.
   watch([effectiveTheme, colorTheme], ([base, custom]) => applyTheme(base, custom), {
@@ -516,6 +531,7 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     setColorVin,
     effectiveTheme,
     colorTheme,
+    themeMoves,
     detectedRegion,
     effectiveRegion,
     effectiveHourCycle,
