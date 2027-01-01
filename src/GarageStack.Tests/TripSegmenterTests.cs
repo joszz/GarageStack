@@ -76,11 +76,40 @@ public class TripSegmenterTests
     }
 
     [Fact]
-    public void HalfAnHourWithoutFixes_SplitsIntoTwoTrips()
+    public void LongerThanTheGapThresholdWithoutFixes_SplitsIntoTwoTrips()
     {
-        TripPoint[] fixes = [Fix(0, 51.50, 50), Fix(5, 51.55, 50), Fix(36, 51.56, 50), Fix(40, 51.60, 50)];
+        TripPoint[] fixes = [Fix(0, 51.50, 50), Fix(5, 51.55, 50), Fix(56, 51.56, 50), Fix(60, 51.60, 50)];
 
         Assert.Equal(2, TripSegmenter.Segment(fixes, LongAfter).Trips.Count);
+    }
+
+    // Issue #1007: another sign-in with the same MG account keeps the gateway quiet for 15.5 minutes
+    // a time. Here once, and then twice in a row, after which the car is seen parked.
+    [Fact]
+    public void QuietWhileTheGatewayIsSignedOut_StaysOneTripToWhereTheCarParked()
+    {
+        TripPoint[] fixes =
+        [
+            Fix(0, 51.50, 50), Fix(0.6, 51.505, 50), Fix(9.5, 51.58, 50),
+            Fix(25, 51.70, 50),
+            Fix(56, 51.81, 0), Fix(62, 51.81, 0),
+        ];
+
+        // Not saved without its last stretch while the gateway is still quiet.
+        Assert.Equal(T0, TripSegmenter.Segment(fixes[..4], T0.AddMinutes(55.9)).OpenSince);
+
+        var result = TripSegmenter.Segment(fixes, T0.AddMinutes(62));
+        var trip = Assert.Single(result.Closed);
+        Assert.Equal(T0.AddMinutes(56), trip.EndedAt);
+        Assert.Equal(51.81, trip.Points[^1].Latitude);
+    }
+
+    [Fact]
+    public void SeenDrivingAgainAfterTheGatewayWasSignedOut_StaysOneTrip()
+    {
+        TripPoint[] fixes = [Fix(0, 51.50, 50), Fix(5, 51.55, 50), Fix(36, 51.75, 50), Fix(40, 51.80, 50)];
+
+        Assert.Single(TripSegmenter.Segment(fixes, LongAfter).Trips);
     }
 
     [Fact]
@@ -147,12 +176,12 @@ public class TripSegmenterTests
     }
 
     [Fact]
-    public void QuietForMoreThanHalfAnHourByTheHorizon_IsClosed()
+    public void QuietForLongerThanTheGapThresholdByTheHorizon_IsClosed()
     {
         TripPoint[] fixes = [Fix(0, 51.50, 50), Fix(5, 51.55, 50)];
 
-        Assert.Equal(T0, TripSegmenter.Segment(fixes, T0.AddMinutes(35)).OpenSince);
-        Assert.Null(TripSegmenter.Segment(fixes, T0.AddMinutes(35.1)).OpenSince);
+        Assert.Equal(T0, TripSegmenter.Segment(fixes, T0.AddMinutes(55)).OpenSince);
+        Assert.Null(TripSegmenter.Segment(fixes, T0.AddMinutes(55.1)).OpenSince);
     }
 
     [Fact]

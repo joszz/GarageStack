@@ -46,7 +46,7 @@ public class TripRecorder(ITelemetryRepository telemetry, ITripRepository trips,
                 if (isLatest) break;
 
                 // A segment still open after a whole week of history has neither stopped for five
-                // minutes nor gone quiet for half an hour. That is a stuck sensor, not a drive, and
+                // minutes nor gone quiet for the gap threshold. That is a stuck sensor, not a drive, and
                 // waiting for it to end would stall the line here forever, so it is cut at the week.
                 logger.LogWarning(
                     "Trip for vehicleId={VehicleId} starting {Start:o} did not end within {Days} days; saving it cut at {End:o}",

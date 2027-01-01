@@ -35,6 +35,18 @@ If Refresh brings nothing:
 2. **Check the car is reachable.** The connection button shows **Offline** when the MG servers cannot reach the car: in an underground car park, abroad without coverage, or with a flat 12 V battery.
 3. **Check the server.** `/api/health` answers 200 when the database, the MQTT broker and the Worker are all well, and 503 with the one that is not. A monitoring tool can watch it.
 
+## A trip is partly or wholly a straight line
+
+The route is drawn between the positions the car reported, so a straight line means none came in on that stretch.
+
+The usual cause is **someone signed in elsewhere with the same MG account**: the MG app on a phone, or another MG integration. That signs the gateway out. It waits 15 minutes before it signs in again, so that it does not keep throwing the other one out, and a drive can be over by then. If the app is still in use it is signed out again straight away, and the route gets one position every quarter of an hour.
+
+- **Check that this is it.** The gateway's log says `API Client got logged out, logging back in 900 seconds` each time. With Docker Compose: `docker logs saic-mqtt 2>&1 | grep "logged out"`. In the all-in-one container it is in `/data/logs/saic-gateway.log`.
+- **Keep the owner account for GarageStack alone**, and sign in to the MG app with a secondary account, on every phone that has it; see [MG iSmart account and session limits](INSTALLATION.md#mg-ismart-account-and-session-limits).
+- **Cannot do without the app on the same account?** A lower `SAIC_RELOGIN_DELAY` (in seconds, 900 by default) makes the gaps shorter, but signs the app out sooner. See [how to set it](CONFIGURATION.md#how-often-the-gateway-asks-the-car).
+
+A car without mobile coverage, or an outage at MG, leaves the same kind of gap, without that line in the log.
+
 ## A trip is missing
 
 - **A trip shows only once the car has been parked for a while.** The one being driven, and one that ended in the last few minutes, are not in the trip log yet.

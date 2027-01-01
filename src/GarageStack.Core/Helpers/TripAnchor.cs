@@ -49,6 +49,9 @@ public static class TripAnchor
     /// </summary>
     public const int WakeUpReportLimit = 200;
 
+    /// <summary>A parked car that reports nothing for longer than this is asleep.</summary>
+    public static readonly TimeSpan AsleepAfter = TimeSpan.FromMinutes(30);
+
     /// <summary>
     /// When the car left <paramref name="parked"/> for the trip starting at <paramref name="first"/>:
     /// <see cref="Departure"/> with the wake-up read from the reports in between.
@@ -76,7 +79,7 @@ public static class TripAnchor
 
     /// <summary>
     /// When the car woke up for the drive: the first telemetry of any kind after the last quiet
-    /// period (<see cref="TripSegmenter.GapThreshold"/> without a report) before the first fix.
+    /// period (<see cref="AsleepAfter"/> without a report) before the first fix.
     /// Null when there is no such report: the first fix itself ended the quiet, or the car never
     /// went quiet after it parked, or <paramref name="complete"/> is false and the quiet lies
     /// beyond the reports read.
@@ -90,11 +93,11 @@ public static class TripAnchor
         var after = first.RecordedAt;
         foreach (var at in newestFirst)
         {
-            if (after - at > TripSegmenter.GapThreshold) return WokeAt(after);
+            if (after - at > AsleepAfter) return WokeAt(after);
             after = at;
         }
 
-        return complete && after - parked.RecordedAt > TripSegmenter.GapThreshold ? WokeAt(after) : null;
+        return complete && after - parked.RecordedAt > AsleepAfter ? WokeAt(after) : null;
 
         DateTime? WokeAt(DateTime at) => at < first.RecordedAt ? at : null;
     }
