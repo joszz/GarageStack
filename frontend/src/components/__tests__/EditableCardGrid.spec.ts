@@ -3,16 +3,22 @@ import { defineComponent, h, ref } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 import EditableCardGrid from '../EditableCardGrid.vue'
 
-// Dragging is the library's business; the grid only has to be there.
+// Dragging is the library's business; the grid only has to be there, and say how a drag goes.
+const Draggable = defineComponent({
+  name: 'VueDraggable',
+  emits: ['start', 'change', 'end'],
+  setup:
+    (_, { slots }) =>
+    () =>
+      h('div', slots.default?.()),
+})
 vi.mock('vue-draggable-plus', () => ({
-  VueDraggable: defineComponent({
-    setup:
-      (_, { slots }) =>
-      () =>
-        h('div', slots.default?.()),
-  }),
+  get VueDraggable() {
+    return Draggable
+  },
 }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -45,7 +51,11 @@ function mountGrid(outOfSight: string[] = []) {
   return { wrapper, handle, order, news }
 }
 
-afterEach(() => wrapper?.unmount())
+afterEach(() => {
+  wrapper?.unmount()
+  removeVibrate()
+  vi.useRealTimers()
+})
 
 describe('EditableCardGrid', () => {
   it('moves a card with the arrow keys, keeps the focus on it and says where it is', async () => {
@@ -60,6 +70,19 @@ describe('EditableCardGrid', () => {
 
     await handle('doors').trigger('keydown', { key: 'ArrowUp' })
     expect(order()).toEqual(['doors', 'tyres', 'lights'])
+  })
+
+  it('is felt as a card is picked up, takes a place and is dropped', () => {
+    vi.useFakeTimers()
+    const vibrate = stubVibrate()
+    const drag = mountGrid().wrapper.getComponent(Draggable)
+
+    for (const moment of ['start', 'change', 'change', 'end'] as const) {
+      drag.vm.$emit(moment)
+      vi.advanceTimersByTime(200)
+    }
+
+    expect(vibrate).toHaveBeenCalledTimes(4)
   })
 
   it('stays put at either end', async () => {

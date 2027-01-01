@@ -102,6 +102,16 @@
     "label": "Mantener la pantalla encendida",
     "desc": "Evita que la pantalla se atenúe o se bloquee mientras la aplicación está abierta, para un teléfono en un soporte o una tableta en la pared. Gasta más batería."
   },
+  "haptics": {
+    "label": "Vibración",
+    "desc": "El teléfono vibra brevemente cuando el coche responde a un comando, cuando un botón pide una segunda pulsación, en los interruptores y controles deslizantes, y mientras mueves tarjetas.",
+    "levels": {
+      "off": "Desactivada",
+      "light": "Ligera",
+      "medium": "Media",
+      "strong": "Fuerte"
+    }
+  },
   "dashboard": {
     "cardInfoIcons": "Mostrar iconos de información",
     "cardInfoIconsDesc": "Añade junto al título de cada página, y a cada tarjeta del panel y de las estadísticas, un botón que explica lo que muestra.",

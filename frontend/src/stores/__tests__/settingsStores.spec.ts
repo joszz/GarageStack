@@ -358,6 +358,21 @@ describe('useUiSettingsStore', () => {
     expect(useUiSettingsStore().phoneNavigation).toBe('menu')
   })
 
+  it('vibrates lightly until another level is chosen, and falls back on one it does not know', async () => {
+    const store = useUiSettingsStore()
+    expect(store.hapticLevel).toBe('light')
+    store.hapticLevel = 'off'
+    await nextTick()
+    vi.advanceTimersByTime(SAVE_DEBOUNCE_MS)
+
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().hapticLevel).toBe('off')
+
+    localStorage.setItem(UI_KEY, JSON.stringify({ hapticLevel: 'violent' }))
+    setActivePinia(createPinia())
+    expect(useUiSettingsStore().hapticLevel).toBe('light')
+  })
+
   it('colours the avatar after the name until a colour is chosen', () => {
     expect(useUiSettingsStore().avatarColor).toBe('auto')
   })

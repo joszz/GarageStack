@@ -102,6 +102,16 @@
     "label": "Manter o ecrã ligado",
     "desc": "Impede que o ecrã escureça ou bloqueie enquanto a aplicação estiver aberta, para um telemóvel num suporte ou um tablet na parede. Gasta mais bateria."
   },
+  "haptics": {
+    "label": "Vibração",
+    "desc": "O telemóvel vibra brevemente quando o carro responde a um comando, quando um botão pede um segundo toque, nos interruptores e cursores, e ao mover cartões.",
+    "levels": {
+      "off": "Desativada",
+      "light": "Ligeira",
+      "medium": "Média",
+      "strong": "Forte"
+    }
+  },
   "dashboard": {
     "cardInfoIcons": "Mostrar ícones de informação",
     "cardInfoIconsDesc": "Adiciona ao lado do título de cada página, e a cada cartão do painel e das estatísticas, um botão que explica o que mostra.",

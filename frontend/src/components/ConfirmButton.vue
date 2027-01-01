@@ -2,6 +2,7 @@
 import { computed, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CONFIRM_WINDOW_KEYBOARD_MS, useTwoTapConfirm } from '@/composables/useTwoTapConfirm'
+import { haptic } from '@/utils/haptics'
 
 // The app's one way to ask before something hard to undo: the first tap turns the button red with
 // a short question ("Unlock?"), a second tap within a few seconds goes ahead. The question stays
@@ -53,6 +54,8 @@ function onClick(event: MouseEvent) {
   if (armed.value && event.detail > 1) return
   // A click no pointer made, from a key or a screen reader, counts 0.
   if (tap(event.detail === 0 ? CONFIRM_WINDOW_KEYBOARD_MS : undefined)) emit('confirm')
+  // The finger covers the question: it is felt that nothing has happened yet.
+  else haptic('firm')
 }
 </script>
 

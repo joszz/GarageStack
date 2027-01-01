@@ -156,17 +156,24 @@ describe('settings kept on the account', () => {
     expect(save).toHaveBeenCalledExactlyOnceWith('ui', { locale: 'nl' })
   })
 
-  it('keeps the screen and GPS settings on this device, since they suit one phone and not every one', async () => {
-    localStorage.setItem(UI_KEY, JSON.stringify({ keepScreenOn: true, recordPhoneGps: true }))
-    load.mockResolvedValue({ ui: { theme: 'light', keepScreenOn: false, recordPhoneGps: false } })
+  it('keeps the screen, GPS and vibration settings on this device, since they suit one phone and not every one', async () => {
+    localStorage.setItem(
+      UI_KEY,
+      JSON.stringify({ keepScreenOn: true, recordPhoneGps: true, hapticLevel: 'strong' }),
+    )
+    load.mockResolvedValue({
+      ui: { theme: 'light', keepScreenOn: false, recordPhoneGps: false, hapticLevel: 'off' },
+    })
     const ui = useUiSettingsStore()
     await useSettingsSyncStore().start()
 
     expect(ui.keepScreenOn).toBe(true)
     expect(ui.recordPhoneGps).toBe(true)
+    expect(ui.hapticLevel).toBe('strong')
 
     ui.keepScreenOn = false
     ui.recordPhoneGps = false
+    ui.hapticLevel = 'medium'
     ui.locale = 'nl'
     await settle()
 

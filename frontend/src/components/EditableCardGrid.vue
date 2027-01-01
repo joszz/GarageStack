@@ -3,6 +3,7 @@ import { nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'
 import EditableCardSlot from './EditableCardSlot.vue'
+import { haptic } from '@/utils/haptics'
 
 // The edit-mode grid the dashboard and statistics views share: cards dragged by their handle,
 // each with a badge to hide or show it. The grid's own layout class comes from the caller.
@@ -80,6 +81,9 @@ function pick(item: T) {
       ghost-class="card-slot--ghost"
       chosen-class="card-slot--chosen"
       handle=".card-slot__handle"
+      @start="haptic('tick')"
+      @change="haptic('tick')"
+      @end="haptic('tick')"
     >
       <EditableCardSlot
         v-for="item in items"

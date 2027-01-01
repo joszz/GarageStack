@@ -102,6 +102,16 @@
     "label": "Scherm aan houden",
     "desc": "Voorkomt dat het scherm dimt of vergrendelt zolang de app open is, voor een telefoon in een houder of een tablet aan de muur. Kost meer batterij."
   },
+  "haptics": {
+    "label": "Trilling",
+    "desc": "De telefoon trilt kort wanneer de auto een opdracht beantwoordt, wanneer een knop een tweede tik vraagt, bij schakelaars en schuifregelaars, en terwijl je kaarten verplaatst.",
+    "levels": {
+      "off": "Uit",
+      "light": "Licht",
+      "medium": "Gemiddeld",
+      "strong": "Sterk"
+    }
+  },
   "dashboard": {
     "cardInfoIcons": "Info-iconen tonen",
     "cardInfoIconsDesc": "Voegt naast de titel van elke pagina, en aan elke kaart op het dashboard en bij de statistieken, een knop toe die uitlegt wat die toont.",

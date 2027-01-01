@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 import DetailListSwitch from '../DetailListSwitch.vue'
+
+afterEach(removeVibrate)
 
 function mountSwitch(modelValue: boolean | null) {
   return mount(DetailListSwitch, {
@@ -23,5 +26,13 @@ describe('DetailListSwitch', () => {
     await input.trigger('change')
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[next]])
+  })
+
+  it('is felt as it is switched', async () => {
+    const vibrate = stubVibrate()
+
+    await mountSwitch(false).get('input').trigger('change')
+
+    expect(vibrate).toHaveBeenCalledOnce()
   })
 })

@@ -302,9 +302,11 @@ const hasPendingChanges = computed(() => pendingChanges.value.length > 0)
 async function applyAll() {
   applyInProgress.value = true
   try {
-    for (const change of pendingChanges.value) {
+    const changes = pendingChanges.value
+    for (const [index, change] of changes.entries()) {
       const sent = await send(props.vin, change.command, change.value, {
         isConfirmed: change.isConfirmed,
+        moreToCome: index < changes.length - 1,
       })
       if (!sent) break
       await waitUntilSettled(change.command)

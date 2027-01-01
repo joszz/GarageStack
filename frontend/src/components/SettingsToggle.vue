@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { haptic } from '@/utils/haptics'
 
 defineProps<{
   label: string
@@ -41,6 +42,7 @@ const descId = useId()
             :aria-label="label"
             :aria-describedby="desc ? descId : undefined"
             :disabled="disabled"
+            @change="haptic('tick')"
           />
         </div>
       </slot>

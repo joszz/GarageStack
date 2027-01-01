@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 import RangeControl from '../RangeControl.vue'
 
 function mountRange(props: Record<string, unknown> = {}) {
@@ -16,6 +17,8 @@ function mountRange(props: Record<string, unknown> = {}) {
     global: { stubs: { FontAwesomeIcon: true } },
   })
 }
+
+afterEach(removeVibrate)
 
 describe('RangeControl', () => {
   it('shows the label and the current value text, and labels the slider for screen readers', () => {
@@ -36,6 +39,17 @@ describe('RangeControl', () => {
     await wrapper.find('input[type="range"]').setValue('3')
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[3]])
+  })
+
+  it('is felt as it is dragged, and not when its value changes by itself', async () => {
+    const vibrate = stubVibrate()
+    const wrapper = mountRange()
+
+    await wrapper.setProps({ modelValue: 2 })
+    expect(vibrate).not.toHaveBeenCalled()
+
+    await wrapper.find('input[type="range"]').setValue('3')
+    expect(vibrate).toHaveBeenCalledOnce()
   })
 
   it('shows edge labels around the slider and tick labels under it only when given', () => {

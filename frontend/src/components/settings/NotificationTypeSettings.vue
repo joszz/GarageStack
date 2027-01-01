@@ -17,6 +17,7 @@ import {
   type NotificationCategoryId,
   WEATHER_CATEGORY_IDS,
 } from '@/utils/notificationCategories'
+import { haptic } from '@/utils/haptics'
 import { vehicleLabels } from '@/utils/vehicleLabels'
 import type { Vehicle } from '@/services/vehicleApi'
 
@@ -153,6 +154,7 @@ function without(list: readonly string[], id: string): string[] {
 // in the exclusions. For one car every type, an opt-in one too, is switched off by being in that
 // car's list: the summary itself is still asked for once, for the device.
 function toggleNotificationType(id: NotificationCategoryId, checked: boolean) {
+  haptic('tick')
   if (scopeVehicleId.value !== null) {
     setCarExclusions(
       scopeVehicleId.value,

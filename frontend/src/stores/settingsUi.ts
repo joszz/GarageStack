@@ -17,6 +17,12 @@ import {
 } from './settingsShared'
 import { setRegionalFormat } from '@/utils/format'
 import { isCurrency, regionCurrency, type Currency } from '@/utils/currency'
+import {
+  DEFAULT_HAPTIC_LEVEL,
+  HAPTIC_LEVELS,
+  setHapticLevel,
+  type HapticLevel,
+} from '@/utils/haptics'
 import { applyTheme } from '@/utils/theme'
 import { BUILT_IN_CHOICES, THEME_ID } from '@/themes/format'
 import { useThemesStore } from './themes'
@@ -114,6 +120,8 @@ interface UiSettings {
   keepScreenOn: boolean
   /** Whether the installed app records the phone's GPS for the car's trips. This device only. */
   recordPhoneGps: boolean
+  /** How strongly the phone vibrates, or not at all (utils/haptics). This device only. */
+  hapticLevel: HapticLevel
   carColorScheme: string
   /** The paints of the custom scheme, null until it is first chosen. */
   carCustomColors: CarColors | null
@@ -174,6 +182,7 @@ function defaultsFor(): UiSettings {
     colorfulMaps: false,
     keepScreenOn: false,
     recordPhoneGps: false,
+    hapticLevel: DEFAULT_HAPTIC_LEVEL,
     carColorScheme: DEFAULT_CAR_COLOR_SCHEME,
     carCustomColors: null,
     carModel: DEFAULT_CAR_MODEL,
@@ -331,6 +340,7 @@ function parseUiFields(parsed: Record<string, unknown>, fallback: UiSettings): U
     colorfulMaps: parsed.colorfulMaps === true,
     keepScreenOn: parsed.keepScreenOn === true,
     recordPhoneGps: parsed.recordPhoneGps === true,
+    hapticLevel: oneOf(parsed.hapticLevel, HAPTIC_LEVELS, fallback.hapticLevel),
     ...carColor,
     carModel: oneOf(parsed.carModel, CAR_MODEL_IDS, fallback.carModel),
     vehicleTypeOverride: oneOf(
@@ -407,17 +417,22 @@ export const useUiSettingsStore = defineStore('settingsUi', () => {
     // (useNotificationPushSync), so it stays with the device: unticking everything on one
     // computer must not unsubscribe a phone, or subscribe it without a tap there. Keeping the
     // screen on suits a phone in a holder, not every computer the account signs in on, and only
-    // the phone that travels in the car should record GPS. Whether a theme may move depends on how
-    // strong the device is and on what it asks for.
+    // the phone that travels in the car should record GPS. Every phone's motor feels different, so
+    // the vibration is set by feel on each. Whether a theme may move depends on how strong the
+    // device is and on what it asks for.
     localKeys: [
       'notificationTypeExclusions',
       'notificationTypeInclusions',
       'notificationTypeExclusionsByVehicle',
       'keepScreenOn',
       'recordPhoneGps',
+      'hapticLevel',
       'themeEffects',
     ],
   })
+
+  // Vibrating is a plain function too. At once, so a level just picked can be felt right away.
+  watch(() => settings.hapticLevel, setHapticLevel, { immediate: true, flush: 'sync' })
 
   // What this device prefers, kept current: "system" follows it when the OS switches at sunset.
   const osTheme = ref<Theme>(osPreferredTheme())

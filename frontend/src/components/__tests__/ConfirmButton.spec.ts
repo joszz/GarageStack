@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 import ConfirmButton from '../ConfirmButton.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -19,6 +20,7 @@ function mountButton(props: Record<string, unknown> = {}) {
 
 afterEach(() => {
   mounted.splice(0).forEach((w) => w.unmount())
+  removeVibrate()
   vi.useRealTimers()
 })
 
@@ -44,6 +46,19 @@ describe('ConfirmButton', () => {
     await button.trigger('click')
     expect(wrapper.emitted('confirm')).toHaveLength(1)
     expect(button.text()).toBe('Unlock')
+  })
+
+  it('is felt when it asks, and not when it acts', async () => {
+    const vibrate = stubVibrate()
+    const button = mountButton().get('button')
+
+    await button.trigger('click')
+    expect(vibrate).toHaveBeenCalledOnce()
+    await button.trigger('click')
+    expect(vibrate).toHaveBeenCalledOnce()
+
+    await mountButton({ confirmLabel: undefined }).get('button').trigger('click')
+    expect(vibrate).toHaveBeenCalledOnce()
   })
 
   // The second click of a quick double tap counts 2: it is the same tap, not a second thought.
