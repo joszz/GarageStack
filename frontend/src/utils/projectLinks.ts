@@ -4,6 +4,10 @@ export const REPOSITORY_URL = 'https://github.com/joszz/GarageStack'
 /** The project's website: what GarageStack does, screenshots, and how to install it. */
 export const SITE_URL = 'https://joszz.github.io/GarageStack/'
 
+/** Where someone can donate: the same accounts as .github/FUNDING.yml. */
+export const SPONSORS_URL = 'https://github.com/sponsors/joszz'
+export const KOFI_URL = 'https://ko-fi.com/joszz'
+
 /** Every release, with its full notes. */
 export const RELEASES_URL = `${REPOSITORY_URL}/releases`
 

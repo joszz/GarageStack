@@ -151,6 +151,25 @@
   margin-top: 0.75rem;
 }
 
+.whats-new__support {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.whats-new__support p {
+  margin: 0;
+}
+
+.whats-new__support-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
 .release-notes {
   font-size: 0.85rem;
   line-height: 1.5;

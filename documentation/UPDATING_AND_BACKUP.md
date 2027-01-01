@@ -41,6 +41,7 @@ GarageStack asks GitHub once a day for its releases. `UPDATE_CHECK_ENABLED=false
 - **Your version beside the newest**, and when GitHub last answered. **Check now** asks again, at most once every two minutes.
 - **Every release you do not have yet**, then the one you run and the five before it. The notes are in English and leave out documentation, internal changes and dependencies; each release links to its full notes.
 - **A dot beside the version** after an update, until you open it. Each browser keeps its own.
+- **Support GarageStack**, at the end: links to GitHub Sponsors and Ko-fi, for whoever wants to donate. The app never asks anywhere else.
 
 An image built from source knows its own version only when you pass `APP_VERSION`, see [Building from source](CONFIGURATION.md#building-from-source).
 
