@@ -6,7 +6,8 @@
  * This file is the single source of the mark. BrandLogo.vue draws it in the app, and
  * scripts/gen-maskable-icon.mjs builds every icon file from it (logo.svg, favicon-loading.svg,
  * favicon.ico, the PWA and Apple icons and the notification badge). After a change here, run
- * `node scripts/gen-maskable-icon.mjs` in frontend/ and commit the files it writes.
+ * `node scripts/gen-maskable-icon.mjs` in frontend/ and commit the files it writes. The picture beside
+ * a link to the repository has a script of its own, scripts/gen-social-preview.mjs.
  *
  * Only erasable TypeScript here: the icon script imports this file with Node's type stripping.
  */
