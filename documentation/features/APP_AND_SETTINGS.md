@@ -74,6 +74,8 @@ On an Android phone or tablet, GarageStack vibrates briefly when there is someth
 
 **Settings > General > This device > Vibration** sets it to Off, Light, Medium or Strong, and plays the one you pick. A browser can only make a vibration longer, not harder, so that is how the levels differ. It is kept per device.
 
+**Nothing vibrates?** The browser drops these vibrations while the phone is on silent or on do not disturb, and GarageStack cannot tell that it did. Vibrate mode is fine. The buzz of a long press on a card is the browser's own: it comes through do not disturb, and stays when the setting is Off.
+
 The setting only shows where it works, such as in Chrome, Edge and Samsung Internet on Android. Browsers on an iPhone or iPad cannot vibrate.
 
 ## Settings follow you

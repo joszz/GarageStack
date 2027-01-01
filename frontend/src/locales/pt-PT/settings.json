@@ -104,7 +104,7 @@
   },
   "haptics": {
     "label": "Vibração",
-    "desc": "O telemóvel vibra brevemente quando o carro responde a um comando, quando um botão pede um segundo toque, nos interruptores e cursores, e ao mover cartões.",
+    "desc": "O telemóvel vibra brevemente quando o carro responde a um comando, quando um botão pede um segundo toque, nos interruptores e controlos deslizantes, e ao mover cartões. O modo silencioso e o não incomodar bloqueiam-no.",
     "levels": {
       "off": "Desativada",
       "light": "Ligeira",

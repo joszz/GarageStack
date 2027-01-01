@@ -104,7 +104,7 @@
   },
   "haptics": {
     "label": "Vibración",
-    "desc": "El teléfono vibra brevemente cuando el coche responde a un comando, cuando un botón pide una segunda pulsación, en los interruptores y controles deslizantes, y mientras mueves tarjetas.",
+    "desc": "El teléfono vibra brevemente cuando el coche responde a un comando, cuando un botón pide una segunda pulsación, en los interruptores y deslizadores, y mientras mueves las tarjetas. El modo silencio y el modo no molestar lo bloquean.",
     "levels": {
       "off": "Desactivada",
       "light": "Ligera",
