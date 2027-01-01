@@ -8,8 +8,8 @@ namespace GarageStack.Worker.Services;
 
 /// <summary>
 /// Runs <see cref="TripRecorder"/> for every vehicle on a timer. A trip counts as finished five
-/// minutes after the car parks, or half an hour after the last fix, so checking every few minutes
-/// saves it soon after that without asking the database anything in between.
+/// minutes after the car parks, or <see cref="TripSegmenter.GapThreshold"/> after the last fix, so
+/// checking every few minutes saves it soon after that without asking the database anything in between.
 /// </summary>
 public class TripRecorderService(
     ILogger<TripRecorderService> logger,

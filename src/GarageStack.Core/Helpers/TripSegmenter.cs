@@ -42,8 +42,13 @@ public sealed record UnseenDrive(IReadOnlyList<TripPoint> Points);
 /// </summary>
 public static class TripSegmenter
 {
-    /// <summary>No telemetry at all for longer than this ends a trip, whatever the car was doing.</summary>
-    public static readonly TimeSpan GapThreshold = TimeSpan.FromMinutes(30);
+    /// <summary>
+    /// No fix at all for longer than this ends a trip, whatever the car was doing. The gateway goes
+    /// quiet for 15.5 minutes each time someone else signs in with the same MG account, which can
+    /// happen several times during one drive. This covers three of those in a row, so the road driven
+    /// meanwhile stays part of the trip.
+    /// </summary>
+    public static readonly TimeSpan GapThreshold = TimeSpan.FromMinutes(50);
 
     /// <summary>Standing still for this long ends a trip; a shorter stop is traffic.</summary>
     public static readonly TimeSpan ParkThreshold = TimeSpan.FromMinutes(5);
