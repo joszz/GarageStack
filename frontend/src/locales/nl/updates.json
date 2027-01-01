@@ -24,6 +24,8 @@
   "allReleases": "Alle versies op GitHub",
   "howToUpdate": "Zo werk je bij",
   "inEnglish": "De tekst bij elke versie is in het Engels.",
+  "support": "Ondersteun GarageStack",
+  "supportText": "GarageStack is gratis, er is niets te ontgrendelen. Als je het graag gebruikt, helpt een donatie om het voort te laten bestaan.",
   "sections": {
     "upgrade": "Bij het bijwerken",
     "features": "Nieuw",

@@ -5,6 +5,7 @@ import en from '@/locales/en'
 import pt from '@/locales/pt'
 import type { Release, UpdateInfo, UpdateOverview } from '@/services/updatesApi'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
+import { KOFI_URL, SPONSORS_URL } from '@/utils/projectLinks'
 import WhatsNewModal from '../WhatsNewModal.vue'
 
 const { get, releases, check } = vi.hoisted(() => ({
@@ -237,6 +238,18 @@ describe('WhatsNewModal', () => {
 
     expect(wrapper.findAll('.release-item')).toHaveLength(3)
     expect(wrapper.find('[role="status"] .text-danger').exists()).toBe(false)
+  })
+
+  it.each([
+    ['an update is out', AVAILABLE],
+    ['the server does not ask for releases', NONE],
+  ])('offers both ways to donate when %s', async (_, overview) => {
+    releases.mockResolvedValue(overview)
+    const wrapper = await render()
+
+    const links = wrapper.findAll('.whats-new__support a')
+    expect(links.map((link) => link.attributes('href'))).toEqual([SPONSORS_URL, KOFI_URL])
+    expect(links.map((link) => link.text())).toEqual(['GitHub Sponsors', 'Ko-fi'])
   })
 
   it('says that the notes are in English only to someone reading another language', async () => {

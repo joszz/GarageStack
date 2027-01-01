@@ -10,7 +10,7 @@ import { useAsyncRequest } from '@/composables/useAsyncRequest'
 import { useRelativeTime } from '@/composables/useRelativeTime'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import { updatesApi, type UpdateOverview } from '@/services/updatesApi'
-import { RELEASES_URL, UPDATING_URL } from '@/utils/projectLinks'
+import { KOFI_URL, RELEASES_URL, SPONSORS_URL, UPDATING_URL } from '@/utils/projectLinks'
 
 // What the version at the bottom of the menu opens: the version that runs beside the newest one,
 // what to know before updating, and what changed in every release in between, not only the newest.
@@ -197,6 +197,31 @@ const failure = computed(
       rel="noopener noreferrer"
       >{{ t('updates.allReleases') }}</a
     >
+
+    <section class="whats-new__support">
+      <h3 class="detail-modal__section-title">{{ t('updates.support') }}</h3>
+      <p>{{ t('updates.supportText') }}</p>
+      <div class="whats-new__support-links">
+        <a
+          class="btn btn-outline-secondary btn-sm"
+          :href="SPONSORS_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <font-awesome-icon icon="heart" aria-hidden="true" />
+          GitHub Sponsors
+        </a>
+        <a
+          class="btn btn-outline-secondary btn-sm"
+          :href="KOFI_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <font-awesome-icon icon="mug-hot" aria-hidden="true" />
+          Ko-fi
+        </a>
+      </div>
+    </section>
 
     <template v-if="available" #footer>
       <a class="btn btn-primary" :href="UPDATING_URL" target="_blank" rel="noopener noreferrer">

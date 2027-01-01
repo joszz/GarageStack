@@ -24,6 +24,8 @@
   "allReleases": "Toutes les versions sur GitHub",
   "howToUpdate": "Comment mettre à jour",
   "inEnglish": "Les notes de version sont rédigées en anglais.",
+  "support": "Soutenir GarageStack",
+  "supportText": "GarageStack est gratuit, sans rien à déverrouiller. Si vous l'utilisez avec plaisir, un don aide à le faire vivre.",
   "sections": {
     "upgrade": "Notes de mise à jour",
     "features": "Nouveautés",
