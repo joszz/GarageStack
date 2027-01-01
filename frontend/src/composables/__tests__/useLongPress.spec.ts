@@ -250,28 +250,16 @@ describe('useLongPress', () => {
     expect(onLongPress).not.toHaveBeenCalled()
   })
 
-  describe('the haptic tick', () => {
-    afterEach(removeVibrate)
+  // Chrome vibrates for it by itself, so a pulse of ours would be felt twice.
+  it('leaves the vibration to the browser', () => {
+    const vibrate = stubVibrate()
+    const { onLongPress, card } = grid()
 
-    it('ticks once the page has been tapped', () => {
-      const vibrate = stubVibrate()
-      const { card } = grid()
+    card.element.dispatchEvent(pointer('pointerdown'))
+    vi.advanceTimersByTime(LONG_PRESS_MS)
+    removeVibrate()
 
-      card.element.dispatchEvent(pointer('pointerdown'))
-      vi.advanceTimersByTime(LONG_PRESS_MS)
-
-      expect(vibrate).toHaveBeenCalledOnce()
-    })
-
-    it('stays still before the first tap, which Chrome would refuse and log', () => {
-      const vibrate = stubVibrate({ tapped: false })
-      const { onLongPress, card } = grid()
-
-      card.element.dispatchEvent(pointer('pointerdown'))
-      vi.advanceTimersByTime(LONG_PRESS_MS)
-
-      expect(onLongPress).toHaveBeenCalledOnce()
-      expect(vibrate).not.toHaveBeenCalled()
-    })
+    expect(onLongPress).toHaveBeenCalledOnce()
+    expect(vibrate).not.toHaveBeenCalled()
   })
 })

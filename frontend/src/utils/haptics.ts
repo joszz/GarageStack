@@ -56,7 +56,10 @@ function patternOf(cue: HapticCue, pulses: (typeof PULSES)['light']): VibratePat
   }
 }
 
-/** Vibrates at the level chosen for this device; does nothing where that is off or not possible. */
+/**
+ * Vibrates at the level chosen for this device; does nothing where that is off or not possible.
+ * Chrome also drops it while the phone is silent or on do not disturb, and never tells the page.
+ */
 export function haptic(cue: HapticCue) {
   if (level === 'off' || !hapticsSupported()) return
   // Chrome refuses a vibration before the first tap on the page and logs it as an intervention.

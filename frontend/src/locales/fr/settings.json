@@ -104,7 +104,7 @@
   },
   "haptics": {
     "label": "Vibration",
-    "desc": "Le téléphone vibre brièvement quand la voiture répond à une commande, quand un bouton demande une seconde confirmation, sur les interrupteurs et les curseurs, et quand vous déplacez les cartes.",
+    "desc": "Le téléphone vibre brièvement quand la voiture répond à une commande, quand un bouton demande un second appui, sur les interrupteurs et les curseurs, et pendant que vous déplacez les cartes. Le mode silencieux et le mode ne pas déranger le bloquent.",
     "levels": {
       "off": "Désactivée",
       "light": "Légère",

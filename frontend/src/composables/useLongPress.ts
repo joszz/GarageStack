@@ -1,5 +1,4 @@
 import { onUnmounted } from 'vue'
-import { haptic } from '@/utils/haptics'
 
 // How long a finger rests on a card before the press counts as long, as on a phone's home screen.
 export const LONG_PRESS_MS = 500
@@ -104,8 +103,9 @@ export function useLongPress(
     if (!start) return
     const pressed = start.target
     cancel()
+    // Nothing to vibrate here: Chrome does so itself for a long press the page took, as Android's
+    // own touch feedback, and a pulse of ours would come on top of it.
     swallowRestOfPress(pressed)
-    haptic('tick')
     onLongPress()
   }
 

@@ -286,13 +286,14 @@ A phone vibrates to say something the eyes may miss, never to decorate a tap: on
 
 | Cue | Says | Used for |
 | --- | --- | --- |
-| `tick` | It moved one step | A slider's step, a switch, a card picked up, moved or dropped, a long press that took |
+| `tick` | It moved one step | A slider's step, a switch, a card picked up, moved or dropped |
 | `firm` | Look, this asks something | The first tap of a `ConfirmButton` |
 | `done` | The car did it | A command carried out |
 | `failed` | It did not, or never answered | A command refused, unanswered or not sent |
 
 - Menu items, ordinary buttons, chips and charts stay still.
-- Never let it be the only sign: many devices cannot vibrate, and it can be switched off.
+- A long press needs none: Chrome vibrates for it by itself, whatever the level is set to.
+- Never let it be the only sign: many devices cannot vibrate, silent mode and do not disturb block it, and it can be switched off.
 
 ## Writing
 
