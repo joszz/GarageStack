@@ -347,6 +347,19 @@ describe('ClimateDetailCard', () => {
     expect(isConfirmed({ steeringWheelHeating: true })).toBe(true)
   })
 
+  it('says which commands of one Apply have more to follow', async () => {
+    const wrapper = mountCard()
+    await open(wrapper)
+
+    await button(wrapper, 'Front defrost').trigger('click')
+    await wrapper.find('input[aria-label="Steering wheel heating"]').trigger('change')
+    await button(wrapper, 'Apply').trigger('click')
+    await flushPromises()
+
+    const options = send.mock.calls.map((call) => call[3] as { moreToCome: boolean })
+    expect(options.map(({ moreToCome }) => moreToCome)).toEqual([true, false])
+  })
+
   it('offers no steering wheel heating before the car reports it', async () => {
     const wrapper = mountCard({ steeringWheelHeating: null })
     await open(wrapper)

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { haptic } from '@/utils/haptics'
+
 withDefaults(
   defineProps<{
     icon: string
@@ -43,6 +45,7 @@ const emit = defineEmits<{ change: [value: number] }>()
           :disabled="disabled"
           :aria-label="label"
           :aria-valuetext="valueText"
+          @input="haptic('tick')"
           @change="emit('change', model)"
         />
         <span v-if="edgeLabels">{{ edgeLabels[1] }}</span>

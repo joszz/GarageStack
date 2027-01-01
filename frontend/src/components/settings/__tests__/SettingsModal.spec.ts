@@ -22,6 +22,7 @@ import type { SettingsTab } from '@/composables/useSettingsDialog'
 import PhoneGpsSettings from '../PhoneGpsSettings.vue'
 import { resetConnection } from '@/composables/useConnection'
 import { setBrowserOnline } from '@/composables/__tests__/connectionStub'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 
 vi.mock('@/services/apiTokensApi', async (original) => ({
   ...(await original<typeof import('@/services/apiTokensApi')>()),
@@ -536,6 +537,7 @@ describe('SettingsModal appearance', () => {
     afterEach(() => {
       Reflect.deleteProperty(navigator, 'wakeLock')
       Reflect.deleteProperty(navigator, 'geolocation')
+      removeVibrate()
       vi.unstubAllGlobals()
     })
 
@@ -563,6 +565,43 @@ describe('SettingsModal appearance', () => {
 
       await toggle.setValue(true)
       expect(useUiSettingsStore(pinia).keepScreenOn).toBe(true)
+    })
+
+    function onScreen(pointer: 'coarse' | 'fine') {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === `(pointer: ${pointer})`,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+    }
+
+    it('offers vibration on a touch screen, a browser tab too, and plays the level picked', async () => {
+      onScreen('coarse')
+      const vibrate = stubVibrate()
+      const { wrapper } = await render()
+      const general = panel(wrapper, 'general')
+      const select = general.get<HTMLSelectElement>('#footer-select-haptics')
+      expect(select.element.value).toBe('light')
+      expect(general.find('#footer-toggle-keep-screen-on').exists()).toBe(false)
+
+      await select.setValue('strong')
+      expect(useUiSettingsStore(pinia).hapticLevel).toBe('strong')
+      expect(vibrate).toHaveBeenCalledOnce()
+
+      await select.setValue('off')
+      expect(vibrate).toHaveBeenCalledOnce()
+    })
+
+    it('offers no vibration on a computer, nor in a browser that cannot', async () => {
+      onScreen('fine')
+      stubVibrate()
+      const computer = await render()
+      expect(computer.wrapper.find('#footer-select-haptics').exists()).toBe(false)
+
+      onScreen('coarse')
+      removeVibrate()
+      const iphone = await render()
+      expect(iphone.wrapper.find('#footer-select-haptics').exists()).toBe(false)
     })
 
     it('is not offered in a browser tab', async () => {

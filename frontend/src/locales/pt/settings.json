@@ -102,6 +102,16 @@
     "label": "Manter a tela ligada",
     "desc": "Impede que a tela escureça ou bloqueie enquanto o app estiver aberto, para um celular num suporte ou um tablet na parede. Gasta mais bateria."
   },
+  "haptics": {
+    "label": "Vibração",
+    "desc": "O celular vibra brevemente quando o carro responde a um comando, quando um botão pede um segundo toque, nos interruptores e controles deslizantes, e enquanto você move cartões.",
+    "levels": {
+      "off": "Desligada",
+      "light": "Leve",
+      "medium": "Média",
+      "strong": "Forte"
+    }
+  },
   "dashboard": {
     "cardInfoIcons": "Mostrar ícones de informação",
     "cardInfoIconsDesc": "Adiciona ao lado do título de cada página, e a cada cartão do painel e das estatísticas, um botão que explica o que ele mostra.",

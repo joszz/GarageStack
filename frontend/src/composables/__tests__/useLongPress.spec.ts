@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 import {
   LIFT_CLICK_MS,
   LONG_PRESS_EXEMPT_CLASS,
@@ -250,27 +251,10 @@ describe('useLongPress', () => {
   })
 
   describe('the haptic tick', () => {
-    const vibrate = vi.fn<(pattern: VibratePattern) => boolean>()
-
-    function activation(hasBeenActive: boolean) {
-      Object.defineProperty(navigator, 'userActivation', {
-        value: { hasBeenActive, isActive: false },
-        configurable: true,
-      })
-    }
-
-    beforeEach(() => {
-      vibrate.mockClear()
-      Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
-    })
-
-    afterEach(() => {
-      Reflect.deleteProperty(navigator, 'vibrate')
-      Reflect.deleteProperty(navigator, 'userActivation')
-    })
+    afterEach(removeVibrate)
 
     it('ticks once the page has been tapped', () => {
-      activation(true)
+      const vibrate = stubVibrate()
       const { card } = grid()
 
       card.element.dispatchEvent(pointer('pointerdown'))
@@ -280,7 +264,7 @@ describe('useLongPress', () => {
     })
 
     it('stays still before the first tap, which Chrome would refuse and log', () => {
-      activation(false)
+      const vibrate = stubVibrate({ tapped: false })
       const { onLongPress, card } = grid()
 
       card.element.dispatchEvent(pointer('pointerdown'))

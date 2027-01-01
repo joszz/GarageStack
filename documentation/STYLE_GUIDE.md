@@ -280,6 +280,20 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 - Honour `prefers-reduced-motion: reduce`: end animations and show the final state.
 - Honour `prefers-reduced-transparency: reduce`: the overlay tokens already do.
 
+## Vibration
+
+A phone vibrates to say something the eyes may miss, never to decorate a tap: once everything vibrates, nothing is noticed any more. `haptic()` in `utils/haptics.ts` does it, at the level chosen for the device.
+
+| Cue | Says | Used for |
+| --- | --- | --- |
+| `tick` | It moved one step | A slider's step, a switch, a card picked up, moved or dropped, a long press that took |
+| `firm` | Look, this asks something | The first tap of a `ConfirmButton` |
+| `done` | The car did it | A command carried out |
+| `failed` | It did not, or never answered | A command refused, unanswered or not sent |
+
+- Menu items, ordinary buttons, chips and charts stay still.
+- Never let it be the only sign: many devices cannot vibrate, and it can be switched off.
+
 ## Writing
 
 ### Voice

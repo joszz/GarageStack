@@ -1,10 +1,12 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { defineComponent, nextTick } from 'vue'
 import { setActivePinia, createPinia } from 'pinia'
 import { vehicleApi } from '@/services/vehicleApi'
 import type { TelemetrySnapshot } from '@/services/vehicleApi'
 import { useVehicleCommand } from '@/composables/useVehicleCommand'
 import { useVehicleStore } from '@/stores/vehicle'
+import { removeVibrate, stubVibrate } from '@/utils/__tests__/vibrateStub'
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: {
@@ -384,6 +386,117 @@ describe('useVehicleCommand', () => {
 
       expect(isPending('lock')).toBe(false)
       expect(isPending('find-my-car')).toBe(false)
+    })
+  })
+
+  describe('what the phone says', () => {
+    const DONE = [expect.any(Array)]
+    const FAILED = [expect.any(Number)]
+    const isConfirmed = (s: TelemetrySnapshot) => s.isLocked === true
+
+    function answer(command: string, success: boolean) {
+      useVehicleStore().applyCommandResult({ command, success, detail: null })
+    }
+
+    async function showLocked() {
+      useVehicleStore().applyLiveStatus(makeSnapshot({ isLocked: true }))
+      await nextTick()
+    }
+
+    beforeEach(() => {
+      sendCommandMock.mockResolvedValue(undefined)
+    })
+    afterEach(removeVibrate)
+
+    it('says done once, when the car carried it out and not again when telemetry shows it', async () => {
+      const vibrate = stubVibrate()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True', { isConfirmed })
+      expect(vibrate).not.toHaveBeenCalled()
+
+      answer('lock', true)
+      await showLocked()
+
+      expect(vibrate.mock.calls).toEqual([DONE])
+    })
+
+    it('says done once when telemetry is ahead of the answer', async () => {
+      const vibrate = stubVibrate()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True', { isConfirmed })
+
+      await showLocked()
+      answer('lock', true)
+
+      expect(vibrate.mock.calls).toEqual([DONE])
+    })
+
+    it('says failed when the car refuses', async () => {
+      const vibrate = stubVibrate()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True')
+
+      answer('lock', false)
+
+      expect(vibrate.mock.calls).toEqual([FAILED])
+    })
+
+    it('says failed when nobody answers', async () => {
+      const vibrate = stubVibrate()
+      const { send } = useVehicleCommand()
+      await send('VIN1', 'lock', 'True')
+
+      vi.advanceTimersByTime(45_000)
+
+      expect(vibrate.mock.calls).toEqual([FAILED])
+    })
+
+    it('says failed when the command could not be sent', async () => {
+      const vibrate = stubVibrate()
+      sendCommandMock.mockRejectedValue(new Error('API error'))
+
+      await useVehicleCommand().send('VIN1', 'lock', 'True')
+
+      expect(vibrate.mock.calls).toEqual([FAILED])
+    })
+
+    it('keeps the success of a batch for its last command, and no failure', async () => {
+      const vibrate = stubVibrate()
+      const { send } = useVehicleCommand()
+
+      await send('VIN1', 'seat-left', '1', { moreToCome: true })
+      answer('seat-left', true)
+      expect(vibrate).not.toHaveBeenCalled()
+
+      await send('VIN1', 'seat-right', '1', { moreToCome: true })
+      answer('seat-right', false)
+      expect(vibrate.mock.calls).toEqual([FAILED])
+
+      await send('VIN1', 'climate', 'on')
+      answer('climate', true)
+      expect(vibrate.mock.calls).toEqual([FAILED, DONE])
+    })
+
+    // The card hears no answer once it is gone, so its wait would always end in failure.
+    it('says nothing for a card that was left before the request was through', async () => {
+      const vibrate = stubVibrate()
+      let sent!: () => void
+      sendCommandMock.mockReturnValue(new Promise<void>((resolve) => (sent = resolve)))
+      let command!: ReturnType<typeof useVehicleCommand>
+      const card = mount(
+        defineComponent(() => {
+          command = useVehicleCommand()
+          return () => null
+        }),
+      )
+
+      const sending = command.send('VIN1', 'lock', 'True')
+      card.unmount()
+      sent()
+      await sending
+      vi.advanceTimersByTime(45_000)
+
+      expect(vibrate).not.toHaveBeenCalled()
     })
   })
 

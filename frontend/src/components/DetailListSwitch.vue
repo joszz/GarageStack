@@ -1,5 +1,7 @@
 <script setup lang="ts">
-defineProps<{
+import { haptic } from '@/utils/haptics'
+
+const props = defineProps<{
   /** Null (not known yet) shows as off, and switching it turns it on. */
   modelValue: boolean | null
   icon: string
@@ -9,6 +11,11 @@ defineProps<{
 
 // Not defineModel: what comes in can be null, what goes out never is.
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+
+function onChange() {
+  haptic('tick')
+  emit('update:modelValue', !props.modelValue)
+}
 </script>
 
 <template>
@@ -23,7 +30,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
         :checked="modelValue === true"
         :disabled="disabled"
         :aria-label="label"
-        @change="emit('update:modelValue', !modelValue)"
+        @change="onChange"
       />
     </div>
   </div>

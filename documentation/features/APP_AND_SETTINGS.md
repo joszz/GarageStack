@@ -3,6 +3,7 @@
 - [Install it as an app](#install-it-as-an-app)
 - [Without a connection](#without-a-connection)
 - [Language, region and units](#language-region-and-units)
+- [Vibration](#vibration)
 - [Settings follow you](#settings-follow-you)
 - [Your data](#your-data)
 - [Logs](#logs)
@@ -63,9 +64,21 @@ A theme is one JSON file of colours. [Adding a theme](../../.github/CONTRIBUTING
 
 Made one others would like? It makes a good first pull request.
 
+## Vibration
+
+On an Android phone or tablet, GarageStack vibrates briefly when there is something to notice:
+
+- **The car answered a command**: two short pulses when it was carried out, one long one when the car refused or never answered. An answer can take half a minute, so you need not keep looking. Stay on the page you sent it from, with the screen on.
+- **A button asks for a second tap**, as unlocking does: nothing has happened yet.
+- **Switches, sliders and moving cards**: a light tick for each step.
+
+**Settings > General > This device > Vibration** sets it to Off, Light, Medium or Strong, and plays the one you pick. A browser can only make a vibration longer, not harder, so that is how the levels differ. It is kept per device.
+
+The setting only shows where it works, such as in Chrome, Edge and Samsung Internet on Android. Browsers on an iPhone or iPad cannot vibrate.
+
 ## Settings follow you
 
-Theme, language, units, the dashboard's layout and the map's layers are saved to your account, so every device you sign in on looks the same. Notification choices are the exception: those are [per device](NOTIFICATIONS.md#choosing-what-you-get).
+Theme, language, units, the dashboard's layout and the map's layers are saved to your account, so every device you sign in on looks the same. Notification choices are the exception: those are [per device](NOTIFICATIONS.md#choosing-what-you-get), as is everything under **Settings > General > This device**.
 
 Settings has the tabs General, Vehicle, Map, Phone GPS, Notifications and Data & API. A tab with nothing to set for your car or installation is left out.
 

@@ -1,6 +1,7 @@
 import { ref, watch, getCurrentInstance, onUnmounted } from 'vue'
 import { vehicleApi, type CommandResult, type TelemetrySnapshot } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
+import { haptic } from '@/utils/haptics'
 
 // The gateway answers once the SAIC API has confirmed the command, which it polls for up to 30s,
 // so an answer can land a few seconds past that. Matches the API's VehicleCommandGate hold.
@@ -21,6 +22,11 @@ export interface SendOptions {
    * check, before telemetry shows it: the moment a card can show the new state.
    */
   onAccepted?: () => void
+  /**
+   * Whether more commands of the same press follow. The phone then vibrates for the last one's
+   * success only; a failure is felt whichever command it was.
+   */
+  moreToCome?: boolean
 }
 
 export interface CommandOutcome {
@@ -112,18 +118,36 @@ export function useVehicleCommand() {
     }
   }
 
+  // An answer can take half a minute, by which time the eyes are often off the screen: the phone
+  // vibrates for it as well. Not once the card is gone, which hears no answer and would call a
+  // command still on its way failed.
+  let gone = false
+
+  function feelDone(options: SendOptions | undefined) {
+    if (!gone && !options?.moreToCome) haptic('done')
+  }
+
+  function feelFailed() {
+    if (!gone) haptic('failed')
+  }
+
   // An answer names a command, not a request, so only one this instance sent and is still waiting
   // on is taken as its own: the same command from another tab, or one already given up on, passes by.
   function applyGatewayAnswer(result: CommandResult) {
     const key = result.command
     if (pendingSet.value[key] !== 'sent') return
-    const { isConfirmed, onConfirmed, onRejected, onAccepted } = sendOptions.get(key) ?? {}
+    const options = sendOptions.get(key)
+    const { isConfirmed, onConfirmed, onRejected, onAccepted } = options ?? {}
 
     if (!result.success) {
       clearPending(key)
       lastResult.value = { key, ok: false, detail: result.detail }
+      feelFailed()
       onRejected?.()
-    } else if (isConfirmed) {
+      return
+    }
+    feelDone(options)
+    if (isConfirmed) {
       setPending(key, 'accepted')
       onAccepted?.()
     } else {
@@ -139,6 +163,7 @@ export function useVehicleCommand() {
     clearPending(key)
     if (unanswered && lastResult.value?.key === key) {
       lastResult.value = { key, ok: true, detail: null, noAnswer: true }
+      feelFailed()
     }
   }
 
@@ -154,6 +179,7 @@ export function useVehicleCommand() {
 
   if (getCurrentInstance()) {
     onUnmounted(() => {
+      gone = true
       timers.forEach((t) => clearTimeout(t))
       timers.clear()
       watchers.forEach((stop) => stop())
@@ -188,6 +214,8 @@ export function useVehicleCommand() {
           () => store.currentStatus,
           (snapshot) => {
             if (snapshot && isConfirmed(snapshot)) {
+              // Telemetry can be ahead of the gateway's answer, which was felt otherwise.
+              if (pendingState(command) === 'sent') feelDone(options)
               clearPending(command)
               onConfirmed?.()
             }
@@ -198,6 +226,7 @@ export function useVehicleCommand() {
       return true
     } catch {
       lastResult.value = { key: command, ok: false, detail: null }
+      feelFailed()
       return false
     } finally {
       sending.value = null

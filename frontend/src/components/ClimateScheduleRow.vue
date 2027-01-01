@@ -19,6 +19,7 @@ import {
 import { commutePlaceName } from '@/utils/commutePlaces'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
 import { formatTimeOfDay } from '@/utils/format'
+import { haptic } from '@/utils/haptics'
 import { useConnection } from '@/composables/useConnection'
 import { useStoreAction } from '@/composables/useStoreAction'
 import { useUnits } from '@/composables/useUnits'
@@ -83,6 +84,7 @@ async function toggleSkip() {
 }
 
 async function setEnabled() {
+  haptic('tick')
   await run(() => store.setEnabled(props.vin, props.schedule, !props.schedule.enabled))
   // A refused change leaves the schedule as it was, and the switch has to say so again.
   if (toggle.value) toggle.value.checked = props.schedule.enabled

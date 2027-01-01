@@ -102,6 +102,16 @@
     "label": "Keep the screen on",
     "desc": "Stops the screen from dimming or locking while the app is open, for a phone in a holder or a tablet on the wall. Uses more battery."
   },
+  "haptics": {
+    "label": "Vibration",
+    "desc": "The phone vibrates briefly when the car answers a command, when a button asks for a second tap, on switches and sliders, and while you move cards.",
+    "levels": {
+      "off": "Off",
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong"
+    }
+  },
   "dashboard": {
     "cardInfoIcons": "Show info icons",
     "cardInfoIconsDesc": "Adds a button beside each page's title, and to each dashboard and statistics card, that explains what it shows.",
