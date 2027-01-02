@@ -77,12 +77,15 @@ describe('AppMeta', () => {
   })
 
   it('offers a newer release when the API found one, and opens what is in it', async () => {
+    appVersion.value = 'v0.9.2'
     get.mockResolvedValue(NEWER)
     const wrapper = mountMeta()
     await flushPromises()
 
-    const button = wrapper.get('.app-meta__update')
-    expect(button.text()).toBe('v0.9.3 available')
+    const button = wrapper.get('.app-meta__version--newer')
+    expect(button.text()).toBe('v0.9.2: GarageStack v0.9.3 is available: read what changed')
+    expect(button.attributes('title')).toBe('GarageStack v0.9.3 is available: read what changed')
+    expect(wrapper.findAll('button')).toHaveLength(1)
     await button.trigger('click')
     await vi.waitFor(() => expect(wrapper.find('.modal').attributes('data-open')).toBe('true'))
   })
@@ -90,12 +93,24 @@ describe('AppMeta', () => {
   it('offers nothing while the running version is the latest, or when the API cannot be asked', async () => {
     const latest = mountMeta()
     await flushPromises()
-    expect(latest.find('.app-meta__update').exists()).toBe(false)
+    expect(latest.find('.app-meta__version--newer').exists()).toBe(false)
 
     get.mockRejectedValue(new Error('offline'))
     const offline = mountMeta()
     await flushPromises()
-    expect(offline.find('.app-meta__update').exists()).toBe(false)
+    expect(offline.find('.app-meta__version--newer').exists()).toBe(false)
+  })
+
+  it('shows the newer release, not the update before it, when both apply', async () => {
+    appVersion.value = 'v0.5.0'
+    mountMeta()
+    appVersion.value = 'v0.6.0'
+    get.mockResolvedValue(NEWER)
+    const wrapper = mountMeta()
+    await flushPromises()
+
+    expect(wrapper.find('.app-meta__version--newer').exists()).toBe(true)
+    expect(wrapper.find('.app-meta__dot').exists()).toBe(false)
   })
 
   it('marks the version after an update, until its news has been opened', async () => {

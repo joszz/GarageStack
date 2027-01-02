@@ -7,7 +7,7 @@
 
 ## Updating
 
-When a newer release is out, the bottom of the menu says so. Click it to see what changed since your version. Read **Before you update** at the top first: it gathers what the upgrade needs from you, from every release in between.
+When a newer release is out, the version at the bottom of the menu lights up and gets an arrow. Click it to see what changed since your version. Read **Before you update** at the top first: it gathers what the upgrade needs from you, from every release in between.
 
 > [!NOTE]
 > The database is migrated by itself on startup, and only forwards. To go back to an older version, restore the backup you took before upgrading.

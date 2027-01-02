@@ -813,7 +813,7 @@
   margin: 0 0 0.75rem;
 }
 
-/* The bottom of the menu (AppMeta): the version, and a newer release when there is one. Centred
+/* The bottom of the menu (AppMeta): the version, marked when there is a newer release. Centred
    under the buttons, and wraps on a narrow drawer, each line centred. */
 .app-meta {
   display: flex;
@@ -824,7 +824,7 @@
   /* Rows far enough apart for a finger to tell: 24px from middle to middle, line and gap together,
      whatever the font makes of a line by itself. */
   gap: 0.5rem 0.75rem;
-  padding: 0 0.75rem;
+  padding: 0 0.25rem;
   line-height: 1rem;
 }
 
@@ -838,8 +838,7 @@
   color: var(--color-text);
 }
 
-.app-meta__version,
-.app-meta__update {
+.app-meta__version {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -851,9 +850,6 @@
   font-size: 0.75rem;
   white-space: nowrap;
   cursor: pointer;
-}
-
-.app-meta__version {
   text-decoration: underline;
   text-decoration-color: var(--color-border);
   text-underline-offset: 0.2em;
@@ -871,18 +867,17 @@
   background: var(--color-primary);
 }
 
-/* A newer release: the one line here worth noticing, so it takes the accent colour. */
-.app-meta__update {
+/* A newer release: the one thing here worth noticing, so it takes the accent colour. */
+.app-meta__version--newer,
+.app-meta__version--newer:hover {
   color: var(--color-primary-light);
+  text-decoration-color: currentcolor;
 }
 
-.app-meta__update:hover {
-  text-decoration: underline;
-}
-
+/* As tall as a finger needs, over the gap above and the room below, so the line stays low. */
 @media (pointer: coarse) {
-  .app-meta__version,
-  .app-meta__update {
+  .app-meta__version {
     min-height: var(--touch-target);
+    margin-block: -0.5rem;
   }
 }

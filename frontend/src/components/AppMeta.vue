@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
 import { APP_VERSION } from '@/utils/appVersion'
@@ -10,6 +10,13 @@ import type WhatsNewModalComponent from './WhatsNewModal.vue'
 const { t } = useI18n()
 const { version: newerVersion, refresh } = useUpdateNotice()
 onMounted(refresh)
+
+// One button for both, so the menu keeps to one line here.
+const label = computed(() =>
+  newerVersion.value
+    ? t('updates.availableLabel', { version: newerVersion.value })
+    : t('updates.title'),
+)
 
 const thisYear = new Date().getFullYear()
 
@@ -32,31 +39,27 @@ async function openWhatsNew() {
 </script>
 
 <template>
-  <!-- The bottom of the menu: the running version, and a newer release when there is one. Both open
+  <!-- The bottom of the menu: the running version, marked when there is a newer release. It opens
        what changed. -->
   <div class="app-meta">
     <a class="app-meta__copyright" :href="SITE_URL" target="_blank" rel="noopener"
       >© {{ thisYear }} GarageStack</a
     >
-    <button type="button" class="app-meta__version" @click="openWhatsNew">
-      <template v-if="APP_VERSION">
-        {{ APP_VERSION }}<span class="visually-hidden">: {{ t('updates.title') }}</span>
-      </template>
-      <template v-else>{{ t('updates.title') }}</template>
-      <span v-if="unseen" class="app-meta__dot" :title="t('updates.justUpdated')">
-        <span class="visually-hidden">{{ t('updates.justUpdated') }}</span>
-      </span>
-    </button>
     <button
-      v-if="newerVersion"
       type="button"
-      class="app-meta__update"
-      :aria-label="t('updates.availableLabel', { version: newerVersion })"
-      :title="t('updates.availableLabel', { version: newerVersion })"
+      class="app-meta__version"
+      :class="{ 'app-meta__version--newer': newerVersion }"
+      :title="newerVersion ? label : undefined"
       @click="openWhatsNew"
     >
-      <font-awesome-icon icon="circle-up" aria-hidden="true" />
-      <span>{{ t('updates.available', { version: newerVersion }) }}</span>
+      <template v-if="APP_VERSION">
+        {{ APP_VERSION }}<span class="visually-hidden">: {{ label }}</span>
+      </template>
+      <template v-else>{{ t('updates.title') }}</template>
+      <font-awesome-icon v-if="newerVersion" icon="circle-up" aria-hidden="true" />
+      <span v-else-if="unseen" class="app-meta__dot" :title="t('updates.justUpdated')">
+        <span class="visually-hidden">{{ t('updates.justUpdated') }}</span>
+      </span>
     </button>
     <component :is="whatsNew" v-if="whatsNew" :open="open" @close="open = false" />
   </div>
