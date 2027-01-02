@@ -7,6 +7,8 @@ GarageStack is a [Model Context Protocol](https://modelcontextprotocol.io) serve
 - "Is one of the tyres losing air?"
 - "Where did I park, and when did I last charge?"
 - "List last week's business trips with where they started and ended."
+- "How often did I go to the gym this autumn, and how long did I stay?"
+- "When does the car warm up tomorrow?"
 
 GarageStack never calls a model itself. You bring the assistant: [Open WebUI](https://openwebui.com) on a model you run at home, Claude Code, or any other MCP client that can send a token.
 
@@ -20,6 +22,9 @@ The server only reads. It offers these tools, and nothing that sends a command, 
 | `get_vehicle_status` | How the car stands now: charge or fuel and range, charging, locks, open doors and windows, climate, temperatures, 12 V battery, tyre pressures, position and where it parked, the APK, recalls, next maintenance and last trip |
 | `get_trips` | The saved trips in a period: times, distance, start and end coordinates, the address where the trip log has looked it up, speeds, fuel (plain hybrids), purpose and notes |
 | `get_trip_route` | One trip's GPS points with their times and speeds, thinned to 300 |
+| `get_visited_places` | The places the car went to in a period, the most visited first: how often, when last, how long it usually stayed, the address where the trip log has looked it up, and your own name for a saved place |
+| `get_place_visits` | Every visit to one of those places: when the car arrived, how long it stayed and how far the trip there was |
+| `get_climate_schedules` | The climate schedules you set: their days and times, what they switch on, when each runs next and how its last run went |
 | `get_charge_sessions` | The charges in a period: charge level before and after, kWh added, top power, AC or DC, and where |
 | `get_period_summary` | A period added up: trips, distance, energy or fuel, consumption per 100 km, charges, kWh charged, climate use |
 | `get_daily_stats` | One row per day: distance, energy or fuel, consumption, charge level, the 12 V battery's lowest voltage, outside temperature |
@@ -32,7 +37,7 @@ Days and times are in the server's time zone (`TZ`), unless the assistant passes
 
 ### Privacy
 
-The tools return trips with their routes and coordinates, where the car is parked, and the plate. **Whatever the assistant reads goes to the model it uses.** With Open WebUI and a model on your own hardware, nothing leaves your network. With a cloud model (Claude, ChatGPT, Gemini and the like), your car's movements are sent to that company as part of the conversation. Decide which model gets a GarageStack token with that in mind.
+The tools return trips with their routes and coordinates, the places the car goes to and when, where it is parked, and the plate. **Whatever the assistant reads goes to the model it uses.** With Open WebUI and a model on your own hardware, nothing leaves your network. With a cloud model (Claude, ChatGPT, Gemini and the like), your car's movements are sent to that company as part of the conversation. Decide which model gets a GarageStack token with that in mind.
 
 ## Setting it up
 

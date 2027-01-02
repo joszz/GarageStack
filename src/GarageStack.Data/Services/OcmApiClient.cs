@@ -15,9 +15,9 @@ public sealed class OcmApiClient(
 {
     public const string HttpClientName = "ocm";
 
-    // Singleton-level gate: prevents hammering the OCM API with concurrent tile requests. Both
-    // the on-demand API path and the Worker's pre-caching pass go through it, so a backoff set
-    // by one is honoured by the other.
+    // Singleton-level gate: prevents hammering the OCM API with concurrent tile requests. The
+    // API (on demand) and the Worker (pre-caching) are separate processes, so each has its own,
+    // and its own backoff after a 429.
     private readonly UpstreamRateGate _gate = new();
     private static readonly TimeSpan MinInterval = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan RetryAfter429 = TimeSpan.FromSeconds(60);

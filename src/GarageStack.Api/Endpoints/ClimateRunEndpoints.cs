@@ -136,14 +136,10 @@ public static class ClimateRunEndpoints
     {
         var restartAt = ClimateRunPlanner.RestartAt(r);
         return new ClimateRunDto(
-            r.Mode, AsUtc(r.StartedAt), AsUtc(r.Until), r.IsActive, r.Restarts,
-            r.IsActive && restartAt < r.Until ? AsUtc(restartAt) : null,
-            r.EndedAt is { } ended ? AsUtc(ended) : null, r.EndReason, r.EndDetail);
+            r.Mode, r.StartedAt.AsUtc(), r.Until.AsUtc(), r.IsActive, r.Restarts,
+            r.IsActive && restartAt < r.Until ? restartAt.AsUtc() : null,
+            r.EndedAt.AsUtc(), r.EndReason, r.EndDetail);
     }
-
-    // Postgres hands timestamps back as UTC, the in-memory demo database without a kind; either
-    // way they are UTC and must serialize with their Z.
-    private static DateTime AsUtc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
 }
 
 /// <summary>A climate run to start.</summary>

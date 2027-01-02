@@ -22,6 +22,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useLoadingTracker } from '@/composables/useLoadingTracker'
 import { readLastVin, rememberVin } from '@/utils/lastVin'
 import { readLastKnownState, saveLastKnownState } from '@/utils/lastKnownState'
+import { newestRequest } from '@/utils/newestRequest'
 import { vehicleLabels } from '@/utils/vehicleLabels'
 import { followTrail } from '@/utils/liveTrail'
 
@@ -63,7 +64,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
   // period. The API checks today's energy counter against every reading of the day, which the
   // live status alone cannot (utils/energy).
   const todayStat = shallowRef<DailyStat | null>(null)
-  let todayStatRequest = 0
+  const todayStatRequests = newestRequest()
   let todayStatVin: string | null = null
   const trips = shallowRef<Trip[]>([])
   // Separate from `trips`, which the map fills with a period of trips and all their fixes: the
@@ -235,10 +236,14 @@ export const useVehicleStore = defineStore('vehicle', () => {
   // The same for an answer about a period, which is also replaced by a newer request for it: picking
   // another period while the first is still loading leaves two answers on their way, and the longer
   // period's, the slower one, would otherwise land last and show under the other's name.
-  const periodRequests = { dailyStats: 0, trips: 0, tripSummaries: 0 }
+  const periodRequests = {
+    dailyStats: newestRequest(),
+    trips: newestRequest(),
+    tripSummaries: newestRequest(),
+  }
   function whileNewest(what: keyof typeof periodRequests, vin: string): () => boolean {
-    const request = ++periodRequests[what]
-    return () => request === periodRequests[what] && !isForAnotherCar(vin)
+    const isNewest = periodRequests[what].start()
+    return () => isNewest() && !isForAnotherCar(vin)
   }
 
   // The car's own settings with the deployment's defaults, for the settings page. Only the
@@ -297,7 +302,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
   // Fetched again with every new status, so answers can overlap: only the latest request's answer
   // is kept. A failure keeps the previous row, and the dashboard falls back to the live reading.
   async function fetchTodayStat(vin: string) {
-    const request = ++todayStatRequest
+    const isNewest = todayStatRequests.start()
     if (vin !== todayStatVin) {
       todayStat.value = null
       todayStatVin = vin
@@ -305,7 +310,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     const today = localDateKey(new Date())
     try {
       const days = await vehicleApi.dailyStats(vin, today, today, browserTimeZone())
-      if (request === todayStatRequest) todayStat.value = days[0] ?? null
+      if (isNewest()) todayStat.value = days[0] ?? null
     } catch {
       // Not worth an error on the dashboard: its cards still have the live status.
     }
@@ -427,7 +432,7 @@ export const useVehicleStore = defineStore('vehicle', () => {
     dailyStats.value = []
     todayStat.value = null
     todayStatVin = null
-    todayStatRequest += 1
+    todayStatRequests.drop()
     trips.value = []
     latestTrip.value = null
     liveTrail.value = []

@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, type Ref } from 'vue'
 import { tripLogApi, type TripEditor } from '@/services/tripLogApi'
 import type { TripPoint } from '@/services/vehicleApi'
+import { newestRequest } from '@/utils/newestRequest'
 import {
   MIN_POINTS,
   routeKm,
@@ -71,22 +72,22 @@ export function useTripEditor(vin: Ref<string | null>, tripId: Ref<number>) {
     selected.value = null
   }
 
-  // Counts loads, so an answer that arrives after a newer request (the car or the trip changed
-  // meanwhile) is dropped instead of replacing the newer one.
-  let loads = 0
+  // An answer that arrives after a newer request (the car or the trip changed meanwhile) is dropped
+  // instead of replacing the newer one.
+  const loads = newestRequest()
 
   async function load() {
     if (!vin.value) return
-    const current = ++loads
+    const isNewest = loads.start()
     loading.value = true
     error.value = null
     try {
       const next = await tripLogApi.editor(vin.value, tripId.value)
-      if (current === loads) show(next)
+      if (isNewest()) show(next)
     } catch (e) {
-      if (current === loads) error.value = e
+      if (isNewest()) error.value = e
     } finally {
-      if (current === loads) loading.value = false
+      if (isNewest()) loading.value = false
     }
   }
 

@@ -14,6 +14,7 @@ namespace GarageStack.Api.Services;
 internal sealed class TelemetryNotificationService(
     IConfiguration config,
     IHubContext<TelemetryHub> hubContext,
+    VehicleFollowers followers,
     IServiceScopeFactory scopeFactory,
     VehicleCommandGate commandGate,
     VehicleCommandRequestHandler commandRequests,
@@ -21,11 +22,18 @@ internal sealed class TelemetryNotificationService(
     GatewaySignInMonitor gatewaySignIn,
     PhoneFusionMonitor phoneFusion,
     ClimateRunBroadcaster climateRuns,
+    TimeProvider clock,
     ILogger<TelemetryNotificationService> logger) : BackgroundService
 {
     // Trailing-edge debounce per vehicle: coalesces rapid MQTT bursts (multiple
     // topics per poll cycle) into a single SignalR broadcast after a quiet period.
     private readonly ConcurrentDictionary<int, CancellationTokenSource> _pending = new();
+    internal static readonly TimeSpan QuietPeriod = TimeSpan.FromSeconds(2);
+
+    // Listening sends nothing, so a connection cut without a goodbye (a restarted router, a proxy
+    // that drops what is idle) would look alive for good. Asking the server now and then finds out.
+    private const int KeepAliveSeconds = 30;
+
     private bool _reportedUnreadableHeartbeat;
 
     private record PgEvent(string Channel, string Payload);
@@ -44,53 +52,65 @@ internal sealed class TelemetryNotificationService(
         _ = ListenAsync(connectionString, channel.Writer, stoppingToken);
 
         await foreach (var evt in channel.Reader.ReadAllAsync(stoppingToken))
+            Handle(evt.Channel, evt.Payload, stoppingToken);
+    }
+
+    internal void Handle(string channel, string payload, CancellationToken stoppingToken)
+    {
+        switch (channel)
         {
-            switch (evt.Channel)
-            {
-                case PgChannels.TelemetryUpdated:
-                    if (int.TryParse(evt.Payload, out var vehicleId))
-                        ScheduleBroadcast(vehicleId, stoppingToken);
-                    break;
-                case PgChannels.NotificationCreated:
-                    _ = BroadcastNotificationAsync(evt.Payload, stoppingToken);
-                    break;
-                case PgChannels.TripCompleted:
-                    if (int.TryParse(evt.Payload, out var tripVehicleId))
-                        _ = BroadcastTripCompletedAsync(tripVehicleId, stoppingToken);
-                    break;
-                case PgChannels.CommandResult:
-                    _ = HandleCommandResultAsync(evt.Payload, stoppingToken);
-                    break;
-                case PgChannels.ClimateRunChanged:
-                    if (int.TryParse(evt.Payload, out var runVehicleId))
-                        _ = climateRuns.ChangedAsync(runVehicleId, stoppingToken);
-                    break;
-                case PgChannels.VehicleCommandRequested:
-                    // Detached like the rest: a request can wait up to its deadline for the
-                    // command gate, and the command_result that frees the gate has to get past it.
-                    _ = commandRequests.HandleAsync(evt.Payload, stoppingToken);
-                    break;
-                case PgChannels.WorkerHeartbeat:
-                    if (WorkerHeartbeatPayload.FromJson(evt.Payload) is { } heartbeat)
-                    {
-                        workerHeartbeats.Record(heartbeat);
-                        phoneFusion.Record(heartbeat.PhoneFusionPaused);
-                        _ = gatewaySignIn.UpdateAsync(heartbeat.GatewaySignedIn, stoppingToken);
-                    }
-                    else if (!_reportedUnreadableHeartbeat)
-                    {
-                        // A Worker from another release speaks a format this API does not read,
-                        // and the readiness check will call the Worker missing. Said once.
-                        _reportedUnreadableHeartbeat = true;
-                        logger.LogWarning("Ignoring worker heartbeats this API cannot read ({PayloadBytes} bytes); is the Worker the same version?", evt.Payload.Length);
-                    }
-                    break;
-            }
+            case PgChannels.TelemetryUpdated:
+                if (int.TryParse(payload, out var vehicleId))
+                    ScheduleBroadcast(vehicleId, stoppingToken);
+                break;
+            case PgChannels.NotificationCreated:
+                _ = BroadcastNotificationAsync(payload, stoppingToken);
+                break;
+            case PgChannels.TripCompleted:
+                if (int.TryParse(payload, out var tripVehicleId))
+                    _ = BroadcastTripCompletedAsync(tripVehicleId, stoppingToken);
+                break;
+            case PgChannels.CommandResult:
+                _ = HandleCommandResultAsync(payload, stoppingToken);
+                break;
+            case PgChannels.ClimateRunChanged:
+                if (int.TryParse(payload, out var runVehicleId))
+                    _ = climateRuns.ChangedAsync(runVehicleId, stoppingToken);
+                break;
+            case PgChannels.VehicleCommandRequested:
+                // Detached like the rest: a request can wait up to its deadline for the
+                // command gate, and the command_result that frees the gate has to get past it.
+                _ = commandRequests.HandleAsync(payload, stoppingToken);
+                break;
+            case PgChannels.WorkerHeartbeat:
+                if (WorkerHeartbeatPayload.FromJson(payload) is { } heartbeat)
+                {
+                    workerHeartbeats.Record(heartbeat);
+                    phoneFusion.Record(heartbeat.PhoneFusionPaused);
+                    _ = gatewaySignIn.UpdateAsync(heartbeat.GatewaySignedIn, stoppingToken);
+                }
+                else if (!_reportedUnreadableHeartbeat)
+                {
+                    // A Worker from another release speaks a format this API does not read,
+                    // and the readiness check will call the Worker missing. Said once.
+                    _reportedUnreadableHeartbeat = true;
+                    logger.LogWarning("Ignoring worker heartbeats this API cannot read ({PayloadBytes} bytes); is the Worker the same version?", payload.Length);
+                }
+                break;
         }
+    }
+
+    /// <summary>The app's own connection, kept alive unless the deployment chose how itself.</summary>
+    internal static string ListenConnectionString(string connectionString)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        if (builder.KeepAlive == 0) builder.KeepAlive = KeepAliveSeconds;
+        return builder.ConnectionString;
     }
 
     private async Task ListenAsync(string connectionString, ChannelWriter<PgEvent> writer, CancellationToken ct)
     {
+        connectionString = ListenConnectionString(connectionString);
         var listenCommand = string.Join("; ", PgChannels.All.Select(c => $"LISTEN {c}"));
         var channelList = string.Join(", ", PgChannels.All);
 
@@ -145,7 +165,7 @@ internal sealed class TelemetryNotificationService(
         {
             try
             {
-                await Task.Delay(2_000, cts.Token);
+                await Task.Delay(QuietPeriod, clock, cts.Token);
                 await BroadcastTelemetryAsync(vehicleId, stoppingToken);
             }
             catch (OperationCanceledException) { }
@@ -159,6 +179,10 @@ internal sealed class TelemetryNotificationService(
 
     private async Task BroadcastTelemetryAsync(int vehicleId, CancellationToken ct)
     {
+        // The car reports all day, mostly with no browser open. One that opens now reads the
+        // state itself.
+        if (!followers.Any(vehicleId)) return;
+
         try
         {
             using var scope = scopeFactory.CreateScope();

@@ -17,7 +17,8 @@ public sealed class OverpassApiClient(
     // The places of one tile: well under a MB in a city, and a self-hosted instance could send anything.
     private const long MaxResponseBytes = 16 * 1024 * 1024;
 
-    // Singleton-level gate: serializes all Overpass requests so we never fire two in parallel.
+    // Singleton-level gate: one process never fires two Overpass requests in parallel. The API and
+    // the Worker are separate processes, so each has its own, and its own backoff after a 429.
     private readonly UpstreamRateGate _gate = new();
 
     // Background (Worker): polite interval + long 429 backoff.
@@ -83,7 +84,7 @@ public sealed class OverpassApiClient(
 
     /// <summary>
     /// Foreground (on-demand API) fetch: fails fast and returns null when Overpass is in a
-    /// backoff window or the gate is held by the Worker, so the caller serves whatever is
+    /// backoff window or other requests hold the gate, so the caller serves whatever is
     /// already cached. Callers must skip UpsertTileAsync on null so the tile is not cached as empty.
     /// </summary>
     public Task<IReadOnlyList<PoiItem>?> FetchAsync(string poiType, int cellLat, int cellLng, CancellationToken ct = default)
@@ -101,8 +102,8 @@ public sealed class OverpassApiClient(
     {
         var query = QueryFor(poiType).Replace("{bbox}", BuildBbox(cellLat, cellLng));
 
-        // A foreground caller respects the Worker's 429 backoff and waits for the gate only so
-        // long, so a browser request is never held for minutes. The background pass waits its turn.
+        // A foreground caller gives up during a 429 backoff and waits for the gate only so long, so
+        // a browser request is never held for minutes. The background pass waits its turn.
         using var entry = await _gate.TryEnterAsync(
             foreground ? ForegroundGateTimeout : null, failWhenBackingOff: foreground, ct);
         if (!entry.Entered)

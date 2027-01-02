@@ -23,6 +23,7 @@ import { commutePlacesApi, type UsualDeparture } from '@/services/commutePlacesA
 import { commutePlaceName } from '@/utils/commutePlaces'
 import type { ChipOption } from '@/utils/chips'
 import { formatNumber } from '@/utils/format'
+import { newestRequest } from '@/utils/newestRequest'
 import { useUnits } from '@/composables/useUnits'
 import { useStoreAction } from '@/composables/useStoreAction'
 import { useMeasureField } from '@/composables/useMeasureField'
@@ -204,14 +205,14 @@ watch([startMode, () => placesStore.places], ([mode, places]) => {
 })
 
 // The preview of when the car usually leaves; only the answer for the place still chosen shows.
-let previewRequest = 0
+const previews = newestRequest()
 watch([() => props.open, startMode, placeId], async ([isOpen, mode, id]) => {
-  const request = ++previewRequest
+  const isNewest = previews.start()
   usual.value = null
   if (!isOpen || mode !== 'departure' || id === null) return
   try {
     const answer = await commutePlacesApi.departures(props.vin, id, timeZoneId.value)
-    if (request === previewRequest) usual.value = answer.days
+    if (isNewest()) usual.value = answer.days
   } catch {
     // Only a preview: the schedule saves without it.
   }

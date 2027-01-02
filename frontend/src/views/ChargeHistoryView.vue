@@ -17,6 +17,7 @@ import {
   resolvePeriod,
 } from '@/utils/period'
 import { formatNumber } from '@/utils/format'
+import { newestRequest } from '@/utils/newestRequest'
 import { formatDurationMs } from '@/utils/tripRows'
 import { useErrorMessage } from '@/composables/useErrorMessage'
 import { useReconnect } from '@/composables/useReconnect'
@@ -120,10 +121,10 @@ const charges = computed(() => mayPlugIn(vehicleStore.effectiveVehicleType))
 
 // Only the newest load counts: a longer period's answer, the slower one, must not land on the
 // shorter one picked meanwhile.
-let newestLoad = 0
+const loads = newestRequest()
 
 async function load(): Promise<void> {
-  const thisLoad = ++newestLoad
+  const isNewest = loads.start()
   loading.value = true
   loadError.value = null
   try {
@@ -138,11 +139,11 @@ async function load(): Promise<void> {
     const listed = vin.value
       ? await vehicleApi.chargeSessions(vin.value, fromIso, toIso ?? new Date().toISOString())
       : []
-    if (thisLoad === newestLoad) sessions.value = listed
+    if (isNewest()) sessions.value = listed
   } catch (error) {
-    if (thisLoad === newestLoad) loadError.value = error
+    if (isNewest()) loadError.value = error
   } finally {
-    if (thisLoad === newestLoad) loading.value = false
+    if (isNewest()) loading.value = false
   }
 }
 

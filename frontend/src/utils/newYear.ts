@@ -1,4 +1,4 @@
-import { MS_PER_DAY, pad2, startOfLocalDay } from '@/utils/dates'
+import { daysApart, pad2 } from '@/utils/dates'
 
 /** Where the calendar stands towards the turn of the year, on this device's clock. */
 export type NewYear =
@@ -23,12 +23,15 @@ export function newYearAt(now: Date): NewYear {
     }
   if (now.getMonth() !== 11) return { phase: 'none' }
 
-  const next = new Date(year + 1, 0, 1).getTime()
-  // Rounded: a day on which the clock changes is an hour longer or shorter.
-  const days = Math.round((next - startOfLocalDay(now).getTime()) / MS_PER_DAY)
+  const next = new Date(year + 1, 0, 1)
+  const days = daysApart(now, next)
   return days > 1
     ? { phase: 'days', year: year + 1, days }
-    : { phase: 'countdown', year: year + 1, seconds: Math.ceil((next - now.getTime()) / 1000) }
+    : {
+        phase: 'countdown',
+        year: year + 1,
+        seconds: Math.ceil((next.getTime() - now.getTime()) / 1000),
+      }
 }
 
 /** Seconds as a clock that runs down: 5025 is "1:23:45". */

@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { rdwApi, type RdwStatus } from '@/services/rdwApi'
 import { useFeaturesStore } from '@/stores/features'
 import { useVehicleStore } from '@/stores/vehicle'
+import { newestRequest } from '@/utils/newestRequest'
 
 /**
  * The car's Dutch registration and what the RDW says about it. Where the deployment does not look
@@ -17,8 +18,8 @@ export const useRdwStore = defineStore('rdw', () => {
   const error = ref<Error | null>(null)
   // A caller asking for the car already being read shares that request; one for another car
   // (just switched to) sends its own.
-  let inFlight: { vin: string; number: number; request: Promise<void> } | null = null
-  let requestCount = 0
+  let inFlight: { vin: string; request: Promise<void> } | null = null
+  const requests = newestRequest()
   // The car the status belongs to, so switching cars reads the other car's plate.
   let loadedVin: string | null = null
   // The plate belongs to one car: an answer for the car switched away from (a slow one, still on
@@ -37,7 +38,7 @@ export const useRdwStore = defineStore('rdw', () => {
   async function fetchStatus(vin: string) {
     if (available.value === false) return
     if (inFlight?.vin === vin) return inFlight.request
-    const number = ++requestCount
+    const isNewest = requests.start()
     const request = (async () => {
       try {
         await features.load()
@@ -50,10 +51,10 @@ export const useRdwStore = defineStore('rdw', () => {
       } catch (e) {
         if (!vehicleStore.isForAnotherCar(vin)) error.value = e as Error
       } finally {
-        if (inFlight?.number === number) inFlight = null
+        if (isNewest()) inFlight = null
       }
     })()
-    inFlight = { vin, number, request }
+    inFlight = { vin, request }
     return request
   }
 

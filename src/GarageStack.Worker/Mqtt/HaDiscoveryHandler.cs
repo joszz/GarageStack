@@ -30,34 +30,10 @@ public sealed class HaDiscoveryHandler(ILogger logger, VehicleResolver vehicles)
         if (!payload.Contains("hw_version") || !payload.Contains("identifiers"))
             return;
 
+        if (ReadCar(payload) is not var (vin, hwVersion, model)) return;
+
         try
         {
-            using var doc = JsonDocument.Parse(payload);
-            var root = doc.RootElement;
-
-            if (!root.TryGetProperty("device", out var device)) return;
-            if (!device.TryGetProperty("hw_version", out var hwVersionEl)) return;
-            if (!device.TryGetProperty("identifiers", out var identifiers)) return;
-
-            var hwVersion = hwVersionEl.GetString();
-            if (string.IsNullOrWhiteSpace(hwVersion)) return;
-
-            device.TryGetProperty("model", out var modelEl);
-            var model = modelEl.ValueKind == JsonValueKind.String ? modelEl.GetString() : null;
-
-            // VIN is the first string in the identifiers array
-            string? vin = null;
-            foreach (var id in identifiers.EnumerateArray())
-            {
-                if (id.ValueKind == JsonValueKind.String)
-                {
-                    vin = id.GetString();
-                    break;
-                }
-            }
-            // Other devices announce themselves under homeassistant/ too (zigbee2mqtt, ESPHome),
-            // with identifiers of their own; only a car's VIN may create a vehicle.
-            if (!VinFormat.IsValid(vin)) return;
             if (_stored.TryGetValue(vin, out var stored) && stored == (hwVersion, model)) return;
 
             logger.LogInformation("HA discovery - VIN={Vin} hw_version={HwVersion} model={Model}", LogRedaction.Vin(vin), hwVersion, model);
@@ -71,7 +47,39 @@ public sealed class HaDiscoveryHandler(ILogger logger, VehicleResolver vehicles)
         }
         catch (Exception ex) when (!PostgresErrors.IsNotReadyYet(ex))
         {
-            logger.LogError(ex, "Failed to parse HA discovery payload");
+            logger.LogError(ex, "Failed to store the HA discovery details of VIN={Vin}", LogRedaction.Vin(vin));
         }
     }
+
+    // Other devices announce themselves under homeassistant/ too (zigbee2mqtt, ESPHome), with
+    // identifiers and versions of their own, which Home Assistant also takes as a number or a bare
+    // text. Only a message shaped as the gateway's, with a car's VIN, is ours to read.
+    private (string Vin, string HwVersion, string? Model)? ReadCar(string payload)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(payload);
+            if (Property(doc.RootElement, "device") is not { } device) return null;
+
+            // VIN is the first string in the identifiers array
+            var vin = Property(device, "identifiers") is { ValueKind: JsonValueKind.Array } identifiers
+                ? identifiers.EnumerateArray().Select(id => Text(id)).FirstOrDefault(id => id is not null)
+                : null;
+            var hwVersion = Text(Property(device, "hw_version"));
+            return VinFormat.IsValid(vin) && !string.IsNullOrWhiteSpace(hwVersion)
+                ? (vin, hwVersion, Text(Property(device, "model")))
+                : null;
+        }
+        catch (JsonException ex)
+        {
+            logger.LogDebug("Ignoring an HA discovery message that is not JSON: {Reason}", ex.Message);
+            return null;
+        }
+    }
+
+    private static JsonElement? Property(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) ? value : null;
+
+    private static string? Text(JsonElement? element) =>
+        element is { ValueKind: JsonValueKind.String } text ? text.GetString() : null;
 }

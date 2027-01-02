@@ -117,6 +117,7 @@ try
     builder.Services.AddSingleton<PhoneFusionMonitor>();
 
     builder.Services.AddSignalR();
+    builder.Services.AddSingleton<VehicleFollowers>();
     builder.Services.AddGarageStackHealthChecks(isDemoMode);
 
     // Asks GitHub once a day for the releases, for the menu's update notice and its dialog.

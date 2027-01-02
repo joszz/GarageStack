@@ -2,7 +2,7 @@ import type { ClimateSchedule } from '@/services/climateScheduleApi'
 import type { MaintenanceItem } from '@/services/maintenanceApi'
 import type { Reminder } from '@/services/reminderApi'
 import { CLIMATE_MODE_ICONS } from '@/utils/climate'
-import { MS_PER_DAY, localDay, startOfLocalDay } from '@/utils/dates'
+import { daysApart, localDay, startOfLocalDay } from '@/utils/dates'
 import { expectsBeforeDueDate } from '@/utils/maintenance'
 import { formatRelativeDays } from '@/utils/format'
 
@@ -116,9 +116,7 @@ export function entryTitle(entry: AgendaEntry, t: Translate): string {
 
 /** How far off a day is, as the agenda says it: "Today", "Tomorrow", "In 5 months", "3 weeks ago". */
 export function relativeDay(at: Date, now: Date, t: Translate): string {
-  const days = Math.round(
-    (startOfLocalDay(at).getTime() - startOfLocalDay(now).getTime()) / MS_PER_DAY,
-  )
+  const days = daysApart(now, at)
   if (days === 0) return t('planner.today')
   if (days === 1) return t('planner.tomorrow')
   return formatRelativeDays(days)

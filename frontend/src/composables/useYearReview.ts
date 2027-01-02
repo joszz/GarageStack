@@ -8,6 +8,7 @@ import { vehicleApi, type DailyStat } from '@/services/vehicleApi'
 import { browserTimeZone, localDateKey } from '@/utils/dates'
 import { burnsFuel, plugsIn } from '@/utils/vehicleType'
 import { energyUnit } from '@/utils/energy'
+import { newestRequest } from '@/utils/newestRequest'
 import { cityName } from '@/utils/places'
 import { commutePlaceAt, commutePlaceName } from '@/utils/commutePlaces'
 import { drivenInTheSouth, reviewYear, seasonEfficiencies, yearBounds } from '@/utils/yearReview'
@@ -28,12 +29,12 @@ export function useYearReview(year: Ref<number>) {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  // Counts the loads, so one overtaken by another year or car leaves the page to the newer one: its
+  // A load overtaken by another year or car leaves the page to the newer one: its
   // answer, its failure and, as it finishes, the word that the page has loaded.
-  let request = 0
+  const requests = newestRequest()
 
   async function load() {
-    const current = ++request
+    const isNewest = requests.start()
     const vin = vehicleStore.activeVin
     const asked = year.value
     entries.value = []
@@ -44,7 +45,7 @@ export function useYearReview(year: Ref<number>) {
       // Opened by its address, so no other page has asked for the cars yet. The one that comes in
       // loads its year (the watch below).
       await vehicleStore.fetchVehicles()
-      if (current === request && !vehicleStore.activeVin) {
+      if (isNewest() && !vehicleStore.activeVin) {
         // The store keeps its failure rather than throwing it. Without it, a year that could not be
         // asked for would read as a year without trips.
         error.value = errorMessage(vehicleStore.vehiclesError)
@@ -62,13 +63,13 @@ export function useYearReview(year: Ref<number>) {
         vehicleApi.dailyStats(vin, localDateKey(from), localDateKey(lastDay), browserTimeZone()),
         placesStore.fetchPlaces(vin),
       ])
-      if (current !== request) return
+      if (!isNewest()) return
       entries.value = log
       days.value = stats
     } catch (e) {
-      if (current === request) error.value = errorMessage(e)
+      if (isNewest()) error.value = errorMessage(e)
     } finally {
-      if (current === request) loading.value = false
+      if (isNewest()) loading.value = false
     }
   }
 
