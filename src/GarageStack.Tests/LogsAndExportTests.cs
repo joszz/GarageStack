@@ -140,7 +140,14 @@ public sealed class LogsAndExportTests : ApiHostTests
         var folder = $"vehicles/{DemoVin}";
         Assert.Contains("export.json", names);
         Assert.Contains("notifications.json", names);
-        foreach (var file in new[] { "vehicle.json", "trips.json", "maintenance.json", "reminders.json", "climate-schedules.json", "commute-places.json", "telemetry.csv", "phone-trackers.json", "phone-positions.json" })
+        // The demo's webhook, without what would let a reader of the export post to it.
+        using (var webhooks = JsonDocument.Parse(zip.GetEntry("webhooks.json")!.Open()))
+        {
+            var webhook = webhooks.RootElement[0];
+            Assert.False(webhook.TryGetProperty("secret", out _));
+            Assert.Equal("/", new Uri(webhook.GetProperty("address").GetString()!).AbsolutePath);
+        }
+        foreach (var file in new[] { "vehicle.json", "trips.json", "maintenance.json", "reminders.json", "climate-schedules.json", "commute-places.json", "telemetry.csv", "phone-trackers.json", "phone-positions.json", "favourite-routes.json" })
             Assert.Contains($"{folder}/{file}", names);
 
         using var csv = new StreamReader(zip.GetEntry($"{folder}/telemetry.csv")!.Open());

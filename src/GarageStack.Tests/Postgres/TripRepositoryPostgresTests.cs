@@ -3,6 +3,7 @@ using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace GarageStack.Tests;
 
@@ -107,6 +108,29 @@ public class TripRepositoryPostgresTests
         Assert.Equal([ids[0]], (await read.GetSummariesAsync(vehicleId, T0.AddDays(-1), T0.AddDays(1), ct)).Select(t => t.Id));
         Assert.Equal(ids[0], (await read.GetLatestAsync(vehicleId, T0.AddHours(4), ct))!.Id);
         Assert.Equal([false, true], (await read.GetLogAsync(vehicleId, T0.AddDays(-1), T0.AddDays(1), ct)).Select(e => e.IsHidden));
+    }
+
+    // Every dashboard asks for it, and a row carries its whole route: reading them all to keep one
+    // cost megabytes per call.
+    [Fact]
+    public async Task TheLatestTrip_IsReadOnItsOwn()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var database = await PostgresDatabase.CreateAsync(ct);
+        List<string> queries = [];
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(database.ConnectionString)
+            .LogTo(queries.Add, [RelationalEventId.CommandExecuted])
+            .Options);
+        var vehicleId = await AddVehicleAsync(db, ct);
+        var repo = Repository(db);
+        await repo.SaveRecordedAsync(vehicleId, [Leg(T0, 52.0, 52.1), Leg(T0.AddHours(2), 52.1, 52.2)], T0.AddHours(3), ct);
+        queries.Clear();
+
+        var latest = await repo.GetLatestAsync(vehicleId, T0.AddHours(4), ct);
+
+        Assert.Equal(T0.AddHours(2), latest!.StartedAt);
+        Assert.Contains("LIMIT 1", Assert.Single(queries, q => q.Contains("FROM \"Trips\"")));
     }
 
     [Fact]

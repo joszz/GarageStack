@@ -1,6 +1,7 @@
 using GarageStack.Api.Authentication;
 using GarageStack.Api.Reference;
 using GarageStack.Core.Configuration;
+using GarageStack.Data.Services;
 
 namespace GarageStack.Api.Services;
 
@@ -25,7 +26,7 @@ public sealed record DiagnosticsFeatures(bool DemoMode, IReadOnlyDictionary<stri
         ["oidc"] = services.GetRequiredService<OidcOptions>().Enabled,
         ["openChargeMap"] = services.GetRequiredService<OpenChargeMapOptions>().IsConfigured,
         ["passwordLogin"] = services.GetRequiredService<PasswordLoginOptions>().Enabled,
-        ["pushNotifications"] = services.GetRequiredService<VapidOptions>().IsConfigured,
+        ["pushNotifications"] = services.GetRequiredService<VapidKeys>().IsReady,
         [Rdw] = services.GetRequiredService<RdwOptions>().Enabled,
         ["speedCameras"] = services.GetRequiredService<OverpassOptions>().SpeedCamerasEnabled,
         ["updateCheck"] = services.GetRequiredService<UpdateCheckOptions>().Enabled,

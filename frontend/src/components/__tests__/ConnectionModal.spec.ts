@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { reactive, ref } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import ConnectionModal from '../ConnectionModal.vue'
@@ -12,11 +12,22 @@ const store = vi.hoisted(() => ({
 }))
 const connection = vi.hoisted(() => ({ value: null as { reachable: boolean } | null }))
 const gateway = vi.hoisted(() => ({ signedIn: null as { value: boolean | null } | null }))
+const phoneGps = vi.hoisted(() => ({
+  paused: null as { value: boolean } | null,
+  refresh: vi.fn<() => Promise<void>>(),
+}))
 
 vi.mock('@/stores/vehicle', () => ({ useVehicleStore: () => store.state }))
 vi.mock('@/composables/useConnection', () => ({ useConnection: () => connection.value }))
 vi.mock('@/composables/useGatewayStatus', () => ({
   useGatewayStatus: () => ({ signedIn: gateway.signedIn }),
+}))
+vi.mock('@/composables/usePhoneGpsStatus', () => ({
+  usePhoneGpsStatus: () => ({
+    paused: phoneGps.paused,
+    message: { value: 'why and since when' },
+    refresh: phoneGps.refresh,
+  }),
 }))
 vi.mock('@/composables/useDataFreshness', () => ({
   useDataFreshness: () => ({ describeTime: (at: string | null | undefined) => at ?? null }),
@@ -44,6 +55,8 @@ beforeEach(() => {
   store.state = reactive({ currentStatus: { lastVehicleStateAt: '2026-11-28T10:00:00Z' } })
   connection.value = reactive({ reachable: true })
   gateway.signedIn = ref<boolean | null>(true)
+  phoneGps.paused = ref(false)
+  phoneGps.refresh.mockReset()
 })
 
 describe('ConnectionModal', () => {
@@ -107,5 +120,17 @@ describe('ConnectionModal', () => {
     expect(row(wrapper, 'carStatus.liveUpdates')).toBeUndefined()
     expect(row(wrapper, 'carStatus.lastOnline')).toBeUndefined()
     expect(row(wrapper, 'carStatus.gateway')?.text()).toContain('carStatus.notKnown')
+  })
+
+  it('asks about phone GPS as it opens, and shows it only while it stands still', async () => {
+    const wrapper = mountModal()
+    expect(phoneGps.refresh).toHaveBeenCalledOnce()
+    expect(row(wrapper, 'dawarich.title')).toBeUndefined()
+
+    phoneGps.paused!.value = true
+    await nextTick()
+
+    expect(row(wrapper, 'dawarich.title')?.get('.badge-warning').text()).toBe('carStatus.paused')
+    expect(wrapper.text()).toContain('why and since when')
   })
 })

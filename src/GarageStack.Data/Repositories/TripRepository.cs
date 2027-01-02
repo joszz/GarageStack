@@ -138,20 +138,20 @@ public class TripRepository(
         var live = TripSegmenter.Segment(await telemetry.GetGpsFixesAsync(vehicleId, liveFrom, now, ct), now).Trips;
         if (live.Count > 0) return live[^1] with { Index = 0 };
 
-        // Newest first, one row at a time: a saved trip whose fixes cannot be read is passed over
+        // Newest first, one row per query: each carries its whole route, and a query left after its
+        // first row still sends the rest. A saved trip whose fixes cannot be read is passed over
         // rather than reported as the latest.
-        var rows = db.Trips
+        var saved = db.Trips
             .AsNoTracking()
             .Where(t => t.VehicleId == vehicleId && !t.IsHidden)
             .OrderByDescending(t => t.StartedAt)
-            .AsAsyncEnumerable();
+            .ThenByDescending(t => t.Id);
 
-        await foreach (var row in rows.WithCancellation(ct))
+        for (var passedOver = 0; ; passedOver++)
         {
+            if (await saved.Skip(passedOver).FirstOrDefaultAsync(ct) is not { } row) return null;
             if (ToDto(row) is { } trip) return trip;
         }
-
-        return null;
     }
 
     public Task<DateTime?> GetRecordedUntilAsync(int vehicleId, CancellationToken ct = default) =>

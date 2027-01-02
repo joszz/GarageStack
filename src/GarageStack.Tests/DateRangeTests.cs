@@ -40,6 +40,25 @@ public class DateRangeTests
         Assert.NotNull(DateRange.TryResolve(to.AddHours(-hoursAfterEnd), to, Week, Year, DateTime.UtcNow, out _, out _));
     }
 
+    // The calendar's ends threw where a period was counted back from them, or a step added to them.
+    [Theory]
+    [InlineData(null, "0001-01-01")]
+    [InlineData("0001-01-01", null)]
+    [InlineData(null, "9999-12-31")]
+    public void ABoundAtTheEndsOfTheCalendar_IsRefused(string? from, string? to)
+    {
+        static DateTimeOffset? At(string? day) => day is null ? null : new(DateTime.SpecifyKind(DateTime.Parse(day), DateTimeKind.Utc));
+
+        Assert.NotNull(DateRange.TryResolve(At(from), At(to), Week, Year, DateTime.UtcNow, out _, out _));
+    }
+
+    [Fact]
+    public void ADayAtTheStartOfTheCalendar_IsRefused()
+    {
+        Assert.Equal("range.outsideCalendar", DateRange.TryResolveDays(null, DateOnly.MinValue, Today, 30, 92, out _, out _)?.Code);
+        Assert.Equal("range.outsideCalendar", DateRange.TryResolveDays(DateOnly.MinValue, null, Today, 30, 92, out _, out _)?.Code);
+    }
+
     private static readonly DateOnly Today = new(2026, 12, 10);
 
     [Fact]

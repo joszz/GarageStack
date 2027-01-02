@@ -63,6 +63,13 @@ public class PushNotificationCheckService(
     protected override async Task RunOnceAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
+        var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
+        await Isolated.ForEachAsync(vehicles, vehicle => CheckVehicleAsync(vehicle, ct), ct);
+    }
+
+    private async Task CheckVehicleAsync(Vehicle vehicle, CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope();
         var telemetry = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
         var vehicleRepo = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
         // Still needed directly for the notification-history lookup behind the cooldown gate.
@@ -71,19 +78,15 @@ public class PushNotificationCheckService(
         var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
         var chargeUse = scope.ServiceProvider.GetRequiredService<IChargeUseSource>();
 
-        var vehicles = await vehicleRepo.GetAllAsync(ct);
+        var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
+        if (snapshot is null) return;
 
-        foreach (var vehicle in vehicles)
-        {
-            var snapshot = await telemetry.GetMergedLatestAsync(vehicle.Id, ct);
-            if (snapshot is null) continue;
-
-            var now = UtcNow;
-            await CheckLevelsAsync(vehicle, snapshot, telemetry, notifications, now, ct);
-            await CheckParkedAsync(vehicle, snapshot, telemetry, vehicleRepo, notifications, now, ct);
-            await CheckPlugInAsync(vehicle, snapshot, places, notifications, now, ct);
-            await CheckChargeForDepartureAsync(vehicle, snapshot, departures, chargeUse, notifications, now, ct);
-        }
+        var now = UtcNow;
+        await Isolated.RunAllAsync(ct,
+            () => CheckLevelsAsync(vehicle, snapshot, telemetry, notifications, now, ct),
+            () => CheckParkedAsync(vehicle, snapshot, telemetry, vehicleRepo, notifications, now, ct),
+            () => CheckPlugInAsync(vehicle, snapshot, places, notifications, now, ct),
+            () => CheckChargeForDepartureAsync(vehicle, snapshot, departures, chargeUse, notifications, now, ct));
     }
 
     /// <summary>

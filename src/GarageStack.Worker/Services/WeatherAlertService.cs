@@ -41,19 +41,23 @@ public sealed class WeatherAlertService(
     protected override async Task RunOnceAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
-        var vehicles = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
+        var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
+        await Isolated.ForEachAsync(vehicles, vehicle => CheckAllAsync(vehicle, ct), ct);
+    }
+
+    private async Task CheckAllAsync(Vehicle vehicle, CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope();
         var telemetry = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
         var departures = scope.ServiceProvider.GetRequiredService<DepartureLookup>();
         var schedules = scope.ServiceProvider.GetRequiredService<IClimateScheduleRepository>();
         var tyres = scope.ServiceProvider.GetRequiredService<IVehicleTyresRepository>();
 
-        foreach (var vehicle in await vehicles.GetAllAsync(ct))
-        {
-            await CheckVehicleAsync(vehicle, telemetry, notifications, ct);
-            await CheckFrostAsync(vehicle, telemetry, notifications, departures, schedules, ct);
-            await CheckTyreSeasonAsync(vehicle, tyres, notifications, ct);
-        }
+        await Isolated.RunAllAsync(ct,
+            () => CheckVehicleAsync(vehicle, telemetry, notifications, ct),
+            () => CheckFrostAsync(vehicle, telemetry, notifications, departures, schedules, ct),
+            () => CheckTyreSeasonAsync(vehicle, tyres, notifications, ct));
     }
 
     internal async Task CheckTyreSeasonAsync(

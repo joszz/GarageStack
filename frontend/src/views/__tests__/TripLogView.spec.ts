@@ -6,7 +6,8 @@ import en from '@/locales/en'
 import TripLogView from '../TripLogView.vue'
 import { tripLogApi, type TripLogEntry } from '@/services/tripLogApi'
 import { commutePlacesApi } from '@/services/commutePlacesApi'
-import { favouriteRoutesApi } from '@/services/favouriteRoutesApi'
+import { dawarichApi } from '@/services/dawarichApi'
+import { favouriteRoutesApi, type FavouriteRouteRuns } from '@/services/favouriteRoutesApi'
 import { favouriteRoute } from '@/services/__tests__/favouriteRouteFixtures'
 import { vehicleApi, type Vehicle } from '@/services/vehicleApi'
 import { useUiSettingsStore } from '@/stores/settingsUi'
@@ -59,6 +60,10 @@ vi.mock('@/services/favouriteRoutesApi', async (importOriginal) => {
     },
   }
 })
+
+vi.mock('@/services/dawarichApi', () => ({
+  dawarichApi: { fusion: vi.fn<typeof dawarichApi.fusion>() },
+}))
 
 vi.mock('@/services/vehicleApi', () => ({
   vehicleApi: { list: vi.fn<() => Promise<Vehicle[]>>() },
@@ -140,6 +145,7 @@ let pinia: Pinia
 
 describe('TripLogView', () => {
   beforeEach(() => {
+    vi.mocked(dawarichApi.fusion).mockResolvedValue({ paused: null, waitingTrips: 0 })
     // The filters are saved, so one test's choice would otherwise open the next one's page.
     localStorage.clear()
     pinia = createPinia()
@@ -692,6 +698,34 @@ describe('TripLogView', () => {
       'value',
       'Office in Deventer',
     )
+  })
+
+  it('asks for the runs again each time, showing the ones it knows meanwhile', async () => {
+    vi.mocked(favouriteRoutesApi.list).mockResolvedValue([deventerRoute])
+    vi.mocked(favouriteRoutesApi.runs).mockResolvedValueOnce({
+      route: deventerRoute,
+      runs: [trips[0]!],
+    })
+    useUiSettingsStore(pinia).tripLogRouteId = 4
+    const wrapper = await mountView()
+    const open = async () => {
+      await wrapper.get('.trip-log-route .status-card').trigger('click')
+      await flushPromises()
+      return wrapper.findComponent({ name: 'FavouriteRouteSummary' }).props('runs') as unknown[]
+    }
+    expect(await open()).toHaveLength(1)
+    await wrapper.get('[role="dialog"] .dialog-close').trigger('click')
+
+    // Driven again since.
+    let answer: (runs: FavouriteRouteRuns) => void = () => {}
+    vi.mocked(favouriteRoutesApi.runs).mockReturnValueOnce(
+      new Promise((resolve) => (answer = resolve)),
+    )
+    expect(await open()).toHaveLength(1)
+    answer({ route: deventerRoute, runs: [trips[0]!, trips[2]!] })
+    await flushPromises()
+
+    expect(wrapper.findComponent({ name: 'FavouriteRouteSummary' }).props('runs')).toHaveLength(2)
   })
 
   it('says so when no trip in the period runs the chosen route', async () => {

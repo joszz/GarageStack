@@ -118,7 +118,12 @@ const detail = computed(() => {
 // opens its address anyway lands on the dashboard.
 const charges = computed(() => mayPlugIn(vehicleStore.effectiveVehicleType))
 
+// Only the newest load counts: a longer period's answer, the slower one, must not land on the
+// shorter one picked meanwhile.
+let newestLoad = 0
+
 async function load(): Promise<void> {
+  const thisLoad = ++newestLoad
   loading.value = true
   loadError.value = null
   try {
@@ -130,13 +135,14 @@ async function load(): Promise<void> {
     }
     // A period ending today asks up to now, so a session still charging is listed.
     const { fromIso, toIso } = periodQuery(period.value)
-    sessions.value = vin.value
+    const listed = vin.value
       ? await vehicleApi.chargeSessions(vin.value, fromIso, toIso ?? new Date().toISOString())
       : []
+    if (thisLoad === newestLoad) sessions.value = listed
   } catch (error) {
-    loadError.value = error
+    if (thisLoad === newestLoad) loadError.value = error
   } finally {
-    loading.value = false
+    if (thisLoad === newestLoad) loading.value = false
   }
 }
 

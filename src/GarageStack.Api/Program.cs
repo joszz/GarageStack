@@ -14,6 +14,7 @@ using GarageStack.Core.Interfaces;
 using GarageStack.Data;
 using GarageStack.Data.Demo;
 using GarageStack.Data.Extensions;
+using GarageStack.Data.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -113,6 +114,7 @@ try
     builder.Services.AddSingleton<VehicleCommandSender>();
     builder.Services.AddSingleton<ClimateRunBroadcaster>();
     builder.Services.AddSingleton<GatewaySignInMonitor>();
+    builder.Services.AddSingleton<PhoneFusionMonitor>();
 
     builder.Services.AddSignalR();
     builder.Services.AddGarageStackHealthChecks(isDemoMode);
@@ -157,8 +159,11 @@ try
                 scope.ServiceProvider.GetRequiredService<ITripRepository>());
         }
         else
+        {
             await DatabaseStartup.RunWhenReadyAsync(
                 db.Database.MigrateAsync, app.Logger, app.Services.GetRequiredService<TimeProvider>());
+            await app.Services.GetRequiredService<VapidKeys>().EnsureAsync(CancellationToken.None);
+        }
     }
 
     app.UseExceptionHandler();

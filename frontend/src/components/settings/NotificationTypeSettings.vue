@@ -32,7 +32,7 @@ const {
   pushEnabled,
   pushSwitchDisabled,
   showPermissionDeniedNotice,
-  showSubscribeFailedNotice,
+  subscribeFailedNotice,
 } = useNotificationPushSync()
 
 // Browsers only offer push (and the service worker behind it) to secure pages: https, or
@@ -202,8 +202,8 @@ const isShown = (id: NotificationCategoryId) =>
         <p v-if="showPermissionDeniedNotice" class="text-danger text-sm" role="alert">
           {{ t('push.permissionDenied') }}
         </p>
-        <p v-else-if="showSubscribeFailedNotice" class="text-danger text-sm" role="alert">
-          {{ t('push.subscribeFailed') }}
+        <p v-else-if="subscribeFailedNotice" class="text-danger text-sm" role="alert">
+          {{ subscribeFailedNotice }}
         </p>
       </template>
     </SettingsToggle>

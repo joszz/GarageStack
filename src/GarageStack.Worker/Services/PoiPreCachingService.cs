@@ -29,11 +29,11 @@ public sealed class PoiPreCachingService(
 
         var vehicles = await vehicleRepo.GetAllAsync(ct);
 
-        foreach (var vehicle in vehicles)
+        await Isolated.ForEachAsync(vehicles, async vehicle =>
         {
             // One short index read per car (IX_TelemetrySnapshots_VehicleId_RecordedAt_Gps).
             if (await telemetry.GetLatestPositionAsync(vehicle.Id, ct) is not { } position)
-                continue;
+                return;
 
             var lat = position.Latitude;
             var lng = position.Longitude;
@@ -53,7 +53,7 @@ public sealed class PoiPreCachingService(
                     repository, PoiCacheDefaults.OcmSource, PoiCacheDefaults.ChargingPoiType, "OCM", vinForLog, lat, lng,
                     ocmClient.FetchChargingStationsAsync,
                     ct);
-        }
+        }, ct);
     }
 
     private async Task PreCacheAsync(

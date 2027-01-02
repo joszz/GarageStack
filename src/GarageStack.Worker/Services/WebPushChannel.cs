@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using Lib.Net.Http.WebPush;
 using Lib.Net.Http.WebPush.Authentication;
 using Microsoft.Extensions.Localization;
@@ -12,8 +12,8 @@ using WebPushSubscription = Lib.Net.Http.WebPush.PushSubscription;
 namespace GarageStack.Worker.Services;
 
 /// <summary>
-/// Sends notifications to every browser that asked for them (Web Push). Does nothing without the
-/// VAPID keys.
+/// Sends notifications to every browser that asked for them (Web Push). Does nothing while there
+/// are no keys to sign them with (<see cref="VapidKeys"/>): the API makes them when it first starts.
 /// </summary>
 public sealed class WebPushChannel : INotificationChannel, IDisposable
 {
@@ -22,35 +22,35 @@ public sealed class WebPushChannel : INotificationChannel, IDisposable
     private readonly ILogger<WebPushChannel> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly HttpClient _httpClient;
-    private readonly PushServiceClient? _pushClient;
+    private readonly VapidKeys _vapid;
+    private PushServiceClient? _pushClient;
     private readonly IStringLocalizer<NotificationStrings> _strings;
 
     public WebPushChannel(
         ILogger<WebPushChannel> logger,
         IServiceScopeFactory scopeFactory,
-        VapidOptions vapid,
+        VapidKeys vapid,
         IHttpClientFactory httpClientFactory,
         IStringLocalizer<NotificationStrings> strings)
     {
         _logger = logger;
         _strings = strings;
         _scopeFactory = scopeFactory;
+        _vapid = vapid;
         _httpClient = httpClientFactory.CreateClient(nameof(WebPushChannel));
-
-        if (vapid.IsConfigured)
-        {
-            _pushClient = new PushServiceClient(_httpClient)
-            {
-                DefaultAuthentication = new VapidAuthentication(vapid.PublicKey, vapid.PrivateKey) { Subject = vapid.Subject }
-            };
-        }
-        else
-        {
-            _logger.LogWarning("VAPID keys not configured - push notifications disabled");
-        }
     }
 
-    public bool IsConfigured => _pushClient is not null;
+    // Made with the first push rather than at the start: on a new install the Worker can be up
+    // before the API has made the keys.
+    private async Task<PushServiceClient?> ClientAsync(CancellationToken ct)
+    {
+        if (_pushClient is not null) return _pushClient;
+        if (await _vapid.GetAsync(ct) is not { IsConfigured: true } keys) return null;
+        return _pushClient = new PushServiceClient(_httpClient)
+        {
+            DefaultAuthentication = new VapidAuthentication(keys.PublicKey, keys.PrivateKey) { Subject = keys.Subject },
+        };
+    }
 
     /// <summary>
     /// The push title with the car in front ("MG4 · Engine started") when the account has more
@@ -72,8 +72,6 @@ public sealed class WebPushChannel : INotificationChannel, IDisposable
 
     public async Task DeliverAsync(OutgoingNotification notification, CancellationToken ct)
     {
-        if (_pushClient is null) return;
-
         using var scope = _scopeFactory.CreateScope();
         var subscriptionRepository = scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>();
         // Each device switched its own types off, for every car or for one. The in-app record above
@@ -84,6 +82,11 @@ public sealed class WebPushChannel : INotificationChannel, IDisposable
                 notification.Category, s.ExcludedCategories, s.IncludedCategories, s.ExcludedCategoriesFor(notification.VehicleId)))
             .ToList();
         if (subscriptions.Count == 0) return;
+        if (await ClientAsync(ct) is not { } pushClient)
+        {
+            _logger.LogWarning("There are no keys for push notifications yet; restart the API to have them made");
+            return;
+        }
 
         // Only re-queried if persistence above failed before it could compute this itself.
         var unreadCount = notification.UnreadCount
@@ -118,7 +121,7 @@ public sealed class WebPushChannel : INotificationChannel, IDisposable
 
                 try
                 {
-                    await _pushClient.RequestPushMessageDeliveryAsync(pushSub, message, ct);
+                    await pushClient.RequestPushMessageDeliveryAsync(pushSub, message, ct);
                 }
                 catch (PushServiceClientException ex) when (
                     ex.StatusCode == System.Net.HttpStatusCode.Gone ||

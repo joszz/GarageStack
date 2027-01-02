@@ -51,15 +51,15 @@ export function useChargeSession(
     kind.value ? t('chargeHistory.kindCharge', { kind: kind.value }) : t('chargeHistory.session'),
   )
 
-  // The year only when it is not this one: the longest period reaches back a year.
-  const shortDate = computed(() => {
+  const shortDate = computed(() =>
+    formatDate(session.value.startedAt, { weekday: 'short', ...DAY_MONTH }),
+  )
+
+  // With the year, for a row with room for it; null for one of this year, which needs none.
+  const shortDateWithYear = computed(() => {
     const started = new Date(session.value.startedAt)
-    const year = started.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }
-    return formatDate(started, {
-      weekday: 'short',
-      ...DAY_MONTH,
-      ...year,
-    } as Intl.DateTimeFormatOptions)
+    if (started.getFullYear() === new Date().getFullYear()) return null
+    return formatDate(started, { weekday: 'short', ...DAY_MONTH, year: 'numeric' })
   })
 
   const longDate = computed(() =>
@@ -102,6 +102,7 @@ export function useChargeSession(
     badgeClass,
     kindLabel,
     shortDate,
+    shortDateWithYear,
     longDate,
     startTime,
     endTime,

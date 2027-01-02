@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 
 namespace GarageStack.Api.Services;
@@ -149,10 +150,10 @@ public sealed class HomeAssistantPublisher(
     internal async Task PublishAllAsync(CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var vehicles = scope.ServiceProvider.GetRequiredService<IVehicleRepository>();
+        var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
         var facts = scope.ServiceProvider.GetRequiredService<VehicleFactsService>();
 
-        foreach (var vehicle in await vehicles.GetAllAsync(ct))
+        await Isolated.ForEachAsync(vehicles, async vehicle =>
         {
             var now = await facts.GetAsync(vehicle, ct);
             var configs = HomeAssistantDiscovery.Configs(vehicle.Vin, now);
@@ -170,6 +171,6 @@ public sealed class HomeAssistantPublisher(
                 await mqtt.PublishRetainedAsync(HomeAssistantDiscovery.StateTopic(vehicle.Vin), state, ct);
 
             _published[vehicle.Vin] = (configsKey, state);
-        }
+        }, ct);
     }
 }

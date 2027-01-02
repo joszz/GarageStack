@@ -129,11 +129,16 @@
 }
 
 /* One line whatever the width, so a row stays two lines tall: the time gives way first, and
-   nothing reaches into the headline figure beside it. */
+   nothing reaches into the headline figure beside it. What does not fit even then (the duration
+   after a long date, as Portuguese writes it) drops as a whole to a second line that is out of
+   sight, rather than being cut through. */
 .list-row__when {
   grid-area: when;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  align-content: flex-start;
+  height: 1lh;
   gap: 0.45rem;
   min-width: 0;
   overflow: hidden;
@@ -158,10 +163,13 @@
 /* The time gives way in whole times, never as a stub like "1...": the end time, then the start
    time, drops to a second line that is out of sight. The first item, a zero-width space, lets the
    start time drop as well, as a line's first item never moves on, and gives the row its baseline
-   while the time is out of sight. */
+   while the time is out of sight. Counted as no room of its own and growing up to its text, it
+   never makes the duration drop before itself. */
 .list-row__time {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
+  max-width: max-content;
   min-width: 0;
   height: 1lh;
   overflow: hidden;
@@ -220,10 +228,21 @@
   color: var(--color-text-muted);
 }
 
-/* On a phone the first line has room for the start time only; the detail has both. */
+/* A date of another year, which a row names where it has room: one of the two shows. */
+.list-row__date--no-year {
+  display: none;
+}
+
+/* On a phone the first line has room for the start time only, and not for a year; the detail has
+   all of it. */
 @container (width < 26rem) {
-  .list-row__end-time {
+  .list-row__end-time,
+  .list-row__date--year {
     display: none;
+  }
+
+  .list-row__date--no-year {
+    display: inline;
   }
 }
 

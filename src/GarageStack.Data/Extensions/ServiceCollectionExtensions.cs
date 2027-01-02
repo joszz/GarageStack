@@ -99,6 +99,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
+        services.AddScoped<IPushKeyRepository, PushKeyRepository>();
+        services.AddSingleton<VapidKeys>();
         services.AddScoped<IApiTokenRepository, ApiTokenRepository>();
         services.AddScoped<IWebhookRepository, WebhookRepository>();
         services.AddScoped<IPhoneFusionRepository, PhoneFusionRepository>();

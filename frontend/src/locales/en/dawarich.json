@@ -7,6 +7,13 @@
     "unreachable": "Dawarich could not be reached or returned an unsupported response.",
     "disabled": "Dawarich is not configured."
   },
+  "paused": {
+    "unreachable": "Phone GPS paused since {since}: Dawarich cannot be reached.",
+    "timeout": "Phone GPS paused since {since}: Dawarich does not answer in time.",
+    "serverError": "Phone GPS paused since {since}: Dawarich answers with an error.",
+    "badKey": "Phone GPS paused since {since}: Dawarich refuses the API key.",
+    "waiting": "No trips are waiting for it. | {n} trip is waiting, and will be completed with the phone's route once it works again. | {n} trips are waiting, and will be completed with the phone's route once it works again."
+  },
   "refresh": "Refresh connection and trackers",
   "trackers": "Linked phone trackers (last seen)",
   "choose": "Choose or type phone trackers",

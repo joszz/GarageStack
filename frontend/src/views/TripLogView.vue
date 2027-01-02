@@ -53,6 +53,7 @@ import { useTripElevation } from '@/composables/useTripElevation'
 import { useRoomBelow } from '@/composables/useRoomBelow'
 import { useReconnect } from '@/composables/useReconnect'
 import { useConnection } from '@/composables/useConnection'
+import PhoneGpsNotice from '@/components/PhoneGpsNotice.vue'
 import ViewHeader from '@/components/ViewHeader.vue'
 import { COMMUTE_PLACE_ICONS } from '@/utils/commutePlaces'
 import { localeLanguage } from '@/utils/locale'
@@ -338,14 +339,14 @@ const routeRuns = computed(() =>
   activeRoute.value ? (favouriteRoutes.runs.get(activeRoute.value.id)?.runs ?? null) : null,
 )
 
+// Asked for every time it opens, as there may have been a run since; what an earlier time brought
+// shows meanwhile.
 function openRouteSummary() {
-  const shownRoute = activeRoute.value
   routeSummaryOpen.value = true
-  if (shownRoute && vin.value && !favouriteRoutes.runs.has(shownRoute.id))
-    void favouriteRoutes.fetchRuns(vin.value, shownRoute.id)
+  fetchRouteRuns()
 }
 
-function retryRouteRuns() {
+function fetchRouteRuns() {
   if (activeRoute.value && vin.value)
     void favouriteRoutes.fetchRuns(vin.value, activeRoute.value.id)
 }
@@ -476,6 +477,8 @@ async function classifyAll(purpose: TripPurpose) {
         />
       </template>
     </ViewHeader>
+
+    <PhoneGpsNotice />
 
     <!-- The route the list is narrowed to, above the totals: its usual time, and its figures
          and the time each run took behind it. -->
@@ -646,7 +649,7 @@ async function classifyAll(purpose: TripPurpose) {
         :runs-loading="favouriteRoutes.runsLoading"
         :runs-error="favouriteRoutes.runsError"
         :scale="vehicleStore.energyCounterScale"
-        @retry="retryRouteRuns"
+        @retry="fetchRouteRuns"
       />
       <template #footer>
         <button

@@ -18,6 +18,9 @@ public sealed class VehicleCommandEndpointTests : ApiHostTests
     [InlineData("lock", "{}", "command.valueMissing")]
     [InlineData("lock", """{"value":1}""", "command.valueNotText")]
     [InlineData("lock", """{"value":" "}""", "command.valueEmpty")]
+    [InlineData("lock", "[]", "command.valueMissing")]
+    [InlineData("lock", "\"on\"", "command.valueMissing")]
+    [InlineData("lock", "5", "command.valueMissing")]
     public async Task Command_IsRefusedWithTheReason(string command, string body, string code)
     {
         var ct = TestContext.Current.CancellationToken;

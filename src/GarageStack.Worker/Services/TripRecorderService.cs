@@ -1,5 +1,6 @@
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
+using GarageStack.Core.Models;
 using GarageStack.Data;
 using GarageStack.Data.Extensions;
 using Microsoft.Extensions.Localization;
@@ -27,35 +28,42 @@ public class TripRecorderService(
     {
         using var scope = scopeFactory.CreateScope();
         var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
-        var trips = scope.ServiceProvider.GetRequiredService<ITripRepository>();
-        var recorder = new TripRecorder(scope.ServiceProvider.GetRequiredService<ITelemetryRepository>(), trips, logger);
-        var routeAlerts = new FavouriteRouteAlerts(
-            logger,
-            scope.ServiceProvider.GetRequiredService<IPushSender>(),
-            scope.ServiceProvider.GetRequiredService<IStringLocalizer<NotificationStrings>>());
+        await Isolated.ForEachAsync(vehicles, vehicle => RecordAsync(vehicle, ct), ct);
+    }
 
-        foreach (var vehicle in vehicles)
+    // In a scope of its own, so what a failed save leaves behind is not saved with the next car.
+    private async Task RecordAsync(Vehicle vehicle, CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var services = scope.ServiceProvider;
+        var trips = services.GetRequiredService<ITripRepository>();
+        var recorder = new TripRecorder(services.GetRequiredService<ITelemetryRepository>(), trips, logger);
+
+        // Where recording stood: what this run saves ends after it. None yet is a fresh install,
+        // whose first run saves the whole history, which is no news to tell.
+        var recordedUntil = await trips.GetRecordedUntilAsync(vehicle.Id, ct);
+        var saved = await recorder.RecordAsync(vehicle.Id, UtcNow, ct);
+        if (saved == 0) return;
+
+        logger.LogInformation("Saved {Count} finished trip(s) for VIN={Vin}", saved, LogRedaction.Vin(vehicle.Vin));
+        // A saved trip can differ from the live one the page shows (a start moved to the parking
+        // spot), or be new to it: a drive no poll caught is only found here.
+        await services.GetRequiredService<AppDbContext>().Database
+            .NotifyAsync(PgChannels.TripCompleted, vehicle.Id.ToString(), ct);
+
+        if (recordedUntil is { } line)
         {
-            // Where recording stood: what this run saves ends after it. None yet is a fresh install,
-            // whose first run saves the whole history, which is no news to tell.
-            var recordedUntil = await trips.GetRecordedUntilAsync(vehicle.Id, ct);
-            var saved = await recorder.RecordAsync(vehicle.Id, UtcNow, ct);
-            if (saved == 0) continue;
-
-            logger.LogInformation("Saved {Count} finished trip(s) for VIN={Vin}", saved, LogRedaction.Vin(vehicle.Vin));
-            // A saved trip can differ from the live one the page shows (a start moved to the parking
-            // spot), or be new to it: a drive no poll caught is only found here.
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database
-                .NotifyAsync(PgChannels.TripCompleted, vehicle.Id.ToString(), ct);
-
-            if (recordedUntil is { } line)
-                await TellFavouriteRoutesAsync(scope.ServiceProvider, routeAlerts, trips, vehicle.Id, line, ct);
+            var routeAlerts = new FavouriteRouteAlerts(
+                logger,
+                services.GetRequiredService<IPushSender>(),
+                services.GetRequiredService<IStringLocalizer<NotificationStrings>>());
+            await TellFavouriteRoutesAsync(services, routeAlerts, trips, vehicle.Id, line, ct);
         }
     }
 
     // The trips this run saved, told for the favourite routes they run. A trip's start can be moved
     // back to where the car was parked, before the line, so they are picked by where they ended. A
-    // failure is logged rather than thrown: the trips are saved, and the next vehicle still waits.
+    // failure is logged rather than thrown: the trips are saved.
     private async Task TellFavouriteRoutesAsync(
         IServiceProvider services, FavouriteRouteAlerts alerts, ITripRepository trips, int vehicleId, DateTime line,
         CancellationToken ct)

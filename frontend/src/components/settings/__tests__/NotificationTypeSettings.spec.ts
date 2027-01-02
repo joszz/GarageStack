@@ -48,7 +48,7 @@ vi.mock('@/composables/useNotificationPushSync', () => ({
     pushEnabled: ref(false),
     pushSwitchDisabled: ref(false),
     showPermissionDeniedNotice: ref(false),
-    showSubscribeFailedNotice: ref(false),
+    subscribeFailedNotice: ref(null),
   }),
 }))
 

@@ -21,18 +21,19 @@ public class HousekeepingServiceTests
         public Task RunAsync(CancellationToken ct) => RunOnceAsync(ct);
     }
 
-    private static ServiceProvider Services()
+    private static ServiceProvider Services(Action<IServiceCollection>? replace = null)
     {
         var root = new InMemoryDatabaseRoot();
         var name = Guid.NewGuid().ToString();
-        return new ServiceCollection()
+        var services = new ServiceCollection()
             .AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(name, root))
             .AddScoped<IHousekeepingRepository, HousekeepingRepository>()
             .AddScoped<IPhonePositionRepository, PhonePositionRepository>()
             .AddScoped<IVehicleRepository, VehicleRepository>()
             .AddScoped<ITelemetryRepository>(sp => new TelemetryRepository(sp.GetRequiredService<AppDbContext>()))
-            .AddScoped<ITripRepository>(sp => new TripRepository(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<ITelemetryRepository>()))
-            .BuildServiceProvider();
+            .AddScoped<ITripRepository>(sp => new TripRepository(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<ITelemetryRepository>()));
+        replace?.Invoke(services);
+        return services.BuildServiceProvider();
     }
 
     private static GeocodeCacheEntry Place(int cell, TimeSpan expiredAgo) => new()
@@ -87,6 +88,27 @@ public class HousekeepingServiceTests
             await after.AppNotifications.Select(n => n.Title).OrderBy(t => t).ToListAsync(ct));
         var kept = Assert.Single(await after.PhonePositions.ToListAsync(ct));
         Assert.True(kept.RecordedAt > DateTime.UtcNow - PhonePosition.KeptFor);
+    }
+
+    // The app promises phone positions are gone after 30 days, whatever else goes wrong.
+    [Fact]
+    public async Task WhenTheCarsCannotBeRead_TheCleanUpStillRuns()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var services = Services(s => s.AddScoped<IVehicleRepository>(_ => throw new InvalidOperationException("no cars")));
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Vehicles.Add(new() { Id = 1, Vin = "FAKEVN00000000001" });
+            db.PhonePositions.Add(Position(TimeSpan.FromDays(31)));
+            await db.SaveChangesAsync(ct);
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => new OnePass(services.GetRequiredService<IServiceScopeFactory>()).RunAsync(ct));
+
+        await using var check = services.CreateAsyncScope();
+        Assert.Empty(await check.ServiceProvider.GetRequiredService<AppDbContext>().PhonePositions.ToListAsync(ct));
     }
 
     private static PhonePosition Position(TimeSpan age) => new()

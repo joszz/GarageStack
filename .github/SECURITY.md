@@ -63,7 +63,7 @@ This project follows a coordinated vulnerability disclosure model. Good-faith se
 
 ### Secrets and Credentials
 
-- All secrets (API keys, database credentials, VAPID keys) are managed via environment variables and never committed to the repository
+- All secrets (API keys, database credentials) are managed via environment variables and never committed to the repository
 - `.env` files are listed in `.gitignore`; example files use placeholder values only
 
 ### API and Network
@@ -94,5 +94,5 @@ This project follows a coordinated vulnerability disclosure model. Good-faith se
 
 ### Push Notifications
 
-- VAPID keys are generated per deployment and stored as environment variables
+- VAPID keys are generated per deployment: on the first start, kept in the database, unless the deployment sets its own as environment variables. The private key is never logged, exported or sent to the browser
 - Push endpoints are validated server-side before use

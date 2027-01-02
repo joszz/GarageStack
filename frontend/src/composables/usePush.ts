@@ -1,6 +1,7 @@
-import { ref, onMounted } from 'vue'
+import { ref, shallowRef, onMounted } from 'vue'
 import { SIGN_OUT_REQUEST_TIMEOUT_MS } from '@/services/apiCore'
 import { pushApi } from '@/services/pushApi'
+import { asError } from '@/utils/errors'
 import type { VehicleExclusions } from '@/utils/notificationCategories'
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
@@ -128,9 +129,9 @@ async function subscribeInBrowser(reg: ServiceWorkerRegistration): Promise<PushS
 export function usePush(options: UsePushOptions = {}) {
   const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window
   const pushState = ref<PushState>('unknown')
-  // Set when an explicit subscribe attempt failed for any reason other than a refused permission.
-  // Without it the UI would just show "off" again and give no hint that anything went wrong.
-  const pushError = ref(false)
+  // What went wrong when an explicit subscribe attempt failed for any reason other than a refused
+  // permission. Without it the UI would just show "off" again and give no hint of it.
+  const pushError = shallowRef<Error | null>(null)
 
   async function initPushState() {
     if (!pushSupported) return
@@ -160,7 +161,7 @@ export function usePush(options: UsePushOptions = {}) {
       // failed. Re-send it rather than taking the browser's word for it.
       await registerWithServer(sub, options)
       pushState.value = 'subscribed'
-      pushError.value = false
+      pushError.value = null
     } catch {
       // Nothing is surfaced here: a load that happens while the API is down should not put an
       // error under the settings the user never touched. The subscription stays in the browser,
@@ -183,7 +184,7 @@ export function usePush(options: UsePushOptions = {}) {
         await sub.unsubscribe()
       }
       pushState.value = 'unsubscribed'
-      pushError.value = false
+      pushError.value = null
       return
     }
 
@@ -192,15 +193,15 @@ export function usePush(options: UsePushOptions = {}) {
       sub = await subscribeInBrowser(reg)
       await registerWithServer(sub, options)
       pushState.value = 'subscribed'
-      pushError.value = false
-    } catch {
+      pushError.value = null
+    } catch (error) {
       // The browser subscription is created before the server is told about it. Keeping one the
       // server never recorded is the worst outcome available: getSubscription() reports it on
       // every later load, the UI says push is on, and nothing is ever delivered.
       if (sub) await sub.unsubscribe().catch(() => {})
       const denied = Notification.permission === 'denied'
       pushState.value = denied ? 'denied' : 'unsubscribed'
-      pushError.value = !denied
+      pushError.value = denied ? null : asError(error)
     }
   }
 

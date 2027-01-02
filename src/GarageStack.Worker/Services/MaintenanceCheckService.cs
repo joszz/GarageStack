@@ -45,9 +45,9 @@ public class MaintenanceCheckService(
             .GroupBy(m => m.VehicleId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        foreach (var vehicle in vehicles)
+        await Isolated.ForEachAsync(vehicles, async vehicle =>
         {
-            if (!itemsByVehicle.TryGetValue(vehicle.Id, out var items) || items.Count == 0) continue;
+            if (!itemsByVehicle.TryGetValue(vehicle.Id, out var items) || items.Count == 0) return;
 
             var odometerKm = await telemetry.GetOdometerAtAsync(vehicle.Id, now, ct);
 
@@ -69,7 +69,7 @@ public class MaintenanceCheckService(
                 logger.LogInformation("Maintenance push sent: {Vin}/{Category} - {Title}",
                     LogRedaction.Vin(vehicle.Vin), alert.Value.Category, alert.Value.Title);
             }
-        }
+        }, ct);
     }
 
     internal readonly record struct MaintenanceAlert(string Category, string Title, string Body);

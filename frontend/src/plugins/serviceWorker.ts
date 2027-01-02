@@ -1,8 +1,9 @@
 /**
  * Keeps the page on the service worker's current version: a new worker replacing the one in
- * control reloads the page once, and a worker that fails to install is unregistered so the next
- * load starts clean. `reload` is the page's own reload, which a test hands in instead: jsdom will
- * not let a test replace `location`.
+ * control reloads the page once. One that fails to install, which a download cut short by a lost
+ * signal is enough for, is left to the browser: the worker in control stays, with all it saved for
+ * use offline, and the browser tries the update again. `reload` is the page's own reload, which a
+ * test hands in instead: jsdom will not let a test replace `location`.
  */
 export function watchServiceWorkerUpdates(
   reload: () => void = () => window.location.reload(),
@@ -20,23 +21,5 @@ export function watchServiceWorkerUpdates(
     if (!previous || refreshing) return
     refreshing = true
     reload()
-  })
-
-  // If a SW install fails (e.g. stale precache manifest after deploy while
-  // sw.js was HTTP-cached as immutable), unregister and reload so the next
-  // load fetches a fresh sw.js and installs cleanly.
-  const watchInstalling = (sw: ServiceWorker, reg: ServiceWorkerRegistration) =>
-    sw.addEventListener('statechange', () => {
-      if (sw.state === 'redundant') reg.unregister().then(reload)
-    })
-
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.getRegistration('/').then((reg) => {
-      if (!reg) return
-      if (reg.installing) watchInstalling(reg.installing, reg)
-      reg.addEventListener('updatefound', () => {
-        if (reg.installing) watchInstalling(reg.installing, reg)
-      })
-    })
   })
 }

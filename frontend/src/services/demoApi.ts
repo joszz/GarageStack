@@ -56,6 +56,8 @@ export const demoApi = {
     send(`/api/demo/status/${vin}`, 'POST', override),
   /** Plays the gateway signing in to the MG account, or failing to. */
   setGateway: (signedIn: boolean) => send('/api/demo/gateway', 'POST', { signedIn }),
+  /** Makes phone GPS stand still, as when Dawarich cannot be reached, or work again. */
+  setPhoneGps: (paused: boolean) => send('/api/demo/phone-gps', 'POST', { paused }),
   /** Brings releases newer than the demo's own out, or takes them back. */
   setReleases: (newerOut: boolean) => send('/api/demo/releases', 'POST', { newerOut }),
 }

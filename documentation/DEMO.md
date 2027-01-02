@@ -82,7 +82,7 @@ Open them with **Demo Controls** in the sidebar (in the menu on a phone). They o
 | Tab | Controls |
 | --- | --- |
 | Car | Each door, the bonnet and the boot; each window; the sunroof (on a car that has one); locked; lights (off, side, dipped, main beam) |
-| Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway, a newer GarageStack release being out |
+| Driving | Parked or driving, speed 0-200 km/h, engine, online, MG sign-in of the gateway, phone GPS working or paused, a newer GarageStack release being out |
 | Energy | Cable connected, charging, AC or DC, charging power; battery level, fuel level (on a car with a tank), 12 V battery |
 | Climate | Climate on, interior and exterior temperature |
 | Tyres | Each tyre's pressure |
@@ -105,6 +105,8 @@ The car's state stays in one piece: starting a charge plugs the cable in, pullin
 | `IReleaseSource` | Sample releases for the update notice and the What's new dialog, without asking GitHub. The demo runs the newest one until the Demo Controls (or `POST /api/demo/releases` with `{"newerOut": true}`) bring two newer ones out |
 | `IMqttPublisher` | Carries commands out on the demo car: after two seconds the car's state changes and the answer arrives, as from the gateway. Starting to charge without the cable plugged in (Demo Controls) is refused, to show a refusal |
 | `LogFiles:WorkerDirectory` | When `WORKER_LOG_DIRECTORY` is not set, a folder under the temp directory holding a day of sample Worker log entries (`DemoWorkerLog`), so the log viewer shows both services instead of asking for the Worker's folder |
+
+Phone GPS has no Dawarich to ask: the Demo Controls (or `POST /api/demo/phone-gps` with `{"paused": true}`) play one that cannot be reached, with four trips waiting.
 
 No PostgreSQL, Mosquitto, Worker, or SAIC gateway containers are started.
 

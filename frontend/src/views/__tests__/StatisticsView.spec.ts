@@ -465,4 +465,33 @@ describe('StatisticsView', () => {
 
     expect(wrapper.find('.empty-state[role="alert"]').exists()).toBe(true)
   })
+
+  it('keeps the period picked last when the answer for the one before comes later', async () => {
+    const climate = (climateUsagePct: number) => ({
+      climateUsagePct,
+      climateOnSnapshots: 1,
+      totalClimateSnapshots: 4,
+    })
+    let answerFirst: (stats: VehicleAggregateStats) => void = () => {}
+    vi.mocked(vehicleApi.stats)
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce(climate(40))
+    const wrapper = await mountView()
+    useUiSettingsStore(pinia).statsPeriod = { preset: 'last7', from: null, to: null }
+    await flushPromises()
+
+    answerFirst(climate(10))
+    await flushPromises()
+
+    expect(shownInsights(wrapper)[insights.climateUsage]).toBe('40%')
+  })
+
+  it('leaves only the climate card empty when its figures cannot be had', async () => {
+    vi.mocked(vehicleApi.stats).mockRejectedValue(new ApiError(500, '/stats'))
+
+    const shown = shownInsights(await mountView())
+
+    expect(shown[insights.avgTripLength]).toBe('20.0 km')
+    expect(shown[insights.climateUsage]).not.toContain('%')
+  })
 })

@@ -52,22 +52,22 @@ public class TyreTrendCheckService(
         var today = ZoneTime.Today(time);
         var first = today.AddDays(-(TyreTrend.WindowDays - 1));
 
-        foreach (var vehicle in vehicles)
+        await Isolated.ForEachAsync(vehicles, async vehicle =>
         {
             // Each car's own margin; zero switches its alert off.
             var dropBar = VehicleSettingsResolver.Resolve(vehicle, defaults).Tyres.DropBar;
-            if (dropBar <= 0) continue;
+            if (dropBar <= 0) return;
 
             var days = await telemetry.GetDailyStatsAsync(vehicle.Id, first, today, zone, today, ct);
-            if (BuildAlert(TyreTrend.Measure(days), dropBar, strings) is not { } alert) continue;
+            if (BuildAlert(TyreTrend.Measure(days), dropBar, strings) is not { } alert) return;
 
             var shouldNotify = await _cooldownGate.ShouldNotifyAsync(
                 vehicle.Vin, vehicle.Id, NotificationCategories.SlowPuncture, notifications, ct);
-            if (!shouldNotify) continue;
+            if (!shouldNotify) return;
 
             await pushSender.SendToAllAsync(alert.Title, alert.Body, ct, NotificationCategories.SlowPuncture, vehicle.Id);
             logger.LogInformation("Slow puncture push sent: {Vin} - {Body}", LogRedaction.Vin(vehicle.Vin), alert.Body);
-        }
+        }, ct);
     }
 
     internal readonly record struct TyreAlert(string Title, string Body);

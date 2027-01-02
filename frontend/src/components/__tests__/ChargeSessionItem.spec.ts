@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia } from 'pinia'
@@ -120,5 +120,27 @@ describe('ChargeSessionItem', () => {
     expect(wrapper.find('.charge-history-item__power').exists()).toBe(false)
     expect(wrapper.find('.list-row__icon').classes()).toContain('badge-secondary')
     expect(wrapper.find('.list-row__icon').attributes('aria-label')).toBe(en.chargeHistory.session)
+  })
+
+  // The stylesheet shows one of the two: a phone's row has no room for a year beside the duration.
+  it('gives a date of another year with the year, and without it for a phone', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-10-20T12:00:00Z'))
+      const dates = () =>
+        mountItem(bev)
+          .findAll('.list-row__date')
+          .map((date) => date.text())
+      const [thisYear, ...rest] = dates()
+      expect(rest).toEqual([])
+      expect(thisYear).not.toContain('2026')
+
+      vi.setSystemTime(new Date('2027-01-02T12:00:00Z'))
+      const [withYear, without] = dates()
+      expect(withYear).toContain('2026')
+      expect(without).toBe(thisYear)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

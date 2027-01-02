@@ -287,7 +287,7 @@ Import the template from `unraid/garagestack.xml`. Fill in at minimum:
 
 **Database Password** is optional -- if left blank a strong random password is auto-generated on first start and saved to `/data/.postgres_password`. You only need to set it explicitly if you want to connect to the embedded database with an external tool.
 
-VAPID keys are optional; leave them blank to skip push notifications.
+The **VAPID** keys are optional -- left blank, GarageStack makes its own pair for push notifications on the first start and keeps it in the database.
 
 The **OIDC** fields under "Show advanced settings" are optional too. Fill them in to sign in through Authentik, Authelia, Keycloak or any other OpenID Connect provider instead of the built-in login -- see [`AUTHENTICATION.md`](../../documentation/AUTHENTICATION.md).
 

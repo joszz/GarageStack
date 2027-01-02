@@ -1,4 +1,3 @@
-using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
 using Microsoft.Extensions.Localization;
@@ -45,16 +44,13 @@ public sealed class ClimateScheduleAnnouncer(
 
     /// <summary>
     /// The push saying <paramref name="schedule"/> runs in <paramref name="left"/>, in whole minutes,
-    /// at least one. It names the time of this run, which for a schedule before the usual departure
-    /// is not the schedule's own start time.
+    /// at least one.
     /// </summary>
     internal static (string Title, string Body) BuildNotification(
         ClimateSchedule schedule, DateTime runUtc, TimeSpan left, IStringLocalizer<NotificationStrings> strings)
     {
-        var zone = ZoneTime.FindOrUtc(schedule.TimeZoneId);
-        var at = TimeOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(runUtc, zone));
         var minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
         return (strings["ClimateScheduleSoonTitle"].Value,
-            strings["ClimateScheduleSoonBody", minutes, ClimateScheduleRunner.Reference(schedule, at, strings)].Value);
+            strings["ClimateScheduleSoonBody", minutes, ClimateScheduleRunner.Reference(schedule, runUtc, strings)].Value);
     }
 }

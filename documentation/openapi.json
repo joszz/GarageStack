@@ -448,6 +448,45 @@
         ]
       }
     },
+    "/api/dawarich/fusion": {
+      "get": {
+        "tags": [
+          "Dawarich"
+        ],
+        "summary": "Whether phone GPS is standing still because Dawarich does not work, since when and why, and how many trips wait for it",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneFusionStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown, revoked or expired."
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Read-only token"
+          }
+        ]
+      }
+    },
     "/api/weather": {
       "get": {
         "tags": [
@@ -10870,6 +10909,92 @@
         ]
       }
     },
+    "/api/demo/phone-gps": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Make phone GPS stand still because Dawarich cannot be reached, or work again, as the Demo Controls panel does",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoPhoneGpsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Not signed in, or the API token is unknown, revoked or expired."
+          },
+          "403": {
+            "description": "`token.readOnly`: An API token can only read; sign in to change anything.\n\n`csrf.originNotAllowed`: sent from a page on an address that is not CORS_ORIGIN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Why, as a code that stays the same between releases, such as trip.changed. detail says it in English."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address; wait a minute and try again."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-badges": [
+          {
+            "name": "Demo only"
+          }
+        ]
+      }
+    },
     "/api/demo/releases": {
       "post": {
         "tags": [
@@ -12349,6 +12474,18 @@
         },
         "description": "What the demo gateway should say about its MG sign-in."
       },
+      "DemoPhoneGpsDto": {
+        "required": [
+          "paused"
+        ],
+        "type": "object",
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether the demo's phone GPS stands still, since two days ago."
+      },
       "DemoReleasesDto": {
         "required": [
           "newerOut"
@@ -13528,6 +13665,49 @@
           }
         },
         "description": "The earliest date to consider for an explicit historical backfill."
+      },
+      "PhoneFusionPause": {
+        "required": [
+          "reason",
+          "since"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Phone GPS standing still because Dawarich does not work, as the Worker says in its heartbeat:\ntrips wait, unchanged, until it does. Reason is a\nstring DawarichException.Reason, which the app has a text for."
+      },
+      "PhoneFusionStatusResponse": {
+        "required": [
+          "paused",
+          "waitingTrips"
+        ],
+        "type": "object",
+        "properties": {
+          "paused": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Since when it stands still and why: unreachable, timeout, serverError or badKey. Null while it works.",
+                "$ref": "#/components/schemas/PhoneFusionPause"
+              }
+            ]
+          },
+          "waitingTrips": {
+            "type": "integer",
+            "description": "The finished trips waiting for it, for every car together; 0 while it works.",
+            "format": "int32"
+          }
+        },
+        "description": "Phone GPS, as the Worker last reported it."
       },
       "PhonePositionInput": {
         "required": [

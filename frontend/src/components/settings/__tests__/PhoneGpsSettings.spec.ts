@@ -10,6 +10,7 @@ import PhoneGpsSettings from '../PhoneGpsSettings.vue'
 vi.mock('@/services/dawarichApi', () => ({
   dawarichApi: {
     status: vi.fn<typeof dawarichApi.status>(),
+    fusion: vi.fn<typeof dawarichApi.fusion>(),
     trackers: vi.fn<typeof dawarichApi.trackers>(),
     save: vi.fn<typeof dawarichApi.save>(),
     backfill: vi.fn<typeof dawarichApi.backfill>(),
@@ -34,6 +35,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   vi.resetAllMocks()
   vi.mocked(dawarichApi.status).mockResolvedValue({ configured: true, status: 'ok' })
+  vi.mocked(dawarichApi.fusion).mockResolvedValue({ paused: null, waitingTrips: 0 })
   vi.mocked(dawarichApi.trackers).mockResolvedValue({
     linked,
     available: [{ trackerId: 'fake-phone', lastSeenAt: '2026-01-02T10:00:00Z' }],
@@ -109,5 +111,18 @@ describe('PhoneGpsSettings', () => {
     vi.mocked(dawarichApi.status).mockRejectedValue(new Error('offline'))
     const wrapper = await render()
     expect(wrapper.find('[role=alert]').exists()).toBe(true)
+  })
+
+  // The server's own check can work while the Worker, which combines the trips, gets no answer.
+  it('says that combining trips stands still, and why', async () => {
+    vi.mocked(dawarichApi.fusion).mockResolvedValue({
+      paused: { reason: 'timeout', since: '2026-12-29T22:02:00Z' },
+      waitingTrips: 3,
+    })
+
+    const wrapper = await render()
+
+    expect(wrapper.text()).toContain(en.dawarich.status.ok)
+    expect(wrapper.text()).toMatch(/does not answer in time.*3 trips are waiting/)
   })
 })

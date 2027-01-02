@@ -182,7 +182,7 @@ describe('usePush on load', () => {
     expect(api().pushState.value).toBe('unsubscribed')
     // A load while the API happens to be down must not put an error under settings the user
     // never opened; the browser subscription stays, so the next load retries.
-    expect(api().pushError.value).toBe(false)
+    expect(api().pushError.value).toBeNull()
     expect(sub.unsubscribe).not.toHaveBeenCalled()
   })
 
@@ -229,7 +229,7 @@ describe('usePush togglePush', () => {
 
     expect(sub.unsubscribe).toHaveBeenCalledOnce()
     expect(api().pushState.value).toBe('unsubscribed')
-    expect(api().pushError.value).toBe(true)
+    expect(api().pushError.value).toBeInstanceOf(Error)
   })
 
   it('reports denied rather than an error when the permission prompt is refused', async () => {
@@ -244,7 +244,7 @@ describe('usePush togglePush', () => {
     await api().togglePush()
 
     expect(api().pushState.value).toBe('denied')
-    expect(api().pushError.value).toBe(false)
+    expect(api().pushError.value).toBeNull()
     expect(subscribeMock).not.toHaveBeenCalled()
   })
 
@@ -257,7 +257,7 @@ describe('usePush togglePush', () => {
     const { api } = mountUsePush()
     await flush()
     await api().togglePush()
-    expect(api().pushError.value).toBe(true)
+    expect(api().pushError.value).toBeInstanceOf(Error)
 
     await api().togglePush()
 
@@ -270,7 +270,7 @@ describe('usePush togglePush', () => {
       undefined,
     )
     expect(api().pushState.value).toBe('subscribed')
-    expect(api().pushError.value).toBe(false)
+    expect(api().pushError.value).toBeNull()
   })
 
   it('drops the local subscription even when the server cannot be told', async () => {

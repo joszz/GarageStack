@@ -207,6 +207,19 @@ public class ClimateScheduleRunnerTests : IDisposable
         Assert.Equal("Started by your schedule \"Work\" (07:30).", push.Body);
     }
 
+    // A schedule before the usual departure starts at another time each day, not at its own.
+    [Fact]
+    public async Task TheNotification_NamesTheTimeOfThisRun()
+    {
+        await RunAsync(s =>
+        {
+            s.StartTime = new TimeOnly(6, 0);
+            s.NextRunUtc = ClimateScheduleTestWorker.Now.UtcDateTime;
+        });
+
+        Assert.Equal("Started by your 07:30 schedule.", Assert.Single(_worker.Push.Sent).Body);
+    }
+
     [Fact]
     public async Task AStartedRun_KeepsClimateOnForTheSchedulesLength_InItsMode()
     {

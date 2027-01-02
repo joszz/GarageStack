@@ -11,14 +11,15 @@ namespace GarageStack.Worker.Services;
 /// </summary>
 public class PhoneFusionService(
     ILogger<PhoneFusionService> logger, IServiceScopeFactory scopes, DawarichOptions options,
-    TimeProvider time) : PeriodicBackgroundService(logger)
+    PhoneFusionState state, TimeProvider time) : PeriodicBackgroundService(logger)
 {
+    private static readonly TimeSpan OutageReminderEvery = TimeSpan.FromHours(1);
     public const int BatchSize = 10;
-    /// <summary>Passes a trip may fail while Dawarich itself answers, before it is marked failed.</summary>
+    /// <summary>Passes a trip may fail for a reason of its own, before it is marked failed.</summary>
     public const int MaxTripAttempts = 5;
     private DateTimeOffset _retryAt;
-    private bool _badKey;
-    // Failed passes per trip while Dawarich was up. Kept in memory: a restart only gives a trip
+    private readonly OutageLog _outage = new(logger, "Phone GPS fusion through Dawarich", OutageReminderEvery, time);
+    // Failed passes per trip that were not Dawarich's. Kept in memory: a restart only gives a trip
     // a few more tries.
     private readonly Dictionary<long, int> _attempts = [];
     protected override string Name => "Phone GPS fusion";
@@ -42,10 +43,11 @@ public class PhoneFusionService(
         if (dawarich) await repo.QueueBackfillAsync(ct);
         foreach (var id in await repo.PendingAsync(now.UtcDateTime.AddMinutes(-options.FusionDelayMinutes), BatchSize, dawarich, ct))
         {
-            var work = await repo.ReadWorkAsync(id, dawarich, ct);
-            if (work is null) continue;
+            PhoneFusionWork? work = null;
             try
             {
+                work = await repo.ReadWorkAsync(id, dawarich, ct);
+                if (work is null) continue;
                 var from = work.Parked?.RecordedAt ?? work.Points[0].RecordedAt;
                 if (work.PreviousEnd is { } previous && from < previous) from = previous;
                 var to = work.Points[^1].RecordedAt;
@@ -55,8 +57,6 @@ public class PhoneFusionService(
                     var linked = (await client.GetPointsAsync(from, to, ct))
                         .Where(f => work.Trackers.Any(t => t.TrackerId == f.TrackerId));
                     fixes = [.. fixes, .. linked];
-                    if (_badKey) logger.LogInformation("Dawarich authentication recovered");
-                    _badKey = false;
                 }
                 var result = TripPhoneFusion.Apply(work.Points, work.Parked, work.PreviousEnd, fixes);
                 var applied = await repo.CompleteAsync(work, result, now.UtcDateTime, ct);
@@ -72,35 +72,52 @@ public class PhoneFusionService(
             }
             catch (DawarichException ex) when (ex.BadKey)
             {
-                if (!_badKey) logger.LogWarning("Dawarich rejected its API key; phone fusion is paused");
-                _badKey = true;
-                _retryAt = now.AddMinutes(30);
+                Pause(ex, now, TimeSpan.FromMinutes(30));
                 return;
             }
-            catch (DawarichException ex) when (!ex.Retryable)
+            catch (DawarichException ex) when (!ex.Retryable && work is not null)
             {
                 // An answer Dawarich will give again: this trip fails, and the next one need not wait.
                 logger.LogWarning("Phone fusion trip {TripId}: {Reason}", id, ex.Message);
                 await FailAsync(repo, work, now, ct);
             }
-            catch (DawarichException ex)
+            catch (DawarichException ex) when (work is not null)
             {
                 // When Dawarich answers its health check, the trouble lies in this trip's window:
                 // count it against the trip and carry on, so one trip cannot hold up the rest.
                 if (await client.CheckAsync(ct) == DawarichHealth.Ok)
                 {
-                    var attempts = _attempts.GetValueOrDefault(id) + 1;
+                    var attempt = NextAttempt(id);
                     logger.LogWarning("Phone fusion trip {TripId}: {Reason} (attempt {Attempt} of {Max})",
-                        id, ex.Message, attempts, MaxTripAttempts);
-                    if (attempts < MaxTripAttempts) _attempts[id] = attempts;
-                    else await FailAsync(repo, work, now, ct);
+                        id, ex.Message, attempt, MaxTripAttempts);
+                    if (attempt >= MaxTripAttempts) await FailAsync(repo, work, now, ct);
                     continue;
                 }
-                logger.LogWarning("Phone fusion paused: {Reason}", ex.Message);
-                _retryAt = now.AddMinutes(5);
+                Pause(ex, now, TimeSpan.FromMinutes(5));
                 return;
             }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                // Something about this trip nobody foresaw: the ones after it need not wait for it.
+                var attempt = NextAttempt(id);
+                logger.LogWarning(ex, "Phone fusion trip {TripId} failed (attempt {Attempt} of {Max})", id, attempt, MaxTripAttempts);
+                if (attempt < MaxTripAttempts) continue;
+                _attempts.Remove(id);
+                await repo.MarkFailedAsync(id, now.UtcDateTime, ct);
+            }
         }
+
+        state.Resume();
+        _outage.Recovered();
+    }
+
+    private int NextAttempt(long id) => _attempts[id] = _attempts.GetValueOrDefault(id) + 1;
+
+    private void Pause(DawarichException ex, DateTimeOffset now, TimeSpan wait)
+    {
+        state.Pause(ex.Reason, now.UtcDateTime);
+        _outage.Failed(ex);
+        _retryAt = now + wait;
     }
 
     private async Task FailAsync(IPhoneFusionRepository repo, PhoneFusionWork work, DateTimeOffset now, CancellationToken ct)

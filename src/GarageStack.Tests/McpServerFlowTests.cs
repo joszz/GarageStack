@@ -57,6 +57,37 @@ public sealed class McpServerFlowTests : ApiHostTests
         Assert.True(routeJson.RootElement.GetProperty("points").GetArrayLength() > 0);
     }
 
+    // get_trips lists hidden trips when asked, so their route has to be there as well. Shown again
+    // at the end, since every host in this run shares the demo trips.
+    [Fact]
+    public async Task Mcp_AHiddenTrip_StillHasItsRoute()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        var token = await CreateTokenAsync(factory, ct);
+        await using var client = await ConnectMcpAsync(factory, token, ct);
+        var trips = await client.CallToolAsync("get_trips", new Dictionary<string, object?> { ["vin"] = DemoVin }, cancellationToken: ct);
+        using var tripsJson = JsonDocument.Parse(TextOf(trips));
+        var id = tripsJson.RootElement.GetProperty("trips")[3].GetProperty("id").GetInt64();
+        using var session = CreateClient(factory);
+        await PasswordLoginAsync(session, ct);
+        var hiddenUrl = $"/api/vehicles/{DemoVin}/trips/{id}/hidden";
+
+        (await session.PutAsJsonAsync(hiddenUrl, new { hidden = true }, ct)).EnsureSuccessStatusCode();
+        try
+        {
+            var route = await client.CallToolAsync("get_trip_route",
+                new Dictionary<string, object?> { ["vin"] = DemoVin, ["tripId"] = id }, cancellationToken: ct);
+
+            using var routeJson = JsonDocument.Parse(TextOf(route));
+            Assert.True(routeJson.RootElement.GetProperty("points").GetArrayLength() > 0);
+        }
+        finally
+        {
+            await session.PutAsJsonAsync(hiddenUrl, new { hidden = false }, ct);
+        }
+    }
+
     [Fact]
     public async Task Mcp_AMistake_ComesBackAsAToolError_ThatSaysWhatToSend()
     {

@@ -130,6 +130,21 @@ moves on to the next trip and retries this one on later passes, marking it faile
 A rejected key pauses attempts for 30 minutes and logs one warning until authentication
 recovers. Invalid responses or excessive data mark that trip failed at once, without holding up
 the next one; request backfill after correcting the cause.
+
+While Dawarich does not work, GarageStack says so: on the trip log once trips are waiting, in the
+**Phone GPS** settings tab, and under **Online** in the menu, where the connections are listed. It
+names since when, how many trips are waiting, and the reason:
+
+| Reason | What to check |
+| --- | --- |
+| Dawarich cannot be reached | That it runs, and that the **Worker** container can reach `DAWARICH_URL`. The connection check in the settings is made by the API container, which can sit on another network |
+| Dawarich does not answer in time | Whether Dawarich is overloaded or still starting |
+| Dawarich answers with an error | Dawarich's own log |
+| Dawarich refuses the API key | `DAWARICH_API_KEY`, and that the key still exists in Dawarich |
+
+The Worker's log (**Settings > Logs**) has the message behind it, once when it starts and again every
+hour. The waiting trips are filled by themselves once Dawarich works again.
+
 A trip with no matching Dawarich data is not retried automatically: backfill it after late
 uploads. Positions the app sends late, after a stretch without signal, put a trip that found no
 phone back in the queue by themselves.

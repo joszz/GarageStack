@@ -105,7 +105,21 @@ async function fetchVisitedPlaces(carVin: string, from: string, to: string | und
   }
 }
 
+// One insight reads these as well.
+async function fetchAggregateStats(carVin: string, from: string, to: string | undefined) {
+  try {
+    return await vehicleApi.stats(carVin, from, to)
+  } catch {
+    return null
+  }
+}
+
+// Only the newest load counts: picking another period while one is still loading leaves two on
+// their way, and the longer period's answer, the slower one, must not land on the other.
+let newestLoad = 0
+
 async function load() {
+  const thisLoad = ++newestLoad
   loading.value = true
   try {
     await store.fetchVehicles()
@@ -116,15 +130,16 @@ async function load() {
       store.fetchTripSummaries(vin.value, query.fromIso, query.toIso),
       store.fetchStatus(vin.value),
       store.fetchConfig(vin.value),
-      vehicleApi.stats(vin.value, query.fromIso, query.toIso),
+      fetchAggregateStats(vin.value, query.fromIso, query.toIso),
       fetchChargeSessions(vin.value, query.fromIso, query.toIso),
       fetchVisitedPlaces(vin.value, query.fromIso, query.toIso),
     ])
+    if (thisLoad !== newestLoad) return
     aggregateStats.value = stats
     chargeSessions.value = sessions
     visitedPlaces.value = places
   } finally {
-    loading.value = false
+    if (thisLoad === newestLoad) loading.value = false
   }
 }
 

@@ -213,6 +213,11 @@ const kilowatts = (value: number) => `${formatNumber(value, 1)} kW`
             :label="t('demo.gatewaySignedIn')"
           />
           <DetailListSwitch
+            v-model="demo.phoneGpsWorks.value"
+            icon="location-dot"
+            :label="t('demo.phoneGps')"
+          />
+          <DetailListSwitch
             v-model="demo.newerRelease.value"
             icon="circle-up"
             :label="t('demo.newerRelease')"

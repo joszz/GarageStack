@@ -17,9 +17,6 @@ internal sealed class TripTools(McpContext context, ITripRepository trips)
     /// <summary>The most route points one answer holds.</summary>
     internal const int MaxRoutePoints = 300;
 
-    // Room around a trip's times, so the trip read back by time is the whole of it.
-    private static readonly TimeSpan RouteLookaround = TimeSpan.FromMinutes(1);
-
     [McpServerTool(Name = "get_trips", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("List the saved trips in a period, newest first (at most 200): times, distance, start and end coordinates and address when known, speeds, energy or fuel used, purpose and notes. Default the last 30 days, at most 366.")]
     public async Task<McpTripList> GetTrips(
@@ -57,9 +54,11 @@ internal sealed class TripTools(McpContext context, ITripRepository trips)
         var entry = (await trips.GetLogEntriesAsync(vehicle.Id, [tripId], ct)).SingleOrDefault()
             ?? throw new McpException($"This car has no saved trip {tripId}. Call get_trips for the ids.");
 
-        var trip = (await trips.GetTripsAsync(vehicle.Id, entry.StartedAt - RouteLookaround, entry.EndedAt + RouteLookaround, ct))
-            .FirstOrDefault(t => t.Id == tripId);
-        var points = trip?.Points ?? [];
+        // Read as the export reads routes: get_trips lists hidden trips when asked, so their route
+        // is here to be had too, and the map's trips leave them out.
+        IReadOnlyList<TripPoint> points = [];
+        await foreach (var route in trips.GetRoutesAsync(vehicle.Id, entry.StartedAt, entry.StartedAt.AddSeconds(1), ct))
+            if (route.Id == tripId) points = route.Points;
         return new McpTripRoute(
             tripId,
             McpTime.Local(entry.StartedAt, zone),

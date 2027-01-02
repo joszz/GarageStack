@@ -340,6 +340,30 @@ describe('useNotifications', () => {
     expect(notifications.value).toHaveLength(1)
   })
 
+  it('counts the badge on the app icon down with every notification archived', async () => {
+    const setAppBadge = vi.fn<(count?: number) => Promise<void>>().mockResolvedValue()
+    const clearAppBadge = vi.fn<() => Promise<void>>().mockResolvedValue()
+    Object.assign(navigator, { setAppBadge, clearAppBadge })
+    vi.mocked(notificationsApi.list).mockResolvedValue([
+      makeNotification({ id: 1 }),
+      makeNotification({ id: 2 }),
+    ])
+    vi.mocked(notificationsApi.archive).mockResolvedValue(undefined)
+
+    try {
+      const { useNotifications } = await import('@/composables/useNotifications')
+      const { fetchNotifications, archiveNotification } = useNotifications()
+      await fetchNotifications()
+      await archiveNotification(1)
+      expect(setAppBadge).toHaveBeenLastCalledWith(1)
+      await archiveNotification(2)
+      expect(clearAppBadge).toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(navigator, 'setAppBadge')
+      Reflect.deleteProperty(navigator, 'clearAppBadge')
+    }
+  })
+
   it('archives every notification without a car, and keeps the badge counting every car', async () => {
     vi.mocked(notificationsApi.list).mockResolvedValue([
       makeNotification({ id: 1, vehicleId: 1 }),

@@ -7,6 +7,13 @@
     "unreachable": "Dawarich est injoignable ou a renvoyé une réponse non prise en charge.",
     "disabled": "Dawarich n'est pas configuré."
   },
+  "paused": {
+    "unreachable": "GPS du téléphone en pause depuis {since} : Dawarich est inaccessible.",
+    "timeout": "GPS du téléphone en pause depuis {since} : Dawarich ne répond pas à temps.",
+    "serverError": "GPS du téléphone en pause depuis {since} : Dawarich répond avec une erreur.",
+    "badKey": "GPS du téléphone en pause depuis {since} : Dawarich refuse la clé API.",
+    "waiting": "Aucun trajet n'est en attente. | {n} trajet est en attente et sera complété avec l'itinéraire du téléphone quand celui-ci fonctionnera à nouveau. | {n} trajets sont en attente et seront complétés avec l'itinéraire du téléphone quand celui-ci fonctionnera à nouveau."
+  },
   "refresh": "Actualiser la connexion et les traceurs",
   "trackers": "Traceurs de téléphone liés (dernière activité)",
   "choose": "Choisir ou saisir des traceurs de téléphone",

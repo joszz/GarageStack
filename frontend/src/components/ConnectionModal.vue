@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DetailModal from './DetailModal.vue'
 import DetailListItem from './DetailListItem.vue'
@@ -7,6 +7,7 @@ import StatusBadge from './StatusBadge.vue'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useConnection } from '@/composables/useConnection'
 import { useGatewayStatus } from '@/composables/useGatewayStatus'
+import { usePhoneGpsStatus } from '@/composables/usePhoneGpsStatus'
 import { useDataFreshness } from '@/composables/useDataFreshness'
 import type { CarConnection } from '@/utils/carConnection'
 import type { BadgeVariant } from '@/utils/levels'
@@ -28,7 +29,16 @@ const { t } = useI18n()
 const vehicleStore = useVehicleStore()
 const connection = useConnection()
 const gateway = useGatewayStatus()
+const phoneGps = usePhoneGpsStatus()
 const { describeTime } = useDataFreshness()
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open) void phoneGps.refresh()
+  },
+  { immediate: true },
+)
 
 const CAR_BADGES: Record<CarConnection['state'], BadgeVariant> = {
   online: 'success',
@@ -107,7 +117,18 @@ const gatewayRow = computed<{ text: string; badge: BadgeVariant }>(() => {
             }}</StatusBadge>
           </template>
         </DetailListItem>
+        <!-- Only while it stands still: most servers do not use it. -->
+        <DetailListItem
+          v-if="phoneGps.paused.value"
+          icon="location-dot"
+          :label="t('dawarich.title')"
+        >
+          <template #value>
+            <StatusBadge variant="warning">{{ t('carStatus.paused') }}</StatusBadge>
+          </template>
+        </DetailListItem>
       </div>
+      <p v-if="phoneGps.paused.value" class="detail-modal__hint">{{ phoneGps.message.value }}</p>
       <p class="detail-modal__hint">
         {{ t('carStatus.linksHint') }}
         <a :href="TROUBLESHOOTING_URL" target="_blank" rel="noopener">{{
