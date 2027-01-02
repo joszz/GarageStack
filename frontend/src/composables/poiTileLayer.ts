@@ -7,6 +7,7 @@
 import { watch, type Ref } from 'vue'
 import { MarkerClusterGroup as ClusterGroup } from 'leaflet.markercluster'
 import { L, type LeafletMap } from '@/utils/leaflet'
+import { newestRequest } from '@/utils/newestRequest'
 
 type MarkerClusterGroup = L.FeatureGroup & {
   addLayers: (layers: L.Layer[]) => MarkerClusterGroup
@@ -163,7 +164,7 @@ export function createTileLayer<T>(options: TileLayerOptions<T>) {
   const debouncer = createDebouncer()
   let cluster: MarkerClusterGroup | null = null
   let clusterMap: LeafletMap | null = null
-  let fetchId = 0
+  const fetches = newestRequest()
 
   function removeCluster() {
     cluster?.remove()
@@ -238,13 +239,13 @@ export function createTileLayer<T>(options: TileLayerOptions<T>) {
     const visibleKeys = overrideRadiusKm ? null : computeVisibleTileKeys(instance)
     if (visibleKeys && visibleKeys.every((key) => loadedTiles.has(key))) return
 
-    const requestId = ++fetchId
+    const isNewest = fetches.start()
     const radiusKm = overrideRadiusKm ?? boundsRadiusKm(instance)
     options.onLoadingChange(1)
     try {
       const response = await fetchItems({ lat: center.lat, lng: center.lng }, radiusKm)
       // A newer request or a toggle-off happened while this was in flight.
-      if (requestId !== fetchId || !enabled.value) return
+      if (!isNewest() || !enabled.value) return
 
       let newItems = false
       for (const item of response.items) {

@@ -1,4 +1,4 @@
-import { localDateKey, MS_PER_DAY, startOfLocalDay } from '@/utils/dates'
+import { daysApart, localDateKey, startOfLocalDay } from '@/utils/dates'
 import { DAY_MONTH, formatDate } from '@/utils/format'
 
 /**
@@ -75,12 +75,9 @@ export function parseLocalDate(text: string | null | undefined): Date | null {
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date : null
 }
 
+/** How many days a period from `first` to `last` has, both included. */
 export function daysBetween(first: Date, last: Date): number {
-  // Rounded: a day across a summer-time change is 23 or 25 hours long.
-  return (
-    Math.round((startOfLocalDay(last).getTime() - startOfLocalDay(first).getTime()) / MS_PER_DAY) +
-    1
-  )
+  return daysApart(first, last) + 1
 }
 
 /** The local day `days` days after `day`, or before it when negative. */

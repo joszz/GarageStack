@@ -10,7 +10,11 @@ namespace GarageStack.Api.Services;
 public class MqttPublisher(IOptions<MqttOptions> options, ILogger<MqttPublisher> logger)
     : IHostedService, IMqttPublisher, IRetainedMqttPublisher
 {
+    private static readonly TimeSpan OutageReminder = TimeSpan.FromMinutes(5);
+
     private readonly MqttOptions _options = options.Value;
+    // Every health check tries again, so without this a broker that is down fills the log.
+    private readonly OutageLog _outage = new(logger, "MQTT publisher connection", OutageReminder);
     private IMqttClient? _client;
     private MqttClientOptions? _clientOptions;
     // A command and a health check can both find the client disconnected at once; MQTTnet throws
@@ -32,15 +36,8 @@ public class MqttPublisher(IOptions<MqttOptions> options, ILogger<MqttPublisher>
         var factory = new MqttClientFactory();
         _client = factory.CreateMqttClient();
 
-        try
-        {
-            await _client.ConnectAsync(_clientOptions, ct);
-            logger.LogInformation("MQTT publisher connected to {Host}:{Port}", _options.Host, _options.Port);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "MQTT publisher could not connect at startup - commands will fail until connected");
-        }
+        // A broker that is not there yet does not hold the API up: commands fail until it is.
+        await EnsureConnectedAsync(ct);
     }
 
     /// <summary>
@@ -56,13 +53,15 @@ public class MqttPublisher(IOptions<MqttOptions> options, ILogger<MqttPublisher>
         await _connectGate.WaitAsync(ct);
         try
         {
-            if (!_client.IsConnected)
-                await _client.ConnectAsync(_clientOptions, ct);
+            if (_client.IsConnected) return true;
+            await _client.ConnectAsync(_clientOptions, ct);
+            logger.LogInformation("MQTT publisher connected to {Host}:{Port}", _options.Host, _options.Port);
+            _outage.Recovered();
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "MQTT publisher reconnect failed");
+            _outage.Failed(ex);
             return false;
         }
         finally

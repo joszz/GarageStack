@@ -54,10 +54,18 @@ public static class VisitedPlaceEndpoints
             return (null, error);
 
         var vehicle = httpContext.ResolvedVehicle();
-        // Up to now, whatever the period: the trip after it tells how long the last visit in it was.
-        var log = await trips.GetLogAsync(vehicle.Id, start, end > now ? end : now, ct);
-        return (new Period(log, await places.ListAsync(vehicle.Id, ct), end), null);
+        return (await LoadAsync(trips, places, vehicle.Id, start, end, now, ct), null);
     }
 
-    private sealed record Period(IReadOnlyList<TripLogEntry> Trips, IReadOnlyList<CommutePlace> Saved, DateTime Until);
+    /// <summary>What the places visited from <paramref name="start"/> up to <paramref name="end"/> are worked out from.</summary>
+    internal static async Task<Period> LoadAsync(
+        ITripRepository trips, ICommutePlaceRepository places, int vehicleId,
+        DateTime start, DateTime end, DateTime now, CancellationToken ct)
+    {
+        // Up to now, whatever the period: the trip after it tells how long the last visit in it was.
+        var log = await trips.GetLogAsync(vehicleId, start, end > now ? end : now, ct);
+        return new Period(log, await places.ListAsync(vehicleId, ct), end);
+    }
+
+    internal sealed record Period(IReadOnlyList<TripLogEntry> Trips, IReadOnlyList<CommutePlace> Saved, DateTime Until);
 }

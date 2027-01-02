@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { useLoadingTracker } from '@/composables/useLoadingTracker'
 import { asError } from '@/utils/errors'
+import { newestRequest } from '@/utils/newestRequest'
 import {
   tripLogApi,
   MAX_TRIPS_PER_PURPOSE_CHANGE,
@@ -25,7 +26,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
 
   // Each load gets a number, and only the newest may fill the list: paging through months
   // quickly must not let a slow answer for an earlier month land last.
-  let latestLoad = 0
+  const loads = newestRequest()
   /** The car and period the entries are of, or null while those are still on their way. */
   const loadedLog = ref<string | null>(null)
   let placesStopped = false
@@ -50,7 +51,7 @@ export const useTripLogStore = defineStore('tripLog', () => {
   }
 
   async function fetchLog(vin: string, period: TripLogPeriod) {
-    const load = ++latestLoad
+    const isNewest = loads.start()
     const { from, to } = periodRange(period)
     // Another car's or period's trips make way at once; the same log's stay while it reloads.
     if (!isLoaded(vin, period)) {
@@ -61,11 +62,11 @@ export const useTripLogStore = defineStore('tripLog', () => {
       loadError,
       async () => {
         const loaded = await tripLogApi.log(vin, from.toISOString(), to.toISOString())
-        if (load !== latestLoad) return
+        if (!isNewest()) return
         entries.value = loaded
         loadedLog.value = logKey(vin, period)
       },
-      () => load === latestLoad,
+      isNewest,
     )
   }
 

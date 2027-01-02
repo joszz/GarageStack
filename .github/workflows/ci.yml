@@ -162,7 +162,7 @@ jobs:
         working-directory: frontend
         run: pnpm run test:coverage
 
-      # Reported, not enforced: the figure is there to watch, not yet a gate.
+      # The run above fails below the floors in vitest.config.ts; this only shows the figures.
       - name: Coverage summary
         if: always()
         working-directory: frontend
@@ -289,21 +289,31 @@ jobs:
           --coverage-settings src/GarageStack.Tests/coverage.settings.xml
           --results-directory TestResults
 
-      # Reported, not enforced: the figure is there to watch, not yet a gate.
-      - name: Coverage summary
+      # Fails below the floors, a point or two under where each assembly stood on 2027-01-02 with
+      # the PostgreSQL tests (Core 98.9%, Data 94.1%, Api 91.8%, Worker 85.8%), so coverage cannot
+      # slide without CI saying so. Raise them as it grows; lowering one is a decision, not a fix.
+      - name: Coverage summary and floors
         if: always()
         run: |
           report=$(find TestResults -name '*.cobertura.xml' 2>/dev/null | head -1)
           [ -n "$report" ] || exit 0
           python3 - "$report" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import sys, xml.etree.ElementTree as ET
+          floors = {"GarageStack.Core": 97, "GarageStack.Data": 92, "GarageStack.Api": 90, "GarageStack.Worker": 84}
           root = ET.parse(sys.argv[1]).getroot()
-          pct = lambda e: f"{float(e.get('line-rate')) * 100:.1f}%"
-          for line in ["### Backend coverage", "", "| Assembly | Lines |", "| --- | --- |"]:
+          lines = lambda e: float(e.get("line-rate")) * 100
+          covered = {p.get("name"): lines(p) for p in root.iter("package")}
+          for line in ["### Backend coverage", "", "| Assembly | Lines | Floor |", "| --- | --- | --- |"]:
               print(line)
-          print(f"| **All** | **{pct(root)}** |")
-          for package in root.iter("package"):
-              print(f"| {package.get('name')} | {pct(package)} |")
+          print(f"| **All** | **{lines(root):.1f}%** | |")
+          for name, percent in covered.items():
+              print(f"| {name} | {percent:.1f}% | {floors.get(name, '')} |")
+          # An assembly missing from the report counts as 0: it was not measured.
+          low = [f"{name} covers {covered.get(name, 0):.1f}% of its lines, below its floor of {floor}%"
+                 for name, floor in floors.items() if covered.get(name, 0) < floor]
+          for message in low:
+              print(f"::error::{message}", file=sys.stderr)
+          sys.exit(1 if low else 0)
           PY
 
   backend-build:

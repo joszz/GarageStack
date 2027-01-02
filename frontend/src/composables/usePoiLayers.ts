@@ -67,15 +67,15 @@ function poiPopupHtml(title: string, metaLines: (string | null)[]): string {
   </div>`
 }
 
-/**
- * @param fuels The fuels this station sells, already translated, or null when it lists none.
- *   Shown so the fuel-type filter's effect is visible on the station it kept.
- */
 // What a place's popup and marker are called: its name, or else its kind.
 function poiTitle(item: PoiItem): string {
   return item.name ?? item.poiType
 }
 
+/**
+ * @param fuels The fuels this station sells, already translated, or null when it lists none.
+ *   Shown so the fuel-type filter's effect is visible on the station it kept.
+ */
 function buildPoiPopup(item: PoiItem, fuels: string | null = null): string {
   const tags = item.tags ?? {}
   return poiPopupHtml(poiTitle(item), [

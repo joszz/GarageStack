@@ -6,7 +6,7 @@ using GarageStack.Data.Services;
 
 namespace GarageStack.Worker.Services;
 
-public sealed class PoiPreCachingService(
+public class PoiPreCachingService(
     ILogger<PoiPreCachingService> logger,
     IServiceScopeFactory scopeFactory,
     OverpassApiClient overpassClient,

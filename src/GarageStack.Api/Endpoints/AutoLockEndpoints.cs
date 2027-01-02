@@ -62,13 +62,8 @@ public static class AutoLockEndpoints
     {
         rule ??= new AutoLockRule();
         return new(rule.Enabled, rule.DelayMinutes, rule.UsePhone, rule.PhoneDistanceMeters,
-            AsUtc(rule.LastRunAt), rule.LastOutcome, rule.LastTrigger, rule.LastDetail);
+            rule.LastRunAt.AsUtc(), rule.LastOutcome, rule.LastTrigger, rule.LastDetail);
     }
-
-    // Postgres hands timestamps back as UTC, the in-memory demo database without a kind; either
-    // way they are UTC and must serialize with their Z.
-    private static DateTime? AsUtc(DateTime? value) =>
-        value is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
 }
 
 /// <summary>

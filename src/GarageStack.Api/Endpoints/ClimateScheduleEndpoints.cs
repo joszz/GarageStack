@@ -250,13 +250,8 @@ public static class ClimateScheduleEndpoints
         TimeOfDayText.ToText(s.StartTime), s.Days.ToIsoDays(), s.TimeZoneId,
         s.Mode, s.TemperatureC, s.RearDefroster, s.SeatLeftLevel, s.SeatRightLevel,
         s.OnlyBelowC, s.OnlyAboveC, s.DurationMinutes,
-        AsUtc(s.NextRunUtc), AsUtc(s.LastRunAt), s.LastRunOutcome, s.LastRunFailedCommand, s.LastRunDetail,
-        s.DepartureLeadMinutes, s.PlaceId, AsUtc(s.SkippedRunUtc));
-
-    // Postgres hands timestamps back as UTC, the in-memory demo database without a kind; either
-    // way they are UTC and must serialize with their Z.
-    private static DateTime? AsUtc(DateTime? value) =>
-        value is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
+        s.NextRunUtc.AsUtc(), s.LastRunAt.AsUtc(), s.LastRunOutcome, s.LastRunFailedCommand, s.LastRunDetail,
+        s.DepartureLeadMinutes, s.PlaceId, s.SkippedRunUtc.AsUtc());
 }
 
 /// <summary>

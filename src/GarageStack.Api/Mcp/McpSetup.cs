@@ -27,7 +27,7 @@ internal static class McpSetup
 
     internal const string Instructions =
         "Read-only access to a GarageStack dashboard for MG (SAIC) cars: how the car stands now, trips with their routes, " +
-        "charging, statistics over any period, tyres, maintenance and the Dutch registration (RDW). " +
+        "the places it goes to, charging, climate schedules, statistics over any period, tyres, maintenance and the Dutch registration (RDW). " +
         "With one car the vin can be left out; with several, call list_vehicles first. " +
         "Days and times are in the server's time zone unless timeZone is passed. " +
         "Units: km, km/h, kWh, litres, percent, bar, volts, degrees Celsius. " +
@@ -49,8 +49,10 @@ internal static class McpSetup
             // class: the overload taking a list of types registers nothing for internal classes.
             .WithTools<VehicleTools>(SerializerOptions)
             .WithTools<TripTools>(SerializerOptions)
+            .WithTools<PlaceTools>(SerializerOptions)
             .WithTools<ChargingTools>(SerializerOptions)
             .WithTools<StatisticsTools>(SerializerOptions)
+            .WithTools<ClimateScheduleTools>(SerializerOptions)
             .WithTools<MaintenanceTools>(SerializerOptions)
             .WithTools<AlertTools>(SerializerOptions)
             .WithRequestFilters(filters => filters.AddCallToolFilter(LogCalls));

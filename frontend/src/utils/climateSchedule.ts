@@ -3,7 +3,7 @@ import type {
   ClimateScheduleOutcome,
   IsoWeekday,
 } from '@/services/climateScheduleApi'
-import { MS_PER_DAY, startOfLocalDay } from '@/utils/dates'
+import { daysApart } from '@/utils/dates'
 import type { UsualDeparture } from '@/services/commutePlacesApi'
 import { DAY_MONTH, formatDate, formatNumber, formatTime, formatTimeOfDay } from '@/utils/format'
 import { CLIMATE_RUN_DEFAULT_MINUTES } from '@/utils/climate'
@@ -39,15 +39,11 @@ export function daysSummary(days: readonly IsoWeekday[], t: Translate): string {
     .join(', ')
 }
 
-function localDay(date: Date): number {
-  return Math.round(startOfLocalDay(date).getTime() / MS_PER_DAY)
-}
-
 /** When a run is or was, from where the browser stands: "Today 07:30", "Tomorrow 07:30", "Monday 07:30" or a date. */
 export function runLabel(iso: string, now: Date, t: Translate): string {
   const at = new Date(iso)
   const time = formatTime(at)
-  const days = localDay(at) - localDay(now)
+  const days = daysApart(now, at)
   if (days === 0) return t('climateSchedules.when.today', { time })
   if (days === 1) return t('climateSchedules.when.tomorrow', { time })
   if (days === -1) return t('climateSchedules.when.yesterday', { time })
@@ -70,7 +66,7 @@ export function skippedRun(
  */
 export function runParts(iso: string, now: Date): { time: string; day: string | null } {
   const at = new Date(iso)
-  const days = localDay(at) - localDay(now)
+  const days = daysApart(now, at)
   const day =
     days === 0
       ? null

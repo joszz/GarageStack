@@ -5,6 +5,7 @@ using GarageStack.Data.Repositories;
 using GarageStack.Worker.Mqtt;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MQTTnet;
@@ -293,6 +294,30 @@ public class MqttConsumerServiceHaDiscoveryTests
         await using var scope = services.CreateAsyncScope();
         Assert.Equal(creates ? 1 : 0, await scope.ServiceProvider.GetRequiredService<AppDbContext>().Vehicles.CountAsync(ct));
     }
+
+    // Home Assistant takes a version as a number, one identifier as a bare text, and a payload of
+    // nothing to remove a device. None of it is a car, and none of it is worth a line in the log.
+    [Theory]
+    [InlineData("""{"device":{"hw_version":2,"identifiers":["esphome-garage-door"]}}""")]
+    [InlineData("""{"device":{"hw_version":2,"identifiers":["FAKEVN00000000001"]}}""")]
+    [InlineData("""{"device":{"hw_version":"2.0","identifiers":"zigbee2mqtt_0x00158d0001a2b3c4"}}""")]
+    [InlineData("""{"device":{"hw_version":"2.0","identifiers":{"id":"x"}}}""")]
+    [InlineData("""{"device":"hw_version and identifiers"}""")]
+    [InlineData("""["hw_version","identifiers"]""")]
+    [InlineData("hw_version and identifiers, but not JSON")]
+    public async Task HandleHaDiscovery_AnotherDevicesMessage_IsPassedOverQuietly(string payload)
+    {
+        var logger = new RecordingLogger<HaDiscoveryHandler>();
+        var scopes = new FakeServiceScopeFactory();
+        var handler = new HaDiscoveryHandler(logger, new VehicleResolver(scopes));
+
+        Assert.True(await handler.TryHandleAsync(
+            new MqttMessage("homeassistant/sensor/device/config", payload, Retain: true), TestContext.Current.CancellationToken));
+
+        Assert.DoesNotContain(logger.Entries, e => e.Level > LogLevel.Debug);
+        Assert.Equal(0, scopes.CreatedScopes);
+    }
+
     // The gateway announces each of a car's entities with the same device block.
     [Fact]
     public async Task HandleHaDiscovery_RepeatedDeviceBlock_IsStoredOnceUntilItChanges()

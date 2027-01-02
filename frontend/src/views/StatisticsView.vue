@@ -24,6 +24,7 @@ import StatsChartCard from '@/components/StatsChartCard.vue'
 import EditableCardSlot from '@/components/EditableCardSlot.vue'
 import EditLayoutButton from '@/components/EditLayoutButton.vue'
 import { approximately, formatChange, formatHour, formatNumber } from '@/utils/format'
+import { newestRequest } from '@/utils/newestRequest'
 import { resolveStatsPeriod } from '@/utils/statsPeriod'
 import { formatPeriodRange, periodQuery, STATS_PERIOD } from '@/utils/period'
 import {
@@ -116,10 +117,10 @@ async function fetchAggregateStats(carVin: string, from: string, to: string | un
 
 // Only the newest load counts: picking another period while one is still loading leaves two on
 // their way, and the longer period's answer, the slower one, must not land on the other.
-let newestLoad = 0
+const loads = newestRequest()
 
 async function load() {
-  const thisLoad = ++newestLoad
+  const isNewest = loads.start()
   loading.value = true
   try {
     await store.fetchVehicles()
@@ -134,12 +135,12 @@ async function load() {
       fetchChargeSessions(vin.value, query.fromIso, query.toIso),
       fetchVisitedPlaces(vin.value, query.fromIso, query.toIso),
     ])
-    if (thisLoad !== newestLoad) return
+    if (!isNewest()) return
     aggregateStats.value = stats
     chargeSessions.value = sessions
     visitedPlaces.value = places
   } finally {
-    if (thisLoad === newestLoad) loading.value = false
+    if (isNewest()) loading.value = false
   }
 }
 

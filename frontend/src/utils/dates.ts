@@ -10,6 +10,14 @@ export function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
+/**
+ * How many local days `to` lies after `from`, whatever their times of day; negative before it.
+ * Rounded, since a day on which the clock changes is 23 or 25 hours long.
+ */
+export function daysApart(from: Date, to: Date): number {
+  return Math.round((startOfLocalDay(to).getTime() - startOfLocalDay(from).getTime()) / MS_PER_DAY)
+}
+
 /** The calendar day a date-only value ("2027-06-01", or the date part of a timestamp) names, at local midnight. */
 export function localDay(value: string): Date {
   const [year, month, day] = value.slice(0, 10).split('-').map(Number)

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using GarageStack.Api.Endpoints;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 
@@ -101,7 +102,7 @@ public static class HomeAssistantDiscovery
 
     // Home Assistant wants a timestamp with its offset; the database's are UTC.
     private static string? Timestamp(DateTime? utc) =>
-        utc is { } t ? DateTime.SpecifyKind(t, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture) : null;
+        utc.AsUtc()?.ToString("O", CultureInfo.InvariantCulture);
 }
 
 /// <summary>

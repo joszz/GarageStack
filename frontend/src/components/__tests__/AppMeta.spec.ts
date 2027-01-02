@@ -45,10 +45,18 @@ describe('AppMeta', () => {
     await useUpdateNotice().refresh()
   })
 
+  it('names the year it is', () => {
+    vi.useFakeTimers({ now: new Date(2027, 5, 1), toFake: ['Date'] })
+    try {
+      expect(mountMeta().get('a.app-meta__copyright').text()).toBe('© 2027 GarageStack')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("links the copyright to the project's website, in a new tab", () => {
     const link = mountMeta().get('a.app-meta__copyright')
 
-    expect(link.text()).toBe('© 2026 GarageStack')
     expect(link.attributes('href')).toBe('https://joszz.github.io/GarageStack/')
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener')

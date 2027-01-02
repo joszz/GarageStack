@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import {
   commandLabel,
   daysSummary,
@@ -73,6 +73,62 @@ describe('weekdayName', () => {
   it('reads ISO weekdays from Monday', () => {
     expect(weekdayName(1)).toBe('Mon')
     expect(weekdayName(7, 'long')).toBe('Sunday')
+  })
+})
+
+/**
+ * A clock in New Zealand, which goes forward on 27 September 2026 and back on 4 April 2027: the
+ * specs run in worker threads, where the time zone cannot be set. Its midnight is near noon in UTC,
+ * so days counted from UTC change halfway through the local one.
+ */
+class AucklandDate extends Date {
+  private static readonly SUMMER = [Date.UTC(2026, 8, 26, 14), Date.UTC(2027, 3, 3, 14)] as const
+
+  private static offset(utc: number): number {
+    const [from, to] = AucklandDate.SUMMER
+    return (utc >= from && utc < to ? 13 : 12) * 3_600_000
+  }
+
+  constructor(...args: number[] | [string]) {
+    if (typeof args[0] === 'string' || args.length < 2) {
+      super(args[0]!)
+      return
+    }
+    const [year, month, day = 1, hour = 0, minute = 0] = args as number[]
+    const wall = Date.UTC(year!, month, day, hour, minute)
+    super(wall - AucklandDate.offset(wall - 12 * 3_600_000))
+  }
+
+  private get wall(): Date {
+    return new Date(this.getTime() + AucklandDate.offset(this.getTime()))
+  }
+
+  override getFullYear = () => this.wall.getUTCFullYear()
+  override getMonth = () => this.wall.getUTCMonth()
+  override getDate = () => this.wall.getUTCDate()
+}
+
+describe.each([
+  ['forward', 2026, 8, 27],
+  ['back', 2027, 3, 4],
+])('a run around the day the clock goes %s in New Zealand', (_direction, year, month, day) => {
+  beforeEach(() => {
+    vi.stubGlobal('Date', AucklandDate)
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.each([-1, 0, 1])('is today, tomorrow or yesterday by the calendar (day %i)', (offset) => {
+    const at = (daysOn: number, hour: number) =>
+      new AucklandDate(year, month, day + offset + daysOn, hour, 30)
+    for (const now of [at(0, 6), at(0, 22)])
+      for (const hour of [0, 7, 23]) {
+        expect(runLabel(at(0, hour).toISOString(), now, t)).toContain('when.today')
+        expect(runLabel(at(1, hour).toISOString(), now, t)).toContain('when.tomorrow')
+        expect(runLabel(at(-1, hour).toISOString(), now, t)).toContain('when.yesterday')
+        expect(runParts(at(0, hour).toISOString(), now).day).toBeNull()
+      }
   })
 })
 

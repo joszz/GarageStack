@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, toRef, watch } from 'vue'
+import { computed, shallowRef, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   visitedPlacesApi,
@@ -13,7 +13,7 @@ import { formatDate, formatTime } from '@/utils/format'
 import { tripLogYears } from '@/utils/tripLog'
 import { formatStay, visitedPlaceIcon, visitedPlaceName } from '@/utils/visitedPlaces'
 import { useConnection } from '@/composables/useConnection'
-import { useErrorMessage } from '@/composables/useErrorMessage'
+import { useAsyncRequest } from '@/composables/useAsyncRequest'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useUnits } from '@/composables/useUnits'
 import DetailFigureList from './DetailFigureList.vue'
@@ -34,7 +34,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const units = useUnits()
 const connection = useConnection()
-const errorMessage = useErrorMessage()
 
 const name = computed(() => visitedPlaceName(props.place, t))
 // Under a saved place's name; without one the address is the name.
@@ -66,23 +65,12 @@ const figures = computed((): DetailFigure[] => {
 })
 
 const visits = shallowRef<readonly PlaceVisit[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
-let request = 0
-
-async function load() {
-  const current = ++request
-  loading.value = true
-  error.value = null
-  try {
-    const list = await visitedPlacesApi.visits(props.vin, props.place.latestTripId, props.period)
-    if (current === request) visits.value = list
-  } catch (e) {
-    if (current === request) error.value = errorMessage(e)
-  } finally {
-    if (current === request) loading.value = false
-  }
-}
+const { loading, error, run } = useAsyncRequest()
+const load = () =>
+  run(
+    () => visitedPlacesApi.visits(props.vin, props.place.latestTripId, props.period),
+    (list) => (visits.value = list),
+  )
 watch(() => [props.vin, props.place.latestTripId, props.place.visits], load, { immediate: true })
 
 const PAGE_SIZE = 30

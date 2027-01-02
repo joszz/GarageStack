@@ -57,6 +57,30 @@ public sealed class McpServerFlowTests : ApiHostTests
         Assert.True(routeJson.RootElement.GetProperty("points").GetArrayLength() > 0);
     }
 
+    [Fact]
+    public async Task Mcp_TellsTheDemoCarsPlaces_TheVisitsToOne_AndItsClimateSchedules()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        var token = await CreateTokenAsync(factory, ct);
+        await using var client = await ConnectMcpAsync(factory, token, ct);
+
+        var places = await client.CallToolAsync("get_visited_places", new Dictionary<string, object?> { ["vin"] = DemoVin }, cancellationToken: ct);
+        using var placesJson = JsonDocument.Parse(TextOf(places));
+        var home = placesJson.RootElement.GetProperty("places").EnumerateArray()
+            .Single(p => p.TryGetProperty("kind", out var kind) && kind.GetString() == "home");
+        var visits = await client.CallToolAsync("get_place_visits",
+            new Dictionary<string, object?> { ["vin"] = DemoVin, ["tripId"] = home.GetProperty("latestTripId").GetInt64() }, cancellationToken: ct);
+        using var visitsJson = JsonDocument.Parse(TextOf(visits));
+        Assert.Equal(home.GetProperty("visits").GetInt32(), visitsJson.RootElement.GetProperty("visitCount").GetInt32());
+
+        var schedules = await client.CallToolAsync("get_climate_schedules", new Dictionary<string, object?> { ["vin"] = DemoVin }, cancellationToken: ct);
+        using var schedulesJson = JsonDocument.Parse(TextOf(schedules));
+        var work = schedulesJson.RootElement.GetProperty("schedules").EnumerateArray()
+            .Single(s => s.TryGetProperty("name", out var name) && name.GetString() == "Work");
+        Assert.Equal("home", work.GetProperty("departureFrom").GetString());
+    }
+
     // get_trips lists hidden trips when asked, so their route has to be there as well. Shown again
     // at the end, since every host in this run shares the demo trips.
     [Fact]

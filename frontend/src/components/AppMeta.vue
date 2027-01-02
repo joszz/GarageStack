@@ -11,6 +11,8 @@ const { t } = useI18n()
 const { version: newerVersion, refresh } = useUpdateNotice()
 onMounted(refresh)
 
+const thisYear = new Date().getFullYear()
+
 // Updated since this browser last looked: a dot, until the dialog has been opened.
 const unseen = ref(isUnseenVersion(APP_VERSION))
 
@@ -34,7 +36,7 @@ async function openWhatsNew() {
        what changed. -->
   <div class="app-meta">
     <a class="app-meta__copyright" :href="SITE_URL" target="_blank" rel="noopener"
-      >© 2026 GarageStack</a
+      >© {{ thisYear }} GarageStack</a
     >
     <button type="button" class="app-meta__version" @click="openWhatsNew">
       <template v-if="APP_VERSION">

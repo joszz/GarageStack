@@ -10,6 +10,7 @@ import { useCommutePlacesStore } from '@/stores/commutePlaces'
 import { useUiSettingsStore } from '@/stores/settingsUi'
 import { asError } from '@/utils/errors'
 import { localeLanguage } from '@/utils/locale'
+import { newestRequest } from '@/utils/newestRequest'
 import { resolveInRounds } from '@/utils/resolveInRounds'
 
 export type VisitedScope = 'period' | 'all'
@@ -42,22 +43,22 @@ export function useVisitedPlaces(source: {
     ),
   )
 
-  // Counts the loads, so an answer for a car or a set of places left meanwhile is dropped.
-  let request = 0
+  // An answer for a car or a set of places left meanwhile is dropped.
+  const requests = newestRequest()
 
   async function loadAll() {
     const vin = source.vin()
     if (!vin) return
-    const current = ++request
+    const isNewest = requests.start()
     loading.value = true
     error.value = null
     try {
       const list = await visitedPlacesApi.list(vin, {})
-      if (current === request) allPlaces.value = list
+      if (isNewest()) allPlaces.value = list
     } catch (e) {
-      if (current === request) error.value = asError(e)
+      if (isNewest()) error.value = asError(e)
     } finally {
-      if (current === request) loading.value = false
+      if (isNewest()) loading.value = false
     }
   }
 
@@ -73,7 +74,7 @@ export function useVisitedPlaces(source: {
     },
   )
   watch(source.vin, () => {
-    request += 1
+    requests.drop()
     scope.value = 'period'
     allPlaces.value = null
     loading.value = false
@@ -140,7 +141,7 @@ export function useVisitedPlaces(source: {
   })
   onUnmounted(() => {
     gone = true
-    request += 1
+    requests.drop()
   })
 
   return { scope, query, places, loading, error, loadAll }
