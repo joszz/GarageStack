@@ -792,7 +792,7 @@ async function openWhatsNew(page) {
   await page.reload()
   await settled(page)
   await openMenu(page)
-  await page.locator('.app-meta__update').click()
+  await page.locator('.app-meta__version').click()
   await page.getByRole('dialog').locator('.release-item').first().waitFor()
   await page.waitForTimeout(500)
 }

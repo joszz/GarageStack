@@ -1,5 +1,4 @@
 {
-  "available": "v{version} available",
   "availableLabel": "GarageStack v{version} is available: read what changed",
   "title": "What's new",
   "justUpdated": "Updated since you last looked",
