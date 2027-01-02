@@ -50,37 +50,39 @@ public class RdwSyncService(
 
         using var scope = scopeFactory.CreateScope();
         var vehicles = await scope.ServiceProvider.GetRequiredService<IVehicleRepository>().GetAllAsync(ct);
+        var lookups = (await scope.ServiceProvider.GetRequiredService<IRdwRepository>().ListAsync(ct)).ToDictionary(i => i.VehicleId);
+
+        await Isolated.ForEachAsync(vehicles, vehicle => SyncAsync(vehicle, lookups.GetValueOrDefault(vehicle.Id), ct), ct);
+    }
+
+    private async Task SyncAsync(Vehicle vehicle, RdwVehicleInfo? info, CancellationToken ct)
+    {
+        if (vehicle.LicensePlate is null) return;
+
+        using var scope = scopeFactory.CreateScope();
         var rdw = scope.ServiceProvider.GetRequiredService<IRdwRepository>();
         var refresher = scope.ServiceProvider.GetRequiredService<RdwRefresher>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
 
-        var lookups = (await rdw.ListAsync(ct)).ToDictionary(i => i.VehicleId);
+        if (refresher.IsDue(vehicle, info))
+            info = await refresher.RefreshAsync(vehicle, ct);
 
-        foreach (var vehicle in vehicles)
+        if (info is not { Found: true, FetchedAt: { } fetchedAt } || !RdwLookups.IsForPlate(info, vehicle.LicensePlate)) return;
+
+        if (QuietHours.AreNow(time)) return;
+
+        // Only what the RDW said lately: an APK renewed while the RDW could not be reached
+        // must not be reported as running out.
+        var now = time.GetUtcNow().UtcDateTime;
+        if (now - fetchedAt > 2 * options.RefreshInterval) return;
+
+        await NotifyRecallsAsync(vehicle, info, rdw, now, ct);
+        foreach (var alert in BuildAlerts(info, now, strings))
         {
-            if (vehicle.LicensePlate is null) continue;
+            if (!await _cooldownGate.ShouldNotifyAsync(vehicle.Vin, vehicle.Id, alert.Category, notifications, ct)) continue;
 
-            var info = lookups.GetValueOrDefault(vehicle.Id);
-            if (refresher.IsDue(vehicle, info))
-                info = await refresher.RefreshAsync(vehicle, ct);
-
-            if (info is not { Found: true, FetchedAt: { } fetchedAt } || !RdwLookups.IsForPlate(info, vehicle.LicensePlate)) continue;
-
-            if (QuietHours.AreNow(time)) continue;
-
-            // Only what the RDW said lately: an APK renewed while the RDW could not be reached
-            // must not be reported as running out.
-            var now = time.GetUtcNow().UtcDateTime;
-            if (now - fetchedAt > 2 * options.RefreshInterval) continue;
-
-            await NotifyRecallsAsync(vehicle, info, rdw, now, ct);
-            foreach (var alert in BuildAlerts(info, now, strings))
-            {
-                if (!await _cooldownGate.ShouldNotifyAsync(vehicle.Vin, vehicle.Id, alert.Category, notifications, ct)) continue;
-
-                await pushSender.SendToAllAsync(alert.Title, alert.Body, ct, alert.Category, vehicle.Id);
-                logger.LogInformation("RDW push sent: {Vin}/{Category}", LogRedaction.Vin(vehicle.Vin), alert.Category);
-            }
+            await pushSender.SendToAllAsync(alert.Title, alert.Body, ct, alert.Category, vehicle.Id);
+            logger.LogInformation("RDW push sent: {Vin}/{Category}", LogRedaction.Vin(vehicle.Vin), alert.Category);
         }
     }
 

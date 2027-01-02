@@ -1,7 +1,5 @@
 import { pickSavedStandIn, SAVED_AT_HEADER, supersededBy, type SavedEntry } from './savedApi'
-
-/** What a proxy answers when the server behind it is down: no answer, so the saved one is shown. */
-const SERVER_DOWN = new Set([502, 503, 504])
+import { isServerDown } from './serverDown'
 
 /**
  * The service worker's handling of saved API answers, as a Workbox plugin for its network-first
@@ -24,7 +22,8 @@ export function savedApiPlugin(now: () => number = () => Date.now()) {
 
   return {
     fetchDidSucceed: async ({ response }: { response: Response }): Promise<Response> => {
-      if (SERVER_DOWN.has(response.status)) {
+      // No answer, so the saved one is shown.
+      if (isServerDown(response)) {
         throw new Error(`The server is unavailable (${response.status})`)
       }
       return response

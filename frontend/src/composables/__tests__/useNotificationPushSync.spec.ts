@@ -1,11 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { ref, nextTick } from 'vue'
+import { defineComponent, ref, nextTick } from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import en from '@/locales/en'
 import { setActivePinia, createPinia } from 'pinia'
 
 const mockTogglePush = vi.fn<() => Promise<void>>()
 const mockSyncExclusions = vi.fn<() => Promise<void>>()
 const mockPushState = ref<'unknown' | 'subscribed' | 'unsubscribed' | 'denied'>('unknown')
-const mockPushError = ref(false)
+const mockPushError = ref<Error | null>(null)
 let mockPushSupported = true
 type PushOptions = {
   excludedCategories?: () => readonly string[]
@@ -26,10 +29,23 @@ vi.mock('@/composables/usePush', () => ({
   },
 }))
 
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+
+enableAutoUnmount(afterEach)
+
 async function setUp() {
   const { useNotificationPushSync } = await import('@/composables/useNotificationPushSync')
   const { useUiSettingsStore } = await import('@/stores/settingsUi')
-  const sync = useNotificationPushSync()
+  let sync!: ReturnType<typeof useNotificationPushSync>
+  mount(
+    defineComponent({
+      setup() {
+        sync = useNotificationPushSync()
+        return () => null
+      },
+    }),
+    { global: { plugins: [i18n] } },
+  )
   return { sync, settings: useUiSettingsStore() }
 }
 
@@ -45,7 +61,7 @@ describe('useNotificationPushSync', () => {
     mockTogglePush.mockReset()
     mockSyncExclusions.mockReset()
     mockPushState.value = 'unknown'
-    mockPushError.value = false
+    mockPushError.value = null
     mockPushSupported = true
     passedOptions = undefined
   })
@@ -179,14 +195,28 @@ describe('useNotificationPushSync', () => {
 
   it('showPermissionDeniedNotice is true only when push is supported and permission was denied', async () => {
     mockPushState.value = 'denied'
-    const { useNotificationPushSync } = await import('@/composables/useNotificationPushSync')
-    expect(useNotificationPushSync().showPermissionDeniedNotice.value).toBe(true)
+    expect((await setUp()).sync.showPermissionDeniedNotice.value).toBe(true)
 
     mockPushState.value = 'subscribed'
-    expect(useNotificationPushSync().showPermissionDeniedNotice.value).toBe(false)
+    expect((await setUp()).sync.showPermissionDeniedNotice.value).toBe(false)
 
     mockPushSupported = false
     mockPushState.value = 'denied'
-    expect(useNotificationPushSync().showPermissionDeniedNotice.value).toBe(false)
+    expect((await setUp()).sync.showPermissionDeniedNotice.value).toBe(false)
+  })
+
+  it('says why the server will not take the subscription, or else to try again', async () => {
+    const { sync } = await setUp()
+    // Loaded after the reset in beforeEach, as the composable's own copy is.
+    const { ApiError } = await import('@/services/apiCore')
+    expect(sync.subscribeFailedNotice.value).toBeNull()
+
+    mockPushError.value = new ApiError(503, '/api/push/vapid-public-key', {
+      code: 'push.notConfigured',
+    })
+    expect(sync.subscribeFailedNotice.value).toBe(en.errors.codes.push.notConfigured)
+
+    mockPushError.value = new TypeError('Failed to fetch')
+    expect(sync.subscribeFailedNotice.value).toBe(en.push.subscribeFailed)
   })
 })

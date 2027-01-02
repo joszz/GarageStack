@@ -14,22 +14,21 @@ GarageStack tells you when something about the car needs attention: in the app's
 
 ## Setting up push
 
-Without this, notifications still appear in the app's bell. Push also needs [HTTPS](../HTTPS.md).
+On each device, switch push on under **Settings > Notifications**. Until then, notifications still appear in the app's bell. Push needs [HTTPS](../HTTPS.md).
 
-1. Make a pair of keys, with Node.js or with Docker:
+GarageStack signs its pushes with a pair of keys (VAPID). It makes them on its first start and keeps them in the database, so a [backup](../UPDATING_AND_BACKUP.md) of the database holds the private key as well.
 
-   ```bash
-   npx web-push generate-vapid-keys
-   ```
+To use a pair of your own, set both `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, in `.env` or on the container, and restart GarageStack. They go before the pair in the database. Make them with Node.js or with Docker:
 
-   ```bash
-   docker run --rm node:lts-alpine npx --yes web-push generate-vapid-keys
-   ```
+```bash
+npx web-push generate-vapid-keys
+```
 
-2. Set them as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, in `.env` or on the container, and restart GarageStack.
-3. On each device, switch push on under **Settings > Notifications**.
+```bash
+docker run --rm node:lts-alpine npx --yes web-push generate-vapid-keys
+```
 
-Keep the private key secret, and keep the pair: with new keys, everyone has to switch push on again.
+Keep the pair you use: with other keys, everyone has to switch push on again.
 
 A browser that allowed notifications but has push switched off still shows them while GarageStack is open.
 

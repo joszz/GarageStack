@@ -164,11 +164,14 @@ public sealed class ClimateScheduleRunner(
         await pushSender.SendToAllAsync(notification.Title, notification.Body, ct, category, schedule.VehicleId);
     }
 
-    /// <summary>The push for a run, or null for one that ran nothing (skipped).</summary>
+    /// <summary>
+    /// The push for a run, or null for one that ran nothing (skipped). <paramref name="schedule"/>
+    /// is as read when it was due, so its next run is the one this is about.
+    /// </summary>
     internal static (string Title, string Body)? BuildNotification(
         ClimateSchedule schedule, RunResult result, IStringLocalizer<NotificationStrings> strings)
     {
-        var reference = Reference(schedule, schedule.StartTime, strings);
+        var reference = Reference(schedule, schedule.NextRunUtc, strings);
 
         (string Title, string Body)? Text(string title, LocalizedString body) => (strings[title].Value, body.Value);
 
@@ -192,9 +195,16 @@ public sealed class ClimateScheduleRunner(
         };
     }
 
-    /// <summary>The schedule as a push names it: by its name, if it has one, and its time.</summary>
-    internal static string Reference(ClimateSchedule schedule, TimeOnly at, IStringLocalizer<NotificationStrings> strings)
+    /// <summary>
+    /// The schedule as a push names it: by its name, if it has one, and the time of the run it is
+    /// about, which for a schedule before the usual departure is not the schedule's own start time.
+    /// </summary>
+    internal static string Reference(ClimateSchedule schedule, DateTime? runUtc, IStringLocalizer<NotificationStrings> strings)
     {
+        var at = runUtc is { } run
+            ? TimeOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(run, DateTimeKind.Utc), ZoneTime.FindOrUtc(schedule.TimeZoneId)))
+            : schedule.StartTime;
         var time = TimeOfDayText.ToText(at);
         return schedule.Name is { } name
             ? strings["ClimateScheduleRefNamed", name, time].Value

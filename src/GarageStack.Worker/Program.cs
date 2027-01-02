@@ -39,6 +39,7 @@ try
     builder.Services.AddHostedService(sp => sp.GetRequiredService<WebhookChannel>());
     builder.Services.AddSingleton<MqttConnectionState>();
     builder.Services.AddSingleton<GatewaySignInState>();
+    builder.Services.AddSingleton<PhoneFusionState>();
     builder.Services.AddHostedService<MqttConsumerService>();
     builder.Services.AddHostedService<WorkerHeartbeatService>();
     builder.Services.AddSingleton<ParkedDepartures>();

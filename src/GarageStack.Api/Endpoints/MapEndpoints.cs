@@ -7,6 +7,18 @@ namespace GarageStack.Api.Endpoints;
 public static class MapEndpoints
 {
     // NaN binds from the query string and fails every comparison, so it is refused by name.
+    // A list can hold an empty entry ([null]), whatever its type says.
+    private static IResult? ValidatePoints(IReadOnlyList<GeoPoint?> points)
+    {
+        foreach (var point in points)
+        {
+            if (point is null) return ApiProblems.BadRequest("map.pointsRequired", "points may not contain an empty point");
+            if (ValidateLatLng(point.Lat, point.Lng) is { } error) return error;
+        }
+
+        return null;
+    }
+
     private static IResult? ValidateLatLng(double lat, double lng) =>
         !double.IsFinite(lat) || !double.IsFinite(lng) || lat is < -90 or > 90 || lng is < -180 or > 180
             ? ApiProblems.BadRequest("map.coordinatesOutOfRange", "lat must be between -90 and 90, lng between -180 and 180")
@@ -110,9 +122,7 @@ public static class MapEndpoints
             if (points.Count > GeocodeDefaults.MaxPointsPerRequest)
                 return ApiProblems.BadRequest("map.tooManyPoints", $"points may not exceed {GeocodeDefaults.MaxPointsPerRequest} coordinates");
 
-            foreach (var point in points)
-                if (ValidateLatLng(point.Lat, point.Lng) is { } coordError)
-                    return coordError;
+            if (ValidatePoints(points) is { } pointError) return pointError;
 
             if (GeocodePrecisionPolicy.Normalize(body.Precision) is not { } precision)
                 return ApiProblems.BadRequest("map.unknownPrecision", $"precision must be '{GeocodePrecisionPolicy.City}' or '{GeocodePrecisionPolicy.Address}'");
@@ -146,9 +156,7 @@ public static class MapEndpoints
             if (points.Count > MapMatchDefaults.MaxPointsPerRequest)
                 return ApiProblems.BadRequest("map.tooManyPoints", $"points may not exceed {MapMatchDefaults.MaxPointsPerRequest} coordinates");
 
-            foreach (var point in points)
-                if (ValidateLatLng(point.Lat, point.Lng) is { } coordError)
-                    return coordError;
+            if (ValidatePoints(points) is { } pointError) return pointError;
 
             try
             {

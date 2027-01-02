@@ -1,3 +1,4 @@
+using GarageStack.Api.Services;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
@@ -16,6 +17,16 @@ public static class DawarichEndpoints
                 options.Enabled ? Health(await client.CheckAsync(ct)) : "disabled")))
             .RequireAuthorization().RequireRateLimiting("dawarich").WithTags("Dawarich")
             .WithSummary("Check whether Dawarich is configured and reachable with the configured key");
+
+        // Asks nothing of Dawarich itself: what the Worker ran into, and what waits for it.
+        var fusion = app.ServiceProvider.GetRequiredService<PhoneFusionMonitor>();
+        app.MapGet("/api/dawarich/fusion", async (IPhoneFusionRepository repo, CancellationToken ct) =>
+            fusion.Paused is { } paused
+                ? TypedResults.Ok(new PhoneFusionStatusResponse(paused, fusion.DemoWaitingTrips ?? await repo.CountPendingAsync(
+                    time.GetUtcNow().UtcDateTime.AddMinutes(-options.FusionDelayMinutes), options.Enabled, ct)))
+                : TypedResults.Ok(new PhoneFusionStatusResponse(null, 0)))
+            .RequireAuthorization().WithTags("Dawarich")
+            .WithSummary("Whether phone GPS is standing still because Dawarich does not work, since when and why, and how many trips wait for it");
 
         var group = app.MapGroup("/api/vehicles/{vin}/phone-trackers")
             .WithTags("Dawarich").RequireAuthorization().RequireRateLimiting("dawarich")
@@ -93,6 +104,13 @@ public static class DawarichEndpoints
 
 /// <summary>Deployment configuration and a credential check, never the URL or key.</summary>
 public sealed record DawarichStatusResponse(bool Configured, string Status);
+
+/// <summary>Phone GPS, as the Worker last reported it.</summary>
+/// <param name="Paused">
+/// Since when it stands still and why: unreachable, timeout, serverError or badKey. Null while it works.
+/// </param>
+/// <param name="WaitingTrips">The finished trips waiting for it, for every car together; 0 while it works.</param>
+public sealed record PhoneFusionStatusResponse(PhoneFusionPause? Paused, int WaitingTrips);
 
 /// <summary>Linked tracker identifiers and available trackers, with an explicit discovery error when unavailable.</summary>
 public sealed record PhoneTrackersResponse(

@@ -348,9 +348,15 @@ export function useTripLayers(o: TripLayersOptions) {
     moveCarMarker(endMarker, [s.latitude, s.longitude], s.heading)
   })
 
-  // When trips load after the map is ready, rebuild layers and fit
+  // When trips load after the map is ready, rebuild layers and fit. A period or route without any
+  // clears the map, which stays where it is.
   watch(allPoints, async (pts) => {
-    if (pts.length === 0 || !o.map.value) return
+    if (!o.map.value) return
+    if (pts.length === 0) {
+      clearRouteLines()
+      removeHeatLayer()
+      return
+    }
     await nextTick()
     drawTrips(o.selectedIndex.value === null)
   })

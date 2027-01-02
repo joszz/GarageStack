@@ -91,6 +91,13 @@ public sealed class RequestHandlingTests : ApiHostTests
         using var problem = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         Assert.Equal("map.pointsRequired", problem.RootElement.GetProperty("code").GetString());
         Assert.Equal("points must contain at least one coordinate", problem.RootElement.GetProperty("detail").GetString());
+
+        // An empty entry in the list is the caller's mistake too, on both calls that take points.
+        foreach (var path in new[] { "/api/map/reverse", "/api/map/match" })
+        {
+            var emptyPoint = await client.PostAsJsonAsync(path, new { points = new object?[] { null, null } }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, emptyPoint.StatusCode);
+        }
     }
 
     // The Docker default: the session cookie is Secure exactly when the browser came in over HTTPS,

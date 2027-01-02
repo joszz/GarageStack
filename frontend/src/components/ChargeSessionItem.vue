@@ -22,6 +22,7 @@ const {
   badgeClass,
   kindLabel,
   shortDate,
+  shortDateWithYear,
   startTime,
   endTime,
   duration,
@@ -48,7 +49,14 @@ const {
       </span>
 
       <span class="list-row__when">
-        <span class="list-row__date">{{ shortDate }}</span>
+        <span v-if="shortDateWithYear" class="list-row__date list-row__date--year">{{
+          shortDateWithYear
+        }}</span>
+        <span
+          class="list-row__date"
+          :class="{ 'list-row__date--no-year': shortDateWithYear !== null }"
+          >{{ shortDate }}</span
+        >
         <span class="list-row__time text-xs text-muted">
           {{ startTime }}<span v-if="endTime" class="list-row__end-time"> - {{ endTime }}</span>
         </span>

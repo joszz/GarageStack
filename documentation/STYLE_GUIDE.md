@@ -241,7 +241,7 @@ Reuse these before writing new markup or CSS. Each component's own comment says 
 | Something loading | `SkeletonCard`, `SkeletonChart`, `SkeletonListRow`, `SkeletonTripDetail`, `SkeletonLocationMap`, `SkeletonCarDiagram`, `.skeleton` |
 | A list that can grow long | `useInfiniteScroll`: rows added a page at a time as the list scrolls; `content-visibility: auto` on the row (as `.list-row`) keeps the ones out of view cheap |
 | Nothing to show, or an error | `.empty-state` (`.empty-state--guide` to explain and link), `.error-state` |
-| A note about the page's data | `OfflineNotice`, `StaleDataNotice` (`.page-notice`) |
+| A note about the page's data | `OfflineNotice`, `StaleDataNotice`, `PhoneGpsNotice` (`.page-notice`) |
 | Buttons | `.btn` with `.btn-primary`, `.btn-success`, `.btn-warning`, `.btn-danger`, `.btn-outline-secondary`, `.btn-outline-warning`; `.btn-sm` inside cards and rows |
 | Something hard to undo | `ConfirmButton` (two taps) |
 | A command to the car | `CommandButton`, with `CommandFeedback` and `CommandFailure` |

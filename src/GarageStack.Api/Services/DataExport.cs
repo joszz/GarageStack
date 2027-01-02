@@ -20,6 +20,8 @@ internal sealed class DataExport(
     ICommutePlaceRepository places,
     IVehicleDriverRepository drivers,
     IVehicleTyresRepository tyres,
+    IFavouriteRouteRepository favouriteRoutes,
+    IWebhookRepository webhooks,
     INotificationRepository notifications,
     IUserSettingsRepository settings,
     IPhoneFusionRepository phones,
@@ -46,6 +48,7 @@ internal sealed class DataExport(
             {
                 ["settings.json"] = "The settings of the account that made the export, by section",
                 ["notifications.json"] = "The notifications in the bell, archived ones included",
+                ["webhooks.json"] = "The webhooks, without their secret and with only the start of their address: the rest of it is often a key",
                 ["vehicles/{vin}/vehicle.json"] = "The car as GarageStack knows it",
                 ["vehicles/{vin}/trips.json"] = "Every saved trip, with its places, odometer readings, purpose, notes and driver",
                 ["vehicles/{vin}/drivers.json"] = "The car's drivers and the phones they carry",
@@ -54,6 +57,7 @@ internal sealed class DataExport(
                 ["vehicles/{vin}/reminders.json"] = "Your own reminders",
                 ["vehicles/{vin}/climate-schedules.json"] = "Climate schedules",
                 ["vehicles/{vin}/commute-places.json"] = "Home, work and other places, with the purpose of an other place",
+                ["vehicles/{vin}/favourite-routes.json"] = "Favourite routes, each by its two ends",
                 ["vehicles/{vin}/phone-trackers.json"] = "Linked Dawarich trackers, without credentials",
                 ["vehicles/{vin}/phone-positions.json"] = "Positions the installed app sent from a phone in the last 30 days",
                 ["vehicles/{vin}/routes/{id}.json"] = "Saved route points including phone points and the original route when edited",
@@ -64,6 +68,15 @@ internal sealed class DataExport(
         if (accountKey is not null)
             await ZipExport.WriteJsonAsync(zip, "settings.json", await settings.GetAsync(accountKey, ct), ct);
         await ZipExport.WriteJsonAsync(zip, "notifications.json", await notifications.ListAsync(int.MaxValue, ct), ct);
+
+        await ZipExport.WriteJsonAsync(zip, "webhooks.json", (await webhooks.ListAsync(ct)).Select(w => new
+        {
+            w.Id,
+            w.Name,
+            Address = LogRedaction.UrlOrigin(w.Url),
+            w.Categories,
+            w.CreatedAt,
+        }), ct);
 
         foreach (var car in cars)
         {
@@ -159,6 +172,20 @@ internal sealed class DataExport(
                 p.Purpose,
                 p.Notify,
                 p.PlugInBelowPercent,
+            }), ct);
+
+            await ZipExport.WriteJsonAsync(zip, $"{folder}/favourite-routes.json", (await favouriteRoutes.ListAsync(car.Id, ct)).Select(r => new
+            {
+                r.Id,
+                r.Name,
+                r.StartLatitude,
+                r.StartLongitude,
+                r.EndLatitude,
+                r.EndLongitude,
+                r.RadiusMeters,
+                r.BothWays,
+                r.Notify,
+                r.CreatedAt,
             }), ct);
 
             await ZipExport.WriteJsonAsync(zip, $"{folder}/drivers.json", (await drivers.ListAsync(car.Id, ct)).Select(d => new

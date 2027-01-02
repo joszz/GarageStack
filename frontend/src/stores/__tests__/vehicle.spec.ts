@@ -946,4 +946,53 @@ describe('useVehicleStore - choosing a car', () => {
 
     expect(store.dailyStatsError?.message).toBe('timed out')
   })
+
+  // "Last 90 days", then quickly "Last 7 days": the longer period is the slower answer.
+  it("keeps the newest period's answer when an older one comes last", async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first]
+    const late: Array<() => void> = []
+    function slowThenQuick<T>(fn: (...args: never[]) => Promise<T>, slow: T, quick: T) {
+      vi.mocked(fn)
+        .mockImplementationOnce(() => new Promise<T>((resolve) => late.push(() => resolve(slow))))
+        .mockResolvedValueOnce(quick)
+    }
+    const [longDay, shortDay] = [{ date: '2026-09-01' }, { date: '2026-11-21' }] as DailyStat[]
+    slowThenQuick(vehicleApi.dailyStats, [longDay!], [shortDay!])
+    slowThenQuick(vehicleApi.trips, [{ id: 1 } as Trip], [{ id: 2 } as Trip])
+    slowThenQuick(vehicleApi.tripSummaries, [{ id: 1 } as TripSummary], [{ id: 2 } as TripSummary])
+
+    const load = (from: string) =>
+      Promise.all([
+        store.fetchDailyStats(first.vin, from, '2026-11-21'),
+        store.fetchTrips(first.vin, from),
+        store.fetchTripSummaries(first.vin, from),
+      ])
+    const older = load('2026-09-01')
+    await load('2026-11-15')
+    late.forEach((deliver) => deliver())
+    await older
+
+    expect(store.dailyStats).toEqual([shortDay])
+    expect(store.trips).toEqual([{ id: 2 }])
+    expect(store.tripSummaries).toEqual([{ id: 2 }])
+  })
+
+  it('shows no error for an older period that fails last', async () => {
+    const store = useVehicleStore()
+    store.vehicles = [first]
+    let fail: () => void = () => {}
+    vi.mocked(vehicleApi.trips)
+      .mockImplementationOnce(
+        () => new Promise((_, reject) => (fail = () => reject(new Error('timed out')))),
+      )
+      .mockResolvedValueOnce([])
+
+    const older = store.fetchTrips(first.vin, '2026-09-01')
+    await store.fetchTrips(first.vin, '2026-11-15')
+    fail()
+    await older
+
+    expect(store.tripsError).toBeNull()
+  })
 })

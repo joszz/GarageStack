@@ -77,7 +77,7 @@ public class DrivingSummaryService(
         var today = DateOnly.FromDateTime(local);
         var sentToday = ZoneTime.StartOfDay(today, zone);
 
-        foreach (var vehicle in vehicles)
+        await Isolated.ForEachAsync(vehicles, async vehicle =>
         {
             var settings = VehicleSettingsResolver.Resolve(vehicle, defaults);
             var reported = await telemetry.GetBatteryLevelAtAsync(vehicle.Id, nowUtc, ct);
@@ -99,7 +99,7 @@ public class DrivingSummaryService(
                 logger.LogInformation("Driving summary sent: {Vin}/{Category} - {Title}",
                     LogRedaction.Vin(vehicle.Vin), summary.Category, title);
             }
-        }
+        }, ct);
     }
 
     /// <summary>The notification for a summary, in the notification language and its number format.</summary>

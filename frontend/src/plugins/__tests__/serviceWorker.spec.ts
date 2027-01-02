@@ -5,12 +5,16 @@ import { watchServiceWorkerUpdates } from '@/plugins/serviceWorker'
 // the browser does when a worker claims the page.
 class FakeContainer extends EventTarget {
   controller: object | null
+  registration = Object.assign(new EventTarget(), {
+    installing: null as EventTarget | null,
+    unregister: vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
+  })
   constructor(controller: object | null) {
     super()
     this.controller = controller
   }
   getRegistration() {
-    return Promise.resolve(undefined)
+    return Promise.resolve(this.registration)
   }
   takeControl(worker: object) {
     this.controller = worker
@@ -68,5 +72,24 @@ describe('watchServiceWorkerUpdates', () => {
     container.takeControl({ id: 'newer' })
 
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  // Lost signal while an update downloads: the worker in control still has the app and its saved
+  // data, so throwing it away would leave nothing to show offline.
+  it('keeps the worker in control when an update fails to install', async () => {
+    const container = installContainer({ id: 'old' })
+    watchServiceWorkerUpdates(reload)
+    window.dispatchEvent(new Event('load'))
+    await Promise.resolve()
+
+    const update = Object.assign(new EventTarget(), { state: 'installing' })
+    container.registration.installing = update
+    container.registration.dispatchEvent(new Event('updatefound'))
+    update.state = 'redundant'
+    update.dispatchEvent(new Event('statechange'))
+    await Promise.resolve()
+
+    expect(container.registration.unregister).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
   })
 })

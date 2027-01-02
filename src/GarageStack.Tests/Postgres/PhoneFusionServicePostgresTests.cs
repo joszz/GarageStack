@@ -30,11 +30,14 @@ public class PhoneFusionServicePostgresTests
         public DawarichException? Failure { get; set; }
         /// <summary>Thrown by the calls for trips starting at these times, before <see cref="Failure"/>.</summary>
         public Dictionary<DateTime, DawarichException> FailuresByTrip { get; } = [];
+        /// <summary>Thrown for trips starting at this time, as nothing the client is known to throw.</summary>
+        public DateTime? Surprise { get; set; }
         public DawarichHealth Health { get; set; } = DawarichHealth.Unreachable;
 
         public Task<IReadOnlyList<PhoneFix>> GetPointsAsync(DateTime from, DateTime to, CancellationToken ct)
         {
             Calls++;
+            if (Surprise is { } at && from <= at && at <= to) throw new InvalidOperationException("Synthetic surprise");
             foreach (var (tripStart, failure) in FailuresByTrip)
                 if (from <= tripStart && tripStart <= to) throw failure;
             if (Failure is not null) throw Failure;
@@ -52,7 +55,10 @@ public class PhoneFusionServicePostgresTests
 
     // One linked phone and a two-minute trip starting at each of the given times.
     private static async Task<(ServiceProvider Provider, PhoneFusionService Worker, Clock Clock, PostgresDatabase Database)> SetupAsync(
-        Client client, CancellationToken ct, params DateTime[] trips)
+        Client client, CancellationToken ct, params DateTime[] trips) => await SetupAsync(client, new PhoneFusionState(), ct, trips);
+
+    private static async Task<(ServiceProvider Provider, PhoneFusionService Worker, Clock Clock, PostgresDatabase Database)> SetupAsync(
+        Client client, PhoneFusionState state, CancellationToken ct, params DateTime[] trips)
     {
         var database = await PostgresDatabase.CreateAsync(ct);
         var clock = new Clock();
@@ -80,7 +86,7 @@ public class PhoneFusionServicePostgresTests
         }
         var worker = new PhoneFusionService(NullLogger<PhoneFusionService>.Instance,
             provider.GetRequiredService<IServiceScopeFactory>(),
-            new() { Url = "https://fake.invalid", ApiKey = "fake" }, clock);
+            new() { Url = "https://fake.invalid", ApiKey = "fake" }, state, clock);
         return (provider, worker, clock, database);
     }
 
@@ -177,6 +183,60 @@ public class PhoneFusionServicePostgresTests
         Assert.Null(Assert.Single((await TripsAsync(provider, ct)).Values).PhoneFusion);
     }
 
+    [Fact]
+    public async Task ATripThatFailsForAReasonNobodyForesaw_HoldsUpNoOther_AndIsGivenUp()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = new Client { Surprise = Start };
+        var (provider, worker, clock, database) = await SetupAsync(client, ct, Start, Later);
+        await using var _ = database;
+        await using var __ = provider;
+        clock.Now = new(Later.AddHours(1));
+
+        await worker.RunPassAsync(ct);
+        var trips = await TripsAsync(provider, ct);
+        Assert.Null(trips[Start].PhoneFusion);
+        Assert.Equal(PhoneFusionOutcome.Fused, trips[Later].PhoneFusion);
+
+        for (var pass = 1; pass < PhoneFusionService.MaxTripAttempts; pass++)
+            await worker.RunPassAsync(ct);
+        var failed = (await TripsAsync(provider, ct))[Start];
+        Assert.Equal(PhoneFusionOutcome.Failed, failed.PhoneFusion);
+        Assert.NotNull(failed.PhoneFusionAt);
+    }
+
+    // What the app shows: that it stands still, since when and why, and how many trips wait.
+    [Fact]
+    public async Task AnOutage_IsSaidWithItsReasonAndItsStart_UntilDawarichAnswers()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var state = new PhoneFusionState();
+        var client = new Client { Failure = new("Synthetic timeout", reason: DawarichException.Timeout) };
+        var (provider, worker, clock, database) = await SetupAsync(client, state, ct, Start, Later);
+        await using var _ = database;
+        await using var __ = provider;
+        var began = Later.AddHours(1);
+        clock.Now = new(began);
+
+        await worker.RunPassAsync(ct);
+        Assert.Equal(new PhoneFusionPause(DawarichException.Timeout, began), state.Paused);
+
+        // Refusing the key now, but still the same standstill.
+        client.Failure = new("Synthetic refusal", badKey: true);
+        clock.Now = clock.Now.AddMinutes(6);
+        await worker.RunPassAsync(ct);
+        Assert.Equal(new PhoneFusionPause(DawarichException.RefusedKey, began), state.Paused);
+        await using (var scope = provider.CreateAsyncScope())
+            Assert.Equal(2, await scope.ServiceProvider.GetRequiredService<IPhoneFusionRepository>()
+                .CountPendingAsync(clock.Now.UtcDateTime, dawarich: true, ct));
+
+        client.Failure = null;
+        clock.Now = clock.Now.AddMinutes(31);
+        await worker.RunPassAsync(ct);
+        Assert.Null(state.Paused);
+        Assert.All((await TripsAsync(provider, ct)).Values, t => Assert.Equal(PhoneFusionOutcome.Fused, t.PhoneFusion));
+    }
+
     // Without Dawarich, a trip is fused from what the installed app sent from a phone in the car,
     // which needs no tracker linked. A trip the app sent nothing for is left alone.
     [Fact]
@@ -199,7 +259,7 @@ public class PhoneFusionServicePostgresTests
                 .AddAsync(1, "fake-device-0001", positions, ct);
         }
         var worker = new PhoneFusionService(NullLogger<PhoneFusionService>.Instance,
-            provider.GetRequiredService<IServiceScopeFactory>(), new(), clock);
+            provider.GetRequiredService<IServiceScopeFactory>(), new(), new(), clock);
         clock.Now = new(Later.AddHours(1));
 
         await worker.RunPassAsync(ct);

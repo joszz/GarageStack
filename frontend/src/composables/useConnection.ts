@@ -1,12 +1,12 @@
 import { computed, reactive, readonly, ref } from 'vue'
 import { apiUrl, setConnectionListener } from '@/services/apiCore'
+import { isServerDown } from '@/utils/serverDown'
 
 /** How often to try the server again while it cannot be reached but the browser has a network. */
 export const SERVER_RETRY_MS = 30_000
 // Answers who is signed in, or that nobody is: either way the server is there. Not one the
 // service worker keeps, so the answer is always the server's own.
 const RETRY_PATH = '/api/auth/me'
-const SERVER_DOWN = new Set([502, 503, 504])
 
 // One state for the whole app, like the notifications: every page and button reads the same.
 // The browser's own word: false is certain, true only means a request may get through.
@@ -33,7 +33,7 @@ function stopRetrying() {
 async function retry() {
   try {
     const res = await fetch(apiUrl(RETRY_PATH), { credentials: 'include', cache: 'no-store' })
-    if (!SERVER_DOWN.has(res.status)) answered()
+    if (!isServerDown(res)) answered()
   } catch {
     // Still nothing: tried again on the next tick.
   }

@@ -372,6 +372,28 @@ public sealed class TripEndpointTests : ApiHostTests
     }
 
     [Fact]
+    public async Task PhoneGps_SaysWhenItStandsStill()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = CreatePasswordOnlyFactory();
+        using var client = CreateClient(factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/dawarich/fusion", ct)).StatusCode);
+        await PasswordLoginAsync(client, ct);
+
+        var works = await client.GetFromJsonAsync<PhoneFusionStatusResponse>("/api/dawarich/fusion", ct);
+        await client.PostAsJsonAsync("/api/demo/phone-gps", new { paused = true }, ct);
+        var stands = await client.GetFromJsonAsync<PhoneFusionStatusResponse>("/api/dawarich/fusion", ct);
+        await client.PostAsJsonAsync("/api/demo/phone-gps", new { paused = false }, ct);
+        var worksAgain = await client.GetFromJsonAsync<PhoneFusionStatusResponse>("/api/dawarich/fusion", ct);
+
+        Assert.Equal(new(null, 0), works);
+        Assert.Equal("unreachable", stands!.Paused!.Reason);
+        Assert.True(stands.Paused.Since < DateTime.UtcNow.AddDays(-1));
+        Assert.True(stands.WaitingTrips > 0);
+        Assert.Equal(new(null, 0), worksAgain);
+    }
+
+    [Fact]
     public async Task Dawarich_LinksAndBackfillRequireASessionAndAreDocumented()
     {
         var ct = TestContext.Current.CancellationToken;

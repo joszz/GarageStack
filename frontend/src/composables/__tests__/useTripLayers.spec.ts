@@ -326,4 +326,21 @@ describe('useTripLayers', () => {
     expect(lines()).toHaveLength(1)
     expect(fitToPoints).not.toHaveBeenCalled()
   })
+
+  // Another period, or a favourite route nobody drove in it: what the last one drew must not stay.
+  it('clears the map when there are no trips any more', async () => {
+    const { o, map, api } = setup()
+    api.drawInitial()
+    expect(lines()).not.toHaveLength(0)
+    expect(heat()).toBe(true)
+    vi.mocked(fitToPoints).mockClear()
+
+    o.heatPoints.value = []
+    o.trips.value = []
+    await flushPromises()
+
+    expect(drawn).toEqual([])
+    expect(fitToPoints).not.toHaveBeenCalled()
+    expect(map.setView).not.toHaveBeenCalled()
+  })
 })

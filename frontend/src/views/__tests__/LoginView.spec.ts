@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
 import LoginView from '@/views/LoginView.vue'
+import { ApiError } from '@/services/apiCore'
 import { authApi } from '@/services/authApi'
 import type { AuthConfigResponse, LoginResponse, MeResponse } from '@/services/authApi'
 import { redirectTo } from '@/utils/navigation'
@@ -115,6 +116,20 @@ describe('LoginView', () => {
 
     expect(wrapper.find('form').exists()).toBe(true)
     expect(wrapper.find('[data-testid="oidc-login"]').exists()).toBe(false)
+  })
+
+  it.each([
+    [401, en.auth.invalidCredentials],
+    [429, en.auth.tooManyAttempts],
+    [500, en.auth.loginFailed],
+  ])('says what to do when signing in is refused with %i', async (status, message) => {
+    const wrapper = await mountLogin(passwordConfig)
+    vi.mocked(authApi.login).mockRejectedValueOnce(new ApiError(status, '/api/auth/login'))
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(message)
   })
 
   it('offers both methods when the password login is kept alongside OIDC', async () => {

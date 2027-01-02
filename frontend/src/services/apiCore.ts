@@ -1,4 +1,5 @@
 import { savedAtOf } from '@/utils/savedApi'
+import { isServerDown } from '@/utils/serverDown'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
@@ -29,9 +30,6 @@ export function setConnectionListener(listener: ConnectionListener | null) {
   connectionListener = listener
 }
 
-/** What a proxy answers when the server behind it is down. */
-const SERVER_DOWN = new Set([502, 503, 504])
-
 // fetch() for every request, telling the listener how it went. A request the page itself called
 // off (a newer one replaced it) says nothing about the connection; one that timed out does.
 async function fetchApi(path: string, init: RequestInit): Promise<Response> {
@@ -46,7 +44,7 @@ async function fetchApi(path: string, init: RequestInit): Promise<Response> {
   }
   const savedAt = savedAtOf(res)
   if (savedAt !== null) connectionListener?.answeredFromSave(savedAt)
-  else if (SERVER_DOWN.has(res.status)) connectionListener?.unreachable()
+  else if (isServerDown(res)) connectionListener?.unreachable()
   else connectionListener?.answered()
   return res
 }

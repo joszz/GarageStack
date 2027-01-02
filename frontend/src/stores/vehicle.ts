@@ -232,6 +232,15 @@ export const useVehicleStore = defineStore('vehicle', () => {
     return () => !isForAnotherCar(vin)
   }
 
+  // The same for an answer about a period, which is also replaced by a newer request for it: picking
+  // another period while the first is still loading leaves two answers on their way, and the longer
+  // period's, the slower one, would otherwise land last and show under the other's name.
+  const periodRequests = { dailyStats: 0, trips: 0, tripSummaries: 0 }
+  function whileNewest(what: keyof typeof periodRequests, vin: string): () => boolean {
+    const request = ++periodRequests[what]
+    return () => request === periodRequests[what] && !isForAnotherCar(vin)
+  }
+
   // The car's own settings with the deployment's defaults, for the settings page. Only the
   // active car's: whichever car is edited is the one the page names. Dropped on a switch, and an
   // answer for a car switched away from is not kept.
@@ -274,14 +283,14 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   async function fetchDailyStats(vin: string, from: string, to: string) {
+    const isWanted = whileNewest('dailyStats', vin)
     await withLoading(
       dailyStatsError,
       async () => {
         const days = await vehicleApi.dailyStats(vin, from, to, browserTimeZone())
-        if (isForAnotherCar(vin)) return
-        dailyStats.value = days
+        if (isWanted()) dailyStats.value = days
       },
-      whileCarShown(vin),
+      isWanted,
     )
   }
 
@@ -332,14 +341,14 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   async function fetchTrips(vin: string, from?: string, to?: string) {
+    const isWanted = whileNewest('trips', vin)
     await withLoading(
       tripsError,
       async () => {
         const list = await vehicleApi.trips(vin, from, to)
-        if (isForAnotherCar(vin)) return
-        trips.value = list
+        if (isWanted()) trips.value = list
       },
-      whileCarShown(vin),
+      isWanted,
     )
   }
 
@@ -357,14 +366,14 @@ export const useVehicleStore = defineStore('vehicle', () => {
   }
 
   async function fetchTripSummaries(vin: string, from?: string, to?: string) {
+    const isWanted = whileNewest('tripSummaries', vin)
     await withLoading(
       tripSummariesError,
       async () => {
         const summaries = await vehicleApi.tripSummaries(vin, from, to)
-        if (isForAnotherCar(vin)) return
-        tripSummaries.value = summaries
+        if (isWanted()) tripSummaries.value = summaries
       },
-      whileCarShown(vin),
+      isWanted,
     )
   }
 

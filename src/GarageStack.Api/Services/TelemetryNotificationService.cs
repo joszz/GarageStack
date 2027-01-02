@@ -19,6 +19,7 @@ internal sealed class TelemetryNotificationService(
     VehicleCommandRequestHandler commandRequests,
     WorkerHeartbeatMonitor workerHeartbeats,
     GatewaySignInMonitor gatewaySignIn,
+    PhoneFusionMonitor phoneFusion,
     ClimateRunBroadcaster climateRuns,
     ILogger<TelemetryNotificationService> logger) : BackgroundService
 {
@@ -73,6 +74,7 @@ internal sealed class TelemetryNotificationService(
                     if (WorkerHeartbeatPayload.FromJson(evt.Payload) is { } heartbeat)
                     {
                         workerHeartbeats.Record(heartbeat);
+                        phoneFusion.Record(heartbeat.PhoneFusionPaused);
                         _ = gatewaySignIn.UpdateAsync(heartbeat.GatewaySignedIn, stoppingToken);
                     }
                     else if (!_reportedUnreadableHeartbeat)

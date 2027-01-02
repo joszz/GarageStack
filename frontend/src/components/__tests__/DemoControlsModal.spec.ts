@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
+import type { PhoneGpsStatus } from '@/services/dawarichApi'
 import type { UpdateInfo } from '@/services/updatesApi'
 import type { TelemetrySnapshot, Vehicle } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
@@ -10,7 +11,9 @@ import { useUiSettingsStore } from '@/stores/settingsUi'
 import { METRIC_UNITS } from '@/utils/units'
 import DemoControlsModal from '../DemoControlsModal.vue'
 
-const { setStatus, setReleases, getUpdates } = vi.hoisted(() => ({
+const { setStatus, setReleases, setPhoneGps, getPhoneGps, getUpdates } = vi.hoisted(() => ({
+  setPhoneGps: vi.fn<(paused: boolean) => Promise<void>>(),
+  getPhoneGps: vi.fn<() => Promise<PhoneGpsStatus>>(),
   setReleases: vi.fn<(newerOut: boolean) => Promise<void>>(),
   getUpdates: vi.fn<() => Promise<UpdateInfo>>(),
   setStatus: vi.fn<(vin: string, override: Record<string, unknown>) => Promise<void>>(),
@@ -20,8 +23,10 @@ vi.mock('@/services/demoApi', () => ({
     setStatus,
     setGateway: vi.fn<(signedIn: boolean) => Promise<void>>(),
     setReleases,
+    setPhoneGps,
   },
 }))
+vi.mock('@/services/dawarichApi', () => ({ dawarichApi: { fusion: getPhoneGps } }))
 vi.mock('@/services/updatesApi', () => ({ updatesApi: { get: getUpdates } }))
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -37,6 +42,8 @@ beforeEach(() => {
   useUiSettingsStore().units = { ...METRIC_UNITS }
   setStatus.mockReset().mockResolvedValue()
   setReleases.mockReset().mockResolvedValue()
+  setPhoneGps.mockReset().mockResolvedValue()
+  getPhoneGps.mockReset().mockResolvedValue({ paused: null, waitingTrips: 0 })
 })
 
 function render(values: Partial<TelemetrySnapshot> = {}, cars: Vehicle[] = [ZS], shown = cars[0]!) {
@@ -74,6 +81,22 @@ describe('DemoControlsModal', () => {
     await flushPromises()
 
     expect(setStatus).toHaveBeenCalledWith(ZS.vin, { isLocked: false })
+  })
+
+  it('makes phone GPS stand still, as when Dawarich cannot be reached', async () => {
+    const wrapper = render()
+    await flushPromises()
+    expect(switchFor(wrapper, en.demo.phoneGps).element.checked).toBe(true)
+
+    getPhoneGps.mockResolvedValue({
+      paused: { reason: 'unreachable', since: '2026-12-29T22:02:00Z' },
+      waitingTrips: 4,
+    })
+    await switchFor(wrapper, en.demo.phoneGps).trigger('change')
+    await flushPromises()
+
+    expect(setPhoneGps).toHaveBeenCalledWith(true)
+    expect(switchFor(wrapper, en.demo.phoneGps).element.checked).toBe(false)
   })
 
   it('brings a newer release out, for the menu to offer', async () => {

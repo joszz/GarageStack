@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231152156_AddApiTokenExpiry";
+    public override string LastMigrationId => "20270102082252_AddPushKeyPairs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -835,6 +835,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_PoiItems_Source_PoiType_LatLon");
 
                 b.ToTable("PoiItems");
+            });
+
+        modelBuilder.Entity("GarageStack.Core.Models.PushKeyPair", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PrivateKey")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("PublicKey")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.ToTable("PushKeyPairs");
             });
 
         modelBuilder.Entity("GarageStack.Core.Models.PushSubscription", b =>

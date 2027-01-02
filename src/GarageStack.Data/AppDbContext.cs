@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TelemetrySnapshot> TelemetrySnapshots => Set<TelemetrySnapshot>();
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<PushKeyPair> PushKeyPairs => Set<PushKeyPair>();
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
     public DbSet<PoiItem> PoiItems => Set<PoiItem>();
     public DbSet<PoiCacheTile> PoiCacheTiles => Set<PoiCacheTile>();
@@ -335,6 +336,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(t => t.Name).HasMaxLength(ApiTokenLimits.NameMaxLength).IsRequired();
             e.Property(t => t.TokenHash).HasMaxLength(ApiTokenLimits.HashLength).IsRequired();
             e.Property(t => t.Prefix).HasMaxLength(ApiTokenLimits.PrefixLength).IsRequired();
+        });
+
+        modelBuilder.Entity<PushKeyPair>(e =>
+        {
+            e.HasKey(k => k.Id);
+            e.Property(k => k.Id).ValueGeneratedNever();
+            e.Property(k => k.PublicKey).HasMaxLength(PushKeyPair.KeyMaxLength).IsRequired();
+            e.Property(k => k.PrivateKey).HasMaxLength(PushKeyPair.KeyMaxLength).IsRequired();
         });
 
         modelBuilder.Entity<Webhook>(e =>

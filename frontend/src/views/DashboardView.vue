@@ -236,6 +236,10 @@ function handleSwMessage(event: MessageEvent) {
 }
 
 onMounted(async () => {
+  // Before anything is waited for: the page can be left while it still loads, and what was added
+  // after that would stay for good.
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  navigator.serviceWorker?.addEventListener('message', handleSwMessage)
   await refresh()
 
   // Hidden now, so they stay out of the skeleton on the next load too.
@@ -248,8 +252,6 @@ onMounted(async () => {
     settings.applyTypeDefaults(vehicleType.value)
     if (status.value) settings.orderByData(hasData)
   }
-  document.addEventListener('visibilitychange', handleVisibilityChange)
-  navigator.serviceWorker?.addEventListener('message', handleSwMessage)
 })
 
 onUnmounted(() => {

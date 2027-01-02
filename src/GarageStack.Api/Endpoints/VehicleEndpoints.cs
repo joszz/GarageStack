@@ -227,7 +227,7 @@ public static class VehicleEndpoints
                 return ApiProblems.Problem(StatusCodes.Status409Conflict, VehicleCommandSender.AccountUnknownCode,
                     "SAIC username not yet known for this vehicle");
 
-            if (!body.TryGetProperty("value", out var valueEl))
+            if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("value", out var valueEl))
                 return ApiProblems.BadRequest("command.valueMissing", "Missing 'value' in request body");
 
             if (valueEl.ValueKind != JsonValueKind.String)

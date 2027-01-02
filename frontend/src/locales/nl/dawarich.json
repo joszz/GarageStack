@@ -7,6 +7,13 @@
     "unreachable": "Dawarich is niet bereikbaar of gaf een niet-ondersteund antwoord.",
     "disabled": "Dawarich is niet ingesteld."
   },
+  "paused": {
+    "unreachable": "Telefoon-GPS gepauzeerd sinds {since}: Dawarich is niet bereikbaar.",
+    "timeout": "Telefoon-GPS gepauzeerd sinds {since}: Dawarich antwoordt niet op tijd.",
+    "serverError": "Telefoon-GPS gepauzeerd sinds {since}: Dawarich antwoordt met een fout.",
+    "badKey": "Telefoon-GPS gepauzeerd sinds {since}: Dawarich weigert de API-sleutel.",
+    "waiting": "Er wachten geen ritten. | {n} rit wacht en wordt aangevuld met de route van je telefoon zodra het weer werkt. | {n} ritten wachten en worden aangevuld met de route van je telefoon zodra het weer werkt."
+  },
   "refresh": "Verbinding en trackers vernieuwen",
   "trackers": "Gekoppelde telefoontrackers (laatst gezien)",
   "choose": "Kies of typ telefoontrackers",

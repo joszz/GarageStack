@@ -1,5 +1,8 @@
 import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ApiError } from '@/services/apiCore'
 import { useUiSettingsStore } from '@/stores/settingsUi'
+import { useErrorMessage } from '@/composables/useErrorMessage'
 import { usePush, type UsePushOptions } from '@/composables/usePush'
 import type { VehicleExclusions } from '@/utils/notificationCategories'
 
@@ -26,13 +29,21 @@ function vehicleExclusionsKey(byVehicle: VehicleExclusions): string {
 // unsubscribes; the notification-type checklist only tells the server which types to leave out,
 // so ticking a box never brings up a permission prompt or turns push back on.
 export function useNotificationPushSync() {
+  const { t } = useI18n()
   const settings = useUiSettingsStore()
   const { pushSupported, pushState, pushError, togglePush, syncExclusions } = usePush(
     notificationPushOptions(settings),
   )
 
   const showPermissionDeniedNotice = computed(() => pushSupported && pushState.value === 'denied')
-  const showSubscribeFailedNotice = computed(() => pushSupported && pushError.value)
+  // The server's own reason when it gave one, as another try will not get past that. What the
+  // browser or the connection reports says nothing a person could act on.
+  const errorMessage = useErrorMessage()
+  const subscribeFailedNotice = computed(() => {
+    const error = pushSupported ? pushError.value : null
+    if (!error) return null
+    return error instanceof ApiError && error.code ? errorMessage(error) : t('push.subscribeFailed')
+  })
 
   // Asks for permission the first time it is switched on.
   const pushEnabled = computed({
@@ -61,6 +72,6 @@ export function useNotificationPushSync() {
     pushEnabled,
     pushSwitchDisabled,
     showPermissionDeniedNotice,
-    showSubscribeFailedNotice,
+    subscribeFailedNotice,
   }
 }

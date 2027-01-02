@@ -62,6 +62,17 @@ public static class DemoEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .WithSummary("Make the demo gateway signed in to the MG account or not, as the Demo Controls panel does");
 
+        var phoneFusion = app.ServiceProvider.GetRequiredService<PhoneFusionMonitor>();
+        group.MapPost("/phone-gps", (DemoPhoneGpsDto dto, TimeProvider clock) =>
+            {
+                phoneFusion.Play(dto.Paused
+                    ? new PhoneFusionPause(DawarichException.Unreachable, clock.GetUtcNow().UtcDateTime.AddDays(-2))
+                    : null, waitingTrips: 4);
+                return Results.NoContent();
+            })
+            .Produces(StatusCodes.Status204NoContent)
+            .WithSummary("Make phone GPS stand still because Dawarich cannot be reached, or work again, as the Demo Controls panel does");
+
         var releases = app.ServiceProvider.GetRequiredService<DemoReleaseSource>();
         group.MapPost("/releases", async (DemoReleasesDto dto, UpdateCheckService updates, CancellationToken ct) =>
             {
@@ -79,6 +90,9 @@ public static class DemoEndpoints
 /// <summary>What the demo gateway should say about its MG sign-in.</summary>
 /// <param name="SignedIn">False plays a failed sign-in, true a good one.</param>
 public sealed record DemoGatewayDto(bool SignedIn);
+
+/// <summary>Whether the demo's phone GPS stands still, since two days ago.</summary>
+public sealed record DemoPhoneGpsDto(bool Paused);
 
 /// <summary>Whether releases newer than the demo's own are out.</summary>
 public sealed record DemoReleasesDto(bool NewerOut);

@@ -131,11 +131,12 @@ public sealed class DawarichApiClient(HttpClient client, DawarichOptions options
             response.Dispose();
             throw new DawarichException($"Dawarich returned HTTP {(int)status}.",
                 badKey: status == HttpStatusCode.Unauthorized,
-                retryable: status == HttpStatusCode.TooManyRequests || (int)status >= 500);
+                retryable: status == HttpStatusCode.TooManyRequests || (int)status >= 500,
+                reason: DawarichException.ServerError);
         }
         catch (HttpRequestException) { throw new DawarichException("Dawarich could not be reached."); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        { throw new DawarichException("Dawarich did not answer in time."); }
+        { throw new DawarichException("Dawarich did not answer in time.", reason: DawarichException.Timeout); }
     }
 
     private static async Task<byte[]> ReadAsync(HttpResponseMessage response, CancellationToken ct)
@@ -151,7 +152,7 @@ public sealed class DawarichApiClient(HttpClient client, DawarichOptions options
         catch (IOException) { throw new DawarichException("Dawarich response could not be read."); }
         catch (HttpRequestException) { throw new DawarichException("Dawarich response could not be read."); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        { throw new DawarichException("Dawarich response timed out."); }
+        { throw new DawarichException("Dawarich response timed out.", reason: DawarichException.Timeout); }
     }
 
     private static string Utc(DateTime at) =>

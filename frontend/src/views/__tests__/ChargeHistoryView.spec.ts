@@ -324,4 +324,22 @@ describe('ChargeHistoryView', () => {
       '2026-10-20T08:00:00Z|',
     )
   })
+
+  it('keeps the period picked last when the answer for the one before comes later', async () => {
+    let answerFirst: (sessions: ChargeSession[]) => void = () => {}
+    vi.mocked(vehicleApi.chargeSessions)
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce([session('2026-10-18T08:00:00Z', '2026-10-18T09:00:00Z')])
+    const wrapper = mountView()
+    await flushPromises()
+    await (await periodSelect(wrapper)).setValue('last7')
+    await flushPromises()
+
+    answerFirst([session('2026-08-01T08:00:00Z', '2026-08-01T09:00:00Z')])
+    await flushPromises()
+
+    expect(wrapper.findAll('.item-stub').map((item) => item.text())).toEqual([
+      '2026-10-18T08:00:00Z',
+    ])
+  })
 })

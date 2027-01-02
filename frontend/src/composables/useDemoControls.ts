@@ -4,6 +4,7 @@ import type { TelemetrySnapshot } from '@/services/vehicleApi'
 import { useVehicleStore } from '@/stores/vehicle'
 import { useGatewayStatus } from '@/composables/useGatewayStatus'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
+import { usePhoneGpsStatus } from '@/composables/usePhoneGpsStatus'
 import { chargingKind } from '@/utils/chargeSessions'
 import { mayBurnFuel } from '@/utils/vehicleType'
 
@@ -65,6 +66,8 @@ export function useDemoControls() {
   const vehicleStore = useVehicleStore()
   const gateway = useGatewayStatus()
   const updateNotice = useUpdateNotice()
+  const phoneGps = usePhoneGpsStatus()
+  void phoneGps.refresh()
   const status = computed(() => vehicleStore.currentStatus)
   const failed = ref(false)
 
@@ -164,6 +167,12 @@ export function useDemoControls() {
     set: (on) => void apply(demoApi.setGateway(on === true), gateway.refresh),
   })
 
+  // Phone GPS works until the controls make Dawarich unreachable.
+  const phoneGpsWorks = computed<boolean | null>({
+    get: () => !phoneGps.paused.value,
+    set: (on) => void apply(demoApi.setPhoneGps(on !== true), phoneGps.refresh),
+  })
+
   // The demo runs the newest release until the controls bring a newer one out.
   const newerRelease = computed<boolean | null>({
     get: () => updateNotice.version.value !== null,
@@ -190,6 +199,7 @@ export function useDemoControls() {
     chargingType,
     chargingPower,
     gatewaySignedIn,
+    phoneGpsWorks,
     newerRelease,
   }
 }

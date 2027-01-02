@@ -16,6 +16,7 @@ public sealed class WorkerHeartbeatService(
     IServiceScopeFactory scopeFactory,
     MqttConnectionState mqtt,
     GatewaySignInState gatewaySignIn,
+    PhoneFusionState phoneFusion,
     TimeProvider? clock = null) : PeriodicBackgroundService(logger)
 {
     private DateTime UtcNow => (clock ?? TimeProvider.System).GetUtcNow().UtcDateTime;
@@ -69,7 +70,7 @@ public sealed class WorkerHeartbeatService(
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             if (!await db.Database.CanConnectAsync(ct)) return false;
 
-            var heartbeat = new WorkerHeartbeatPayload(mqttConnected, gatewaySignIn.SignedIn);
+            var heartbeat = new WorkerHeartbeatPayload(mqttConnected, gatewaySignIn.SignedIn, phoneFusion.Paused);
             await db.Database.NotifyAsync(PgChannels.WorkerHeartbeat, heartbeat.ToJson(), ct);
             return true;
         }

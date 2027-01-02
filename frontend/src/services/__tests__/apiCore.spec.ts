@@ -34,7 +34,7 @@ describe('apiCore JSON helpers', () => {
 
   it('send omits the body when none is given and never reads the response body', async () => {
     const json = vi.fn<() => Promise<unknown>>()
-    const fetchSpy = vi.fn<FetchSpy>().mockResolvedValue({ ok: true, status: 200, json })
+    const fetchSpy = vi.fn<FetchSpy>().mockResolvedValue({ ...makeResponse(200), json })
     vi.stubGlobal('fetch', fetchSpy)
 
     await send('/api/logout', 'POST')
@@ -82,6 +82,7 @@ describe('apiCore errors', () => {
     const error = await failure({
       ok: false,
       status: 502,
+      headers: new Headers(),
       json: () => Promise.reject(new SyntaxError('Unexpected token <')),
     })
 
@@ -215,6 +216,24 @@ describe('apiCore connection listener', () => {
     await expect(request('/api/x')).rejects.toBeInstanceOf(ApiError)
 
     expect(listener.unreachable).toHaveBeenCalledTimes(2)
+  })
+
+  // 503 is also what the API itself says when a part of it is not set up, such as push.
+  it("takes the API's own refusal as an answer, whatever its status", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<FetchSpy>().mockResolvedValue(
+        new Response(JSON.stringify({ code: 'push.notConfigured' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/problem+json' },
+        }),
+      ),
+    )
+
+    await expect(request('/api/x')).rejects.toMatchObject({ code: 'push.notConfigured' })
+
+    expect(listener.unreachable).not.toHaveBeenCalled()
+    expect(listener.answered).toHaveBeenCalledOnce()
   })
 
   it('hears nothing of a request the page called off itself', async () => {

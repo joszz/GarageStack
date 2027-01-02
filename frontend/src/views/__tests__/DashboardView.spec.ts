@@ -473,4 +473,20 @@ describe('DashboardView', () => {
       expect(wrapper.getComponent(DashboardMapBackdrop).props('spot')).toBe(placeholder.element)
     })
   })
+
+  // Left while the car is still on its way: what it listens to must go with it.
+  it('stops listening when it is left before it has loaded', async () => {
+    let answerList: (vehicles: Vehicle[]) => void = () => {}
+    vi.mocked(vehicleApi.list).mockReturnValue(new Promise((resolve) => (answerList = resolve)))
+    const wrapper = await mountView()
+    wrapper.unmount()
+    answerList([car('bev')])
+    await flushPromises()
+    vi.mocked(vehicleApi.status).mockClear()
+
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushPromises()
+
+    expect(vehicleApi.status).not.toHaveBeenCalled()
+  })
 })

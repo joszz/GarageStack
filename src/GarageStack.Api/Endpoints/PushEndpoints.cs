@@ -1,7 +1,7 @@
-using GarageStack.Core.Configuration;
 using GarageStack.Core.Helpers;
 using GarageStack.Core.Interfaces;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 
 namespace GarageStack.Api.Endpoints;
 
@@ -10,16 +10,14 @@ public static class PushEndpoints
 {
     public static IEndpointRouteBuilder MapPushEndpoints(this IEndpointRouteBuilder app)
     {
-        var vapid = app.ServiceProvider.GetRequiredService<VapidOptions>();
-
         var push = app.MapGroup("/api/push")
             .WithTags("Push Notifications")
             .RequireAuthorization();
 
-        push.MapGet("/vapid-public-key", () =>
-            string.IsNullOrWhiteSpace(vapid.PublicKey)
-                ? ApiProblems.Problem(StatusCodes.Status503ServiceUnavailable, "push.notConfigured", "VAPID keys not configured")
-                : Results.Ok(new VapidPublicKeyResponse(vapid.PublicKey)))
+        push.MapGet("/vapid-public-key", async (VapidKeys keys, CancellationToken ct) =>
+            (await keys.GetAsync(ct))?.PublicKey is { } publicKey
+                ? Results.Ok(new VapidPublicKeyResponse(publicKey))
+                : ApiProblems.Problem(StatusCodes.Status503ServiceUnavailable, "push.notConfigured", "There are no keys for push notifications"))
         .Produces<VapidPublicKeyResponse>()
         .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
         .WithSummary("Get VAPID public key for push subscription");

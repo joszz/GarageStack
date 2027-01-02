@@ -131,6 +131,7 @@ export function useNotifications() {
       await notificationsApi.archive(id)
       const n = notifications.value.find((n) => n.id === id)
       if (n) n.isArchived = true
+      syncBadge(unreadCount.value)
     })
 
   // Null for every car; a car's id for what the bell shows filtered to it.

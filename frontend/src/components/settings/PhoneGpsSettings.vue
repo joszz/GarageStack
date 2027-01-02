@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import '@/assets/multiselect.css'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Multiselect from '@vueform/multiselect'
 import { MULTISELECT_ARIA } from '@/utils/multiselect'
 import { useDawarich } from '@/composables/useDawarich'
+import { usePhoneGpsStatus } from '@/composables/usePhoneGpsStatus'
 import { formatDateTime } from '@/utils/format'
 import { localDateKey } from '@/utils/dates'
 import SettingsSection from './SettingsSection.vue'
@@ -14,6 +15,13 @@ const emit = defineEmits<{ visibilityChange: [visible: boolean] }>()
 const { t } = useI18n()
 const { status, trackers, selected, saved, queued, loading, error, dirty, load, save, backfill } =
   useDawarich(props.vin)
+// What the Worker, which combines the trips, ran into: it can fail while the check above works.
+const { paused, message: pauseMessage, refresh: refreshPause } = usePhoneGpsStatus()
+function refresh() {
+  void load()
+  void refreshPause()
+}
+onMounted(refreshPause)
 const from = ref('')
 const today = localDateKey(new Date())
 
@@ -54,12 +62,13 @@ const options = computed(() => {
     <div class="form-stack">
       <p class="settings-toggle__desc">{{ t('dawarich.privacy') }}</p>
       <p v-if="state" class="text-sm" role="status">{{ t(`dawarich.status.${state}`) }}</p>
+      <p v-if="paused" class="text-warning text-sm" role="status">{{ pauseMessage }}</p>
       <p v-if="error" class="text-danger text-sm" role="alert">{{ error }}</p>
       <button
         type="button"
         class="btn btn-outline-secondary btn-sm"
         :disabled="loading"
-        @click="load"
+        @click="refresh"
       >
         <font-awesome-icon icon="rotate" /> {{ t('dawarich.refresh') }}
       </button>

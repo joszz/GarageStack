@@ -200,7 +200,7 @@ The full guide, with provider examples, is [`AUTHENTICATION.md`](AUTHENTICATION.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | none | Web Push keys, generated once with `npx web-push generate-vapid-keys`. Without both, push stays off and notifications only reach the bell in the app. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | made on the first start | Web Push keys. Left empty, GarageStack makes a pair and keeps it in the database. To use your own, set both (`npx web-push generate-vapid-keys`); changing them means switching push on again on every device. |
 | `VAPID_SUBJECT` | `CORS_ORIGIN` when it is https, otherwise `mailto:admin@garagestack.local` | The contact sent to the push services (Google, Mozilla, Apple) with every notification: `mailto:you@example.com` or an https URL. |
 | `NOTIFICATION_LANGUAGE` | `en` | Language of the notification texts: `en`, `nl`, `es`, `fr`, `pt` (Brazilian Portuguese) or `pt-PT` (European Portuguese). The Worker writes them and has no browser to ask. |
 

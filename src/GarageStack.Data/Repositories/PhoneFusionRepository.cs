@@ -88,13 +88,18 @@ public sealed class PhoneFusionRepository(
     // A trip is fused for a Dawarich tracker linked before it started (or any linked one, once a
     // backfill queued it), or because the app sent positions from a phone during it. The app's
     // positions need no link: the phone recorded for this car, and the match still decides.
-    public async Task<IReadOnlyList<long>> PendingAsync(DateTime before, int limit, bool dawarich, CancellationToken ct) =>
-        await db.Trips.AsNoTracking().Where(t => t.EndedAt <= before && t.EditedAt == null && !t.IsHidden &&
+    private IQueryable<Trip> Pending(DateTime before, bool dawarich) =>
+        db.Trips.AsNoTracking().Where(t => t.EndedAt <= before && t.EditedAt == null && !t.IsHidden &&
                 (t.PhoneFusion == null || t.PhoneFusion == PhoneFusionOutcome.Pending) &&
                 (dawarich && db.VehiclePhoneTrackers.Any(l => l.VehicleId == t.VehicleId &&
                         (t.PhoneFusion == PhoneFusionOutcome.Pending || l.CreatedAt <= t.StartedAt)) ||
-                    db.PhonePositions.Any(p => p.VehicleId == t.VehicleId && p.RecordedAt >= t.StartedAt && p.RecordedAt <= t.EndedAt)))
-            .OrderBy(t => t.EndedAt).Take(limit).Select(t => t.Id).ToListAsync(ct);
+                    db.PhonePositions.Any(p => p.VehicleId == t.VehicleId && p.RecordedAt >= t.StartedAt && p.RecordedAt <= t.EndedAt)));
+
+    public async Task<IReadOnlyList<long>> PendingAsync(DateTime before, int limit, bool dawarich, CancellationToken ct) =>
+        await Pending(before, dawarich).OrderBy(t => t.EndedAt).Take(limit).Select(t => t.Id).ToListAsync(ct);
+
+    public Task<int> CountPendingAsync(DateTime before, bool dawarich, CancellationToken ct) =>
+        Pending(before, dawarich).CountAsync(ct);
 
     public async Task<PhoneFusionWork?> ReadWorkAsync(long id, bool dawarich, CancellationToken ct)
     {
@@ -115,13 +120,13 @@ public sealed class PhoneFusionRepository(
         catch (JsonException)
         {
             logger.LogWarning("Phone fusion skipped unreadable trip {TripId}", id);
-            await MarkUnreadableAsync(trip, ct);
+            await MarkFailedAsync(id, UtcNow, ct);
             return null;
         }
         if (points is not { Count: >= 2 })
         {
             logger.LogWarning("Phone fusion skipped empty trip {TripId}", id);
-            await MarkUnreadableAsync(trip, ct);
+            await MarkFailedAsync(id, UtcNow, ct);
             return null;
         }
         var previous = await db.Trips.AsNoTracking().Where(t => t.VehicleId == trip.VehicleId && t.StartedAt < trip.StartedAt)
@@ -146,13 +151,15 @@ public sealed class PhoneFusionRepository(
             links.Select(l => new LinkedPhoneTracker(l.TrackerId, new DateTimeOffset(l.CreatedAt))).ToArray());
     }
 
-    private async Task MarkUnreadableAsync(Trip trip, CancellationToken ct)
+    public async Task MarkFailedAsync(long id, DateTime now, CancellationToken ct)
     {
-        db.Attach(trip);
-        trip.PhoneFusion = PhoneFusionOutcome.Failed;
-        trip.PhoneFusionAt = UtcNow;
-        await db.SaveChangesAsync(ct);
+        // Whatever the failed attempt left behind is not to be saved along with this.
         db.ChangeTracker.Clear();
+        await db.Trips
+            .Where(t => t.Id == id && (t.PhoneFusion == null || t.PhoneFusion == PhoneFusionOutcome.Pending))
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(t => t.PhoneFusion, PhoneFusionOutcome.Failed)
+                .SetProperty(t => t.PhoneFusionAt, now), ct);
     }
 
     public async Task<PhoneFusionOutcome?> CompleteAsync(PhoneFusionWork work, PhoneFusionResult result, DateTime now, CancellationToken ct)

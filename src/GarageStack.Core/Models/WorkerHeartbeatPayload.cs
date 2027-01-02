@@ -7,9 +7,10 @@ namespace GarageStack.Core.Models;
 /// API's health check can speak for the whole stack. The heartbeat arriving at all proves the
 /// Worker runs and reaches the database; this adds whether it is subscribed to the broker, and
 /// whether the gateway is signed in to the MG account (null until the gateway has said, and from
-/// a Worker older than this field).
+/// a Worker older than this field), and whether phone GPS is standing still (null while it is not).
 /// </summary>
-public sealed record WorkerHeartbeatPayload(bool MqttConnected, bool? GatewaySignedIn = null)
+public sealed record WorkerHeartbeatPayload(
+    bool MqttConnected, bool? GatewaySignedIn = null, PhoneFusionPause? PhoneFusionPaused = null)
 {
     public string ToJson() => PgNotifyJson.Serialize(this);
 

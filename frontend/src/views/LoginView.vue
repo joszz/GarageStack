@@ -119,6 +119,8 @@ async function submitLogin() {
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       errorText.value = t('auth.invalidCredentials')
+    } else if (err instanceof ApiError && err.status === 429) {
+      errorText.value = t('auth.tooManyAttempts')
     } else {
       errorText.value = t('auth.loginFailed')
     }

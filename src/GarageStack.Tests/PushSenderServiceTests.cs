@@ -1,6 +1,6 @@
-using System.Security.Cryptography;
 using GarageStack.Core.Configuration;
 using GarageStack.Core.Models;
+using GarageStack.Data.Services;
 using GarageStack.Worker.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -18,7 +18,9 @@ public class PushSenderServiceTests
         new(
             NullLogger<WebPushChannel>.Instance,
             new FakeServiceScopeFactory(),
-            new VapidOptions { PublicKey = publicKey, PrivateKey = privateKey },
+            new VapidKeys(
+                new VapidOptions { PublicKey = publicKey, PrivateKey = privateKey },
+                new FakeServiceScopeFactory(), TimeProvider.System, NullLogger<VapidKeys>.Instance),
             new FakeHttpClientFactory(new HttpClient()),
             WorkerLocalizer.Notifications());
 
@@ -35,40 +37,6 @@ public class PushSenderServiceTests
             Delivered.Add(notification);
             return Task.CompletedTask;
         }
-    }
-
-    // VapidAuthentication validates key shape eagerly (65-byte uncompressed P-256 public
-    // key, 32-byte private scalar), so "both keys set" needs a real - if freshly generated
-    // and otherwise meaningless - key pair rather than placeholder strings.
-    private static (string PublicKey, string PrivateKey) GenerateFakeVapidKeyPair()
-    {
-        using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var p = ecdsa.ExportParameters(true);
-        var publicKeyBytes = new byte[65];
-        publicKeyBytes[0] = 0x04;
-        Buffer.BlockCopy(p.Q.X!, 0, publicKeyBytes, 1, 32);
-        Buffer.BlockCopy(p.Q.Y!, 0, publicKeyBytes, 33, 32);
-        return (Base64UrlEncode(publicKeyBytes), Base64UrlEncode(p.D!));
-    }
-
-    private static string Base64UrlEncode(byte[] data) =>
-        Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-    [Fact]
-    public void IsConfigured_NoVapidKeys_ReturnsFalse()
-    {
-        using var svc = BuildChannel();
-
-        Assert.False(svc.IsConfigured);
-    }
-
-    [Fact]
-    public void IsConfigured_BothKeysSet_ReturnsTrue()
-    {
-        var (publicKey, privateKey) = GenerateFakeVapidKeyPair();
-        using var svc = BuildChannel(publicKey, privateKey);
-
-        Assert.True(svc.IsConfigured);
     }
 
     [Fact]

@@ -18,7 +18,7 @@ A few features ask public services for what they know. Each one except the MG se
 | [RDW open data](https://opendata.rdw.nl) | APK, recalls, insurance | The licence plate, and the RDW's own codes for the recalls it lists | Off until `RDW_ENABLED=true` |
 | [Open-Meteo](https://open-meteo.com) | Weather forecast | Where the car is parked, rounded to about a kilometre, at most once an hour per spot | Off until `WEATHER_ENABLED=true` |
 | [GitHub](https://github.com/joszz/GarageStack/releases) | Update notice | One request a day for the list of releases, and one when you press **Check now** | `UPDATE_CHECK_ENABLED=false` |
-| Your browser's push service (Google, Mozilla, Apple) | Push notifications | Each notification, encrypted so only your browser can read it, and `VAPID_SUBJECT` | Leave the VAPID keys empty, or switch push off per device |
+| Your browser's push service (Google, Mozilla, Apple) | Push notifications | Each notification, encrypted so only your browser can read it, and `VAPID_SUBJECT` | Off until you switch push on for a device |
 
 A [webhook](WEBHOOKS.md) someone adds under **Settings > Data & API** receives the notifications chosen for it, with the car's VIN and name, at the address entered there. There are none until you add one, everyone who can sign in can, and the address may be on your own network. The secret and the address are stored in the database as they are, so protect its backups.
 

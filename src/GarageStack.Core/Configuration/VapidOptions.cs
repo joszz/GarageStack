@@ -5,8 +5,8 @@ namespace GarageStack.Core.Configuration;
 
 /// <summary>
 /// The Web Push identity (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and a contact subject). The Worker
-/// signs pushes with it and the API hands browsers the public half. Without both keys push stays
-/// off and notifications only reach the in-app bell.
+/// signs pushes with it and the API hands browsers the public half. Without both keys GarageStack
+/// uses a pair it made itself (<see cref="Models.PushKeyPair"/>).
 /// </summary>
 public sealed class VapidOptions
 {
